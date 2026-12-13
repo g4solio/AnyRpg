@@ -63,7 +63,7 @@ Two overlaps are kept on purpose:
 | Using the engine from code | `Using-the-engine-from-code.md` | developers | The two projects, `Rulebook`, `Character`, choices, `Sheet`, the exceptions, layers and rules written in C#. |
 | For players and game masters | `For-players-and-game-masters.md` | players, game masters | Questions and answers: does it stop me from breaking a rule, can my table play a house rule, where does a number come from, does it roll dice, can I save a character, which games it knows. |
 | Glossary | `Glossary.md` | everyone | One line for each word (layer, base layer, sheet, value, step, pass, `Player`, choice, pick, group, part, check, rulebook), each with a link to its section of the reference. |
-| Writing a class | `Writing-a-class.md` | rule authors | A second tutorial on the courier game: a calling written level by level with `levels`, a choice at a level, and a layer whose parts wait for a level with `with`. |
+| Writing a class | `Writing-a-class.md` | rule authors | A second tutorial on the courier game: a calling written level by level with `levels` and `counts`, a choice at a level, and a layer whose parts wait for a level with `with`. |
 | A tour of the D&D 5e rules | `A-tour-of-the-DnD-5e-rules.md` | rule authors | How the D&D files use the engine: the base layer, the first class, armor as a formula replaced, flags and counts, subclasses as parts. It links to the files; the rulebook README stays the list of what is there. |
 | Contributing | `Contributing.md` | contributors | How to add a rulebook, how the tests read the rules as they ship, how rule files are written (comments, summaries not original text, the license of SRD material), how to change the wiki. |
 
@@ -111,7 +111,7 @@ The pictures of the passes are not tested: the engine shows only the finished sh
 When the engine changes what a choice does, these spots change with the reference:
 the section "Answer choices" of Using the engine from code (what `OpenChoices` holds, what `Choose` refuses),
 and step 4 of Your first rule file (`pick`).
-When `Level` and the levels of a class change, Writing a class waits for it.
+When `levels` or `counts` change what they do, Writing a class changes with the reference.
 
 ## Publishing
 
@@ -149,7 +149,8 @@ It needs a token allowed to push to the wiki repository.
    and `wiki/` goes away. The footer of the draft assumes the first.
 2. Publish by hand, or with a GitHub Action?
 3. Is the courier game right for the tutorials, and should Writing a class go on with it?
-4. Do `Level` and the levels of a class (`MonkLevel`) stay words of the engine? Writing a class depends on it.
+4. Answered: `Level` and `MonkLevel` are no words of the engine. A layer names with `counts` the values its levels add 1 to,
+   so Writing a class no longer waits for this.
 5. Should the guide to the C# API move into `docs/`, like the reference, once the API changes more often?
 6. Should a test check the examples of `docs/` and `wiki/`?
 7. Is a NuGet package planned? Getting started would reference it in place of the project.

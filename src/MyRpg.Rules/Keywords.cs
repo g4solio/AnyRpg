@@ -16,10 +16,8 @@ internal static class Keywords
     public const string From = "from";
     public const string With = "with";
     public const string Levels = "levels";
+    public const string Counts = "counts";
     public const string Condition = "if";
-
-    /// <summary>The value every class level adds 1 to. A class counts its own levels too: "Monk" in "MonkLevel".</summary>
-    public const string Level = "Level";
 
     public static readonly IReadOnlyDictionary<string, Operation> Operations = new Dictionary<string, Operation>
     {

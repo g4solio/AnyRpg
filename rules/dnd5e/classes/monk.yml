@@ -28,6 +28,7 @@ features:
   Proficiencies: Simple weapons and shortswords. One type of artisan's tools or one musical instrument.
 ---
 name: Monk
+counts: [Level, MonkLevel]
 levels:
   1:
     sheet:

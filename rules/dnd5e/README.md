@@ -40,7 +40,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
-- `Level`, and the levels of each class, `MonkLevel` and `FighterLevel`. `Proficiency` follows `Level`.
+- `Level`, and the levels of each class, `MonkLevel` and `FighterLevel`. Each class says with `counts` that its levels add to both.
+  `Proficiency` follows `Level`.
 - The saving throws `StrengthSave` to `CharismaSave`, with `StrengthSaveProficiency` to `CharismaSaveProficiency`: 0 not proficient, 1 proficient.
 - The skills `Acrobatics` to `Survival`, with `AcrobaticsProficiency` to `SurvivalProficiency`: 0 none, 1 proficient, 2 expertise.
   A skill of two words is one name: `AnimalHandling`, `SleightOfHand`.
