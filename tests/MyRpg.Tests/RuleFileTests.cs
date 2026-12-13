@@ -43,6 +43,73 @@ public class RuleFileTests
             .WithMessage("rules, line 3: '10 +' is not a valid formula.");
     }
 
+    // Wherever a rule file holds a formula: an amount, a condition, a check, a pick, a description.
+    [TestCase("sheet:\n  AC: 10 + Dexterty",
+        "rules, line 7: '10 + Dexterty' reads 'Dexterty', which no layer defines.")]
+    [TestCase("sheet:\n  AC: { add: 2, if: Dexterty > 12 }",
+        "rules, line 7: 'Dexterty > 12' reads 'Dexterty', which no layer defines.")]
+    [TestCase("sheet:\n  AC: if(1 > 2, Dexterty, 10)",
+        "rules, line 7: 'if(1 > 2, Dexterty, 10)' reads 'Dexterty', which no layer defines.",
+        Description = "in a branch the formula never takes")]
+    [TestCase("checks:\n  Nimble: Dexterty > 12",
+        "rules, line 7: 'Dexterty > 12' reads 'Dexterty', which no layer defines.")]
+    [TestCase("choose:\n  Tricks:\n    pick: Dexterty\n    from: Base",
+        "rules, line 8: 'Dexterty' reads 'Dexterty', which no layer defines.")]
+    [TestCase("features:\n  Dodge: Add {Dexterty} to the roll.",
+        "rules, line 7: 'Dexterty' reads 'Dexterty', which no layer defines.")]
+    public void FormulaReadingAValueNoLayerGivesIsRejected(string content, string problem)
+    {
+        var parsing = () => Rulebook.Parse($"""
+            name: Base
+            sheet:
+              Dexterity: 0
+            ---
+            name: Rogue
+            {content}
+            """);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
+    [Test]
+    public void FormulaCanReadWhatAnyLayerGives()
+    {
+        var parsing = () => Rulebook.Parse("""
+            name: Base
+            sheet:
+              HP: 5 * MonkLevel + Blessing
+            ---
+            name: Monk
+            counts: MonkLevel
+            levels:
+              1:
+            ---
+            name: Shrine
+            with:
+              Monk 1:
+                sheet:
+                  Blessing: { at_least: 1, if: MonkLevel > 0 }
+            """);
+
+        parsing.Should().NotThrow("counts gives MonkLevel, and a part of Shrine gives Blessing");
+    }
+
+    [TestCase("flor(Level / 2)", "rules, line 4: 'flor(Level / 2)' calls 'flor', which is no function.")]
+    [TestCase("if(Level > 100, flor(Level), 2)",
+        "rules, line 4: 'if(Level > 100, flor(Level), 2)' calls 'flor', which is no function.",
+        Description = "in a branch the formula never takes")]
+    public void FunctionThatDoesNotExistIsRejected(string formula, string problem)
+    {
+        var parsing = () => Rulebook.Parse($"""
+            name: Base
+            sheet:
+              Level: 4
+              Luck: {formula}
+            """);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
     [TestCase("0", "rules, line 4: 'pick' must be a number, starting from 1.")]
     [TestCase("1.5", "rules, line 4: 'pick' must be a number, starting from 1.")]
     [TestCase("Level +", "rules, line 4: 'Level +' is not a valid formula.")]

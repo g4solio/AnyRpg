@@ -5,7 +5,7 @@ using YamlDotNet.RepresentationModel;
 namespace MyRpg.Rules;
 
 /// <summary>
-/// Reads the layers written in a rule file.
+/// A rule file, once read: the layers written in it, the formulas they hold and the values they give.
 /// <code>
 /// name: Dwarf
 /// sheet:
@@ -17,17 +17,26 @@ internal class RuleFile : YamlFile
 {
     private static readonly string[] NextToLevels = [Keywords.Name, Keywords.Levels, Keywords.Counts];
 
-    private RuleFile(string file) : base(file)
+    private readonly List<Formula> _formulas = [];
+    private readonly HashSet<string> _values = [];
+
+    public RuleFile(string yaml, string file) : base(file)
     {
+        Layers = Documents(yaml).SelectMany(LayersOf).ToList();
     }
 
-    public static IReadOnlyList<Layer> Read(string yaml, string file)
-    {
-        var reader = new RuleFile(file);
-        return reader.Documents(yaml).SelectMany(reader.Layers).ToList();
-    }
+    public IReadOnlyList<Layer> Layers { get; }
 
-    private IEnumerable<Layer> Layers(YamlNode document)
+    /// <summary>
+    /// Every formula of the file. What they read is checked once all the files are read:
+    /// a formula can read a value another file gives.
+    /// </summary>
+    public IReadOnlyList<Formula> Formulas => _formulas;
+
+    /// <summary>The values the layers of the file give: those of every sheet, and those its levels count in.</summary>
+    public IReadOnlySet<string> Values => _values;
+
+    private IEnumerable<Layer> LayersOf(YamlNode document)
     {
         var layer = Mapping(document,
             Keywords.Name, Keywords.Groups, Keywords.Stacks,
@@ -47,7 +56,10 @@ internal class RuleFile : YamlFile
                 $"next to '{Keywords.Levels}' go only '{Keywords.Name}' and '{Keywords.Counts}'; " +
                 "everything else goes inside a level.");
 
-        return Levels(name, levels, counts == null ? [] : Names(counts));
+        var counted = counts == null ? [] : Names(counts);
+        _values.UnionWith(counted);
+
+        return Levels(name, levels, counted);
     }
 
     // Every level becomes a layer of its own, which adds 1 to each value the file says its levels count in.
@@ -111,11 +123,13 @@ internal class RuleFile : YamlFile
             .ToList();
 
     // A description can hold formulas in braces, which wait for a sheet to be worked out on.
-    private Feature Feature(string name, YamlNode description, string source) =>
-        new(name, Text(description), source)
-        {
-            Describe = new FormulaText(Text(description), FileName, description.Start.Line).On,
-        };
+    private Feature Feature(string name, YamlNode description, string source)
+    {
+        var text = new FormulaText(Text(description), FileName, description.Start.Line);
+        _formulas.AddRange(text.Formulas);
+
+        return new Feature(name, Text(description), source) { Describe = text.On };
+    }
 
     private IReadOnlyList<Check> Checks(YamlNode checks, string source) =>
         Mapping(checks).Children
@@ -151,6 +165,8 @@ internal class RuleFile : YamlFile
 
     private IRule Rule(string value, YamlNode node)
     {
+        _values.Add(value);
+
         if (node is YamlScalarNode)
             return new FormulaRule(value, Operation.Add, Formula(node));
 
@@ -166,7 +182,13 @@ internal class RuleFile : YamlFile
         return new FormulaRule(value, Keywords.Operations[Text(operation)], Formula(amount), condition);
     }
 
-    private Formula Formula(YamlNode node) => new(Text(node), FileName, node.Start.Line);
+    private Formula Formula(YamlNode node)
+    {
+        var formula = new Formula(Text(node), FileName, node.Start.Line);
+        _formulas.Add(formula);
+
+        return formula;
+    }
 
     private bool TrueOrFalse(YamlNode node) =>
         bool.TryParse(Text(node), out var answer) ? answer : throw Problem(node, "expected true or false here.");

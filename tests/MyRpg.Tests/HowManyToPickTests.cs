@@ -75,29 +75,29 @@ public class HowManyToPickTests
     [Test]
     public void PickReadingAValueNothingDefinesIsAnError()
     {
-        var rules = Prayers("Wisdm");
+        var rules = Prayers("Missing");
         var priest = new Character(rules.Layer("Base"));
         priest.Add(rules.Layer("Priest 1"));
 
         priest.Invoking(p => p.OpenChoices.ToList())
             .Should().Throw<UndefinedValueException>()
-            .WithMessage("Priest 1 (Prayers) reads 'Wisdm', which nothing defines.");
+            .WithMessage("Priest 1 (Prayers) reads 'Missing', which nothing defines.");
 
         priest.Invoking(p => p.Choose(p.ChoiceNamed("Prayers"), rules.Layer("Bless")))
             .Should().Throw<UndefinedValueException>()
-            .WithMessage("Priest 1 (Prayers) reads 'Wisdm', which nothing defines.");
+            .WithMessage("Priest 1 (Prayers) reads 'Missing', which nothing defines.");
     }
 
     [Test]
     public void PickThatFailsAfterReadingAValueNothingDefinesIsReportedAsThatRead()
     {
-        var rules = Prayers("Round(PriestLevel, 10 / Wisdm)");
+        var rules = Prayers("Round(PriestLevel, 10 / Missing)");
         var priest = new Character(rules.Layer("Base"));
         priest.Add(rules.Layer("Priest 1"));
 
         priest.Invoking(p => p.OpenChoices.ToList())
             .Should().Throw<UndefinedValueException>()
-            .WithMessage("Priest 1 (Prayers) reads 'Wisdm', which nothing defines.");
+            .WithMessage("Priest 1 (Prayers) reads 'Missing', which nothing defines.");
     }
 
     [Test]
@@ -145,5 +145,10 @@ public class HowManyToPickTests
         ---
         name: Guidance
         groups: Prayer
+        ---
+        # No priest of these tests has it, so nothing gives Missing.
+        name: Amulet
+        sheet:
+          Missing: 1
         """);
 }

@@ -13,26 +13,28 @@ public class Rulebook
 
     private readonly Dictionary<string, Layer> _layers = new();
 
-    private Rulebook(IEnumerable<Layer> layers)
+    private Rulebook(IReadOnlyList<RuleFile> files)
     {
-        foreach (var layer in layers)
+        foreach (var layer in files.SelectMany(file => file.Layers))
             if (!_layers.TryAdd(layer.Name, layer))
                 throw new ArgumentException($"Two layers are named '{layer.Name}'.");
 
         RefuseUnknownNames();
+        RefuseUnknownValues(files);
     }
 
     /// <summary>Reads every .yml and .yaml file of the folder and of its subfolders.</summary>
     public static Rulebook Load(string folder) =>
         new(Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
             .Where(IsRuleFile)
-            .SelectMany(file => RuleFile.Read(File.ReadAllText(file), Path.GetRelativePath(folder, file))));
+            .Select(file => new RuleFile(File.ReadAllText(file), Path.GetRelativePath(folder, file)))
+            .ToList());
 
     private static bool IsRuleFile(string file) =>
         RuleFiles.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Reads rules that are not in a file.</summary>
-    public static Rulebook Parse(string yaml) => new(RuleFile.Read(yaml, NoFile));
+    public static Rulebook Parse(string yaml) => new([new RuleFile(yaml, NoFile)]);
 
     /// <summary>The layers a choice offers.</summary>
     public IEnumerable<Layer> Options(Choice choice) => _layers.Values.Where(choice.Allows);
@@ -60,4 +62,14 @@ public class Rulebook
     }
 
     private static IEnumerable<Layer> WithParts(Layer layer) => layer.Parts.Values.Prepend(layer);
+
+    // A formula can read a value another file gives, so this waits until every file is read too.
+    // What the player types in does not count: a value has to start in a layer of the rules.
+    private static void RefuseUnknownValues(IReadOnlyList<RuleFile> files)
+    {
+        var given = files.SelectMany(file => file.Values).ToHashSet();
+
+        foreach (var formula in files.SelectMany(file => file.Formulas))
+            formula.RefuseReadsOutside(given);
+    }
 }

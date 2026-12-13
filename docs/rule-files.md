@@ -129,15 +129,31 @@ sheet:
   HP: ConstitutionMod * Level
 ```
 
-Every value a rule reads must start somewhere. A rule that reads a value no layer gives is an error
-when the sheet is worked out, so a typo in a name shows the first time.
-When a rule reads a value that only some layers give, start the value at 0 in the base layer.
+Every value a formula reads must start in a layer. The engine looks for it twice:
+
+```
+  A formula reads           When the rules are read         When a sheet is worked out
+  ------------------------  ------------------------------  ----------------------------------
+  Dexterty                  refused, with its file          -
+  no layer gives it         and its line
+
+  Shield                    fine: a layer of the            refused, if the character
+  only Buckler gives it     rules gives it                  has no Buckler
+```
+
+- When the rules are read, the layers of every file count. A name none of them gives is most likely a typo.
+- A number the player types in does not count. It adds to where the value starts,
+  so a score the player types in needs its line in a layer too, like `Constitution: 0`.
+- When a sheet is worked out, only the layers of the character count.
+  When a rule reads a value that only some layers give, start the value at 0 in the base layer.
 
 ### Formulas
 
 A formula can use numbers, the names of values, `+ - * /`, brackets and these functions:
 `floor`, `ceiling`, `min`, `max`, `abs`, and `if(condition, then, otherwise)`.
 `/` does not round: `7 / 2` is 3.5, and `floor(7 / 2)` is 3.
+
+A function that does not exist, like `flor`, is refused when the rules are read.
 
 ## Operations
 
@@ -684,6 +700,8 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A key that is missing | `'name' is missing.` |
 | A line of `sheet` with no operation, or two | `expected exactly one of: add, at_least, at_most.` |
 | A formula that cannot be read | `'10 +' is not a valid formula.` |
+| A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
+| A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or braces inside braces | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
@@ -695,6 +713,10 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | `counts` in a layer that has no `levels` | `'counts' goes only next to 'levels'.` |
 | The same key twice in one place | `Duplicate key Strength` |
 | YAML that cannot be read | What the YAML reader says. |
+
+A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
+an amount, an `if`, a check, a `pick`, a description. What it reads is checked once every file is read,
+since a formula can read a value another file gives.
 
 These name a layer, not a file:
 
@@ -708,12 +730,12 @@ When a sheet is worked out:
 
 | The problem | What the message says |
 |---|---|
-| A rule or a check reads a value no layer gives | `Base (AC: add 10 + Dexterty) reads 'Dexterty', which nothing defines.` |
-| A description reads a value no layer gives | `Fighter 1 (Second Wind) reads 'FighterLvl', which nothing defines.` |
+| A rule or a check reads a value no layer of the character gives | `Base (AC: add 10 + Shield) reads 'Shield', which nothing defines.` |
+| A description reads a value no layer of the character gives | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
 | A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
 | The sheet does not stop changing | `The sheet did not settle after 20 passes. Still changing: HP. A rule probably adds back a value it reads.` |
-| A formula that can be read but not worked out, like one with a function that does not exist | `base.yml, line 12: 'flor(Level / 2)' cannot be worked out: Function not found. Name: flor` |
+| A formula that can be read but not worked out, like one that gives a function too few numbers | `base.yml, line 12: 'floor()' cannot be worked out: Floor() takes exactly 1 argument` |
 
 The last one names the file and the line of the formula, and ends with what the formula library says.
 A formula of a check, of a `pick` and of a description is reported the same way.
@@ -722,7 +744,7 @@ When the choices of a character are looked at:
 
 | The problem | What the message says |
 |---|---|
-| A `pick` formula reads a value no layer gives | `Cleric 1 (Prepared Spells) reads 'WisdmMod', which nothing defines.` |
+| A `pick` formula reads a value no layer of the character gives | `Cleric 1 (Prepared Spells) reads 'DomainSpells', which nothing defines.` |
 | A `pick` formula gives a number that is not whole, or below 0 | `Cleric 1 asks for 0.5 Prepared Spells: the number of picks must be a whole number, starting from 0.` |
 
 When a character file is read, a mistake names `character` and the line:

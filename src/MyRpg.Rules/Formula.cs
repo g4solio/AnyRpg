@@ -1,6 +1,7 @@
 using System.Globalization;
 using MyRpg.Core;
 using NCalc;
+using NCalc.Helpers;
 
 namespace MyRpg.Rules;
 
@@ -12,6 +13,10 @@ namespace MyRpg.Rules;
 /// </summary>
 public class Formula
 {
+    // floor, ceiling, min, max and the like, in whatever case they are written.
+    private static readonly HashSet<string> Functions =
+        new(BuiltInFunctionHelper.GetBuiltInFunctionNames(), StringComparer.OrdinalIgnoreCase);
+
     private readonly string _text;
     private readonly string _file;
     private readonly long _line;
@@ -22,8 +27,14 @@ public class Formula
         _file = file;
         _line = line;
 
-        if (Parse().HasErrors())
+        var formula = Parse();
+        if (formula.HasErrors())
             throw new RuleFileException(file, line, $"'{text}' is not a valid formula.");
+
+        // Every branch is looked at, also one the formula never takes.
+        var unknown = formula.GetFunctionNames().FirstOrDefault(name => !Functions.Contains(name));
+        if (unknown != null)
+            throw new RuleFileException(file, line, $"'{text}' calls '{unknown}', which is no function.");
     }
 
     public double Number(SheetReader sheet) => WorkOut(sheet, Convert.ToDouble);
@@ -35,7 +46,18 @@ public class Formula
 
     public override string ToString() => _text;
 
-    // A formula can be read and still fail once it has a sheet: a function that does not exist,
+    /// <summary>
+    /// Refuses the formula if it reads a value outside those given: most likely a typo in a name.
+    /// Every branch is looked at, also one the formula never takes.
+    /// </summary>
+    internal void RefuseReadsOutside(IReadOnlySet<string> values)
+    {
+        var unknown = Parse().GetParameterNames().FirstOrDefault(name => !values.Contains(name));
+        if (unknown != null)
+            throw new RuleFileException(_file, _line, $"'{_text}' reads '{unknown}', which no layer defines.");
+    }
+
+    // A formula can be read and still fail once it has a sheet:
     // a function given too few numbers, a text where a number belongs.
     // Only the formula library runs in here, so whatever it throws is a mistake in the formula.
     private T WorkOut<T>(SheetReader sheet, Func<object?, IFormatProvider, T> read)

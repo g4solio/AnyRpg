@@ -327,15 +327,16 @@ Load is 6 and Pace is 4 again, and Stubborn is gone from the features.
 
 ## 7. When something is wrong
 
-Write `Grt` for `Grit` in the `Stamina` line of `couriers/base.yml`, and run. The sheet cannot be worked out, and the program stops with:
+Write `Grt` for `Grit` in the `Stamina` line of `couriers/base.yml`, and run. The rules cannot be read, and `Rulebook.Load` stops the program with:
 
 ```
-Unhandled exception. MyRpg.Core.UndefinedValueException: Base (Stamina: add 10 + Grt * 2) reads 'Grt', which nothing defines.
+Unhandled exception. MyRpg.Rules.RuleFileException: base.yml, line 9: '10 + Grt * 2' reads 'Grt', which no layer defines.
 ```
 
-Every value a rule reads must start somewhere, so a typo in a name shows the first time a sheet is worked out.
-A mistake in the shape of a file shows earlier, when the rules are read. Put `Grit` back, and write `ad` for `add`
-in the `Grit` line of `couriers/homelands.yml`. Now `Rulebook.Load` stops the program:
+Every value a formula reads must start in a layer, so a typo in a name shows as soon as the rules are read.
+That is one more reason for the three scores to start at 0: a number the player types in does not start a value.
+A mistake in the shape of a file shows at the same time. Put `Grit` back, and write `ad` for `add`
+in the `Grit` line of `couriers/homelands.yml`. `Rulebook.Load` stops the program again:
 
 ```
 Unhandled exception. MyRpg.Rules.RuleFileException: homelands.yml, line 4: unknown key 'ad'; expected one of: add, at_least, at_most, if.
