@@ -15,6 +15,8 @@ namespace MyRpg.Rules;
 /// </summary>
 internal class RuleFile : YamlFile
 {
+    private static readonly string[] NextToLevels = [Keywords.Name, Keywords.Levels, Keywords.Counts];
+
     private RuleFile(string file) : base(file)
     {
     }
@@ -29,37 +31,38 @@ internal class RuleFile : YamlFile
     {
         var layer = Mapping(document,
             Keywords.Name, Keywords.Groups, Keywords.Stacks,
-            Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose, Keywords.With, Keywords.Levels);
+            Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose, Keywords.With,
+            Keywords.Levels, Keywords.Counts);
         var name = Text(Required(layer, Keywords.Name));
+        layer.Children.TryGetValue(Keywords.Counts, out var counts);
 
         if (!layer.Children.TryGetValue(Keywords.Levels, out var levels))
-            return [ReadLayer(name, layer)];
+            return counts == null
+                ? [ReadLayer(name, layer)]
+                : throw Problem(counts, $"'{Keywords.Counts}' goes only next to '{Keywords.Levels}'.");
 
-        if (layer.Children.Count > 2)
-            throw Problem(layer,
-                $"a class has only '{Keywords.Name}' and '{Keywords.Levels}'; everything else goes inside a level.");
+        var misplaced = layer.Children.Keys.FirstOrDefault(key => !NextToLevels.Contains(Text(key)));
+        if (misplaced != null)
+            throw Problem(misplaced,
+                $"next to '{Keywords.Levels}' go only '{Keywords.Name}' and '{Keywords.Counts}'; " +
+                "everything else goes inside a level.");
 
-        return Levels(name, levels);
+        return Levels(name, levels, counts == null ? [] : Names(counts));
     }
 
-    private IEnumerable<Layer> Levels(string className, YamlNode node)
+    // Every level becomes a layer of its own, which adds 1 to each value the file says its levels count in.
+    private IEnumerable<Layer> Levels(string name, YamlNode node, IReadOnlyList<string> counts)
     {
         var levels = ByNumber(node);
         var topLevel = levels.Keys.DefaultIfEmpty().Max();
-        var classLevel = className.Replace(" ", "") + Keywords.Level;
+        IRule[] counters = [.. counts.Select(value => new ConstantRule(value, 1))];
 
         // A level the file skips still counts as a level.
         for (var level = 1; level <= topLevel; level++)
-        {
-            yield return ReadLayer(
-                $"{className} {level}",
-                PartContent(levels.GetValueOrDefault(level)),
-                new ConstantRule(Keywords.Level, 1),
-                new ConstantRule(classLevel, 1));
-        }
+            yield return ReadLayer($"{name} {level}", PartContent(levels.GetValueOrDefault(level)), counters);
     }
 
-    // 1 and 01 are two keys to YAML, and one level to a class.
+    // 1 and 01 are two keys to YAML, and one level.
     private Dictionary<int, YamlNode> ByNumber(YamlNode levels)
     {
         var byNumber = new Dictionary<int, YamlNode>();
@@ -79,7 +82,7 @@ internal class RuleFile : YamlFile
             part => Text(part.Key),
             part => ReadLayer($"{name} {Keywords.With} {Text(part.Key)}", PartContent(part.Value)));
 
-    // A level of a class and a part of a layer hold the same things.
+    // A level and a part of a layer hold the same things.
     private YamlMappingNode PartContent(YamlNode? node) =>
         node is null or YamlScalarNode { Value: "" }
             ? new YamlMappingNode()

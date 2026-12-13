@@ -89,18 +89,18 @@ public class RuleFileTests
     }
 
     [Test]
-    public void ClassCountsItsOwnLevels()
+    public void EveryLevelAddsOneToWhatItsLayerCounts()
     {
         var rules = Rulebook.Parse("""
             name: Base
-            sheet:
-              Level: 0
             ---
             name: Monk
+            counts: [Level, MonkLevel]
             levels:
               2:
             ---
             name: Rogue
+            counts: Level
             levels:
               1:
             """);
@@ -111,11 +111,27 @@ public class RuleFileTests
 
         character.Sheet["Level"].Should().Be(3);
         character.Sheet["MonkLevel"].Should().Be(2);
-        character.Sheet["RogueLevel"].Should().Be(1);
+        character.Sheet.Defines("RogueLevel").Should().BeFalse("the Rogue counts in Level only");
     }
 
     [Test]
-    public void SheetInsideAClassIsRejected()
+    public void LevelsCountNothingUnlessTheFileSaysSo()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            ---
+            name: Monk
+            levels:
+              1:
+            """);
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Monk 1"));
+
+        character.Sheet.Values.Should().BeEmpty("the engine names no value of its own");
+    }
+
+    [Test]
+    public void SheetNextToLevelsIsRejected()
     {
         var parsing = () => Rulebook.Parse("""
             name: Monk
@@ -125,8 +141,19 @@ public class RuleFileTests
               1:
             """);
 
-        parsing.Should().Throw<RuleFileException>()
-            .WithMessage("rules, line 1: a class has only 'name' and 'levels'; everything else goes inside a level.");
+        parsing.Should().Throw<RuleFileException>().WithMessage(
+            "rules, line 2: next to 'levels' go only 'name' and 'counts'; everything else goes inside a level.");
+    }
+
+    [Test]
+    public void CountsWithoutLevelsIsRejected()
+    {
+        var parsing = () => Rulebook.Parse("""
+            name: Dwarf
+            counts: Level
+            """);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage("rules, line 2: 'counts' goes only next to 'levels'.");
     }
 
     [TestCase("1", "rules, line 5: Duplicate key 1", Description = "YAML itself refuses one key twice")]

@@ -17,6 +17,7 @@ public class CharacterFileTests
               Stealth: 0
             ---
             name: Priest
+            counts: [Level, PriestLevel]
             levels:
               1:
                 choose:

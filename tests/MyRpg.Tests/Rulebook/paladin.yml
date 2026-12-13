@@ -1,5 +1,6 @@
 # Placeholder rules carried over from MyDnD, not the real Paladin.
 name: Paladin
+counts: Level
 levels:
   1:
     sheet:

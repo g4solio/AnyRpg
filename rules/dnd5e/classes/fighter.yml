@@ -30,6 +30,7 @@ features:
   Proficiencies: All armor and shields. Simple and martial weapons.
 ---
 name: Fighter
+counts: [Level, FighterLevel]
 levels:
   1:
     sheet:

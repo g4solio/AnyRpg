@@ -126,6 +126,7 @@ public class HowManyToPickTests
           Blessings: 0
         ---
         name: Priest
+        counts: [Level, PriestLevel]
         levels:
           1:
             choose:

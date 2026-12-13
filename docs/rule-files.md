@@ -15,7 +15,8 @@ The rules of a game are plain YAML files. This page holds the ideas behind them 
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
 | [`stacks`](#picking-the-same-layer-more-than-once) | a layer | The layer can be picked more than once, by one choice or by several. |
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
-| [`levels`](#classes) | a layer | A class, written level by level. |
+| [`levels`](#levels) | a layer | The layer is written level by level, like a class. |
+| [`counts`](#levels) | a layer with `levels` | The values every level adds 1 to. |
 
 Everything else in a rule file is a name the author picks: of a layer, a value, a feature, a check, a choice or a group.
 
@@ -327,6 +328,7 @@ that names its group, without touching the layers that ask.
 
 ```yaml
 name: Cleric
+counts: [Level, ClericLevel]
 levels:
   1:
     choose:
@@ -430,12 +432,14 @@ and the tradition grows as the Monk gains levels.
 - A layer picked for the choice of a part brings its own choices, but none of its own parts.
 - A part that names no layer is an error when the rules are read.
 
-## Classes
+## Levels
 
-A class is written level by level. Every level becomes a layer of its own, named after the class: "Monk 2".
+A layer can be written level by level, like a class. Every level becomes a layer of its own, named after it: "Monk 2".
+`counts` names the values every level adds 1 to.
 
 ```yaml
 name: Monk
+counts: [Level, MonkLevel]
 levels:
   1:
     sheet:
@@ -448,11 +452,23 @@ levels:
   3:
 ```
 
-- A level holds `sheet`, `features`, `checks` and `choose`. Nothing else goes next to `levels` but `name`.
-- Each level adds 1 to `Level`, and 1 to the level of its class: `MonkLevel` for "Monk",
-  without the spaces of a name of two words. That is why `KiPoints: MonkLevel` stays right
-  for a character with levels in two classes.
-- A character with no level has no `Level`. When the base layer reads it, start it there at 0.
+```
+  the file                             the layers     what `counts` adds to each
+
+  name: Monk                           Monk 1         Level 1, MonkLevel 1
+  counts: [Level, MonkLevel]   ==>     Monk 2         Level 1, MonkLevel 1
+  levels: 1, 2, 3                      Monk 3         Level 1, MonkLevel 1
+
+  A character with Monk 1, Monk 2 and Fighter 1:      Level 3, MonkLevel 2, FighterLevel 1
+```
+
+- A level holds `sheet`, `features`, `checks` and `choose`. Nothing else goes next to `levels` but `name` and `counts`.
+- `counts` takes one name, or a list. The names are the author's: the engine has no `Level` of its own.
+  A game with ranks and no total writes `counts: SwordRank`.
+- A value that one layer counts, like `MonkLevel`, keeps `KiPoints: MonkLevel` right for a character
+  with levels in two classes. A value that every class counts, like `Level`, is their total.
+- Without `counts` the levels add to no value: they are layers the character takes in order, and no more.
+- A character with no level has none of the counted values. When the base layer reads one, start it there at 0.
 - A level that is empty, or that the file skips, is still a level.
 
 ## Patterns
@@ -548,6 +564,7 @@ choose:
     from: [Acrobatics Proficiency, Stealth Proficiency]
 ---
 name: Monk
+counts: [Level, MonkLevel]
 levels:
   1:
     sheet:
@@ -674,7 +691,8 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A level that is not a whole number from 1 | `a level must be a number, starting from 1.` |
 | One level written twice, as `1` and as `01` | `level 1 is written twice.` |
 | A `pick` written as a number that is not whole, or below 1 | `'pick' must be a number, starting from 1.` |
-| A class with more than `name` and `levels` | `a class has only 'name' and 'levels'; everything else goes inside a level.` |
+| Something next to `levels` that is not `name` or `counts` | `next to 'levels' go only 'name' and 'counts'; everything else goes inside a level.` |
+| `counts` in a layer that has no `levels` | `'counts' goes only next to 'levels'.` |
 | The same key twice in one place | `Duplicate key Strength` |
 | YAML that cannot be read | What the YAML reader says. |
 
