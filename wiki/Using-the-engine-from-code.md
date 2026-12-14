@@ -53,7 +53,7 @@ monk.Remove(rules.Layer("Leather Armor"));
 | Member | What it does |
 |---|---|
 | `new Character(baseLayer)` | A character with nothing but the base layer, which says where every value starts. |
-| `Set(value, amount)` | A number the player types in. It adds to where the base layer starts the value. Setting it again replaces it. An `ArgumentException` for a name that is empty or only spaces, infinity or not-a-number. |
+| `Set(value, amount)` | A number the player types in. It adds to where the base layer starts the value. Setting it again replaces it. An `ArgumentException` for a name that is empty or only spaces, infinity or not-a-number. `Set` takes any other name, but a character file refuses a value no layer of the rule files gives: start it in a layer, like `Gold: 0`, or the character is written and cannot be read back. |
 | `Describe(name, text)` | A text the player writes about the character, like its name. No rule reads it, and the sheet stays as it is. Describing again replaces the text, and a text that is empty or only spaces takes it away. Line ends are kept as `\n`. An `ArgumentException` for a name that is empty or only spaces. |
 | `Add(layer)` | Gives the character a layer: a race, a class level, an item. The same layer can be added more than once. |
 | `Remove(layer)` | Takes off the last layer of that name that `Add` gave. An `ArgumentException` if there is none. |
@@ -131,7 +131,7 @@ var again = CharacterFile.Load("monk.yml", rules);
 
 | Member | What it does |
 |---|---|
-| `CharacterFile.Write(character)` | The character as text: its base layer, the texts about it, the numbers typed in, its layers and its picks. |
+| `CharacterFile.Write(character)` | The character as text: its base layer, the texts about it, the numbers typed in, its layers and its picks. It writes any number typed in with `Set`, also one that no layer of the rule files gives, which `Load` and `Read` then refuse. |
 | `CharacterFile.Load(file, rules)` | The character back from its file, with the layers of the rulebook. |
 | `CharacterFile.Read(yaml, rules)` | The same from text held in a string. A mistake names `character` in place of a file. |
 | `character.Restore(choice, picks)` | Puts back a saved answer. Unlike `Choose`, it takes one that no longer fits; `OpenChoices` then lists its choice. |
@@ -228,6 +228,8 @@ var load = sheet["Parcels"];  // 7
   It never writes to the sheet. What it reads shows in the `Reads` of its steps.
 - A rule must give the same answer for the same sheet, and must not add a value to itself.
 - `ConstantRule(value, amount)` adds a fixed amount: it is how the numbers typed in reach the sheet.
+- A rule written in C# can read a value no rule file gives, but a character file refuses a number typed in
+  for such a value. When the player types it in, start it in a layer of the rule files too, like `Luck: 0`.
 - A `Feature` of a layer made in C# can follow the sheet too: give it `Describe`, which gets the settled sheet
   and answers with the description. Without it the description stays as it is.
 - A `Feature` can hold only at times: give it `Condition`, which gets the settled sheet and answers yes or no.

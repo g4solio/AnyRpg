@@ -145,7 +145,9 @@ Every value a formula reads must start in a layer. The engine looks for it twice
 - When the rules are read, the layers of every file count. A name none of them gives is most likely a typo.
 - A number the player types in does not count. It adds to where the value starts,
   so a score the player types in needs its line in a layer too, like `Constitution: 0`.
-  A [character file](#character-files) that types in a value no layer gives is refused: no rule could read it.
+  A [character file](#character-files) that types in a value no layer gives is refused, as most likely a typo:
+  no formula of the rule files could read it. A value typed in for a rule written in C#, or only to be shown,
+  needs its line in a layer too, like `Luck: 0`.
 - When a sheet is worked out, only the layers of the character count.
   When a rule reads a value that only some layers give, start the value at 0 in the base layer.
 

@@ -58,8 +58,8 @@ public static class CharacterFile
     }
 
     /// <summary>
-    /// Reads a character back, with the layers of the rulebook. A name the rulebook does not have
-    /// and a pick its choice can never take are mistakes, reported with their line.
+    /// Reads a character back, with the layers of the rulebook. A name the rulebook does not have,
+    /// a value no layer gives and a pick its choice can never take are mistakes, reported with their line.
     /// An answer that no longer fits is read as it is: <see cref="Character.OpenChoices"/> says so.
     /// </summary>
     public static Character Read(string yaml, Rulebook rules) => new Reader(rules, NoFile).Read(yaml);
@@ -170,7 +170,8 @@ public static class CharacterFile
         private Layer Layer(YamlNode name) =>
             _rules.Find(Text(name)) ?? throw Problem(name, $"'{Text(name)}' is no layer.");
 
-        // No rule could read a value no layer gives, so the name is most likely a typo.
+        // No formula of the rule files can read a value no layer gives, so the name is most likely a typo.
+        // A value typed in for a rule written in C#, or only to be shown, needs its line in a layer too.
         private string Value(YamlNode name) =>
             _rules.Gives(Text(name)) ? Text(name) : throw Problem(name, $"no layer defines '{Text(name)}'.");
 
