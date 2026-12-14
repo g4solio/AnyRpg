@@ -34,7 +34,7 @@ The decisions become a stack of layers, always in the same order:
 - A picked layer comes right after the layer that asked for it, and before the next one.
 - The numbers the player typed in are a layer too, named `Player`. Each one adds to its value.
 - Then come the layers the player added, each followed by what was picked for it.
-- A part of a layer that waits for another layer comes right after that layer.
+- A part of a layer that waits for another layer comes after that layer and what was picked for it.
   The couriers have none; the [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#parts-that-wait-for-another-layer) shows one.
 
 The order of the stack changes no number. It is the order in which the steps, the features and the failed checks are listed.
@@ -58,9 +58,9 @@ that reads Grit, and Stamina still follows it.
 This has two costs:
 
 - A value must not be added to itself, like `Stamina: { add: Stamina }`. Every pass would make it bigger.
-  After 20 passes the engine gives up, and names the values that keep changing.
+  Once it has made one pass more than the sheet has values, and at least 20, the engine gives up, and names the values that keep changing.
 - A change moves one step along a chain of values in each pass. Here the chain is short: Grit, then Stamina and Load.
-  A chain of 20 values, each reading the one before, would not settle in 20 passes.
+  A chain settles in as many passes as it has values, so it settles before the engine gives up, up to a chain of 999 values.
 
 ## 3. Inside one value
 
@@ -124,7 +124,7 @@ These mistakes stop the work. They show the first time a sheet is worked out:
   A value that no layer of the rules gives, most likely a typo, is found earlier, when the rules are read.
 - A rule gives an amount that is not a number, like `0 / 0`, or an infinite one, like `1 / 0`.
   The message names the layer, the rule and the value.
-- The sheet does not settle in 20 passes. The message names the values still changing.
+- The sheet does not settle: it still changes after one pass more than it has values, and at least 20 passes. The message names the values still changing.
 - A formula cannot be worked out, like one that puts a text where a number belongs.
   The message names the file and the line of the formula.
   A function given the wrong count of numbers is found earlier, when the rules are read.

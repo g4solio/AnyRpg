@@ -47,6 +47,39 @@ public class PartTests
     }
 
     [Test]
+    public void PartJoinsAfterWhatWasPickedForTheLayerItWaitsFor()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            sheet:
+              Armor: 0
+            ---
+            name: Knight
+            sheet:
+              Armor: { add: 1 }
+            choose:
+              Order:
+                pick: 1
+                from: Oath
+            ---
+            name: Oath
+            sheet:
+              Armor: { add: 2 }
+            with:
+              Knight:
+                sheet:
+                  Armor: { add: 3 }
+            """);
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Knight"));
+
+        character.Choose(character.OpenChoices.Single(), rules.Layer("Oath"));
+
+        character.Sheet.Explain("Armor").Select(step => step.Source)
+            .Should().Equal("Base", "Knight", "Knight: Oath", "Oath with Knight");
+    }
+
+    [Test]
     public void PartThatWaitsForNoLayerIsReportedWhenTheRulesAreRead()
     {
         var parsing = () => Rulebook.Parse("""
