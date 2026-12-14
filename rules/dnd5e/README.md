@@ -16,6 +16,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
 - `classes/champion.yml`: the Fighter's martial archetype. It is in the group `Martial Archetype`, and its parts join with Fighter 3, 7, 10, 15 and 18.
+- `classes/wizard.yml`: the Wizard, levels 1 to 20, and `Wizard as first class`. Its spellcasting is numbers: spell slots, cantrips known, spells prepared, save DC and attack bonus.
+- `classes/school-of-evocation.yml`: the Wizard's arcane tradition. It is in the group `Arcane Tradition`, and its parts join with Wizard 2, 6, 10 and 14.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other; it asks for its subrace with a choice.
 - `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside.
@@ -30,18 +32,19 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 | Choice | Asked by | Offers |
 |---|---|---|
-| First Class | `Base` | `Monk as first class`, `Fighter as first class` |
-| Skills | `Monk as first class`, `Fighter as first class` | two of the skills of that class |
+| First Class | `Base` | `Monk as first class`, `Fighter as first class`, `Wizard as first class` |
+| Skills | `Monk as first class`, `Fighter as first class`, `Wizard as first class` | two of the skills of that class |
 | Subrace | `Dwarf` | the group `Dwarf Subrace`: `Hill Dwarf` |
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
 | Monastic Tradition | `Monk 3` | the group `Monastic Tradition` |
 | Martial Archetype | `Fighter 3` | the group `Martial Archetype` |
-| Ability Score Improvement | `Monk 4`, 8, 12, 16 and 19; `Fighter 4`, 6, 8, 12, 14, 16 and 19 | two of the group `Ability Increase` |
+| Arcane Tradition | `Wizard 2` | the group `Arcane Tradition` |
+| Ability Score Improvement | `Monk 4`, 8, 12, 16 and 19; `Fighter 4`, 6, 8, 12, 14, 16 and 19; `Wizard 4`, 8, 12, 16 and 19 | two of the group `Ability Increase` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
-- `Level`, and the levels of each class, `MonkLevel` and `FighterLevel`. Each class says with `counts` that its levels add to both.
+- `Level`, and the levels of each class, `MonkLevel`, `FighterLevel` and `WizardLevel`. Each class says with `counts` that its levels add to both.
   `Proficiency` follows `Level`.
 - The saving throws `StrengthSave` to `CharismaSave`, with `StrengthSaveProficiency` to `CharismaSaveProficiency`: 0 not proficient, 1 proficient.
 - The skills `Acrobatics` to `Survival`, with `AcrobaticsProficiency` to `SurvivalProficiency`: 0 none, 1 proficient, 2 expertise.
@@ -53,10 +56,16 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete` and `SurvivorHealing`.
+- What the Wizard casts with: `SpellSlots1` to `SpellSlots9`, the slots of each spell level,
+  `WizardCantrips`, `WizardSpellsPrepared`, `WizardSpellSaveDC` and `WizardSpellAttack`.
+  The slots belong to no class by name; what follows the casting ability does, since another class casts with another.
   Such a value is not on the sheet before the level that gives it.
 
 ## Not modelled yet
 - The rest of the SRD: the other races and classes, backgrounds, feats and spells.
+- The spells of a wizard: how many it knows, prepares and can cast are numbers, and which ones is not on the sheet.
+- Spell slots with two caster classes: the rules read one table by the sum of their levels.
+  The Wizard is the only caster class, and writes its slots level by level. A second one has to move them out of the classes.
 - Proficiencies that are not numbers: weapons, armor, tools, instruments and languages are only described in words.
 - Fighting styles other than Defense: their bonus is on attack and damage rolls, which are not on the sheet.
 - Weapons and the rest of the equipment: attack and damage rolls are not on the sheet.
