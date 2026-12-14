@@ -176,8 +176,8 @@ Three kinds say more, and catching `MistakeException` catches them too:
 
 | Exception | Thrown by | For |
 |---|---|---|
-| `RuleFileException` | `Rulebook.Load`, `Rulebook.Parse`, `CharacterFile.Load`, `CharacterFile.Read` | A mistake in a file, with its line: also a formula that calls a function that does not exist, or reads a value no layer of the rules gives. `Rulebook.Load` names the file from the rulebook folder, and `CharacterFile.Load` names it without its folder. `Parse` names `rules` and `Read` names `character`: they are given text, so the message cannot tell which file it was. |
-| `RuleFileException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A formula that can be read but cannot be worked out, like one that gives a function too few numbers. The message has the file and the line of the formula. |
+| `RuleFileException` | `Rulebook.Load`, `Rulebook.Parse`, `CharacterFile.Load`, `CharacterFile.Read` | A mistake in a file, with its line: also a formula that calls a function that does not exist, gives a function the wrong count of numbers, or reads a value no layer of the rules gives. `Rulebook.Load` names the file from the rulebook folder, and `CharacterFile.Load` names it without its folder. `Parse` names `rules` and `Read` names `character`: they are given text, so the message cannot tell which file it was. |
+| `RuleFileException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A formula that can be read but cannot be worked out, like one that puts a text where a number belongs. The message has the file and the line of the formula. |
 | `UndefinedValueException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that read a value no layer of the character gives. |
 | `SheetDidNotSettleException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that do not settle. Its `StillChanging` names the values. |
 | `MistakeException` alone | `Rulebook.Load`, `Rulebook.Parse` | Two layers of one name, or a name that leads to no layer. |

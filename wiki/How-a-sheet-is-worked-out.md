@@ -124,8 +124,9 @@ These mistakes stop the work. They show the first time a sheet is worked out:
 - A rule gives an amount that is not a number, like `0 / 0`, or an infinite one, like `1 / 0`.
   The message names the layer, the rule and the value.
 - The sheet does not settle in 20 passes. The message names the values still changing.
-- A formula cannot be worked out, like one that gives a function too few numbers.
+- A formula cannot be worked out, like one that puts a text where a number belongs.
   The message names the file and the line of the formula.
+  A function given the wrong count of numbers is found earlier, when the rules are read.
 
 Only the finished sheet is judged. The first pass reads every value as 0, and a formula that divides by one there,
 or fails in another way, is no mistake if it comes out right in the end.

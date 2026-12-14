@@ -129,11 +129,11 @@ public class FeatureTests
     [Test]
     public void DescriptionThatCannotBeWorkedOutIsReportedWithItsLine()
     {
-        var character = CharacterWith("Regain {floor()} hit points.");
+        var character = CharacterWith("Regain {true + 1} hit points.");
 
         character.Invoking(c => c.Sheet)
             .Should().Throw<RuleFileException>()
-            .WithMessage("rules, line 5: 'floor()' cannot be worked out: *");
+            .WithMessage("rules, line 5: 'true + 1' cannot be worked out: *");
     }
 
     [Test]

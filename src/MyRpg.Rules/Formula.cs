@@ -1,6 +1,7 @@
 using System.Globalization;
 using MyRpg.Core;
 using NCalc;
+using NCalc.Exceptions;
 using NCalc.Helpers;
 
 namespace MyRpg.Rules;
@@ -27,7 +28,7 @@ public class Formula
         _file = file;
         _line = line;
 
-        var formula = Parse();
+        var formula = Parse(text);
         if (formula.HasErrors())
             throw new RuleFileException(file, line, $"'{text}' is not a valid formula.");
 
@@ -35,6 +36,9 @@ public class Formula
         var unknown = formula.GetFunctionNames().FirstOrDefault(name => !Functions.Contains(name));
         if (unknown != null)
             throw new RuleFileException(file, line, $"'{text}' calls '{unknown}', which is no function.");
+
+        foreach (var call in formula.LogicalExpression!.Accept(new FunctionCalls()))
+            RefuseWrongCount(call);
     }
 
     public double Number(SheetReader sheet) => WorkOut(sheet, Convert.ToDouble);
@@ -52,17 +56,32 @@ public class Formula
     /// </summary>
     internal void RefuseReadsOutside(IReadOnlySet<string> values)
     {
-        var unknown = Parse().GetParameterNames().FirstOrDefault(name => !values.Contains(name));
+        var unknown = Parse(_text).GetParameterNames().FirstOrDefault(name => !values.Contains(name));
         if (unknown != null)
             throw new RuleFileException(_file, _line, $"'{_text}' reads '{unknown}', which no layer defines.");
     }
 
-    // A formula can be read and still fail once it has a sheet:
-    // a function given too few numbers, a text where a number belongs.
+    // Only the formula library knows how many numbers a function takes, so it is asked:
+    // it works the call out with 1 in every place, where nothing but the count can be wrong.
+    private void RefuseWrongCount(Function call)
+    {
+        var ones = string.Join(", ", Enumerable.Repeat(1, call.Parameters.Count));
+
+        try
+        {
+            Parse($"{call.Identifier.Name}({ones})").Evaluate();
+        }
+        catch (NCalcEvaluationException refusal)
+        {
+            throw new RuleFileException(_file, _line, $"'{_text}' cannot be worked out: {refusal.Message}", refusal);
+        }
+    }
+
+    // A formula can be read and still fail once it has a sheet: a text where a number belongs.
     // Only the formula library runs in here, so whatever it throws is a mistake in the formula.
     private T WorkOut<T>(SheetReader sheet, Func<object?, IFormatProvider, T> read)
     {
-        var expression = Parse();
+        var expression = Parse(_text);
         expression.EvaluateParameter += (name, args) => args.Result = sheet[name];
 
         try
@@ -76,6 +95,6 @@ public class Formula
     }
 
     // Invariant culture, so a rule file means the same on every machine.
-    private Expression Parse() =>
-        new(_text, ExpressionOptions.IgnoreCaseAtBuiltInFunctions) { CultureInfo = CultureInfo.InvariantCulture };
+    private static Expression Parse(string text) =>
+        new(text, ExpressionOptions.IgnoreCaseAtBuiltInFunctions) { CultureInfo = CultureInfo.InvariantCulture };
 }

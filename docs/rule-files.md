@@ -155,6 +155,7 @@ A formula can use numbers, the names of values, `+ - * /`, brackets and these fu
 `/` does not round: `7 / 2` is 3.5, and `floor(7 / 2)` is 3.
 
 A function that does not exist, like `flor`, is refused when the rules are read.
+So is a function given the wrong count of numbers, like `max(Level)`: `min` and `max` take exactly two.
 
 ## Operations
 
@@ -734,6 +735,7 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A line of `sheet` with no operation, or two | `expected exactly one of: add, at_least, at_most.` |
 | A formula that cannot be read | `'10 +' is not a valid formula.` |
 | A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
+| A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or braces inside braces | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
@@ -768,7 +770,7 @@ When a sheet is worked out:
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
 | A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
 | The sheet does not stop changing | `The sheet did not settle after 20 passes. Still changing: HP. A rule probably adds back a value it reads.` |
-| A formula that can be read but not worked out, like one that gives a function too few numbers | `base.yml, line 12: 'floor()' cannot be worked out: Floor() takes exactly 1 argument` |
+| A formula that can be read but not worked out, like one that puts a text where a number belongs | `base.yml, line 12: 'Level + 'one'' cannot be worked out: The input string 'one' was not in a correct format.` |
 
 The last one names the file and the line of the formula, and ends with what the formula library says.
 A formula of a check, of a `pick` and of a description is reported the same way.
