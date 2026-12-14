@@ -1,0 +1,157 @@
+namespace MyRpg.Tests;
+
+public class WizardTests
+{
+    // The Wizard table of the SRD: level, proficiency bonus, cantrips known, spell slots of level 1 to 9.
+    [TestCase(1, 2, 3, new[] { 2, 0, 0, 0, 0, 0, 0, 0, 0 })]
+    [TestCase(2, 2, 3, new[] { 3, 0, 0, 0, 0, 0, 0, 0, 0 })]
+    [TestCase(3, 2, 3, new[] { 4, 2, 0, 0, 0, 0, 0, 0, 0 })]
+    [TestCase(4, 2, 4, new[] { 4, 3, 0, 0, 0, 0, 0, 0, 0 })]
+    [TestCase(5, 3, 4, new[] { 4, 3, 2, 0, 0, 0, 0, 0, 0 })]
+    [TestCase(6, 3, 4, new[] { 4, 3, 3, 0, 0, 0, 0, 0, 0 })]
+    [TestCase(7, 3, 4, new[] { 4, 3, 3, 1, 0, 0, 0, 0, 0 })]
+    [TestCase(8, 3, 4, new[] { 4, 3, 3, 2, 0, 0, 0, 0, 0 })]
+    [TestCase(9, 4, 4, new[] { 4, 3, 3, 3, 1, 0, 0, 0, 0 })]
+    [TestCase(10, 4, 5, new[] { 4, 3, 3, 3, 2, 0, 0, 0, 0 })]
+    [TestCase(11, 4, 5, new[] { 4, 3, 3, 3, 2, 1, 0, 0, 0 })]
+    [TestCase(12, 4, 5, new[] { 4, 3, 3, 3, 2, 1, 0, 0, 0 })]
+    [TestCase(13, 5, 5, new[] { 4, 3, 3, 3, 2, 1, 1, 0, 0 })]
+    [TestCase(14, 5, 5, new[] { 4, 3, 3, 3, 2, 1, 1, 0, 0 })]
+    [TestCase(15, 5, 5, new[] { 4, 3, 3, 3, 2, 1, 1, 1, 0 })]
+    [TestCase(16, 5, 5, new[] { 4, 3, 3, 3, 2, 1, 1, 1, 0 })]
+    [TestCase(17, 6, 5, new[] { 4, 3, 3, 3, 2, 1, 1, 1, 1 })]
+    [TestCase(18, 6, 5, new[] { 4, 3, 3, 3, 3, 1, 1, 1, 1 })]
+    [TestCase(19, 6, 5, new[] { 4, 3, 3, 3, 3, 2, 1, 1, 1 })]
+    [TestCase(20, 6, 5, new[] { 4, 3, 3, 3, 3, 2, 2, 1, 1 })]
+    public void Table(int level, int proficiency, int cantrips, int[] spellSlots)
+    {
+        var sheet = Wizard(level).Sheet;
+
+        sheet["Level"].Should().Be(level);
+        sheet["Proficiency"].Should().Be(proficiency);
+        sheet["WizardCantrips"].Should().Be(cantrips);
+        Enumerable.Range(1, 9).Select(slot => (int)sheet.ValueOrZero($"SpellSlots{slot}")).Should().Equal(spellSlots);
+    }
+
+    [Test]
+    public void HitPoints()
+    {
+        var firstLevel = Wizard(1);
+        firstLevel.Set("Constitution", 14);
+
+        firstLevel.Sheet["HP"].Should().Be(8, "6 + 2 Constitution");
+
+        var fifthLevel = Wizard(5);
+        fifthLevel.Set("Constitution", 14);
+
+        fifthLevel.Sheet["HP"].Should().Be(32, "6 + 4 levels * 4 + 5 levels * 2 Constitution");
+    }
+
+    [Test]
+    public void SavingThrows()
+    {
+        var wizard = Wizard(5);
+        wizard.Set("Intelligence", 16);
+        wizard.Set("Wisdom", 14);
+        wizard.Set("Strength", 16);
+
+        wizard.Sheet["IntelligenceSave"].Should().Be(6, "proficient: 3 + 3");
+        wizard.Sheet["WisdomSave"].Should().Be(5, "proficient: 2 + 3");
+        wizard.Sheet["StrengthSave"].Should().Be(3, "not proficient");
+    }
+
+    [Test]
+    public void Skills()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var wizard = Wizard(1);
+        wizard.Set("Intelligence", 16);
+        var skills = wizard.ChoiceNamed("Skills");
+        rules.Options(skills).Should().HaveCount(6, "the Wizard picks from six of the eighteen skills");
+
+        wizard.Choose(skills, rules.Layer("Arcana Proficiency"), rules.Layer("Investigation Proficiency"));
+
+        wizard.Sheet["Arcana"].Should().Be(5, "3 Intelligence + 2 proficiency");
+    }
+
+    [Test]
+    public void Spellcasting()
+    {
+        var wizard = Wizard(5);
+        wizard.Set("Intelligence", 16);
+
+        wizard.Sheet["WizardSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Intelligence");
+        wizard.Sheet["WizardSpellAttack"].Should().Be(6, "3 proficiency + 3 Intelligence");
+        wizard.Sheet["WizardSpellsPrepared"].Should().Be(8, "3 Intelligence + 5 levels");
+        wizard.DescriptionOf("Spellcasting").Should().Contain("holds 14 wizard spells", "6 + 2 for each level after the first");
+    }
+
+    [Test]
+    public void AtLeastOneSpellIsPrepared()
+    {
+        var wizard = Wizard(1);
+        wizard.Set("Intelligence", 8);
+
+        wizard.Sheet["WizardSpellsPrepared"].Should().Be(1, "-1 Intelligence + 1 level would be 0");
+    }
+
+    [Test]
+    public void ArcaneRecoverySaysHowMuchItRecovers()
+    {
+        Wizard(1).DescriptionOf("Arcane Recovery").Should().Contain("up to 1,");
+        Wizard(5).DescriptionOf("Arcane Recovery").Should().Contain("up to 3,", "half the level, rounded up");
+    }
+
+    [Test]
+    public void AbilityScoreImprovements()
+    {
+        Wizard(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+            .Should().Be(5, "levels 4, 8, 12, 16 and 19");
+    }
+
+    [Test]
+    public void SecondClassAsksForIntelligence()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var wizard = Wizard(1);
+        wizard.Set("Intelligence", 12);
+        wizard.Set("Strength", 13);
+        wizard.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
+
+        wizard.Add(rules.Layer("Fighter 1"));
+        wizard.FailedChecks().Should().Equal("Wizard 1: Wizard with another class needs Intelligence 13");
+    }
+
+    [Test]
+    public void EvocationFeaturesComeWithTheWizardLevels()
+    {
+        Wizard(2).FeatureNames().Should().NotContain("Sculpt Spells", "no tradition is picked");
+
+        Evoker(2).FeatureNames().Should().Contain(["Evocation Savant", "Sculpt Spells"]).And.NotContain("Potent Cantrip");
+        Evoker(6).FeatureNames().Should().Contain("Potent Cantrip").And.NotContain("Empowered Evocation");
+        Evoker(10).FeatureNames().Should().Contain("Empowered Evocation").And.NotContain("Overchannel");
+        Evoker(14).FeatureNames().Should().Contain("Overchannel");
+    }
+
+    [Test]
+    public void EmpoweredEvocationSaysHowMuchItAdds()
+    {
+        var evoker = Evoker(10);
+        evoker.Set("Intelligence", 18);
+
+        evoker.DescriptionOf("Empowered Evocation").Should().Contain("add 4 to");
+    }
+
+    private static Character Wizard(int level)
+    {
+        var rules = TestRulebook.Dnd5e();
+        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Wizard").WithLevels(rules, "Wizard", level);
+    }
+
+    private static Character Evoker(int level)
+    {
+        var wizard = Wizard(level);
+        wizard.Choose(wizard.ChoiceNamed("Arcane Tradition"), TestRulebook.Dnd5e().Layer("School of Evocation"));
+        return wizard;
+    }
+}

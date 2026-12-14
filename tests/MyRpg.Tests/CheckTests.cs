@@ -57,7 +57,7 @@ public class CheckTests
     }
 
     [Test]
-    public void EveryLevelRequiresTheOneBefore([Values("Fighter", "Monk")] string className)
+    public void EveryLevelRequiresTheOneBefore([Values("Fighter", "Monk", "Wizard")] string className)
     {
         var rules = TestRulebook.Dnd5e();
 
@@ -67,7 +67,7 @@ public class CheckTests
     }
 
     [Test]
-    public void FirstClassRequiresItsFirstLevel([Values("Fighter", "Monk")] string className)
+    public void FirstClassRequiresItsFirstLevel([Values("Fighter", "Monk", "Wizard")] string className)
     {
         var rules = TestRulebook.Dnd5e();
 
