@@ -261,6 +261,10 @@ public class SheetEngineTests
             sheet:
               Level: 4
               Luck: Round(Level, 10 / Missing)
+            ---
+            name: Amulet
+            sheet:
+              Missing: 1
             """);
         var character = new Character(rules.Layer("Base"));
 
@@ -277,12 +281,12 @@ public class SheetEngineTests
             sheet:
               Level: 4
               Mood: Luck + 1
-              Luck: flor(Level / 2)
+              Luck: floor()
             """);
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet).Should().Throw<Exception>()
-            .WithMessage("*flor*", "Luck has a rule, so 'nothing defines Luck' would send the author the wrong way");
+            .WithMessage("*floor()*", "Luck has a rule, so 'nothing defines Luck' would send the author the wrong way");
     }
 
     [Test]
@@ -344,22 +348,27 @@ public class SheetEngineTests
     }
 
     [Test]
-    public void ReadingAValueNothingDefinesIsAnError()
+    public void ReadingAValueNoLayerOfTheCharacterGivesIsAnError()
     {
         var rules = Rulebook.Parse("""
             name: Base
             sheet:
-              Dexterity: 0
-              AC: 10 + Dexterty
+              AC: 10 + Shield
+            ---
+            name: Buckler
+            sheet:
+              Shield: 1
             """);
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet)
             .Should().Throw<UndefinedValueException>()
-            .WithMessage("Base (AC: add 10 + Dexterty) reads 'Dexterty', which nothing defines.");
+            .WithMessage("Base (AC: add 10 + Shield) reads 'Shield', which nothing defines.");
+
+        character.Add(rules.Layer("Buckler"));
+        character.Sheet["AC"].Should().Be(11);
     }
 
-    [TestCase("flor(Level / 2)", "rules, line 4: 'flor(Level / 2)' cannot be worked out: Function not found. Name: flor")]
     [TestCase("floor()", "rules, line 4: 'floor()' cannot be worked out: *")]
     [TestCase("true + 1", "rules, line 4: 'true + 1' cannot be worked out: *")]
     public void FormulaThatCannotBeWorkedOutIsReportedWithItsLine(string formula, string problem)
@@ -381,13 +390,13 @@ public class SheetEngineTests
         var rules = Rulebook.Parse("""
             name: Base
             checks:
-              Lucky: flor(2) > 1
+              Lucky: floor() > 1
             """);
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet)
             .Should().Throw<RuleFileException>()
-            .WithMessage("rules, line 3: 'flor(2) > 1' cannot be worked out: Function not found. Name: flor");
+            .WithMessage("rules, line 3: 'floor() > 1' cannot be worked out: *");
     }
 
     [Test]
@@ -466,20 +475,22 @@ public class SheetEngineTests
     }
 
     [Test]
-    public void CheckReadingAValueNothingDefinesIsAnError()
+    public void CheckReadingAValueNoLayerOfTheCharacterGivesIsAnError()
     {
         var rules = Rulebook.Parse("""
             name: Base
-            sheet:
-              Strength: 0
             checks:
-              Strength is at most 20: Strenght <= 20
+              One shield at most: Shield <= 1
+            ---
+            name: Buckler
+            sheet:
+              Shield: 1
             """);
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet)
             .Should().Throw<UndefinedValueException>()
-            .WithMessage("Base (Strength is at most 20) reads 'Strenght', which nothing defines.");
+            .WithMessage("Base (One shield at most) reads 'Shield', which nothing defines.");
     }
 
     [Test]
@@ -491,6 +502,10 @@ public class SheetEngineTests
               Level: 4
             checks:
               Lucky: Round(Level, 10 / Missing) > 0
+            ---
+            name: Amulet
+            sheet:
+              Missing: 1
             """);
         var character = new Character(rules.Layer("Base"));
 

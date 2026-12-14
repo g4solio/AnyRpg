@@ -28,6 +28,9 @@ public class FormulaText
             .ToDictionary(formula => formula, formula => new Formula(formula, file, line));
     }
 
+    /// <summary>The formulas the text holds.</summary>
+    internal IEnumerable<Formula> Formulas => _formulas.Values;
+
     /// <summary>The text with every formula worked out on the sheet.</summary>
     public string On(SheetReader sheet) =>
         InBraces.Replace(_text, braces => _formulas[FormulaIn(braces)].Text(sheet));

@@ -115,7 +115,7 @@ foreach (var step in sheet.Explain("ArmorBase"))
 | `sheet.FailedChecks` | The checks the character does not keep: `Name`, and `Source`, the layer that asks it. |
 
 - The sheet is worked out the first time it is read after a change, and kept until the next `Set`, `Add`, `Remove`, `Choose` or `Restore`.
-- Working it out throws an `UndefinedValueException` when a rule reads a value no layer gives,
+- Working it out throws an `UndefinedValueException` when a rule reads a value no layer of the character gives,
   and a `SheetDidNotSettleException` when it does not settle in 20 passes. Its `StillChanging` names the values.
 - The `Source` of a step of a picked layer names the layer that asked too: `Base: Monk as first class`.
   The `Source` of a feature or of a check is the name of the layer alone.
@@ -150,11 +150,11 @@ and wants to answer with a message and not a stack trace, meets all of these:
 
 | Exception | Thrown by | For |
 |---|---|---|
-| `RuleFileException` | `Rulebook.Load`, `Rulebook.Parse`, `CharacterFile.Read` | A mistake in a file, with its line. `Load` names the file, from the rulebook folder. `Parse` names `rules` and `Read` names `character`: they are given text, so the message cannot tell which file it was. |
+| `RuleFileException` | `Rulebook.Load`, `Rulebook.Parse`, `CharacterFile.Read` | A mistake in a file, with its line: also a formula that calls a function that does not exist, or reads a value no layer of the rules gives. `Load` names the file, from the rulebook folder. `Parse` names `rules` and `Read` names `character`: they are given text, so the message cannot tell which file it was. |
 | `ArgumentException` | `Rulebook.Load`, `Rulebook.Parse` | Two layers of one name, or a name that leads to no layer. |
 | `IOException`, `UnauthorizedAccessException` | `Rulebook.Load`, and reading the character file | A folder or a file that cannot be opened. |
-| `RuleFileException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A formula that can be read but cannot be worked out, like one that calls a function that does not exist. The message has the file and the line of the formula. |
-| `UndefinedValueException`, `SheetDidNotSettleException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that read a value no layer gives, or that do not settle. |
+| `RuleFileException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A formula that can be read but cannot be worked out, like one that gives a function too few numbers. The message has the file and the line of the formula. |
+| `UndefinedValueException`, `SheetDidNotSettleException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that read a value no layer of the character gives, or that do not settle. |
 | `NotFiniteNumberException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A rule that gives an amount that is not a number, or an infinite one. |
 | `InvalidOperationException` | `OpenChoices`, `PicksAsked`, `Choose` | A choice that asks for a number of picks that is not whole, or below 0. |
 | `KeyNotFoundException` | `sheet[value]`, `rules.Layer(name)` | A name that is not there. |

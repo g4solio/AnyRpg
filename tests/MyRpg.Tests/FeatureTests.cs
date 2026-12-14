@@ -62,6 +62,9 @@ public class FeatureTests
     [TestCase("Regain {max(Level, {Level})} hit points.", "rules, line 5: '{' and '}' go in pairs around a formula.")]
     [TestCase("Regain {Level +} hit points.", "rules, line 5: 'Level +' is not a valid formula.")]
     [TestCase("Regain {} hit points.", "rules, line 5: '' is not a valid formula.")]
+    [TestCase("Regain {Levl} hit points.", "rules, line 5: 'Levl' reads 'Levl', which no layer defines.")]
+    [TestCase("Regain {flor(Level / 2)} hit points.",
+        "rules, line 5: 'flor(Level / 2)' calls 'flor', which is no function.")]
     public void MistakeInADescriptionIsReportedWithItsLineAsTheRulesAreRead(string description, string problem)
     {
         var reading = () => CharacterWith(description);
@@ -70,23 +73,23 @@ public class FeatureTests
     }
 
     [Test]
-    public void DescriptionReadingAValueNothingDefinesIsAnError()
+    public void DescriptionReadingAValueNoLayerOfTheCharacterGivesIsAnError()
     {
-        var character = CharacterWith("Regain 1d10 + {Levl} hit points.");
+        var character = CharacterWith("Regain 1d10 + {Missing} hit points.");
 
         character.Invoking(c => c.Sheet)
             .Should().Throw<UndefinedValueException>()
-            .WithMessage("Base (Second Wind) reads 'Levl', which nothing defines.");
+            .WithMessage("Base (Second Wind) reads 'Missing', which nothing defines.");
     }
 
     [Test]
     public void DescriptionThatCannotBeWorkedOutIsReportedWithItsLine()
     {
-        var character = CharacterWith("Regain {flor(Level / 2)} hit points.");
+        var character = CharacterWith("Regain {floor()} hit points.");
 
         character.Invoking(c => c.Sheet)
             .Should().Throw<RuleFileException>()
-            .WithMessage("rules, line 5: 'flor(Level / 2)' cannot be worked out: Function not found. Name: flor");
+            .WithMessage("rules, line 5: 'floor()' cannot be worked out: *");
     }
 
     [Test]
@@ -100,6 +103,7 @@ public class FeatureTests
     }
 
     // A character of base rules with one value, Level, and one feature, Second Wind, on line 5.
+    // Missing is a value of the Amulet, which the character has not.
     private static Character CharacterWith(string description)
     {
         var rules = Rulebook.Parse($"""
@@ -108,6 +112,10 @@ public class FeatureTests
               Level: 0
             features:
               Second Wind: {description}
+            ---
+            name: Amulet
+            sheet:
+              Missing: 1
             """);
 
         return new Character(rules.Layer("Base"));

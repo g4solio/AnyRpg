@@ -313,7 +313,11 @@ public class ConsoleProgramTests
         File.WriteAllText(Path.Combine(_rules, "helmet.yml"), """
             name: Helmet
             sheet:
-              Armor: { add: Toughnes }
+              Armor: { add: Padding }
+            ---
+            name: Lining
+            sheet:
+              Padding: 1
             """);
 
         var run = Run(_rules, CharacterFileWith("""
@@ -323,7 +327,7 @@ public class ConsoleProgramTests
             """));
 
         run.ExitCode.Should().Be(1);
-        Lines(run.Errors).Should().Equal("Helmet (Armor: add Toughnes) reads 'Toughnes', which nothing defines.");
+        Lines(run.Errors).Should().Equal("Helmet (Armor: add Padding) reads 'Padding', which nothing defines.");
     }
 
     [Test]

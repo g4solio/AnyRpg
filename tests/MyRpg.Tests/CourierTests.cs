@@ -127,17 +127,14 @@ public class CourierTests
         _courier.Sheet.Explain("Load").Select(step => step.Reads.Count).Should().Equal([1, 0], "the mule reads nothing");
     }
 
-    // Step 7: the two mistakes, each made in a copy of the rule files.
+    // Step 7: the two mistakes, each made in a copy of the rule files. Both show when the rules are read.
     [Test]
-    public void TypoInANameShowsWhenTheSheetIsWorkedOut()
+    public void TypoInANameShowsWhenTheRulesAreRead()
     {
-        var rules = CouriersWith("base.yml", "10 + Grit * 2", "10 + Grt * 2");
-        var courier = new Character(rules.Layer("Base"));
+        var reading = () => CouriersWith("base.yml", "10 + Grit * 2", "10 + Grt * 2");
 
-        var workingOut = () => courier.Sheet;
-
-        workingOut.Should().Throw<UndefinedValueException>()
-            .WithMessage("Base (Stamina: add 10 + Grt * 2) reads 'Grt', which nothing defines.");
+        reading.Should().Throw<RuleFileException>()
+            .WithMessage("base.yml, line 9: '10 + Grt * 2' reads 'Grt', which no layer defines.");
     }
 
     [Test]
