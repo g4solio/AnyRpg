@@ -236,7 +236,8 @@ features:
   no rule reads a description.
 - A description is worked out last, like a [check](#checks): it reads the finished numbers and changes none of them.
 - A number is written as it is, `4` or `0.5`. Round it in the formula where the text wants it whole: `{floor(Level / 2)}`.
-- `{` and `}` always go in pairs around a formula, so a description cannot show a brace.
+- To show a brace, write it twice: `Costs {{2}} coins.` shows `Costs {2} coins.`
+  Any other `{` and `}` go in pairs around a formula.
 - Put the description in quotes when it holds a colon followed by a space, or when it starts with `{`.
 
 ### A feature that holds only at times
@@ -735,7 +736,7 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A formula that cannot be read | `'10 +' is not a valid formula.` |
 | A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
-| A description with a `{` that is not closed, a `}` that was not opened, or braces inside braces | `'{' and '}' go in pairs around a formula.` |
+| A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
 | `stacks` that is not `true` or `false` | `expected true or false here.` |

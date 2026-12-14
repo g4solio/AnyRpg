@@ -108,6 +108,7 @@ Nothing else happens: the numbers stay as they are.
 The sheet lists the features of every layer, in the order of the stack, each with its layer.
 A description can hold formulas in braces, like `regain 1d10 + {FighterLevel} hit points`.
 They are worked out after the numbers have settled, like the checks, and change none of them.
+To show a brace, write it twice: `{{` shows `{`, and `}}` shows `}`.
 A feature can have an `if`, like one that asks for no armor. It is judged at the same time,
 and the sheet leaves the feature out while the `if` is false.
 
