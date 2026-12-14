@@ -129,24 +129,13 @@ public class Character
 
     /// <summary>
     /// Answers a choice. The picked layers join the character right after the layer that asked.
-    /// Choosing again replaces the earlier answer. The answer is judged in its place: a refused one changes nothing.
+    /// Choosing again replaces the earlier answer.
     /// </summary>
     public void Choose(Choice choice, params Layer[] picks)
     {
         var asked = Asked(choice);
-        var earlier = Picks(asked).ToArray();
+        RefuseAnswerThatDoesNotFit(asked, picks);
         Keep(asked, picks);
-
-        try
-        {
-            RefuseAnswerThatDoesNotFit(asked, picks);
-        }
-        catch
-        {
-            _picks[KeyOf(asked)] = earlier;
-            _sheet = null;
-            throw;
-        }
     }
 
     /// <summary>
@@ -164,9 +153,11 @@ public class Character
         Choices.FirstOrDefault(other => KeyOf(other) == KeyOf(choice))
         ?? throw new ArgumentException($"No layer of the character asks for {choice.Name} of {choice.Source}.");
 
-    // What Choose refuses and Restore takes: an answer that does not fit the character with the answer in place.
-    // So a pick that changes the count of its own choice counts, and the layers the answer replaces hold nothing.
+    // What Choose refuses and Restore takes: an answer that does not fit the character as it is now.
     // AnswerFits asks the same of an answer the character already keeps.
+    // ponytail: the answer is judged on the character as it is, with the earlier answer in place:
+    // a pick that changes the count of its own choice opens the choice again, and the choices of the layers
+    // the answer replaces still hold their picks. Judge it with the new answer in place if a rule needs that.
     private void RefuseAnswerThatDoesNotFit(Choice asked, Layer[] picks)
     {
         var count = PicksAsked(asked);

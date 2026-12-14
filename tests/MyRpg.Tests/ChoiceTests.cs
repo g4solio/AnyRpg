@@ -270,35 +270,6 @@ public class ChoiceTests
     }
 
     [Test]
-    public void AnswerCanPickALayerThatOnlyTheLayersItReplacesHold()
-    {
-        var rules = Rulebook.Parse("""
-            name: Base
-            choose:
-              Gift:
-                pick: 1
-                from: [Sword Gift, Shield]
-            ---
-            name: Sword Gift
-            choose:
-              Item:
-                pick: 1
-                from: Shield
-            ---
-            name: Shield
-            """);
-        var character = new Character(rules.Layer("Base"));
-        var shield = rules.Layer("Shield");
-        character.Choose(character.ChoiceNamed("Gift"), rules.Layer("Sword Gift"));
-        character.Choose(character.ChoiceNamed("Item"), shield);
-
-        character.Choose(character.ChoiceNamed("Gift"), shield);
-
-        character.Picks(character.ChoiceNamed("Gift")).Should().Equal(shield);
-        character.OpenChoices.Should().BeEmpty("Sword Gift and its Item go with the answer that is replaced");
-    }
-
-    [Test]
     public void ChoosingAgainReplacesTheAnswer()
     {
         _rogue.Choose(_rogue.ChoiceNamed("Hobby"), _rules.Layer("History Training"));
