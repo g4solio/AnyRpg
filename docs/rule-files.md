@@ -405,8 +405,8 @@ With a Wisdom modifier of 1:
   those are rules of the game, so the formula says them, with `floor`, `ceiling` or `max`.
 - A choice that asks for 0 is not open.
 - A formula that reads a value no layer gives is an error, like any other formula.
-- The number is read with what the choice has picked so far. A pick that changes the number of its own choice
-  opens the choice again.
+- The number is read with the answer in place, so a pick that changes the number of its own choice counts:
+  with `pick: 1 + Blessings`, an answer that holds a layer adding 1 to `Blessings` has 2 picks.
 
 ### Picking the same layer more than once
 
@@ -439,7 +439,8 @@ cannot be the one the Fighter took at level 1:
   Champion with Fighter 10   Additional Fighting Style   Defense Fighting Style   refused
 ```
 
-- Answering the same choice again is fine: the new answer replaces the old one and lets go of what it held.
+- Answering the same choice again is fine: the new answer replaces the old one and lets go of what it held,
+  and of what was picked for the layers it held.
 - A layer that stacks can go to as many choices as ask for it.
 - A layer the player adds without picking it, like a second dagger, belongs to no choice.
 - Answers are kept for a layer that is taken off. If one comes back holding a layer that another choice

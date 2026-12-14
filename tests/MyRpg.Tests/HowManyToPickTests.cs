@@ -101,19 +101,20 @@ public class HowManyToPickTests
     }
 
     [Test]
-    public void PickThatRaisesItsOwnCountOpensTheChoiceAgain()
+    public void PickThatRaisesItsOwnCountIsCountedInTheAnswer()
     {
         var rules = Prayers("1 + Blessings");
         var priest = new Character(rules.Layer("Base"));
         priest.Add(rules.Layer("Priest 1"));
         var prayers = priest.OpenChoices.Single();
 
-        priest.Choose(prayers, rules.Layer("Bless"));
-
-        priest.PicksAsked(prayers).Should().Be(2, "Bless adds to what the count reads");
-        priest.OpenChoices.Should().ContainSingle();
+        priest.Invoking(p => p.Choose(prayers, rules.Layer("Bless")))
+            .Should().Throw<ArgumentException>().WithMessage("Priest 1 asks for 2 Prayers, not 1.");
+        priest.Picks(prayers).Should().BeEmpty("a refused answer changes nothing");
 
         priest.Choose(prayers, rules.Layer("Bless"), rules.Layer("Light"));
+
+        priest.PicksAsked(prayers).Should().Be(2, "Bless adds to what the count reads");
         priest.OpenChoices.Should().BeEmpty();
     }
 

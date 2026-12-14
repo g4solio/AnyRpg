@@ -89,6 +89,7 @@ Two layers can ask choices of the same name, like the Ability Score Improvement 
   a layer the choice does not offer, the same layer twice unless it stacks,
   a layer that does not stack and that another choice already holds,
   and a pick that leads back to the layer that asked.
+  It judges the answer in place of the earlier one, and an answer it refuses changes nothing.
 - An answer no longer fits when the choice asks for another number of picks now,
   or when another choice holds one of its layers too. Its picks stay on the sheet until the player answers again.
 - `OpenChoices`, `PicksAsked` and `Choose` work out the sheet first, so a mistake in the rules shows there too.
