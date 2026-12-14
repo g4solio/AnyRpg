@@ -24,7 +24,8 @@ public static class Program
     /// </summary>
     public static int Run(string[] args, TextWriter output, TextWriter errors)
     {
-        if (args.Length < 2)
+        // An empty path is no path: .NET refuses it as a fault of the caller, and here the caller is a person.
+        if (args.Length < 2 || args.Take(2).Any(string.IsNullOrWhiteSpace))
         {
             errors.WriteLine(Usage);
             return 1;
@@ -33,7 +34,7 @@ public static class Program
         try
         {
             var rules = Rulebook.Load(args[0]);
-            var character = CharacterFile.Read(File.ReadAllText(args[1]), rules);
+            var character = CharacterFile.Load(args[1], rules);
             var values = args.Skip(2).ToList();
 
             var sections = values.Count == 0
@@ -43,12 +44,9 @@ public static class Program
             Print(output, sections);
             return 0;
         }
-        // A mistake in a file comes as many kinds of exception: the engine throws three of its own and three
-        // of .NET, a file that cannot be opened throws others, and a formula that fails lets through
-        // what its library throws.
-        // ponytail: so every exception is printed as its message, a fault of this program too, which loses
-        // its stack trace. Catch only the engine's exception once it has one for every mistake in a file.
-        catch (Exception problem)
+        // A mistake in what a person wrote, and a folder or a file that cannot be opened, are answered
+        // with their message. Anything else is a fault of this program, and keeps its stack trace.
+        catch (Exception problem) when (problem is MistakeException or IOException or UnauthorizedAccessException)
         {
             errors.WriteLine(problem.Message);
             return 1;
@@ -72,8 +70,11 @@ public static class Program
         ];
     }
 
+    // A value the sheet does not have is a mistake of whoever typed its name, answered like one in a file.
     private static Section StepsOf(Sheet sheet, string value) =>
-        new($"{value} {Text(sheet[value])}", Columns(sheet.Explain(value).Select(Cells)));
+        sheet.Defines(value)
+            ? new($"{value} {Text(sheet[value])}", Columns(sheet.Explain(value).Select(Cells)))
+            : throw new MistakeException($"The sheet has no value named '{value}'.");
 
     private static string[] Lines(Feature feature) =>
         [$"{feature.Name} ({feature.Source})", .. LinesOf(feature.Description).Select(line => $"  {line}")];

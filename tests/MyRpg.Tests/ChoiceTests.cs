@@ -410,7 +410,7 @@ public class ChoiceTests
               Stealth: { add: 2 }
             """);
 
-        parsing.Should().Throw<ArgumentException>()
+        parsing.Should().Throw<MistakeException>()
             .WithMessage("Rogue offers 'Stelth Training' for Skills, which is no layer and no group.");
     }
 }

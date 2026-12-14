@@ -36,7 +36,7 @@ var tiny = Rulebook.Parse("""
 | `rules.Options(choice)` | The layers a choice offers. |
 
 A mistake in the rules stops `Load` and `Parse`: a `RuleFileException` for a mistake in a file, with the file and the line,
-and an `ArgumentException` for two layers of one name, or a name that leads to no layer.
+and a `MistakeException` for two layers of one name, or a name that leads to no layer.
 The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) lists the messages.
 
 ## Make a character
@@ -126,45 +126,79 @@ foreach (var step in sheet.Explain("ArmorBase"))
 ```csharp
 File.WriteAllText("monk.yml", CharacterFile.Write(monk));
 
-var again = CharacterFile.Read(File.ReadAllText("monk.yml"), rules);
+var again = CharacterFile.Load("monk.yml", rules);
 ```
 
 | Member | What it does |
 |---|---|
 | `CharacterFile.Write(character)` | The character as text: its base layer, the texts about it, the numbers typed in, its layers and its picks. |
-| `CharacterFile.Read(yaml, rules)` | The character back, with the layers of the rulebook. |
+| `CharacterFile.Load(file, rules)` | The character back from its file, with the layers of the rulebook. |
+| `CharacterFile.Read(yaml, rules)` | The same from text held in a string. A mistake names `character` in place of a file. |
 | `character.Restore(choice, picks)` | Puts back a saved answer. Unlike `Choose`, it takes one that no longer fits; `OpenChoices` then lists its choice. |
 
 - The text holds what the player decided and no number of the sheet. The sheet is worked out again after reading,
   with the rules as they are then.
-- `Read` throws a `RuleFileException` that names `character` and the line: for a name the rulebook does not have,
-  an answer to a choice no layer of the character asks, and a pick its choice can never take.
+- `Load` throws a `RuleFileException` that names the file, without its folder, and the line: for a name the rulebook
+  does not have, an answer to a choice no layer of the character asks, and a pick its choice can never take.
 - An answer kept for a layer that was taken off is not written.
 - Keep the file out of the rulebook folder: `Rulebook.Load` reads every `.yml` and `.yaml` file there as rules.
 - The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#character-files) describes the file.
 
 ## Catch the mistakes
 
-A mistake in a file does not come as one kind of exception. A program that reads files a person wrote,
-and wants to answer with a message and not a stack trace, meets all of these:
+Whatever is wrong in what a person wrote, the rules or a character kept in a file, comes as a `MistakeException`.
+Its message is written for that person, so a program can show it as it is:
+
+```csharp
+try
+{
+    var rules = Rulebook.Load("rules/dnd5e");
+    var monk = CharacterFile.Load("monk.yml", rules);
+
+    Console.WriteLine(monk.Sheet["AC"]);
+}
+catch (MistakeException mistake)
+{
+    Console.Error.WriteLine(mistake.Message);
+}
+```
+
+```
+                       MistakeException
+                               |
+        +----------------------+---------------------------+
+        |                      |                           |
+RuleFileException   UndefinedValueException   SheetDidNotSettleException
+a file and a line   what read the value       the values still changing
+```
+
+Three kinds say more, and catching `MistakeException` catches them too:
 
 | Exception | Thrown by | For |
 |---|---|---|
-| `RuleFileException` | `Rulebook.Load`, `Rulebook.Parse`, `CharacterFile.Read` | A mistake in a file, with its line: also a formula that calls a function that does not exist, or reads a value no layer of the rules gives. `Load` names the file, from the rulebook folder. `Parse` names `rules` and `Read` names `character`: they are given text, so the message cannot tell which file it was. |
-| `ArgumentException` | `Rulebook.Load`, `Rulebook.Parse` | Two layers of one name, or a name that leads to no layer. |
-| `IOException`, `UnauthorizedAccessException` | `Rulebook.Load`, and reading the character file | A folder or a file that cannot be opened. |
+| `RuleFileException` | `Rulebook.Load`, `Rulebook.Parse`, `CharacterFile.Load`, `CharacterFile.Read` | A mistake in a file, with its line: also a formula that calls a function that does not exist, or reads a value no layer of the rules gives. `Rulebook.Load` names the file from the rulebook folder, and `CharacterFile.Load` names it without its folder. `Parse` names `rules` and `Read` names `character`: they are given text, so the message cannot tell which file it was. |
 | `RuleFileException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A formula that can be read but cannot be worked out, like one that gives a function too few numbers. The message has the file and the line of the formula. |
-| `UndefinedValueException`, `SheetDidNotSettleException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that read a value no layer of the character gives, or that do not settle. |
-| `NotFiniteNumberException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A rule that gives an amount that is not a number, or an infinite one. |
-| `InvalidOperationException` | `OpenChoices`, `PicksAsked`, `Choose` | A choice that asks for a number of picks that is not whole, or below 0. |
+| `UndefinedValueException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that read a value no layer of the character gives. |
+| `SheetDidNotSettleException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that do not settle. Its `StillChanging` names the values. |
+| `MistakeException` alone | `Rulebook.Load`, `Rulebook.Parse` | Two layers of one name, or a name that leads to no layer. |
+| `MistakeException` alone | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A rule that gives an amount that is not a number, or an infinite one. |
+| `MistakeException` alone | `OpenChoices`, `PicksAsked`, `Choose` | A choice that asks for a number of picks that is not whole, or below 0. |
+
+What is no mistake in what a person wrote stays an exception of .NET:
+
+| Exception | Thrown by | For |
+|---|---|---|
+| `IOException`, `UnauthorizedAccessException` | `Rulebook.Load`, `CharacterFile.Load` | A folder or a file that cannot be opened. |
 | `KeyNotFoundException` | `sheet[value]`, `rules.Layer(name)` | A name that is not there. |
-| `ArgumentException` | `Set`, `Remove`, `Choose`, `Restore` | A change the character refuses. |
+| `ArgumentException` | `Set`, `Describe`, `Remove`, `Choose`, `Restore` | A change the character refuses. |
+| Whatever it throws | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A rule written in C# that fails. |
 
 - A rule is read when the rules are loaded, but worked out only when the sheet is.
   So `Load` passing does not mean the sheet will: read `Sheet` inside the same `try`.
 - `OpenChoices` is worked out as it is walked, not when it is read. Walk it inside the `try` too,
   or keep it there as a list: `character.OpenChoices.ToList()`.
-- The console program catches every exception and prints its message. A program that has more to lose catches these by name.
+- The console program catches `MistakeException`, and the two for a folder or a file that cannot be opened,
+  and prints the message. Any other exception is a fault of the program, and keeps its stack trace.
 
 ## Layers written in C#
 

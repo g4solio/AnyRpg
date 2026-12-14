@@ -142,7 +142,7 @@ A character is kept as what the player decided, and read back with a rulebook:
 
 ```csharp
 File.WriteAllText("monk.yml", CharacterFile.Write(monk));
-var again = CharacterFile.Read(File.ReadAllText("monk.yml"), rules);
+var again = CharacterFile.Load("monk.yml", rules);
 ```
 
 ## Build and test

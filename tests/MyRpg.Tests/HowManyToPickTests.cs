@@ -69,7 +69,7 @@ public class HowManyToPickTests
         priest.Add(rules.Layer("Priest 1"));
 
         priest.Invoking(p => p.OpenChoices.ToList())
-            .Should().Throw<InvalidOperationException>().WithMessage(problem);
+            .Should().Throw<MistakeException>().WithMessage(problem);
     }
 
     [Test]

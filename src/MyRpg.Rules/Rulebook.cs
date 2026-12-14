@@ -17,7 +17,7 @@ public class Rulebook
     {
         foreach (var layer in files.SelectMany(file => file.Layers))
             if (!_layers.TryAdd(layer.Name, layer))
-                throw new ArgumentException($"Two layers are named '{layer.Name}'.");
+                throw new MistakeException($"Two layers are named '{layer.Name}'.");
 
         RefuseUnknownNames();
         RefuseUnknownValues(files);
@@ -53,11 +53,11 @@ public class Rulebook
 
         foreach (var layer in _layers.Values)
         foreach (var name in layer.Parts.Keys.Where(name => !_layers.ContainsKey(name)))
-            throw new ArgumentException($"{layer.Name} has a part with '{name}', which is no layer.");
+            throw new MistakeException($"{layer.Name} has a part with '{name}', which is no layer.");
 
         foreach (var choice in _layers.Values.SelectMany(WithParts).SelectMany(layer => layer.Choices))
         foreach (var name in choice.From.Where(name => !known.Contains(name)))
-            throw new ArgumentException(
+            throw new MistakeException(
                 $"{choice.Source} offers '{name}' for {choice.Name}, which is no layer and no group.");
     }
 

@@ -211,6 +211,26 @@ public class CharacterFileTests
         reading.Should().Throw<RuleFileException>().WithMessage(problem);
     }
 
+    [TestCase("", "priest.yml, line 1: expected one character.")]
+    [TestCase("base: Base\nlayers:\n  - Priset 1", "priest.yml, line 3: 'Priset 1' is no layer.")]
+    public void MistakeInACharacterLoadedFromAFileNamesTheFile(string text, string problem)
+    {
+        var folder = Directory.CreateTempSubdirectory("myrpg-tests");
+        var file = Path.Combine(folder.FullName, "priest.yml");
+        File.WriteAllText(file, text);
+
+        try
+        {
+            var loading = () => CharacterFile.Load(file, _rules);
+
+            loading.Should().Throw<RuleFileException>().WithMessage(problem);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     [Test]
     public void PickThatLeadsBackToTheLayerThatAskedIsRefused()
     {

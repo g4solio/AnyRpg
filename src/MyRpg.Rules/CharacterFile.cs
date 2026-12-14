@@ -33,7 +33,7 @@ public static class CharacterFile
     private const string Layers = "layers";
     private const string Picks = "picks";
 
-    // What a mistake names as its file: the text does not say where it was kept.
+    // What a mistake names as its file when the character was not read from one.
     private const string NoFile = "character";
 
     /// <summary>Writes what the player decided: the base layer, the texts, the numbers, the layers and the picks.</summary>
@@ -62,7 +62,11 @@ public static class CharacterFile
     /// and a pick its choice can never take are mistakes, reported with their line.
     /// An answer that no longer fits is read as it is: <see cref="Character.OpenChoices"/> says so.
     /// </summary>
-    public static Character Read(string yaml, Rulebook rules) => new Reader(rules).Read(yaml);
+    public static Character Read(string yaml, Rulebook rules) => new Reader(rules, NoFile).Read(yaml);
+
+    /// <summary>Reads the character kept in a file. A mistake names the file, without its folder.</summary>
+    public static Character Load(string file, Rulebook rules) =>
+        new Reader(rules, Path.GetFileName(file)).Read(File.ReadAllText(file));
 
     // The picks of each choice, by the layer that asks and then by the name of the choice.
     // ponytail: only the choices the character's layers ask now are written; an answer kept for a layer
@@ -90,7 +94,7 @@ public static class CharacterFile
     {
         private readonly Rulebook _rules;
 
-        public Reader(Rulebook rules) : base(NoFile)
+        public Reader(Rulebook rules, string file) : base(file)
         {
             _rules = rules;
         }
@@ -99,7 +103,7 @@ public static class CharacterFile
         {
             var documents = Documents(yaml).ToList();
             if (documents.Count != 1)
-                throw new RuleFileException(NoFile, 1, "expected one character.");
+                throw new RuleFileException(FileName, 1, "expected one character.");
 
             var file = Mapping(documents[0], Base, About, Values, Layers, Picks);
             var character = new Character(Layer(Required(file, Base)));

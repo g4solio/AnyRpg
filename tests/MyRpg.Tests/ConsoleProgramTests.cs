@@ -287,7 +287,7 @@ public class ConsoleProgramTests
 
         run.ExitCode.Should().Be(1);
         run.Output.Should().BeEmpty();
-        Lines(run.Errors).Should().Equal("character, line 3: 'Sheild' is no layer.");
+        Lines(run.Errors).Should().Equal("character.yml, line 3: 'Sheild' is no layer.");
     }
 
     [Test]
@@ -359,12 +359,45 @@ public class ConsoleProgramTests
     }
 
     [Test]
+    public void RulebookFolderThatIsNotThereIsAMistake()
+    {
+        var run = Run(Path.Combine(_folder.FullName, "nowhere"), CharacterFileWith(Guard));
+
+        run.ExitCode.Should().Be(1);
+        Lines(run.Errors).Should().ContainSingle().Which.Should().Contain("nowhere");
+    }
+
+    [Test]
+    public void FaultOfTheProgramIsNotPrintedAsAMistake()
+    {
+        var errors = new StringWriter();
+
+        // With nowhere to print, the program fails after the files were read, and both are right.
+        var running = () => Program.Run([_rules, CharacterFileWith(Guard)], output: null!, errors);
+
+        running.Should().Throw<NullReferenceException>("only a mistake in what a person wrote is answered with its message");
+        errors.ToString().Should().BeEmpty();
+    }
+
+    [Test]
     public void TooFewArgumentsPrintHowToCallIt()
     {
         var run = Run(_rules);
 
         run.ExitCode.Should().Be(1);
         Lines(run.Errors).Should().Equal("Usage: myrpg <rulebook folder> <character file> [value ...]");
+    }
+
+    [TestCase("")]
+    [TestCase(" ")]
+    public void PathThatIsEmptyPrintsHowToCallIt(string empty)
+    {
+        var noRulebook = Run(empty, CharacterFileWith(Guard));
+        var noCharacter = Run(_rules, empty);
+
+        noRulebook.ExitCode.Should().Be(1);
+        Lines(noRulebook.Errors).Should().Equal("Usage: myrpg <rulebook folder> <character file> [value ...]");
+        Lines(noCharacter.Errors).Should().Equal(Lines(noRulebook.Errors));
     }
 
     [Test]

@@ -324,7 +324,7 @@ public class SheetEngineTests
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet)
-            .Should().Throw<NotFiniteNumberException>()
+            .Should().Throw<MistakeException>()
             .WithMessage($"Base (Luck: add {formula}) gives 'Luck' an amount that is not a number.");
     }
 
@@ -340,12 +340,18 @@ public class SheetEngineTests
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet)
-            .Should().Throw<NotFiniteNumberException>()
+            .Should().Throw<MistakeException>()
             .WithMessage("Base (Share: add 100 / Level) gives 'Share' an infinite amount.");
 
         character.Set("Level", 4);
         character.Sheet["Share"].Should().Be(25, "the first pass still reads Level as 0, and that is no mistake");
     }
+
+    // A program that reads what a person wrote catches the one kind, and answers every mistake with its message.
+    [TestCase(typeof(RuleFileException))]
+    [TestCase(typeof(UndefinedValueException))]
+    [TestCase(typeof(SheetDidNotSettleException))]
+    public void EveryKindOfMistakeIsCaughtAsOne(Type kind) => kind.Should().BeDerivedFrom<MistakeException>();
 
     [Test]
     public void ReadingAValueNoLayerOfTheCharacterGivesIsAnError()
