@@ -112,7 +112,7 @@ foreach (var step in sheet.Explain("ArmorBase"))
 | `sheet.Values` | The names of the values, in the order the layers first give them. |
 | `sheet.Explain(value)` | The steps of the value, in the order they are applied: `Source`, `Operation`, `Amount` and `Reads`. Empty if no layer gives the value. |
 | `sheet.Features` | What the character can do: `Name`, `Description`, and `Source`, the layer that gives it. The formulas of a description are worked out: `regain 1d10 + 4 hit points`. A feature whose `if` is false is not listed. |
-| `sheet.FailedChecks` | The checks the character does not keep: `Name`, and `Source`, the layer that asks it. |
+| `sheet.FailedChecks` | The checks the character does not keep: `Name`, and `Source`, the layer that asks it. Then a layer without one it requires: `Requires Squire`, with the layer as `Source`. |
 
 - The sheet is worked out the first time it is read after a change, and kept until the next `Set`, `Add`, `Remove`, `Choose` or `Restore`.
 - Working it out throws an `UndefinedValueException` when a rule reads a value no layer of the character gives,
@@ -233,5 +233,7 @@ var load = sheet["Parcels"];  // 7
   and answers with the description. Without it the description stays as it is.
 - A `Feature` can hold only at times: give it `Condition`, which gets the settled sheet and answers yes or no.
   The sheet lists the feature only while the answer is yes. Without it the feature always holds.
+- A `Layer` names the layers it needs in `Requires`, as `requires` does in a rule file.
+  The sheet lists one that is missing with the failed checks.
 - `SheetEngine.Settle(layers)` works out a sheet from a list of layers, without a character.
   A layer made in C# can also be given to a character with `Add`.

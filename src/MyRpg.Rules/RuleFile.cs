@@ -20,9 +20,10 @@ internal class RuleFile : YamlFile
     private readonly List<Formula> _formulas = [];
     private readonly HashSet<string> _values = [];
 
-    // The names of layers that parts wait for and that choices offer, where they are written.
+    // The names of layers that parts wait for, that layers require and that choices offer, where they are written.
     // They can be layers of another file, so they are checked once every file is read.
     private readonly List<(string Layer, YamlNode Name)> _parts = [];
+    private readonly List<(string Layer, YamlNode Name)> _requires = [];
     private readonly List<(Choice Choice, YamlNode Name)> _options = [];
 
     public RuleFile(string yaml, string file) : base(file)
@@ -45,11 +46,16 @@ internal class RuleFile : YamlFile
     /// <summary>The values the layers of the file give: those of every sheet, and those its levels count in.</summary>
     public IReadOnlySet<string> Values => _values;
 
-    /// <summary>Refuses a part that waits for no layer, and a choice that offers no layer and no group.</summary>
+    /// <summary>
+    /// Refuses a part that waits for no layer, a layer that requires no layer, and a choice that offers no layer and no group.
+    /// </summary>
     public void RefuseUnknownNames(IReadOnlySet<string> layers, IReadOnlySet<string> layersAndGroups)
     {
         foreach (var (layer, name) in _parts.Where(part => !layers.Contains(Text(part.Name))))
             throw Problem(name, $"{layer} has a part with '{Text(name)}', which is no layer.");
+
+        foreach (var (layer, name) in _requires.Where(required => !layers.Contains(Text(required.Name))))
+            throw Problem(name, $"{layer} requires '{Text(name)}', which is no layer.");
 
         foreach (var (choice, name) in _options.Where(option => !layersAndGroups.Contains(Text(option.Name))))
             throw Problem(name,
@@ -59,7 +65,7 @@ internal class RuleFile : YamlFile
     private IEnumerable<(Layer, long)> LayersOf(YamlNode document)
     {
         var layer = Mapping(document,
-            Keywords.Name, Keywords.Groups, Keywords.Stacks,
+            Keywords.Name, Keywords.Groups, Keywords.Stacks, Keywords.Requires,
             Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose, Keywords.With,
             Keywords.Levels, Keywords.Counts);
         var nameNode = Required(layer, Keywords.Name);
@@ -120,11 +126,19 @@ internal class RuleFile : YamlFile
             part => ReadLayer($"{name} {Keywords.With} {Text(part.Key)}", PartContent(part.Value)));
     }
 
+    private IReadOnlyList<string> Requires(YamlNode required, string name)
+    {
+        var layers = Items(required).ToList();
+        _requires.AddRange(layers.Select(layer => (name, layer)));
+
+        return layers.Select(Text).ToList();
+    }
+
     // A level and a part of a layer hold the same things.
     private YamlMappingNode PartContent(YamlNode? node) =>
         node is null or YamlScalarNode { Value: "" }
             ? new YamlMappingNode()
-            : Mapping(node, Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose);
+            : Mapping(node, Keywords.Requires, Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose);
 
     private Layer ReadLayer(string name, YamlMappingNode content, params IRule[] counters)
     {
@@ -137,6 +151,7 @@ internal class RuleFile : YamlFile
             Choices = content.Children.TryGetValue(Keywords.Choose, out var choices) ? Choices(choices, name) : [],
             Groups = content.Children.TryGetValue(Keywords.Groups, out var groups) ? Names(groups) : [],
             Stacks = content.Children.TryGetValue(Keywords.Stacks, out var stacks) && TrueOrFalse(stacks),
+            Requires = content.Children.TryGetValue(Keywords.Requires, out var required) ? Requires(required, name) : [],
             Parts = content.Children.TryGetValue(Keywords.With, out var parts)
                 ? Parts(parts, name)
                 : new Dictionary<string, Layer>(),

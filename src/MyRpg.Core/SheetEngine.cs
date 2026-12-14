@@ -141,7 +141,28 @@ public static class SheetEngine
             undefinedReads.AddRange(reader.UndefinedReads(check.Source, check.Name));
         }
 
-        return failed;
+        return [.. failed, .. UnmetRequirements(layers)];
+    }
+
+    // A layer without a layer it requires is listed after the checks, in the order of the stack: "Requires Squire".
+    // A required layer counts however it got on the character, and a layer on the character twice is listed once,
+    // as for its checks.
+    // ponytail: a requirement is given back as a Check that never holds, with its words written here in English.
+    // That is enough while the only caller prints the list. Give the missing layers as a list of their own
+    // if a caller has to tell them from a failed check, or word them itself.
+    // ponytail: a name counts whichever layer of the stack bears it, so a layer of the rules named like
+    // Character.Player or like a part ("Knight with Squire") is taken as there when that one is.
+    // Refuse such names when the rules load if it matters.
+    private static IEnumerable<Check> UnmetRequirements(IReadOnlyList<Layer> layers)
+    {
+        var names = layers.Select(layer => layer.Name).ToHashSet();
+
+        return layers
+            .SelectMany(layer => layer.Requires
+                .Where(required => !names.Contains(required))
+                .Select(missing => (Source: layer.Name, Missing: missing)))
+            .Distinct()
+            .Select(unmet => new Check($"Requires {unmet.Missing}", _ => false, unmet.Source));
     }
 
     // Features are worked out last too, like the checks: on the settled numbers, changing none of them.

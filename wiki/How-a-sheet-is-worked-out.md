@@ -103,6 +103,8 @@ Nothing else happens: the numbers stay as they are.
 
 - A layer asks its checks only while it is on the character.
 - A layer that stacks and is on the character twice asks its checks once.
+- A layer that [requires](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#a-layer-that-requires-another)
+  another is listed too while the other is not on the character, after the checks: `Knight: Requires Squire`.
 
 ## 6. Features and choices
 

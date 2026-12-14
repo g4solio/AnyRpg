@@ -20,6 +20,12 @@ public record Layer(string Name, IReadOnlyList<IRule> Rules)
     /// </summary>
     public IReadOnlyList<string> Groups { get; init; } = [];
 
+    /// <summary>
+    /// The names of the layers this one needs on the character too, like a squire for a knight.
+    /// Without one, the sheet is worked out all the same, and lists it with the checks that fail.
+    /// </summary>
+    public IReadOnlyList<string> Requires { get; init; } = [];
+
     /// <summary>Whether a character can have this layer more than once, like +1 to an ability score.</summary>
     public bool Stacks { get; init; }
 

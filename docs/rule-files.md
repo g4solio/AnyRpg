@@ -11,6 +11,7 @@ The rules of a game are plain YAML files. This page holds the ideas behind them 
 | [`features`](#features) | a layer, a level, a part | What the character can do, in words. The words can hold formulas in `{ }`. |
 | [`text`](#a-feature-that-holds-only-at-times) | a feature with an `if` | What the feature says. |
 | [`checks`](#checks) | a layer, a level, a part | What the rules ask of the character. |
+| [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one. |
 | [`choose`](#choices) | a layer, a level, a part | What the player picks. |
 | [`pick`, `from`](#choices) | a choice | How many layers, as a number or a [formula](#how-many-to-pick), and out of which. |
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
@@ -316,6 +317,41 @@ levels:
 - A check that reads a value no layer gives is an error, like any other formula.
 - A layer that stacks and is on the character twice asks its checks once.
 - `Classes` is a value like any other, not a word of the engine: in the D&D rules each class adds 1 to it at its first level.
+- A layer without a layer it [requires](#a-layer-that-requires-another) is listed with the checks that fail too.
+
+## A layer that requires another
+
+A layer can name the layers a character needs to have it, with `requires`: one name, or a list.
+It goes in a layer, in a level and in a part.
+
+```yaml
+name: Knight
+requires: Squire            # or a list: [Squire, Oath]
+```
+
+Like a check, it stops nothing: a character can have the Knight without the Squire, and the sheet is worked out
+all the same. It lists the missing layer with the checks that fail, with the layer that requires it:
+
+```
+  the character      the rule file says           the sheet
+
+  Knight             Knight requires Squire  ==>  failed checks:
+                                                    Knight: Requires Squire
+
+  Knight, Squire     Knight requires Squire  ==>  no failed check
+```
+
+`with` says something else. A part waits for another layer: it adds what it holds once that layer is there,
+and says nothing while it is not. `requires` says the layer is wrong without the other one.
+
+- A required layer counts however it is on the character: as the base layer, added by the player, or picked for a choice.
+- The order does not matter: the Knight can come before the Squire.
+- Nothing is refused. A requirement can break later, when a layer is taken off or a choice is answered again,
+  so the sheet says what is wrong, and a saved character always loads.
+- The names are names of layers: no group, no formula. One that is no layer is an error when the rules are read.
+- A layer that stacks and is on the character twice is listed once.
+- A missing layer is listed after the checks that are formulas, in the order of the stack.
+- A requirement on a number, like Strength 13, stays a check.
 
 ## Choices
 
@@ -489,7 +525,7 @@ with:
 This is how a subclass is written: the Monk asks for its tradition once, at level 3,
 and the tradition grows as the Monk gains levels.
 
-- A part holds `sheet`, `features`, `checks` and `choose`, like a level of a class.
+- A part holds `sheet`, `features`, `checks`, `choose` and `requires`, like a level of a class.
 - A part joins after the layer it waits for and what was picked for that layer.
   It shows in the steps of a value as `Way of the Open Hand with Monk 6`.
 - A part waits for a layer, not for a number. "From character level 5" is still an `if` on a line of the sheet.
@@ -528,14 +564,18 @@ levels:
   A character with Monk 1, Monk 2 and Fighter 1:      Level 3, MonkLevel 2, FighterLevel 1
 ```
 
-- A level holds `sheet`, `features`, `checks` and `choose`. Nothing else goes next to `levels` but `name` and `counts`.
+- A level holds `sheet`, `features`, `checks`, `choose` and `requires`. Nothing else goes next to `levels` but `name` and `counts`.
 - `counts` takes one name, or a list. The names are the author's: the engine has no `Level` of its own.
   A game with ranks and no total writes `counts: SwordRank`.
 - A value that one layer counts, like `MonkLevel`, keeps `KiPoints: MonkLevel` right for a character
   with levels in two classes. A value that every class counts, like `Level`, is their total.
-- Without `counts` the levels add to no value: they are layers the character takes in order, and no more.
+- Without `counts` the levels add to no value: they are layers named after their level, and no more.
 - A character with no level has none of the counted values. When the base layer reads one, start it there at 0.
 - A level that is empty, or that the file skips, is still a level.
+- The engine does not put levels in order by itself: a character can have `Monk 3` without `Monk 2`.
+  A level that needs the one before it says so, with `requires: Monk 2` in level 3,
+  and a character with `Monk 1` and `Monk 3` then fails `Monk 3: Requires Monk 2`.
+  The D&D rules write it in every level from 2. A level they skip is written with only that line.
 
 ## Patterns
 
@@ -756,6 +796,7 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
 | Two layers with one name | `two layers are named 'Monk 1'; the other is at monk.yml, line 1.` |
 | A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
+| A layer that requires no layer, or a group | `Knight requires 'Squier', which is no layer.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
@@ -771,7 +812,7 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 
 A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
 an amount, an `if`, a check, a `pick`, a description. What it reads is checked once every file is read,
-since a formula can read a value another file gives. So are the names a part waits for and a choice offers.
+since a formula can read a value another file gives. So are the names a part waits for, a layer requires and a choice offers.
 
 When two layers have one name, the message names both places: the line of each layer's `name`.
 A level is at the line of the name of its layer, so `Monk 1` of `name: Monk` with `levels` is at the line of `name: Monk`.

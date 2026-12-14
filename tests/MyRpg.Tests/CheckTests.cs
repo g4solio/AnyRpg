@@ -55,4 +55,25 @@ public class CheckTests
             ["Base: No more than one first class"],
             "a layer added without being picked gets past the choice, not past the check");
     }
+
+    [Test]
+    public void EveryLevelRequiresTheOneBefore([Values("Fighter", "Monk")] string className)
+    {
+        var rules = TestRulebook.Dnd5e();
+
+        rules.Layer($"{className} 1").Requires.Should().BeEmpty();
+        for (var level = 2; level <= 20; level++)
+            rules.Layer($"{className} {level}").Requires.Should().Equal($"{className} {level - 1}");
+    }
+
+    [Test]
+    public void LevelSkippedIsListed()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Fighter 1"));
+        character.Add(rules.Layer("Fighter 3"));
+
+        character.FailedChecks().Should().Equal("Fighter 3: Requires Fighter 2");
+    }
 }

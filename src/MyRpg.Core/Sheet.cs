@@ -19,7 +19,10 @@ public class Sheet
     /// <summary>What the character can do, in the order the layers grant it.</summary>
     public IReadOnlyList<Feature> Features { get; internal set; } = [];
 
-    /// <summary>The checks the character does not pass, in the order the layers ask them.</summary>
+    /// <summary>
+    /// The checks the character does not pass, in the order the layers ask them.
+    /// Then the layers a layer requires and the character lacks, as "Requires Squire".
+    /// </summary>
     public IReadOnlyList<Check> FailedChecks { get; internal set; } = [];
 
     public bool Defines(string value) => _steps.ContainsKey(value);
