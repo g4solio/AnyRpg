@@ -57,7 +57,7 @@ public class PartTests
                   Armor: { add: 2 }
             """);
 
-        parsing.Should().Throw<MistakeException>()
-            .WithMessage("Oath has a part with 'Knigth', which is no layer.");
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 3: Oath has a part with 'Knigth', which is no layer.");
     }
 }

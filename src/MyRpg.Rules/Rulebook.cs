@@ -15,11 +15,21 @@ public class Rulebook
 
     private Rulebook(IReadOnlyList<RuleFile> files)
     {
-        foreach (var layer in files.SelectMany(file => file.Layers))
-            if (!_layers.TryAdd(layer.Name, layer))
-                throw new MistakeException($"Two layers are named '{layer.Name}'.");
+        // When two layers have one name, the mistake says where both are written: the other can be in any file,
+        // and the name of a level is written nowhere whole, so searching for it may not find it.
+        var written = new Dictionary<string, string>();
 
-        RefuseUnknownNames();
+        foreach (var file in files)
+        foreach (var (layer, line) in file.Layers)
+        {
+            if (!_layers.TryAdd(layer.Name, layer))
+                throw new RuleFileException(file.FileName, line,
+                    $"two layers are named '{layer.Name}'; the other is at {written[layer.Name]}.");
+
+            written[layer.Name] = $"{file.FileName}, line {line}";
+        }
+
+        RefuseUnknownNames(files);
         RefuseUnknownValues(files);
     }
 
@@ -47,21 +57,14 @@ public class Rulebook
     internal Layer? Find(string name) => _layers.GetValueOrDefault(name);
 
     // A layer can name layers of another file, so this waits until every file is read.
-    private void RefuseUnknownNames()
+    private void RefuseUnknownNames(IReadOnlyList<RuleFile> files)
     {
-        var known = _layers.Values.SelectMany(layer => layer.Groups.Prepend(layer.Name)).ToHashSet();
+        var layers = _layers.Keys.ToHashSet();
+        var layersAndGroups = _layers.Values.SelectMany(layer => layer.Groups.Prepend(layer.Name)).ToHashSet();
 
-        foreach (var layer in _layers.Values)
-        foreach (var name in layer.Parts.Keys.Where(name => !_layers.ContainsKey(name)))
-            throw new MistakeException($"{layer.Name} has a part with '{name}', which is no layer.");
-
-        foreach (var choice in _layers.Values.SelectMany(WithParts).SelectMany(layer => layer.Choices))
-        foreach (var name in choice.From.Where(name => !known.Contains(name)))
-            throw new MistakeException(
-                $"{choice.Source} offers '{name}' for {choice.Name}, which is no layer and no group.");
+        foreach (var file in files)
+            file.RefuseUnknownNames(layers, layersAndGroups);
     }
-
-    private static IEnumerable<Layer> WithParts(Layer layer) => layer.Parts.Values.Prepend(layer);
 
     // A formula can read a value another file gives, so this waits until every file is read too.
     // What the player types in does not count: a value has to start in a layer of the rules.

@@ -14,7 +14,7 @@ internal abstract class YamlFile
     }
 
     // What a mistake names as its file.
-    protected string FileName { get; }
+    public string FileName { get; }
 
     protected IEnumerable<YamlNode> Documents(string yaml)
     {

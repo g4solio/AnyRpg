@@ -403,14 +403,56 @@ public class ChoiceTests
             choose:
               Skills:
                 pick: 1
-                from: [Stelth Training]
+                from:
+                  - Stealth Training
+                  - Stelth Training
             ---
             name: Stealth Training
             sheet:
               Stealth: { add: 2 }
             """);
 
-        parsing.Should().Throw<MistakeException>()
-            .WithMessage("Rogue offers 'Stelth Training' for Skills, which is no layer and no group.");
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 7: Rogue offers 'Stelth Training' for Skills, which is no layer and no group.");
+    }
+
+    [Test]
+    public void UnknownOptionOfALevelWrittenOnOneLineIsReportedAtThatLine()
+    {
+        var parsing = () => Rulebook.Parse("""
+            name: Rogue
+            levels:
+              1:
+                choose:
+                  Skills:
+                    pick: 1
+                    from: [Stealth Training, Stelth Training]
+            ---
+            name: Stealth Training
+            """);
+
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 7: Rogue 1 offers 'Stelth Training' for Skills, which is no layer and no group.");
+    }
+
+    [Test]
+    public void UnknownOptionOfAPartIsReportedAtItsLine()
+    {
+        var parsing = () => Rulebook.Parse("""
+            name: Rogue
+            with:
+              Stealth Training:
+                choose:
+                  Skills:
+                    pick: 1
+                    from:
+                      - Stealth Training
+                      - Stelth Training
+            ---
+            name: Stealth Training
+            """);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage(
+            "rules, line 9: Rogue with Stealth Training offers 'Stelth Training' for Skills, which is no layer and no group.");
     }
 }
