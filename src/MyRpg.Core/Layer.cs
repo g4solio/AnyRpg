@@ -20,7 +20,7 @@ public record Layer(string Name, IReadOnlyList<IRule> Rules)
     /// </summary>
     public IReadOnlyList<string> Groups { get; init; } = [];
 
-    /// <summary>Whether one choice can pick this layer more than once, like +1 to an ability score.</summary>
+    /// <summary>Whether a character can have this layer more than once, like +1 to an ability score.</summary>
     public bool Stacks { get; init; }
 
     /// <summary>

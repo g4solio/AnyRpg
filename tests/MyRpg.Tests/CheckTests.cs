@@ -55,17 +55,4 @@ public class CheckTests
             ["Base: No more than one first class"],
             "a layer added without being picked gets past the choice, not past the check");
     }
-
-    [Test]
-    public void OneShieldAtATime()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base"));
-
-        character.Add(rules.Layer("Shield"));
-        character.FailedChecks().Should().BeEmpty();
-
-        character.Add(rules.Layer("Shield"));
-        character.FailedChecks().Should().Equal("Shield: One shield at a time");
-    }
 }

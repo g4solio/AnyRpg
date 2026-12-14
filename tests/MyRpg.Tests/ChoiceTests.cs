@@ -213,14 +213,43 @@ public class ChoiceTests
     }
 
     [Test]
-    public void LayerAddedByThePlayerIsNoPick()
+    public void LayerThatDoesNotStackIsOnTheCharacterOnlyOnce()
     {
+        const string alreadyThere = "'Stealth Training' is already on the character, and it does not stack.";
         var stealth = _rules.Layer("Stealth Training");
         _rogue.Add(stealth);
 
+        _rogue.Invoking(rogue => rogue.Add(stealth))
+            .Should().Throw<ArgumentException>().WithMessage(alreadyThere);
+        _rogue.Invoking(rogue => rogue.Choose(_rogue.ChoiceNamed("Hobby"), stealth))
+            .Should().Throw<ArgumentException>().WithMessage(alreadyThere);
+        _rogue.Sheet["Stealth"].Should().Be(2, "it counts once");
+
+        _rogue.Remove(stealth);
         _rogue.Choose(_rogue.ChoiceNamed("Hobby"), stealth);
 
-        _rogue.Sheet["Stealth"].Should().Be(4, "only picks go to one choice: a layer the player adds is free");
+        _rogue.Invoking(rogue => rogue.Add(stealth))
+            .Should().Throw<ArgumentException>()
+            .WithMessage("'Stealth Training' is already picked for Hobby of Rogue.");
+    }
+
+    [Test]
+    public void AnswerThatComesBackHoldingALayerAddedInTheMeantimeIsOpen()
+    {
+        var history = _rules.Layer("History Training");
+        _rogue.Choose(_rogue.ChoiceNamed("Skills"), _rules.Layer("Stealth Training"), _rules.Layer("Arcana Training"));
+        _rogue.Choose(_rogue.ChoiceNamed("Hobby"), history);
+
+        _rogue.Remove(_rules.Layer("Rogue"));
+        _rogue.Add(history);
+        _rogue.Add(_rules.Layer("Rogue"));
+
+        _rogue.OpenChoices.Select(choice => choice.Name).Should().Equal(
+            ["Hobby"], "the character has History Training twice, and the player says which one goes");
+        _rogue.Sheet["History"].Should().Be(4, "the pick stays until the player answers again");
+
+        _rogue.Remove(history);
+        _rogue.OpenChoices.Should().BeEmpty();
     }
 
     [Test]
@@ -327,11 +356,13 @@ public class ChoiceTests
     [Test]
     public void PickThatLeadsBackToItsAskerIsRejected()
     {
+        // Only a layer that stacks gets this far: any other is refused before, as a second copy.
         var rules = Rulebook.Parse("""
             name: Base
             ---
             name: Mirror
             groups: Glass
+            stacks: true
             choose:
               Reflection:
                 pick: 1
@@ -339,6 +370,7 @@ public class ChoiceTests
             ---
             name: Window
             groups: Glass
+            stacks: true
             choose:
               Reflection:
                 pick: 1

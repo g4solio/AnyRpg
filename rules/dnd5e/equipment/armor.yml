@@ -102,11 +102,8 @@ sheet:
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
 ---
-# A shield stacks on top of whatever gives the armor class.
+# A shield adds to whatever gives the armor class. It does not stack: a character holds one.
 name: Shield
 sheet:
-  # Every shield counts, so the check can tell when there are two.
   WieldingShield: 1
   AC: { add: 2 }
-checks:
-  One shield at a time: WieldingShield <= 1

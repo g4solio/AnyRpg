@@ -102,7 +102,7 @@ Nothing else happens: the numbers stay as they are.
 ```
 
 - A layer asks its checks only while it is on the character.
-- A layer that is on the character twice asks its checks once.
+- A layer that stacks and is on the character twice asks its checks once.
 
 ## 6. Features and choices
 

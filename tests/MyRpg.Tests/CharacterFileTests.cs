@@ -49,6 +49,7 @@ public class CharacterFileTests
               Stealth: { add: 2 }
             ---
             name: Lantern
+            stacks: true
             """);
         _priest = new Character(_rules.Layer("Base"));
         _priest.Set("Wisdom", 15);
@@ -167,6 +168,24 @@ public class CharacterFileTests
     }
 
     [Test]
+    public void AnswerHoldingALayerTheCharacterAlsoListsIsReadAsItIs()
+    {
+        var priest = CharacterFile.Read("""
+            base: Base
+            layers:
+              - Priest 1
+              - Bless
+            picks:
+              Priest 1:
+                Prayers: [Bless, Light]
+            """, _rules);
+
+        Open(priest).Should().Equal(
+            ["Priest 1: Prayers", "Priest 1: Calling"],
+            "Bless is on the character twice, and the player says which one goes");
+    }
+
+    [Test]
     public void AnswerCanComeBeforeTheOneThatBringsItsQuestion()
     {
         var priest = CharacterFile.Read("""
@@ -224,6 +243,10 @@ public class CharacterFileTests
     [TestCase("base: Base\nvalues:\n  Wisdom: NaN", "character, line 3: expected a number here.")]
     [TestCase("base: Base\nvalues:\n  Wisdom: 15\n  Wisdon: 15", "character, line 4: no layer defines 'Wisdon'.")]
     [TestCase("base: Base\nlayers:\n  - Priset 1", "character, line 3: 'Priset 1' is no layer.")]
+    [TestCase("base: Base\nlayers:\n  - Priest 1\n  - Priest 1",
+        "character, line 4: 'Priest 1' is already on the character, and it does not stack.")]
+    [TestCase("base: Base\nlayers:\n  - Base",
+        "character, line 3: 'Base' is already on the character, and it does not stack.")]
     [TestCase("base: Base\nlayers: [Priest 1]\npicks:\n  Priest 1:\n    Calling: Scuot",
         "character, line 5: 'Scuot' is no layer.")]
     [TestCase("base: Base\nlayers: [Priest 1]\npicks:\n  Priest 1:\n    Calling: Bless",

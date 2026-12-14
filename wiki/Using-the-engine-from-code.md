@@ -54,7 +54,7 @@ monk.Remove(rules.Layer("Leather Armor"));
 | `new Character(baseLayer)` | A character with nothing but the base layer, which says where every value starts. |
 | `Set(value, amount)` | A number the player types in. It adds to where the base layer starts the value. Setting it again replaces it. An `ArgumentException` for a name that is empty or only spaces, infinity or not-a-number. `Set` takes any other name, but a character file refuses a value no layer of the rule files gives: start it in a layer, like `Gold: 0`, or the character is written and cannot be read back. |
 | `Describe(name, text)` | A text the player writes about the character, like its name. No rule reads it, and the sheet stays as it is. Describing again replaces the text, and a text that is empty or only spaces takes it away. Line ends are kept as `\n`. An `ArgumentException` for a name that is empty or only spaces. |
-| `Add(layer)` | Gives the character a layer: a race, a class level, an item. The same layer can be added more than once. |
+| `Add(layer)` | Gives the character a layer: a race, a class level, an item. An `ArgumentException` for a layer the character has already, added or picked, unless the layer stacks. |
 | `Remove(layer)` | Takes off the last layer of that name that `Add` gave. An `ArgumentException` if there is none. |
 | `BaseLayer` | The base layer the character was made with. |
 | `About` | The texts written with `Describe`, by their name. |
@@ -86,10 +86,11 @@ Two layers can ask choices of the same name, like the Ability Score Improvement 
 
 - `Choose` refuses with an `ArgumentException` a choice no layer of the character asks, the wrong number of picks,
   a layer the choice does not offer, the same layer twice unless it stacks,
-  a layer that does not stack and that another choice already holds,
+  a layer that does not stack and that the character has already, added or held by another choice,
   and a pick that leads back to the layer that asked.
 - An answer no longer fits when the choice asks for another number of picks now,
-  or when another choice holds one of its layers too. Its picks stay on the sheet until the player answers again.
+  or when the character has one of its layers twice: added too, or held by another choice too.
+  Its picks stay on the sheet until the player answers again.
 - `OpenChoices`, `PicksAsked` and `Choose` work out the sheet first, so a mistake in the rules shows there too.
 - An answer is kept when the layer that asked is taken off, and counts again if the layer comes back.
 - A choice left open stops nothing: the sheet is worked out without it.
