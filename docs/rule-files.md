@@ -757,8 +757,8 @@ A formula is looked at whole, also a branch of an `if(...)` it never takes, and 
 an amount, an `if`, a check, a `pick`, a description. What it reads is checked once every file is read,
 since a formula can read a value another file gives. So are the names a part waits for and a choice offers.
 
-When two layers have one name, the message names both places: the line where each layer starts.
-A level starts where its layer does, so `Monk 1` of `name: Monk` with `levels` is at the line of `name: Monk`.
+When two layers have one name, the message names both places: the line of each layer's `name`.
+A level is at the line of the name of its layer, so `Monk 1` of `name: Monk` with `levels` is at the line of `name: Monk`.
 
 When a sheet is worked out:
 

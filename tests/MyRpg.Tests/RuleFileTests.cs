@@ -345,6 +345,25 @@ public class RuleFileTests
     }
 
     [Test]
+    public void TwoLayersWithOneNameAreReportedAtTheLinesOfTheirNames()
+    {
+        var parsing = () => Rulebook.Parse("""
+            levels:
+              1:
+            name: Monk
+            ---
+            name: Other
+            ---
+            levels:
+              1:
+            name: Monk
+            """);
+
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 9: two layers are named 'Monk 1'; the other is at rules, line 3.");
+    }
+
+    [Test]
     public void TwoLayersWithOneNameInTwoFilesNameBothFiles()
     {
         var folder = Directory.CreateTempSubdirectory().FullName;

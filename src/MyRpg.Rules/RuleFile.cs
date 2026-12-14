@@ -27,13 +27,12 @@ internal class RuleFile : YamlFile
 
     public RuleFile(string yaml, string file) : base(file)
     {
-        Layers = Documents(yaml)
-            .SelectMany(document => LayersOf(document).Select(layer => (layer, document.Start.Line)))
-            .ToList();
+        Layers = Documents(yaml).SelectMany(LayersOf).ToList();
     }
 
     /// <summary>
-    /// The layers of the file, each with the line it starts at. Every level of a layer starts where the layer does.
+    /// The layers of the file, each with the line of its name.
+    /// Every level of a layer is at the line of the layer's name.
     /// </summary>
     public IReadOnlyList<(Layer Layer, long Line)> Layers { get; }
 
@@ -57,18 +56,19 @@ internal class RuleFile : YamlFile
                 $"{choice.Source} offers '{Text(name)}' for {choice.Name}, which is no layer and no group.");
     }
 
-    private IEnumerable<Layer> LayersOf(YamlNode document)
+    private IEnumerable<(Layer, long)> LayersOf(YamlNode document)
     {
         var layer = Mapping(document,
             Keywords.Name, Keywords.Groups, Keywords.Stacks,
             Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose, Keywords.With,
             Keywords.Levels, Keywords.Counts);
-        var name = Text(Required(layer, Keywords.Name));
+        var nameNode = Required(layer, Keywords.Name);
+        var name = Text(nameNode);
         layer.Children.TryGetValue(Keywords.Counts, out var counts);
 
         if (!layer.Children.TryGetValue(Keywords.Levels, out var levels))
             return counts == null
-                ? [ReadLayer(name, layer)]
+                ? [(ReadLayer(name, layer), nameNode.Start.Line)]
                 : throw Problem(counts, $"'{Keywords.Counts}' goes only next to '{Keywords.Levels}'.");
 
         var misplaced = layer.Children.Keys.FirstOrDefault(key => !NextToLevels.Contains(Text(key)));
@@ -80,7 +80,7 @@ internal class RuleFile : YamlFile
         var counted = counts == null ? [] : Names(counts);
         _values.UnionWith(counted);
 
-        return Levels(name, levels, counted);
+        return Levels(name, levels, counted).Select(level => (level, nameNode.Start.Line));
     }
 
     // Every level becomes a layer of its own, which adds 1 to each value the file says its levels count in.
