@@ -116,7 +116,7 @@ foreach (var step in sheet.Explain("ArmorBase"))
 
 - The sheet is worked out the first time it is read after a change, and kept until the next `Set`, `Add`, `Remove`, `Choose` or `Restore`.
 - Working it out throws an `UndefinedValueException` when a rule reads a value no layer of the character gives,
-  and a `SheetDidNotSettleException` when it still changes after more passes than it has values. Its `StillChanging` names the values.
+  and a `SheetDidNotSettleException` when it still changes after one pass more than it has values, at least 20 passes and at most 1000. Its `StillChanging` names the values.
 - The `Source` of a step of a picked layer names the layer that asked too: `Base: Monk as first class`.
   The `Source` of a feature or of a check is the name of the layer alone.
 - `Character.Player` is the name of the layer of the numbers typed in, as the steps show it: `Player`.

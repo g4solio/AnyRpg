@@ -9,6 +9,15 @@ namespace MyRpg.Core;
 /// </summary>
 public static class SheetEngine
 {
+    // A change moves one value along a chain of values in each pass, so a chain settles in as many passes as it has
+    // values. The engine gives up on a sheet still changing in the pass after that, but never before pass 20:
+    // a value that reads itself without adding to itself, like at_least 6 if Guard > 0, can need more passes.
+    private const int FewestPasses = 20;
+
+    // ponytail: and never after pass 1000, so a rule in C# that gives a new value in every pass still ends.
+    // A chain of 1000 values or more does not settle: raise this if a rulebook ever has one.
+    private const int MostPasses = 1000;
+
     public static Sheet Settle(IReadOnlyList<Layer> layers)
     {
         var sheet = new Sheet();
@@ -23,11 +32,10 @@ public static class SheetEngine
             mistakes = new Mistakes();
             sheet = Pass(layers, previous, mistakes);
             stillChanging = sheet.DifferencesWith(previous).ToList();
+            // Every value any pass gave: one that shows in a single pass is a link of a chain too.
             given.UnionWith(sheet.Values);
 
-            // A change moves one value along a chain of values in each pass, and no chain is longer
-            // than the values any pass gave: a sheet still changing after that many passes adds a value to itself.
-            if (stillChanging.Count > 0 && ++passes > given.Count)
+            if (stillChanging.Count > 0 && ++passes >= Math.Clamp(given.Count + 1, FewestPasses, MostPasses))
                 throw new SheetDidNotSettleException(stillChanging, passes);
         }
         // One unchanged pass is enough: a rule gives the same answer for the same sheet,

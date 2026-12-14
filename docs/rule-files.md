@@ -76,9 +76,10 @@ Three things follow:
   That is no mistake: a rule is judged on the finished sheet only.
 - A value must not be added to itself, directly or through other values, like `HP: { add: HP }`.
   The sheet would never stop changing.
-- A change moves one step along a chain of values in each pass: `B` reads `A`, `C` reads `B`, and so on.
-  A chain is never longer than the sheet has values, so a sheet of 30 values settles in 30 passes at most.
-  One still changing after that adds a value to itself: the engine gives up and names the values still changing.
+- A change moves one step along a chain of values in each pass: `B` reads `A`, `C` reads `B`, and so on,
+  so a chain settles in as many passes as it has values. The engine gives up when a sheet of 30 values
+  still changes in pass 31, and never before pass 20. It then names the values still changing.
+  A chain of up to 999 values settles: the engine gives up at pass 1000 at the latest.
 
 ### Every number tells where it comes from
 

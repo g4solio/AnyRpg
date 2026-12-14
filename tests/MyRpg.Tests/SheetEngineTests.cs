@@ -231,6 +231,56 @@ public class SheetEngineTests
         character.Sheet["Link50"].Should().Be(50);
     }
 
+    [Test]
+    public void ValueThatShowsForOnePassOnlyIsALinkOfTheChainToo()
+    {
+        // Link1: 1 ... Link20: Link19 + 1, and Flash, given only in the pass that reads Link20 as 19.
+        // The finished sheet has 20 values, but the change takes 21 passes to go through.
+        var links = Enumerable.Range(2, 19).Select(link => $"  Link{link}: Link{link - 1} + 1");
+        var rules = Rulebook.Parse(
+            $"name: Base\nsheet:\n  Link1: 1\n{string.Join("\n", links)}\n  Flash: {{ add: 1, if: Link20 == 19 }}");
+        var character = new Character(rules.Layer("Base"));
+
+        character.Sheet["Link20"].Should().Be(20);
+        character.Sheet.Defines("Flash").Should().BeFalse("Link20 ends at 20");
+    }
+
+    [Test]
+    public void ValueThatReadsItselfWithoutAddingToItselfSettles()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            sheet:
+              Guard: 4
+            ---
+            name: Shield Wall
+            sheet:
+              Guard: { at_least: 6, if: Guard > 0 }
+            """);
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Shield Wall"));
+
+        character.Sheet["Guard"].Should().Be(6, "the first pass reads Guard as 0, the second as 4");
+    }
+
+    [Test]
+    public void RuleThatGivesANewValueInEveryPassStillEnds()
+    {
+        var settling = () => SheetEngine.Settle([new Layer("Base", [new GrowsAndNamesAValueAfterIt()])]);
+
+        settling.Should().Throw<SheetDidNotSettleException>().Which.StillChanging.Should().Contain("Level");
+    }
+
+    // Adds Level + 1 to Level, which never settles, and gives a value named after Level: Mark0, Mark1, Mark2 ...
+    private sealed record GrowsAndNamesAValueAfterIt : IRule
+    {
+        public IEnumerable<Change> Apply(SheetReader sheet) =>
+        [
+            new Change("Level", Operation.Add, sheet["Level"] + 1),
+            new Change($"Mark{sheet["Level"]}", Operation.Add, 1),
+        ];
+    }
+
     [TestCase("Sign(Hp / Level)", 1)]
     [TestCase("Round(Hp, Level / Hp)", 20)]
     [TestCase("(Hp / Level) & 1", 1)]
