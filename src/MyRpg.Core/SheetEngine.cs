@@ -136,8 +136,9 @@ public static class SheetEngine
         return failed;
     }
 
-    // Descriptions are worked out last too, like the checks: on the settled numbers, changing none of them.
-    // What a description reads that nothing defines goes to undefinedReads too.
+    // Features are worked out last too, like the checks: on the settled numbers, changing none of them.
+    // One whose condition does not hold is left out, and its description is not worked out.
+    // What a condition or a description reads that nothing defines goes to undefinedReads too.
     private static IReadOnlyList<Feature> Features(IReadOnlyList<Layer> layers, Sheet sheet, List<string> undefinedReads)
     {
         var features = new List<Feature>();
@@ -148,7 +149,8 @@ public static class SheetEngine
 
             try
             {
-                features.Add(feature.Describe == null ? feature : feature with { Description = feature.Describe(reader) });
+                if (feature.Condition == null || feature.Condition(reader))
+                    features.Add(feature.Describe == null ? feature : feature with { Description = feature.Describe(reader) });
             }
             // As for a rule: a failure after reading a value nothing defines is reported as that read.
             catch (Exception) when (reader.UndefinedReads(feature.Source, feature.Name).Any())

@@ -45,7 +45,9 @@ levels:
       Monk with another class needs Dexterity 13 and Wisdom 13:
         Classes <= 1 or (Dexterity >= 13 and Wisdom >= 13)
     features:
-      Unarmored Defense: Without armor or a shield, your AC is 10 + your Dexterity modifier + your Wisdom modifier.
+      Unarmored Defense:
+        text: Without armor or a shield, your AC is 10 + your Dexterity modifier + your Wisdom modifier.
+        if: WearingArmor == 0 and WieldingShield == 0
       Martial Arts: With unarmed strikes and monk weapons you can use Dexterity instead of Strength, roll your Martial Arts die for damage, and make one unarmed strike as a bonus action after you attack.
 
   2:
@@ -61,7 +63,9 @@ levels:
       Flurry of Blows: After the Attack action, spend 1 ki point to make two unarmed strikes as a bonus action.
       Patient Defense: Spend 1 ki point to take the Dodge action as a bonus action.
       Step of the Wind: Spend 1 ki point to Disengage or Dash as a bonus action. Your jump distance is doubled for the turn.
-      Unarmored Movement: Your speed increases while you wear no armor and wield no shield.
+      Unarmored Movement:
+        text: Your speed increases while you wear no armor and wield no shield.
+        if: WearingArmor == 0 and WieldingShield == 0
 
   3:
     choose:

@@ -30,6 +30,50 @@ public class FeatureTests
     }
 
     [Test]
+    public void FeatureWithAnIfIsListedOnlyWhileItHolds()
+    {
+        var character = CharacterWith("{ text: 'Regain 1d10 + {Level} hit points.', if: Level >= 2 }");
+
+        character.FeatureNames().Should().BeEmpty("Level is 0");
+
+        character.Set("Level", 2);
+        character.DescriptionOf("Second Wind")
+            .Should().Be("Regain 1d10 + 2 hit points.", "the text holds formulas, as a description does");
+
+        character.Set("Level", 1);
+        character.FeatureNames().Should().BeEmpty("the feature leaves the sheet when its if no longer holds");
+    }
+
+    [Test]
+    public void FeatureWithATextAndNoIfIsAlwaysListed()
+    {
+        CharacterWith("{ text: Regain 1d10 hit points. }")
+            .DescriptionOf("Second Wind").Should().Be("Regain 1d10 hit points.");
+    }
+
+    [TestCase("{ txt: Regain 1d10 hit points. }", "rules, line 5: unknown key 'txt'; expected one of: text, if.")]
+    [TestCase("{ if: Level >= 2 }", "rules, line 5: 'text' is missing.")]
+    [TestCase("{ text: Regain 1d10 hit points., if: Level >= }", "rules, line 5: 'Level >=' is not a valid formula.")]
+    [TestCase("{ text: Regain 1d10 hit points., if: Levl >= 2 }",
+        "rules, line 5: 'Levl >= 2' reads 'Levl', which no layer defines.")]
+    public void MistakeInAFeatureWithAnIfIsReportedWithItsLineAsTheRulesAreRead(string feature, string problem)
+    {
+        var reading = () => CharacterWith(feature);
+
+        reading.Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
+    [Test]
+    public void IfOfAFeatureReadingAValueNoLayerOfTheCharacterGivesIsAnError()
+    {
+        var character = CharacterWith("{ text: Regain 1d10 hit points., if: Missing > 0 }");
+
+        character.Invoking(c => c.Sheet)
+            .Should().Throw<UndefinedValueException>()
+            .WithMessage("Base (Second Wind) reads 'Missing', which nothing defines.");
+    }
+
+    [Test]
     public void DescriptionWithNoFormulaStaysAsWritten()
     {
         CharacterWith("Regain 1d10 hit points.").DescriptionOf("Second Wind").Should().Be("Regain 1d10 hit points.");

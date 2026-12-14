@@ -191,6 +191,22 @@ public class MonkTests
     }
 
     [Test]
+    public void FeaturesOfAMonkWithoutArmorLeaveTheSheetInArmor()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var monk = Monk(2);
+        monk.FeatureNames().Should().Contain("Unarmored Defense").And.Contain("Unarmored Movement");
+
+        monk.Add(rules.Layer("Chain Mail"));
+        monk.FeatureNames().Should().NotContain("Unarmored Defense").And.NotContain("Unarmored Movement");
+        monk.FeatureNames().Should().Contain("Martial Arts", "armor takes nothing else away");
+
+        monk.Remove(rules.Layer("Chain Mail"));
+        monk.Add(rules.Layer("Shield"));
+        monk.FeatureNames().Should().NotContain("Unarmored Defense", "a shield counts as armor does");
+    }
+
+    [Test]
     public void FeaturesSayTheirNumbers()
     {
         var monk = Monk(4);

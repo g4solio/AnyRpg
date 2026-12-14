@@ -7,8 +7,9 @@ The rules of a game are plain YAML files. This page holds the ideas behind them 
 | [`name`](#a-layer) | a layer | The name of the layer. |
 | [`sheet`](#values) | a layer, a level, a part | What the layer does to the values of the sheet. |
 | [`add`, `at_least`, `at_most`](#operations) | a line of `sheet` | What to do to the value. |
-| [`if`](#conditions) | a line of `sheet` | When the line counts. |
+| [`if`](#conditions) | a line of `sheet`, a feature | When the line counts, or when the character has the feature. |
 | [`features`](#features) | a layer, a level, a part | What the character can do, in words. The words can hold formulas in `{ }`. |
+| [`text`](#a-feature-that-holds-only-at-times) | a feature with an `if` | What the feature says. |
 | [`checks`](#checks) | a layer, a level, a part | What the rules ask of the character. |
 | [`choose`](#choices) | a layer, a level, a part | What the player picks. |
 | [`pick`, `from`](#choices) | a choice | How many layers, as a number or a [formula](#how-many-to-pick), and out of which. |
@@ -195,7 +196,7 @@ Or put the formula in quotes: `ArmorBase: { at_least: "12 + min(DexterityMod, 2)
 
 ## Conditions
 
-Any line can have an `if`. The line counts only while the formula is true:
+Any line of `sheet` can have an `if`. The line counts only while the formula is true:
 
 ```yaml
 name: Chain Mail
@@ -204,6 +205,8 @@ sheet:
 ```
 
 A condition can compare with `== != < <= > >=` and join with `and`, `or`, `not`.
+
+A feature can have an `if` too: see [A feature that holds only at times](#a-feature-that-holds-only-at-times).
 
 ## Features
 
@@ -235,6 +238,36 @@ features:
 - A number is written as it is, `4` or `0.5`. Round it in the formula where the text wants it whole: `{floor(Level / 2)}`.
 - `{` and `}` always go in pairs around a formula, so a description cannot show a brace.
 - Put the description in quotes when it holds a colon followed by a space, or when it starts with `{`.
+
+### A feature that holds only at times
+
+`Name: description` is the short form. The long form says when the character has the feature:
+its description goes under `text`, next to an `if`.
+
+```yaml
+sheet:
+  ArmorBase: { at_least: 10 + DexterityMod + WisdomMod, if: WearingArmor == 0 }
+features:
+  Martial Arts: With unarmed strikes you can use Dexterity instead of Strength.
+  Unarmored Defense:
+    text: Without armor, your AC is 10 + your Dexterity modifier + your Wisdom modifier.
+    if: WearingArmor == 0
+```
+
+```
+  the monk                the sheet lists
+  without armor      ==>  Martial Arts, Unarmored Defense
+  in chain mail      ==>  Martial Arts
+  armor put down     ==>  Martial Arts, Unarmored Defense
+```
+
+- The sheet lists the feature only while the `if` is true. The number and the words then say the same:
+  give the feature the `if` of the line of `sheet` it speaks of.
+- The `if` is judged last, on the finished sheet, like the description. It reads the numbers and changes none.
+- `text` is a description like any other: it can hold formulas in braces.
+  It is not worked out while the feature is left out.
+- `text` is always written in the long form. The `if` can be left out, and the feature then always holds.
+- No rule can read whether a feature is listed. When a number depends on the same thing, it says so with its own `if`.
 
 ## Checks
 
@@ -731,7 +764,7 @@ When a sheet is worked out:
 | The problem | What the message says |
 |---|---|
 | A rule or a check reads a value no layer of the character gives | `Base (AC: add 10 + Shield) reads 'Shield', which nothing defines.` |
-| A description reads a value no layer of the character gives | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
+| A description, or the `if` of a feature, reads a value no layer of the character gives | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
 | A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
 | The sheet does not stop changing | `The sheet did not settle after 20 passes. Still changing: HP. A rule probably adds back a value it reads.` |

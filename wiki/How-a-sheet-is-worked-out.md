@@ -108,6 +108,8 @@ Nothing else happens: the numbers stay as they are.
 The sheet lists the features of every layer, in the order of the stack, each with its layer.
 A description can hold formulas in braces, like `regain 1d10 + {FighterLevel} hit points`.
 They are worked out after the numbers have settled, like the checks, and change none of them.
+A feature can have an `if`, like one that asks for no armor. It is judged at the same time,
+and the sheet leaves the feature out while the `if` is false.
 
 Choices are not part of the sheet. The character keeps the answers, and knows which choices are still open.
 A choice left open changes nothing: the sheet is worked out without the layers it would add.
@@ -116,7 +118,7 @@ A choice left open changes nothing: the sheet is worked out without the layers i
 
 These mistakes stop the work. They show the first time a sheet is worked out:
 
-- A rule, a check or the description of a feature reads a value that no layer of the character gives.
+- A rule, a check, or the description or the `if` of a feature reads a value that no layer of the character gives.
   The message names the layer, the rule and the value.
   A value that no layer of the rules gives, most likely a typo, is found earlier, when the rules are read.
 - A rule gives an amount that is not a number, like `0 / 0`, or an infinite one, like `1 / 0`.

@@ -10,7 +10,9 @@ groups: Fighting Style
 sheet:
   AC: { add: 1, if: WearingArmor == 1 }
 features:
-  Defense: You gain +1 to AC while you are wearing armor.
+  Defense:
+    text: You gain +1 to AC while you are wearing armor.
+    if: WearingArmor == 1
 ---
 name: Dueling Fighting Style
 groups: Fighting Style
@@ -25,7 +27,9 @@ features:
 name: Protection Fighting Style
 groups: Fighting Style
 features:
-  Protection: While you wield a shield you can use your reaction to give disadvantage to an attack against a creature within 5 feet of you, other than you.
+  Protection:
+    text: While you wield a shield you can use your reaction to give disadvantage to an attack against a creature within 5 feet of you, other than you.
+    if: WieldingShield >= 1
 ---
 name: Two-Weapon Fighting Style
 groups: Fighting Style

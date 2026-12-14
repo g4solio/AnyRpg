@@ -122,13 +122,30 @@ internal class RuleFile : YamlFile
             .Select(line => Feature(Text(line.Key), line.Value, source))
             .ToList();
 
+    // A feature is its description alone, or a text with the condition the feature holds under:
+    //   Defense: { text: You gain +1 to AC., if: WearingArmor == 1 }
+    private Feature Feature(string name, YamlNode node, string source)
+    {
+        if (node is YamlScalarNode)
+            return Feature(name, node, condition: null, source);
+
+        var options = Mapping(node, Keywords.Text, Keywords.Condition);
+        var condition = options.Children.TryGetValue(Keywords.Condition, out var formula) ? Formula(formula) : null;
+
+        return Feature(name, Required(options, Keywords.Text), condition, source);
+    }
+
     // A description can hold formulas in braces, which wait for a sheet to be worked out on.
-    private Feature Feature(string name, YamlNode description, string source)
+    private Feature Feature(string name, YamlNode description, Formula? condition, string source)
     {
         var text = new FormulaText(Text(description), FileName, description.Start.Line);
         _formulas.AddRange(text.Formulas);
 
-        return new Feature(name, Text(description), source) { Describe = text.On };
+        return new Feature(name, Text(description), source)
+        {
+            Describe = text.On,
+            Condition = condition == null ? null : condition.IsTrue,
+        };
     }
 
     private IReadOnlyList<Check> Checks(YamlNode checks, string source) =>
