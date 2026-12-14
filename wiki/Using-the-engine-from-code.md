@@ -35,8 +35,7 @@ var tiny = Rulebook.Parse("""
 | `rules.Layer(name)` | The layer of that name. A `KeyNotFoundException` if there is none: its message lists the known layers. |
 | `rules.Options(choice)` | The layers a choice offers. |
 
-A mistake in the rules stops `Load` and `Parse`: a `RuleFileException` for a mistake in a file, with the file and the line,
-and a `MistakeException` for two layers of one name, or a name that leads to no layer.
+A mistake in the rules stops `Load` and `Parse` with a `RuleFileException`, which names the file and the line.
 The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) lists the messages.
 
 ## Make a character
@@ -176,11 +175,10 @@ Three kinds say more, and catching `MistakeException` catches them too:
 
 | Exception | Thrown by | For |
 |---|---|---|
-| `RuleFileException` | `Rulebook.Load`, `Rulebook.Parse`, `CharacterFile.Load`, `CharacterFile.Read` | A mistake in a file, with its line: also a formula that calls a function that does not exist, gives a function the wrong count of numbers, or reads a value no layer of the rules gives. `Rulebook.Load` names the file from the rulebook folder, and `CharacterFile.Load` names it without its folder. `Parse` names `rules` and `Read` names `character`: they are given text, so the message cannot tell which file it was. |
+| `RuleFileException` | `Rulebook.Load`, `Rulebook.Parse`, `CharacterFile.Load`, `CharacterFile.Read` | A mistake in a file, with its line: also a formula that calls a function that does not exist, gives a function the wrong count of numbers, or reads a value no layer of the rules gives; two layers of one name; a name that leads to no layer. `Rulebook.Load` names the file from the rulebook folder, and `CharacterFile.Load` names it without its folder. `Parse` names `rules` and `Read` names `character`: they are given text, so the message cannot tell which file it was. |
 | `RuleFileException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A formula that can be read but cannot be worked out, like one that puts a text where a number belongs. The message has the file and the line of the formula. |
 | `UndefinedValueException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that read a value no layer of the character gives. |
 | `SheetDidNotSettleException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that do not settle. Its `StillChanging` names the values. |
-| `MistakeException` alone | `Rulebook.Load`, `Rulebook.Parse` | Two layers of one name, or a name that leads to no layer. |
 | `MistakeException` alone | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A rule that gives an amount that is not a number, or an infinite one. |
 | `MistakeException` alone | `OpenChoices`, `PicksAsked`, `Choose` | A choice that asks for a number of picks that is not whole, or below 0. |
 

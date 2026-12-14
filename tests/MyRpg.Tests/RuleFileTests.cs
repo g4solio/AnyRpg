@@ -340,7 +340,37 @@ public class RuleFileTests
               1:
             """);
 
-        parsing.Should().Throw<MistakeException>().WithMessage("Two layers are named 'Monk 1'.");
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 3: two layers are named 'Monk 1'; the other is at rules, line 1.");
+    }
+
+    [Test]
+    public void TwoLayersWithOneNameInTwoFilesNameBothFiles()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "base.yml"), """
+                name: Base
+                ---
+                name: Monk
+                levels:
+                  1:
+                """);
+            File.WriteAllText(Path.Combine(folder, "monk.yml"), "name: Monk 1");
+
+            // The files are read in the order the folder gives them, so either one can be the other.
+            var loading = () => Rulebook.Load(folder);
+
+            loading.Should().Throw<RuleFileException>()
+                .WithMessage("*two layers are named 'Monk 1'; the other is at *")
+                .Which.Message.Should().Contain("base.yml, line 3").And.Contain("monk.yml, line 1");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [Test]

@@ -403,14 +403,16 @@ public class ChoiceTests
             choose:
               Skills:
                 pick: 1
-                from: [Stelth Training]
+                from:
+                  - Stealth Training
+                  - Stelth Training
             ---
             name: Stealth Training
             sheet:
               Stealth: { add: 2 }
             """);
 
-        parsing.Should().Throw<MistakeException>()
-            .WithMessage("Rogue offers 'Stelth Training' for Skills, which is no layer and no group.");
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 7: Rogue offers 'Stelth Training' for Skills, which is no layer and no group.");
     }
 }

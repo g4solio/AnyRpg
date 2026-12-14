@@ -20,12 +20,22 @@ internal class RuleFile : YamlFile
     private readonly List<Formula> _formulas = [];
     private readonly HashSet<string> _values = [];
 
+    // The names of layers that parts wait for and that choices offer, where they are written.
+    // They can be layers of another file, so they are checked once every file is read.
+    private readonly List<(string Layer, YamlNode Name)> _parts = [];
+    private readonly List<(Choice Choice, YamlNode Name)> _options = [];
+
     public RuleFile(string yaml, string file) : base(file)
     {
-        Layers = Documents(yaml).SelectMany(LayersOf).ToList();
+        Layers = Documents(yaml)
+            .SelectMany(document => LayersOf(document).Select(layer => (layer, document.Start.Line)))
+            .ToList();
     }
 
-    public IReadOnlyList<Layer> Layers { get; }
+    /// <summary>
+    /// The layers of the file, each with the line it starts at. Every level of a layer starts where the layer does.
+    /// </summary>
+    public IReadOnlyList<(Layer Layer, long Line)> Layers { get; }
 
     /// <summary>
     /// Every formula of the file. What they read is checked once all the files are read:
@@ -35,6 +45,17 @@ internal class RuleFile : YamlFile
 
     /// <summary>The values the layers of the file give: those of every sheet, and those its levels count in.</summary>
     public IReadOnlySet<string> Values => _values;
+
+    /// <summary>Refuses a part that waits for no layer, and a choice that offers no layer and no group.</summary>
+    public void RefuseUnknownNames(IReadOnlySet<string> layers, IReadOnlySet<string> layersAndGroups)
+    {
+        foreach (var (layer, name) in _parts.Where(part => !layers.Contains(Text(part.Name))))
+            throw Problem(name, $"{layer} has a part with '{Text(name)}', which is no layer.");
+
+        foreach (var (choice, name) in _options.Where(option => !layersAndGroups.Contains(Text(option.Name))))
+            throw Problem(name,
+                $"{choice.Source} offers '{Text(name)}' for {choice.Name}, which is no layer and no group.");
+    }
 
     private IEnumerable<Layer> LayersOf(YamlNode document)
     {
@@ -89,10 +110,15 @@ internal class RuleFile : YamlFile
         return byNumber;
     }
 
-    private IReadOnlyDictionary<string, Layer> Parts(YamlNode parts, string name) =>
-        Mapping(parts).Children.ToDictionary(
+    private IReadOnlyDictionary<string, Layer> Parts(YamlNode parts, string name)
+    {
+        var waiting = Mapping(parts).Children;
+        _parts.AddRange(waiting.Keys.Select(key => (name, key)));
+
+        return waiting.ToDictionary(
             part => Text(part.Key),
             part => ReadLayer($"{name} {Keywords.With} {Text(part.Key)}", PartContent(part.Value)));
+    }
 
     // A level and a part of a layer hold the same things.
     private YamlMappingNode PartContent(YamlNode? node) =>
@@ -160,8 +186,12 @@ internal class RuleFile : YamlFile
     {
         var choice = Mapping(node, Keywords.Pick, Keywords.From);
         var pick = Pick(Required(choice, Keywords.Pick));
+        var from = NameNodes(Required(choice, Keywords.From));
 
-        return new Choice(name, pick, Names(Required(choice, Keywords.From)), source);
+        var asked = new Choice(name, pick, from.Select(Text).ToList(), source);
+        _options.AddRange(from.Select(option => (asked, option)));
+
+        return asked;
     }
 
     // A plain number is checked as the rules are read; a formula once it has a sheet to read.
@@ -174,8 +204,11 @@ internal class RuleFile : YamlFile
         return _ => count;
     }
 
-    private IReadOnlyList<string> Names(YamlNode node) =>
-        node is YamlSequenceNode list ? list.Children.Select(Text).ToList() : [Text(node)];
+    private IReadOnlyList<string> Names(YamlNode node) => NameNodes(node).Select(Text).ToList();
+
+    // One name, or a list of them.
+    private static IEnumerable<YamlNode> NameNodes(YamlNode node) =>
+        node is YamlSequenceNode list ? list.Children : [node];
 
     private IReadOnlyList<IRule> Rules(YamlNode sheet) =>
         Mapping(sheet).Children.Select(line => Rule(Text(line.Key), line.Value)).ToList();

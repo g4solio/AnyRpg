@@ -738,6 +738,9 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
+| Two layers with one name | `two layers are named 'Monk 1'; the other is at monk.yml, line 1.` |
+| A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
+| A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
@@ -752,15 +755,10 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 
 A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
 an amount, an `if`, a check, a `pick`, a description. What it reads is checked once every file is read,
-since a formula can read a value another file gives.
+since a formula can read a value another file gives. So are the names a part waits for and a choice offers.
 
-These name a layer, not a file:
-
-| The problem | What the message says |
-|---|---|
-| Two layers with one name | `Two layers are named 'Monk 1'.` |
-| A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
-| A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
+When two layers have one name, the message names both places: the line where each layer starts.
+A level starts where its layer does, so `Monk 1` of `name: Monk` with `levels` is at the line of `name: Monk`.
 
 When a sheet is worked out:
 
