@@ -141,7 +141,19 @@ public static class SheetEngine
             undefinedReads.AddRange(reader.UndefinedReads(check.Source, check.Name));
         }
 
-        return failed;
+        return [.. failed, .. UnmetRequirements(layers)];
+    }
+
+    // A layer without a layer it requires is listed after the checks, in the order of the stack: "Requires Squire".
+    // It is on the character however it got there, and a layer that is on it twice asks once, as for its checks.
+    private static IEnumerable<Check> UnmetRequirements(IReadOnlyList<Layer> layers)
+    {
+        var names = layers.Select(layer => layer.Name).ToHashSet();
+
+        return layers
+            .SelectMany(layer => layer.Requires.Except(names).Select(missing => (Source: layer.Name, Missing: missing)))
+            .Distinct()
+            .Select(unmet => new Check($"Requires {unmet.Missing}", _ => false, unmet.Source));
     }
 
     // Features are worked out last too, like the checks: on the settled numbers, changing none of them.

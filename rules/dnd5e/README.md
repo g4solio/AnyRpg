@@ -24,6 +24,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Start from the layer `Base`. The player types in the six ability scores:
   `Strength`, `Dexterity`, `Constitution`, `Intelligence`, `Wisdom` and `Charisma`.
 - Add a race, `Dwarf`, and the levels of each class in order: `Monk 1`, `Monk 2`, and so on.
+  Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Fighter 3: Requires Fighter 2`.
 - Add an armor or a shield while it is worn, and take it off again.
 - Answer the choices the layers ask:
 
