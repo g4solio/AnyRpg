@@ -193,8 +193,7 @@ What is no mistake in what a person wrote stays an exception of .NET:
 
 - A rule is read when the rules are loaded, but worked out only when the sheet is.
   So `Load` passing does not mean the sheet will: read `Sheet` inside the same `try`.
-- `OpenChoices` is worked out as it is walked, not when it is read. Walk it inside the `try` too,
-  or keep it there as a list: `character.OpenChoices.ToList()`.
+- `OpenChoices` is worked out when it is read, so a mistake shows there, never while it is walked.
 - The console program catches `MistakeException`, and the two for a folder or a file that cannot be opened,
   and prints the message. Any other exception is a fault of the program, and keeps its stack trace.
 

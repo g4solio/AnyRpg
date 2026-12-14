@@ -73,6 +73,16 @@ public class HowManyToPickTests
     }
 
     [Test]
+    public void OpenChoicesReportsAMistakeWhenItIsReadNotWhileItIsWalked()
+    {
+        var rules = Prayers("PriestLevel / 2");
+        var priest = new Character(rules.Layer("Base"));
+        priest.Add(rules.Layer("Priest 1"));
+
+        priest.Invoking(p => p.OpenChoices).Should().Throw<MistakeException>();
+    }
+
+    [Test]
     public void PickReadingAValueNothingDefinesIsAnError()
     {
         var rules = Prayers("Missing");

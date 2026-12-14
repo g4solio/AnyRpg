@@ -45,8 +45,9 @@ public class Character
     /// The choices the player has to answer: those not made yet, and those whose answer no longer fits,
     /// because the choice asks for another number of picks now, or another choice holds one of its layers too.
     /// The picks of an answer that no longer fits stay on the sheet until the player answers again.
+    /// They are worked out when this is read, so a mistake in the rules shows here, not while they are walked.
     /// </summary>
-    public IEnumerable<Choice> OpenChoices => Choices.Where(choice => !AnswerFits(choice));
+    public IEnumerable<Choice> OpenChoices => Choices.Where(choice => !AnswerFits(choice)).ToList();
 
     /// <summary>How many layers the choice asks for now. It can follow the sheet, like one more for each level.</summary>
     public int PicksAsked(Choice choice)
