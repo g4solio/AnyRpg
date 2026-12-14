@@ -1,4 +1,5 @@
 using System.Globalization;
+using NCalc.Helpers;
 
 namespace MyRpg.Tests;
 
@@ -108,6 +109,54 @@ public class RuleFileTests
             """);
 
         parsing.Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
+    [TestCase("max(Level)", "Max() takes exactly 2 arguments")]
+    [TestCase("max(Level, 2, 3)", "Max() takes exactly 2 arguments")]
+    [TestCase("floor()", "Floor() takes exactly 1 argument")]
+    [TestCase("MAX(Level)", "Max() takes exactly 2 arguments", Description = "in whatever case it is written")]
+    [TestCase("max(Level, min(2))", "Min() takes exactly 2 arguments", Description = "inside another call")]
+    [TestCase("if(Level > 100, max(Level), 2)", "Max() takes exactly 2 arguments",
+        Description = "in a branch the formula never takes")]
+    [TestCase("if(Level > 100 and max(Level) > 2, 1, 2)", "Max() takes exactly 2 arguments",
+        Description = "after an 'and' that already says no")]
+    public void FunctionGivenTheWrongCountOfArgumentsIsRejected(string formula, string whatTheLibrarySays)
+    {
+        var parsing = () => Rulebook.Parse($"""
+            name: Base
+            sheet:
+              Level: 4
+              Luck: "{formula}"
+            """);
+
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage($"rules, line 4: '{formula}' cannot be worked out: {whatTheLibrarySays}");
+    }
+
+    // The count is checked by trying the call with 1 in every place, so every function must take a 1.
+    [TestCaseSource(typeof(BuiltInFunctionHelper), nameof(BuiltInFunctionHelper.GetBuiltInFunctionNames))]
+    public void EveryFunctionTakesOnesInSomeCount(string function)
+    {
+        string[] calls = [$"{function}(1)", $"{function}(1, 1)", $"{function}(1, 1, 1)"];
+
+        calls.Where(IsRead).Should().NotBeEmpty();
+    }
+
+    private static bool IsRead(string formula)
+    {
+        try
+        {
+            Rulebook.Parse($"""
+                name: Base
+                sheet:
+                  Luck: "{formula}"
+                """);
+            return true;
+        }
+        catch (RuleFileException)
+        {
+            return false;
+        }
     }
 
     [TestCase("0", "rules, line 4: 'pick' must be a number, starting from 1.")]

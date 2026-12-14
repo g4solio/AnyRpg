@@ -281,12 +281,12 @@ public class SheetEngineTests
             sheet:
               Level: 4
               Mood: Luck + 1
-              Luck: floor()
+              Luck: true + 1
             """);
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet).Should().Throw<Exception>()
-            .WithMessage("*floor()*", "Luck has a rule, so 'nothing defines Luck' would send the author the wrong way");
+            .WithMessage("*true + 1*", "Luck has a rule, so 'nothing defines Luck' would send the author the wrong way");
     }
 
     [Test]
@@ -375,7 +375,7 @@ public class SheetEngineTests
         character.Sheet["AC"].Should().Be(11);
     }
 
-    [TestCase("floor()", "rules, line 4: 'floor()' cannot be worked out: *")]
+    [TestCase("floor('abc')", "rules, line 4: 'floor('abc')' cannot be worked out: *")]
     [TestCase("true + 1", "rules, line 4: 'true + 1' cannot be worked out: *")]
     public void FormulaThatCannotBeWorkedOutIsReportedWithItsLine(string formula, string problem)
     {
@@ -396,13 +396,13 @@ public class SheetEngineTests
         var rules = Rulebook.Parse("""
             name: Base
             checks:
-              Lucky: floor() > 1
+              Lucky: true + 1 > 1
             """);
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet)
             .Should().Throw<RuleFileException>()
-            .WithMessage("rules, line 3: 'floor() > 1' cannot be worked out: *");
+            .WithMessage("rules, line 3: 'true + 1 > 1' cannot be worked out: *");
     }
 
     [Test]
