@@ -21,7 +21,7 @@ public record Layer(string Name, IReadOnlyList<IRule> Rules)
     public IReadOnlyList<string> Groups { get; init; } = [];
 
     /// <summary>
-    /// The names of the layers this one needs on the character, like a squire before a knight.
+    /// The names of the layers this one needs on the character too, like a squire for a knight.
     /// Without one, the sheet is worked out all the same, and lists it with the checks that fail.
     /// </summary>
     public IReadOnlyList<string> Requires { get; init; } = [];

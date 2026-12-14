@@ -23,6 +23,13 @@ public class RequiresTests
         name: Banner
         stacks: true
         requires: Knight
+        ---
+        name: Order
+        with:
+          Squire:
+            requires: Base
+          Knight:
+            requires: Oath
         """);
 
     [Test]
@@ -51,6 +58,37 @@ public class RequiresTests
     }
 
     [Test]
+    public void MissingLayersAreListedAfterTheChecksInTheOrderOfTheStack()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            sheet:
+              Renown: 0
+            ---
+            name: Squire
+            ---
+            name: Oath
+            ---
+            name: Paladin
+            requires: [Squire, Oath]
+            ---
+            name: Knight
+            requires: Squire
+            checks:
+              Knight needs Renown 1: Renown >= 1
+            """);
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Paladin"));
+        character.Add(rules.Layer("Knight"));
+
+        character.FailedChecks().Should().Equal(
+            "Knight: Knight needs Renown 1",
+            "Paladin: Requires Squire",
+            "Paladin: Requires Oath",
+            "Knight: Requires Squire");
+    }
+
+    [Test]
     public void LayerPickedForAChoiceCounts()
     {
         var character = new Character(_rules.Layer("Base"));
@@ -59,6 +97,19 @@ public class RequiresTests
         character.Choose(character.ChoiceNamed("Training"), _rules.Layer("Squire"));
 
         character.FailedChecks().Should().BeEmpty();
+    }
+
+    [Test]
+    public void PartRequiresOnceItHasJoined()
+    {
+        var character = new Character(_rules.Layer("Base"));
+        character.Add(_rules.Layer("Order"));
+        character.Add(_rules.Layer("Squire"));
+
+        character.FailedChecks().Should().BeEmpty("the base layer counts, and the part with Knight has not joined");
+
+        character.Add(_rules.Layer("Knight"));
+        character.FailedChecks().Should().Equal("Order with Knight: Requires Oath");
     }
 
     [Test]
