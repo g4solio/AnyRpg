@@ -101,9 +101,27 @@ public class FeatureTests
         }
     }
 
+    [TestCase("Costs {{2}} coins.", "Costs {2} coins.")]
+    [TestCase("Costs {{Level}} coins.", "Costs {Level} coins.")]
+    [TestCase("Costs {{{Level}}} coins.", "Costs {4} coins.")]
+    [TestCase("Costs {{{{Level}}}} coins.", "Costs {{Level}} coins.")]
+    [TestCase("Costs {{{Level} coins.", "Costs {4 coins.")]
+    [TestCase("Costs {Level}}} coins.", "Costs 4} coins.")]
+    [TestCase("Costs }}{{ coins.", "Costs }{ coins.")]
+    public void BraceWrittenTwiceIsShownOnce(string description, string shown)
+    {
+        var character = CharacterWith(description);
+        character.Set("Level", 4);
+
+        character.DescriptionOf("Second Wind").Should().Be(shown);
+    }
+
     [TestCase("Regain {Level hit points.", "rules, line 5: '{' and '}' go in pairs around a formula.")]
     [TestCase("Regain Level} hit points.", "rules, line 5: '{' and '}' go in pairs around a formula.")]
     [TestCase("Regain {max(Level, {Level})} hit points.", "rules, line 5: '{' and '}' go in pairs around a formula.")]
+    [TestCase("Regain {{Level} hit points.", "rules, line 5: '{' and '}' go in pairs around a formula.")]
+    [TestCase("Regain {Level}} hit points.", "rules, line 5: '{' and '}' go in pairs around a formula.")]
+    [TestCase("Regain {max(Level, {{2}})} hit points.", "rules, line 5: '{' and '}' go in pairs around a formula.")]
     [TestCase("Regain {Level +} hit points.", "rules, line 5: 'Level +' is not a valid formula.")]
     [TestCase("Regain {} hit points.", "rules, line 5: '' is not a valid formula.")]
     [TestCase("Regain {Levl} hit points.", "rules, line 5: 'Levl' reads 'Levl', which no layer defines.")]
