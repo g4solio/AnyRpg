@@ -199,22 +199,29 @@ public class Character
     // The order of docs/rule-files.md, "The sheet is worked out from the layers".
     private IEnumerable<Layer> Stack()
     {
-        // The base layer, the numbers typed in, then the layers as the character got them,
-        // each followed by what was picked for it.
-        var layers = new[] { BaseLayer, EnteredByPlayer() }.Concat(_layers).SelectMany(WithPicks).ToList();
-        var waiting = layers.SelectMany(layer => layer.Parts).ToLookup(part => part.Key, part => part.Value);
+        // The base layer, the numbers typed in, then the layers as the character got them.
+        var layers = new[] { BaseLayer, EnteredByPlayer() }.Concat(_layers).ToList();
+        var waiting = layers.SelectMany(WithPicks).SelectMany(layer => layer.Parts)
+            .ToLookup(part => part.Key, part => part.Value);
 
-        // A part joins right after the layer it waits for, with what was picked for its own choices.
-        // ponytail: a part waits for a layer the player added or picked, not for another part
-        // nor for a layer picked inside a part. Lay the parts out again until nothing joins if a rule needs that.
-        return layers.SelectMany(layer => waiting[layer.Name].SelectMany(WithPicks).Prepend(layer));
+        return layers.SelectMany(layer => WithPicksAndParts(layer, waiting));
     }
 
-    // This ends because no answer is kept that leads back to the layer that asked.
-    private IEnumerable<Layer> WithPicks(Layer layer) =>
-        [layer, .. layer.Choices.SelectMany(Picks).Select(pick => PickedFor(layer, pick)).SelectMany(WithPicks)];
+    // A layer, then what was picked for it, then the parts that wait for it, with what was picked for their own choices.
+    // ponytail: a part waits for a layer the player added or picked, not for another part
+    // nor for a layer picked inside a part. Lay the parts out again until nothing joins if a rule needs that.
+    private IEnumerable<Layer> WithPicksAndParts(Layer layer, ILookup<string, Layer> waiting) =>
+    [
+        layer,
+        .. PicksOf(layer).SelectMany(pick => WithPicksAndParts(pick, waiting)),
+        .. waiting[layer.Name].SelectMany(WithPicks),
+    ];
 
-    private static Layer PickedFor(Layer asker, Layer pick) => pick with { AskedBy = asker.Source };
+    // This ends because no answer is kept that leads back to the layer that asked.
+    private IEnumerable<Layer> WithPicks(Layer layer) => [layer, .. PicksOf(layer).SelectMany(WithPicks)];
+
+    private IEnumerable<Layer> PicksOf(Layer asker) =>
+        asker.Choices.SelectMany(Picks).Select(pick => pick with { AskedBy = asker.Source });
 
     private bool LeadsTo(Layer layer, string name) =>
         layer.Name == name || layer.Choices.SelectMany(Picks).Any(pick => LeadsTo(pick, name));

@@ -34,7 +34,7 @@ The decisions become a stack of layers, always in the same order:
 - A picked layer comes right after the layer that asked for it, and before the next one.
 - The numbers the player typed in are a layer too, named `Player`. Each one adds to its value.
 - Then come the layers the player added, each followed by what was picked for it.
-- A part of a layer that waits for another layer comes right after that layer.
+- A part of a layer that waits for another layer comes after that layer and what was picked for it.
   The couriers have none; the [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#parts-that-wait-for-another-layer) shows one.
 
 The order of the stack changes no number. It is the order in which the steps, the features and the failed checks are listed.

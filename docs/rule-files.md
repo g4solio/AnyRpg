@@ -59,7 +59,7 @@ The **sheet** is never stored. Every time something changes it is worked out aga
 - Then come the layers, in the order the character got them.
 - A layer picked for a choice comes right after the layer that asked for it,
   so what the base layer asks for comes even before `Player`.
-- A part that waits for another layer comes right after that layer (see [Parts](#parts-that-wait-for-another-layer)).
+- A part that waits for another layer comes after that layer and what was picked for it (see [Parts](#parts-that-wait-for-another-layer)).
 
 The order changes no number. It is the order in which the steps of a value, the features and the failed checks are listed.
 
@@ -476,7 +476,8 @@ This is how a subclass is written: the Monk asks for its tradition once, at leve
 and the tradition grows as the Monk gains levels.
 
 - A part holds `sheet`, `features`, `checks` and `choose`, like a level of a class.
-- A part joins right after the layer it waits for, and shows in the steps of a value as `Way of the Open Hand with Monk 6`.
+- A part joins after the layer it waits for and what was picked for that layer.
+  It shows in the steps of a value as `Way of the Open Hand with Monk 6`.
 - A part waits for a layer, not for a number. "From character level 5" is still an `if` on a line of the sheet.
 - A part waits for a layer the player added, or picked for the choice of a layer.
   It does not wait for another part, nor for a layer picked for the choice of a part.
