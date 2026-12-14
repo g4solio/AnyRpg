@@ -47,7 +47,7 @@ public static class SheetEngine
             throw new UndefinedValueException(mistakes.UndefinedReads);
 
         if (mistakes.NotNumbers.Count > 0)
-            throw new NotFiniteNumberException(string.Join(Environment.NewLine, mistakes.NotNumbers));
+            throw new MistakeException(string.Join(Environment.NewLine, mistakes.NotNumbers));
 
         return sheet;
     }

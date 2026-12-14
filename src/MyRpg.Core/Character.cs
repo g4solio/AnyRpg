@@ -69,7 +69,7 @@ public class Character
 
         // Rounding and a lowest count are rules of a game, so the rule file says them, with floor or max.
         if (!double.IsInteger(count) || count < 0)
-            throw new InvalidOperationException(
+            throw new MistakeException(
                 $"{choice.Source} asks for {count.ToString(CultureInfo.InvariantCulture)} {choice.Name}: " +
                 "the number of picks must be a whole number, starting from 0.");
 

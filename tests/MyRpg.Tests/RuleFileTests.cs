@@ -291,7 +291,7 @@ public class RuleFileTests
               1:
             """);
 
-        parsing.Should().Throw<ArgumentException>().WithMessage("Two layers are named 'Monk 1'.");
+        parsing.Should().Throw<MistakeException>().WithMessage("Two layers are named 'Monk 1'.");
     }
 
     [Test]

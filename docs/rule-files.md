@@ -780,10 +780,10 @@ When the choices of a character are looked at:
 | A `pick` formula reads a value no layer of the character gives | `Cleric 1 (Prepared Spells) reads 'DomainSpells', which nothing defines.` |
 | A `pick` formula gives a number that is not whole, or below 0 | `Cleric 1 asks for 0.5 Prepared Spells: the number of picks must be a whole number, starting from 0.` |
 
-When a character file is read, a mistake names `character` and the line:
+When a character file is read, a mistake names the file, without its folder, and the line:
 
 ```
-character, line 9: 'Hil Dwarf' is no layer.
+fighter.yml, line 9: 'Hil Dwarf' is no layer.
 ```
 
 The messages of a rule file for a wrong key, a missing key and a missing value are the same here. These are its own:

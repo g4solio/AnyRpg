@@ -1,7 +1,7 @@
 namespace MyRpg.Core;
 
 /// <summary>Some rules contradict each other, or one adds back a value it reads.</summary>
-public class SheetDidNotSettleException : Exception
+public class SheetDidNotSettleException : MistakeException
 {
     public IReadOnlyList<string> StillChanging { get; }
 
