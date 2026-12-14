@@ -68,7 +68,7 @@ public class HowManyToPickTests
         var priest = new Character(rules.Layer("Base"));
         priest.Add(rules.Layer("Priest 1"));
 
-        priest.Invoking(p => p.OpenChoices.ToList())
+        priest.Invoking(p => p.OpenChoices)
             .Should().Throw<MistakeException>().WithMessage(problem);
     }
 
@@ -89,7 +89,7 @@ public class HowManyToPickTests
         var priest = new Character(rules.Layer("Base"));
         priest.Add(rules.Layer("Priest 1"));
 
-        priest.Invoking(p => p.OpenChoices.ToList())
+        priest.Invoking(p => p.OpenChoices)
             .Should().Throw<UndefinedValueException>()
             .WithMessage("Priest 1 (Prayers) reads 'Missing', which nothing defines.");
 
@@ -105,7 +105,7 @@ public class HowManyToPickTests
         var priest = new Character(rules.Layer("Base"));
         priest.Add(rules.Layer("Priest 1"));
 
-        priest.Invoking(p => p.OpenChoices.ToList())
+        priest.Invoking(p => p.OpenChoices)
             .Should().Throw<UndefinedValueException>()
             .WithMessage("Priest 1 (Prayers) reads 'Missing', which nothing defines.");
     }
