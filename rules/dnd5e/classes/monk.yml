@@ -4,16 +4,14 @@
 # What the Monk gives only as the class a character starts with. The base rules ask for it.
 name: Monk as first class
 groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Monk 1
 sheet:
   FirstClasses: 1
   # The whole d8 at first level, in place of the 5 of any other level.
   HP: 3
   StrengthSaveProficiency: { at_least: 1 }
   DexteritySaveProficiency: { at_least: 1 }
-  # Starts here too, so the check can read it on a character with no Monk level.
-  MonkLevel: 0
-checks:
-  The character has a Monk level: MonkLevel >= 1
 choose:
   Skills:
     pick: 2

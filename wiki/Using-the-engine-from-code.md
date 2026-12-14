@@ -120,6 +120,7 @@ foreach (var step in sheet.Explain("ArmorBase"))
 - The `Source` of a step of a picked layer names the layer that asked too: `Base: Monk as first class`.
   The `Source` of a feature or of a check is the name of the layer alone.
 - `Character.Player` is the name of the layer of the numbers typed in, as the steps show it: `Player`.
+  No layer of a rule file can have that name.
 
 ## Save and load a character
 

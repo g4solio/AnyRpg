@@ -17,17 +17,25 @@ public class Rulebook
     private Rulebook(IReadOnlyList<RuleFile> files)
     {
         // When two layers have one name, the mistake says where both are written: the other can be in any file,
-        // and the name of a level is written nowhere whole, so searching for it may not find it.
+        // and the name of a level or of a part is written nowhere whole, so searching for it may not find it.
         var written = new Dictionary<string, string>();
 
         foreach (var file in files)
         foreach (var (layer, line) in file.Layers)
         {
-            if (!_layers.TryAdd(layer.Name, layer))
+            if (layer.Name == Character.Player)
                 throw new RuleFileException(file.FileName, line,
-                    $"two layers are named '{layer.Name}'; the other is at {written[layer.Name]}.");
+                    $"'{Character.Player}' is the name of what the player types in, so no layer can have it.");
 
-            written[layer.Name] = $"{file.FileName}, line {line}";
+            // A part is on the sheet under a name of its own, "Knight with Squire", which no layer can have either.
+            foreach (var name in layer.Parts.Values.Select(part => part.Name).Prepend(layer.Name))
+            {
+                if (!written.TryAdd(name, $"{file.FileName}, line {line}"))
+                    throw new RuleFileException(file.FileName, line,
+                        $"two layers are named '{name}'; the other is at {written[name]}.");
+            }
+
+            _layers.Add(layer.Name, layer);
         }
 
         _values = files.SelectMany(file => file.Values).ToHashSet();

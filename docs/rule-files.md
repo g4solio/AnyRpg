@@ -110,6 +110,7 @@ sheet:
 ```
 
 The name is how the player, the code and the other layers find the layer: no two layers of a rulebook share a name.
+One name is taken: `Player`, which the sheet gives to what the player types in.
 Every other key is optional. A layer with only a name is fine, for instance one that other layers wait for.
 
 ## Values
@@ -527,7 +528,7 @@ and the tradition grows as the Monk gains levels.
 
 - A part holds `sheet`, `features`, `checks`, `choose` and `requires`, like a level of a class.
 - A part joins after the layer it waits for and what was picked for that layer.
-  It shows in the steps of a value as `Way of the Open Hand with Monk 6`.
+  It shows in the steps of a value as `Way of the Open Hand with Monk 6`, a name no layer can have.
 - A part waits for a layer, not for a number. "From character level 5" is still an `if` on a line of the sheet.
 - A part waits for a layer the player added, or picked for the choice of a layer.
   It does not wait for another part, nor for a layer picked for the choice of a part.
@@ -656,14 +657,11 @@ choose:
 ---
 name: Monk as first class
 groups: First Class
+requires: Monk 1
 sheet:
   # The whole d8 at first level, in place of the 5 of any other level.
   HP: 3
   DexteritySaveProficiency: { at_least: 1 }
-  # Starts here too, so the check can read it on a character with no Monk level.
-  MonkLevel: 0
-checks:
-  The character has a Monk level: MonkLevel >= 1
 choose:
   Skills:
     pick: 2
@@ -688,7 +686,8 @@ levels:
 ```
 
 - The first class is what the player says it is. The engine does not work it out from the order of the levels.
-- The check tells when the picked class has no level on the character.
+- [`requires`](#a-layer-that-requires-another) tells when the picked class has no first level on the character:
+  `Monk as first class: Requires Monk 1`.
 - The choice picks one first class. Another one can still be added to the character without being picked,
   so the D&D rules count the first classes in a value and check that there is no more than one.
 - In the steps of a value the layer shows with the layer that asked for it: `Base: Monk as first class`.
@@ -795,6 +794,8 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
 | Two layers with one name | `two layers are named 'Monk 1'; the other is at monk.yml, line 1.` |
+| A layer named like a part of another | `two layers are named 'Oath with Knight'; the other is at oath.yml, line 1.` |
+| A layer named `Player` | `'Player' is the name of what the player types in, so no layer can have it.` |
 | A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
 | A layer that requires no layer, or a group | `Knight requires 'Squier', which is no layer.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |

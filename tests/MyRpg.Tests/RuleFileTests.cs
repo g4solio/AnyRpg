@@ -345,6 +345,36 @@ public class RuleFileTests
     }
 
     [Test]
+    public void LayerNamedLikeAPartOfAnotherIsRejected()
+    {
+        var parsing = () => Rulebook.Parse("""
+            name: Squire
+            ---
+            name: Knight
+            with:
+              Squire:
+            ---
+            name: Knight with Squire
+            """);
+
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 7: two layers are named 'Knight with Squire'; the other is at rules, line 3.");
+    }
+
+    [Test]
+    public void LayerNamedLikeWhatThePlayerTypesInIsRejected()
+    {
+        var parsing = () => Rulebook.Parse("""
+            name: Base
+            ---
+            name: Player
+            """);
+
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 3: 'Player' is the name of what the player types in, so no layer can have it.");
+    }
+
+    [Test]
     public void TwoLayersWithOneNameAreReportedAtTheLinesOfTheirNames()
     {
         var parsing = () => Rulebook.Parse("""

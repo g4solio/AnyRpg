@@ -4,16 +4,14 @@
 # What the Fighter gives only as the class a character starts with. The base rules ask for it.
 name: Fighter as first class
 groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Fighter 1
 sheet:
   FirstClasses: 1
   # The whole d10 at first level, in place of the 6 of any other level.
   HP: 4
   StrengthSaveProficiency: { at_least: 1 }
   ConstitutionSaveProficiency: { at_least: 1 }
-  # Starts here too, so the check can read it on a character with no Fighter level.
-  FighterLevel: 0
-checks:
-  The character has a Fighter level: FighterLevel >= 1
 choose:
   Skills:
     pick: 2

@@ -67,6 +67,14 @@ public class CheckTests
     }
 
     [Test]
+    public void FirstClassRequiresItsFirstLevel([Values("Fighter", "Monk")] string className)
+    {
+        var rules = TestRulebook.Dnd5e();
+
+        rules.Layer($"{className} as first class").Requires.Should().Equal($"{className} 1");
+    }
+
+    [Test]
     public void LevelSkippedIsListed()
     {
         var rules = TestRulebook.Dnd5e();
