@@ -181,10 +181,6 @@ public static class CharacterFile
                 ? number
                 : throw Problem(node, "expected a number here.");
 
-        // One name, or a list of names.
-        private static IEnumerable<YamlNode> Items(YamlNode node) =>
-            node is YamlSequenceNode list ? list.Children : [node];
-
         private record Answer(string Source, string Name, YamlNode Picks)
         {
             public bool Answers(Choice choice) => choice.Source == Source && choice.Name == Name;

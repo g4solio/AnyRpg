@@ -186,7 +186,7 @@ internal class RuleFile : YamlFile
     {
         var choice = Mapping(node, Keywords.Pick, Keywords.From);
         var pick = Pick(Required(choice, Keywords.Pick));
-        var from = NameNodes(Required(choice, Keywords.From));
+        var from = Items(Required(choice, Keywords.From));
 
         var asked = new Choice(name, pick, from.Select(Text).ToList(), source);
         _options.AddRange(from.Select(option => (asked, option)));
@@ -204,11 +204,7 @@ internal class RuleFile : YamlFile
         return _ => count;
     }
 
-    private IReadOnlyList<string> Names(YamlNode node) => NameNodes(node).Select(Text).ToList();
-
-    // One name, or a list of them.
-    private static IEnumerable<YamlNode> NameNodes(YamlNode node) =>
-        node is YamlSequenceNode list ? list.Children : [node];
+    private IReadOnlyList<string> Names(YamlNode node) => Items(node).Select(Text).ToList();
 
     private IReadOnlyList<IRule> Rules(YamlNode sheet) =>
         Mapping(sheet).Children.Select(line => Rule(Text(line.Key), line.Value)).ToList();
