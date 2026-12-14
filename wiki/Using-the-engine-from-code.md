@@ -139,7 +139,7 @@ var again = CharacterFile.Load("monk.yml", rules);
 - The text holds what the player decided and no number of the sheet. The sheet is worked out again after reading,
   with the rules as they are then.
 - `Load` throws a `RuleFileException` that names the file, without its folder, and the line: for a name the rulebook
-  does not have, an answer to a choice no layer of the character asks, and a pick its choice can never take.
+  does not have, a value no layer gives, an answer to a choice no layer of the character asks, and a pick its choice can never take.
 - An answer kept for a layer that was taken off is not written.
 - Keep the file out of the rulebook folder: `Rulebook.Load` reads every `.yml` and `.yaml` file there as rules.
 - The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#character-files) describes the file.

@@ -145,6 +145,7 @@ Every value a formula reads must start in a layer. The engine looks for it twice
 - When the rules are read, the layers of every file count. A name none of them gives is most likely a typo.
 - A number the player types in does not count. It adds to where the value starts,
   so a score the player types in needs its line in a layer too, like `Constitution: 0`.
+  A [character file](#character-files) that types in a value no layer gives is refused: no rule could read it.
 - When a sheet is worked out, only the layers of the character count.
   When a rule reads a value that only some layers give, start the value at 0 in the base layer.
 
@@ -713,7 +714,7 @@ change a rule, and every saved character follows.
 - The answers can come in any order. The answer to a choice of a picked layer waits for the pick that brings the choice.
 - An answer that no longer fits is read as it is, and its choice is open.
   So a character saved right after a new level, before the player answered again, still loads.
-- A name the rulebook does not have, an answer to a choice no layer of the character asks,
+- A name the rulebook does not have, a value no layer gives, an answer to a choice no layer of the character asks,
   and a pick its choice can never take are mistakes: see [Mistakes](#mistakes).
 - An answer kept for a layer that was taken off is not written.
 - A character file is not a rule file. Keep it out of the rulebook folder, where every `.yml` and `.yaml` file is read as rules.
@@ -795,6 +796,7 @@ The messages of a rule file for a wrong key, a missing key and a missing value a
 |---|---|
 | No character in the text, or more than one | `expected one character.` |
 | A name that is no layer of the rulebook | `'Hil Dwarf' is no layer.` |
+| A value under `values` that no layer of the rulebook gives | `no layer defines 'Gritt'.` |
 | A value that is not a number | `expected a number here.` |
 | An answer to a choice no layer of the character asks | `no layer of the character asks for Fighting Style of Fighter 3.` |
 | A pick the choice does not offer | `Fighter 1 does not offer 'Chain Mail' for Fighting Style.` |

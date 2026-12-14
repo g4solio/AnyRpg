@@ -195,6 +195,7 @@ public class CharacterFileTests
     [TestCase("base: Base\nvalues:\n  ' ': 5", "character, line 3: expected a value here.")]
     [TestCase("base: Base\nvalues:\n  Wisdom: high", "character, line 3: expected a number here.")]
     [TestCase("base: Base\nvalues:\n  Wisdom: NaN", "character, line 3: expected a number here.")]
+    [TestCase("base: Base\nvalues:\n  Wisdom: 15\n  Wisdon: 15", "character, line 4: no layer defines 'Wisdon'.")]
     [TestCase("base: Base\nlayers:\n  - Priset 1", "character, line 3: 'Priset 1' is no layer.")]
     [TestCase("base: Base\nlayers: [Priest 1]\npicks:\n  Priest 1:\n    Calling: Scuot",
         "character, line 5: 'Scuot' is no layer.")]

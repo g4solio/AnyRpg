@@ -114,7 +114,7 @@ public static class CharacterFile
 
             if (file.Children.TryGetValue(Values, out var values))
                 foreach (var (value, amount) in Mapping(values).Children)
-                    character.Set(Text(value), Number(amount));
+                    character.Set(Value(value), Number(amount));
 
             if (file.Children.TryGetValue(Layers, out var layers))
                 foreach (var layer in Items(layers))
@@ -169,6 +169,10 @@ public static class CharacterFile
 
         private Layer Layer(YamlNode name) =>
             _rules.Find(Text(name)) ?? throw Problem(name, $"'{Text(name)}' is no layer.");
+
+        // No rule could read a value no layer gives, so the name is most likely a typo.
+        private string Value(YamlNode name) =>
+            _rules.Gives(Text(name)) ? Text(name) : throw Problem(name, $"no layer defines '{Text(name)}'.");
 
         private double Number(YamlNode node) =>
             double.TryParse(Text(node), NumberStyles.Float, CultureInfo.InvariantCulture, out var number)

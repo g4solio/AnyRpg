@@ -12,6 +12,7 @@ public class Rulebook
     private const string NoFile = "rules";
 
     private readonly Dictionary<string, Layer> _layers = new();
+    private readonly HashSet<string> _values = new();
 
     private Rulebook(IReadOnlyList<RuleFile> files)
     {
@@ -46,6 +47,9 @@ public class Rulebook
     // For a reader that says itself where an unknown name is written.
     internal Layer? Find(string name) => _layers.GetValueOrDefault(name);
 
+    // For a reader that refuses a value no layer gives, as a formula of the rules is refused.
+    internal bool Gives(string value) => _values.Contains(value);
+
     // A layer can name layers of another file, so this waits until every file is read.
     private void RefuseUnknownNames()
     {
@@ -65,11 +69,11 @@ public class Rulebook
 
     // A formula can read a value another file gives, so this waits until every file is read too.
     // What the player types in does not count: a value has to start in a layer of the rules.
-    private static void RefuseUnknownValues(IReadOnlyList<RuleFile> files)
+    private void RefuseUnknownValues(IReadOnlyList<RuleFile> files)
     {
-        var given = files.SelectMany(file => file.Values).ToHashSet();
+        _values.UnionWith(files.SelectMany(file => file.Values));
 
         foreach (var formula in files.SelectMany(file => file.Formulas))
-            formula.RefuseReadsOutside(given);
+            formula.RefuseReadsOutside(_values);
     }
 }
