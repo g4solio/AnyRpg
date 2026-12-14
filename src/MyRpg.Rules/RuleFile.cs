@@ -20,12 +20,21 @@ internal class RuleFile : YamlFile
     private readonly List<Formula> _formulas = [];
     private readonly HashSet<string> _values = [];
 
+    // The names of layers that parts wait for and that choices offer, where they are written.
+    // They can be layers of another file, so they are checked once every file is read.
+    private readonly List<(string Layer, YamlNode Name)> _parts = [];
+    private readonly List<(Choice Choice, YamlNode Name)> _options = [];
+
     public RuleFile(string yaml, string file) : base(file)
     {
         Layers = Documents(yaml).SelectMany(LayersOf).ToList();
     }
 
-    public IReadOnlyList<Layer> Layers { get; }
+    /// <summary>
+    /// The layers of the file, each with the line of its name.
+    /// Every level of a layer is at the line of the layer's name.
+    /// </summary>
+    public IReadOnlyList<(Layer Layer, long Line)> Layers { get; }
 
     /// <summary>
     /// Every formula of the file. What they read is checked once all the files are read:
@@ -36,18 +45,30 @@ internal class RuleFile : YamlFile
     /// <summary>The values the layers of the file give: those of every sheet, and those its levels count in.</summary>
     public IReadOnlySet<string> Values => _values;
 
-    private IEnumerable<Layer> LayersOf(YamlNode document)
+    /// <summary>Refuses a part that waits for no layer, and a choice that offers no layer and no group.</summary>
+    public void RefuseUnknownNames(IReadOnlySet<string> layers, IReadOnlySet<string> layersAndGroups)
+    {
+        foreach (var (layer, name) in _parts.Where(part => !layers.Contains(Text(part.Name))))
+            throw Problem(name, $"{layer} has a part with '{Text(name)}', which is no layer.");
+
+        foreach (var (choice, name) in _options.Where(option => !layersAndGroups.Contains(Text(option.Name))))
+            throw Problem(name,
+                $"{choice.Source} offers '{Text(name)}' for {choice.Name}, which is no layer and no group.");
+    }
+
+    private IEnumerable<(Layer, long)> LayersOf(YamlNode document)
     {
         var layer = Mapping(document,
             Keywords.Name, Keywords.Groups, Keywords.Stacks,
             Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose, Keywords.With,
             Keywords.Levels, Keywords.Counts);
-        var name = Text(Required(layer, Keywords.Name));
+        var nameNode = Required(layer, Keywords.Name);
+        var name = Text(nameNode);
         layer.Children.TryGetValue(Keywords.Counts, out var counts);
 
         if (!layer.Children.TryGetValue(Keywords.Levels, out var levels))
             return counts == null
-                ? [ReadLayer(name, layer)]
+                ? [(ReadLayer(name, layer), nameNode.Start.Line)]
                 : throw Problem(counts, $"'{Keywords.Counts}' goes only next to '{Keywords.Levels}'.");
 
         var misplaced = layer.Children.Keys.FirstOrDefault(key => !NextToLevels.Contains(Text(key)));
@@ -59,7 +80,7 @@ internal class RuleFile : YamlFile
         var counted = counts == null ? [] : Names(counts);
         _values.UnionWith(counted);
 
-        return Levels(name, levels, counted);
+        return Levels(name, levels, counted).Select(level => (level, nameNode.Start.Line));
     }
 
     // Every level becomes a layer of its own, which adds 1 to each value the file says its levels count in.
@@ -89,10 +110,15 @@ internal class RuleFile : YamlFile
         return byNumber;
     }
 
-    private IReadOnlyDictionary<string, Layer> Parts(YamlNode parts, string name) =>
-        Mapping(parts).Children.ToDictionary(
+    private IReadOnlyDictionary<string, Layer> Parts(YamlNode parts, string name)
+    {
+        var waiting = Mapping(parts).Children;
+        _parts.AddRange(waiting.Keys.Select(key => (name, key)));
+
+        return waiting.ToDictionary(
             part => Text(part.Key),
             part => ReadLayer($"{name} {Keywords.With} {Text(part.Key)}", PartContent(part.Value)));
+    }
 
     // A level and a part of a layer hold the same things.
     private YamlMappingNode PartContent(YamlNode? node) =>
@@ -160,8 +186,12 @@ internal class RuleFile : YamlFile
     {
         var choice = Mapping(node, Keywords.Pick, Keywords.From);
         var pick = Pick(Required(choice, Keywords.Pick));
+        var from = Items(Required(choice, Keywords.From));
 
-        return new Choice(name, pick, Names(Required(choice, Keywords.From)), source);
+        var asked = new Choice(name, pick, from.Select(Text).ToList(), source);
+        _options.AddRange(from.Select(option => (asked, option)));
+
+        return asked;
     }
 
     // A plain number is checked as the rules are read; a formula once it has a sheet to read.
@@ -174,8 +204,7 @@ internal class RuleFile : YamlFile
         return _ => count;
     }
 
-    private IReadOnlyList<string> Names(YamlNode node) =>
-        node is YamlSequenceNode list ? list.Children.Select(Text).ToList() : [Text(node)];
+    private IReadOnlyList<string> Names(YamlNode node) => Items(node).Select(Text).ToList();
 
     private IReadOnlyList<IRule> Rules(YamlNode sheet) =>
         Mapping(sheet).Children.Select(line => Rule(Text(line.Key), line.Value)).ToList();

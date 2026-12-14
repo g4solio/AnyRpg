@@ -184,6 +184,33 @@ public class CharacterFileTests
         Open(priest).Should().Equal("Priest 1: Prayers");
     }
 
+    [Test]
+    public void ValueTypedInIsReadWhenAnyLayerOfTheRulesGivesIt()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            ---
+            name: Lantern
+            sheet:
+              Light: 1
+            ---
+            name: Priest
+            counts: PriestLevel
+            levels:
+              1:
+            """);
+
+        var character = CharacterFile.Read("""
+            base: Base
+            values:
+              Light: 2
+              PriestLevel: 3
+            """, rules);
+
+        character.Sheet["Light"].Should().Be(2, "Lantern gives it, though the character has no Lantern");
+        character.Sheet["PriestLevel"].Should().Be(3, "the levels of Priest count it, though the character has none");
+    }
+
     [TestCase("", "character, line 1: expected one character.")]
     [TestCase("base: Base\n---\nbase: Base", "character, line 1: expected one character.")]
     [TestCase("layers: [Priest 1]", "character, line 1: 'base' is missing.")]
@@ -195,6 +222,7 @@ public class CharacterFileTests
     [TestCase("base: Base\nvalues:\n  ' ': 5", "character, line 3: expected a value here.")]
     [TestCase("base: Base\nvalues:\n  Wisdom: high", "character, line 3: expected a number here.")]
     [TestCase("base: Base\nvalues:\n  Wisdom: NaN", "character, line 3: expected a number here.")]
+    [TestCase("base: Base\nvalues:\n  Wisdom: 15\n  Wisdon: 15", "character, line 4: no layer defines 'Wisdon'.")]
     [TestCase("base: Base\nlayers:\n  - Priset 1", "character, line 3: 'Priset 1' is no layer.")]
     [TestCase("base: Base\nlayers: [Priest 1]\npicks:\n  Priest 1:\n    Calling: Scuot",
         "character, line 5: 'Scuot' is no layer.")]

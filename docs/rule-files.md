@@ -59,7 +59,7 @@ The **sheet** is never stored. Every time something changes it is worked out aga
 - Then come the layers, in the order the character got them.
 - A layer picked for a choice comes right after the layer that asked for it,
   so what the base layer asks for comes even before `Player`.
-- A part that waits for another layer comes right after that layer (see [Parts](#parts-that-wait-for-another-layer)).
+- A part that waits for another layer comes after that layer and what was picked for it (see [Parts](#parts-that-wait-for-another-layer)).
 
 The order changes no number. It is the order in which the steps of a value, the features and the failed checks are listed.
 
@@ -76,9 +76,10 @@ Three things follow:
   That is no mistake: a rule is judged on the finished sheet only.
 - A value must not be added to itself, directly or through other values, like `HP: { add: HP }`.
   The sheet would never stop changing.
-- A change moves one step along a chain of values in each pass: `B` reads `A`, `C` reads `B`, and so on.
-  The engine gives up after 20 passes and names the values still changing,
-  so a chain of 20 values, each reading the one before, is too long.
+- A change moves one step along a chain of values in each pass: `B` reads `A`, `C` reads `B`, and so on,
+  so a chain settles in as many passes as it has values. The engine gives up when a sheet of 30 values
+  still changes in pass 31, and never before pass 20. It then names the values still changing.
+  A chain of up to 999 values settles: the engine gives up at pass 1000 at the latest.
 
 ### Every number tells where it comes from
 
@@ -145,6 +146,9 @@ Every value a formula reads must start in a layer. The engine looks for it twice
 - When the rules are read, the layers of every file count. A name none of them gives is most likely a typo.
 - A number the player types in does not count. It adds to where the value starts,
   so a score the player types in needs its line in a layer too, like `Constitution: 0`.
+  A [character file](#character-files) that types in a value no layer gives is refused, as most likely a typo:
+  no formula of the rule files could read it. A value typed in for a rule written in C#, or only to be shown,
+  needs its line in a layer too, like `Luck: 0`.
 - When a sheet is worked out, only the layers of the character count.
   When a rule reads a value that only some layers give, start the value at 0 in the base layer.
 
@@ -476,7 +480,8 @@ This is how a subclass is written: the Monk asks for its tradition once, at leve
 and the tradition grows as the Monk gains levels.
 
 - A part holds `sheet`, `features`, `checks` and `choose`, like a level of a class.
-- A part joins right after the layer it waits for, and shows in the steps of a value as `Way of the Open Hand with Monk 6`.
+- A part joins after the layer it waits for and what was picked for that layer.
+  It shows in the steps of a value as `Way of the Open Hand with Monk 6`.
 - A part waits for a layer, not for a number. "From character level 5" is still an `if` on a line of the sheet.
 - A part waits for a layer the player added, or picked for the choice of a layer.
   It does not wait for another part, nor for a layer picked for the choice of a part.
@@ -713,7 +718,7 @@ change a rule, and every saved character follows.
 - The answers can come in any order. The answer to a choice of a picked layer waits for the pick that brings the choice.
 - An answer that no longer fits is read as it is, and its choice is open.
   So a character saved right after a new level, before the player answered again, still loads.
-- A name the rulebook does not have, an answer to a choice no layer of the character asks,
+- A name the rulebook does not have, a value no layer gives, an answer to a choice no layer of the character asks,
   and a pick its choice can never take are mistakes: see [Mistakes](#mistakes).
 - An answer kept for a layer that was taken off is not written.
 - A character file is not a rule file. Keep it out of the rulebook folder, where every `.yml` and `.yaml` file is read as rules.
@@ -738,6 +743,9 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
+| Two layers with one name | `two layers are named 'Monk 1'; the other is at monk.yml, line 1.` |
+| A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
+| A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
@@ -752,15 +760,10 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 
 A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
 an amount, an `if`, a check, a `pick`, a description. What it reads is checked once every file is read,
-since a formula can read a value another file gives.
+since a formula can read a value another file gives. So are the names a part waits for and a choice offers.
 
-These name a layer, not a file:
-
-| The problem | What the message says |
-|---|---|
-| Two layers with one name | `Two layers are named 'Monk 1'.` |
-| A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
-| A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
+When two layers have one name, the message names both places: the line of each layer's `name`.
+A level is at the line of the name of its layer, so `Monk 1` of `name: Monk` with `levels` is at the line of `name: Monk`.
 
 When a sheet is worked out:
 
@@ -770,7 +773,7 @@ When a sheet is worked out:
 | A description, or the `if` of a feature, reads a value no layer of the character gives | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
 | A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
-| The sheet does not stop changing | `The sheet did not settle after 20 passes. Still changing: HP. A rule probably adds back a value it reads.` |
+| The sheet does not stop changing | `The sheet did not settle after 31 passes. Still changing: HP. A rule probably adds back a value it reads.` |
 | A formula that can be read but not worked out, like one that puts a text where a number belongs | `base.yml, line 12: 'Level + 'one'' cannot be worked out: The input string 'one' was not in a correct format.` |
 
 The last one names the file and the line of the formula, and ends with what the formula library says.
@@ -795,6 +798,7 @@ The messages of a rule file for a wrong key, a missing key and a missing value a
 |---|---|
 | No character in the text, or more than one | `expected one character.` |
 | A name that is no layer of the rulebook | `'Hil Dwarf' is no layer.` |
+| A value under `values` that no layer of the rulebook gives | `no layer defines 'Gritt'.` |
 | A value that is not a number | `expected a number here.` |
 | An answer to a choice no layer of the character asks | `no layer of the character asks for Fighting Style of Fighter 3.` |
 | A pick the choice does not offer | `Fighter 1 does not offer 'Chain Mail' for Fighting Style.` |

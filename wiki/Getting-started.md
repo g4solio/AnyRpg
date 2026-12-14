@@ -117,10 +117,10 @@ A mistake is printed as its message alone: the sheet is not printed, and the exi
 With `Athletcs Proficiency` in those lines:
 
 ```
-character, line 24: 'Athletcs Proficiency' is no layer.
+fighter.yml, line 26: 'Athletcs Proficiency' is no layer.
 ```
 
-`character` stands for the character file: the engine is given its text, not its name.
+The message names the character file, without its folder, and the line of the mistake.
 Not every mistake has a line. A rule that reads a value nothing gives is found when the sheet is worked out,
 and its message names the layer and the rule. The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) has the messages.
 

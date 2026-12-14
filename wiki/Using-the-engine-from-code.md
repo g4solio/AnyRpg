@@ -35,8 +35,7 @@ var tiny = Rulebook.Parse("""
 | `rules.Layer(name)` | The layer of that name. A `KeyNotFoundException` if there is none: its message lists the known layers. |
 | `rules.Options(choice)` | The layers a choice offers. |
 
-A mistake in the rules stops `Load` and `Parse`: a `RuleFileException` for a mistake in a file, with the file and the line,
-and a `MistakeException` for two layers of one name, or a name that leads to no layer.
+A mistake in the rules stops `Load` and `Parse` with a `RuleFileException`, which names the file and the line.
 The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) lists the messages.
 
 ## Make a character
@@ -53,7 +52,7 @@ monk.Remove(rules.Layer("Leather Armor"));
 | Member | What it does |
 |---|---|
 | `new Character(baseLayer)` | A character with nothing but the base layer, which says where every value starts. |
-| `Set(value, amount)` | A number the player types in. It adds to where the base layer starts the value. Setting it again replaces it. An `ArgumentException` for a name that is empty or only spaces, infinity or not-a-number. |
+| `Set(value, amount)` | A number the player types in. It adds to where the base layer starts the value. Setting it again replaces it. An `ArgumentException` for a name that is empty or only spaces, infinity or not-a-number. `Set` takes any other name, but a character file refuses a value no layer of the rule files gives: start it in a layer, like `Gold: 0`, or the character is written and cannot be read back. |
 | `Describe(name, text)` | A text the player writes about the character, like its name. No rule reads it, and the sheet stays as it is. Describing again replaces the text, and a text that is empty or only spaces takes it away. Line ends are kept as `\n`. An `ArgumentException` for a name that is empty or only spaces. |
 | `Add(layer)` | Gives the character a layer: a race, a class level, an item. The same layer can be added more than once. |
 | `Remove(layer)` | Takes off the last layer of that name that `Add` gave. An `ArgumentException` if there is none. |
@@ -116,7 +115,7 @@ foreach (var step in sheet.Explain("ArmorBase"))
 
 - The sheet is worked out the first time it is read after a change, and kept until the next `Set`, `Add`, `Remove`, `Choose` or `Restore`.
 - Working it out throws an `UndefinedValueException` when a rule reads a value no layer of the character gives,
-  and a `SheetDidNotSettleException` when it does not settle in 20 passes. Its `StillChanging` names the values.
+  and a `SheetDidNotSettleException` when it still changes after one pass more than it has values, at least 20 passes and at most 1000. Its `StillChanging` names the values.
 - The `Source` of a step of a picked layer names the layer that asked too: `Base: Monk as first class`.
   The `Source` of a feature or of a check is the name of the layer alone.
 - `Character.Player` is the name of the layer of the numbers typed in, as the steps show it: `Player`.
@@ -131,7 +130,7 @@ var again = CharacterFile.Load("monk.yml", rules);
 
 | Member | What it does |
 |---|---|
-| `CharacterFile.Write(character)` | The character as text: its base layer, the texts about it, the numbers typed in, its layers and its picks. |
+| `CharacterFile.Write(character)` | The character as text: its base layer, the texts about it, the numbers typed in, its layers and its picks. It writes any number typed in with `Set`, also one that no layer of the rule files gives, which `Load` and `Read` then refuse. |
 | `CharacterFile.Load(file, rules)` | The character back from its file, with the layers of the rulebook. |
 | `CharacterFile.Read(yaml, rules)` | The same from text held in a string. A mistake names `character` in place of a file. |
 | `character.Restore(choice, picks)` | Puts back a saved answer. Unlike `Choose`, it takes one that no longer fits; `OpenChoices` then lists its choice. |
@@ -139,7 +138,7 @@ var again = CharacterFile.Load("monk.yml", rules);
 - The text holds what the player decided and no number of the sheet. The sheet is worked out again after reading,
   with the rules as they are then.
 - `Load` throws a `RuleFileException` that names the file, without its folder, and the line: for a name the rulebook
-  does not have, an answer to a choice no layer of the character asks, and a pick its choice can never take.
+  does not have, a value no layer gives, an answer to a choice no layer of the character asks, and a pick its choice can never take.
 - An answer kept for a layer that was taken off is not written.
 - Keep the file out of the rulebook folder: `Rulebook.Load` reads every `.yml` and `.yaml` file there as rules.
 - The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#character-files) describes the file.
@@ -176,11 +175,10 @@ Three kinds say more, and catching `MistakeException` catches them too:
 
 | Exception | Thrown by | For |
 |---|---|---|
-| `RuleFileException` | `Rulebook.Load`, `Rulebook.Parse`, `CharacterFile.Load`, `CharacterFile.Read` | A mistake in a file, with its line: also a formula that calls a function that does not exist, gives a function the wrong count of numbers, or reads a value no layer of the rules gives. `Rulebook.Load` names the file from the rulebook folder, and `CharacterFile.Load` names it without its folder. `Parse` names `rules` and `Read` names `character`: they are given text, so the message cannot tell which file it was. |
+| `RuleFileException` | `Rulebook.Load`, `Rulebook.Parse`, `CharacterFile.Load`, `CharacterFile.Read` | A mistake in a file, with its line: also a formula that calls a function that does not exist, gives a function the wrong count of numbers, or reads a value no layer of the rules gives; two layers of one name; a name that leads to no layer. `Rulebook.Load` names the file from the rulebook folder, and `CharacterFile.Load` names it without its folder. `Parse` names `rules` and `Read` names `character`: they are given text, so the message cannot tell which file it was. |
 | `RuleFileException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A formula that can be read but cannot be worked out, like one that puts a text where a number belongs. The message has the file and the line of the formula. |
 | `UndefinedValueException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that read a value no layer of the character gives. |
 | `SheetDidNotSettleException` | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | Rules that do not settle. Its `StillChanging` names the values. |
-| `MistakeException` alone | `Rulebook.Load`, `Rulebook.Parse` | Two layers of one name, or a name that leads to no layer. |
 | `MistakeException` alone | `Sheet`, `OpenChoices`, `PicksAsked`, `Choose` | A rule that gives an amount that is not a number, or an infinite one. |
 | `MistakeException` alone | `OpenChoices`, `PicksAsked`, `Choose` | A choice that asks for a number of picks that is not whole, or below 0. |
 
@@ -195,8 +193,8 @@ What is no mistake in what a person wrote stays an exception of .NET:
 
 - A rule is read when the rules are loaded, but worked out only when the sheet is.
   So `Load` passing does not mean the sheet will: read `Sheet` inside the same `try`.
-- `OpenChoices` is worked out as it is walked, not when it is read. Walk it inside the `try` too,
-  or keep it there as a list: `character.OpenChoices.ToList()`.
+- `OpenChoices` is worked out when it is read, so a mistake shows there, never while it is walked.
+  It does not follow the character after that: read it again after `Choose`.
 - The console program catches `MistakeException`, and the two for a folder or a file that cannot be opened,
   and prints the message. Any other exception is a fault of the program, and keeps its stack trace.
 
@@ -228,6 +226,8 @@ var load = sheet["Parcels"];  // 7
   It never writes to the sheet. What it reads shows in the `Reads` of its steps.
 - A rule must give the same answer for the same sheet, and must not add a value to itself.
 - `ConstantRule(value, amount)` adds a fixed amount: it is how the numbers typed in reach the sheet.
+- A rule written in C# can read a value no rule file gives, but a character file refuses a number typed in
+  for such a value. When the player types it in, start it in a layer of the rule files too, like `Luck: 0`.
 - A `Feature` of a layer made in C# can follow the sheet too: give it `Describe`, which gets the settled sheet
   and answers with the description. Without it the description stays as it is.
 - A `Feature` can hold only at times: give it `Condition`, which gets the settled sheet and answers yes or no.

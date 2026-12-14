@@ -14,7 +14,7 @@ internal abstract class YamlFile
     }
 
     // What a mistake names as its file.
-    protected string FileName { get; }
+    public string FileName { get; }
 
     protected IEnumerable<YamlNode> Documents(string yaml)
     {
@@ -47,6 +47,10 @@ internal abstract class YamlFile
 
     protected YamlNode Required(YamlMappingNode mapping, string key) =>
         mapping.Children.TryGetValue(key, out var node) ? node : throw Problem(mapping, $"'{key}' is missing.");
+
+    // One name, or a list of them.
+    protected static IEnumerable<YamlNode> Items(YamlNode node) =>
+        node is YamlSequenceNode list ? list.Children : [node];
 
     // Only spaces are nothing: no formula can read a name made of them.
     protected string Text(YamlNode node) =>
