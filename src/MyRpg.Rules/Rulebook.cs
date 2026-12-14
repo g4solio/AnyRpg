@@ -12,13 +12,15 @@ public class Rulebook
     private const string NoFile = "rules";
 
     private readonly Dictionary<string, Layer> _layers = new();
-    private readonly HashSet<string> _values = new();
+    private readonly HashSet<string> _values;
 
     private Rulebook(IReadOnlyList<RuleFile> files)
     {
         foreach (var layer in files.SelectMany(file => file.Layers))
             if (!_layers.TryAdd(layer.Name, layer))
                 throw new MistakeException($"Two layers are named '{layer.Name}'.");
+
+        _values = files.SelectMany(file => file.Values).ToHashSet();
 
         RefuseUnknownNames();
         RefuseUnknownValues(files);
@@ -71,8 +73,6 @@ public class Rulebook
     // What the player types in does not count: a value has to start in a layer of the rules.
     private void RefuseUnknownValues(IReadOnlyList<RuleFile> files)
     {
-        _values.UnionWith(files.SelectMany(file => file.Values));
-
         foreach (var formula in files.SelectMany(file => file.Formulas))
             formula.RefuseReadsOutside(_values);
     }
