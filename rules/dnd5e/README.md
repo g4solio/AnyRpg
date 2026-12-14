@@ -62,6 +62,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Weapons and the rest of the equipment: attack and damage rolls are not on the sheet.
 - Things carried but not worn: only what is worn is a layer of the character.
 - Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
-- Multiclassing: what a class gives only when it is not the first one, like its shorter list of proficiencies. The first class is the one the player picks: a check asks that it has a level, and nothing asks that the level came first.
+- Multiclassing: what a class gives only when it is not the first one, like its shorter list of proficiencies. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare Strength, Dexterity and Constitution checks.

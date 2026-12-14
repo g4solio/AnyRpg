@@ -150,9 +150,9 @@ public static class SheetEngine
     // ponytail: a requirement is given back as a Check that never holds, with its words written here in English.
     // That is enough while the only caller prints the list. Give the missing layers as a list of their own
     // if a caller has to tell them from a failed check, or word them itself.
-    // ponytail: a name counts whichever layer of the stack bears it, so a layer of the rules named like
-    // Character.Player or like a part ("Knight with Squire") is taken as there when that one is.
-    // Refuse such names when the rules load if it matters.
+    // ponytail: a name counts whichever layer of the stack bears it. A rule file cannot name a layer like
+    // Character.Player or like a part ("Knight with Squire"), but a layer made in C# can be named so,
+    // and is then taken as there when that one is. Refuse it in Character if a program ever does that.
     private static IEnumerable<Check> UnmetRequirements(IReadOnlyList<Layer> layers)
     {
         var names = layers.Select(layer => layer.Name).ToHashSet();
