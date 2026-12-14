@@ -84,10 +84,11 @@ public class FighterTests
 
         fighter.Choose(style, rules.Layer("Defense Fighting Style"));
 
-        fighter.FeatureNames().Should().Contain("Defense");
+        fighter.FeatureNames().Should().NotContain("Defense", "it holds only in armor");
         fighter.Sheet["AC"].Should().Be(12, "10 + 2 Dexterity: Defense gives nothing without armor");
 
         fighter.Add(rules.Layer("Chain Mail"));
+        fighter.FeatureNames().Should().Contain("Defense");
         fighter.Sheet["AC"].Should().Be(17, "16 chain mail + 1 Defense");
     }
 
@@ -155,7 +156,8 @@ public class FighterTests
             .WithMessage("'Defense Fighting Style' is already picked for Fighting Style of Fighter 1.");
 
         champion.Choose(champion.ChoiceNamed("Additional Fighting Style"), rules.Layer("Archery Fighting Style"));
-        champion.FeatureNames().Should().Contain("Defense").And.Contain("Archery");
+        champion.Add(rules.Layer("Chain Mail"));
+        champion.FeatureNames().Should().Contain("Defense", "in armor").And.Contain("Archery");
     }
 
     [Test]
