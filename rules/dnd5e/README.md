@@ -20,12 +20,13 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/school-of-evocation.yml`: the Wizard's arcane tradition. It is in the group `Arcane Tradition`, and its parts join with Wizard 2, 6, 10 and 14.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other; it asks for its subrace with a choice.
+- `races/elf.yml`: the Elf and its subrace, the High Elf.
 - `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside.
 
 ## Making a character
 - Start from the layer `Base`. The player types in the six ability scores:
   `Strength`, `Dexterity`, `Constitution`, `Intelligence`, `Wisdom` and `Charisma`.
-- Add a race, `Dwarf`, and the levels of each class in order: `Monk 1`, `Monk 2`, and so on.
+- Add a race, `Dwarf` or `Elf`, and the levels of each class in order: `Monk 1`, `Monk 2`, and so on.
   Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Fighter 3: Requires Fighter 2`.
 - Add an armor or a shield while it is worn, and take it off again.
 - Answer the choices the layers ask:
@@ -35,6 +36,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | First Class | `Base` | `Monk as first class`, `Fighter as first class`, `Wizard as first class` |
 | Skills | `Monk as first class`, `Fighter as first class`, `Wizard as first class` | two of the skills of that class |
 | Subrace | `Dwarf` | the group `Dwarf Subrace`: `Hill Dwarf` |
+| Subrace | `Elf` | the group `Elf Subrace`: `High Elf` |
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
 | Monastic Tradition | `Monk 3` | the group `Monastic Tradition` |
 | Martial Archetype | `Fighter 3` | the group `Martial Archetype` |
@@ -64,6 +66,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 ## Not modelled yet
 - The rest of the SRD: the other races and classes, backgrounds, feats and spells.
 - The spells of a wizard: how many it knows, prepares and can cast are numbers, and which ones is not on the sheet.
+- The same skill from two sources: an elf is proficient in Perception, and a class that offers Perception can still be asked for it.
+  The elf is proficient once, and nothing tells the player to pick another skill.
+- The cantrip of the High Elf is only described in words: it is not counted with the cantrips of a class.
 - Spell slots with two caster classes: the rules read one table by the sum of their levels.
   The Wizard is the only caster class, and writes its slots level by level. A second one has to move them out of the classes.
 - Proficiencies that are not numbers: weapons, armor, tools, instruments and languages are only described in words.
