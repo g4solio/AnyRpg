@@ -9,14 +9,11 @@ namespace MyRpg.Core;
 /// </summary>
 public static class SheetEngine
 {
-    // ponytail: a pass only sees the pass before, so a chain of N dependent values takes N passes.
-    // Evaluate in dependency order if a rulebook ever gets deeper than this.
-    private const int MaxPasses = 20;
-
     public static Sheet Settle(IReadOnlyList<Layer> layers)
     {
         var sheet = new Sheet();
         var passes = 0;
+        var given = new HashSet<string>();
         IReadOnlyList<string> stillChanging;
         Mistakes mistakes;
 
@@ -26,9 +23,12 @@ public static class SheetEngine
             mistakes = new Mistakes();
             sheet = Pass(layers, previous, mistakes);
             stillChanging = sheet.DifferencesWith(previous).ToList();
+            given.UnionWith(sheet.Values);
 
-            if (stillChanging.Count > 0 && ++passes == MaxPasses)
-                throw new SheetDidNotSettleException(stillChanging, MaxPasses);
+            // A change moves one value along a chain of values in each pass, and no chain is longer
+            // than the values any pass gave: a sheet still changing after that many passes adds a value to itself.
+            if (stillChanging.Count > 0 && ++passes > given.Count)
+                throw new SheetDidNotSettleException(stillChanging, passes);
         }
         // One unchanged pass is enough: a rule gives the same answer for the same sheet,
         // so every pass after it would be identical.

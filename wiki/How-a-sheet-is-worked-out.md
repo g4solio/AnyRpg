@@ -58,9 +58,9 @@ that reads Grit, and Stamina still follows it.
 This has two costs:
 
 - A value must not be added to itself, like `Stamina: { add: Stamina }`. Every pass would make it bigger.
-  After 20 passes the engine gives up, and names the values that keep changing.
+  Once it has made more passes than the sheet has values, the engine gives up, and names the values that keep changing.
 - A change moves one step along a chain of values in each pass. Here the chain is short: Grit, then Stamina and Load.
-  A chain of 20 values, each reading the one before, would not settle in 20 passes.
+  A chain is never longer than the sheet has values, so a sheet that is right settles before the engine gives up.
 
 ## 3. Inside one value
 
@@ -124,7 +124,7 @@ These mistakes stop the work. They show the first time a sheet is worked out:
   A value that no layer of the rules gives, most likely a typo, is found earlier, when the rules are read.
 - A rule gives an amount that is not a number, like `0 / 0`, or an infinite one, like `1 / 0`.
   The message names the layer, the rule and the value.
-- The sheet does not settle in 20 passes. The message names the values still changing.
+- The sheet does not settle: it still changes after more passes than it has values. The message names the values still changing.
 - A formula cannot be worked out, like one that puts a text where a number belongs.
   The message names the file and the line of the formula.
   A function given the wrong count of numbers is found earlier, when the rules are read.

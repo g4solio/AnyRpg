@@ -77,8 +77,8 @@ Three things follow:
 - A value must not be added to itself, directly or through other values, like `HP: { add: HP }`.
   The sheet would never stop changing.
 - A change moves one step along a chain of values in each pass: `B` reads `A`, `C` reads `B`, and so on.
-  The engine gives up after 20 passes and names the values still changing,
-  so a chain of 20 values, each reading the one before, is too long.
+  A chain is never longer than the sheet has values, so a sheet of 30 values settles in 30 passes at most.
+  One still changing after that adds a value to itself: the engine gives up and names the values still changing.
 
 ### Every number tells where it comes from
 
@@ -770,7 +770,7 @@ When a sheet is worked out:
 | A description, or the `if` of a feature, reads a value no layer of the character gives | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
 | A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
-| The sheet does not stop changing | `The sheet did not settle after 20 passes. Still changing: HP. A rule probably adds back a value it reads.` |
+| The sheet does not stop changing | `The sheet did not settle after 31 passes. Still changing: HP. A rule probably adds back a value it reads.` |
 | A formula that can be read but not worked out, like one that puts a text where a number belongs | `base.yml, line 12: 'Level + 'one'' cannot be worked out: The input string 'one' was not in a correct format.` |
 
 The last one names the file and the line of the formula, and ends with what the formula library says.

@@ -220,6 +220,17 @@ public class SheetEngineTests
             .Which.StillChanging.Should().Equal("Constitution");
     }
 
+    [Test]
+    public void LongChainOfValuesEachReadingTheOneBeforeSettles()
+    {
+        // Link1: 1, Link2: Link1 + 1, ... Link50: Link49 + 1. Each pass moves the change one link along.
+        var links = Enumerable.Range(2, 49).Select(link => $"  Link{link}: Link{link - 1} + 1");
+        var rules = Rulebook.Parse($"name: Base\nsheet:\n  Link1: 1\n{string.Join("\n", links)}");
+        var character = new Character(rules.Layer("Base"));
+
+        character.Sheet["Link50"].Should().Be(50);
+    }
+
     [TestCase("Sign(Hp / Level)", 1)]
     [TestCase("Round(Hp, Level / Hp)", 20)]
     [TestCase("(Hp / Level) & 1", 1)]
