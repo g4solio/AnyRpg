@@ -47,7 +47,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A skill of two words is one name: `AnimalHandling`, `SleightOfHand`.
 - `AC`, worked out from `ArmorBase` as [Replacing a formula](../../docs/rule-files.md#replacing-a-formula) shows.
   `HP`, `Speed`, `Darkvision`, `Initiative`, `PassivePerception`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit.
-- Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` counts the shields held,
+- Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes` and `FirstClasses` count the classes and the first classes.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
@@ -61,7 +61,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Weapons and the rest of the equipment: attack and damage rolls are not on the sheet.
 - Things carried but not worn: only what is worn is a layer of the character.
 - Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
-- Two shields: both add to the armor class. A check reports that more than one is held.
 - Multiclassing: what a class gives only when it is not the first one, like its shorter list of proficiencies. The first class is the one the player picks: a check asks that it has a level, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare Strength, Dexterity and Constitution checks.

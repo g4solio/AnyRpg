@@ -14,7 +14,7 @@ The rules of a game are plain YAML files. This page holds the ideas behind them 
 | [`choose`](#choices) | a layer, a level, a part | What the player picks. |
 | [`pick`, `from`](#choices) | a choice | How many layers, as a number or a [formula](#how-many-to-pick), and out of which. |
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
-| [`stacks`](#picking-the-same-layer-more-than-once) | a layer | The layer can be picked more than once, by one choice or by several. |
+| [`stacks`](#having-the-same-layer-more-than-once) | a layer | A character can have the layer more than once: added again, or picked more than once. |
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
 | [`levels`](#levels) | a layer | The layer is written level by level, like a class. |
 | [`counts`](#levels) | a layer with `levels` | The values every level adds 1 to. |
@@ -314,7 +314,7 @@ levels:
 
 - A check reads the finished sheet and changes none of its numbers.
 - A check that reads a value no layer gives is an error, like any other formula.
-- A layer that is on the character twice asks its checks once.
+- A layer that stacks and is on the character twice asks its checks once.
 - `Classes` is a value like any other, not a word of the engine: in the D&D rules each class adds 1 to it at its first level.
 
 ## Choices
@@ -412,10 +412,19 @@ With a Wisdom modifier of 1:
 - The number is read with what the choice has picked so far. A pick that changes the number of its own choice
   opens the choice again.
 
-### Picking the same layer more than once
+### Having the same layer more than once
 
-Some options can be taken more than once: twice, or as many times as the choice has picks.
-The option says so itself, with `stacks`:
+A character has a layer once. A second copy is refused, whichever way it comes:
+
+```
+  added again                   Chain Mail, then Chain Mail          refused
+  picked twice for one choice   Skills: Stealth, Stealth             refused
+  picked for two choices        Skills: Stealth   Hobby: Stealth     refused
+  added and picked              Stealth added     Hobby: Stealth     refused
+```
+
+A layer the character can have more than once says so itself, with `stacks`.
+It can be added again, and picked twice or as many times as a choice has picks:
 
 ```yaml
 name: Strength +1
@@ -444,10 +453,11 @@ cannot be the one the Fighter took at level 1:
 ```
 
 - Answering the same choice again is fine: the new answer replaces the old one and lets go of what it held.
-- A layer that stacks can go to as many choices as ask for it.
-- A layer the player adds without picking it, like a second dagger, belongs to no choice.
-- Answers are kept for a layer that is taken off. If one comes back holding a layer that another choice
-  picked in the meantime, both choices are open again, and the player says which one changes.
+- A layer that stacks can go to as many choices as ask for it, and be added as often as the player likes.
+  How many are too many is a rule of the game: a check counts them (see [Flags and counts](#flags-and-counts)).
+- Answers are kept for a layer that is taken off. One can come back holding a layer the character got
+  another way in the meantime. Then every choice that holds the layer is open again,
+  and the player says which one changes, or takes off the layer that was added.
 
 ## Parts that wait for another layer
 
@@ -577,19 +587,19 @@ so two armors still say 1. A layer that should be counted adds 1 instead, and a 
 ```yaml
 name: Base
 sheet:
-  AC: 10
-  WieldingShield: 0
+  Rings: 0
 ---
-name: Shield
+name: Silver Ring
+stacks: true
 sheet:
-  WieldingShield: 1
-  AC: { add: 2 }
+  Rings: 1
 checks:
-  One shield at a time: WieldingShield <= 1
+  One ring on each hand: Rings <= 2
 ```
 
-Two shields make `WieldingShield` 2, and the sheet lists `Shield: One shield at a time` once.
-The D&D rules count classes the same way, in `Classes`.
+Three rings make `Rings` 3, and the sheet lists `Silver Ring: One ring on each hand` once.
+Without `stacks` no check is needed: the second ring is refused.
+The D&D rules count classes this way, in `Classes`: each class is a layer of its own.
 
 ### What only the first class gives
 
@@ -639,7 +649,7 @@ levels:
 
 - The first class is what the player says it is. The engine does not work it out from the order of the levels.
 - The check tells when the picked class has no level on the character.
-- The choice picks one first class. A layer can also be added to a character without being picked,
+- The choice picks one first class. Another one can still be added to the character without being picked,
   so the D&D rules count the first classes in a value and check that there is no more than one.
 - In the steps of a value the layer shows with the layer that asked for it: `Base: Monk as first class`.
 - A game where a character has one class needs none of this: everything goes in level 1.
@@ -705,7 +715,7 @@ picks:
 | `base` | The name of the base layer. Always written. |
 | `about` | What the player wrote about the character, as `name: text`: its name, its story. The player picks the names. |
 | `values` | The numbers the player typed in, by the name of the value. |
-| `layers` | The layers the character got, in the order it got them. A layer it has twice is written twice. A layer picked for a choice is not here: it is under `picks`. |
+| `layers` | The layers the character got, in the order it got them. A layer that stacks is written once for each time the character has it. A layer picked for a choice is not here: it is under `picks`. |
 | `picks` | The answers to choices: the layer that asks, then the name of the choice, then the layer picked or a list of them. |
 
 The sheet is not in the file. Reading the file works the sheet out again, with the rules as they are then:
@@ -718,6 +728,7 @@ change a rule, and every saved character follows.
 - The answers can come in any order. The answer to a choice of a picked layer waits for the pick that brings the choice.
 - An answer that no longer fits is read as it is, and its choice is open.
   So a character saved right after a new level, before the player answered again, still loads.
+  An answer that picks a layer the file also has under `layers` is read the same way, unless the layer stacks.
 - A name the rulebook does not have, a value no layer gives, an answer to a choice no layer of the character asks,
   and a pick its choice can never take are mistakes: see [Mistakes](#mistakes).
 - An answer kept for a layer that was taken off is not written.
@@ -800,6 +811,7 @@ The messages of a rule file for a wrong key, a missing key and a missing value a
 | A name that is no layer of the rulebook | `'Hil Dwarf' is no layer.` |
 | A value under `values` that no layer of the rulebook gives | `no layer defines 'Gritt'.` |
 | A value that is not a number | `expected a number here.` |
+| A layer that does not stack, twice under `layers` | `'Chain Mail' is already on the character, and it does not stack.` |
 | An answer to a choice no layer of the character asks | `no layer of the character asks for Fighting Style of Fighter 3.` |
 | A pick the choice does not offer | `Fighter 1 does not offer 'Chain Mail' for Fighting Style.` |
 | A layer that does not stack, twice in one answer | `'Defense Fighting Style' can be picked only once for Fighting Style of Fighter 1.` |

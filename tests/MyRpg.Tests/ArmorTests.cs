@@ -65,6 +65,18 @@ public class ArmorTests
     }
 
     [Test]
+    public void SecondShieldIsRefused()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Shield"));
+
+        character.Invoking(c => c.Add(rules.Layer("Shield")))
+            .Should().Throw<ArgumentException>()
+            .WithMessage("'Shield' is already on the character, and it does not stack.");
+    }
+
+    [Test]
     public void HeavyArmorSlowsWhoIsNotStrongEnough()
     {
         var weak = Wearing("Chain Mail", dexterity: 10);

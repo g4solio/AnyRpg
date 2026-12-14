@@ -118,7 +118,7 @@ public static class CharacterFile
 
             if (file.Children.TryGetValue(Layers, out var layers))
                 foreach (var layer in Items(layers))
-                    character.Add(Layer(layer));
+                    Add(character, layer);
 
             if (file.Children.TryGetValue(Picks, out var picks))
                 Restore(character, Answers(picks));
@@ -150,6 +150,18 @@ public static class CharacterFile
                     Restore(character, questions.First(answer.Answers), answer.Picks);
 
                 waiting = waiting.Except(ready).ToList();
+            }
+        }
+
+        private void Add(Character character, YamlNode name)
+        {
+            try
+            {
+                character.Add(Layer(name));
+            }
+            catch (ArgumentException problem)
+            {
+                throw Problem(name, problem.Message);
             }
         }
 

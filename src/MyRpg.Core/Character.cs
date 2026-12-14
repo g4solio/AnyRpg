@@ -43,7 +43,7 @@ public class Character
 
     /// <summary>
     /// The choices the player has to answer: those not made yet, and those whose answer no longer fits,
-    /// because the choice asks for another number of picks now, or another choice holds one of its layers too.
+    /// because the choice asks for another number of picks now, or the character has one of its layers twice.
     /// The picks of an answer that no longer fits stay on the sheet until the player answers again.
     /// They are worked out when this is read, so a mistake in the rules shows here, not while they are walked.
     /// </summary>
@@ -107,9 +107,14 @@ public class Character
         _sheet = null;
     }
 
-    /// <summary>A race, a class level, a feat, an item, in the order the character got them.</summary>
+    /// <summary>
+    /// A race, a class level, a feat, an item, in the order the character got them.
+    /// A layer the character has already is refused, unless it stacks.
+    /// </summary>
     public void Add(Layer layer)
     {
+        RefuseSecondCopy(layer);
+
         _layers.Add(layer);
         _sheet = null;
     }
@@ -142,7 +147,7 @@ public class Character
     /// <summary>
     /// Puts back an answer the player gave before, as a saved character holds it.
     /// Unlike <see cref="Choose"/>, it takes an answer that no longer fits the character as it is now,
-    /// with another number of picks or a layer another choice holds too: <see cref="OpenChoices"/> says so.
+    /// with another number of picks or a layer the character has already: <see cref="OpenChoices"/> says so.
     /// </summary>
     public void Restore(Choice choice, params Layer[] picks) => Keep(Asked(choice), picks);
 
@@ -165,13 +170,23 @@ public class Character
         if (picks.Length != count)
             throw new ArgumentException($"{asked.Source} asks for {count} {asked.Name}, not {picks.Length}.");
 
-        // A layer that does not stack goes to only one of the choices the character's layers ask.
-        foreach (var pick in picks.Where(pick => !pick.Stacks))
-        {
-            var holder = OtherChoiceHolding(pick, asked);
-            if (holder != null)
-                throw new ArgumentException($"'{pick.Name}' is already picked for {holder.Name} of {holder.Source}.");
-        }
+        foreach (var pick in picks)
+            RefuseSecondCopy(pick, answering: asked);
+    }
+
+    // A layer that does not stack is on the character once, however it got there:
+    // as its base layer, added by the player, or picked for one of the choices its layers ask.
+    private void RefuseSecondCopy(Layer layer, Choice? answering = null)
+    {
+        if (layer.Stacks)
+            return;
+
+        if (Added(layer))
+            throw new ArgumentException($"'{layer.Name}' is already on the character, and it does not stack.");
+
+        var holder = ChoiceHolding(layer, apartFrom: answering);
+        if (holder != null)
+            throw new ArgumentException($"'{layer.Name}' is already picked for {holder.Name} of {holder.Source}.");
     }
 
     // Keeps the answer, unless it is one the choice can never take. See docs/rule-files.md, "Choices".
@@ -227,19 +242,23 @@ public class Character
     private bool LeadsTo(Layer layer, string name) =>
         layer.Name == name || layer.Choices.SelectMany(Picks).Any(pick => LeadsTo(pick, name));
 
-    // Choose stops a layer that does not stack from going to two choices, but answers are kept for a layer
-    // taken off: one can come back holding a layer that was picked for another choice in the meantime.
+    // Add and Choose stop a second copy of a layer that does not stack, but answers are kept for a layer
+    // taken off: one can come back holding a layer that was added, or picked for another choice, in the meantime.
     private bool AnswerFits(Choice choice)
     {
         var picks = Picks(choice).ToList();
         return picks.Count == PicksAsked(choice)
-            && picks.All(pick => pick.Stacks || OtherChoiceHolding(pick, choice) == null);
+            && picks.All(pick => pick.Stacks || (!Added(pick) && ChoiceHolding(pick, apartFrom: choice) == null));
     }
 
-    // Another of the choices the character's layers ask that already holds the layer.
-    private Choice? OtherChoiceHolding(Layer layer, Choice choice) =>
+    // The base layer and the layers the player added: not the picks.
+    private bool Added(Layer layer) => _layers.Prepend(BaseLayer).Any(added => added.Name == layer.Name);
+
+    // One of the choices the character's layers ask that already holds the layer.
+    private Choice? ChoiceHolding(Layer layer, Choice? apartFrom) =>
         Choices.FirstOrDefault(other =>
-            KeyOf(other) != KeyOf(choice) && Picks(other).Any(held => held.Name == layer.Name));
+            (apartFrom == null || KeyOf(other) != KeyOf(apartFrom))
+            && Picks(other).Any(held => held.Name == layer.Name));
 
     private static (string Source, string Name) KeyOf(Choice choice) => (choice.Source, choice.Name);
 

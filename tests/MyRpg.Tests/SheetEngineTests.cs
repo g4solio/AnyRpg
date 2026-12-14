@@ -525,20 +525,22 @@ public class SheetEngineTests
         var rules = Rulebook.Parse("""
             name: Base
             sheet:
-              Shields: 0
+              Rings: 0
             ---
-            name: Shield
+            name: Ring
+            stacks: true
             sheet:
-              Shields: 1
+              Rings: 1
             checks:
-              One shield at a time: Shields <= 1
+              One ring on each hand: Rings <= 2
             """);
         var character = new Character(rules.Layer("Base"));
 
-        character.Add(rules.Layer("Shield"));
-        character.Add(rules.Layer("Shield"));
+        character.Add(rules.Layer("Ring"));
+        character.Add(rules.Layer("Ring"));
+        character.Add(rules.Layer("Ring"));
 
-        character.FailedChecks().Should().Equal("Shield: One shield at a time");
+        character.FailedChecks().Should().Equal("Ring: One ring on each hand");
     }
 
     [Test]

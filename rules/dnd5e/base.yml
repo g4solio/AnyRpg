@@ -16,7 +16,7 @@ sheet:
   Wisdom: 0
   Charisma: 0
 
-  # An armor raises the first to 1 while it is worn. Every shield held adds 1 to the second.
+  # An armor raises the first to 1 while it is worn, and the shield the second while it is held.
   WearingArmor: 0
   WieldingShield: 0
   # Heavy armor slows who is not strong enough for it: 1 yes, 0 no.
