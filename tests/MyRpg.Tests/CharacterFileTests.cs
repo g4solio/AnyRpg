@@ -184,6 +184,33 @@ public class CharacterFileTests
         Open(priest).Should().Equal("Priest 1: Prayers");
     }
 
+    [Test]
+    public void ValueTypedInIsReadWhenAnyLayerOfTheRulesGivesIt()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            ---
+            name: Lantern
+            sheet:
+              Light: 1
+            ---
+            name: Priest
+            counts: PriestLevel
+            levels:
+              1:
+            """);
+
+        var character = CharacterFile.Read("""
+            base: Base
+            values:
+              Light: 2
+              PriestLevel: 3
+            """, rules);
+
+        character.Sheet["Light"].Should().Be(2, "Lantern gives it, though the character has no Lantern");
+        character.Sheet["PriestLevel"].Should().Be(3, "the levels of Priest count it, though the character has none");
+    }
+
     [TestCase("", "character, line 1: expected one character.")]
     [TestCase("base: Base\n---\nbase: Base", "character, line 1: expected one character.")]
     [TestCase("layers: [Priest 1]", "character, line 1: 'base' is missing.")]
