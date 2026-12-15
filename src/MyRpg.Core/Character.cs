@@ -13,7 +13,7 @@ public class Character
     public const string Player = "Player";
 
     // What waits for a layer when the parts are left out.
-    private static readonly ILookup<string, Layer> NoParts = Array.Empty<Layer>().ToLookup(part => part.Name);
+    private static readonly Parts NoParts = new(Array.Empty<Layer>().ToLookup(part => part.Name), []);
 
     private readonly OrderedDictionary<string, string> _about = new();
     private readonly OrderedDictionary<string, double> _entered = new();
@@ -212,7 +212,7 @@ public class Character
             throw new ArgumentException(
                 $"'{moreThanOnce.Key}' can be picked only once for {asked.Name} of {asked.Source}.");
 
-        var loop = picks.FirstOrDefault(pick => LeadsTo(pick, asked.Source));
+        var loop = picks.FirstOrDefault(pick => LeadsTo(pick, asked.Source, []));
         if (loop != null)
             throw new ArgumentException(
                 $"{asked.Source} cannot pick '{loop.Name}' for {asked.Name}: it leads back to {asked.Source}.");
@@ -228,42 +228,50 @@ public class Character
         var layers = new[] { BaseLayer, EnteredByPlayer() }.Concat(_layers).ToList();
 
         // Laid out a first time without the parts, to find them: a part can wait for a layer that comes before its own.
-        var waiting = LaidOut(layers, NoParts).SelectMany(layer => layer.Parts)
-            .ToLookup(part => part.Key, part => part.Value);
+        var apartFromParts = LaidOut(layers, NoParts);
+        var waiting = apartFromParts.SelectMany(layer => layer.Parts).ToLookup(part => part.Key, part => part.Value);
 
-        return LaidOut(layers, waiting);
+        // A part brings no layer the character has apart from the parts. That layer keeps its place, its own parts
+        // and what waits for it wherever the part comes, so the order of the layers changes no number.
+        return LaidOut(layers, new Parts(waiting, Had: apartFromParts.Select(layer => layer.Name).ToHashSet()));
     }
 
-    private List<Layer> LaidOut(IReadOnlyList<Layer> layers, ILookup<string, Layer> waiting)
+    // The parts that wait for each layer, and the layers no part brings again:
+    // those the character has apart from the parts, then every one a part brought on the way.
+    private sealed record Parts(ILookup<string, Layer> Waiting, HashSet<string> Had);
+
+    private List<Layer> LaidOut(IReadOnlyList<Layer> layers, Parts parts)
     {
         // The layers no layer brings again: those the player added, then every one a layer brought on the way.
         var had = layers.Select(layer => layer.Name).ToHashSet();
 
-        return layers.SelectMany(layer => WithWhatFollows(layer, waiting, had)).ToList();
+        return layers.SelectMany(layer => WithWhatFollows(layer, parts, had)).ToList();
     }
 
     // A layer, then what comes with it, then the parts that wait for it, each with what comes with it in turn.
     // This ends because no answer is kept that leads back to the layer that asked.
     // ponytail: a part waits for a layer the player added or picked, or that one of those brought, not for another part
     // nor for a layer that came with a part. Lay the parts out again until nothing joins if a rule needs that.
-    private IEnumerable<Layer> WithWhatFollows(Layer layer, ILookup<string, Layer> waiting, HashSet<string> had) =>
+    private IEnumerable<Layer> WithWhatFollows(Layer layer, Parts parts, HashSet<string> had) =>
     [
         layer,
-        .. ComingWith(layer, had).SelectMany(next => WithWhatFollows(next, waiting, had)),
-        .. waiting[layer.Name].SelectMany(part => WithWhatFollows(part, NoParts, had)),
+        .. ComingWith(layer, had).SelectMany(next => WithWhatFollows(next, parts, had)),
+        .. parts.Waiting[layer.Name].SelectMany(part => WithWhatFollows(part, NoParts, parts.Had)),
     ];
 
     // What comes with a layer: the layers it brings, then the layers picked for its choices.
     // A brought layer that does not stack comes once: with the first layer of the stack that brings it,
-    // and not at all when the player added it. So this is asked in the order of the stack, once for each layer.
+    // and not at all when the character had it. So this is asked in the order of the stack, once for each layer.
     private IEnumerable<Layer> ComingWith(Layer layer, HashSet<string> had) =>
         layer.Brings.Where(brought => brought.Stacks || had.Add(brought.Name))
             .Concat(layer.Choices.SelectMany(Picks))
             .Select(next => next with { CameWith = layer.Source });
 
-    private bool LeadsTo(Layer layer, string name) =>
+    // A layer already looked at is not followed again: many layers can bring the same one.
+    private bool LeadsTo(Layer layer, string name, HashSet<string> seen) =>
         layer.Name == name
-        || layer.Brings.Concat(layer.Choices.SelectMany(Picks)).Any(next => LeadsTo(next, name));
+        || (seen.Add(layer.Name)
+            && layer.Brings.Concat(layer.Choices.SelectMany(Picks)).Any(next => LeadsTo(next, name, seen)));
 
     // Add and Choose stop a second copy of a layer that does not stack, but answers are kept for a layer
     // taken off: one can come back holding a layer that was added, or picked for another choice, in the meantime.

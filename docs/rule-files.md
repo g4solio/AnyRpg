@@ -542,6 +542,9 @@ where only a brought layer could change. A choice can change, so it does:
   a part can wait for it, and it counts for a layer that requires it.
 - A layer that does not stack and that two layers bring comes with the first of them in the stack.
   One the player added is not brought at all. Take the first layer off, and it comes with the next one.
+- A [part](#parts-that-wait-for-another-layer) brings such a layer only while the character has it no other way.
+  When a layer that is no part brings it too, or the player added or picked it, it stays where that puts it,
+  wherever the part comes: the order of the layers changes no number.
 - A choice cannot pick a layer that came with another: the player picks something else.
   When the layer that brings it comes later, the answer no longer fits and the choice is open again.
   The pick stays on the sheet until the player answers again, as for any answer that no longer fits.

@@ -270,6 +270,85 @@ public class BringsTests
             "Base", "Scribe: Lore Training", "Chronicle with Lore Training");
     }
 
+    private const string RulesWithAPartThatBrings = """
+        name: Base
+        sheet:
+          Lore: 0
+        ---
+        name: Bell
+        ---
+        name: Lore Training
+        sheet:
+          Lore: { add: 1 }
+        with:
+          Bell:
+            sheet:
+              Lore: { add: 10 }
+        ---
+        name: Chronicle
+        with:
+          Lore Training:
+            sheet:
+              Lore: { add: 100 }
+        ---
+        name: Monastery
+        with:
+          Bell:
+            brings: Lore Training
+        ---
+        name: Scribe
+        brings: Lore Training
+        """;
+
+    [Test]
+    public void LayerThatOnlyAPartBringsComesWithNoPartsOfItsOwn()
+    {
+        var rules = Rulebook.Parse(RulesWithAPartThatBrings);
+        var character = new Character(rules.Layer("Base"));
+
+        foreach (var layer in new[] { "Chronicle", "Monastery", "Bell" })
+            character.Add(rules.Layer(layer));
+
+        character.Sheet.Explain("Lore").Select(step => step.Source).Should().Equal(
+            ["Base", "Monastery with Bell: Lore Training"], "no part waits for a layer that came with a part");
+    }
+
+    [Test]
+    public void PartBringsNoLayerTheCharacterHasAnotherWay([Values] bool partComesFirst)
+    {
+        var rules = Rulebook.Parse(RulesWithAPartThatBrings);
+        var character = new Character(rules.Layer("Base"));
+        string[] order = partComesFirst
+            ? ["Chronicle", "Monastery", "Bell", "Scribe"]
+            : ["Scribe", "Chronicle", "Monastery", "Bell"];
+
+        foreach (var layer in order)
+            character.Add(rules.Layer(layer));
+
+        character.Sheet["Lore"].Should().Be(111, "the order of the layers changes no number");
+        character.Sheet.Explain("Lore").Select(step => step.Source).Should().BeEquivalentTo(
+            "Base", "Scribe: Lore Training", "Lore Training with Bell", "Chronicle with Lore Training");
+    }
+
+    [Test]
+    public void PickIsLookedAtOnceHoweverManyLayersBringALayer()
+    {
+        // Every layer brings the next two, so the ways from the first to the last are far more than the layers.
+        const int layers = 60;
+        var chain = Enumerable.Range(1, layers).Select(number =>
+            $"name: Link {number}\nbrings: [{string.Join(", ", Next(number).Select(next => $"Link {next}"))}]");
+        var rules = Rulebook.Parse(
+            "name: Base\nchoose:\n  Chain:\n    pick: 1\n    from: Link 1\n---\n" + string.Join("\n---\n", chain));
+        var character = new Character(rules.Layer("Base"));
+
+        var choosing = Task.Run(() => character.Choose(character.ChoiceNamed("Chain"), rules.Layer("Link 1")));
+
+        choosing.Wait(TimeSpan.FromSeconds(10)).Should().BeTrue("each layer is followed once");
+        character.Sheet.Should().NotBeNull();
+
+        static IEnumerable<int> Next(int number) => new[] { number + 1, number + 2 }.Where(next => next <= layers);
+    }
+
     [Test]
     public void PickThatBringsItsAskerBackIsRejected()
     {
