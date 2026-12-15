@@ -71,6 +71,7 @@ name: Ring Mail
 groups: Armor
 sheet:
   WearingArmor: { at_least: 1 }
+  WearingHeavyArmor: { at_least: 1 }
   ArmorBase: { at_least: 14 }
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
@@ -79,6 +80,7 @@ name: Chain Mail
 groups: Armor
 sheet:
   WearingArmor: { at_least: 1 }
+  WearingHeavyArmor: { at_least: 1 }
   ArmorBase: { at_least: 16 }
   Speed: { add: -10, if: Strength < 13 and SlowedByHeavyArmor == 1 }
 features:
@@ -88,6 +90,7 @@ name: Splint Armor
 groups: Armor
 sheet:
   WearingArmor: { at_least: 1 }
+  WearingHeavyArmor: { at_least: 1 }
   ArmorBase: { at_least: 17 }
   Speed: { add: -10, if: Strength < 15 and SlowedByHeavyArmor == 1 }
 features:
@@ -97,6 +100,7 @@ name: Plate Armor
 groups: Armor
 sheet:
   WearingArmor: { at_least: 1 }
+  WearingHeavyArmor: { at_least: 1 }
   ArmorBase: { at_least: 18 }
   Speed: { add: -10, if: Strength < 15 and SlowedByHeavyArmor == 1 }
 features:

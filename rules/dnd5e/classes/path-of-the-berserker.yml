@@ -1,0 +1,23 @@
+# The Path of the Berserker of the System Reference Document 5.1, a primal path of the Barbarian.
+# Feature texts are short summaries, not the original wording.
+# The Barbarian picks its path at level 3; each part below joins once the character has that Barbarian level.
+name: Path of the Berserker
+groups: Primal Path
+with:
+  Barbarian 3:
+    features:
+      Frenzy: When you rage you can go into a frenzy. Until the rage ends you can make one melee weapon attack as a bonus action on each of your turns after this one. When it ends you suffer one level of exhaustion.
+
+  Barbarian 6:
+    features:
+      Mindless Rage: You cannot be charmed or frightened while you rage. Such an effect on you when you start to rage is suspended until the rage ends.
+
+  Barbarian 10:
+    sheet:
+      IntimidatingPresenceDC: 8 + Proficiency + CharismaMod
+    features:
+      Intimidating Presence: As an action, frighten a creature you can see within 30 feet that can see or hear you, unless it succeeds on a Wisdom saving throw against DC {IntimidatingPresenceDC}, until the end of your next turn. Your action on later turns extends it, until the creature ends its turn out of your sight or more than 60 feet away. A creature that succeeds is safe from it for 24 hours.
+
+  Barbarian 14:
+    features:
+      Retaliation: When a creature within 5 feet of you deals you damage, you can use your reaction to make a melee weapon attack against it.
