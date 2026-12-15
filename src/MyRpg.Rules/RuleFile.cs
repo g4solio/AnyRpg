@@ -25,7 +25,7 @@ internal class RuleFile : YamlFile
     private readonly List<(string Layer, YamlNode Name)> _parts = [];
     private readonly List<(string Layer, YamlNode Name)> _requires = [];
     private readonly List<(string Layer, YamlNode Name, List<Layer> Brought)> _brings = [];
-    private readonly List<(Choice Choice, YamlNode Name)> _options = [];
+    private readonly List<(string Layer, string Choice, YamlNode Name)> _options = [];
 
     // The values that levels follow, where they are written. Another file can give one, so they wait like the names.
     private readonly List<(string Layer, YamlNode Value)> _follows = [];
@@ -65,9 +65,8 @@ internal class RuleFile : YamlFile
         foreach (var (layer, name, _) in _brings.Where(brought => !layers.Contains(Text(brought.Name))))
             throw Problem(name, $"{layer} brings '{Text(name)}', which is no layer.");
 
-        foreach (var (choice, name) in _options.Where(option => !layersAndGroups.Contains(Text(option.Name))))
-            throw Problem(name,
-                $"{choice.Source} offers '{Text(name)}' for {choice.Name}, which is no layer and no group.");
+        foreach (var (layer, choice, name) in _options.Where(option => !layersAndGroups.Contains(Text(option.Name))))
+            throw Problem(name, $"{layer} offers '{Text(name)}' for {choice}, which is no layer and no group.");
     }
 
     /// <summary>Gives every layer of the file the layers it brings, once the layers of every file are known.</summary>
@@ -306,16 +305,24 @@ internal class RuleFile : YamlFile
     private IReadOnlyList<Choice> Choices(YamlNode choices, string source) =>
         Mapping(choices).Children.Select(line => Choice(Text(line.Key), line.Value, source)).ToList();
 
+    // A choice is one way to answer it, or a list of ways.
     private Choice Choice(string name, YamlNode node, string source)
     {
-        var choice = Mapping(node, Keywords.Pick, Keywords.From);
-        var pick = Pick(Required(choice, Keywords.Pick));
-        var from = Items(Required(choice, Keywords.From));
+        var ways = Items(node).Select(way => Way(way, name, source)).ToList();
 
-        var asked = new Choice(name, pick, from.Select(Text).ToList(), source);
-        _options.AddRange(from.Select(option => (asked, option)));
+        return ways.Count > 0
+            ? new Choice(name, ways, source)
+            : throw Problem(node, $"{source} asks for {name} with no way to answer it.");
+    }
 
-        return asked;
+    private Way Way(YamlNode node, string choice, string source)
+    {
+        var way = Mapping(node, Keywords.Pick, Keywords.From);
+        var pick = Pick(Required(way, Keywords.Pick));
+        var from = Items(Required(way, Keywords.From)).ToList();
+        _options.AddRange(from.Select(option => (source, choice, option)));
+
+        return new Way(pick, from.Select(Text).ToList());
     }
 
     // A plain number is checked as the rules are read; a formula once it has a sheet to read.

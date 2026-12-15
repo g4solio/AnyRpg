@@ -86,10 +86,12 @@ levels:
     requires: Paladin 3
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   5:
     requires: Paladin 4
@@ -121,10 +123,12 @@ levels:
     requires: Paladin 7
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   9:
     requires: Paladin 8
@@ -143,10 +147,12 @@ levels:
     requires: Paladin 11
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   13:
     requires: Paladin 12
@@ -165,10 +171,12 @@ levels:
     requires: Paladin 15
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   17:
     requires: Paladin 16
@@ -184,10 +192,12 @@ levels:
     requires: Paladin 18
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   20:
     requires: Paladin 19

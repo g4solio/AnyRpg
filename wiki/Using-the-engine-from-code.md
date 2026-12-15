@@ -33,7 +33,8 @@ var tiny = Rulebook.Parse("""
 | `Rulebook.Load(folder)` | Reads every `.yml` and `.yaml` file of the folder and of its subfolders. |
 | `Rulebook.Parse(yaml)` | Reads rules held in a string. A mistake names `rules` in place of a file. |
 | `rules.Layer(name)` | The layer of that name. A `KeyNotFoundException` if there is none: its message lists the known layers. |
-| `rules.Options(choice)` | The layers a choice offers. |
+| `rules.Options(choice)` | The layers a choice offers, in any of its ways, each once. |
+| `rules.Options(way)` | The layers one way of a choice offers. |
 
 A mistake in the rules stops `Load` and `Parse` with a `RuleFileException`, which names the file and the line.
 The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) lists the messages.
@@ -77,18 +78,20 @@ monk.Choose(firstClass, rules.Layer("Monk as first class"));
 |---|---|
 | `Choices` | Every choice the layers of the character ask, answered or not. |
 | `OpenChoices` | The choices to answer: those not answered yet, and those whose answer no longer fits. |
-| `PicksAsked(choice)` | How many layers the choice asks for now. The number can follow the sheet. |
+| `PicksAsked(choice, way)` | How many layers a way of the choice asks for now. The number can follow the sheet. |
 | `Choose(choice, picks)` | Answers a choice with the layers picked. Choosing again replaces the answer. |
 | `Picks(choice)` | The layers picked for the choice so far. Empty if it was never answered. |
 
-A `Choice` has a `Name`, and a `Source`: the layer that asks it.
+A `Choice` has a `Name`, a `Source`: the layer that asks it, and its `Ways` to answer it, most often one.
 Two layers can ask choices of the same name, like the Ability Score Improvement of Monk 4 and of Monk 8. The `Source` tells them apart.
+A `Way` has a `Pick`, which gives how many layers it asks for from the sheet, and a `From`: the names of the layers and groups it offers.
 
-- `Choose` refuses with an `ArgumentException` a choice no layer of the character asks, the wrong number of picks,
-  a layer the choice does not offer, the same layer twice unless it stacks,
-  a layer that does not stack and that the character has already, added, held by another choice or brought by a layer,
-  and a pick that leads back to the layer that asked.
-- An answer no longer fits when the choice asks for another number of picks now,
+- An answer fits a choice when it fits one of its ways whole: as many layers as that way asks for now, all on offer in that way.
+- `Choose` refuses with an `ArgumentException` a choice no layer of the character asks, a layer the choice does not offer,
+  the same layer twice unless it stacks, a pick that leads back to the layer that asked,
+  an answer that fits none of the ways: too few, too many, or a mix of two ways,
+  and a layer that does not stack and that the character has already, added, held by another choice or brought by a layer.
+- An answer no longer fits when it fits none of the ways as they ask now,
   or when the character has one of its layers twice: added too, or held by another choice too.
   Its picks stay on the sheet until the player answers again.
 - `OpenChoices`, `PicksAsked` and `Choose` work out the sheet first, so a mistake in the rules shows there too.

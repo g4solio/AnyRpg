@@ -13,6 +13,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `skills.yml`: proficiency in each skill, as layers a choice can offer. They share the group `Skill Proficiency`.
   Then expertise in each skill, in the group `Skill Expertise`. An expertise requires the proficiency in its skill: without it, the sheet lists it with the failed checks.
 - `abilities.yml`: one point more in each ability score, as layers a choice can take more than once. They share the group `Ability Increase`.
+- `feats.yml`: Grappler, the one feat of the SRD, in the group `Feat`. A class offers it in place of an Ability Score Improvement.
+  It needs Strength 13 or higher: without it, the sheet lists it with the failed checks.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
@@ -95,7 +97,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Metamagic | `Sorcerer 3`, 10 and 17 | two of the group `Metamagic` at level 3, one more at each of the other two |
 | Pact Boon | `Warlock 3` | the group `Pact Boon` |
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
-| Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase` |
+| Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
@@ -140,7 +142,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
 
 ## Not modelled yet
-- The rest of the SRD: feats, and the spells of level 1 and up.
+- The rest of the SRD: the spells of level 1 and up.
+- A feat whose prerequisite is lost, like Grappler below Strength 13: the sheet lists the failed check and still lists the feat's feature,
+  where the rules say the feat cannot be used until the prerequisite is back.
 - The spells of level 1 and up of a class that casts: how many it knows, prepares and can cast are numbers, and which ones is not on the sheet.
   The same holds for the invocations of a warlock, for the spells that a domain, a circle, an oath or a patron adds,
   for the spells of any level, cantrips too, that a bard learns with Magical Secrets,

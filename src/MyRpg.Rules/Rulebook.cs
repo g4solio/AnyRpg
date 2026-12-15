@@ -58,8 +58,11 @@ public class Rulebook
     /// <summary>Reads rules that are not in a file.</summary>
     public static Rulebook Parse(string yaml) => new([new RuleFile(yaml, NoFile)]);
 
-    /// <summary>The layers a choice offers.</summary>
+    /// <summary>The layers a choice offers, in any of its ways, each once.</summary>
     public IEnumerable<Layer> Options(Choice choice) => _layers.Values.Where(choice.Allows);
+
+    /// <summary>The layers one way of a choice offers.</summary>
+    public IEnumerable<Layer> Options(Way way) => _layers.Values.Where(way.Allows);
 
     public Layer Layer(string name) =>
         Find(name) ?? throw new KeyNotFoundException(

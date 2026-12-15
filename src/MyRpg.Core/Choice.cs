@@ -1,20 +1,12 @@
 namespace MyRpg.Core;
 
 /// <summary>
-/// A question a layer asks the player: pick this many layers out of the ones on offer.
-/// <code>
-///   Monk 1
-///     |
-///     +-- choose "Skills", pick 2, from:
-///           |
-///           +-- "Stealth Proficiency"  -->  the layer with that name
-///           +-- "Skill Proficiency"    -->  every layer in that group
-/// </code>
-/// So a name in <see cref="From"/> stands for one layer, or for all the layers of a group.
-/// <see cref="Pick"/> reads the settled sheet, so how many to pick can grow with a level.
+/// A question a layer asks the player, and the ways to answer it. Most questions have one way.
+/// One with more, like two small things or one big one, takes an answer that fits one of its ways whole.
 /// See docs/rule-files.md, "Choices".
 /// </summary>
-public record Choice(string Name, Func<SheetReader, double> Pick, IReadOnlyList<string> From, string Source)
+public record Choice(string Name, IReadOnlyList<Way> Ways, string Source)
 {
-    public bool Allows(Layer layer) => From.Contains(layer.Name) || layer.Groups.Any(From.Contains);
+    /// <summary>Whether any of its ways offers the layer.</summary>
+    public bool Allows(Layer layer) => Ways.Any(way => way.Allows(layer));
 }

@@ -109,15 +109,17 @@ public static class Program
     // A text written with | ends with a line end, which prints no line.
     private static string[] LinesOf(string text) => text.ReplaceLineEndings("\n").TrimEnd().Split('\n');
 
-    // The picks of an answer that no longer fits are still on the sheet, so the line says them.
+    // The picks of an answer that no longer fits are still on the sheet, so the first line says them.
+    // Each way lists its options, and a way after the first starts with "or".
     private static IEnumerable<string> Lines(Choice choice, Character character, Rulebook rules)
     {
         var picked = character.Picks(choice).Select(pick => pick.Name).ToList();
         var now = picked.Count == 0 ? "" : $" (now: {string.Join(", ", picked)})";
+        var first = $"{choice.Name}, for {choice.Source}{now}:";
 
-        return rules.Options(choice)
+        return choice.Ways.SelectMany((way, index) => rules.Options(way)
             .Select(option => $"  {option.Name}")
-            .Prepend($"{choice.Name}, for {choice.Source}{now}: pick {character.PicksAsked(choice)} of");
+            .Prepend($"{(index == 0 ? first : "or")} pick {character.PicksAsked(choice, way)} of"));
     }
 
     private static string[] Cells(Step step) =>
