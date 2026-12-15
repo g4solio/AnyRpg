@@ -111,6 +111,7 @@ foreach (var step in sheet.Explain("ArmorBase"))
 | `sheet.Defines(value)` | Whether a layer gives the value. A value that a class gives from some level on is not there before it. |
 | `sheet.Values` | The names of the values, in the order the layers first give them. |
 | `sheet.Explain(value)` | The steps of the value, in the order they are applied: `Source`, `Operation`, `Amount` and `Reads`. Empty if no layer gives the value. |
+| `sheet.About` | The facts about each layer that gives any, by the name of the layer: `sheet.About["Rope"]["Weight"]`. The `Source` of a feature is such a name. |
 | `sheet.Features` | What the character can do: `Name`, `Description`, and `Source`, the layer that gives it. The formulas of a description are worked out: `regain 1d10 + 4 hit points`. A feature whose `if` is false is not listed. |
 | `sheet.FailedChecks` | The checks the character does not keep: `Name`, and `Source`, the layer that asks it. Then a layer without one it requires: `Requires Squire`, with the layer as `Source`. |
 

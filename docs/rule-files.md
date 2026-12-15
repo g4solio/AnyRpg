@@ -5,6 +5,7 @@ The rules of a game are plain YAML files. This page holds the ideas behind them 
 | Keyword | Goes in | What it says |
 |---|---|---|
 | [`name`](#a-layer) | a layer | The name of the layer. |
+| [`about`](#facts-about-a-layer) | a layer, a level, a part | Facts about the layer itself, like the range of a spell. They are shown, and no rule reads them. |
 | [`sheet`](#values) | a layer, a level, a part | What the layer does to the values of the sheet. |
 | [`add`, `at_least`, `at_most`](#operations) | a line of `sheet` | What to do to the value. |
 | [`if`](#conditions) | a line of `sheet`, a feature | When the line counts, or when the character has the feature. |
@@ -22,9 +23,9 @@ The rules of a game are plain YAML files. This page holds the ideas behind them 
 | [`counts`](#levels) | a layer with `levels` | The values every level adds 1 to. |
 | [`follows`](#levels-that-follow-a-value) | a layer with `levels` | The value the levels follow: nobody adds them, and each one counts once the value reaches it. |
 
-Everything else in a rule file is a name the author picks: of a layer, a value, a feature, a check, a choice or a group.
+Everything else in a rule file is a name the author picks: of a layer, a fact, a value, a feature, a check, a choice or a group.
 
-A saved character is a file too, with five words of its own: `base`, `about`, `values`, `layers` and `picks`.
+A saved character is a file too, with five words: `base`, `about`, `values`, `layers` and `picks`.
 See [Character files](#character-files).
 
 ## The idea
@@ -116,6 +117,45 @@ sheet:
 The name is how the player, the code and the other layers find the layer: no two layers of a rulebook share a name.
 One name is taken: `Player`, which the sheet gives to what the player types in.
 Every other key is optional. A layer with only a name is fine, for instance one that other layers wait for.
+
+## Facts about a layer
+
+What a player wants to read about the layer itself goes under `about`, as `name: text`:
+the range of a spell, the weight of a rope. The author picks the names.
+
+```yaml
+name: Grey Cloak
+about:
+  Weight: 1 lb
+  Made of: Elven wool
+sheet:
+  Stealth: 2
+features:
+  Unseen: Once a day, nobody sees you for {Level} minutes.
+```
+
+```
+  about      what the layer is           shown as it is written, and no rule reads it
+  sheet      what it does to a number    added up with every other layer
+  features   what the character can do   shown with its formulas worked out
+```
+
+The console program prints the facts with the first feature of the layer, or alone when the layer has none:
+
+```
+  Unseen (Grey Cloak)
+    Weight   1 lb
+    Made of  Elven wool
+    Once a day, nobody sees you for 3 minutes.
+```
+
+- A fact is a text, never a number: `Level: 3` under `about` is the text `3`, and leaves the value `Level` as it is.
+  A number that a rule reads or changes goes under [`sheet`](#values).
+- A fact holds no formula: `{Level}` is shown as `{Level}`. A text that follows the sheet is a [feature](#features).
+- The sheet lists the facts by layer, in the order they are written, for as long as the character has the layer.
+  A layer the character has twice gives them once.
+- A text of several lines is written after a `|`.
+- It is the `about` of a [character file](#character-files), said of a layer.
 
 ## Values
 
@@ -585,7 +625,7 @@ with:
 This is how a subclass is written: the Monk asks for its tradition once, at level 3,
 and the tradition grows as the Monk gains levels.
 
-- A part holds `sheet`, `features`, `checks`, `choose`, `requires` and `brings`, like a level of a class.
+- A part holds `about`, `sheet`, `features`, `checks`, `choose`, `requires` and `brings`, like a level of a class.
 - A part joins after the layer it waits for and what was picked for that layer.
   It shows in the steps of a value as `Way of the Open Hand with Monk 6`, a name no layer can have.
 - A part waits for a layer, not for a number. "From character level 5" is still an `if` on a line of the sheet.
@@ -625,7 +665,7 @@ levels:
   A character with Monk 1, Monk 2 and Fighter 1:      Level 3, MonkLevel 2, FighterLevel 1
 ```
 
-- A level holds `sheet`, `features`, `checks`, `choose`, `requires` and `brings`.
+- A level holds `about`, `sheet`, `features`, `checks`, `choose`, `requires` and `brings`.
   Nothing else goes next to `levels` but `name`, `counts` and [`follows`](#levels-that-follow-a-value).
 - `counts` takes one name, or a list. The names are the author's: the engine has no `Level` of its own.
   A game with ranks and no total writes `counts: SwordRank`.

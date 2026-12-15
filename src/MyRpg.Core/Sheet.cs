@@ -20,6 +20,13 @@ public class Sheet
     public IReadOnlyList<Feature> Features { get; internal set; } = [];
 
     /// <summary>
+    /// The facts about each layer that gives any, by the name of the layer, in the order of the layers.
+    /// A feature names the layer it comes from, so its facts are found by its <see cref="Feature.Source"/>.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> About { get; internal set; } =
+        new Dictionary<string, IReadOnlyDictionary<string, string>>();
+
+    /// <summary>
     /// The checks the character does not pass, in the order the layers ask them.
     /// Then the layers a layer requires and the character lacks, as "Requires Squire".
     /// </summary>

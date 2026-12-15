@@ -10,6 +10,7 @@ internal static class Keywords
     public const string Stacks = "stacks";
     public const string Requires = "requires";
     public const string Brings = "brings";
+    public const string About = "about";
     public const string Sheet = "sheet";
     public const string Features = "features";
     public const string Text = "text";

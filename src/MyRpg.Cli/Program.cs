@@ -62,9 +62,9 @@ public static class Program
 
         return
         [
-            new("About", Columns(character.About.SelectMany(text => Rows(text.Key, text.Value)))),
+            new("About", Table(character.About)),
             new("Values", Columns(sheet.Values.Select(value => new[] { value, Text(sheet[value]) }))),
-            new("Features", sheet.Features.SelectMany(Lines).ToList()),
+            new("Features", FeaturesOf(sheet)),
             new("Still to choose", character.OpenChoices.SelectMany(choice => Lines(choice, character, rules)).ToList()),
             new("Checks that fail", sheet.FailedChecks.Select(check => $"{check.Name} ({check.Source})").ToList()),
         ];
@@ -76,8 +76,30 @@ public static class Program
             ? new($"{value} {Text(sheet[value])}", Columns(sheet.Explain(value).Select(Cells)))
             : throw new MistakeException($"The sheet has no value named '{value}'.");
 
-    private static string[] Lines(Feature feature) =>
-        [$"{feature.Name} ({feature.Source})", .. LinesOf(feature.Description).Select(line => $"  {line}")];
+    // The facts about a layer are printed once, above the text of its first feature.
+    // A layer with facts and no feature on the sheet, like a rope, comes after the features.
+    private static List<string> FeaturesOf(Sheet sheet)
+    {
+        var facts = new OrderedDictionary<string, IReadOnlyDictionary<string, string>>(sheet.About);
+        var lines = new List<string>();
+
+        foreach (var feature in sheet.Features)
+        {
+            var about = facts.Remove(feature.Source, out var found) ? Table(found) : [];
+            lines.AddRange(Under($"{feature.Name} ({feature.Source})", about.Concat(LinesOf(feature.Description))));
+        }
+
+        foreach (var (layer, about) in facts)
+            lines.AddRange(Under(layer, Table(about)));
+
+        return lines;
+    }
+
+    private static string[] Under(string name, IEnumerable<string> lines) =>
+        [name, .. lines.Select(line => $"  {line}")];
+
+    private static List<string> Table(IReadOnlyDictionary<string, string> texts) =>
+        Columns(texts.SelectMany(text => Rows(text.Key, text.Value)));
 
     // A text of several lines takes a row for each line, so its later lines start under the first.
     private static IEnumerable<string[]> Rows(string name, string text) =>
