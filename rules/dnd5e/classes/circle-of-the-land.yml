@@ -1,0 +1,28 @@
+# The Circle of the Land of the System Reference Document 5.1, a druid circle of the Druid.
+# Feature texts are short summaries, not the original wording. Its circle spells are not here.
+# The Druid picks its circle at level 2; each part below joins once the character has that Druid level.
+name: Circle of the Land
+groups: Druid Circle
+with:
+  Druid 2:
+    sheet:
+      DruidCantrips: { add: 1 }
+    features:
+      Bonus Cantrip: You know one more druid cantrip. It is counted with your cantrips.
+      Natural Recovery: Once a day during a short rest, recover spell slots with a combined level of up to {ceiling(DruidLevel / 2)}, none of them of 6th level or higher.
+
+  Druid 3:
+    features:
+      Circle Spells: You choose the kind of land where you became a druid. At druid levels 3, 5, 7 and 9 it gives you two spells that are always prepared, and do not count against the spells you prepare.
+
+  Druid 6:
+    features:
+      Land's Stride: Nonmagical difficult terrain costs you no extra movement, and nonmagical plants neither slow nor hurt you. You have advantage on saving throws against plants that magic made or moves to hinder you.
+
+  Druid 10:
+    features:
+      Nature's Ward: Elementals and fey cannot charm or frighten you, and you are immune to poison and disease.
+
+  Druid 14:
+    features:
+      Nature's Sanctuary: A beast or a plant creature that attacks you first makes a Wisdom saving throw against DC {DruidSpellSaveDC}. On a failure it picks another target, or the attack misses. On a success it is immune to this for 24 hours. It knows of the effect before it attacks.

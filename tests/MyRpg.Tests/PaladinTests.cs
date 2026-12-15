@@ -1,0 +1,212 @@
+namespace MyRpg.Tests;
+
+public class PaladinTests
+{
+    // The Paladin table of the SRD: level, proficiency bonus, and the spell slots of each spell level it has.
+    [TestCase(1, 2, new int[0])]
+    [TestCase(2, 2, new[] { 2 })]
+    [TestCase(3, 2, new[] { 3 })]
+    [TestCase(4, 2, new[] { 3 })]
+    [TestCase(5, 3, new[] { 4, 2 })]
+    [TestCase(6, 3, new[] { 4, 2 })]
+    [TestCase(7, 3, new[] { 4, 3 })]
+    [TestCase(8, 3, new[] { 4, 3 })]
+    [TestCase(9, 4, new[] { 4, 3, 2 })]
+    [TestCase(10, 4, new[] { 4, 3, 2 })]
+    [TestCase(11, 4, new[] { 4, 3, 3 })]
+    [TestCase(12, 4, new[] { 4, 3, 3 })]
+    [TestCase(13, 5, new[] { 4, 3, 3, 1 })]
+    [TestCase(14, 5, new[] { 4, 3, 3, 1 })]
+    [TestCase(15, 5, new[] { 4, 3, 3, 2 })]
+    [TestCase(16, 5, new[] { 4, 3, 3, 2 })]
+    [TestCase(17, 6, new[] { 4, 3, 3, 3, 1 })]
+    [TestCase(18, 6, new[] { 4, 3, 3, 3, 1 })]
+    [TestCase(19, 6, new[] { 4, 3, 3, 3, 2 })]
+    [TestCase(20, 6, new[] { 4, 3, 3, 3, 2 })]
+    public void Table(int level, int proficiency, int[] spellSlots)
+    {
+        var sheet = Paladin(level).Sheet;
+
+        sheet["Level"].Should().Be(level);
+        sheet["Proficiency"].Should().Be(proficiency);
+        sheet["LayOnHandsPool"].Should().Be(5 * level);
+        sheet.SpellSlots().Should().Equal(spellSlots);
+    }
+
+    [Test]
+    public void HitPoints()
+    {
+        var firstLevel = Paladin(1);
+        firstLevel.Set("Constitution", 14);
+
+        firstLevel.Sheet["HP"].Should().Be(12, "10 + 2 Constitution");
+
+        var fifthLevel = Paladin(5);
+        fifthLevel.Set("Constitution", 14);
+
+        fifthLevel.Sheet["HP"].Should().Be(44, "10 + 4 levels * 6 + 5 levels * 2 Constitution");
+    }
+
+    [Test]
+    public void SavingThrowsAndSkills()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var paladin = Paladin(1);
+        paladin.Set("Strength", 16);
+        paladin.Set("Wisdom", 12);
+        paladin.Set("Charisma", 14);
+        var skills = paladin.ChoiceNamed("Skills");
+        rules.Options(skills).Should().HaveCount(6, "the Paladin picks from six of the eighteen skills");
+
+        paladin.Choose(skills, rules.Layer("Athletics Proficiency"), rules.Layer("Persuasion Proficiency"));
+
+        paladin.Sheet["WisdomSave"].Should().Be(3, "proficient: 1 + 2");
+        paladin.Sheet["CharismaSave"].Should().Be(4, "proficient: 2 + 2");
+        paladin.Sheet["StrengthSave"].Should().Be(3, "not proficient");
+        paladin.Sheet["Athletics"].Should().Be(5, "3 Strength + 2 proficiency");
+    }
+
+    [Test]
+    public void CastsNoSpellsAtLevel1()
+    {
+        var paladin = Paladin(1);
+
+        paladin.Sheet.Values.Should().NotContain(["CasterLevel", "CasterClasses", "SpellSlots1", "PaladinSpellSaveDC"]);
+        paladin.FeatureNames().Should().NotContain("Spellcasting");
+    }
+
+    [Test]
+    public void Spellcasting()
+    {
+        var paladin = Paladin(5);
+        paladin.Set("Charisma", 16);
+
+        paladin.Sheet["PaladinSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Charisma");
+        paladin.Sheet["PaladinSpellAttack"].Should().Be(6, "3 proficiency + 3 Charisma");
+        paladin.Sheet["PaladinSpellsPrepared"].Should().Be(5, "3 Charisma + half of 5 levels, rounded down");
+        paladin.Sheet["CasterLevel"].Should().Be(3, "half of 5 levels, rounded up for a paladin alone");
+    }
+
+    [Test]
+    public void AtLeastOneSpellIsPrepared()
+    {
+        var paladin = Paladin(2);
+        paladin.Set("Charisma", 8);
+
+        paladin.Sheet["PaladinSpellsPrepared"].Should().Be(1, "-1 Charisma + 1 would be 0");
+    }
+
+    [Test]
+    public void FightingStyleIsOneOfFour()
+    {
+        var rules = TestRulebook.Dnd5e();
+
+        rules.Options(Paladin(2).ChoiceNamed("Fighting Style")).Select(style => style.Name).Should().BeEquivalentTo(
+            "Defense Fighting Style", "Dueling Fighting Style", "Great Weapon Fighting Style", "Protection Fighting Style");
+    }
+
+    [Test]
+    public void ExtraAttack()
+    {
+        Paladin(4).Sheet["Attacks"].Should().Be(1);
+        Paladin(5).Sheet["Attacks"].Should().Be(2);
+    }
+
+    [Test]
+    public void AuraOfProtectionAddsCharismaToEverySavingThrow()
+    {
+        var paladin = Paladin(6);
+        paladin.Set("Charisma", 16);
+        paladin.Set("Dexterity", 14);
+
+        paladin.Sheet["DexteritySave"].Should().Be(5, "2 Dexterity + 3 of the aura");
+        paladin.Sheet["CharismaSave"].Should().Be(9, "3 Charisma + 3 proficiency + 3 of the aura");
+        paladin.DescriptionOf("Aura of Protection").Should().Contain("within 10 feet").And.Contain("add 3 to saving throws");
+    }
+
+    [Test]
+    public void AuraOfProtectionAddsAtLeastOne()
+    {
+        var paladin = Paladin(6);
+        paladin.Set("Charisma", 8);
+        paladin.Set("Dexterity", 14);
+
+        paladin.Sheet["DexteritySave"].Should().Be(3, "2 Dexterity + 1, whatever the Charisma");
+    }
+
+    [Test]
+    public void AurasReach30FeetAtLevel18()
+    {
+        Paladin(17).DescriptionOf("Aura of Courage").Should().Contain("within 10 feet");
+        Paladin(18).DescriptionOf("Aura of Courage").Should().Contain("within 30 feet");
+    }
+
+    [Test]
+    public void ChannelDivinityOfTwoClassesDoesNotAddUp()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var paladin = Paladin(3);
+        paladin.Sheet["ChannelDivinityUses"].Should().Be(1);
+
+        paladin.WithLevels(rules, "Cleric", 6);
+        paladin.Sheet["ChannelDivinityUses"].Should().Be(2, "the 2 of a cleric of level 6, not 1 more");
+    }
+
+    [Test]
+    public void AbilityScoreImprovements()
+    {
+        Paladin(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+            .Should().Be(5, "levels 4, 8, 12, 16 and 19");
+    }
+
+    [Test]
+    public void SecondClassAsksForStrengthAndCharisma()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var paladin = Paladin(1);
+        paladin.Set("Strength", 13);
+        paladin.Set("Charisma", 12);
+        paladin.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
+
+        paladin.Add(rules.Layer("Fighter 1"));
+        paladin.FailedChecks().Should().Equal("Paladin 1: Paladin with another class needs Strength 13 and Charisma 13");
+
+        paladin.Set("Charisma", 13);
+        paladin.FailedChecks().Should().BeEmpty();
+    }
+
+    [Test]
+    public void OathOfDevotionFeaturesComeWithThePaladinLevels()
+    {
+        Paladin(3).FeatureNames().Should().NotContain("Sacred Weapon", "no oath is picked");
+
+        DevotionPaladin(3).FeatureNames().Should().Contain(["Sacred Weapon", "Turn the Unholy"]).And.NotContain("Aura of Devotion");
+        DevotionPaladin(7).FeatureNames().Should().Contain("Aura of Devotion").And.NotContain("Purity of Spirit");
+        DevotionPaladin(15).FeatureNames().Should().Contain("Purity of Spirit").And.NotContain("Holy Nimbus");
+        DevotionPaladin(20).FeatureNames().Should().Contain("Holy Nimbus");
+    }
+
+    [Test]
+    public void SacredWeaponAddsCharisma()
+    {
+        var paladin = DevotionPaladin(3);
+        paladin.Set("Charisma", 16);
+        paladin.DescriptionOf("Sacred Weapon").Should().Contain("you add 3 to attack rolls");
+
+        paladin.Set("Charisma", 8);
+        paladin.DescriptionOf("Sacred Weapon").Should().Contain("you add 1 to attack rolls", "at least 1");
+    }
+
+    private static Character Paladin(int level)
+    {
+        var rules = TestRulebook.Dnd5e();
+        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Paladin").WithLevels(rules, "Paladin", level);
+    }
+
+    private static Character DevotionPaladin(int level)
+    {
+        var paladin = Paladin(level);
+        paladin.Choose(paladin.ChoiceNamed("Sacred Oath"), TestRulebook.Dnd5e().Layer("Oath of Devotion"));
+        return paladin;
+    }
+}

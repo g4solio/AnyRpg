@@ -35,4 +35,8 @@ public static class TestCharacters
 
     /// <summary>A value that a class gives only from some level on counts as 0 before it.</summary>
     public static double ValueOrZero(this Sheet sheet, string value) => sheet.Defines(value) ? sheet[value] : 0;
+
+    /// <summary>The spell slots of each spell level, from the first to the highest the character has.</summary>
+    public static IEnumerable<int> SpellSlots(this Sheet sheet) =>
+        Enumerable.Range(1, 9).Select(level => (int)sheet.ValueOrZero($"SpellSlots{level}")).TakeWhile(slots => slots > 0);
 }

@@ -33,6 +33,8 @@ levels:
     brings: Spell Slots
     sheet:
       Classes: 1
+      # The classes that cast with the slots of the table. A class that counts half its levels reads it.
+      CasterClasses: 1
       # Hit die d6: 4 (the fixed value) for each level.
       HP: 4 * WizardLevel
       WizardSpellSaveDC: 8 + Proficiency + IntelligenceMod

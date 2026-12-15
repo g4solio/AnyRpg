@@ -3,6 +3,12 @@ namespace MyRpg.Tests;
 /// <summary>What the D&amp;D 5e rules ask of a character.</summary>
 public class CheckTests
 {
+    private static readonly string[] Classes =
+    [
+        "Barbarian", "Bard", "Cleric", "Druid", "Fighter", "Monk",
+        "Paladin", "Ranger", "Rogue", "Sorcerer", "Warlock", "Wizard",
+    ];
+
     [Test]
     public void AbilityScoreGoesUpTo20()
     {
@@ -57,7 +63,7 @@ public class CheckTests
     }
 
     [Test]
-    public void EveryLevelRequiresTheOneBefore([Values("Fighter", "Monk", "Wizard", "Barbarian", "Rogue")] string className)
+    public void EveryLevelRequiresTheOneBefore([ValueSource(nameof(Classes))] string className)
     {
         var rules = TestRulebook.Dnd5e();
 
@@ -67,7 +73,7 @@ public class CheckTests
     }
 
     [Test]
-    public void FirstClassRequiresItsFirstLevel([Values("Fighter", "Monk", "Wizard", "Barbarian", "Rogue")] string className)
+    public void FirstClassRequiresItsFirstLevel([ValueSource(nameof(Classes))] string className)
     {
         var rules = TestRulebook.Dnd5e();
 
