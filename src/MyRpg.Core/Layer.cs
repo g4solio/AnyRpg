@@ -5,6 +5,9 @@ namespace MyRpg.Core;
 /// </summary>
 public record Layer(string Name, IReadOnlyList<IRule> Rules)
 {
+    /// <summary>Facts about the layer itself, by name, like the range of a spell. They are shown, and no rule reads them.</summary>
+    public IReadOnlyDictionary<string, string> About { get; init; } = new Dictionary<string, string>();
+
     /// <summary>What the layer lets the character do.</summary>
     public IReadOnlyList<Feature> Features { get; init; } = [];
 

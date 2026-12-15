@@ -173,6 +173,47 @@ public class ConsoleProgramTests
     }
 
     [Test]
+    public void FactsOfALayerArePrintedOnceAboveItsFirstFeature()
+    {
+        File.WriteAllText(Path.Combine(_rules, "gear.yml"), """
+            name: Rope
+            about:
+              Weight: 10 lb
+            ---
+            name: Horn
+            about:
+              Made of: Bone
+              Looks: |
+                Old and grey.
+                Cracked at one end.
+            features:
+              Call: Blow it, and the guards come.
+              Rally: Friends near you stand fast.
+            """);
+
+        var run = Run(_rules, CharacterFileWith("""
+            base: Base
+            layers:
+              - Rope
+              - Horn
+            """));
+
+        Lines(run.Output).Should().ContainInConsecutiveOrder(Lines("""
+            Features
+              Call (Horn)
+                Made of  Bone
+                Looks    Old and grey.
+                         Cracked at one end.
+                Blow it, and the guards come.
+              Rally (Horn)
+                Friends near you stand fast.
+              Rope
+                Weight  10 lb
+
+            """), "a layer with facts and no feature comes after the features");
+    }
+
+    [Test]
     public void EmptyLineOfATextIsPrintedEmpty()
     {
         var run = Run(_rules, CharacterFileWith("""

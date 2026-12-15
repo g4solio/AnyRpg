@@ -101,7 +101,7 @@ internal class RuleFile : YamlFile
     private IEnumerable<(Layer, long)> LayersOf(YamlNode document)
     {
         var layer = Mapping(document,
-            Keywords.Name, Keywords.Groups, Keywords.Stacks, Keywords.Requires, Keywords.Brings,
+            Keywords.Name, Keywords.Groups, Keywords.Stacks, Keywords.Requires, Keywords.Brings, Keywords.About,
             Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose, Keywords.With,
             Keywords.Levels, Keywords.Counts, Keywords.Follows);
         var nameNode = Required(layer, Keywords.Name);
@@ -236,7 +236,8 @@ internal class RuleFile : YamlFile
     // A level and a part of a layer hold the same things.
     private YamlMappingNode PartContent(YamlNode? node) =>
         Content(node,
-            Keywords.Requires, Keywords.Brings, Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose);
+            Keywords.Requires, Keywords.Brings, Keywords.About,
+            Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose);
 
     // A level or a part with nothing written in it holds nothing.
     private YamlMappingNode Content(YamlNode? node, params string[] allowedKeys) =>
@@ -248,6 +249,7 @@ internal class RuleFile : YamlFile
 
         return new Layer(name, [.. counters, .. rules])
         {
+            About = content.Children.TryGetValue(Keywords.About, out var about) ? Facts(about) : [],
             Features = content.Children.TryGetValue(Keywords.Features, out var features) ? Features(features, name) : [],
             Checks = content.Children.TryGetValue(Keywords.Checks, out var checks) ? Checks(checks, name) : [],
             Choices = content.Children.TryGetValue(Keywords.Choose, out var choices) ? Choices(choices, name) : [],
@@ -260,6 +262,10 @@ internal class RuleFile : YamlFile
                 : new Dictionary<string, Layer>(),
         };
     }
+
+    // Kept in the order they are written, which is the order they are shown in.
+    private OrderedDictionary<string, string> Facts(YamlNode about) =>
+        new(Mapping(about).Children.Select(line => KeyValuePair.Create(Text(line.Key), Text(line.Value))));
 
     private IReadOnlyList<Feature> Features(YamlNode features, string source) =>
         Mapping(features).Children

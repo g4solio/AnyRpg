@@ -47,6 +47,7 @@ public static class SheetEngine
         if (mistakes.Failure != null)
             ExceptionDispatchInfo.Throw(mistakes.Failure);
 
+        sheet.About = About(layers);
         sheet.FailedChecks = FailedChecks(layers, sheet, mistakes.UndefinedReads);
         sheet.Features = Features(layers, sheet, mistakes.UndefinedReads);
 
@@ -113,6 +114,12 @@ public static class SheetEngine
 
         return sheet;
     }
+
+    // A layer that is on the character twice gives its facts once.
+    private static OrderedDictionary<string, IReadOnlyDictionary<string, string>> About(IReadOnlyList<Layer> layers) =>
+        new(layers.Where(layer => layer.About.Count > 0)
+            .DistinctBy(layer => layer.Name)
+            .Select(layer => KeyValuePair.Create(layer.Name, layer.About)));
 
     private static string NotANumber(double amount) =>
         double.IsNaN(amount) ? "an amount that is not a number" : "an infinite amount";
