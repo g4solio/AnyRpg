@@ -15,10 +15,15 @@ sheet:
   Intelligence: 0
   Wisdom: 0
   Charisma: 0
+  # The highest Strength and Constitution can go. The Barbarian's Primal Champion raises both.
+  StrengthMaximum: 20
+  ConstitutionMaximum: 20
 
   # An armor raises the first to 1 while it is worn, and the shield the second while it is held.
   WearingArmor: 0
   WieldingShield: 0
+  # A heavy armor raises it to 1 too, while it is worn.
+  WearingHeavyArmor: 0
   # Heavy armor slows who is not strong enough for it: 1 yes, 0 no.
   SlowedByHeavyArmor: 1
 
@@ -103,9 +108,9 @@ sheet:
 
 # What the rules ask of every character. The sheet lists the checks that do not hold.
 checks:
-  Strength is at most 20: Strength <= 20
+  Strength is at most 20: Strength <= StrengthMaximum
   Dexterity is at most 20: Dexterity <= 20
-  Constitution is at most 20: Constitution <= 20
+  Constitution is at most 20: Constitution <= ConstitutionMaximum
   Intelligence is at most 20: Intelligence <= 20
   Wisdom is at most 20: Wisdom <= 20
   Charisma is at most 20: Charisma <= 20
