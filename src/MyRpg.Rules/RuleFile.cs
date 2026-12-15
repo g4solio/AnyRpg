@@ -166,25 +166,29 @@ internal class RuleFile : YamlFile
     }
 
     // It is not kept with the formulas of the file: what it reads is the value followed, which is checked by name.
+    // The brackets make it a name whatever it looks like: a value can be named 1.
     private Formula AtLeast(YamlNode value, int level) =>
-        new($"{Text(value)} >= {level}", FileName, value.Start.Line);
+        new($"[{Text(value)}] >= {level}", FileName, value.Start.Line);
 
     // A level that follows a value holds a sheet and features: it asks, requires and brings nothing.
-    // Each line and each feature keeps the condition of its own, and waits for the value too.
+    // Each line and each feature waits for the value, and then keeps the condition of its own.
+    // The value is asked first: that condition can read what the level gives, which is not on the sheet before.
     private Layer Reached(string name, YamlNode? node, Formula reached)
     {
         var content = Content(node, Keywords.Sheet, Keywords.Features);
         var rules = content.Children.TryGetValue(Keywords.Sheet, out var sheet) ? Rules(sheet) : [];
         var features = content.Children.TryGetValue(Keywords.Features, out var written) ? Features(written, name) : [];
 
-        return new Layer(name, [.. rules.Select(rule => rule with { Condition = rule.Condition?.And(reached) ?? reached })])
+        return new Layer(name, [.. rules.Select(rule => rule with { Condition = Both(reached, rule.Condition) })])
         {
-            Features = [.. features.Select(feature => feature with { Condition = Both(feature.Condition, reached.IsTrue) })],
+            Features = [.. features.Select(feature => feature with { Condition = Both(reached.IsTrue, feature.Condition) })],
         };
     }
 
-    private static Func<SheetReader, bool> Both(Func<SheetReader, bool>? first, Func<SheetReader, bool> second) =>
-        first == null ? second : sheet => first(sheet) && second(sheet);
+    private static Formula Both(Formula first, Formula? second) => second == null ? first : first.And(second);
+
+    private static Func<SheetReader, bool> Both(Func<SheetReader, bool> first, Func<SheetReader, bool>? second) =>
+        second == null ? first : sheet => first(sheet) && second(sheet);
 
     // 1 and 01 are two keys to YAML, and one level.
     private Dictionary<int, YamlNode> ByNumber(YamlNode levels)

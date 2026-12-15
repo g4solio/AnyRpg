@@ -692,7 +692,8 @@ levels:
   for each level written: `Pay 1`, `Pay 3`. A level the file skips is no layer.
 - A character gets the levels by having `Pay`. Here the base layer brings it, so every character has it.
 - A level holds `sheet` and `features`, and nothing else: nobody takes such a level, so it asks, requires and brings nothing.
-- A line or a feature with an `if` of its own counts while both hold: its own, and the value at the level.
+- A line or a feature with an `if` of its own counts while both hold: the value at the level, and its own.
+  Its own is asked only once the value is there, so it can read what the level gives.
 - `follows` takes the name of one value, not a formula. To follow half of a value, give the half a name in a `sheet`.
 - The value has to be on the sheet of every character that has the layer, like any value a rule reads.
   Start it at 0 in the base layer, or let the layers that count it bring the layer:

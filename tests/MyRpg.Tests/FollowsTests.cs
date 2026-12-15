@@ -113,6 +113,69 @@ public class FollowsTests
     }
 
     [Test]
+    public void ConditionOfItsOwnIsNotAskedBeforeTheValueReachesTheLevel()
+    {
+        // Coins is on the sheet from rank 1 only, and the conditions of that level read it.
+        var rules = Rulebook.Parse("""
+            name: Base
+            brings: Pay
+            sheet:
+              Rank: 0
+            ---
+            name: Pay
+            follows: Rank
+            levels:
+              1:
+                sheet:
+                  Coins: 2
+                  Tips: { add: 1, if: Coins > 0 }
+                features:
+                  Purse: { text: You carry a purse., if: Coins > 0 }
+            ---
+            name: Squire
+            counts: Rank
+            levels:
+              1:
+            """);
+        var character = new Character(rules.Layer("Base"));
+
+        character.Sheet.Defines("Tips").Should().BeFalse("at rank 0 nothing reads the coins that are not there");
+        character.FeatureNames().Should().BeEmpty();
+
+        character.Add(rules.Layer("Squire 1"));
+        character.Sheet["Tips"].Should().Be(1);
+        character.FeatureNames().Should().Equal("Purse");
+    }
+
+    [Test]
+    public void ValueNamedLikeANumberIsFollowedAsAValue()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            brings: Pay
+            sheet:
+              1: 0
+            ---
+            name: Pay
+            follows: 1
+            levels:
+              1:
+                sheet:
+                  Coins: { at_least: 2 }
+            ---
+            name: Promotion
+            sheet:
+              1: { add: 1 }
+            """);
+        var character = new Character(rules.Layer("Base"));
+
+        character.Sheet.Defines("Coins").Should().BeFalse("the value named 1 is 0, whatever the number 1 is");
+
+        character.Add(rules.Layer("Promotion"));
+        character.Sheet["Coins"].Should().Be(2);
+    }
+
+    [Test]
     public void LayerBringsTheLevelsThatAreWritten()
     {
         _rules.Layer("Pay").Brings.Select(level => level.Name).Should().Equal("Pay 1", "Pay 3");
@@ -143,7 +206,7 @@ public class FollowsTests
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet).Should().Throw<UndefinedValueException>()
-            .WithMessage("Base: Pay: Pay 1 (Coins: at_least 2 if Rank >= 1) reads 'Rank', which nothing defines.");
+            .WithMessage("Base: Pay: Pay 1 (Coins: at_least 2 if [Rank] >= 1) reads 'Rank', which nothing defines.");
 
         character.Add(rules.Layer("Squire 1"));
         character.Sheet["Coins"].Should().Be(2);
