@@ -51,17 +51,16 @@ levels:
 
   2:
     requires: Bard 1
+    # Remarkable Athlete brings it too, and the better half counts.
+    brings: Half Proficiency
     sheet:
       BardSpellsKnown: { at_least: 5 }
       # Half the proficiency bonus, rounded down, on every ability check without proficiency.
-      # Initiative is a Dexterity check.
-      # ponytail: next to the Champion's Remarkable Athlete both add to a skill; the rules give the better one only.
+      # Half Proficiency adds it to the Strength, Dexterity and Constitution checks, the lines below to the others.
       JackOfAllTrades: floor(Proficiency / 2)
-      Initiative: { add: JackOfAllTrades }
-      Acrobatics: { add: JackOfAllTrades, if: AcrobaticsProficiency == 0 }
+      HalfProficiency: { at_least: JackOfAllTrades }
       AnimalHandling: { add: JackOfAllTrades, if: AnimalHandlingProficiency == 0 }
       Arcana: { add: JackOfAllTrades, if: ArcanaProficiency == 0 }
-      Athletics: { add: JackOfAllTrades, if: AthleticsProficiency == 0 }
       Deception: { add: JackOfAllTrades, if: DeceptionProficiency == 0 }
       History: { add: JackOfAllTrades, if: HistoryProficiency == 0 }
       Insight: { add: JackOfAllTrades, if: InsightProficiency == 0 }
@@ -73,8 +72,6 @@ levels:
       Performance: { add: JackOfAllTrades, if: PerformanceProficiency == 0 }
       Persuasion: { add: JackOfAllTrades, if: PersuasionProficiency == 0 }
       Religion: { add: JackOfAllTrades, if: ReligionProficiency == 0 }
-      SleightOfHand: { add: JackOfAllTrades, if: SleightOfHandProficiency == 0 }
-      Stealth: { add: JackOfAllTrades, if: StealthProficiency == 0 }
       Survival: { add: JackOfAllTrades, if: SurvivalProficiency == 0 }
       # The sides of the die: 6 is a d6. It grows at levels 9, 13 and 17.
       SongOfRestDie: { at_least: 6 }

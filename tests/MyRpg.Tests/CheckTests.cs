@@ -63,6 +63,67 @@ public class CheckTests
     }
 
     [Test]
+    public void NoMoreThanOneRace()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Dwarf"));
+        character.Choose(character.ChoiceNamed("Subrace"), rules.Layer("Hill Dwarf"));
+
+        character.FailedChecks().Should().BeEmpty("a subrace is part of its race");
+
+        character.Add(rules.Layer("Elf"));
+
+        character.FailedChecks().Should().Equal("Base: No more than one race");
+    }
+
+    [Test]
+    public void EveryRaceCountsOnce()
+    {
+        var rules = TestRulebook.Dnd5e();
+        // Each file of the races folder starts with its race. The rest of the file is its subrace, or what it picks from.
+        var files = Directory.GetFiles(Path.Combine(TestContext.CurrentContext.TestDirectory, "rules", "dnd5e", "races"))
+            .Select(file => File.ReadLines(file).Where(line => line.StartsWith("name: ")).Select(line => line["name: ".Length..]).ToList())
+            .ToList();
+        files.Select(layers => layers[0]).Should().Contain(
+            ["Dwarf", "Elf", "Halfling", "Human", "Dragonborn", "Gnome", "Half-Elf", "Half-Orc", "Tiefling"]);
+
+        foreach (var layers in files)
+        {
+            var character = new Character(rules.Layer("Base"));
+            foreach (var layer in layers)
+                character.Add(rules.Layer(layer));
+
+            character.Sheet["Races"].Should().Be(1, $"{layers[0]} and the rest of its file are one race");
+        }
+    }
+
+    [Test]
+    public void NoMoreThanOneBackground()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Acolyte"));
+
+        character.FailedChecks().Should().BeEmpty();
+
+        // The SRD has one background. Another one counts like it: this one is made up.
+        character.Add(new Layer("Sage", [new ConstantRule("Backgrounds", 1)]));
+
+        character.FailedChecks().Should().Equal("Base: No more than one background");
+    }
+
+    [Test]
+    public void NoRaceAndNoBackgroundAreFine()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base"));
+
+        character.FailedChecks().Should().BeEmpty();
+        character.OpenChoices.Select(choice => choice.Name).Should().Equal(["First Class"], "neither is asked for");
+    }
+
+    [Test]
     public void EveryLevelRequiresTheOneBefore([ValueSource(nameof(Classes))] string className)
     {
         var rules = TestRulebook.Dnd5e();

@@ -128,6 +128,24 @@ public class FighterTests
         Champion(6).Sheet.Defines("RemarkableAthlete").Should().BeFalse("it waits for Fighter 7");
     }
 
+    // Without Jack of All Trades: half of each proficiency bonus from 3 to 6, rounded up.
+    [TestCase(7, 2)]
+    [TestCase(9, 2)]
+    [TestCase(13, 3)]
+    [TestCase(17, 3)]
+    public void ChampionRemarkableAthleteAtEveryProficiencyBonus(int level, int half)
+    {
+        var champion = Champion(level);
+        champion.Set("Strength", 14);
+        champion.Set("Dexterity", 14);
+
+        champion.Sheet["Initiative"].Should().Be(2 + half);
+        champion.Sheet["Athletics"].Should().Be(2 + half);
+        champion.Sheet["Acrobatics"].Should().Be(2 + half);
+        champion.Sheet["SleightOfHand"].Should().Be(2 + half);
+        champion.Sheet["Stealth"].Should().Be(2 + half);
+    }
+
     [Test]
     public void ChampionAdditionalFightingStyle()
     {

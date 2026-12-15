@@ -2,6 +2,7 @@
 # Feature texts are short summaries, not the original wording.
 name: Dragonborn
 sheet:
+  Races: 1
   Strength: { add: 2 }
   Charisma: { add: 1 }
   Speed: { add: 30 }

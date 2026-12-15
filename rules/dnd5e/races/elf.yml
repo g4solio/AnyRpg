@@ -4,6 +4,7 @@ name: Elf
 # Keen Senses. A class that offers Perception cannot have it picked again.
 brings: Perception Proficiency
 sheet:
+  Races: 1
   Dexterity: { add: 2 }
   Speed: { add: 30 }
   Darkvision: { at_least: 60 }

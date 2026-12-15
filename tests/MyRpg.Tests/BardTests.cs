@@ -118,6 +118,25 @@ public class BardTests
         ninthLevel.Sheet["Stealth"].Should().Be(4, "2 Dexterity + half of 4");
     }
 
+    // Without Remarkable Athlete: half of each proficiency bonus from 2 to 6, rounded down.
+    [TestCase(2, 1)]
+    [TestCase(5, 1)]
+    [TestCase(9, 2)]
+    [TestCase(13, 2)]
+    [TestCase(17, 3)]
+    public void JackOfAllTradesAtEveryProficiencyBonus(int level, int half)
+    {
+        var bard = Bard(level);
+        bard.Set("Strength", 14);
+        bard.Set("Dexterity", 14);
+
+        bard.Sheet["Initiative"].Should().Be(2 + half);
+        bard.Sheet["Athletics"].Should().Be(2 + half);
+        bard.Sheet["Acrobatics"].Should().Be(2 + half);
+        bard.Sheet["SleightOfHand"].Should().Be(2 + half);
+        bard.Sheet["Stealth"].Should().Be(2 + half);
+    }
+
     [Test]
     public void JackOfAllTradesStartsAtLevel2()
     {

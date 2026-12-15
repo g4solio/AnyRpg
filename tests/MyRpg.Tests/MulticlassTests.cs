@@ -67,6 +67,29 @@ public class MulticlassTests
         character.FailedChecks().Should().BeEmpty();
     }
 
+    // Jack of All Trades adds half the proficiency bonus rounded down, Remarkable Athlete rounded up.
+    // Both need character level 9 at least, so the proficiency bonus is 4 or more.
+    [TestCase(2, 4, 2, Description = "Fighter 7 and Bard 2: both halves of 4 are 2")]
+    [TestCase(6, 5, 3, Description = "Fighter 7 and Bard 6: 3 is the better half of 5")]
+    public void JackOfAllTradesAndRemarkableAthleteGiveTheBetterHalfOnly(int bardLevel, int proficiency, int half)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = NewCharacter(rules).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 7).WithLevels(rules, "Bard", bardLevel);
+        character.Choose(character.ChoiceNamed("Martial Archetype"), rules.Layer("Champion"));
+        character.Choose(character.ChoiceNamed("Skills"), rules.Layer("Athletics Proficiency"), rules.Layer("Perception Proficiency"));
+        character.Set("Strength", 16);
+        character.Set("Dexterity", 14);
+        character.Set("Intelligence", 10);
+
+        character.Sheet["Proficiency"].Should().Be(proficiency);
+        character.Sheet["Initiative"].Should().Be(2 + half, "a Dexterity check: 2 Dexterity and the better half");
+        character.Sheet["Acrobatics"].Should().Be(2 + half);
+        character.Sheet["SleightOfHand"].Should().Be(2 + half);
+        character.Sheet["Stealth"].Should().Be(2 + half);
+        character.Sheet["Athletics"].Should().Be(3 + proficiency, "proficient: 3 Strength and the whole bonus, no half on top");
+        character.Sheet["Arcana"].Should().Be(proficiency / 2, "an Intelligence check: Jack of All Trades alone, rounded down");
+    }
+
     private static Character MonkThenFighter()
     {
         var rules = TestRulebook.Dnd5e();
