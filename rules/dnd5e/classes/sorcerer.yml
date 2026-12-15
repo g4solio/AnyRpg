@@ -44,6 +44,9 @@ levels:
     checks:
       Sorcerer with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
     choose:
+      Cantrips:
+        pick: SorcererCantrips
+        from: Sorcerer Cantrip
       Sorcerous Origin:
         pick: 1
         from: Sorcerous Origin

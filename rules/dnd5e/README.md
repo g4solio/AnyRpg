@@ -19,7 +19,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
 - `classes/champion.yml`: the Fighter's martial archetype. It is in the group `Martial Archetype`, and its parts join with Fighter 3, 7, 10, 15 and 18.
-- `classes/wizard.yml`: the Wizard, levels 1 to 20, and `Wizard as first class`. Its spellcasting is numbers: cantrips known, spells prepared, save DC and attack bonus. Its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
+- `classes/wizard.yml`: the Wizard, levels 1 to 20, and `Wizard as first class`. Its spellcasting is numbers: cantrips known, spells prepared, save DC and attack bonus. Its levels count in `CasterLevel`, and its first level brings `Spell Slots` and asks for the cantrips.
 - `classes/school-of-evocation.yml`: the Wizard's arcane tradition. It is in the group `Arcane Tradition`, and its parts join with Wizard 2, 6, 10 and 14.
 - `classes/barbarian.yml`: the Barbarian, levels 1 to 20, and `Barbarian as first class`.
 - `classes/path-of-the-berserker.yml`: the Barbarian's primal path. It is in the group `Primal Path`, and its parts join with Barbarian 3, 6, 10 and 14.
@@ -40,6 +40,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`. Also the three pact boons, in the group `Pact Boon`.
 - `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 6, 10 and 14.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
+- `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other; it asks for its subrace with a choice.
 - `races/elf.yml`: the Elf and its subrace, the High Elf.
@@ -49,7 +50,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `races/gnome.yml`: the Gnome and its subrace, the Rock Gnome.
 - `races/half-elf.yml`: the Half-Elf, with no subrace, and the five abilities it picks two of for one point more. They share the group `Half-Elf Ability Increase`.
 - `races/half-orc.yml`: the Half-Orc, with no subrace. Its Intimidation comes with it, like the Perception of the Elf.
-- `races/tiefling.yml`: the Tiefling, with no subrace.
+- `races/tiefling.yml`: the Tiefling, with no subrace. Its thaumaturgy comes with it.
 - `backgrounds/acolyte.yml`: the Acolyte, the one background of the SRD. A background is a layer like a race, and its two skills come with it.
 - `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside.
 
@@ -74,11 +75,13 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Draconic Ancestry | `Dragonborn` | the group `Draconic Ancestry`: `Black Dragon Ancestry` to `White Dragon Ancestry` |
 | Ability Score Increase | `Half-Elf` | two of the group `Half-Elf Ability Increase`, each once |
 | Skill Versatility | `Half-Elf` | two of the group `Skill Proficiency` |
+| Cantrip | `High Elf` | one of the group `Wizard Cantrip` |
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
 | Fighting Style | `Paladin 2` | `Defense`, `Dueling`, `Great Weapon Fighting` and `Protection`, each followed by `Fighting Style` |
 | Fighting Style | `Ranger 2` | `Archery`, `Defense`, `Dueling` and `Two-Weapon`, each followed by `Fighting Style` |
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
 | Expertise | `Bard 3` and 10 | two of the group `Skill Expertise` |
+| Cantrips | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1` and `Wizard 1` | as many as the class knows, like `WizardCantrips`, of the group of the class, like `Wizard Cantrip` |
 | Monastic Tradition | `Monk 3` | the group `Monastic Tradition` |
 | Martial Archetype | `Fighter 3` | the group `Martial Archetype` |
 | Arcane Tradition | `Wizard 2` | the group `Arcane Tradition` |
@@ -93,6 +96,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Otherworldly Patron | `Warlock 1` | the group `Otherworldly Patron` |
 | Metamagic | `Sorcerer 3`, 10 and 17 | two of the group `Metamagic` at level 3, one more at each of the other two |
 | Pact Boon | `Warlock 3` | the group `Pact Boon` |
+| Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
@@ -134,13 +138,16 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   like `WizardSpellSaveDC`, `ClericSpellsPrepared` and `BardSpellsKnown`. The Paladin and the Ranger have no cantrips.
   The Warlock casts apart, with `PactSlots` slots that all have the spell level `PactSlotLevel`, and knows `WarlockInvocations` invocations.
   Such a value is not on the sheet before the level that gives it, and who casts no spells has none of them.
+- `CantripDice`: how many dice the damage of a cantrip rolls, and how many beams an eldritch blast has:
+  1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
 
 ## Not modelled yet
-- The rest of the SRD: spells.
+- The rest of the SRD: the spells of level 1 and up.
 - A feat whose prerequisite is lost, like Grappler below Strength 13: the sheet lists the failed check and still lists the feat's feature,
   where the rules say the feat cannot be used until the prerequisite is back.
-- The spells of a class that casts: how many it knows, prepares and can cast are numbers, and which ones is not on the sheet.
+- The spells of level 1 and up of a class that casts: how many it knows, prepares and can cast are numbers, and which ones is not on the sheet.
   The same holds for the invocations of a warlock, for the spells that a domain, a circle, an oath or a patron adds,
+  for the spells of any level, cantrips too, that a bard learns with Magical Secrets,
   and for what a ranger and a druid of the land choose in words: favored enemies, favored terrains, the land.
 - A warlock with another class that casts: the rules let it spend either kind of slot on the spells of both. The sheet has the two kinds apart.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
@@ -150,8 +157,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc and the two skills of an acolyte come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
   The rules let them take any skill instead.
+- A cantrip twice: a character has a cantrip once. The same one picked for a second class, or for the Pact of the Tome, is refused,
+  and so is thaumaturgy for a tiefling, who has it already. The player picks another.
 - One race and one background: nothing checks that a character has no more than one of each.
-- The cantrip of the High Elf and the spells of the Tiefling are only described in words: they are not counted with those of a class.
+- The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
 - A rage, while it lasts: the sheet has how often a barbarian rages and the damage a rage adds, not whether it is raging now.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
