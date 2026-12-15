@@ -20,10 +20,11 @@ internal class RuleFile : YamlFile
     private readonly List<Formula> _formulas = [];
     private readonly HashSet<string> _values = [];
 
-    // The names of layers that parts wait for, that layers require and that choices offer, where they are written.
-    // They can be layers of another file, so they are checked once every file is read.
+    // The names of layers that parts wait for, that layers require or bring and that choices offer,
+    // where they are written. They can be layers of another file, so they are checked once every file is read.
     private readonly List<(string Layer, YamlNode Name)> _parts = [];
     private readonly List<(string Layer, YamlNode Name)> _requires = [];
+    private readonly List<(string Layer, YamlNode Name, List<Layer> Brought)> _brings = [];
     private readonly List<(Choice Choice, YamlNode Name)> _options = [];
 
     public RuleFile(string yaml, string file) : base(file)
@@ -47,7 +48,8 @@ internal class RuleFile : YamlFile
     public IReadOnlySet<string> Values => _values;
 
     /// <summary>
-    /// Refuses a part that waits for no layer, a layer that requires no layer, and a choice that offers no layer and no group.
+    /// Refuses a part that waits for no layer, a layer that requires or brings no layer,
+    /// and a choice that offers no layer and no group.
     /// </summary>
     public void RefuseUnknownNames(IReadOnlySet<string> layers, IReadOnlySet<string> layersAndGroups)
     {
@@ -57,15 +59,39 @@ internal class RuleFile : YamlFile
         foreach (var (layer, name) in _requires.Where(required => !layers.Contains(Text(required.Name))))
             throw Problem(name, $"{layer} requires '{Text(name)}', which is no layer.");
 
+        foreach (var (layer, name, _) in _brings.Where(brought => !layers.Contains(Text(brought.Name))))
+            throw Problem(name, $"{layer} brings '{Text(name)}', which is no layer.");
+
         foreach (var (choice, name) in _options.Where(option => !layersAndGroups.Contains(Text(option.Name))))
             throw Problem(name,
                 $"{choice.Source} offers '{Text(name)}' for {choice.Name}, which is no layer and no group.");
     }
 
+    /// <summary>Gives every layer of the file the layers it brings, once the layers of every file are known.</summary>
+    public void Bring(IReadOnlyDictionary<string, Layer> layers)
+    {
+        foreach (var (_, name, brought) in _brings)
+            brought.Add(layers[Text(name)]);
+    }
+
+    /// <summary>
+    /// Refuses a layer that brings itself, directly or through the layers it brings: laying it out would never end.
+    /// It looks at what the layers bring, so it waits until every file has given its layers theirs.
+    /// </summary>
+    public void RefuseLayersThatBringThemselves(IReadOnlyDictionary<string, Layer> layers)
+    {
+        foreach (var (layer, name, _) in _brings.Where(brought => LeadsTo(layers[Text(brought.Name)], brought.Layer, [])))
+            throw Problem(name, $"{layer} brings '{Text(name)}', which leads back to {layer}.");
+    }
+
+    // A layer already looked at is not followed again, so a loop that the layer is no part of ends too.
+    private static bool LeadsTo(Layer layer, string name, HashSet<string> seen) =>
+        layer.Name == name || (seen.Add(layer.Name) && layer.Brings.Any(brought => LeadsTo(brought, name, seen)));
+
     private IEnumerable<(Layer, long)> LayersOf(YamlNode document)
     {
         var layer = Mapping(document,
-            Keywords.Name, Keywords.Groups, Keywords.Stacks, Keywords.Requires,
+            Keywords.Name, Keywords.Groups, Keywords.Stacks, Keywords.Requires, Keywords.Brings,
             Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose, Keywords.With,
             Keywords.Levels, Keywords.Counts);
         var nameNode = Required(layer, Keywords.Name);
@@ -134,11 +160,22 @@ internal class RuleFile : YamlFile
         return layers.Select(Text).ToList();
     }
 
+    // A layer holds the layers it brings themselves, and they can be layers of another file.
+    // So the list starts empty, and Bring fills it once every file is read.
+    private IReadOnlyList<Layer> Brings(YamlNode brought, string name)
+    {
+        var layers = new List<Layer>();
+        _brings.AddRange(Items(brought).Select(layer => (name, layer, layers)));
+
+        return layers;
+    }
+
     // A level and a part of a layer hold the same things.
     private YamlMappingNode PartContent(YamlNode? node) =>
         node is null or YamlScalarNode { Value: "" }
             ? new YamlMappingNode()
-            : Mapping(node, Keywords.Requires, Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose);
+            : Mapping(node,
+                Keywords.Requires, Keywords.Brings, Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose);
 
     private Layer ReadLayer(string name, YamlMappingNode content, params IRule[] counters)
     {
@@ -152,6 +189,7 @@ internal class RuleFile : YamlFile
             Groups = content.Children.TryGetValue(Keywords.Groups, out var groups) ? Names(groups) : [],
             Stacks = content.Children.TryGetValue(Keywords.Stacks, out var stacks) && TrueOrFalse(stacks),
             Requires = content.Children.TryGetValue(Keywords.Requires, out var required) ? Requires(required, name) : [],
+            Brings = content.Children.TryGetValue(Keywords.Brings, out var brought) ? Brings(brought, name) : [],
             Parts = content.Children.TryGetValue(Keywords.With, out var parts)
                 ? Parts(parts, name)
                 : new Dictionary<string, Layer>(),

@@ -12,6 +12,7 @@ The rules of a game are plain YAML files. This page holds the ideas behind them 
 | [`text`](#a-feature-that-holds-only-at-times) | a feature with an `if` | What the feature says. |
 | [`checks`](#checks) | a layer, a level, a part | What the rules ask of the character. |
 | [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one. |
+| [`brings`](#layers-that-come-with-another) | a layer, a level, a part | The layers that come with this one. |
 | [`choose`](#choices) | a layer, a level, a part | What the player picks. |
 | [`pick`, `from`](#choices) | a choice | How many layers, as a number or a [formula](#how-many-to-pick), and out of which. |
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
@@ -60,6 +61,7 @@ The **sheet** is never stored. Every time something changes it is worked out aga
 - Then come the layers, in the order the character got them.
 - A layer picked for a choice comes right after the layer that asked for it,
   so what the base layer asks for comes even before `Player`.
+- A layer that another [brings](#layers-that-come-with-another) comes right after it too, before what was picked for it.
 - A part that waits for another layer comes after that layer and what was picked for it (see [Parts](#parts-that-wait-for-another-layer)).
 
 The order changes no number. It is the order in which the steps of a value, the features and the failed checks are listed.
@@ -97,6 +99,7 @@ for a character with Dexterity 16, Wisdom 14 and the first level of Monk:
 Each step names the layer, the operation, the amount and the values its rule read.
 Read from top to bottom, the steps give the value.
 A picked layer is named with the layer that asked for it: `Base: Monk as first class`.
+A layer that another brings is named with that one: `Acolyte: Insight Proficiency`.
 
 ## A layer
 
@@ -345,7 +348,8 @@ all the same. It lists the missing layer with the checks that fail, with the lay
 `with` says something else. A part waits for another layer: it adds what it holds once that layer is there,
 and says nothing while it is not. `requires` says the layer is wrong without the other one.
 
-- A required layer counts however it is on the character: as the base layer, added by the player, or picked for a choice.
+- A required layer counts however it is on the character: as the base layer, added by the player,
+  picked for a choice, or brought by another layer.
 - The order does not matter: the Knight can come before the Squire.
 - Nothing is refused. A requirement can break later, when a layer is taken off or a choice is answered again,
   so the sheet says what is wrong, and a saved character always loads.
@@ -460,6 +464,9 @@ A character has a layer once. A second copy is refused, whichever way it comes:
   added and picked              Stealth added     Hobby: Stealth     refused
 ```
 
+A layer that another layer brings is the one case that is not refused:
+see [Layers that come with another](#layers-that-come-with-another).
+
 A layer the character can have more than once says so itself, with `stacks`.
 It can be added again, and picked twice or as many times as a choice has picks:
 
@@ -496,6 +503,57 @@ cannot be the one the Fighter took at level 1:
   another way in the meantime. Then every choice that holds the layer is open again,
   and the player says which one changes, or takes off the layer that was added.
 
+## Layers that come with another
+
+A layer can bring other layers, with `brings`: one name, or a list. It goes in a layer, in a level and in a part.
+
+```yaml
+name: Acolyte
+brings: [Insight Proficiency, Religion Proficiency]
+```
+
+The brought layers are on the character as long as the layer is, right after it. The player answers nothing:
+it is what a choice would be with nothing to choose.
+
+```
+  the character      the stack                     the steps of InsightProficiency
+
+  Acolyte       ==>  Acolyte                       Base                           add 0
+                       Insight Proficiency         Acolyte: Insight Proficiency   at least 1
+                       Religion Proficiency
+```
+
+`requires` says something else: the layer is wrong without the other one, and the player has to get it.
+`brings` puts the other one there.
+
+A character still has a layer once. The player cannot give a brought layer back, so nothing is refused
+where only a brought layer could change. A choice can change, so it does:
+
+```
+  brought by two layers       Elf and Sailor bring Perception           once, with the first that brings it
+  brought and added           Sailor, and Perception added by hand      once, as the layer the player added
+  brought, then picked        Acolyte, then Skills: Insight             the pick is refused
+  picked, then brought        Skills: Insight, then Acolyte             the choice is open again
+```
+
+- A brought layer comes right after the layer that brings it, before what was picked for that layer.
+  The steps of a value show it with the layer that brought it: `Acolyte: Insight Proficiency`.
+- A brought layer is a layer like any other. It can ask a choice and bring layers of its own,
+  a part can wait for it, and it counts for a layer that requires it.
+- A layer that does not stack and that two layers bring comes with the first of them in the stack.
+  One the player added is not brought at all. Take the first layer off, and it comes with the next one.
+- A [part](#parts-that-wait-for-another-layer) brings such a layer only while the character has it no other way.
+  When a layer that is no part brings it too, or the player added or picked it, it stays where that puts it,
+  wherever the part comes: the order of the layers changes no number.
+- A choice cannot pick a layer that came with another: the player picks something else.
+  When the layer that brings it comes later, the answer no longer fits and the choice is open again.
+  The pick stays on the sheet until the player answers again, as for any answer that no longer fits.
+- A layer that stacks is brought every time: `brings: [Coin, Coin]` is two coins, on top of those the character has.
+- The names are names of layers: no group, no formula. One that is no layer is an error when the rules are read.
+- A layer cannot bring itself, directly or through the layers it brings: that is an error when the rules are read.
+  A pick that brings back the layer that asked for it is refused, like one that leads back through a choice.
+- A brought layer is not written in a [character file](#character-files): it comes back with the layer that brings it.
+
 ## Parts that wait for another layer
 
 A layer can keep some of what it gives for later. Under `with`, each part names the layer it waits for
@@ -526,13 +584,14 @@ with:
 This is how a subclass is written: the Monk asks for its tradition once, at level 3,
 and the tradition grows as the Monk gains levels.
 
-- A part holds `sheet`, `features`, `checks`, `choose` and `requires`, like a level of a class.
+- A part holds `sheet`, `features`, `checks`, `choose`, `requires` and `brings`, like a level of a class.
 - A part joins after the layer it waits for and what was picked for that layer.
   It shows in the steps of a value as `Way of the Open Hand with Monk 6`, a name no layer can have.
 - A part waits for a layer, not for a number. "From character level 5" is still an `if` on a line of the sheet.
-- A part waits for a layer the player added, or picked for the choice of a layer.
-  It does not wait for another part, nor for a layer picked for the choice of a part.
-- A layer picked for the choice of a part brings its own choices, but none of its own parts.
+- A part waits for a layer the player added, or picked for the choice of a layer, or that one of those brings.
+  It does not wait for another part, nor for a layer that a part brings or that was picked for the choice of a part.
+- A layer that a part brings, or that was picked for the choice of a part, comes with its own choices,
+  but with none of its own parts.
 - A part that names no layer is an error when the rules are read.
 
 ## Levels
@@ -565,7 +624,8 @@ levels:
   A character with Monk 1, Monk 2 and Fighter 1:      Level 3, MonkLevel 2, FighterLevel 1
 ```
 
-- A level holds `sheet`, `features`, `checks`, `choose` and `requires`. Nothing else goes next to `levels` but `name` and `counts`.
+- A level holds `sheet`, `features`, `checks`, `choose`, `requires` and `brings`.
+  Nothing else goes next to `levels` but `name` and `counts`.
 - `counts` takes one name, or a list. The names are the author's: the engine has no `Level` of its own.
   A game with ranks and no total writes `counts: SwordRank`.
 - A value that one layer counts, like `MonkLevel`, keeps `KiPoints: MonkLevel` right for a character
@@ -754,7 +814,7 @@ picks:
 | `base` | The name of the base layer. Always written. |
 | `about` | What the player wrote about the character, as `name: text`: its name, its story. The player picks the names. |
 | `values` | The numbers the player typed in, by the name of the value. |
-| `layers` | The layers the character got, in the order it got them. A layer that stacks is written once for each time the character has it. A layer picked for a choice is not here: it is under `picks`. |
+| `layers` | The layers the character got, in the order it got them. A layer that stacks is written once for each time the character has it. A layer picked for a choice is not here: it is under `picks`. A layer that another brings is not in the file at all. |
 | `picks` | The answers to choices: the layer that asks, then the name of the choice, then the layer picked or a list of them. |
 
 The sheet is not in the file. Reading the file works the sheet out again, with the rules as they are then:
@@ -768,6 +828,7 @@ change a rule, and every saved character follows.
 - An answer that no longer fits is read as it is, and its choice is open.
   So a character saved right after a new level, before the player answered again, still loads.
   An answer that picks a layer the file also has under `layers` is read the same way, unless the layer stacks.
+  So is one that picks a layer another layer brings.
 - A name the rulebook does not have, a value no layer gives, an answer to a choice no layer of the character asks,
   and a pick its choice can never take are mistakes: see [Mistakes](#mistakes).
 - An answer kept for a layer that was taken off is not written.
@@ -798,6 +859,8 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A layer named `Player` | `'Player' is the name of what the player types in, so no layer can have it.` |
 | A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
 | A layer that requires no layer, or a group | `Knight requires 'Squier', which is no layer.` |
+| A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |
+| A layer that brings itself, directly or through the layers it brings | `Knight brings 'Squire', which leads back to Knight.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
@@ -813,7 +876,8 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 
 A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
 an amount, an `if`, a check, a `pick`, a description. What it reads is checked once every file is read,
-since a formula can read a value another file gives. So are the names a part waits for, a layer requires and a choice offers.
+since a formula can read a value another file gives.
+So are the names a part waits for, a layer requires or brings and a choice offers.
 
 When two layers have one name, the message names both places: the line of each layer's `name`.
 A level is at the line of the name of its layer, so `Monk 1` of `name: Monk` with `levels` is at the line of `name: Monk`.

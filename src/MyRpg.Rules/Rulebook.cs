@@ -41,6 +41,7 @@ public class Rulebook
         _values = files.SelectMany(file => file.Values).ToHashSet();
 
         RefuseUnknownNames(files);
+        Bring(files);
         RefuseUnknownValues(files);
     }
 
@@ -78,6 +79,17 @@ public class Rulebook
 
         foreach (var file in files)
             file.RefuseUnknownNames(layers, layersAndGroups);
+    }
+
+    // A layer can bring a layer of another file, so this waits until every file is read too.
+    // A loop can go through many files, so it is looked for once every layer has what it brings.
+    private void Bring(IReadOnlyList<RuleFile> files)
+    {
+        foreach (var file in files)
+            file.Bring(_layers);
+
+        foreach (var file in files)
+            file.RefuseLayersThatBringThemselves(_layers);
     }
 
     // A formula can read a value another file gives, so this waits until every file is read too.

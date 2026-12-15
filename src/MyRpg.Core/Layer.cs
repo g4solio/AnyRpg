@@ -26,6 +26,12 @@ public record Layer(string Name, IReadOnlyList<IRule> Rules)
     /// </summary>
     public IReadOnlyList<string> Requires { get; init; } = [];
 
+    /// <summary>
+    /// The layers that come with this one, like the two skills of a background.
+    /// They are on the character as long as this one is, right after it.
+    /// </summary>
+    public IReadOnlyList<Layer> Brings { get; init; } = [];
+
     /// <summary>Whether a character can have this layer more than once, like +1 to an ability score.</summary>
     public bool Stacks { get; init; }
 
@@ -35,12 +41,12 @@ public record Layer(string Name, IReadOnlyList<IRule> Rules)
     /// </summary>
     public IReadOnlyDictionary<string, Layer> Parts { get; init; } = new Dictionary<string, Layer>();
 
-    /// <summary>The layer that asked for this one, when it was picked for a choice.</summary>
-    public string? AskedBy { get; init; }
+    /// <summary>The layer this one came with: the one that asked for it in a choice, or that brought it.</summary>
+    public string? CameWith { get; init; }
 
     /// <summary>
-    /// How the steps of a value show this layer. A picked layer comes with the layer that asked for it:
-    /// "Monk 4: Strength +1".
+    /// How the steps of a value show this layer. A layer picked for a choice comes with the layer that asked for it,
+    /// "Monk 4: Strength +1", and a layer that another brings with that one, "Acolyte: Insight Proficiency".
     /// </summary>
-    public string Source => AskedBy == null ? Name : $"{AskedBy}: {Name}";
+    public string Source => CameWith == null ? Name : $"{CameWith}: {Name}";
 }

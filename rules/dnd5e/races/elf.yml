@@ -1,12 +1,12 @@
 # The Elf of the System Reference Document 5.1, with its one subrace there, the High Elf.
 # Feature texts are short summaries, not the original wording.
 name: Elf
+# Keen Senses. A class that offers Perception cannot have it picked again.
+brings: Perception Proficiency
 sheet:
   Dexterity: { add: 2 }
   Speed: { add: 30 }
   Darkvision: { at_least: 60 }
-  # Keen Senses. A class that offers Perception can still be asked for it: the elf is proficient once all the same.
-  PerceptionProficiency: { at_least: 1 }
 choose:
   Subrace:
     pick: 1

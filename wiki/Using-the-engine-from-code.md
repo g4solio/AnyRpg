@@ -54,7 +54,7 @@ monk.Remove(rules.Layer("Leather Armor"));
 | `new Character(baseLayer)` | A character with nothing but the base layer, which says where every value starts. |
 | `Set(value, amount)` | A number the player types in. It adds to where the base layer starts the value. Setting it again replaces it. An `ArgumentException` for a name that is empty or only spaces, infinity or not-a-number. `Set` takes any other name, but a character file refuses a value no layer of the rule files gives: start it in a layer, like `Gold: 0`, or the character is written and cannot be read back. |
 | `Describe(name, text)` | A text the player writes about the character, like its name. No rule reads it, and the sheet stays as it is. Describing again replaces the text, and a text that is empty or only spaces takes it away. Line ends are kept as `\n`. An `ArgumentException` for a name that is empty or only spaces. |
-| `Add(layer)` | Gives the character a layer: a race, a class level, an item. An `ArgumentException` for a layer the character has already, added or picked, unless the layer stacks. |
+| `Add(layer)` | Gives the character a layer: a race, a class level, an item. An `ArgumentException` for a layer the character has already, added or picked, unless the layer stacks. A layer that came with another is taken, and is on the character once. |
 | `Remove(layer)` | Takes off the last layer of that name that `Add` gave. An `ArgumentException` if there is none. |
 | `BaseLayer` | The base layer the character was made with. |
 | `About` | The texts written with `Describe`, by their name. |
@@ -86,7 +86,7 @@ Two layers can ask choices of the same name, like the Ability Score Improvement 
 
 - `Choose` refuses with an `ArgumentException` a choice no layer of the character asks, the wrong number of picks,
   a layer the choice does not offer, the same layer twice unless it stacks,
-  a layer that does not stack and that the character has already, added or held by another choice,
+  a layer that does not stack and that the character has already, added, held by another choice or brought by a layer,
   and a pick that leads back to the layer that asked.
 - An answer no longer fits when the choice asks for another number of picks now,
   or when the character has one of its layers twice: added too, or held by another choice too.
@@ -236,5 +236,7 @@ var load = sheet["Parcels"];  // 7
   The sheet lists the feature only while the answer is yes. Without it the feature always holds.
 - A `Layer` names the layers it needs in `Requires`, as `requires` does in a rule file.
   The sheet lists one that is missing with the failed checks.
+- A `Layer` holds the layers that come with it in `Brings`, as `brings` does in a rule file.
+  They are layers, not names: `new Layer("Climbing Kit", []) { Brings = [rope] }`.
 - `SheetEngine.Settle(layers)` works out a sheet from a list of layers, without a character.
   A layer made in C# can also be given to a character with `Add`.

@@ -360,7 +360,8 @@ so every number printed above is one a test asserts.
 - The [rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md) has every keyword,
   the patterns for rules that have no keyword of their own, and every mistake the engine reports.
   Some keywords this game did not need: [`levels`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#levels),
-  for a layer written level by level, like a class, and [`with`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#parts-that-wait-for-another-layer),
-  for parts of a layer that wait for another layer.
+  for a layer written level by level, like a class, [`with`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#parts-that-wait-for-another-layer),
+  for parts of a layer that wait for another layer, and [`brings`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#layers-that-come-with-another),
+  for layers that come with another.
 - [[How a sheet is worked out|How-a-sheet-is-worked-out]] follows the engine step by step on this game.
 - The [D&D 5e rules](https://github.com/g4solio/MyRpg/tree/main/rules/dnd5e) are a large rulebook written the same way.

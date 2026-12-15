@@ -16,6 +16,7 @@ public class ElfTests
         elf.Sheet["Speed"].Should().Be(30);
         elf.Sheet["Darkvision"].Should().Be(60);
         elf.Sheet["Perception"].Should().Be(3, "Keen Senses: 1 Wisdom + 2 proficiency");
+        elf.Sheet.Explain("PerceptionProficiency").Last().Source.Should().Be("Elf: Perception Proficiency");
         elf.FeatureNames().Should().Contain(["Keen Senses", "Fey Ancestry", "Trance"]);
     }
 
@@ -37,14 +38,17 @@ public class ElfTests
     }
 
     [Test]
-    public void KeenSensesAndTheSkillOfAClassMakeTheElfProficientOnce()
+    public void SkillOfKeenSensesIsNotPickedAgainForAClass()
     {
         var rules = TestRulebook.Dnd5e();
         var elf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
         elf.Add(rules.Layer("Elf"));
+        var skills = elf.ChoiceNamed("Skills");
 
-        elf.Choose(elf.ChoiceNamed("Skills"), rules.Layer("Perception Proficiency"), rules.Layer("Athletics Proficiency"));
+        elf.Invoking(e => e.Choose(skills, rules.Layer("Perception Proficiency"), rules.Layer("Athletics Proficiency")))
+            .Should().Throw<ArgumentException>().WithMessage("'Perception Proficiency' already comes with Elf.");
 
-        elf.Sheet["PerceptionProficiency"].Should().Be(1, "2 would be expertise");
+        elf.Choose(skills, rules.Layer("Survival Proficiency"), rules.Layer("Athletics Proficiency"));
+        elf.Sheet["PerceptionProficiency"].Should().Be(1);
     }
 }
