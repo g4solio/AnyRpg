@@ -16,6 +16,8 @@ sheet:
   # Proficiency with a kind of weapon: 0 none, 1 proficient.
   SimpleWeaponProficiency: 0
   MartialWeaponProficiency: 0
+  # The martial weapons that are melee weapons. The Pact of the Blade raises it alone.
+  MartialMeleeProficiency: MartialWeaponProficiency
 
   # What a weapon adds to its attack and its damage, by kind, before the proficiency bonus.
   # A melee weapon: Strength. A thrown melee weapon adds what it adds in melee.
@@ -206,7 +208,7 @@ about:
   Properties: Versatile (1d10)
 sheet:
   Weapons: 1
-  BattleaxeProficiency: { at_least: MartialWeaponProficiency }
+  BattleaxeProficiency: { at_least: MartialMeleeProficiency }
 features:
   Battleaxe: "{signed(MeleeAttack + BattleaxeProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} slashing damage."
   Battleaxe in two hands:
@@ -218,7 +220,7 @@ groups: Martial Weapon
 stacks: true
 sheet:
   Weapons: 1
-  FlailProficiency: { at_least: MartialWeaponProficiency }
+  FlailProficiency: { at_least: MartialMeleeProficiency }
 features:
   Flail: "{signed(MeleeAttack + FlailProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} bludgeoning damage."
 ---
@@ -228,7 +230,7 @@ about:
   Properties: Heavy, reach, two-handed
 sheet:
   Weapons: 1
-  GlaiveProficiency: { at_least: MartialWeaponProficiency }
+  GlaiveProficiency: { at_least: MartialMeleeProficiency }
 features:
   Glaive: "{signed(MeleeAttack + GlaiveProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} slashing damage."
 ---
@@ -238,7 +240,7 @@ about:
   Properties: Heavy, two-handed
 sheet:
   Weapons: 1
-  GreataxeProficiency: { at_least: MartialWeaponProficiency }
+  GreataxeProficiency: { at_least: MartialMeleeProficiency }
 features:
   Greataxe: "{signed(MeleeAttack + GreataxeProficiency * Proficiency)} to hit, 1d12{signed(MeleeDamage)} slashing damage."
 ---
@@ -248,7 +250,7 @@ about:
   Properties: Heavy, two-handed
 sheet:
   Weapons: 1
-  GreatswordProficiency: { at_least: MartialWeaponProficiency }
+  GreatswordProficiency: { at_least: MartialMeleeProficiency }
 features:
   Greatsword: "{signed(MeleeAttack + GreatswordProficiency * Proficiency)} to hit, 2d6{signed(MeleeDamage)} slashing damage."
 ---
@@ -258,7 +260,7 @@ about:
   Properties: Heavy, reach, two-handed
 sheet:
   Weapons: 1
-  HalberdProficiency: { at_least: MartialWeaponProficiency }
+  HalberdProficiency: { at_least: MartialMeleeProficiency }
 features:
   Halberd: "{signed(MeleeAttack + HalberdProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} slashing damage."
 ---
@@ -269,7 +271,7 @@ about:
   Properties: Reach, special. Disadvantage against a target within 5 feet; two hands unless you are mounted.
 sheet:
   Weapons: 1
-  LanceProficiency: { at_least: MartialWeaponProficiency }
+  LanceProficiency: { at_least: MartialMeleeProficiency }
 features:
   Lance: "{signed(MeleeAttack + LanceProficiency * Proficiency)} to hit, 1d12{signed(MeleeDamage + OneHandedDamage)} piercing damage."
 ---
@@ -280,7 +282,7 @@ about:
   Properties: Versatile (1d10)
 sheet:
   Weapons: 1
-  LongswordProficiency: { at_least: MartialWeaponProficiency }
+  LongswordProficiency: { at_least: MartialMeleeProficiency }
 features:
   Longsword: "{signed(MeleeAttack + LongswordProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} slashing damage."
   Longsword in two hands:
@@ -293,7 +295,7 @@ about:
   Properties: Heavy, two-handed
 sheet:
   Weapons: 1
-  MaulProficiency: { at_least: MartialWeaponProficiency }
+  MaulProficiency: { at_least: MartialMeleeProficiency }
 features:
   Maul: "{signed(MeleeAttack + MaulProficiency * Proficiency)} to hit, 2d6{signed(MeleeDamage)} bludgeoning damage."
 ---
@@ -302,7 +304,7 @@ groups: Martial Weapon
 stacks: true
 sheet:
   Weapons: 1
-  MorningstarProficiency: { at_least: MartialWeaponProficiency }
+  MorningstarProficiency: { at_least: MartialMeleeProficiency }
 features:
   Morningstar: "{signed(MeleeAttack + MorningstarProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} piercing damage."
 ---
@@ -312,7 +314,7 @@ about:
   Properties: Heavy, reach, two-handed
 sheet:
   Weapons: 1
-  PikeProficiency: { at_least: MartialWeaponProficiency }
+  PikeProficiency: { at_least: MartialMeleeProficiency }
 features:
   Pike: "{signed(MeleeAttack + PikeProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} piercing damage."
 ---
@@ -323,7 +325,7 @@ about:
   Properties: Finesse
 sheet:
   Weapons: 1
-  RapierProficiency: { at_least: MartialWeaponProficiency }
+  RapierProficiency: { at_least: MartialMeleeProficiency }
 features:
   Rapier: "{signed(FinesseAttack + RapierProficiency * Proficiency)} to hit, 1d8{signed(FinesseDamage + OneHandedDamage)} piercing damage."
 ---
@@ -334,7 +336,7 @@ about:
   Properties: Finesse, light
 sheet:
   Weapons: 1
-  ScimitarProficiency: { at_least: MartialWeaponProficiency }
+  ScimitarProficiency: { at_least: MartialMeleeProficiency }
 features:
   Scimitar: "{signed(FinesseAttack + ScimitarProficiency * Proficiency)} to hit, 1d6{signed(FinesseDamage + OneHandedDamage)} slashing damage."
 ---
@@ -345,7 +347,7 @@ about:
   Properties: Finesse, light
 sheet:
   Weapons: 1
-  ShortswordProficiency: { at_least: MartialWeaponProficiency }
+  ShortswordProficiency: { at_least: MartialMeleeProficiency }
 features:
   Shortsword: "{signed(FinesseAttack + ShortswordProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(FinesseDamage + OneHandedDamage)} piercing damage."
 ---
@@ -356,7 +358,7 @@ about:
   Properties: Thrown (range 20/60), versatile (1d8)
 sheet:
   Weapons: 1
-  TridentProficiency: { at_least: MartialWeaponProficiency }
+  TridentProficiency: { at_least: MartialMeleeProficiency }
 features:
   Trident: "{signed(MeleeAttack + TridentProficiency * Proficiency)} to hit, 1d6{signed(MeleeDamage + OneHandedDamage)} piercing damage."
   Trident in two hands:
@@ -368,7 +370,7 @@ groups: Martial Weapon
 stacks: true
 sheet:
   Weapons: 1
-  WarPickProficiency: { at_least: MartialWeaponProficiency }
+  WarPickProficiency: { at_least: MartialMeleeProficiency }
 features:
   War Pick: "{signed(MeleeAttack + WarPickProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} piercing damage."
 ---
@@ -379,7 +381,7 @@ about:
   Properties: Versatile (1d10)
 sheet:
   Weapons: 1
-  WarhammerProficiency: { at_least: MartialWeaponProficiency }
+  WarhammerProficiency: { at_least: MartialMeleeProficiency }
 features:
   Warhammer: "{signed(MeleeAttack + WarhammerProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} bludgeoning damage."
   Warhammer in two hands:
@@ -393,7 +395,7 @@ about:
   Properties: Finesse, reach
 sheet:
   Weapons: 1
-  WhipProficiency: { at_least: MartialWeaponProficiency }
+  WhipProficiency: { at_least: MartialMeleeProficiency }
 features:
   Whip: "{signed(FinesseAttack + WhipProficiency * Proficiency)} to hit, 1d4{signed(FinesseDamage + OneHandedDamage)} slashing damage."
 ---

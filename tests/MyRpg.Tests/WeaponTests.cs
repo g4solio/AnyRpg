@@ -165,6 +165,17 @@ public class WeaponTests
         ProficientWith(character).Should().BeEquivalentTo(Weapons(weapons));
     }
 
+    // A warlock is proficient with the pact weapon, which takes the form of any melee weapon. A bow is none.
+    [Test]
+    public void PactOfTheBladeIsProficientWithEveryMeleeWeapon()
+    {
+        var warlock = new Character(_rules.Layer("Base")).WithLevels(_rules, "Warlock", 3);
+        warlock.Choose(warlock.ChoiceNamed("Pact Boon"), _rules.Layer("Pact of the Blade"));
+
+        ProficientWith(warlock).Should().BeEquivalentTo(
+            Table.Where(weapon => weapon.Simple || !weapon.Ranged).Select(weapon => weapon.Name));
+    }
+
     // The characters checked by hand when the shape of this file was chosen.
     [TestCase("Dueling", "Longsword", "+7 to hit, 1d8+6 slashing damage.")]
     [TestCase("Dueling", "Longsword in two hands", "+7 to hit, 1d10+4 slashing damage.")]
