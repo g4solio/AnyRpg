@@ -43,6 +43,9 @@ levels:
     checks:
       Cleric with another class needs Wisdom 13: Classes <= 1 or Wisdom >= 13
     choose:
+      Cantrips:
+        pick: ClericCantrips
+        from: Cleric Cantrip
       Divine Domain:
         pick: 1
         from: Divine Domain
