@@ -267,6 +267,47 @@ public class ConsoleProgramTests
     }
 
     [Test]
+    public void ChoiceOfTwoWaysIsPrintedWhole()
+    {
+        var run = Run(SquireRules(), CharacterFileWith("""
+            base: Base
+            layers:
+              - Squire
+            """));
+
+        Lines(run.Output).Should().ContainInConsecutiveOrder(Lines("""
+              Training, for Squire: pick 2 of
+                Scout
+                Smith
+                Rider
+              or pick 1 of
+                Knight
+            """));
+    }
+
+    [Test]
+    public void ChoiceOfTwoWaysAnsweredWithAMixIsPrintedWithItsPicks()
+    {
+        var run = Run(SquireRules(), CharacterFileWith("""
+            base: Base
+            layers:
+              - Squire
+            picks:
+              Squire:
+                Training: [Knight, Scout]
+            """));
+
+        Lines(run.Output).Should().ContainInConsecutiveOrder(Lines("""
+              Training, for Squire (now: Knight, Scout): pick 2 of
+                Scout
+                Smith
+                Rider
+              or pick 1 of
+                Knight
+            """), "the picks are said once, on the first line");
+    }
+
+    [Test]
     public void ValuesNamedAfterTheFileArePrintedWithTheirSteps()
     {
         var run = Run(_rules, CharacterFileWith(Guard), "Armor", "Speed");
@@ -465,6 +506,24 @@ public class ConsoleProgramTests
         var exitCode = Program.Run(args, output, errors);
 
         return (exitCode, output.ToString(), errors.ToString());
+    }
+
+    // The rules of the guard, and a squire who trains in two callings or becomes a knight.
+    private string SquireRules()
+    {
+        File.WriteAllText(Path.Combine(_rules, "squire.yml"), """
+            name: Squire
+            choose:
+              Training:
+                - pick: 2
+                  from: Calling
+                - pick: 1
+                  from: Knight
+            ---
+            name: Knight
+            """);
+
+        return _rules;
     }
 
     private string CharacterFileWith(string yaml)

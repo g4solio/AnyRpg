@@ -66,10 +66,12 @@ levels:
     requires: Fighter 3
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   5:
     requires: Fighter 4
@@ -82,10 +84,12 @@ levels:
     requires: Fighter 5
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   7:
     requires: Fighter 6
@@ -94,10 +98,12 @@ levels:
     requires: Fighter 7
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   9:
     requires: Fighter 8
@@ -118,10 +124,12 @@ levels:
     requires: Fighter 11
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   13:
     requires: Fighter 12
@@ -132,10 +140,12 @@ levels:
     requires: Fighter 13
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   15:
     requires: Fighter 14
@@ -144,10 +154,12 @@ levels:
     requires: Fighter 15
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   17:
     requires: Fighter 16
@@ -162,10 +174,12 @@ levels:
     requires: Fighter 18
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   20:
     requires: Fighter 19

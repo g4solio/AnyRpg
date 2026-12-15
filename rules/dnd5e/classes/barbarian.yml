@@ -69,10 +69,12 @@ levels:
     requires: Barbarian 3
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   5:
     requires: Barbarian 4
@@ -100,10 +102,12 @@ levels:
     requires: Barbarian 7
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   9:
     requires: Barbarian 8
@@ -127,10 +131,12 @@ levels:
       RageUses: { add: 1 }
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   13:
     requires: Barbarian 12
@@ -151,10 +157,12 @@ levels:
       RageDamage: { add: 1 }
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   17:
     requires: Barbarian 16
@@ -171,10 +179,12 @@ levels:
     requires: Barbarian 18
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   20:
     requires: Barbarian 19

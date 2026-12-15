@@ -332,12 +332,13 @@ public class ChoiceTests
     public void ChangedCopyOfAChoiceDoesNotBendTheRules()
     {
         var stealth = _rules.Layer("Stealth Training");
+        var skills = _rogue.ChoiceNamed("Skills");
 
-        _rogue.Invoking(rogue => rogue.Choose(_rogue.ChoiceNamed("Skills") with { Pick = _ => 1 }, stealth))
+        _rogue.Invoking(rogue => rogue.Choose(skills with { Ways = [skills.Ways[0] with { Pick = _ => 1 }] }, stealth))
             .Should().Throw<ArgumentException>().WithMessage("Rogue asks for 2 Skills, not 1.");
 
         _rogue.Invoking(rogue => rogue.Choose(
-                _rogue.ChoiceNamed("Skills") with { From = ["Training"] }, stealth, _rules.Layer("History Training")))
+                skills with { Ways = [skills.Ways[0] with { From = ["Training"] }] }, stealth, _rules.Layer("History Training")))
             .Should().Throw<ArgumentException>().WithMessage("Rogue does not offer 'History Training' for Skills.");
     }
 

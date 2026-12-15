@@ -100,10 +100,12 @@ levels:
       BardSpellsKnown: { at_least: 7 }
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   5:
     requires: Bard 4
@@ -131,10 +133,12 @@ levels:
       BardSpellsKnown: { at_least: 11 }
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   9:
     requires: Bard 8
@@ -165,10 +169,12 @@ levels:
     requires: Bard 11
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   13:
     requires: Bard 12
@@ -191,10 +197,12 @@ levels:
     requires: Bard 15
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   17:
     requires: Bard 16
@@ -211,10 +219,12 @@ levels:
     requires: Bard 18
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   20:
     requires: Bard 19

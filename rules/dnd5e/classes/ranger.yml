@@ -86,10 +86,12 @@ levels:
     requires: Ranger 3
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   5:
     requires: Ranger 4
@@ -114,10 +116,12 @@ levels:
     requires: Ranger 7
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
       Land's Stride: Nonmagical difficult terrain costs you no extra movement, and nonmagical plants neither slow nor hurt you. You have advantage on saving throws against plants that magic made or moves to hinder you.
 
   9:
@@ -141,10 +145,12 @@ levels:
     requires: Ranger 11
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   13:
     requires: Ranger 12
@@ -167,10 +173,12 @@ levels:
     requires: Ranger 15
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   17:
     requires: Ranger 16
@@ -188,10 +196,12 @@ levels:
       RangerSpellsKnown: { at_least: 11 }
     choose:
       Ability Score Improvement:
-        pick: 2
-        from: Ability Increase
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
     features:
-      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
   20:
     requires: Ranger 19

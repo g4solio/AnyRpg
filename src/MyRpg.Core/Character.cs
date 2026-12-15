@@ -46,21 +46,21 @@ public class Character
 
     /// <summary>
     /// The choices the player has to answer: those not made yet, and those whose answer no longer fits,
-    /// because the choice asks for another number of picks now, or the character has one of its layers twice.
+    /// because it fits none of the ways of the choice as they ask now, or the character has one of its layers twice.
     /// The picks of an answer that no longer fits stay on the sheet until the player answers again.
     /// They are worked out when this is read, so a mistake in the rules shows here, not while they are walked.
     /// </summary>
     public IEnumerable<Choice> OpenChoices => Choices.Where(choice => !AnswerFits(choice)).ToList();
 
-    /// <summary>How many layers the choice asks for now. It can follow the sheet, like one more for each level.</summary>
-    public int PicksAsked(Choice choice)
+    /// <summary>How many layers a way of the choice asks for now. It can follow the sheet, like one more for each level.</summary>
+    public int PicksAsked(Choice choice, Way way)
     {
         var reader = new SheetReader(Sheet);
         var count = 0.0;
 
         try
         {
-            count = choice.Pick(reader);
+            count = way.Pick(reader);
         }
         // As for a rule: a failure after reading a value nothing defines is reported as that read, just below.
         catch (Exception) when (reader.UndefinedReads(choice.Source, choice.Name).Any())
@@ -138,12 +138,13 @@ public class Character
     }
 
     /// <summary>
-    /// Answers a choice. The picked layers join the character right after the layer that asked.
-    /// Choosing again replaces the earlier answer.
+    /// Answers a choice. The answer fits one of its ways: as many layers as that way asks for now, all on offer there.
+    /// The picked layers join the character right after the layer that asked. Choosing again replaces the earlier answer.
     /// </summary>
     public void Choose(Choice choice, params Layer[] picks)
     {
         var asked = Asked(choice);
+        RefuseAnswerItCanNeverTake(asked, picks);
         RefuseAnswerThatDoesNotFit(asked, picks);
         Keep(asked, picks);
     }
@@ -151,9 +152,15 @@ public class Character
     /// <summary>
     /// Puts back an answer the player gave before, as a saved character holds it.
     /// Unlike <see cref="Choose"/>, it takes an answer that no longer fits the character as it is now,
-    /// with another number of picks or a layer the character has already: <see cref="OpenChoices"/> says so.
+    /// with another number of picks, picks of two ways, or a layer the character has already:
+    /// <see cref="OpenChoices"/> says so.
     /// </summary>
-    public void Restore(Choice choice, params Layer[] picks) => Keep(Asked(choice), picks);
+    public void Restore(Choice choice, params Layer[] picks)
+    {
+        var asked = Asked(choice);
+        RefuseAnswerItCanNeverTake(asked, picks);
+        Keep(asked, picks);
+    }
 
     /// <summary>The layers picked for the choice so far.</summary>
     public IEnumerable<Layer> Picks(Choice choice) => _picks.GetValueOrDefault(KeyOf(choice), []);
@@ -170,13 +177,36 @@ public class Character
     // the answer replaces still hold their picks. Judge it with the new answer in place if a rule needs that.
     private void RefuseAnswerThatDoesNotFit(Choice asked, Layer[] picks)
     {
-        var count = PicksAsked(asked);
-        if (picks.Length != count)
-            throw new ArgumentException($"{asked.Source} asks for {count} {asked.Name}, not {picks.Length}.");
+        if (!FitsAWay(asked, picks))
+            throw new ArgumentException(DoesNotFit(asked, picks));
 
         foreach (var pick in picks)
             RefuseSecondCopy(pick, answering: asked);
     }
+
+    // The one rule of an answer: it fits a way when it holds as many layers as the way asks for now, all on offer there.
+    // Every way is counted, so a mistake in the rules shows whichever way the answer takes.
+    private bool FitsAWay(Choice choice, IReadOnlyCollection<Layer> picks) =>
+        choice.Ways.Where(way => PicksAsked(choice, way) == picks.Count).ToList().Any(way => picks.All(way.Allows));
+
+    // With one way the message gives the number, as it always has: every pick is on offer by then.
+    // With more it names the ways, and what was picked.
+    private string DoesNotFit(Choice asked, Layer[] picks)
+    {
+        if (asked.Ways is [var only])
+            return $"{asked.Source} asks for {PicksAsked(asked, only)} {asked.Name}, not {picks.Length}.";
+
+        var ways = asked.Ways.Select(way => $"{PicksAsked(asked, way)} of {string.Join(", ", way.From)}");
+        return $"For {asked.Name}, {asked.Source} asks for {string.Join(" or ", ways)}, not {InWords(picks)}.";
+    }
+
+    // "an empty answer", "Tough", "Tough and Quick", "Tough, Quick and Strength Drill".
+    private static string InWords(Layer[] picks) => picks.Length switch
+    {
+        0 => "an empty answer",
+        1 => picks[0].Name,
+        _ => $"{string.Join(", ", picks[..^1].Select(pick => pick.Name))} and {picks[^1].Name}",
+    };
 
     // A layer that does not stack is on the character once, however it got there:
     // as its base layer, added by the player, or picked for one of the choices its layers ask.
@@ -198,8 +228,9 @@ public class Character
             throw new ArgumentException($"'{layer.Name}' already comes with {bringer.Name}.");
     }
 
-    // Keeps the answer, unless it is one the choice can never take. See docs/rule-files.md, "Choices".
-    private void Keep(Choice asked, Layer[] picks)
+    // What Choose and Restore both refuse: an answer the choice can never take. See docs/rule-files.md, "Choices".
+    // It comes first, so what does not fit a way is only ever a count or a mix.
+    private void RefuseAnswerItCanNeverTake(Choice asked, Layer[] picks)
     {
         var notOffered = picks.FirstOrDefault(pick => !asked.Allows(pick));
         if (notOffered != null)
@@ -216,7 +247,10 @@ public class Character
         if (loop != null)
             throw new ArgumentException(
                 $"{asked.Source} cannot pick '{loop.Name}' for {asked.Name}: it leads back to {asked.Source}.");
+    }
 
+    private void Keep(Choice asked, Layer[] picks)
+    {
         _picks[KeyOf(asked)] = picks.ToList();
         _sheet = null;
     }
@@ -279,7 +313,7 @@ public class Character
     private bool AnswerFits(Choice choice)
     {
         var picks = Picks(choice).ToList();
-        return picks.Count == PicksAsked(choice) && picks.All(pick => pick.Stacks || IsOnlyIn(choice, pick));
+        return FitsAWay(choice, picks) && picks.All(pick => pick.Stacks || IsOnlyIn(choice, pick));
     }
 
     // Whether the character has the pick through this choice alone.

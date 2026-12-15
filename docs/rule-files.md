@@ -15,7 +15,7 @@ The rules of a game are plain YAML files. This page holds the ideas behind them 
 | [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one. |
 | [`brings`](#layers-that-come-with-another) | a layer, a level, a part | The layers that come with this one. |
 | [`choose`](#choices) | a layer, a level, a part | What the player picks. |
-| [`pick`, `from`](#choices) | a choice | How many layers, as a number or a [formula](#how-many-to-pick), and out of which. |
+| [`pick`, `from`](#choices) | a choice, or each of its [ways](#more-than-one-way-to-answer) | How many layers, as a number or a [formula](#how-many-to-pick), and out of which. |
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
 | [`stacks`](#having-the-same-layer-more-than-once) | a layer | A character can have the layer more than once: added again, or picked more than once. |
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
@@ -420,6 +420,9 @@ This is what the Monk gives as the class a character starts with: see [What only
 | `pick` | How many layers to pick: a number, or a formula. Always written, even when it is 1. |
 | `from` | What is on offer: one name or a list of names. |
 
+A choice that can be answered in more than one way is a list of them, each with its `pick` and `from`:
+see [More than one way to answer](#more-than-one-way-to-answer).
+
 A name in `from` is a layer, or a whole group of layers:
 
 ```
@@ -435,6 +438,7 @@ The picked layers join the character right after the layer that asked.
 In the steps of a value a picked layer is shown with the layer that asked for it: `Monk 4: Dexterity +1`.
 
 - The player must pick exactly as many layers as the choice asks now, all on offer, and each only once unless it stacks (see below).
+  A choice of several ways takes an answer that fits one of them whole.
 - A picked layer can ask a choice of its own, like a feat that grants a skill.
 - A pick may not lead back to the layer that asked for it, directly or through the layers it picked.
 - A choice left open stops nothing: the sheet is worked out without it.
@@ -543,6 +547,61 @@ cannot be the one the Fighter took at level 1:
 - Answers are kept for a layer that is taken off. One can come back holding a layer the character got
   another way in the meantime. Then every choice that holds the layer is open again,
   and the player says which one changes, or takes off the layer that was added.
+
+### More than one way to answer
+
+Some choices can be answered in more than one way: a mule carries three small loads, or one tent.
+Such a choice is a list of ways, each with its own `pick` and `from`:
+
+```yaml
+name: Mule
+choose:
+  Load:
+    - pick: 3
+      from: Gear
+    - pick: 1
+      from: Tent
+---
+name: Rope
+groups: Gear
+stacks: true
+---
+name: Lamp
+groups: Gear
+---
+name: Tent
+```
+
+An answer fits when it fits one way whole: as many layers as that way asks for now, all on offer in that way.
+
+```
+  Load: 3 of Gear, or 1 of Tent
+
+  Rope, Rope, Lamp   3 of Gear              fits
+  Tent               1 of Tent              fits
+  Rope, Lamp         2 of Gear: too few     refused
+  Tent, Rope         a mix of the two ways  refused
+```
+
+So one choice takes three small things or one big one, and refuses a big one with a small one.
+The player is told the ways: `For Load, Mule asks for 3 of Gear or 1 of Tent, not Tent and Rope.`
+
+- A choice of one way is written as always, without the list. A list of one way is the same choice.
+- Each way has its own `pick`, a number or a formula, and its own `from`. Each `pick` follows the sheet on its own.
+- A layer can be on offer in two ways. It is one option of the choice all the same.
+- What a choice of one way refuses, a choice of several refuses too: a layer it does not offer,
+  and one that does not stack picked twice or held by another choice.
+- A [character file](#character-files) keeps the picks, not the way. An answer that mixes two ways, or no longer fits its way,
+  is read as it is, and its choice is open.
+- The console program prints every way, and a way after the first starts with `or`:
+
+```
+  Load, for Mule: pick 3 of
+    Rope
+    Lamp
+  or pick 1 of
+    Tent
+```
 
 ## Layers that come with another
 
@@ -974,6 +1033,7 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A level that is not a whole number from 1 | `a level must be a number, starting from 1.` |
 | One level written twice, as `1` and as `01` | `level 1 is written twice.` |
 | A `pick` written as a number that is not whole, or below 1 | `'pick' must be a number, starting from 1.` |
+| A choice written as an empty list of ways | `Mule asks for Load with no way to answer it.` |
 | Something next to `levels` that is not `name`, `counts` or `follows` | `next to 'levels' go only 'name', 'counts' and 'follows'; everything else goes inside a level.` |
 | `counts` or `follows` in a layer that has no `levels` | `'counts' goes only next to 'levels'.` |
 | `follows` and `counts` in one layer | `levels that follow a value count nothing: 'follows' and 'counts' do not go together.` |

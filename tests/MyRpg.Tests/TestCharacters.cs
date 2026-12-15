@@ -18,6 +18,10 @@ public static class TestCharacters
         return character;
     }
 
+    /// <summary>How many layers a choice of one way asks for now.</summary>
+    public static int PicksAsked(this Character character, Choice choice) =>
+        character.PicksAsked(choice, choice.Ways.Single());
+
     /// <summary>The choice of this name that the character's layers ask.</summary>
     public static Choice ChoiceNamed(this Character character, string name) =>
         character.Choices.Single(choice => choice.Name == name);
