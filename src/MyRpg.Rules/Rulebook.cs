@@ -96,6 +96,9 @@ public class Rulebook
     // What the player types in does not count: a value has to start in a layer of the rules.
     private void RefuseUnknownValues(IReadOnlyList<RuleFile> files)
     {
+        foreach (var file in files)
+            file.RefuseLevelsThatFollowNoValue(_values);
+
         foreach (var formula in files.SelectMany(file => file.Formulas))
             formula.RefuseReadsOutside(_values);
     }

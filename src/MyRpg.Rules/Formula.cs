@@ -50,6 +50,9 @@ public class Formula
 
     public override string ToString() => _text;
 
+    /// <summary>A formula that is true when this one and the other both are, written where this one is.</summary>
+    public Formula And(Formula other) => new($"({_text}) and ({other._text})", _file, _line);
+
     /// <summary>
     /// Refuses the formula if it reads a value outside those given: most likely a typo in a name.
     /// Every branch is looked at, also one the formula never takes.

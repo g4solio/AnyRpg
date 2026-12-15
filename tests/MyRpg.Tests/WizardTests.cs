@@ -96,6 +96,32 @@ public class WizardTests
     }
 
     [Test]
+    public void SpellSlotsFollowTheLevelsThatCast()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var wizard = Wizard(3);
+        wizard.Set("Intelligence", 13);
+        wizard.Set("Strength", 13);
+        wizard.Add(rules.Layer("Fighter 1"));
+        wizard.Add(rules.Layer("Fighter 2"));
+
+        wizard.Sheet["Level"].Should().Be(5);
+        wizard.Sheet["CasterLevel"].Should().Be(3, "the Fighter casts no spells");
+        wizard.Sheet["SpellSlots2"].Should().Be(2);
+        wizard.Sheet.Defines("SpellSlots3").Should().BeFalse("they come at the fifth level that casts");
+        wizard.Sheet.Explain("SpellSlots2").Single().Source.Should().Be("Wizard 1: Spell Slots: Spell Slots 3");
+    }
+
+    [Test]
+    public void WhoCastsNoSpellsHasNoSpellSlots()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var fighter = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 5);
+
+        fighter.Sheet.Values.Should().NotContain(["CasterLevel", "SpellSlots1"]);
+    }
+
+    [Test]
     public void ArcaneRecoverySaysHowMuchItRecovers()
     {
         Wizard(1).DescriptionOf("Arcane Recovery").Should().Contain("up to 1,");
