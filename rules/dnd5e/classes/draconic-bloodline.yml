@@ -1,0 +1,83 @@
+# The Draconic Bloodline of the System Reference Document 5.1, a sorcerous origin of the Sorcerer.
+# Feature texts are short summaries, not the original wording.
+# The Sorcerer picks its origin at level 1; each part below joins once the character has that Sorcerer level.
+name: Draconic Bloodline
+groups: Sorcerous Origin
+with:
+  Sorcerer 1:
+    sheet:
+      # Draconic Resilience: one hit point more for each sorcerer level, and scales in place of armor.
+      HP: SorcererLevel
+      ArmorBase:
+        at_least: 13 + DexterityMod
+        if: WearingArmor == 0
+    choose:
+      Dragon Ancestor:
+        pick: 1
+        from: Dragon Ancestor
+    features:
+      Dragon Ancestor: You choose the kind of dragon you descend from. You speak, read and write Draconic, and your proficiency bonus is doubled on Charisma checks when you deal with dragons.
+      Draconic Resilience: Your hit point maximum is 1 higher for each sorcerer level. Without armor, your AC is 13 + your Dexterity modifier.
+
+  Sorcerer 6:
+    features:
+      Elemental Affinity: When you cast a spell that deals damage of your ancestor's type, you add {CharismaMod} to one damage roll of it. You can also spend 1 sorcery point to resist that type of damage for 1 hour.
+
+  Sorcerer 14:
+    features:
+      Dragon Wings: As a bonus action you sprout dragon wings, and fly at your walking speed until you dismiss them as a bonus action. They do not come out under armor that was not made for them.
+
+  Sorcerer 18:
+    features:
+      Draconic Presence: As an action, you spend 5 sorcery points to spread awe or fear 60 feet around you for 1 minute, or until you lose concentration. Each hostile creature that starts its turn there makes a Wisdom saving throw against DC {SorcererSpellSaveDC}, or is charmed for awe, or frightened for fear, until the aura ends. One that succeeds is immune to the aura for 24 hours.
+---
+# The ten dragons a sorcerer can descend from, as layers the choice of the bloodline offers.
+name: Black Dragon Ancestor
+groups: Dragon Ancestor
+features:
+  Black Dragon Ancestor: The damage type of your ancestor is acid.
+---
+name: Blue Dragon Ancestor
+groups: Dragon Ancestor
+features:
+  Blue Dragon Ancestor: The damage type of your ancestor is lightning.
+---
+name: Brass Dragon Ancestor
+groups: Dragon Ancestor
+features:
+  Brass Dragon Ancestor: The damage type of your ancestor is fire.
+---
+name: Bronze Dragon Ancestor
+groups: Dragon Ancestor
+features:
+  Bronze Dragon Ancestor: The damage type of your ancestor is lightning.
+---
+name: Copper Dragon Ancestor
+groups: Dragon Ancestor
+features:
+  Copper Dragon Ancestor: The damage type of your ancestor is acid.
+---
+name: Gold Dragon Ancestor
+groups: Dragon Ancestor
+features:
+  Gold Dragon Ancestor: The damage type of your ancestor is fire.
+---
+name: Green Dragon Ancestor
+groups: Dragon Ancestor
+features:
+  Green Dragon Ancestor: The damage type of your ancestor is poison.
+---
+name: Red Dragon Ancestor
+groups: Dragon Ancestor
+features:
+  Red Dragon Ancestor: The damage type of your ancestor is fire.
+---
+name: Silver Dragon Ancestor
+groups: Dragon Ancestor
+features:
+  Silver Dragon Ancestor: The damage type of your ancestor is cold.
+---
+name: White Dragon Ancestor
+groups: Dragon Ancestor
+features:
+  White Dragon Ancestor: The damage type of your ancestor is cold.

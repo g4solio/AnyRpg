@@ -23,6 +23,20 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/path-of-the-berserker.yml`: the Barbarian's primal path. It is in the group `Primal Path`, and its parts join with Barbarian 3, 6, 10 and 14.
 - `classes/rogue.yml`: the Rogue, levels 1 to 20, and `Rogue as first class`. Also `Thieves' Tools Expertise`, which the Rogue's Expertise offers next to the skills.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
+- `classes/bard.yml`: the Bard, levels 1 to 20, and `Bard as first class`. It casts like the Wizard: its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
+- `classes/college-of-lore.yml`: the Bard's college. It is in the group `Bard College`, and its parts join with Bard 3, 6 and 14.
+- `classes/cleric.yml`: the Cleric, levels 1 to 20, and `Cleric as first class`. It casts like the Wizard.
+- `classes/life-domain.yml`: the Cleric's divine domain. It is in the group `Divine Domain`, and its parts join with Cleric 1, 2, 6, 8, 14 and 17.
+- `classes/druid.yml`: the Druid, levels 1 to 20, and `Druid as first class`. It casts like the Wizard.
+- `classes/circle-of-the-land.yml`: the Druid's circle. It is in the group `Druid Circle`, and its parts join with Druid 2, 3, 6, 10 and 14.
+- `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
+- `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
+- `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
+- `classes/oath-of-devotion.yml`: the Paladin's sacred oath. It is in the group `Sacred Oath`, and its parts join with Paladin 3, 7, 15 and 20.
+- `classes/ranger.yml`: the Ranger, levels 1 to 20, and `Ranger as first class`. It casts from level 2, like the Paladin.
+- `classes/hunter.yml`: the Ranger's archetype. It is in the group `Ranger Archetype`, and its parts join with Ranger 3, 7, 11 and 15. Each part asks for one of the options in the file, which are in the groups `Hunter's Prey`, `Defensive Tactics`, `Multiattack` and `Superior Hunter's Defense`.
+- `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`. Also the three pact boons, in the group `Pact Boon`.
+- `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 6, 10 and 14.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other; it asks for its subrace with a choice.
@@ -42,14 +56,15 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Strength`, `Dexterity`, `Constitution`, `Intelligence`, `Wisdom` and `Charisma`.
 - Add a race, `Dwarf`, `Elf`, `Halfling`, `Human`, `Dragonborn`, `Gnome`, `Half-Elf`, `Half-Orc` or `Tiefling`,
   a background, `Acolyte`, and the levels of each class in order: `Monk 1`, `Monk 2`, and so on.
+  The classes are `Barbarian`, `Bard`, `Cleric`, `Druid`, `Fighter`, `Monk`, `Paladin`, `Ranger`, `Rogue`, `Sorcerer`, `Warlock` and `Wizard`.
   Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Fighter 3: Requires Fighter 2`.
 - Add an armor or a shield while it is worn, and take it off again.
 - Answer the choices the layers ask:
 
 | Choice | Asked by | Offers |
 |---|---|---|
-| First Class | `Base` | `Monk as first class`, `Fighter as first class`, `Wizard as first class`, `Barbarian as first class`, `Rogue as first class` |
-| Skills | `Monk as first class`, `Fighter as first class`, `Wizard as first class`, `Barbarian as first class`, `Rogue as first class` | two of the skills of that class, four for the Rogue |
+| First Class | `Base` | the group `First Class`: `Monk as first class`, `Fighter as first class`, and so on for each of the twelve classes |
+| Skills | each layer of the group `First Class` | two of the skills of that class; three for the Ranger, four for the Rogue, and any three for the Bard |
 | Subrace | `Dwarf` | the group `Dwarf Subrace`: `Hill Dwarf` |
 | Subrace | `Elf` | the group `Elf Subrace`: `High Elf` |
 | Subrace | `Halfling` | the group `Halfling Subrace`: `Lightfoot` |
@@ -58,20 +73,35 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Ability Score Increase | `Half-Elf` | two of the group `Half-Elf Ability Increase`, each once |
 | Skill Versatility | `Half-Elf` | two of the group `Skill Proficiency` |
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
+| Fighting Style | `Paladin 2` | `Defense`, `Dueling`, `Great Weapon Fighting` and `Protection`, each followed by `Fighting Style` |
+| Fighting Style | `Ranger 2` | `Archery`, `Defense`, `Dueling` and `Two-Weapon`, each followed by `Fighting Style` |
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
+| Expertise | `Bard 3` and 10 | two of the group `Skill Expertise` |
 | Monastic Tradition | `Monk 3` | the group `Monastic Tradition` |
 | Martial Archetype | `Fighter 3` | the group `Martial Archetype` |
 | Arcane Tradition | `Wizard 2` | the group `Arcane Tradition` |
 | Primal Path | `Barbarian 3` | the group `Primal Path` |
 | Roguish Archetype | `Rogue 3` | the group `Roguish Archetype` |
-| Ability Score Improvement | `Monk 4`, 8, 12, 16 and 19; `Fighter 4`, 6, 8, 12, 14, 16 and 19; `Wizard 4`, 8, 12, 16 and 19; `Barbarian 4`, 8, 12, 16 and 19; `Rogue 4`, 8, 10, 12, 16 and 19 | two of the group `Ability Increase` |
+| Bard College | `Bard 3` | the group `Bard College` |
+| Divine Domain | `Cleric 1` | the group `Divine Domain` |
+| Druid Circle | `Druid 2` | the group `Druid Circle` |
+| Sorcerous Origin | `Sorcerer 1` | the group `Sorcerous Origin` |
+| Sacred Oath | `Paladin 3` | the group `Sacred Oath` |
+| Ranger Archetype | `Ranger 3` | the group `Ranger Archetype` |
+| Otherworldly Patron | `Warlock 1` | the group `Otherworldly Patron` |
+| Metamagic | `Sorcerer 3`, 10 and 17 | two of the group `Metamagic` at level 3, one more at each of the other two |
+| Pact Boon | `Warlock 3` | the group `Pact Boon` |
+| Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
+| Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
+| Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
+| Hunter's Prey, Defensive Tactics, Multiattack, Superior Hunter's Defense | `Hunter with Ranger 3`, 7, 11 and 15 | the group of the same name |
 
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
   `StrengthMaximum` and `ConstitutionMaximum`: the highest those two can go, 20 until the Barbarian's Primal Champion raises them to 24.
   The checks keep their names, `Strength is at most 20` and `Constitution is at most 20`, whatever the maximum.
-- `Level`, and the levels of each class, `MonkLevel`, `FighterLevel`, `WizardLevel`, `BarbarianLevel` and `RogueLevel`. Each class says with `counts` that its levels add to both.
+- `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
   `Proficiency` follows `Level`.
 - The saving throws `StrengthSave` to `CharismaSave`, with `StrengthSaveProficiency` to `CharismaSaveProficiency`: 0 not proficient, 1 proficient.
 - The skills `Acrobatics` to `Survival`, with `AcrobaticsProficiency` to `SurvivalProficiency`: 0 none, 1 proficient, 2 expertise.
@@ -84,18 +114,35 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
-  `RageUses`, `RageDamage`, `BrutalCriticalDice`, `IntimidatingPresenceDC` and `SneakAttackDice`.
+  `RageUses`, `RageDamage`, `BrutalCriticalDice`, `IntimidatingPresenceDC` and `SneakAttackDice`,
+  `BardicInspirationDie`, `BardicInspirationUses`, `SongOfRestDie`, `JackOfAllTrades`,
+  `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `SorceryPoints`,
+  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`,
+  `FavoredEnemies` and `FavoredTerrains`.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
+  A value named `Die` is the sides of one die: `BardicInspirationDie` 8 is a d8, like `MartialArtsDie`.
 - What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon.
 - What a character casts with: `CasterLevel`, its levels in the classes that cast, and `SpellSlots1` to `SpellSlots9`,
   the slots of each spell level, which follow it. They belong to no class by name.
-  What follows the casting ability does, since another class casts with another:
-  `WizardCantrips`, `WizardSpellsPrepared`, `WizardSpellSaveDC` and `WizardSpellAttack`.
+  The Bard, the Cleric, the Druid, the Sorcerer and the Wizard count every level in `CasterLevel`.
+  The Paladin and the Ranger add half of theirs from level 2: rounded up alone, which gives the table of the class,
+  and rounded down next to another class that casts. `CasterClasses` counts those classes, so that they can tell.
+  What follows the casting ability belongs to a class, since another class casts with another:
+  the name of the class and `SpellSaveDC`, `SpellAttack`, `Cantrips`, and `SpellsPrepared` or `SpellsKnown`,
+  like `WizardSpellSaveDC`, `ClericSpellsPrepared` and `BardSpellsKnown`. The Paladin and the Ranger have no cantrips.
+  The Warlock casts apart, with `PactSlots` slots that all have the spell level `PactSlotLevel`, and knows `WarlockInvocations` invocations.
   Such a value is not on the sheet before the level that gives it, and who casts no spells has none of them.
 
 ## Not modelled yet
-- The rest of the SRD: the Bard, Cleric, Druid, Paladin, Ranger, Sorcerer and Warlock, feats and spells.
-- The spells of a wizard: how many it knows, prepares and can cast are numbers, and which ones is not on the sheet.
+- The rest of the SRD: feats and spells.
+- The spells of a class that casts: how many it knows, prepares and can cast are numbers, and which ones is not on the sheet.
+  The same holds for the invocations of a warlock, for the spells that a domain, a circle, an oath or a patron adds,
+  and for what a ranger and a druid of the land choose in words: favored enemies, favored terrains, the land.
+- A warlock with another class that casts: the rules let it spend either kind of slot on the spells of both. The sheet has the two kinds apart.
+- Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
+- Jack of All Trades next to Remarkable Athlete: both add to a skill without proficiency, where the rules give the better one only.
+  Like Remarkable Athlete, it is on the skills and initiative, not on the bare ability checks.
+- Channel Divinity of a cleric who is a paladin too: the uses do not add up, as the rules say, and the sheet lists the feature once for each class.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc and the two skills of an acolyte come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
   The rules let them take any skill instead.
@@ -104,10 +151,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
 - A rage, while it lasts: the sheet has how often a barbarian rages and the damage a rage adds, not whether it is raging now.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
-- Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`, so the better one counts.
-- Spell slots of the classes still to write. The table is ready for those that cast with every level:
-  such a class counts its levels in `CasterLevel` and brings `Spell Slots`, and two of them read it by the sum of their levels.
-  The Paladin and the Ranger count half of theirs, and the Warlock has slots of its own: nothing says either yet.
+- Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
+  as does the Draconic Resilience of a sorcerer, so the better one counts.
 - Proficiencies that are not numbers: weapons, armor, tools, instruments and languages are only described in words.
 - Fighting styles other than Defense: their bonus is on attack and damage rolls, which are not on the sheet.
 - Weapons and the rest of the equipment: attack and damage rolls are not on the sheet.

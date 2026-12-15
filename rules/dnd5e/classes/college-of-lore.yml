@@ -1,0 +1,22 @@
+# The College of Lore of the System Reference Document 5.1, a bard college of the Bard.
+# Feature texts are short summaries, not the original wording.
+# The Bard picks its college at level 3; each part below joins once the character has that Bard level.
+name: College of Lore
+groups: Bard College
+with:
+  Bard 3:
+    choose:
+      Bonus Proficiencies:
+        pick: 3
+        from: Skill Proficiency
+    features:
+      Bonus Proficiencies: You gain proficiency with three skills of your choice.
+      Cutting Words: As a reaction, when a creature you can see within 60 feet makes an attack roll, an ability check or a damage roll, you spend a use of Bardic Inspiration and subtract a d{BardicInspirationDie} from it. A creature that cannot hear you, or cannot be charmed, is immune.
+
+  Bard 6:
+    features:
+      Additional Magical Secrets: You learn two spells from any class, cantrips or of a level you can cast. They count as bard spells, and do not count against the spells you know.
+
+  Bard 14:
+    features:
+      Peerless Skill: When you make an ability check, you can spend a use of Bardic Inspiration and add a d{BardicInspirationDie} to it.
