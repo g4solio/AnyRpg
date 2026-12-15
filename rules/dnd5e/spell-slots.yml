@@ -1,0 +1,76 @@
+# The spell slots of a character that casts spells, by the level it casts at.
+# A class that casts counts its levels in CasterLevel, and brings this table at its first level.
+# Two such classes read it by the sum of their levels, as the rules ask.
+name: Spell Slots
+follows: CasterLevel
+levels:
+  # The slots of each spell level, 1 to 9. A level says how many slots it brings the character to.
+  1:
+    sheet:
+      SpellSlots1: { at_least: 2 }
+
+  2:
+    sheet:
+      SpellSlots1: { at_least: 3 }
+
+  3:
+    sheet:
+      SpellSlots1: { at_least: 4 }
+      SpellSlots2: { at_least: 2 }
+
+  4:
+    sheet:
+      SpellSlots2: { at_least: 3 }
+
+  5:
+    sheet:
+      SpellSlots3: { at_least: 2 }
+
+  6:
+    sheet:
+      SpellSlots3: { at_least: 3 }
+
+  7:
+    sheet:
+      SpellSlots4: { at_least: 1 }
+
+  8:
+    sheet:
+      SpellSlots4: { at_least: 2 }
+
+  9:
+    sheet:
+      SpellSlots4: { at_least: 3 }
+      SpellSlots5: { at_least: 1 }
+
+  10:
+    sheet:
+      SpellSlots5: { at_least: 2 }
+
+  11:
+    sheet:
+      SpellSlots6: { at_least: 1 }
+
+  13:
+    sheet:
+      SpellSlots7: { at_least: 1 }
+
+  15:
+    sheet:
+      SpellSlots8: { at_least: 1 }
+
+  17:
+    sheet:
+      SpellSlots9: { at_least: 1 }
+
+  18:
+    sheet:
+      SpellSlots5: { at_least: 3 }
+
+  19:
+    sheet:
+      SpellSlots6: { at_least: 2 }
+
+  20:
+    sheet:
+      SpellSlots7: { at_least: 2 }

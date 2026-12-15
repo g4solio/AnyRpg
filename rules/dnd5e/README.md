@@ -17,12 +17,13 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
 - `classes/champion.yml`: the Fighter's martial archetype. It is in the group `Martial Archetype`, and its parts join with Fighter 3, 7, 10, 15 and 18.
-- `classes/wizard.yml`: the Wizard, levels 1 to 20, and `Wizard as first class`. Its spellcasting is numbers: spell slots, cantrips known, spells prepared, save DC and attack bonus.
+- `classes/wizard.yml`: the Wizard, levels 1 to 20, and `Wizard as first class`. Its spellcasting is numbers: cantrips known, spells prepared, save DC and attack bonus. Its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
 - `classes/school-of-evocation.yml`: the Wizard's arcane tradition. It is in the group `Arcane Tradition`, and its parts join with Wizard 2, 6, 10 and 14.
 - `classes/barbarian.yml`: the Barbarian, levels 1 to 20, and `Barbarian as first class`.
 - `classes/path-of-the-berserker.yml`: the Barbarian's primal path. It is in the group `Primal Path`, and its parts join with Barbarian 3, 6, 10 and 14.
 - `classes/rogue.yml`: the Rogue, levels 1 to 20, and `Rogue as first class`. Also `Thieves' Tools Expertise`, which the Rogue's Expertise offers next to the skills.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
+- `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other; it asks for its subrace with a choice.
 - `races/elf.yml`: the Elf and its subrace, the High Elf.
@@ -86,10 +87,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `RageUses`, `RageDamage`, `BrutalCriticalDice`, `IntimidatingPresenceDC` and `SneakAttackDice`.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
 - What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon.
-- What the Wizard casts with: `SpellSlots1` to `SpellSlots9`, the slots of each spell level,
+- What a character casts with: `CasterLevel`, its levels in the classes that cast, and `SpellSlots1` to `SpellSlots9`,
+  the slots of each spell level, which follow it. They belong to no class by name.
+  What follows the casting ability does, since another class casts with another:
   `WizardCantrips`, `WizardSpellsPrepared`, `WizardSpellSaveDC` and `WizardSpellAttack`.
-  The slots belong to no class by name; what follows the casting ability does, since another class casts with another.
-  Such a value is not on the sheet before the level that gives it.
+  Such a value is not on the sheet before the level that gives it, and who casts no spells has none of them.
 
 ## Not modelled yet
 - The rest of the SRD: the Bard, Cleric, Druid, Paladin, Ranger, Sorcerer and Warlock, feats and spells.
@@ -103,8 +105,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - A rage, while it lasts: the sheet has how often a barbarian rages and the damage a rage adds, not whether it is raging now.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`, so the better one counts.
-- Spell slots with two caster classes: the rules read one table by the sum of their levels.
-  The Wizard is the only caster class, and writes its slots level by level. A second one has to move them out of the classes.
+- Spell slots of the classes still to write. The table is ready for those that cast with every level:
+  such a class counts its levels in `CasterLevel` and brings `Spell Slots`, and two of them read it by the sum of their levels.
+  The Paladin and the Ranger count half of theirs, and the Warlock has slots of its own: nothing says either yet.
 - Proficiencies that are not numbers: weapons, armor, tools, instruments and languages are only described in words.
 - Fighting styles other than Defense: their bonus is on attack and damage rolls, which are not on the sheet.
 - Weapons and the rest of the equipment: attack and damage rolls are not on the sheet.

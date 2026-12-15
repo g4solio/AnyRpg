@@ -258,7 +258,7 @@ public class RuleFileTests
             """);
 
         parsing.Should().Throw<RuleFileException>().WithMessage(
-            "rules, line 2: next to 'levels' go only 'name' and 'counts'; everything else goes inside a level.");
+            "rules, line 2: next to 'levels' go only 'name', 'counts' and 'follows'; everything else goes inside a level.");
     }
 
     [Test]

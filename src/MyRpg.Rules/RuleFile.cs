@@ -15,7 +15,7 @@ namespace MyRpg.Rules;
 /// </summary>
 internal class RuleFile : YamlFile
 {
-    private static readonly string[] NextToLevels = [Keywords.Name, Keywords.Levels, Keywords.Counts];
+    private static readonly string[] NextToLevels = [Keywords.Name, Keywords.Levels, Keywords.Counts, Keywords.Follows];
 
     private readonly List<Formula> _formulas = [];
     private readonly HashSet<string> _values = [];
@@ -26,6 +26,9 @@ internal class RuleFile : YamlFile
     private readonly List<(string Layer, YamlNode Name)> _requires = [];
     private readonly List<(string Layer, YamlNode Name, List<Layer> Brought)> _brings = [];
     private readonly List<(Choice Choice, YamlNode Name)> _options = [];
+
+    // The values that levels follow, where they are written. Another file can give one, so they wait like the names.
+    private readonly List<(string Layer, YamlNode Value)> _follows = [];
 
     public RuleFile(string yaml, string file) : base(file)
     {
@@ -84,6 +87,13 @@ internal class RuleFile : YamlFile
             throw Problem(name, $"{layer} brings '{Text(name)}', which leads back to {layer}.");
     }
 
+    /// <summary>Refuses levels that follow what no layer gives: most likely a typo in the name of a value.</summary>
+    public void RefuseLevelsThatFollowNoValue(IReadOnlySet<string> values)
+    {
+        foreach (var (layer, value) in _follows.Where(followed => !values.Contains(Text(followed.Value))))
+            throw Problem(value, $"{layer} follows '{Text(value)}', which no layer defines.");
+    }
+
     // A layer already looked at is not followed again, so a loop that the layer is no part of ends too.
     private static bool LeadsTo(Layer layer, string name, HashSet<string> seen) =>
         layer.Name == name || (seen.Add(layer.Name) && layer.Brings.Any(brought => LeadsTo(brought, name, seen)));
@@ -93,21 +103,32 @@ internal class RuleFile : YamlFile
         var layer = Mapping(document,
             Keywords.Name, Keywords.Groups, Keywords.Stacks, Keywords.Requires, Keywords.Brings,
             Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose, Keywords.With,
-            Keywords.Levels, Keywords.Counts);
+            Keywords.Levels, Keywords.Counts, Keywords.Follows);
         var nameNode = Required(layer, Keywords.Name);
         var name = Text(nameNode);
         layer.Children.TryGetValue(Keywords.Counts, out var counts);
+        layer.Children.TryGetValue(Keywords.Follows, out var follows);
 
         if (!layer.Children.TryGetValue(Keywords.Levels, out var levels))
-            return counts == null
+        {
+            var lost = layer.Children.Keys.FirstOrDefault(key => Text(key) is Keywords.Counts or Keywords.Follows);
+
+            return lost == null
                 ? [(ReadLayer(name, layer), nameNode.Start.Line)]
-                : throw Problem(counts, $"'{Keywords.Counts}' goes only next to '{Keywords.Levels}'.");
+                : throw Problem(lost, $"'{Text(lost)}' goes only next to '{Keywords.Levels}'.");
+        }
 
         var misplaced = layer.Children.Keys.FirstOrDefault(key => !NextToLevels.Contains(Text(key)));
         if (misplaced != null)
             throw Problem(misplaced,
-                $"next to '{Keywords.Levels}' go only '{Keywords.Name}' and '{Keywords.Counts}'; " +
+                $"next to '{Keywords.Levels}' go only '{Keywords.Name}', '{Keywords.Counts}' and '{Keywords.Follows}'; " +
                 "everything else goes inside a level.");
+
+        if (follows != null)
+            return counts == null
+                ? Following(name, levels, follows).Select(level => (level, nameNode.Start.Line))
+                : throw Problem(follows,
+                    $"levels that follow a value count nothing: '{Keywords.Follows}' and '{Keywords.Counts}' do not go together.");
 
         var counted = counts == null ? [] : Names(counts);
         _values.UnionWith(counted);
@@ -126,6 +147,48 @@ internal class RuleFile : YamlFile
         for (var level = 1; level <= topLevel; level++)
             yield return ReadLayer($"{name} {level}", PartContent(levels.GetValueOrDefault(level)), counters);
     }
+
+    // Nobody takes a level that follows a value: the layer brings every level the file writes,
+    // and what a level holds counts only once the value has reached it.
+    // ponytail: the level itself is on the character whatever the value, so a part that waits for it
+    // or a layer that requires it does not wait for the value. Make the level come and go with the value
+    // if a rulebook ever needs that.
+    private IEnumerable<Layer> Following(string name, YamlNode node, YamlNode value)
+    {
+        _follows.Add((name, value));
+
+        var levels = ByNumber(node)
+            .OrderBy(level => level.Key)
+            .Select(level => Reached($"{name} {level.Key}", level.Value, AtLeast(value, level.Key)))
+            .ToList();
+
+        return [new Layer(name, []) { Brings = levels }, .. levels];
+    }
+
+    // It is not kept with the formulas of the file: what it reads is the value followed, which is checked by name.
+    // The brackets make it a name whatever it looks like: a value can be named 1.
+    private Formula AtLeast(YamlNode value, int level) =>
+        new($"[{Text(value)}] >= {level}", FileName, value.Start.Line);
+
+    // A level that follows a value holds a sheet and features: it asks, requires and brings nothing.
+    // Each line and each feature waits for the value, and then keeps the condition of its own.
+    // The value is asked first: that condition can read what the level gives, which is not on the sheet before.
+    private Layer Reached(string name, YamlNode? node, Formula reached)
+    {
+        var content = Content(node, Keywords.Sheet, Keywords.Features);
+        var rules = content.Children.TryGetValue(Keywords.Sheet, out var sheet) ? Rules(sheet) : [];
+        var features = content.Children.TryGetValue(Keywords.Features, out var written) ? Features(written, name) : [];
+
+        return new Layer(name, [.. rules.Select(rule => rule with { Condition = Both(reached, rule.Condition) })])
+        {
+            Features = [.. features.Select(feature => feature with { Condition = Both(reached.IsTrue, feature.Condition) })],
+        };
+    }
+
+    private static Formula Both(Formula first, Formula? second) => second == null ? first : first.And(second);
+
+    private static Func<SheetReader, bool> Both(Func<SheetReader, bool> first, Func<SheetReader, bool>? second) =>
+        second == null ? first : sheet => first(sheet) && second(sheet);
 
     // 1 and 01 are two keys to YAML, and one level.
     private Dictionary<int, YamlNode> ByNumber(YamlNode levels)
@@ -172,10 +235,12 @@ internal class RuleFile : YamlFile
 
     // A level and a part of a layer hold the same things.
     private YamlMappingNode PartContent(YamlNode? node) =>
-        node is null or YamlScalarNode { Value: "" }
-            ? new YamlMappingNode()
-            : Mapping(node,
-                Keywords.Requires, Keywords.Brings, Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose);
+        Content(node,
+            Keywords.Requires, Keywords.Brings, Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose);
+
+    // A level or a part with nothing written in it holds nothing.
+    private YamlMappingNode Content(YamlNode? node, params string[] allowedKeys) =>
+        node is null or YamlScalarNode { Value: "" } ? new YamlMappingNode() : Mapping(node, allowedKeys);
 
     private Layer ReadLayer(string name, YamlMappingNode content, params IRule[] counters)
     {
@@ -259,10 +324,10 @@ internal class RuleFile : YamlFile
 
     private IReadOnlyList<string> Names(YamlNode node) => Items(node).Select(Text).ToList();
 
-    private IReadOnlyList<IRule> Rules(YamlNode sheet) =>
+    private IReadOnlyList<FormulaRule> Rules(YamlNode sheet) =>
         Mapping(sheet).Children.Select(line => Rule(Text(line.Key), line.Value)).ToList();
 
-    private IRule Rule(string value, YamlNode node)
+    private FormulaRule Rule(string value, YamlNode node)
     {
         _values.Add(value);
 

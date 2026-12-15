@@ -26,9 +26,11 @@ features:
   Proficiencies: Daggers, darts, slings, quarterstaffs and light crossbows.
 ---
 name: Wizard
-counts: [Level, WizardLevel]
+# Its levels count for the spell slots too: every class that casts reads them from one table.
+counts: [Level, WizardLevel, CasterLevel]
 levels:
   1:
+    brings: Spell Slots
     sheet:
       Classes: 1
       # Hit die d6: 4 (the fixed value) for each level.
@@ -37,10 +39,6 @@ levels:
       WizardSpellAttack: Proficiency + IntelligenceMod
       WizardSpellsPrepared: max(1, IntelligenceMod + WizardLevel)
       WizardCantrips: { at_least: 3 }
-      # The spell slots of each spell level, 1 to 9. A level says how many slots it brings the wizard to.
-      # With two caster classes the rules read one table by the sum of their levels instead:
-      # when a second caster class is written, the slots have to move out of the classes.
-      SpellSlots1: { at_least: 2 }
     checks:
       Wizard with another class needs Intelligence 13: Classes <= 1 or Intelligence >= 13
     features:
@@ -49,8 +47,6 @@ levels:
 
   2:
     requires: Wizard 1
-    sheet:
-      SpellSlots1: { at_least: 3 }
     choose:
       Arcane Tradition:
         pick: 1
@@ -60,15 +56,11 @@ levels:
 
   3:
     requires: Wizard 2
-    sheet:
-      SpellSlots1: { at_least: 4 }
-      SpellSlots2: { at_least: 2 }
 
   4:
     requires: Wizard 3
     sheet:
       WizardCantrips: { at_least: 4 }
-      SpellSlots2: { at_least: 3 }
     choose:
       Ability Score Improvement:
         pick: 2
@@ -78,23 +70,15 @@ levels:
 
   5:
     requires: Wizard 4
-    sheet:
-      SpellSlots3: { at_least: 2 }
 
   6:
     requires: Wizard 5
-    sheet:
-      SpellSlots3: { at_least: 3 }
 
   7:
     requires: Wizard 6
-    sheet:
-      SpellSlots4: { at_least: 1 }
 
   8:
     requires: Wizard 7
-    sheet:
-      SpellSlots4: { at_least: 2 }
     choose:
       Ability Score Improvement:
         pick: 2
@@ -104,20 +88,14 @@ levels:
 
   9:
     requires: Wizard 8
-    sheet:
-      SpellSlots4: { at_least: 3 }
-      SpellSlots5: { at_least: 1 }
 
   10:
     requires: Wizard 9
     sheet:
       WizardCantrips: { at_least: 5 }
-      SpellSlots5: { at_least: 2 }
 
   11:
     requires: Wizard 10
-    sheet:
-      SpellSlots6: { at_least: 1 }
 
   12:
     requires: Wizard 11
@@ -130,16 +108,12 @@ levels:
 
   13:
     requires: Wizard 12
-    sheet:
-      SpellSlots7: { at_least: 1 }
 
   14:
     requires: Wizard 13
 
   15:
     requires: Wizard 14
-    sheet:
-      SpellSlots8: { at_least: 1 }
 
   16:
     requires: Wizard 15
@@ -152,20 +126,14 @@ levels:
 
   17:
     requires: Wizard 16
-    sheet:
-      SpellSlots9: { at_least: 1 }
 
   18:
     requires: Wizard 17
-    sheet:
-      SpellSlots5: { at_least: 3 }
     features:
       Spell Mastery: Choose a 1st-level and a 2nd-level wizard spell from your spellbook. While they are prepared you cast them at their lowest level without spending a slot. You can change them with 8 hours of study.
 
   19:
     requires: Wizard 18
-    sheet:
-      SpellSlots6: { at_least: 2 }
     choose:
       Ability Score Improvement:
         pick: 2
@@ -175,7 +143,5 @@ levels:
 
   20:
     requires: Wizard 19
-    sheet:
-      SpellSlots7: { at_least: 2 }
     features:
       Signature Spells: Choose two 3rd-level wizard spells from your spellbook. They are always prepared and do not count against your prepared spells, and you cast each once at 3rd level without spending a slot. They come back after a short or long rest.

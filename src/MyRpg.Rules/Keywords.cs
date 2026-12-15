@@ -20,6 +20,7 @@ internal static class Keywords
     public const string With = "with";
     public const string Levels = "levels";
     public const string Counts = "counts";
+    public const string Follows = "follows";
     public const string Condition = "if";
 
     public static readonly IReadOnlyDictionary<string, Operation> Operations = new Dictionary<string, Operation>

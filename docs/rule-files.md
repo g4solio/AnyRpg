@@ -20,6 +20,7 @@ The rules of a game are plain YAML files. This page holds the ideas behind them 
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
 | [`levels`](#levels) | a layer | The layer is written level by level, like a class. |
 | [`counts`](#levels) | a layer with `levels` | The values every level adds 1 to. |
+| [`follows`](#levels-that-follow-a-value) | a layer with `levels` | The value the levels follow: nobody adds them, and each one counts once the value reaches it. |
 
 Everything else in a rule file is a name the author picks: of a layer, a value, a feature, a check, a choice or a group.
 
@@ -625,7 +626,7 @@ levels:
 ```
 
 - A level holds `sheet`, `features`, `checks`, `choose`, `requires` and `brings`.
-  Nothing else goes next to `levels` but `name` and `counts`.
+  Nothing else goes next to `levels` but `name`, `counts` and [`follows`](#levels-that-follow-a-value).
 - `counts` takes one name, or a list. The names are the author's: the engine has no `Level` of its own.
   A game with ranks and no total writes `counts: SwordRank`.
 - A value that one layer counts, like `MonkLevel`, keeps `KiPoints: MonkLevel` right for a character
@@ -637,6 +638,70 @@ levels:
   A level that needs the one before it says so, with `requires: Monk 2` in level 3,
   and a character with `Monk 1` and `Monk 3` then fails `Monk 3: Requires Monk 2`.
   The D&D rules write it in every level from 2. A level they skip is written with only that line.
+
+## Levels that follow a value
+
+Some tables are read by a number, not climbed one level at a time: the pay of a guild by rank,
+the spell slots of D&D by the levels of every class that casts. `follows` names the value.
+Nobody adds such levels: each one counts once the value has reached it.
+
+```yaml
+name: Pay
+follows: Rank
+levels:
+  1:
+    sheet:
+      Coins: { at_least: 2 }
+  3:
+    sheet:
+      Coins: { at_least: 5 }
+    features:
+      Seat: You sit at the table of the guild.
+---
+name: Base
+brings: Pay
+sheet:
+  Rank: 0
+---
+name: Squire
+counts: Rank
+levels:
+  1:
+  2:
+---
+name: Scribe
+counts: Rank
+levels:
+  1:
+```
+
+```
+  the file                 the layers     what each one holds counts while
+
+  name: Pay                Pay            (it brings the two below)
+  follows: Rank    ==>     Pay 1          Rank >= 1
+  levels: 1, 3             Pay 3          Rank >= 3
+
+  the character                      Rank     the sheet
+  Squire 1                           1        Coins 2
+  Squire 1, Squire 2                 2        Coins 2             no level is written for 2
+  Squire 1, Squire 2, Scribe 1       3        Coins 5, Seat       the squire and the scribe count together
+```
+
+- The file gives a layer named after it, `Pay`, which [brings](#layers-that-come-with-another) one layer
+  for each level written: `Pay 1`, `Pay 3`. A level the file skips is no layer.
+- A character gets the levels by having `Pay`. Here the base layer brings it, so every character has it.
+- A level holds `sheet` and `features`, and nothing else: nobody takes such a level, so it asks, requires and brings nothing.
+- A line or a feature with an `if` of its own counts while both hold: the value at the level, and its own.
+  Its own is asked only once the value is there, so it can read what the level gives.
+- `follows` takes the name of one value, not a formula. To follow half of a value, give the half a name in a `sheet`.
+- The value has to be on the sheet of every character that has the layer, like any value a rule reads.
+  Start it at 0 in the base layer, or let the layers that count it bring the layer:
+  in the D&D rules the first level of a class that casts brings `Spell Slots`, so who casts no spells has no line of it.
+- `follows` and `counts` do not go together: levels that follow a value count nothing.
+- Only what a level holds waits for the value. The level itself is on the character with `Pay`, whatever the rank:
+  a part that waits for `Pay 3`, or a layer that requires it, does not wait for rank 3. Write an `if` on the value there.
+- The steps of a value name the level after the layers it came with: `Base: Pay: Pay 3`.
 
 ## Patterns
 
@@ -869,15 +934,18 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A level that is not a whole number from 1 | `a level must be a number, starting from 1.` |
 | One level written twice, as `1` and as `01` | `level 1 is written twice.` |
 | A `pick` written as a number that is not whole, or below 1 | `'pick' must be a number, starting from 1.` |
-| Something next to `levels` that is not `name` or `counts` | `next to 'levels' go only 'name' and 'counts'; everything else goes inside a level.` |
-| `counts` in a layer that has no `levels` | `'counts' goes only next to 'levels'.` |
+| Something next to `levels` that is not `name`, `counts` or `follows` | `next to 'levels' go only 'name', 'counts' and 'follows'; everything else goes inside a level.` |
+| `counts` or `follows` in a layer that has no `levels` | `'counts' goes only next to 'levels'.` |
+| `follows` and `counts` in one layer | `levels that follow a value count nothing: 'follows' and 'counts' do not go together.` |
+| Levels that follow what is no value of the rules, or a formula | `Pay follows 'Rnk', which no layer defines.` |
+| Something in a level that follows a value that is not `sheet` or `features` | `unknown key 'choose'; expected one of: sheet, features.` |
 | The same key twice in one place | `Duplicate key Strength` |
 | YAML that cannot be read | What the YAML reader says. |
 
 A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
 an amount, an `if`, a check, a `pick`, a description. What it reads is checked once every file is read,
 since a formula can read a value another file gives.
-So are the names a part waits for, a layer requires or brings and a choice offers.
+So are the names a part waits for, a layer requires or brings and a choice offers, and the value that levels follow.
 
 When two layers have one name, the message names both places: the line of each layer's `name`.
 A level is at the line of the name of its layer, so `Monk 1` of `name: Monk` with `levels` is at the line of `name: Monk`.

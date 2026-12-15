@@ -430,6 +430,6 @@ public class BringsTests
               1:
             """);
 
-        parsing.Should().Throw<RuleFileException>().WithMessage("*next to 'levels' go only 'name' and 'counts'*");
+        parsing.Should().Throw<RuleFileException>().WithMessage("*next to 'levels' go only 'name', 'counts' and 'follows'*");
     }
 }
