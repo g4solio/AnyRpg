@@ -117,6 +117,9 @@ checks:
   # The choice below picks one, but a layer can also be added to a character without being picked.
   No more than one first class: FirstClasses <= 1
 
+# How a weapon attack is worked out, and the unarmed strike: see equipment/weapons.yml.
+brings: Weapon Attacks
+
 # The class a character starts with gives more than a class it takes later:
 # the whole hit die, the saving throws, the skills. Each class says what, in a layer of this group.
 choose:

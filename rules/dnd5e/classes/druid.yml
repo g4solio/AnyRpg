@@ -6,6 +6,18 @@ name: Druid as first class
 groups: First Class
 # The class a character starts with is one it has the first level of.
 requires: Druid 1
+# The weapon proficiencies. A class taken later gives none.
+brings:
+  - Club Proficiency
+  - Dagger Proficiency
+  - Dart Proficiency
+  - Javelin Proficiency
+  - Mace Proficiency
+  - Quarterstaff Proficiency
+  - Scimitar Proficiency
+  - Sickle Proficiency
+  - Sling Proficiency
+  - Spear Proficiency
 sheet:
   FirstClasses: 1
   # The whole d8 at first level, in place of the 5 of any other level.

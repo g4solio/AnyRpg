@@ -102,7 +102,7 @@ public class ArmorTests
     public void SomeArmorsHinderStealth()
     {
         Wearing("Chain Mail", dexterity: 10).FeatureNames().Should().Contain("Stealth Disadvantage");
-        Wearing("Leather Armor", dexterity: 10).FeatureNames().Should().BeEmpty();
+        Wearing("Leather Armor", dexterity: 10).FeatureNames().Should().NotContain("Stealth Disadvantage");
     }
 
     private static Character Wearing(string armor, int dexterity)

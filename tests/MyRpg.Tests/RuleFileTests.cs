@@ -72,6 +72,31 @@ public class RuleFileTests
         parsing.Should().Throw<RuleFileException>().WithMessage(problem);
     }
 
+    // signed writes a text, so it goes in a description only: an amount, a condition, a check or a pick is a number.
+    [TestCase("sheet:\n  AC: signed(Dexterity)",
+        "rules, line 7: 'signed(Dexterity)' calls 'signed', which writes a text: it goes only in a description.")]
+    [TestCase("sheet:\n  AC: { add: 2, if: signed(Dexterity) > 1 }",
+        "rules, line 7: 'signed(Dexterity) > 1' calls 'signed', which writes a text: it goes only in a description.")]
+    [TestCase("checks:\n  Nimble: Signed(Dexterity) > 1",
+        "rules, line 7: 'Signed(Dexterity) > 1' calls 'Signed', which writes a text: it goes only in a description.")]
+    [TestCase("choose:\n  Tricks:\n    pick: SIGNED(Dexterity)\n    from: Base",
+        "rules, line 8: 'SIGNED(Dexterity)' calls 'SIGNED', which writes a text: it goes only in a description.")]
+    [TestCase("features:\n  Dodge: { text: Add 2., if: signed(Dexterity) > 1 }",
+        "rules, line 7: 'signed(Dexterity) > 1' calls 'signed', which writes a text: it goes only in a description.")]
+    public void SignedOutsideADescriptionIsRejected(string content, string problem)
+    {
+        var parsing = () => Rulebook.Parse($"""
+            name: Base
+            sheet:
+              Dexterity: 0
+            ---
+            name: Rogue
+            {content}
+            """);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
     [Test]
     public void FormulaCanReadWhatAnyLayerGives()
     {
