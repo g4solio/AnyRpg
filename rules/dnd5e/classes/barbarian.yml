@@ -29,6 +29,8 @@ name: Barbarian
 counts: [Level, BarbarianLevel]
 levels:
   1:
+    # The weapon proficiencies, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency]
     sheet:
       Classes: 1
       # Hit die d12: 7 (the fixed value) for each level.

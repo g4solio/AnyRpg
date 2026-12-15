@@ -24,7 +24,7 @@ public class FormulaText
             throw new RuleFileException(file, line, "'{' and '}' go in pairs around a formula.");
 
         _formulas = Braces.Matches(text).Where(IsFormula).Select(FormulaIn).Distinct()
-            .ToDictionary(formula => formula, formula => new Formula(formula, file, line));
+            .ToDictionary(formula => formula, formula => new Formula(formula, file, line, inText: true));
     }
 
     /// <summary>The formulas the text holds.</summary>

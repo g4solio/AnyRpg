@@ -2,6 +2,7 @@ using System.Globalization;
 using MyRpg.Core;
 using NCalc;
 using NCalc.Exceptions;
+using NCalc.Handlers;
 using NCalc.Helpers;
 
 namespace MyRpg.Rules;
@@ -9,20 +10,24 @@ namespace MyRpg.Rules;
 /// <summary>
 /// A formula from a rule file, like "10 + DexterityMod" or "Level >= 2".
 /// It gives a number, a yes or a no, or what a text says in its place.
-/// Names are values of the sheet; floor, ceiling, min, max and the like are available.
+/// Names are values of the sheet; floor, ceiling, min, max and the like are available, and in a description signed.
 /// It keeps the file and the line it is written at, to name them when something is wrong with it.
 /// </summary>
 public class Formula
 {
-    // floor, ceiling, min, max and the like, in whatever case they are written.
+    // A number with its sign written, as a text: signed(3) is "+3", signed(-1) is "-1", signed(0) is "+0".
+    private const string Signed = "signed";
+
+    // floor, ceiling, min, max and the like, and signed, in whatever case they are written.
     private static readonly HashSet<string> Functions =
-        new(BuiltInFunctionHelper.GetBuiltInFunctionNames(), StringComparer.OrdinalIgnoreCase);
+        new(BuiltInFunctionHelper.GetBuiltInFunctionNames().Append(Signed), StringComparer.OrdinalIgnoreCase);
 
     private readonly string _text;
     private readonly string _file;
     private readonly long _line;
 
-    public Formula(string text, string file, long line)
+    /// <param name="inText">Whether the formula is written in a description, the one place signed is allowed.</param>
+    public Formula(string text, string file, long line, bool inText = false)
     {
         _text = text;
         _file = file;
@@ -36,6 +41,10 @@ public class Formula
         var unknown = formula.GetFunctionNames().FirstOrDefault(name => !Functions.Contains(name));
         if (unknown != null)
             throw new RuleFileException(file, line, $"'{text}' calls '{unknown}', which is no function.");
+
+        var signed = formula.GetFunctionNames().FirstOrDefault(name => name.Equals(Signed, StringComparison.OrdinalIgnoreCase));
+        if (signed != null && !inText)
+            throw new RuleFileException(file, line, $"'{text}' calls '{signed}', which writes a text: it goes only in a description.");
 
         foreach (var call in formula.LogicalExpression!.Accept(new FunctionCalls()))
             RefuseWrongCount(call);
@@ -101,6 +110,27 @@ public class Formula
     }
 
     // Invariant culture, so a rule file means the same on every machine.
-    private static Expression Parse(string text) =>
-        new(text, ExpressionOptions.IgnoreCaseAtBuiltInFunctions) { CultureInfo = CultureInfo.InvariantCulture };
+    private static Expression Parse(string text)
+    {
+        var expression = new Expression(text, ExpressionOptions.IgnoreCaseAtBuiltInFunctions)
+        {
+            CultureInfo = CultureInfo.InvariantCulture,
+        };
+        expression.EvaluateFunction += WriteSigned;
+
+        return expression;
+    }
+
+    // Only a number below 0 takes a minus: -0 is written +0.
+    private static void WriteSigned(string name, FunctionEventArgs call)
+    {
+        if (!name.Equals(Signed, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (call.Parameters.Count != 1)
+            throw new NCalcEvaluationException($"{Signed}() takes exactly 1 argument");
+
+        var number = Convert.ToDouble(call.Parameters.Evaluate(0), CultureInfo.InvariantCulture);
+        call.Result = (number < 0 ? "-" : "+") + Math.Abs(number).ToString(CultureInfo.InvariantCulture);
+    }
 }

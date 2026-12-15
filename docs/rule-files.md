@@ -207,6 +207,17 @@ A formula can use numbers, the names of values, `+ - * /`, brackets and these fu
 A function that does not exist, like `flor`, is refused when the rules are read.
 So is a function given the wrong count of numbers, like `max(Level)`: `min` and `max` take exactly two.
 
+One more function is meant for texts: `signed(number)` writes the number with its sign, `+3` for 3, `-1` for -1 and `+0` for 0.
+
+```yaml
+features:
+  Longsword: "{signed(StrengthMod + Proficiency)} to hit, 1d8{signed(StrengthMod)} slashing damage."
+```
+
+With StrengthMod 3 and Proficiency 2 the sheet shows `+5 to hit, 1d8+3 slashing damage.`
+`signed` gives a text, not a number, so it goes only in a [description](#features):
+in a line of `sheet`, an `if`, a check or a pick it is refused when the rules are read.
+
 ## Operations
 
 | Operation | What it does |
@@ -1017,6 +1028,7 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A formula that cannot be read | `'10 +' is not a valid formula.` |
 | A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
+| A formula outside a description that calls `signed` | `'signed(StrengthMod)' calls 'signed', which writes a text: it goes only in a description.` |
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
 | Two layers with one name | `two layers are named 'Monk 1'; the other is at monk.yml, line 1.` |
 | A layer named like a part of another | `two layers are named 'Oath with Knight'; the other is at oath.yml, line 1.` |
