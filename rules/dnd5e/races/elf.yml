@@ -23,6 +23,10 @@ name: High Elf
 groups: Elf Subrace
 sheet:
   Intelligence: { add: 1 }
+choose:
+  Cantrip:
+    pick: 1
+    from: Wizard Cantrip
 features:
   Elf Weapon Training: You are proficient with the longsword, shortsword, shortbow and longbow.
   Cantrip: You know one cantrip of your choice from the wizard spell list. Intelligence is your spellcasting ability for it.

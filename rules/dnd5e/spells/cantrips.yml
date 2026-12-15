@@ -1,0 +1,284 @@
+# The cantrips of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feature texts are short summaries, not the original wording.
+# A cantrip is in the groups of the class lists it is on, from Bard Cantrip to Wizard Cantrip.
+# Its text names no save DC and no attack bonus: the class that gives it casts it with its own ability.
+
+# How many dice the damage of a cantrip rolls, and how many beams an eldritch blast has:
+# 1, and one more at character levels 5, 11 and 17. Each cantrip that grows this way brings it.
+name: Cantrip Dice
+sheet:
+  CantripDice: floor((Level + 1) / 6) + 1
+---
+name: Acid Splash
+groups: [Sorcerer Cantrip, Wizard Cantrip]
+brings: Cantrip Dice
+about:
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Acid Splash: One creature in range, or two within 5 feet of each other, make a Dexterity saving throw. Each that fails takes {CantripDice}d6 acid damage.
+---
+name: Chill Touch
+groups: [Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip]
+brings: Cantrip Dice
+about:
+  School: Necromancy
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: 1 round
+features:
+  Chill Touch: A ranged spell attack against a creature. On a hit it takes {CantripDice}d8 necrotic damage, and cannot regain hit points until the start of your next turn. An undead you hit also has disadvantage on attack rolls against you until the end of your next turn.
+---
+name: Dancing Lights
+groups: [Bard Cantrip, Sorcerer Cantrip, Wizard Cantrip]
+about:
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (phosphorus, wychwood or a glowworm)
+  Duration: Concentration, up to 1 minute
+features:
+  Dancing Lights: Up to four lights the size of a torch appear in range, as torches, lanterns or floating orbs, or together as one vague humanoid shape of Medium size. Each sheds dim light in a 10-foot radius. As a bonus action you move them up to 60 feet within range. Each light stays within 20 feet of another, and goes out if it leaves the range.
+---
+name: Druidcraft
+groups: [Druid Cantrip]
+about:
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Druidcraft: You make one of these in range. A harmless sign that foretells the weather where you are for the next 24 hours, which lasts 1 round. A flower, a seed pod or a leaf bud that opens at once. A harmless effect that fits in a 5-foot cube, like falling leaves, a puff of wind, the sound of a small animal or a faint smell of skunk. A candle, a torch or a small campfire that you light or snuff out at once.
+---
+name: Eldritch Blast
+groups: [Warlock Cantrip]
+brings: Cantrip Dice
+about:
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Eldritch Blast: You hurl beams of crackling energy at one creature in range or at several. The number of beams is {CantripDice}. Each beam is a ranged spell attack of its own, and deals 1d10 force damage on a hit.
+---
+name: Fire Bolt
+groups: [Sorcerer Cantrip, Wizard Cantrip]
+brings: Cantrip Dice
+about:
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Fire Bolt: A ranged spell attack against a creature or an object. On a hit it takes {CantripDice}d10 fire damage, and a flammable object that nobody wears or carries catches fire.
+---
+name: Guidance
+groups: [Cleric Cantrip, Druid Cantrip]
+about:
+  School: Divination
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Guidance: Once before the spell ends, a willing creature you touch can roll a d4 and add it to an ability check of its choice, before or after it rolls the check. The spell then ends.
+---
+name: Light
+groups: [Bard Cantrip, Cleric Cantrip, Sorcerer Cantrip, Wizard Cantrip]
+about:
+  School: Evocation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, M (a firefly or glowing moss)
+  Duration: 1 hour
+features:
+  Light: An object you touch, no larger than 10 feet in any dimension, sheds bright light in a 20-foot radius and dim light for 20 feet more, of the color you like. Covering it whole with something opaque blocks the light. An object that a hostile creature holds or wears lights up only if that creature fails a Dexterity saving throw. The spell ends if you cast it again or dismiss it as an action.
+---
+name: Mage Hand
+groups: [Bard Cantrip, Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip]
+about:
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: 1 minute
+features:
+  Mage Hand: A floating spectral hand appears at a point in range. As an action you move it up to 30 feet, and use it to handle an object, open an unlocked door or container, put an item in an open container or take one out, or pour out a vial. It cannot attack, activate magic items or carry more than 10 pounds. It vanishes if it is more than 30 feet from you, if you cast the spell again, or if you dismiss it as an action.
+---
+name: Mending
+groups: [Bard Cantrip, Cleric Cantrip, Druid Cantrip, Sorcerer Cantrip, Wizard Cantrip]
+about:
+  School: Transmutation
+  Casting Time: 1 minute
+  Range: Touch
+  Components: V, S, M (two lodestones)
+  Duration: Instantaneous
+features:
+  Mending: You repair one break or tear of up to 1 foot in any dimension in an object you touch, like a broken link of a chain or a torn cloak, and leave no trace of it. It mends a magic item or a construct, but does not give back its magic.
+---
+name: Message
+groups: [Bard Cantrip, Sorcerer Cantrip, Wizard Cantrip]
+about:
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a short copper wire)
+  Duration: 1 round
+features:
+  Message: You point at a creature in range and whisper a message. Only it hears, and it can whisper back a reply that only you hear. The message goes around corners and through openings, and through a solid barrier if you know the creature and know it is behind the barrier. Magical silence, 1 foot of stone, 1 inch of common metal, a thin sheet of lead or 3 feet of wood stop it.
+---
+name: Minor Illusion
+groups: [Bard Cantrip, Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip]
+about:
+  School: Illusion
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: S, M (some fleece)
+  Duration: 1 minute
+features:
+  Minor Illusion: You make a sound or the image of an object in range. A sound goes from a whisper to a scream, and plays all along or at moments you choose. An image fits in a 5-foot cube, like a chair or a small chest, and makes no sound, light or smell. Anything that passes through the image shows it is an illusion. A creature that uses its action to examine either one sees through it with an Intelligence (Investigation) check against your spell save DC, and the illusion then turns faint for it. The spell ends if you cast it again or dismiss it as an action.
+---
+name: Poison Spray
+groups: [Druid Cantrip, Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip]
+brings: Cantrip Dice
+about:
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 10 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Poison Spray: A puff of noxious gas at a creature you can see in range. It makes a Constitution saving throw, and takes {CantripDice}d12 poison damage on a failure.
+---
+name: Prestidigitation
+groups: [Bard Cantrip, Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip]
+about:
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 10 feet
+  Components: V, S
+  Duration: Up to 1 hour
+features:
+  Prestidigitation: You make one of these small tricks in range, at once unless it says how long it lasts. A harmless effect like sparks, a puff of wind, faint music or an odd smell. A candle, a torch or a small campfire lit or snuffed out. An object of up to 1 cubic foot cleaned or soiled. Up to 1 cubic foot of nonliving material chilled, warmed or flavored for 1 hour. A color, a small mark or a symbol on an object or a surface for 1 hour. A nonmagical trinket or an illusory image that fits in your hand, until the end of your next turn. Up to three of the effects that last can be active at once, and you end one as an action.
+---
+name: Produce Flame
+groups: [Druid Cantrip]
+brings: Cantrip Dice
+about:
+  School: Conjuration
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: 10 minutes
+features:
+  Produce Flame: A flame in your hand sheds bright light in a 10-foot radius and dim light for 10 feet more, and harms neither you nor your gear. When you cast the spell, or as an action later, you can hurl it at a creature within 30 feet, which ends the spell. That is a ranged spell attack, and deals {CantripDice}d8 fire damage on a hit. The spell also ends if you cast it again or dismiss it as an action.
+---
+name: Ray of Frost
+groups: [Sorcerer Cantrip, Wizard Cantrip]
+brings: Cantrip Dice
+about:
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Ray of Frost: A ranged spell attack against a creature. On a hit it takes {CantripDice}d8 cold damage, and its speed drops by 10 feet until the start of your next turn.
+---
+name: Resistance
+groups: [Cleric Cantrip, Druid Cantrip]
+about:
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a tiny cloak)
+  Duration: Concentration, up to 1 minute
+features:
+  Resistance: Once before the spell ends, a willing creature you touch can roll a d4 and add it to a saving throw of its choice, before or after it rolls the save. The spell then ends.
+---
+name: Sacred Flame
+groups: [Cleric Cantrip]
+brings: Cantrip Dice
+about:
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Sacred Flame: Radiance like a flame falls on a creature you can see in range. It makes a Dexterity saving throw, with no benefit from cover, and takes {CantripDice}d8 radiant damage on a failure.
+---
+name: Shillelagh
+groups: [Druid Cantrip]
+about:
+  School: Transmutation
+  Casting Time: 1 bonus action
+  Range: Touch
+  Components: V, S, M (mistletoe, a shamrock leaf and the club or quarterstaff)
+  Duration: 1 minute
+features:
+  Shillelagh: A club or a quarterstaff you hold becomes magical, if it is not already, and its damage die becomes a d8. Your melee attack and damage rolls with it can use your spellcasting ability in place of Strength. The spell ends if you cast it again or let go of the weapon.
+---
+name: Shocking Grasp
+groups: [Sorcerer Cantrip, Wizard Cantrip]
+brings: Cantrip Dice
+about:
+  School: Evocation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Shocking Grasp: A melee spell attack against a creature you try to touch, with advantage if it wears armor made of metal. On a hit it takes {CantripDice}d8 lightning damage, and cannot take reactions until the start of its next turn.
+---
+name: Spare the Dying
+groups: [Cleric Cantrip]
+about:
+  School: Necromancy
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Spare the Dying: A living creature you touch that has 0 hit points becomes stable. It does nothing to undead and constructs.
+---
+name: Thaumaturgy
+groups: [Cleric Cantrip]
+about:
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V
+  Duration: Up to 1 minute
+features:
+  Thaumaturgy: You make one of these minor wonders in range. Your voice booms up to three times as loud for 1 minute. Flames flicker, brighten, dim or change color for 1 minute. Harmless tremors shake the ground for 1 minute. A sound like thunder, the cry of a raven or ominous whispers comes at once from a point you choose. An unlocked door or window flies open or slams shut at once. Your eyes change how they look for 1 minute. Up to three of the effects of 1 minute can be active at once, and you end one as an action.
+---
+name: True Strike
+groups: [Bard Cantrip, Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip]
+about:
+  School: Divination
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: S
+  Duration: Concentration, up to 1 round
+features:
+  True Strike: You point at a target in range and read its defenses. On your next turn you have advantage on your first attack roll against it, if the spell has not ended.
+---
+name: Vicious Mockery
+groups: [Bard Cantrip]
+brings: Cantrip Dice
+about:
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Vicious Mockery: You hurl enchanted insults at a creature you can see in range. If it can hear you, whether it understands or not, it makes a Wisdom saving throw. On a failure it takes {CantripDice}d4 psychic damage, and has disadvantage on its next attack roll before the end of its next turn.
