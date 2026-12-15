@@ -12,6 +12,9 @@ public class Character
     /// <summary>The name of the layer that holds the numbers the player typed in, as the steps of a value show it.</summary>
     public const string Player = "Player";
 
+    // What waits for a layer when the parts are left out.
+    private static readonly ILookup<string, Layer> NoParts = Array.Empty<Layer>().ToLookup(part => part.Name);
+
     private readonly OrderedDictionary<string, string> _about = new();
     private readonly OrderedDictionary<string, double> _entered = new();
     private readonly List<Layer> _layers = new();
@@ -36,7 +39,7 @@ public class Character
     /// <summary>The layers the character got with <see cref="Add"/>, in that order.</summary>
     public IReadOnlyList<Layer> Layers => _layers;
 
-    public Sheet Sheet => _sheet ??= SheetEngine.Settle(Stack().ToList());
+    public Sheet Sheet => _sheet ??= SheetEngine.Settle(Stack());
 
     /// <summary>Every choice the layers ask for, made or not.</summary>
     public IEnumerable<Choice> Choices => Stack().SelectMany(layer => layer.Choices);
@@ -110,6 +113,7 @@ public class Character
     /// <summary>
     /// A race, a class level, a feat, an item, in the order the character got them.
     /// A layer the character has already is refused, unless it stacks.
+    /// One that came with another layer is taken: the character has it once all the same.
     /// </summary>
     public void Add(Layer layer)
     {
@@ -176,6 +180,8 @@ public class Character
 
     // A layer that does not stack is on the character once, however it got there:
     // as its base layer, added by the player, or picked for one of the choices its layers ask.
+    // One that came with another layer is not picked either: the choice has other layers to offer.
+    // It can still be added, since Stack lays it out once: a saved character loads whatever the order of its layers.
     private void RefuseSecondCopy(Layer layer, Choice? answering = null)
     {
         if (layer.Stacks)
@@ -187,6 +193,9 @@ public class Character
         var holder = ChoiceHolding(layer, apartFrom: answering);
         if (holder != null)
             throw new ArgumentException($"'{layer.Name}' is already picked for {holder.Name} of {holder.Source}.");
+
+        if (answering != null && Bringer(layer) is { } bringer)
+            throw new ArgumentException($"'{layer.Name}' already comes with {bringer.Name}.");
     }
 
     // Keeps the answer, unless it is one the choice can never take. See docs/rule-files.md, "Choices".
@@ -213,46 +222,68 @@ public class Character
     }
 
     // The order of docs/rule-files.md, "The sheet is worked out from the layers".
-    private IEnumerable<Layer> Stack()
+    private IReadOnlyList<Layer> Stack()
     {
         // The base layer, the numbers typed in, then the layers as the character got them.
         var layers = new[] { BaseLayer, EnteredByPlayer() }.Concat(_layers).ToList();
-        var waiting = layers.SelectMany(WithPicks).SelectMany(layer => layer.Parts)
+
+        // Laid out a first time without the parts, to find them: a part can wait for a layer that comes before its own.
+        var waiting = LaidOut(layers, NoParts).SelectMany(layer => layer.Parts)
             .ToLookup(part => part.Key, part => part.Value);
 
-        return layers.SelectMany(layer => WithPicksAndParts(layer, waiting));
+        return LaidOut(layers, waiting);
     }
 
-    // A layer, then what was picked for it, then the parts that wait for it, with what was picked for their own choices.
-    // ponytail: a part waits for a layer the player added or picked, not for another part
-    // nor for a layer picked inside a part. Lay the parts out again until nothing joins if a rule needs that.
-    private IEnumerable<Layer> WithPicksAndParts(Layer layer, ILookup<string, Layer> waiting) =>
+    private List<Layer> LaidOut(IReadOnlyList<Layer> layers, ILookup<string, Layer> waiting)
+    {
+        // The layers no layer brings again: those the player added, then every one a layer brought on the way.
+        var had = layers.Select(layer => layer.Name).ToHashSet();
+
+        return layers.SelectMany(layer => WithWhatFollows(layer, waiting, had)).ToList();
+    }
+
+    // A layer, then what comes with it, then the parts that wait for it, each with what comes with it in turn.
+    // This ends because no answer is kept that leads back to the layer that asked.
+    // ponytail: a part waits for a layer the player added or picked, or that one of those brought, not for another part
+    // nor for a layer that came with a part. Lay the parts out again until nothing joins if a rule needs that.
+    private IEnumerable<Layer> WithWhatFollows(Layer layer, ILookup<string, Layer> waiting, HashSet<string> had) =>
     [
         layer,
-        .. PicksOf(layer).SelectMany(pick => WithPicksAndParts(pick, waiting)),
-        .. waiting[layer.Name].SelectMany(WithPicks),
+        .. ComingWith(layer, had).SelectMany(next => WithWhatFollows(next, waiting, had)),
+        .. waiting[layer.Name].SelectMany(part => WithWhatFollows(part, NoParts, had)),
     ];
 
-    // This ends because no answer is kept that leads back to the layer that asked.
-    private IEnumerable<Layer> WithPicks(Layer layer) => [layer, .. PicksOf(layer).SelectMany(WithPicks)];
-
-    private IEnumerable<Layer> PicksOf(Layer asker) =>
-        asker.Choices.SelectMany(Picks).Select(pick => pick with { AskedBy = asker.Source });
+    // What comes with a layer: the layers it brings, then the layers picked for its choices.
+    // A brought layer that does not stack comes once: with the first layer of the stack that brings it,
+    // and not at all when the player added it. So this is asked in the order of the stack, once for each layer.
+    private IEnumerable<Layer> ComingWith(Layer layer, HashSet<string> had) =>
+        layer.Brings.Where(brought => brought.Stacks || had.Add(brought.Name))
+            .Concat(layer.Choices.SelectMany(Picks))
+            .Select(next => next with { CameWith = layer.Source });
 
     private bool LeadsTo(Layer layer, string name) =>
-        layer.Name == name || layer.Choices.SelectMany(Picks).Any(pick => LeadsTo(pick, name));
+        layer.Name == name
+        || layer.Brings.Concat(layer.Choices.SelectMany(Picks)).Any(next => LeadsTo(next, name));
 
     // Add and Choose stop a second copy of a layer that does not stack, but answers are kept for a layer
     // taken off: one can come back holding a layer that was added, or picked for another choice, in the meantime.
+    // And a layer the player adds can bring a layer that an answer holds.
     private bool AnswerFits(Choice choice)
     {
         var picks = Picks(choice).ToList();
-        return picks.Count == PicksAsked(choice)
-            && picks.All(pick => pick.Stacks || (!Added(pick) && ChoiceHolding(pick, apartFrom: choice) == null));
+        return picks.Count == PicksAsked(choice) && picks.All(pick => pick.Stacks || IsOnlyIn(choice, pick));
     }
+
+    // Whether the character has the pick through this choice alone.
+    private bool IsOnlyIn(Choice choice, Layer pick) =>
+        !Added(pick) && Bringer(pick) == null && ChoiceHolding(pick, apartFrom: choice) == null;
 
     // The base layer and the layers the player added: not the picks.
     private bool Added(Layer layer) => _layers.Prepend(BaseLayer).Any(added => added.Name == layer.Name);
+
+    // The layer of the character that brings this one, when one does.
+    private Layer? Bringer(Layer layer) =>
+        Stack().FirstOrDefault(bringer => bringer.Brings.Any(brought => brought.Name == layer.Name));
 
     // One of the choices the character's layers ask that already holds the layer.
     private Choice? ChoiceHolding(Layer layer, Choice? apartFrom) =>

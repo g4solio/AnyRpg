@@ -32,6 +32,7 @@ The decisions become a stack of layers, always in the same order:
 
 - The base layer comes first.
 - A picked layer comes right after the layer that asked for it, and before the next one.
+  So does a layer that another [brings](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#layers-that-come-with-another).
 - The numbers the player typed in are a layer too, named `Player`. Each one adds to its value.
 - Then come the layers the player added, each followed by what was picked for it.
 - A part of a layer that waits for another layer comes after that layer and what was picked for it.
