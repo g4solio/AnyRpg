@@ -22,8 +22,9 @@ choose:
       - Insight Proficiency
       - Religion Proficiency
       - Stealth Proficiency
-features:
-  Proficiencies: Simple weapons and shortswords. One type of artisan's tools or one musical instrument.
+  Tool or Instrument:
+    pick: 1
+    from: [Artisan's Tools Proficiency, Musical Instrument Proficiency]
 ---
 name: Monk
 counts: [Level, MonkLevel]
@@ -48,11 +49,13 @@ levels:
       Monk with another class needs Dexterity 13 and Wisdom 13:
         Classes <= 1 or (Dexterity >= 13 and Wisdom >= 13)
     features:
+      # What the class gives also when it is taken later: the first class adds a tool or an instrument.
+      Proficiencies: Simple weapons and shortswords.
       Unarmored Defense:
         text: Without armor or a shield, your AC is 10 + your Dexterity modifier + your Wisdom modifier.
         if: WearingArmor == 0 and WieldingShield == 0
       Martial Arts:
-        text: With unarmed strikes and monk weapons you can use Dexterity instead of Strength, roll your Martial Arts die for damage, and make one unarmed strike as a bonus action after you attack.
+        text: Without armor or a shield, and with no weapon in hand but monk weapons (shortswords, and simple melee weapons that are neither two-handed nor heavy), your unarmed strikes and monk weapons may use Dexterity instead of Strength, and may deal a d{MartialArtsDie} of damage instead of what they normally deal. Attacking with one of them in the Attack action lets you make one unarmed strike as a bonus action.
         if: WearingArmor == 0 and WieldingShield == 0 and Weapons == MonkWeapons
       Unarmed Strike:
         text: "{signed(MonkWeaponAttack + Proficiency)} to hit, 1d{MonkWeaponDie}{signed(MonkWeaponDamage)} bludgeoning damage."
@@ -68,12 +71,12 @@ levels:
         add: UnarmoredMovement
         if: WearingArmor == 0 and WieldingShield == 0
     features:
-      Ki: You have as many ki points as monk levels. They come back after a short or long rest.
+      Ki: You have {KiPoints} ki points to spend on ki features. They come back after a short or long rest, if you spend 30 minutes of it meditating. Your ki save DC is {KiSaveDC}.
       Flurry of Blows: After the Attack action, spend 1 ki point to make two unarmed strikes as a bonus action.
       Patient Defense: Spend 1 ki point to take the Dodge action as a bonus action.
       Step of the Wind: Spend 1 ki point to Disengage or Dash as a bonus action. Your jump distance is doubled for the turn.
       Unarmored Movement:
-        text: Your speed increases while you wear no armor and wield no shield.
+        text: Your speed increases by {UnarmoredMovement} feet while you wear no armor and wield no shield.
         if: WearingArmor == 0 and WieldingShield == 0
 
   3:
@@ -84,7 +87,7 @@ levels:
         from: Monastic Tradition
     features:
       Monastic Tradition: You commit to a monastic tradition. It grants features at levels 3, 6, 11 and 17.
-      Deflect Missiles: Use your reaction to reduce the damage of a ranged weapon attack that hits you by 1d10 + {DexterityMod + MonkLevel}. If that brings it to 0 you catch the missile, and can spend 1 ki point to throw it back.
+      Deflect Missiles: Use your reaction to reduce the damage of a ranged weapon attack that hits you by 1d10 + {DexterityMod + MonkLevel}. If that brings it to 0, you can catch the missile if it fits in one hand and you have a hand free. As part of the same reaction you can then spend 1 ki point to throw it back as a monk weapon, with proficiency, at range 20/60 and {signed(MonkWeaponAttack + Proficiency)} to hit.
 
   4:
     requires: Monk 3
@@ -107,7 +110,7 @@ levels:
       Attacks: { at_least: 2 }
     features:
       Extra Attack: You can attack twice when you take the Attack action.
-      Stunning Strike: When you hit with a melee weapon attack, you can spend 1 ki point. The target must succeed on a Constitution saving throw or be stunned until the end of your next turn.
+      Stunning Strike: When you hit with a melee weapon attack, you can spend 1 ki point to stun the target until the end of your next turn, unless it makes a DC {KiSaveDC} Constitution saving throw.
 
   6:
     requires: Monk 5
@@ -136,7 +139,10 @@ levels:
   9:
     requires: Monk 8
     features:
-      Unarmored Movement Improvement: On your turn you can move along vertical surfaces and across liquids without falling during the move.
+      # Part of Unarmored Movement, so it holds only without armor or a shield too.
+      Unarmored Movement Improvement:
+        text: While you wear no armor and wield no shield, your move on your turn can go up vertical surfaces and across liquids, and you do not fall or sink until it ends.
+        if: WearingArmor == 0 and WieldingShield == 0
 
   10:
     requires: Monk 9
@@ -170,7 +176,9 @@ levels:
     requires: Monk 13
     sheet:
       UnarmoredMovement: { add: 5 }
-      # Diamond Soul.
+      # Diamond Soul: all six saves, since a monk that is not the first class has none of them.
+      StrengthSaveProficiency: { at_least: 1 }
+      DexteritySaveProficiency: { at_least: 1 }
       ConstitutionSaveProficiency: { at_least: 1 }
       IntelligenceSaveProficiency: { at_least: 1 }
       WisdomSaveProficiency: { at_least: 1 }
@@ -201,10 +209,12 @@ levels:
 
   18:
     requires: Monk 17
+    # Empty Body casts the spell with ki, not with a slot.
+    brings: Astral Projection
     sheet:
       UnarmoredMovement: { add: 5 }
     features:
-      Empty Body: Spend 4 ki points to become invisible for 1 minute, with resistance to all damage except force. Spend 8 ki points to cast Astral Projection without material components.
+      Empty Body: As an action, spend 4 ki points to turn invisible for 1 minute; for that minute you resist every kind of damage except force. For 8 ki points you can cast astral projection, with no material components and without taking anyone else along.
 
   19:
     requires: Monk 18

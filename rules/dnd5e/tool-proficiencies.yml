@@ -1,0 +1,141 @@
+# Proficiency with artisan's tools and with musical instruments, as layers a choice can offer.
+# Feature texts are short summaries, not the original wording.
+# A check with a tool uses whichever ability the task asks for, so the sheet holds no number for it:
+# the feature of each layer says what the proficiency adds.
+
+# The 17 artisan's tools of the SRD 5.1.
+name: Alchemist's Supplies Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Alchemist's Supplies: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Brewer's Supplies Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Brewer's Supplies: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Calligrapher's Supplies Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Calligrapher's Supplies: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Carpenter's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Carpenter's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Cartographer's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Cartographer's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Cobbler's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Cobbler's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Cook's Utensils Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Cook's Utensils: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Glassblower's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Glassblower's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Jeweler's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Jeweler's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Leatherworker's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Leatherworker's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Mason's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Mason's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Painter's Supplies Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Painter's Supplies: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Potter's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Potter's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Smith's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Smith's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Tinker's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Tinker's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Weaver's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Weaver's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+name: Woodcarver's Tools Proficiency
+groups: Artisan's Tools Proficiency
+features:
+  Woodcarver's Tools: You add your proficiency bonus, {Proficiency}, to ability checks you make with them.
+---
+# The 10 musical instruments of the SRD 5.1.
+name: Bagpipes Proficiency
+groups: Musical Instrument Proficiency
+features:
+  Bagpipes: You add your proficiency bonus, {Proficiency}, to ability checks to play music on bagpipes.
+---
+name: Drum Proficiency
+groups: Musical Instrument Proficiency
+features:
+  Drum: You add your proficiency bonus, {Proficiency}, to ability checks to play music on a drum.
+---
+name: Dulcimer Proficiency
+groups: Musical Instrument Proficiency
+features:
+  Dulcimer: You add your proficiency bonus, {Proficiency}, to ability checks to play music on a dulcimer.
+---
+name: Flute Proficiency
+groups: Musical Instrument Proficiency
+features:
+  Flute: You add your proficiency bonus, {Proficiency}, to ability checks to play music on a flute.
+---
+name: Horn Proficiency
+groups: Musical Instrument Proficiency
+features:
+  Horn: You add your proficiency bonus, {Proficiency}, to ability checks to play music on a horn.
+---
+name: Lute Proficiency
+groups: Musical Instrument Proficiency
+features:
+  Lute: You add your proficiency bonus, {Proficiency}, to ability checks to play music on a lute.
+---
+name: Lyre Proficiency
+groups: Musical Instrument Proficiency
+features:
+  Lyre: You add your proficiency bonus, {Proficiency}, to ability checks to play music on a lyre.
+---
+name: Pan Flute Proficiency
+groups: Musical Instrument Proficiency
+features:
+  Pan Flute: You add your proficiency bonus, {Proficiency}, to ability checks to play music on a pan flute.
+---
+name: Shawm Proficiency
+groups: Musical Instrument Proficiency
+features:
+  Shawm: You add your proficiency bonus, {Proficiency}, to ability checks to play music on a shawm.
+---
+name: Viol Proficiency
+groups: Musical Instrument Proficiency
+features:
+  Viol: You add your proficiency bonus, {Proficiency}, to ability checks to play music on a viol.
