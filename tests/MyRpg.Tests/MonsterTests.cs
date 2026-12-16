@@ -311,6 +311,19 @@ public class MonsterTests
         goblin.Sheet["AC"].Should().Be(13);
     }
 
+    // A monster is proficient with the armor and the shield its stat block gives it, and its size Small counts as a Small creature's.
+    [Test]
+    public void GoblinIsProficientWithItsArmorAndSmall()
+    {
+        var goblin = Load("goblin");
+
+        goblin.Sheet["Small"].Should().Be(1);
+        goblin.Sheet["LightArmorProficiency"].Should().Be(1);
+        goblin.Sheet["ShieldProficiency"].Should().Be(1);
+        goblin.FeatureNames().Should().NotContain("Without Proficiency");
+        Load("orc").Sheet["Small"].Should().Be(0, "an orc is Medium");
+    }
+
     // The layer of a monster adds its scores, so two monsters on one sheet add up, and the sheet says so.
     [Test]
     public void OneMonsterOnASheet()

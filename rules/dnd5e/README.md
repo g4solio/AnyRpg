@@ -117,7 +117,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
 - `monsters/monster.yml`: `Monster`, the base layer of a monster, in place of `Base`. It has the abilities, the saves, the skills and the armor class of a character,
-  with a proficiency bonus that follows the challenge rating and hit points that follow the hit dice, and it is proficient with every weapon.
+  with a proficiency bonus that follows the challenge rating and hit points that follow the hit dice, and it is proficient with every weapon and armor, and the shield.
+  It does not bring `Equipment`: a stat block lists all its weapons at once, so no check holds its hands to two, and it has no coins.
   Also the six sizes, `Tiny` to `Gargantuan`, which give the die of the hit dice, and `Experience Points`, whose levels follow the challenge rating.
 - `monsters/`: 22 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
   the owlbear, the gelatinous cube, the mimic, the werewolf, the troll, the medusa, the hydra, the vampire, the adult and the ancient red dragon,
@@ -328,7 +329,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
   An armor worn without proficiency does not stop the spells of the sheet either.
   The resistances, immunities and vulnerabilities of a monster are facts, with `about`.
-- Size: it is a fact of the race, under `about`. The Halfling and the Gnome raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
+- Size: it is a fact of the race, under `about`, and a layer of a monster, `Tiny` to `Gargantuan`, which gives the die of its hit dice.
+  The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
 - Halving a value: exhaustion of level 2 halves the speed, and of level 4 the hit point maximum. No operation halves a value,
   so the sheet keeps the whole numbers and the features say to halve them. Level 5 does put the speed at 0.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
