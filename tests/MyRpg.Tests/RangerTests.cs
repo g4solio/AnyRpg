@@ -80,6 +80,71 @@ public class RangerTests
         ranger.OpenChoices.Should().NotContain(choice => choice.Name == "Favored Enemy");
     }
 
+    // With each favored enemy the ranger learns a language it speaks, if it speaks one. In the SRD no beast, construct or ooze
+    // speaks one of the sixteen languages; among the plants the treant speaks Common, Elvish and Sylvan.
+    [TestCase("Aberration", 1)]
+    [TestCase("Beast", 0)]
+    [TestCase("Celestial", 1)]
+    [TestCase("Construct", 0)]
+    [TestCase("Dragon", 1)]
+    [TestCase("Elemental", 1)]
+    [TestCase("Fey", 1)]
+    [TestCase("Fiend", 1)]
+    [TestCase("Giant", 1)]
+    [TestCase("Humanoid", 1)]
+    [TestCase("Monstrosity", 1)]
+    [TestCase("Ooze", 0)]
+    [TestCase("Plant", 1)]
+    [TestCase("Undead", 1)]
+    public void FavoredEnemyTeachesALanguageIfItSpeaksOne(string kind, int languages)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var ranger = Ranger(1);
+
+        ranger.Choose(ranger.ChoiceNamed("Favored Enemy"), rules.Layer($"{kind} Favored Enemy"));
+
+        ranger.PicksAsked(ranger.ChoiceNamed("Favored Enemy Language")).Should().Be(languages);
+        ranger.OpenChoices.Any(choice => choice.Name == "Favored Enemy Language").Should().Be(languages > 0);
+    }
+
+    // The feature lets the ranger learn what its enemy speaks, so an exotic language needs no table rule.
+    [Test]
+    public void FavoredEnemyLanguageIsAnyOfTheSixteen()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var ranger = Ranger(1);
+        ranger.Choose(ranger.ChoiceNamed("Favored Enemy"), rules.Layer("Fiend Favored Enemy"));
+        var language = ranger.ChoiceNamed("Favored Enemy Language");
+        rules.Options(language).Should().HaveCount(16);
+
+        ranger.Choose(language, rules.Layer("Infernal Language"));
+
+        ranger.FeatureNames().Should().Contain("Infernal");
+        ranger.OpenChoices.Should().NotContain(choice => choice.Name == "Favored Enemy Language");
+    }
+
+    // One choice grows with the enemies. Two humanoid enemies are the same layer twice, and ask for two languages.
+    [Test]
+    public void EachFavoredEnemyAsksForOneMoreLanguage()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var ranger = Ranger(14);
+
+        ranger.Choose(FavoredEnemyOf(ranger, "Ranger 1"), rules.Layer("Humanoid Favored Enemy"));
+        ranger.Choose(FavoredEnemyOf(ranger, "Ranger 6"), rules.Layer("Humanoid Favored Enemy"));
+        ranger.Choose(FavoredEnemyOf(ranger, "Ranger 14"), rules.Layer("Ooze Favored Enemy"));
+
+        ranger.Choices.Where(choice => choice.Name == "Favored Enemy Language").Select(choice => choice.Source).Should().Equal("Ranger 1");
+        ranger.PicksAsked(ranger.ChoiceNamed("Favored Enemy Language")).Should().Be(2);
+    }
+
+    [Test]
+    public void FavoredEnemySaysThePlayerPicksTheLanguage()
+    {
+        Ranger(1).DescriptionOf("Favored Enemy")
+            .Should().EndWith("For each one that speaks a language, you pick one it speaks and learn it.");
+    }
+
     [Test]
     public void FavoredTerrainIsOneOfSeven()
     {
