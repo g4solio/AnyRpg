@@ -319,13 +319,16 @@ public class WeaponTests
     }
 
     // Improved Divine Smite: from Paladin 11 a hit with a melee weapon deals 1d8 radiant damage more, thrown too.
-    // A bow is no melee weapon, and an unarmed strike no weapon. Strength 16 (+3), Dexterity 14 (+2), proficiency 4.
+    // A bow is no melee weapon, and an unarmed strike no weapon. An improvised weapon is a melee weapon when it attacks
+    // within 5 feet, and a ranged one when it is thrown. Strength 16 (+3), Dexterity 14 (+2), proficiency 4.
     [TestCase("Longsword", "Longsword", "+7 to hit, 1d8+3 slashing damage plus 1d8 radiant damage.")]
     [TestCase("Longsword", "Longsword in two hands", "+7 to hit, 1d10+3 slashing damage plus 1d8 radiant damage.")]
     [TestCase("Handaxe", "Handaxe", "+7 to hit, 1d6+3 slashing damage plus 1d8 radiant damage.")]
     [TestCase("Handaxe", "Handaxe thrown", "+7 to hit, 1d6+3 slashing damage plus 1d8 radiant damage.")]
     [TestCase("Longbow", "Longbow", "+6 to hit, 1d8+2 piercing damage.")]
     [TestCase("Longbow", "Unarmed Strike", "+7 to hit, 4 bludgeoning damage.")]
+    [TestCase("Improvised Weapon", "Improvised Weapon", "+3 to hit, 1d4+3 damage plus 1d8 radiant damage.")]
+    [TestCase("Improvised Weapon", "Improvised Weapon thrown", "+2 to hit, 1d4+2 damage.")]
     public void ImprovedDivineSmite(string weapon, string feature, string line)
     {
         var paladin = Paladin(10).With(_rules, weapon);
@@ -359,9 +362,11 @@ public class WeaponTests
 
     // A raging barbarian more nimble than strong: a finesse weapon uses Dexterity, which leaves the rage out of its damage.
     // A second line says what the weapon does with Strength instead: a lower attack, more damage.
+    // Far more nimble, Strength and the rage deal less than Dexterity alone, and no line offers that.
     // Barbarian 1: proficiency 2, rage damage 2.
     [TestCase(14, 16, true, "+5 to hit, 1d8+3 piercing damage.", "+4 to hit, 1d8+4 piercing damage.")]
     [TestCase(14, 16, false, "+5 to hit, 1d8+3 piercing damage.", null)]
+    [TestCase(10, 16, true, "+5 to hit, 1d8+3 piercing damage.", null)]
     [TestCase(16, 16, true, "+5 to hit, 1d8+5 piercing damage.", null)]
     [TestCase(18, 14, true, "+6 to hit, 1d8+6 piercing damage.", null)]
     public void RagingWithAFinesseWeaponSaysWhatStrengthDoes(int strength, int dexterity, bool raging, string rapier, string? withStrength)
@@ -402,6 +407,18 @@ public class WeaponTests
         monk.With(_rules, "Hide Armor");
 
         monk.DescriptionOf("Quarterstaff").Should().Be("+4 to hit, 1d6+4 bludgeoning damage.");
+        monk.FeatureNames().Should().NotContain("Quarterstaff with Strength");
+    }
+
+    // A raging monk far more nimble than strong deals more with Dexterity than with Strength and the rage,
+    // so no line offers Strength. Strength 13 (+1) and rage damage 2, against Dexterity 18 (+4).
+    [Test]
+    public void RagingMonkFarMoreNimbleNeedsNoLineWithStrength()
+    {
+        var monk = Barbarian(strength: 13, dexterity: 18).With(_rules, "Monk 1").With(_rules, "Quarterstaff").With(_rules, "Raging");
+        monk.Set("Wisdom", 13);
+
+        monk.DescriptionOf("Quarterstaff").Should().Be("+6 to hit, 1d6+4 bludgeoning damage.");
         monk.FeatureNames().Should().NotContain("Quarterstaff with Strength");
     }
 

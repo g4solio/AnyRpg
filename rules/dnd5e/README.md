@@ -110,7 +110,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   it says its cost, weight and properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
   A melee weapon that can be thrown has a line for that, a light melee weapon one for the bonus attack while another is held,
   and a heavy weapon says it is too heavy for a Small creature.
-  A light weapon that can be thrown has a line for the bonus attack thrown, and a finesse or monk weapon that uses Dexterity one with Strength, while a rage adds to that.
+  A light weapon that can be thrown has a line for the bonus attack thrown, and a finesse or monk weapon that uses Dexterity one with Strength, while Strength deals more damage, as in a rage.
   Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage.
   And `Unarmed Strike`, the unarmed strike of a character, which only the base rules bring.
   And `Improvised Weapon`, for anything else wielded, and `Silvered Weapon`, added next to the weapon that is silvered.
@@ -311,9 +311,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The bonus attack with a second light weapon reads `BonusAttackFinesseDamage` or `BonusAttackMonkWeaponDamage`: the damage of its kind
   without a positive ability modifier, unless `TwoWeaponFighting` is 1, which the Two-Weapon Fighting style gives.
   Thrown, it reads `BonusAttackThrownFinesseDamage` or `BonusAttackThrownMonkWeaponDamage`, the same from the thrown values.
-  The line with Strength of a finesse or monk weapon reads `MeleeAttack` and `MeleeDamage`, while Dexterity is the better ability and something adds to `MeleeDamage`.
+  The line with Strength of a finesse or monk weapon reads `MeleeAttack` and `MeleeDamage`, while `MeleeDamage` is more than the damage of its line with Dexterity, as in a rage.
   `WeaponDice` is how many times a weapon rolls the dice of the table: 1, and 2 for a Large monster whose stat block doubles them.
-  `RadiantSmiteDice` is 1 from Paladin 11, whose Improved Divine Smite adds 1d8 radiant damage to every line of a melee weapon.
+  `RadiantSmiteDice` is 1 from Paladin 11, whose Improved Divine Smite adds 1d8 radiant damage to every line of a melee weapon, and of an improvised weapon in melee.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
@@ -396,6 +396,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
 - The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
+- A raging barbarian with more Dexterity than Strength: only a finesse or monk weapon in one hand has a line with Strength and the rage.
+  A versatile one in two hands, the bonus attack with a second weapon and the unarmed strike of Martial Arts use Dexterity on the sheet,
+  without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
 - Wild Shape: nothing on the sheet changes in the shape of a beast, where the rules give the druid the Strength, Dexterity, Constitution,
   hit points and speeds of the beast, and no spells until level 18.
   At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
