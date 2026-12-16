@@ -20,8 +20,8 @@ sheet:
   Intelligence: 0
   Wisdom: 0
   Charisma: 0
-  # The highest each score can go. The Barbarian's Primal Champion raises Strength and Constitution,
-  # and an item that sets a score above 20 raises its maximum with it.
+  # The highest each score can go. The Barbarian's Primal Champion raises Strength and Constitution.
+  # An item that sets a score above 20 has to raise the maximum of that score too, or the check below fails.
   StrengthMaximum: 20
   DexterityMaximum: 20
   ConstitutionMaximum: 20

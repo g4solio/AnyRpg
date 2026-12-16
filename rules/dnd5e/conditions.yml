@@ -93,7 +93,8 @@ features:
   Unconscious: You cannot move or speak, and you know nothing of what goes on. You drop what you hold and fall prone. Your Strength and Dexterity saves fail. Attacks against you roll with advantage, and a hit from within 5 feet is a critical hit.
 ---
 # Exhaustion comes in six levels. The player types in ExhaustionLevel, and the character has that level and all below it.
-# The base rules bring this layer, so a character who is not exhausted has none of its levels.
+# The base rules bring this layer to every character: while ExhaustionLevel is 0, none of its levels counts.
+# A long rest with food and drink lowers the level by 1, and the player types in the new one.
 # Levels 2 and 4 halve the speed and the hit point maximum only in words: no operation halves a value,
 # so the sheet keeps the whole numbers. Level 5 does put the speed at 0.
 name: Exhaustion

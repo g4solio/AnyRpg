@@ -23,11 +23,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Feats are an optional rule: a table that plays without them adds `No Feats`, which checks that `Feats` is 0. Each feat adds 1 to it.
 - `conditions.yml`: the fourteen conditions, `Blinded` to `Unconscious`, in the group `Condition`. Each is a layer the character has while it lasts, like `Raging`.
   Those that hold the character in place put `Speed` at 0, and `Paralyzed`, `Petrified`, `Stunned` and `Unconscious` bring `Incapacitated`.
+  `Unconscious` does not bring `Prone`, which lasts after the character wakes up: the player adds `Prone` with it.
   Also `Exhaustion`, whose six levels follow `ExhaustionLevel`, and `Inspiration`, which a character has or not.
 - `hit-dice.yml`: the hit dice, one for each level, and what a short and a long rest do with them. The base rules bring it, and each of its parts joins with the first level of a class, with the size of its dice.
 - `experience.yml`: the experience points each character level needs, in `XPForLevel`. Its levels follow `Level`, and the base rules bring it.
   Also `Levels by Experience`, for a table that gives levels for experience points: it checks that `XP` reaches `XPForLevel`.
-- `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`.
+- `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`, but Deep Speech, which is not written.
   Each is named with `Language`, like `Halfling Language`, since `Halfling` is a race.
 - `tool-proficiencies.yml`: proficiency with the tools a race names: brewer's supplies, mason's tools, smith's tools and tinker's tools.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
@@ -144,7 +145,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
   `StrengthMaximum` to `CharismaMaximum`: the highest each score can go, 20 until something raises it.
-  The Barbarian's Primal Champion raises those of Strength and Constitution to 24, and an item that sets a score above 20 raises its maximum with it.
+  The Barbarian's Primal Champion raises those of Strength and Constitution to 24. An item that sets a score above 20 has to raise the maximum of that score too.
   The checks keep their names, like `Strength is at most 20`, whatever the maximum.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
 - `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
@@ -232,6 +233,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   as does the Draconic Resilience of a sorcerer, so the better one counts.
 - Armor, instruments, and the tools of a class: those proficiencies are only described in words.
   The languages and the tools of a race are layers, which say in words what they let the character do.
+- The permission of the GM for an exotic language: a choice of a language offers all sixteen alike.
+  The groups `Standard Language` and `Exotic Language` tell them apart.
 - A custom background, with another feature, any two skills and any two tools or languages: only the Acolyte is here, as the SRD gives it.
 - Great Weapon Fighting, Protection and Two-Weapon Fighting: only described in words.
 - The bonus attack with a second light weapon: the sheet lists each weapon with its ability modifier on the damage,
