@@ -1124,7 +1124,8 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A text with a colon and a space in it, not in quotes: put the text in quotes | `While scanning a plain scalar value, found invalid mapping.` |
 | A text that starts with `{` and goes on after the `}`, not in quotes: put the text in quotes | `While parsing a block mapping, did not find expected key.` |
 | A text that is only a formula in braces, like `{Level}`, not in quotes: put it in quotes | Under `features`: `unknown key 'Level'; expected one of: text, if.` Under `about`: `expected a value here.` |
-| A `[` or `{` that is not closed before a line indented less than it, like `name: [Base` above `sheet:`: close it | `a '[' or '{' above is not closed before this line.` |
+| A `[` or `{` still open at a line indented no more than the name it is the value of, like `name: [Base` above `sheet:`: close it, or indent that line more | `a '[' or '{' above is still open here: close it, or indent this line more.` |
+| A text that starts with `!` and a tag the YAML reader cannot read, like `!<>`: put the text in quotes | `a '!' at the start of a text makes a YAML tag, and this one cannot be read: put the text in quotes.` |
 | A tab in the indentation: put spaces in its place | `While scanning a mapping, found invalid tab as indentation.` or `While scanning a plain scalar, found a tab character that violate indentation.` |
 | Other YAML that cannot be read | What the YAML reader says. |
 

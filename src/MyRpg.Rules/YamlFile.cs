@@ -28,14 +28,21 @@ internal abstract class YamlFile
         {
             throw new RuleFileException(FileName, LineOf(problem, scanner), problem.Message);
         }
-        // The YAML reader stops at a line indented less than a '[' or a '{' that is still open,
-        // with no word of its own.
+        // Inside a '[' or a '{', every line goes further in than the name it is the value of. The YAML reader
+        // stops at a line that does not, with no word of its own: most often the next name, after a bracket left open.
         // ponytail: it stops the same way at YAML nested more than 100 deep, which no rule file is,
         // and the message names a bracket then too. Tell the two apart if a file ever nests that deep.
         catch (InvalidOperationException problem)
         {
-            throw new RuleFileException(
-                FileName, scanner.CurrentPosition.Line, "a '[' or '{' above is not closed before this line.", problem);
+            throw new RuleFileException(FileName, scanner.CurrentPosition.Line,
+                "a '[' or '{' above is still open here: close it, or indent this line more.", problem);
+        }
+        // It refuses a tag it cannot read, like !<>, with no word of its own either.
+        catch (ArgumentException problem)
+        {
+            throw new RuleFileException(FileName, scanner.CurrentPosition.Line,
+                "a '!' at the start of a text makes a YAML tag, and this one cannot be read: put the text in quotes.",
+                problem);
         }
 
         // YAML reads a --- that ends a file as the start of one more document, with nothing in it.

@@ -344,19 +344,34 @@ public class RuleFileTests
         parsing.Should().Throw<RuleFileException>().WithMessage(problem);
     }
 
-    // The YAML reader stops at a line indented less than a '[' or a '{' that is still open,
-    // and says nothing of its own.
+    // Inside a '[' or a '{', every line goes further in than the name it is the value of.
+    // The YAML reader stops at a line that does not, and says nothing of its own.
     [TestCase("name: [Base\nsheet:\n  Level: 0", 2)]
     [TestCase("name: {Base\nsheet:\n  Level: 0", 2)]
     [TestCase("name: Base\nsheet:\n  Level: { add: 1\n  Speed: 30", 4)]
     [TestCase("name: Base\nsheet:\n  Level: { add: 1,\n  if: Speed > 0 }", 4,
-        Description = "closed, at a line indented less")]
+        Description = "closed on a line indented as the name")]
     public void BracketLeftOpenIsReportedAtTheLineThatFollows(string text, int line)
     {
         var parsing = () => Rulebook.Parse(text);
 
         parsing.Should().Throw<RuleFileException>()
-            .WithMessage($"rules, line {line}: a '[' or '{{' above is not closed before this line.");
+            .WithMessage($"rules, line {line}: a '[' or '{{' above is still open here: " +
+                "close it, or indent this line more.");
+    }
+
+    // A '!' at the start of a text makes a YAML tag, which no rule file needs.
+    // The YAML reader refuses some tags with no word of its own.
+    [TestCase("name: Base\nsheet:\n  Level: !<> 1\n  Speed: 30", 3)]
+    [TestCase("name: Base\nsheet:\n  Level: !<::>\n\n\n  Speed: 30", 3)]
+    [TestCase("name: Base\nsheet:\n  !<> Level: 1\n  Speed: 30", 3)]
+    public void TagTheYamlReaderCannotReadIsAMistake(string text, int line)
+    {
+        var parsing = () => Rulebook.Parse(text);
+
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage($"rules, line {line}: a '!' at the start of a text makes a YAML tag, " +
+                "and this one cannot be read: put the text in quotes.");
     }
 
     // The YAML reader names a tab in the indentation where the mapping or the value before it starts, lines above.
