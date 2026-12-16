@@ -1,0 +1,27 @@
+# The Troll of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+name: Troll
+brings: [Large, Perception Proficiency]
+about:
+  Type: Large giant
+  Alignment: chaotic evil
+  Languages: Giant
+sheet:
+  Monsters: 1
+  CR: 5
+  HitDice: 8
+  Strength: 18
+  Dexterity: 13
+  Constitution: 20
+  Intelligence: 7
+  Wisdom: 9
+  Charisma: 7
+  # Natural armor.
+  ArmorBase: { at_least: 15 }
+  Speed: 30
+  Darkvision: 60
+features:
+  Keen Smell: It has advantage on Wisdom (Perception) checks that rely on smell.
+  Regeneration: It regains 10 hit points at the start of its turn, unless it took acid or fire damage since its last turn. It dies only when it starts its turn at 0 hit points and does not regenerate.
+  Multiattack: It makes three attacks, one with its bite and two with its claws.
+  Bite: "{signed(StrengthMod + Proficiency)} to hit, 1d6{signed(StrengthMod)} piercing damage."
+  Claw: "{signed(StrengthMod + Proficiency)} to hit, 2d6{signed(StrengthMod)} slashing damage."

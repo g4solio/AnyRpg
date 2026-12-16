@@ -1,0 +1,26 @@
+# The Gelatinous Cube of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+name: Gelatinous Cube
+brings: Large
+about:
+  Type: Large ooze
+  Alignment: unaligned
+  Condition Immunities: blinded, charmed, deafened, exhaustion, frightened, prone
+  Senses: blind beyond the reach of its blindsight
+sheet:
+  Monsters: 1
+  CR: 2
+  HitDice: 8
+  Strength: 14
+  Dexterity: 3
+  Constitution: 20
+  Intelligence: 1
+  Wisdom: 6
+  Charisma: 1
+  Speed: 15
+  Blindsight: 60
+features:
+  Ooze Cube: It fills its whole space. A creature that enters it is subject to Engulf, with disadvantage on the saving throw. Creatures inside can be seen, and have total cover. A creature within 5 feet can use its action and a DC 12 Strength check to pull a creature or object out, taking 3d6 acid damage. It holds one Large creature, or up to four Medium or smaller ones.
+  Transparent: While it has neither moved nor attacked, spotting it takes a DC 15 Wisdom (Perception) check, even in plain sight. A creature that walks into it unaware is surprised.
+  # Its damage adds no ability modifier.
+  Pseudopod: "{signed(StrengthMod + Proficiency)} to hit, 3d6 acid damage."
+  Engulf: It moves up to its speed into the spaces of Large or smaller creatures. Each makes a DC {8 + Proficiency + StrengthMod} Dexterity saving throw. On a success the creature may be pushed 5 feet back or aside, or stay and fare as on a failure. On a failure it takes 3d6 acid damage and is engulfed. An engulfed creature cannot breathe, is restrained, moves with the cube, and takes 6d6 acid damage at the start of each of the cube's turns. It escapes with an action and a DC 12 Strength check.

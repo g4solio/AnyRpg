@@ -1,0 +1,25 @@
+# The Ogre of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# Its hide armor is a layer of its character file.
+name: Ogre
+brings: Large
+about:
+  Type: Large giant
+  Alignment: chaotic evil
+  Languages: Common, Giant
+sheet:
+  Monsters: 1
+  CR: 2
+  HitDice: 7
+  Strength: 19
+  Dexterity: 8
+  Constitution: 16
+  Intelligence: 5
+  Wisdom: 7
+  Charisma: 7
+  Speed: 40
+  Darkvision: 60
+features:
+  # Its weapons roll twice the dice of those of the weapon table: the layers of equipment/weapons.yml
+  # would say 1d8 and 1d6, so these two are its own.
+  Greatclub: "{signed(StrengthMod + Proficiency)} to hit, 2d8{signed(StrengthMod)} bludgeoning damage."
+  Javelin: "{signed(StrengthMod + Proficiency)} to hit, reach 5 feet or range 30/120 feet, 2d6{signed(StrengthMod)} piercing damage."

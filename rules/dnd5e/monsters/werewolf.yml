@@ -1,0 +1,56 @@
+# The Werewolf of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# Its true form is humanoid, and its spear is a layer of its character file.
+# Add Werewolf in Hybrid Form or Werewolf in Wolf Form while it has that form, and take the spear off:
+# the spear serves the humanoid form only.
+name: Werewolf
+# Its Perception of +4 counts the proficiency bonus twice.
+brings: [Medium, Perception Proficiency, Perception Expertise, Stealth Proficiency]
+about:
+  Type: Medium humanoid (human, shapechanger)
+  Alignment: chaotic evil
+  Damage Immunities: bludgeoning, piercing and slashing from nonmagical attacks not made with silvered weapons
+  Languages: Common, which it cannot speak in wolf form
+sheet:
+  Monsters: 1
+  CR: 3
+  HitDice: 9
+  Strength: 15
+  Dexterity: 13
+  Constitution: 14
+  Intelligence: 10
+  Wisdom: 11
+  Charisma: 10
+  Speed: 30
+  # Its forms raise these to 1 while it has them: 0 and 0 is its true form.
+  HybridForm: 0
+  WolfForm: 0
+checks:
+  One form at a time: HybridForm + WolfForm <= 1
+features:
+  Shapechanger: As an action it turns into a wolf-humanoid hybrid or a wolf, or back into its true form. Only its armor class changes, and what it wears or carries does not. It takes its true form again when it dies.
+  Keen Hearing and Smell: It has advantage on Wisdom (Perception) checks that rely on hearing or smell.
+  Multiattack:
+    text: It makes two attacks, one with its bite and one with its claws or its spear.
+    if: WolfForm == 0
+  Bite:
+    text: "{signed(StrengthMod + Proficiency)} to hit, 1d8{signed(StrengthMod)} piercing damage. A humanoid it hits makes a DC {8 + Proficiency + ConstitutionMod} Constitution saving throw or is cursed with werewolf lycanthropy."
+    if: HybridForm == 1 or WolfForm == 1
+---
+# The werewolf as a wolf-humanoid hybrid.
+name: Werewolf in Hybrid Form
+requires: Werewolf
+sheet:
+  HybridForm: { at_least: 1 }
+  # Natural armor.
+  ArmorBase: { at_least: 12 }
+features:
+  Claws: "{signed(StrengthMod + Proficiency)} to hit, 2d4{signed(StrengthMod)} slashing damage."
+---
+# The werewolf as a wolf.
+name: Werewolf in Wolf Form
+requires: Werewolf
+sheet:
+  WolfForm: { at_least: 1 }
+  # Natural armor.
+  ArmorBase: { at_least: 12 }
+  Speed: { at_least: 40 }

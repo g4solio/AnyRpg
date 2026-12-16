@@ -1,0 +1,29 @@
+# The Medusa of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# Its shortsword is a layer of its character file. Its longbow poisons too, which the longbow of the weapon table
+# does not say, so the longbow is its own.
+name: Medusa
+brings: [Medium, Deception Proficiency, Insight Proficiency, Perception Proficiency, Stealth Proficiency]
+about:
+  Type: Medium monstrosity
+  Alignment: lawful evil
+  Languages: Common
+sheet:
+  Monsters: 1
+  CR: 6
+  HitDice: 17
+  Strength: 10
+  Dexterity: 15
+  Constitution: 16
+  Intelligence: 12
+  Wisdom: 13
+  Charisma: 15
+  # Natural armor.
+  ArmorBase: { at_least: 15 }
+  Speed: 30
+  Darkvision: 60
+features:
+  Petrifying Gaze: A creature that can see its eyes and starts its turn within 30 feet of it makes a DC {8 + Proficiency + ConstitutionMod} Constitution saving throw, if the medusa can see it and is not incapacitated. Failing by 5 or more petrifies it at once. Any other failure restrains it as it starts to turn to stone, and it saves again at the end of its next turn, petrified on a failure and free on a success. Only greater restoration or other magic ends the petrification. A creature not surprised can avert its eyes at the start of its turn to skip the saving throw, and cannot see the medusa until its next turn. A medusa that sees its own reflection within 30 feet, in bright light, is subject to its own gaze.
+  Multiattack: It makes three melee attacks, one with its snake hair and two with its shortsword, or two ranged attacks with its longbow.
+  # Its hair bites with Dexterity.
+  Snake Hair: "{signed(DexterityMod + Proficiency)} to hit, 1d4{signed(DexterityMod)} piercing damage plus 4d6 poison damage."
+  Longbow: "{signed(DexterityMod + Proficiency)} to hit, range 150/600 feet, 1d8{signed(DexterityMod)} piercing damage plus 2d6 poison damage."

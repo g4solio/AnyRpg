@@ -1,0 +1,38 @@
+# The Shadow of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+name: Shadow
+brings: [Medium, Stealth Proficiency]
+about:
+  Type: Medium undead
+  Alignment: chaotic evil
+  Damage Vulnerabilities: radiant
+  Damage Resistances: acid, cold, fire, lightning, thunder; bludgeoning, piercing and slashing from nonmagical attacks
+  Damage Immunities: necrotic, poison
+  Condition Immunities: exhaustion, frightened, grappled, paralyzed, petrified, poisoned, prone, restrained
+sheet:
+  Monsters: 1
+  CR: 0.5
+  HitDice: 3
+  Strength: 6
+  Dexterity: 14
+  Constitution: 13
+  Intelligence: 6
+  Wisdom: 10
+  Charisma: 8
+  Speed: 40
+  Darkvision: 60
+features:
+  Amorphous: It moves through a space as narrow as 1 inch without squeezing.
+  # In the dark its Stealth counts the proficiency bonus twice: +4 becomes +6.
+  Shadow Stealth: In dim light or darkness it can take the Hide action as a bonus action, and its Stealth is {signed(Stealth + Proficiency)}.
+  Sunlight Weakness: In sunlight it has disadvantage on attack rolls, ability checks and saving throws.
+  # It strikes with Dexterity: the stat block gives +4, where Strength would give +0.
+  Strength Drain: "{signed(DexterityMod + Proficiency)} to hit, 2d6{signed(DexterityMod)} necrotic damage, and the Strength of the target drops by 1d4 until it finishes a short or long rest. A target whose Strength drops to 0 dies. A humanoid that is not evil and dies of it rises as a new shadow 1d4 hours later."
+---
+# What a shadow's Strength Drain leaves on the creature it hits, a character or a monster.
+# Add the layer once for each point of Strength lost, and take them off when the creature finishes a short or long rest.
+name: Strength Drained
+stacks: true
+sheet:
+  Strength: { add: -1 }
+checks:
+  A creature at Strength 0 dies: Strength >= 1

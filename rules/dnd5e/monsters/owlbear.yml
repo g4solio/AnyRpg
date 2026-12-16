@@ -1,0 +1,25 @@
+# The Owlbear of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+name: Owlbear
+brings: [Large, Perception Proficiency]
+about:
+  Type: Large monstrosity
+  Alignment: unaligned
+sheet:
+  Monsters: 1
+  CR: 3
+  HitDice: 7
+  Strength: 20
+  Dexterity: 12
+  Constitution: 17
+  Intelligence: 3
+  Wisdom: 12
+  Charisma: 7
+  # Natural armor.
+  ArmorBase: { at_least: 13 }
+  Speed: 40
+  Darkvision: 60
+features:
+  Keen Sight and Smell: It has advantage on Wisdom (Perception) checks that rely on sight or smell.
+  Multiattack: It makes two attacks, one with its beak and one with its claws.
+  Beak: "{signed(StrengthMod + Proficiency)} to hit, 1d10{signed(StrengthMod)} piercing damage."
+  Claws: "{signed(StrengthMod + Proficiency)} to hit, 2d8{signed(StrengthMod)} slashing damage."
