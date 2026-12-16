@@ -27,7 +27,8 @@ choose:
       - Perception Proficiency
       - Survival Proficiency
 features:
-  Proficiencies: All armor and shields. Simple and martial weapons.
+  # What every fighter is proficient with comes with Fighter 1.
+  Heavy Armor: You are proficient with heavy armor.
 ---
 name: Fighter
 counts: [Level, FighterLevel]
@@ -47,15 +48,18 @@ levels:
         pick: 1
         from: Fighting Style
     features:
+      # What the class gives also when it is taken later: the first class adds heavy armor.
+      Proficiencies: Light and medium armor, and shields. Simple and martial weapons.
       Fighting Style: You adopt one style of fighting as your specialty.
       Second Wind: As a bonus action, regain 1d10 + {FighterLevel} hit points. Once per short or long rest.
 
   2:
     requires: Fighter 1
     sheet:
+      # Uses between short or long rests. Fighter 17 adds the second.
       ActionSurgeUses: 1
     features:
-      Action Surge: On your turn you can take one more action. Once per short or long rest, and twice from level 17, though only once in the same turn.
+      Action Surge: On your turn you can take one more action, though only once in the same turn. The number of uses between short or long rests is {ActionSurgeUses}.
 
   3:
     requires: Fighter 2
@@ -80,9 +84,10 @@ levels:
   5:
     requires: Fighter 4
     sheet:
+      # Three from Fighter 11, and four at Fighter 20.
       Attacks: { at_least: 2 }
     features:
-      Extra Attack: You can attack twice when you take the Attack action. Three times from level 11, and four times at level 20.
+      Extra Attack: The Attack action on your turn gives you {Attacks} attacks, not one.
 
   6:
     requires: Fighter 5
@@ -112,9 +117,10 @@ levels:
   9:
     requires: Fighter 8
     sheet:
+      # Uses between long rests. Fighter 13 and 17 add one each.
       IndomitableUses: 1
     features:
-      Indomitable: You can reroll a saving throw you fail, and must use the new roll. Once per long rest, twice from level 13 and three times from level 17.
+      Indomitable: You can reroll a saving throw you fail, and must use the new roll. The number of uses between long rests is {IndomitableUses}.
 
   10:
     requires: Fighter 9

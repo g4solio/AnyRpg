@@ -179,12 +179,12 @@ public class DruidTests
         var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Cleric")
             .WithLevels(rules, "Cleric", 1).WithLevels(rules, "Druid", 1);
 
-        character.Sheet.Features.Where(feature => feature.Name.EndsWith("Proficiencies"))
-            .Select(feature => $"{feature.Source}: {feature.Name}: {feature.Description}")
+        character.Sheet.Features.Where(feature => feature.Name == "Proficiencies")
+            .Select(feature => $"{feature.Source}: {feature.Description}")
             .Should().Equal(
-                "Cleric as first class: Proficiencies: Simple weapons.",
-                "Cleric 1: Armor Proficiencies: Light and medium armor, and shields.",
-                "Druid 1: Armor Proficiencies: Light and medium armor, and shields, none of them made of metal.");
+                "Cleric 1: Light and medium armor, and shields.",
+                "Druid 1: Light and medium armor, and shields, none of them made of metal.");
+        character.FeatureNames().Should().Contain("Simple Weapons").And.NotContain("Weapons and Herbalism Kit");
         character.Sheet.ValueOrZero("ScimitarProficiency").Should().Be(0, "only a druid as first class has the scimitar");
     }
 

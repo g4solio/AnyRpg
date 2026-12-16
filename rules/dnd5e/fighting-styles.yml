@@ -26,7 +26,9 @@ features:
 name: Great Weapon Fighting Style
 groups: Fighting Style
 features:
-  Great Weapon Fighting: With a melee weapon held in two hands you can reroll a 1 or 2 on a damage die, and must use the new roll.
+  Great Weapon Fighting:
+    text: With a two-handed or versatile melee weapon held in two hands you can reroll a 1 or 2 on a damage die, and must use the new roll.
+    if: MeleeWeaponInTwoHands == 1
 ---
 name: Protection Fighting Style
 groups: Fighting Style
@@ -38,6 +40,9 @@ features:
 name: Two-Weapon Fighting Style
 groups: Fighting Style
 sheet:
+  # The bonus attack with a second light melee weapon adds the ability modifier to its damage: see Weapon Attacks.
   TwoWeaponFighting: { at_least: 1 }
 features:
-  Two-Weapon Fighting: You add your ability modifier to the damage of the attack you make with your second weapon.
+  Two-Weapon Fighting:
+    text: You add your ability modifier to the damage of the bonus attack you make with your second light melee weapon.
+    if: LightMeleeWeapons >= 2

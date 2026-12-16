@@ -31,6 +31,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`, but Deep Speech, which is not written.
   Each is named with `Language`, like `Halfling Language`, since `Halfling` is a race.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
+  Its level 18 brings astral projection, which Empty Body casts with ki.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
 - `classes/champion.yml`: the Fighter's martial archetype. It is in the group `Martial Archetype`, and its parts join with Fighter 3, 7, 10, 15 and 18.
@@ -102,7 +103,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/tools.yml`: the 35 tools, in the group `Tool`, and `Artisan's Tools`, `Gaming Set` or `Musical Instrument`. Each stacks, and says what proficiency adds with it.
   A musical instrument says too that a bard casts through it, as through a spellcasting focus.
   Also the proficiency with each tool and with the vehicles of land and of water, in the group `Tool Proficiency`: `Thieves' Tools Proficiency`, `Land Vehicles Proficiency`, and so on.
-  The classes and the races bring them, the Dwarf's choice of a tool offers three of them, and the Bard's choices offer the group `Musical Instrument Proficiency`.
+  The classes and the races bring them, and the Dwarf's choice of a tool offers three of them.
+  The Bard's choices offer the group `Musical Instrument Proficiency`, and the Monk's that group and `Artisan's Tools Proficiency`.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
   The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency adds to control them.
 - `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
@@ -162,6 +164,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Skills | each layer of the group `First Class` | two of the skills of that class; three for the Ranger, four for the Rogue, and any three for the Bard |
 | Musical Instruments | `Bard as first class` | three of the group `Musical Instrument Proficiency` |
 | Skill, Musical Instrument | `Bard 1`, when the Bard is not the first class | one of the group `Skill Proficiency`, and one of the group `Musical Instrument Proficiency` |
+| Tool or Instrument | `Monk as first class` | one of the groups `Artisan's Tools Proficiency` and `Musical Instrument Proficiency` |
 | Subrace | `Dwarf` | the group `Dwarf Subrace`: `Hill Dwarf` |
 | Subrace | `Elf` | the group `Elf Subrace`: `High Elf` |
 | Subrace | `Halfling` | the group `Halfling Subrace`: `Lightfoot` |
@@ -260,6 +263,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `LandVehiclesProficiency` and `WaterVehiclesProficiency` the same.
 - `CP`, `SP`, `EP`, `GP` and `PP`: the coins, as typed in.
 - `Weapons` counts the weapons wielded, `MonkWeapons` the monk weapons among them, and `LightMeleeWeapons` the light melee weapons.
+  `MeleeWeaponInTwoHands` is 1 while a melee weapon can be held in two hands: a two-handed one, or a versatile one held alone, without a shield.
   `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
   like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
 - What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
@@ -359,12 +363,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
   as does the Draconic Resilience of a sorcerer, so the better one counts.
-- The tool or instrument a monk picks as the first class: only described in words. Its layers are in `equipment/tools.yml`, but no choice offers them.
 - Languages are layers, and what a language lets the character do is only described in words.
 - The permission of the GM for an exotic language: a choice of a language offers all sixteen alike.
   The groups `Standard Language` and `Exotic Language` tell them apart.
 - A custom background, with another feature, any two skills and any two tools or languages: only the Acolyte is here, as the SRD gives it.
-- Great Weapon Fighting and Protection: only described in words.
+- Great Weapon Fighting and Protection: only described in words. Each is listed while its weapon or its shield is held.
 - The bonus attack with a second light weapon that is thrown: the sheet has the bonus attack in melee only.
 - Gear, a tool or a focus held in a hand takes none on the sheet: only the weapons and the shield count in `Hands`.
 - The properties of a weapon other than the ability it uses, the hands it takes, light, thrown and heavy, like range, reach, loading and ammunition: only described in words, with `about`.
@@ -389,10 +392,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   whose cards can destroy the magic items the character wears or carries, give or take experience, or raise a score past 20.
 - The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
   they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
-- A druid in armor or with a shield of metal: nothing checks it. The armor proficiencies of the druid say in words that it wears none.
+- A druid in armor or with a shield of metal: nothing checks it. The `Proficiencies` of Druid 1 say in words that it wears none.
 - Multiclassing: what a class gives only when it is not the first one, like the skill of a ranger or a rogue taken later.
   Its weapons and its armor follow the rules: each class brings with its first level what it gives also when it is taken later,
-  and the rest only as the first class. The Bard asks a bard taken later for its skill and its musical instrument.
+  and the rest only as the first class. The Bard asks a bard taken later for its skill and its musical instrument, and the Monk asks only the first class for its tool or instrument.
   The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.

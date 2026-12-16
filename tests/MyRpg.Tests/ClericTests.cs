@@ -143,12 +143,12 @@ public class ClericTests
         var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Druid")
             .WithLevels(rules, "Druid", 1).WithLevels(rules, "Cleric", 1);
 
-        character.Sheet.Features.Where(feature => feature.Name.EndsWith("Proficiencies"))
-            .Select(feature => $"{feature.Source}: {feature.Name}: {feature.Description}")
+        character.Sheet.Features.Where(feature => feature.Name == "Proficiencies")
+            .Select(feature => $"{feature.Source}: {feature.Description}")
             .Should().Equal(
-                "Druid as first class: Proficiencies: Clubs, daggers, darts, javelins, maces, quarterstaffs, scimitars, sickles, slings and spears. Herbalism kit.",
-                "Druid 1: Armor Proficiencies: Light and medium armor, and shields, none of them made of metal.",
-                "Cleric 1: Armor Proficiencies: Light and medium armor, and shields.");
+                "Druid 1: Light and medium armor, and shields, none of them made of metal.",
+                "Cleric 1: Light and medium armor, and shields.");
+        character.FeatureNames().Should().Contain("Weapons and Herbalism Kit").And.NotContain("Simple Weapons");
         character.Sheet["SimpleWeaponProficiency"].Should().Be(0, "only a cleric as first class has the simple weapons");
     }
 

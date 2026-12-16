@@ -24,8 +24,8 @@ choose:
       - Persuasion Proficiency
       - Religion Proficiency
 features:
-  # The armor is in Cleric 1, since a cleric taken later has it too.
-  Proficiencies: Simple weapons.
+  # What every cleric is proficient with comes with Cleric 1.
+  Simple Weapons: You are proficient with simple weapons.
 ---
 name: Cleric
 # Its levels count for the spell slots too: every class that casts reads them from one table.
@@ -61,7 +61,8 @@ levels:
         pick: ClericSpellsPrepared
         from: Cleric Spell List
     features:
-      Armor Proficiencies: Light and medium armor, and shields.
+      # What the class gives also when it is taken later: the first class adds the simple weapons.
+      Proficiencies: Light and medium armor, and shields.
       Spellcasting: You cast cleric spells with Wisdom. Your spell save DC is {ClericSpellSaveDC} and your spell attack bonus is {ClericSpellAttack}. You know {ClericCantrips} cantrips and prepare {ClericSpellsPrepared} spells from the cleric list after a long rest. A prepared spell marked ritual can also be cast as a ritual. A holy symbol can be your spellcasting focus.
       Divine Domain: You choose a domain of your deity. It grants features at levels 1, 2, 6, 8 and 17.
 

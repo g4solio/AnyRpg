@@ -38,8 +38,8 @@ choose:
       - Religion Proficiency
       - Survival Proficiency
 features:
-  # The armor is in Druid 1, since a druid taken later has it too.
-  Proficiencies: Clubs, daggers, darts, javelins, maces, quarterstaffs, scimitars, sickles, slings and spears. Herbalism kit.
+  # What every druid is proficient with comes with Druid 1.
+  Weapons and Herbalism Kit: You are proficient with clubs, daggers, darts, javelins, maces, quarterstaffs, scimitars, sickles, slings and spears, and with the herbalism kit.
 ---
 name: Druid
 # Its levels count for the spell slots too: every class that casts reads them from one table.
@@ -73,7 +73,8 @@ levels:
         pick: DruidSpellsPrepared
         from: Druid Spell List
     features:
-      Armor Proficiencies: Light and medium armor, and shields, none of them made of metal.
+      # What the class gives also when it is taken later: the first class adds the weapons and the herbalism kit.
+      Proficiencies: Light and medium armor, and shields, none of them made of metal.
       Druidic: You know the secret language of the druids, and can leave hidden messages in it. Others notice such a message with a DC 15 Wisdom (Perception) check, and need magic to read it.
       Spellcasting: You cast druid spells with Wisdom. Your spell save DC is {DruidSpellSaveDC} and your spell attack bonus is {DruidSpellAttack}. You know {DruidCantrips} cantrips and prepare {DruidSpellsPrepared} spells from the druid list after a long rest. A prepared spell marked ritual can also be cast as a ritual. A druidic focus can be your spellcasting focus.
 
