@@ -23,6 +23,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/wizard.yml`: the Wizard, levels 1 to 20, and `Wizard as first class`. Its spellcasting is numbers: cantrips known, spells prepared, save DC and attack bonus. Its levels count in `CasterLevel`, and its first level brings `Spell Slots` and asks for the cantrips.
 - `classes/school-of-evocation.yml`: the Wizard's arcane tradition. It is in the group `Arcane Tradition`, and its parts join with Wizard 2, 6, 10 and 14.
 - `classes/barbarian.yml`: the Barbarian, levels 1 to 20, and `Barbarian as first class`.
+  Also `Raging`, the layer a barbarian has while a rage lasts. It requires `Barbarian 1`: without it, the sheet lists it with the failed checks.
 - `classes/path-of-the-berserker.yml`: the Barbarian's primal path. It is in the group `Primal Path`, and its parts join with Barbarian 3, 6, 10 and 14.
 - `classes/rogue.yml`: the Rogue, levels 1 to 20, and `Rogue as first class`. Also `Thieves' Tools Expertise`, which the Rogue's Expertise offers next to the skills.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
@@ -69,6 +70,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Fighter 3: Requires Fighter 2`.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
+- Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
 - Answer the choices the layers ask:
 
 | Choice | Asked by | Offers |
@@ -128,6 +130,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
 - What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
   `FinesseAttack` and `FinesseDamage`, `RangedAttack` and `RangedDamage`, and `MonkWeaponAttack` and `MonkWeaponDamage`, which the unarmed strike uses too.
+  A finesse weapon takes those of a melee weapon where Strength is the better ability, else the Dexterity modifier,
+  and a monk weapon those of a finesse weapon with Martial Arts, else those of a melee weapon: the attack and the damage use one ability.
+  `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee weapon or an unarmed strike whose attack uses Strength.
   `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield, else 0.
   `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
@@ -172,9 +177,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   and so is thaumaturgy for a tiefling, who has it already. The player picks another.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
-- A rage, while it lasts: the sheet has how often a barbarian rages and the damage a rage adds, not whether it is raging now.
+- How long a rage lasts, and what ends it: the player takes `Raging` off.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
-  The damage of a rage is not on the weapons' lines either.
+- What holds only in a rage, like Relentless Rage, Frenzy and Mindless Rage, is listed whether the barbarian rages or not.
+  The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
+- A raging barbarian with more Dexterity than Strength: a finesse weapon, and a monk weapon with Martial Arts, use Dexterity on the sheet,
+  without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
   as does the Draconic Resilience of a sorcerer, so the better one counts.
 - Proficiencies that are not numbers: armor, tools, instruments and languages are only described in words.
@@ -184,6 +192,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Hands: nothing checks how many weapons and shields a character holds, or that a two-handed weapon leaves no hand for a shield.
   The lance counts as held in one hand, as it is when mounted.
 - The properties of a weapon other than the ability it uses and the hands it takes, like range, reach and ammunition: only described in words, with `about`.
+- A thrown weapon has one line, its melee one, which adds the damage of a rage. Thrown, it makes a ranged attack, which a rage adds nothing to.
 - A monk who wields a weapon that is no monk weapon: the rules take Martial Arts away, and the sheet does not. Armor or a shield does take it away.
 - Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
 - Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.

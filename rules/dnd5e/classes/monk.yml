@@ -41,10 +41,8 @@ levels:
         if: WearingArmor == 0 and WieldingShield == 0
       # The sides of the die: 4 is a d4.
       MartialArtsDie: 4
-      # Martial Arts, without armor or a shield: a monk weapon and an unarmed strike can use Dexterity,
-      # as a finesse weapon does, and roll the Martial Arts die.
-      MonkWeaponAttack: { at_least: FinesseAttack, if: WearingArmor == 0 and WieldingShield == 0 }
-      MonkWeaponDamage: { at_least: FinesseDamage, if: WearingArmor == 0 and WieldingShield == 0 }
+      # Martial Arts, without armor or a shield: a monk weapon and an unarmed strike roll the Martial Arts die,
+      # and can use Dexterity, as a finesse weapon does: see Weapon Attacks.
       MonkWeaponDie: { at_least: MartialArtsDie, if: WearingArmor == 0 and WieldingShield == 0 }
     checks:
       Monk with another class needs Dexterity 13 and Wisdom 13:
