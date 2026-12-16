@@ -1,11 +1,12 @@
 # The Warlock of the System Reference Document 5.1.
-# Feature texts are short summaries, not the original wording. The spells and the invocations themselves are not here.
+# Feature texts are short summaries, not the original wording. The spells themselves are not here.
 
 # What the Warlock gives only as the class a character starts with. The base rules ask for it.
 name: Warlock as first class
 groups: First Class
 # The class a character starts with is one it has the first level of.
 requires: Warlock 1
+# Its proficiencies come with Warlock 1, since a warlock taken as a later class gets the same ones.
 sheet:
   FirstClasses: 1
   # The whole d8 at first level, in place of the 5 of any other level.
@@ -23,8 +24,6 @@ choose:
       - Investigation Proficiency
       - Nature Proficiency
       - Religion Proficiency
-features:
-  Proficiencies: Light armor. Simple weapons.
 ---
 name: Warlock
 # Pact Magic is not the Spellcasting of the other classes. A warlock has slots of its own:
@@ -32,8 +31,9 @@ name: Warlock
 counts: [Level, WarlockLevel]
 levels:
   1:
-    # The weapon proficiencies, which the class gives also when it is taken later.
-    brings: Simple Weapon Proficiency
+    # The proficiencies, which the class gives also when it is taken later: the simple weapons here,
+    # and light armor in words. Pact Magic says what the pact slots do next to the Spellcasting of another class.
+    brings: [Simple Weapon Proficiency, Pact Magic]
     sheet:
       Classes: 1
       # Hit die d8: 5 (the fixed value) for each level.
@@ -63,8 +63,9 @@ levels:
         pick: WarlockSpellsKnown
         from: Warlock Spell List
     features:
+      Proficiencies: Light armor. Simple weapons.
       Otherworldly Patron: You have made a pact with a being of another plane. It grants features at levels 1, 6, 10 and 14.
-      Pact Magic: You cast warlock spells with Charisma. Your spell save DC is {WarlockSpellSaveDC} and your spell attack bonus is {WarlockSpellAttack}. You know {WarlockCantrips} cantrips and {WarlockSpellsKnown} warlock spells. The number of your spell slots is {PactSlots}. All of them are of spell level {PactSlotLevel}, and they come back after a short or long rest. When you gain a warlock level you can replace one spell you know with another.
+      Pact Magic: You cast warlock spells with Charisma. Your spell save DC is {WarlockSpellSaveDC} and your spell attack bonus is {WarlockSpellAttack}. You know {WarlockCantrips} cantrips and {WarlockSpellsKnown} warlock spells. The number of your spell slots is {PactSlots}. All of them are of spell level {PactSlotLevel}, and they come back after a short or long rest. When you gain a warlock level you can replace one spell you know with another. You can use an arcane focus for your warlock spells.
 
   2:
     requires: Warlock 1
@@ -72,8 +73,13 @@ levels:
       WarlockSpellsKnown: { at_least: 3 }
       PactSlots: { at_least: 2 }
       WarlockInvocations: { at_least: 2 }
+    # As many as the table gives: the choice opens again at each level that raises the number.
+    choose:
+      Eldritch Invocations:
+        pick: WarlockInvocations
+        from: Eldritch Invocation
     features:
-      Eldritch Invocations: You know {WarlockInvocations} eldritch invocations, pieces of forbidden knowledge that give you a lasting magical ability. When you gain a warlock level you can replace one with another that you could learn at that level.
+      Eldritch Invocations: You know {WarlockInvocations} eldritch invocations, pieces of forbidden knowledge that give you a lasting magical ability. An invocation with a prerequisite needs it, and a level it asks for is a warlock level. When you gain a warlock level you can replace one with another that you could learn at that level.
 
   3:
     requires: Warlock 2
@@ -246,6 +252,15 @@ levels:
     features:
       Eldritch Master: Once per long rest, you spend 1 minute asking your patron for aid and regain all the spell slots of your Pact Magic.
 ---
+# What Pact Magic does next to the Spellcasting of another class. Warlock 1 brings it, and its part joins
+# once that class brings the spell slots of the table. The sheet keeps the two kinds of slots apart:
+# the pact slots come back after a short or long rest, the others after a long one.
+name: Pact Magic
+with:
+  Spell Slots:
+    features:
+      Pact Magic and Spellcasting: You can cast the spells your other classes know or prepare with your pact slots, and the warlock spells you know with the spell slots of your other classes.
+---
 # The three pact boons, as layers the Warlock's choice offers.
 name: Pact of the Chain
 groups: Pact Boon
@@ -254,11 +269,9 @@ brings: Find Familiar
 features:
   Pact of the Chain: You learn the spell find familiar and cast it as a ritual, without counting it among the spells you know. Your familiar can also be an imp, a pseudodragon, a quasit or a sprite. When you take the Attack action you can give up one attack to let it make one of its own with its reaction.
 ---
+# The proficiency with the pact weapon comes with Pact Weapon, while the weapon is in hand.
 name: Pact of the Blade
 groups: Pact Boon
-sheet:
-  # The pact weapon takes the form of any melee weapon. The simple ones the warlock is proficient with already.
-  MartialMeleeProficiency: { at_least: 1 }
 features:
   Pact of the Blade: As an action you make a melee weapon of the form you choose appear in your hand. You are proficient with it, and it counts as magical. It is gone if it is more than 5 feet from you for 1 minute, if you make another, or if you die. With a ritual of 1 hour you can make a magic weapon your pact weapon in its place.
 ---
@@ -271,3 +284,224 @@ choose:
     from: [Bard Cantrip, Cleric Cantrip, Druid Cantrip, Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip]
 features:
   Pact of the Tome: Your patron gives you a Book of Shadows. You pick three cantrips from the lists of any classes. While the book is on you, you cast them at will as warlock spells, without counting them among the cantrips you know. If you lose the book, a ritual of 1 hour gets you another.
+---
+# A warlock of the Pact of the Blade while its pact weapon is in hand: the player adds it next to the weapon
+# when the weapon appears, and takes it off when it is gone, like Raging.
+name: Pact Weapon
+requires: Pact of the Blade
+sheet:
+  # The pact weapon takes the form of any melee weapon. The simple ones the warlock is proficient with already.
+  MartialMeleeProficiency: { at_least: 1 }
+  # The attacks of the Attack action with the pact weapon. Thirsting Blade raises it to 2,
+  # which does not add to Extra Attack: the better of the two counts.
+  PactWeaponAttacks: { at_least: 1 }
+  Attacks: { at_least: PactWeaponAttacks }
+features:
+  Pact Weapon: Your pact weapon is in your hand. You are proficient with it, and it counts as magical.
+---
+# The 32 eldritch invocations, as layers the Warlock's choice offers from level 2.
+# An invocation with a prerequisite requires it: a warlock level, a pact boon or the cantrip eldritch blast.
+# The choice offers them all, and the sheet lists one picked without its prerequisite with the failed checks.
+# An invocation that casts a spell names it in words: the layer of the spell would keep a class from picking it.
+name: Agonizing Blast
+groups: Eldritch Invocation
+requires: Eldritch Blast
+features:
+  Agonizing Blast: Each beam of your eldritch blast that hits deals 1d10{signed(CharismaMod)} force damage.
+---
+name: Armor of Shadows
+groups: Eldritch Invocation
+features:
+  Armor of Shadows: You can cast mage armor on yourself at will, without a spell slot or material components.
+---
+name: Ascendant Step
+groups: Eldritch Invocation
+requires: Warlock 9
+features:
+  Ascendant Step: You can cast levitate on yourself at will, without a spell slot or material components.
+---
+name: Beast Speech
+groups: Eldritch Invocation
+features:
+  Beast Speech: You can cast speak with animals at will, without a spell slot.
+---
+# A class that offers one of the two cannot have it picked again: its choice opens again, for another skill.
+name: Beguiling Influence
+groups: Eldritch Invocation
+brings: [Deception Proficiency, Persuasion Proficiency]
+features:
+  Beguiling Influence: You are proficient in Deception and Persuasion.
+---
+name: Bewitching Whispers
+groups: Eldritch Invocation
+requires: Warlock 7
+features:
+  Bewitching Whispers: Once per long rest you can cast compulsion with a warlock spell slot.
+---
+name: Book of Ancient Secrets
+groups: Eldritch Invocation
+requires: Pact of the Tome
+choose:
+  # The spells of 1st level that are rituals, from the lists of all the classes.
+  # They are not counted among the spells the warlock knows.
+  Rituals:
+    pick: 2
+    from:
+      - Alarm
+      - Comprehend Languages
+      - Detect Magic
+      - Detect Poison and Disease
+      - Find Familiar
+      - Floating Disk
+      - Identify
+      - Illusory Script
+      - Purify Food and Drink
+      - Speak with Animals
+      - Unseen Servant
+features:
+  Book of Ancient Secrets: Your Book of Shadows holds two 1st-level ritual spells of any class, which do not count among the spells you know. With the book in hand you cast them as rituals, and only so, unless you learn them another way. You can also cast as a ritual any warlock spell you know that is a ritual. You can copy into the book other ritual spells you find, of up to level {ceiling(WarlockLevel / 2)}, for 2 hours and 50 gp for each level of the spell.
+---
+name: Chains of Carceri
+groups: Eldritch Invocation
+requires: [Warlock 15, Pact of the Chain]
+features:
+  Chains of Carceri: You can cast hold monster at will on a celestial, a fiend or an elemental, without a spell slot or material components. You cannot use it on the same creature again before a long rest.
+---
+name: Devil's Sight
+groups: Eldritch Invocation
+features:
+  Devil's Sight: You see normally in darkness, magical or not, out to 120 feet.
+---
+name: Dreadful Word
+groups: Eldritch Invocation
+requires: Warlock 7
+features:
+  Dreadful Word: Once per long rest you can cast confusion with a warlock spell slot.
+---
+name: Eldritch Sight
+groups: Eldritch Invocation
+features:
+  Eldritch Sight: You can cast detect magic at will, without a spell slot.
+---
+name: Eldritch Spear
+groups: Eldritch Invocation
+requires: Eldritch Blast
+features:
+  Eldritch Spear: Your eldritch blast has a range of 300 feet.
+---
+name: Eyes of the Rune Keeper
+groups: Eldritch Invocation
+features:
+  Eyes of the Rune Keeper: You can read any writing.
+---
+name: Fiendish Vigor
+groups: Eldritch Invocation
+features:
+  Fiendish Vigor: You can cast false life on yourself at will as a 1st-level spell, without a spell slot or material components.
+---
+name: Gaze of Two Minds
+groups: Eldritch Invocation
+features:
+  Gaze of Two Minds: As an action you touch a willing humanoid and perceive through its senses until the end of your next turn, blinded and deafened to your own surroundings, but with its special senses. While it is on your plane, you can spend your action on each later turn to keep the link one turn more.
+---
+name: Lifedrinker
+groups: Eldritch Invocation
+requires: [Warlock 12, Pact of the Blade]
+features:
+  Lifedrinker: A creature your pact weapon hits takes {max(1, CharismaMod)} more necrotic damage.
+---
+name: Mask of Many Faces
+groups: Eldritch Invocation
+features:
+  Mask of Many Faces: You can cast disguise self at will, without a spell slot.
+---
+name: Master of Myriad Forms
+groups: Eldritch Invocation
+requires: Warlock 15
+features:
+  Master of Myriad Forms: You can cast alter self at will, without a spell slot.
+---
+name: Minions of Chaos
+groups: Eldritch Invocation
+requires: Warlock 9
+features:
+  Minions of Chaos: Once per long rest you can cast conjure elemental with a warlock spell slot.
+---
+name: Mire the Mind
+groups: Eldritch Invocation
+requires: Warlock 5
+features:
+  Mire the Mind: Once per long rest you can cast slow with a warlock spell slot.
+---
+name: Misty Visions
+groups: Eldritch Invocation
+features:
+  Misty Visions: You can cast silent image at will, without a spell slot or material components.
+---
+name: One with Shadows
+groups: Eldritch Invocation
+requires: Warlock 5
+features:
+  One with Shadows: In dim light or darkness you can use your action to become invisible, until you move or take an action or a reaction.
+---
+name: Otherworldly Leap
+groups: Eldritch Invocation
+requires: Warlock 9
+features:
+  Otherworldly Leap: You can cast jump on yourself at will, without a spell slot or material components.
+---
+name: Repelling Blast
+groups: Eldritch Invocation
+requires: Eldritch Blast
+features:
+  Repelling Blast: When a beam of your eldritch blast hits a creature, you can push it up to 10 feet straight away from you.
+---
+name: Sculptor of Flesh
+groups: Eldritch Invocation
+requires: Warlock 7
+features:
+  Sculptor of Flesh: Once per long rest you can cast polymorph with a warlock spell slot.
+---
+name: Sign of Ill Omen
+groups: Eldritch Invocation
+requires: Warlock 5
+features:
+  Sign of Ill Omen: Once per long rest you can cast bestow curse with a warlock spell slot.
+---
+name: Thief of Five Fates
+groups: Eldritch Invocation
+features:
+  Thief of Five Fates: Once per long rest you can cast bane with a warlock spell slot.
+---
+name: Thirsting Blade
+groups: Eldritch Invocation
+requires: [Warlock 5, Pact of the Blade]
+sheet:
+  # Pact Weapon raises Attacks to it while the weapon is in hand.
+  PactWeaponAttacks: { at_least: 2 }
+features:
+  Thirsting Blade: When you take the Attack action, you attack twice with your pact weapon.
+---
+name: Visions of Distant Realms
+groups: Eldritch Invocation
+requires: Warlock 15
+features:
+  Visions of Distant Realms: You can cast arcane eye at will, without a spell slot.
+---
+name: Voice of the Chain Master
+groups: Eldritch Invocation
+requires: Pact of the Chain
+features:
+  Voice of the Chain Master: While your familiar is on your plane, you speak to it in your mind and can perceive through its senses. While you do, you can speak through it in your own voice, even if it cannot speak.
+---
+name: Whispers of the Grave
+groups: Eldritch Invocation
+requires: Warlock 9
+features:
+  Whispers of the Grave: You can cast speak with dead at will, without a spell slot.
+---
+name: Witch Sight
+groups: Eldritch Invocation
+requires: Warlock 15
+features:
+  Witch Sight: You see the true form of a shapechanger, or of a creature that illusion or transmutation magic hides, within 30 feet and in your line of sight.

@@ -33,9 +33,80 @@ with:
       Warlock Spell List: [Flame Strike, Hallow]
 
   Warlock 10:
+    # The player answers it again after each short or long rest, to change the type.
+    choose:
+      Fiendish Resilience:
+        pick: 1
+        from: Fiendish Resilience
     features:
-      Fiendish Resilience: After a short or long rest you choose one type of damage. You resist it until you choose another. Magical and silvered weapons ignore this resistance.
+      Fiendish Resilience: You resist the type of damage you choose, and you can choose another after each short or long rest. Damage from magical or silvered weapons ignores this resistance.
 
   Warlock 14:
     features:
       Hurl Through Hell: When you hit a creature with an attack, you can send it through the lower planes. It is gone until the end of your next turn, and comes back where it was or to the nearest free space. If it is not a fiend, it takes 10d10 psychic damage. Once per long rest.
+---
+# The thirteen types of damage, as layers the choice of Fiendish Resilience offers.
+name: Fiendish Resilience to Acid
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Acid: You have resistance to acid damage.
+---
+name: Fiendish Resilience to Bludgeoning
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Bludgeoning: You have resistance to bludgeoning damage.
+---
+name: Fiendish Resilience to Cold
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Cold: You have resistance to cold damage.
+---
+name: Fiendish Resilience to Fire
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Fire: You have resistance to fire damage.
+---
+name: Fiendish Resilience to Force
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Force: You have resistance to force damage.
+---
+name: Fiendish Resilience to Lightning
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Lightning: You have resistance to lightning damage.
+---
+name: Fiendish Resilience to Necrotic
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Necrotic: You have resistance to necrotic damage.
+---
+name: Fiendish Resilience to Piercing
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Piercing: You have resistance to piercing damage.
+---
+name: Fiendish Resilience to Poison
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Poison: You have resistance to poison damage.
+---
+name: Fiendish Resilience to Psychic
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Psychic: You have resistance to psychic damage.
+---
+name: Fiendish Resilience to Radiant
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Radiant: You have resistance to radiant damage.
+---
+name: Fiendish Resilience to Slashing
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Slashing: You have resistance to slashing damage.
+---
+name: Fiendish Resilience to Thunder
+groups: Fiendish Resilience
+features:
+  Fiendish Resilience to Thunder: You have resistance to thunder damage.
