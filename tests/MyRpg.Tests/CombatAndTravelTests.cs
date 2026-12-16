@@ -100,6 +100,17 @@ public class CombatAndTravelTests
         dwarf.Sheet["PassivePerception"].Should().Be(11);
     }
 
+    // The fast pace is a penalty of 5 to passive Perception, and poison a disadvantage on checks, which takes 5 from every passive score:
+    // the two add up. Poison and exhaustion are both a disadvantage, so together they take 5 once: see ConditionTests.
+    [Test]
+    public void TheFastPaceAndPoisonAddUp()
+    {
+        var dwarf = Dwarf().With(_rules, "Fast Pace").With(_rules, "Poisoned");
+
+        dwarf.Sheet["PassivePerception"].Should().Be(1, "10 + 1 Wisdom, 5 for the pace and 5 for the poison");
+        dwarf.Sheet["PassiveInsight"].Should().Be(6, "10 + 1 Wisdom, 5 for the poison: the pace takes nothing from it");
+    }
+
     // A dwarf fighter of level 1, with Dexterity 14 and Wisdom 12, and no armor.
     private Character Dwarf()
     {
