@@ -70,7 +70,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Ranger 1 asks a ranger taken as a later class for one skill of its list.
   Also the fourteen favored enemies and the seven favored terrains, in the groups `Favored Enemy` and `Favored Terrain`,
   and `Camouflaged`, the layer a ranger has while it hides in plain sight. It requires `Ranger 10`.
-  Each favored enemy that speaks a language adds 1 to `FavoredEnemyLanguages`, and Ranger 1 asks for that many languages. Beasts, constructs and oozes add nothing.
+  Each favored enemy that speaks one of the sixteen languages adds 1 to `FavoredEnemyLanguages`, and Ranger 1 asks for that many languages.
+  No beast, construct or ooze of the SRD speaks one, so those three add nothing.
 - `classes/hunter.yml`: the Ranger's archetype. It is in the group `Ranger Archetype`, and its parts join with Ranger 3, 7, 11 and 15. Each part asks for one of the options in the file, which are in the groups `Hunter's Prey`, `Defensive Tactics`, `Multiattack` and `Superior Hunter's Defense`.
 - `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`.
   Its level 2 asks for the eldritch invocations, and its levels 11, 13, 15 and 17 each ask for the spell of an arcanum.
@@ -424,6 +425,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Improved Divine Smite: its 1d8 radiant damage is only described in words, not on the lines of the melee weapons.
 - Which two races of humanoid a ranger chooses as a favored enemy: only in words.
 - The language a favored enemy teaches: `Favored Enemy Language` offers all sixteen, and nothing checks that a favored enemy speaks the one picked.
+  A beast that speaks, like the giant eagle, speaks a language of its own kind, which is not here: a ranger whose favored enemies are beasts learns none.
 - Climbing and jumping: no value says how fast a character climbs or how far it jumps, so Second-Story Work of the Thief says in words what it changes.
 - An armor or a weapon carried but not worn or wielded: it is a layer only while it is in use, so the sheet does not have the one in the pack.
 - Many copies of one item: the player adds an item once for each, so ammunition, and the equipment packs that hold many items, are not there.

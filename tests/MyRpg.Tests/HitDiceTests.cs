@@ -64,7 +64,8 @@ public class HitDiceTests
     }
 
     // A table that rolls hit points: the first level gives the whole die, and each level after it what its die rolled.
-    // With Constitution 10, which adds nothing, two levels that both rolled the highest give three whole dice.
+    // With Constitution 10, which adds nothing, two levels that both rolled the highest give three whole dice,
+    // and one point more is more than the two dice can roll.
     [TestCase("Barbarian", 12)]
     [TestCase("Bard", 8)]
     [TestCase("Cleric", 8)]
@@ -85,6 +86,9 @@ public class HitDiceTests
         character.Set("HitPointRolls", 2 * die);
         character.Sheet["HP"].Should().Be(3 * die);
         character.FailedChecks().Should().BeEmpty();
+
+        character.Set("HitPointRolls", 2 * die + 1);
+        character.FailedChecks().Should().Equal("Rolled Hit Points: No more than the dice can roll");
 
         character.Set("HitPointRolls", 2);
         character.Sheet["HP"].Should().Be(die + 2, "two rolls of 1");

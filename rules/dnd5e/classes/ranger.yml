@@ -271,8 +271,8 @@ features:
   Camouflage: Your Dexterity (Stealth) checks add 10 while you stay where you are. Moving, an action or a reaction ends it.
 ---
 # The favored enemies a ranger chooses from at levels 1, 6 and 14, as layers the choices of Favored Enemy offer.
-# Each kind that speaks a language adds 1 to FavoredEnemyLanguages. In the SRD no beast, construct or ooze speaks
-# one of the languages here, so those three add nothing. Among the plants, the treant speaks Common, Elvish and Sylvan.
+# Each kind that speaks one of the sixteen languages adds 1 to FavoredEnemyLanguages. In the SRD no beast, construct
+# or ooze does, so those three add nothing. Among the plants, the treant speaks Common, Elvish and Sylvan.
 name: Aberration Favored Enemy
 groups: Favored Enemy
 sheet:
