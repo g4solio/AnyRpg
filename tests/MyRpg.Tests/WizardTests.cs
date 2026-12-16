@@ -83,7 +83,10 @@ public class WizardTests
         wizard.Sheet["WizardSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Intelligence");
         wizard.Sheet["WizardSpellAttack"].Should().Be(6, "3 proficiency + 3 Intelligence");
         wizard.Sheet["WizardSpellsPrepared"].Should().Be(8, "3 Intelligence + 5 levels");
-        wizard.DescriptionOf("Spellcasting").Should().Contain("holds 14 wizard spells", "6 + 2 for each level after the first");
+        wizard.DescriptionOf("Spellcasting").Should().Contain("holds 14 wizard spells", "6 + 2 for each level after the first")
+            .And.Contain("for 2 hours and 50 gp for each level of the spell")
+            .And.Contain("You can use an arcane focus for your wizard spells.");
+        wizard.FeatureNames().Should().Contain("Ritual Casting");
     }
 
     [Test]
@@ -121,11 +124,34 @@ public class WizardTests
         fighter.Sheet.Values.Should().NotContain(["CasterLevel", "SpellSlots1"]);
     }
 
-    [Test]
-    public void ArcaneRecoverySaysHowMuchItRecovers()
+    // The combined level of the slots Arcane Recovery gets back: half the wizard level, rounded up.
+    [TestCase(1, 1)]
+    [TestCase(2, 1)]
+    [TestCase(5, 3)]
+    [TestCase(20, 10)]
+    public void ArcaneRecoveryLevels(int level, int recovered)
     {
-        Wizard(1).DescriptionOf("Arcane Recovery").Should().Contain("up to 1,");
-        Wizard(5).DescriptionOf("Arcane Recovery").Should().Contain("up to 3,", "half the level, rounded up");
+        var wizard = Wizard(level);
+
+        wizard.Sheet["ArcaneRecoveryLevels"].Should().Be(recovered);
+        wizard.DescriptionOf("Arcane Recovery").Should().Contain($"up to {recovered},");
+    }
+
+    [Test]
+    public void SignatureSpellsAreTwo3rdLevelSpellsThatAreNotCounted()
+    {
+        var rules = TestRulebook.Dnd5e();
+        Wizard(19).Choices.Should().NotContain(choice => choice.Name == "Signature Spells");
+        var wizard = Wizard(20);
+        wizard.Set("Intelligence", 16);
+        var signature = wizard.ChoiceNamed("Signature Spells");
+        rules.Options(signature).Should().HaveCount(28, "the 3rd-level spells of the wizard list")
+            .And.OnlyContain(spell => spell.About["Level"] == "3");
+
+        wizard.Choose(signature, rules.Layer("Fireball"), rules.Layer("Counterspell"));
+
+        wizard.FeatureNames().Should().Contain(["Fireball", "Counterspell"]);
+        wizard.PicksAsked(wizard.ChoiceNamed("Spells")).Should().Be(23, "3 Intelligence + 20 levels, without the signature spells");
     }
 
     [Test]
@@ -157,6 +183,21 @@ public class WizardTests
         Evoker(6).FeatureNames().Should().Contain("Potent Cantrip").And.NotContain("Empowered Evocation");
         Evoker(10).FeatureNames().Should().Contain("Empowered Evocation").And.NotContain("Overchannel");
         Evoker(14).FeatureNames().Should().Contain("Overchannel");
+    }
+
+    [Test]
+    public void EvocationSavantHalvesTheCostOfCopying()
+    {
+        Evoker(2).DescriptionOf("Evocation Savant").Should().Contain("25 gp and 1 hour for each level of the spell");
+    }
+
+    [Test]
+    public void OverchannelHurtsMoreEachTime()
+    {
+        Evoker(14).DescriptionOf("Overchannel").Should()
+            .Contain("The first time costs nothing.")
+            .And.Contain("2d12 for each level of the spell the second time, 3d12 the third")
+            .And.Contain("Resistance and immunity do not reduce it.");
     }
 
     [Test]
