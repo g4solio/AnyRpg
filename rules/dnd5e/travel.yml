@@ -1,0 +1,25 @@
+# The travel pace, from the adventuring rules of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# A pace is a layer the character has while the party travels at it, like a condition: the player adds it,
+# and takes it off when the party stops or changes pace. The normal pace, 300 feet a minute, 3 miles an hour
+# and 24 miles a day, changes nothing, and has no layer.
+# The party travels at one pace at a time. Each brings Travel Pace, which counts them, so two at once are listed as a failed check.
+name: Travel Pace
+sheet:
+  Paces: 0
+checks:
+  Only one pace at a time: Paces <= 1
+---
+name: Fast Pace
+brings: Travel Pace
+sheet:
+  Paces: 1
+  PassivePerception: -5
+features:
+  Fast Pace: The party travels 400 feet a minute, 4 miles an hour, 30 miles a day. You have -5 to passive Wisdom (Perception).
+---
+name: Slow Pace
+brings: Travel Pace
+sheet:
+  Paces: 1
+features:
+  Slow Pace: The party travels 200 feet a minute, 2 miles an hour, 18 miles a day, and can move stealthily.

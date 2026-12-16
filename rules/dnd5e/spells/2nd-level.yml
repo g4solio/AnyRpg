@@ -434,7 +434,7 @@ about:
   Components: V, S
   Duration: 1 minute
 features:
-  Mirror Image: Three illusory copies of you share your space until the spell ends, moving with you so no one can tell which is real. When an attack targets you, roll a d20, and the attack turns on a copy instead on 6 or more while three are left, 8 or more with two, or 11 or more with one. A copy has AC 10 + your Dexterity modifier, vanishes when an attack hits it, and ignores everything else. The spell ends once the last copy is gone, or when you dismiss them as an action. It does not fool a creature that cannot see, relies on other senses like blindsight, or sees through illusions as with truesight.
+  Mirror Image: Three illusory copies of you share your space until the spell ends, moving with you so no one can tell which is real. When an attack targets you, roll a d20, and the attack turns on a copy instead on 6 or more while three are left, 8 or more with two, or 11 or more with one. A copy has AC {10 + DexterityMod}, vanishes when an attack hits it, and ignores everything else. The spell ends once the last copy is gone, or when you dismiss them as an action. It does not fool a creature that cannot see, relies on other senses like blindsight, or sees through illusions as with truesight.
 ---
 name: Misty Step
 groups: [2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
