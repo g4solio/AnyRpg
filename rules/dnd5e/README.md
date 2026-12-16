@@ -279,7 +279,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `HP`, `Speed`, `Darkvision`, `Initiative`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit with a weapon attack.
 - `LongJump` and `HighJump`, in feet: how far a character jumps after a run of 10 feet, as far as its Strength score and as high as 3 and its Strength modifier.
   `ClimbSpeed`, half the speed, which Second-Story Work raises to the whole. Step of the Wind and the boots of striding and springing say in words that they double or triple a jump.
-- The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill.
+- The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill, 5 less while poison or exhaustion gives a disadvantage on checks.
 - `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
 - `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
   `ExhaustionLevel`, typed in too: 0 for a character who is not exhausted, up to 6.

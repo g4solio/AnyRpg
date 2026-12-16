@@ -179,6 +179,21 @@ public class ConditionTests
         goblin.FailedChecks().Should().BeEmpty();
     }
 
+    // Creature gives a monster passive Investigation and Insight too, so poison lowers all three, as on a character.
+    // The goblin: Intelligence 10 (+0) and Wisdom 8 (-1), with neither skill: passive Investigation 10 and Insight 9.
+    [Test]
+    public void PoisonLowersEveryPassiveScoreOfAMonster()
+    {
+        var goblin = new Character(_rules.Layer("Monster")).With(_rules, "Goblin");
+        goblin.Sheet["PassiveInvestigation"].Should().Be(10);
+        goblin.Sheet["PassiveInsight"].Should().Be(9);
+
+        goblin.Add(_rules.Layer("Poisoned"));
+
+        goblin.Sheet["PassiveInvestigation"].Should().Be(5);
+        goblin.Sheet["PassiveInsight"].Should().Be(4);
+    }
+
     // No operation halves a value, so the sheet keeps the whole speed and hit point maximum,
     // and the texts of levels 2 and 4 show the halves, rounded down.
     // Constitution 15, 17 with the dwarf's 2 (+3): 10 + 3 hit points at Fighter 1.
