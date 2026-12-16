@@ -344,11 +344,13 @@ public class RuleFileTests
         parsing.Should().Throw<RuleFileException>().WithMessage(problem);
     }
 
-    // The YAML reader stops at a line indented less than a '[' or a '{' that is still open, and says nothing of its own.
+    // The YAML reader stops at a line indented less than a '[' or a '{' that is still open,
+    // and says nothing of its own.
     [TestCase("name: [Base\nsheet:\n  Level: 0", 2)]
     [TestCase("name: {Base\nsheet:\n  Level: 0", 2)]
     [TestCase("name: Base\nsheet:\n  Level: { add: 1\n  Speed: 30", 4)]
-    [TestCase("name: Base\nsheet:\n  Level: { add: 1,\n  if: Speed > 0 }", 4, Description = "closed, at a line indented less")]
+    [TestCase("name: Base\nsheet:\n  Level: { add: 1,\n  if: Speed > 0 }", 4,
+        Description = "closed, at a line indented less")]
     public void BracketLeftOpenIsReportedAtTheLineThatFollows(string text, int line)
     {
         var parsing = () => Rulebook.Parse(text);
@@ -531,7 +533,8 @@ public class RuleFileTests
     [TestCase("# Odo\nbase: Base\nabout:\n  Name: Odo\nvalues:\n  Strength: 16",
         "rules, line 2: this is a character file, not a rule file: keep it out of the rulebook folder.")]
     [TestCase("about:\n  Name: Odo", "rules, line 1: 'name' is missing.", Description = "a layer without its name")]
-    [TestCase("name: Monk\nbase: Base", "rules, line 2: unknown key 'base'; *", Description = "a layer with a key of a character")]
+    [TestCase("name: Monk\nbase: Base", "rules, line 2: unknown key 'base'; *",
+        Description = "a layer with a word of a character file")]
     public void CharacterFileReadAsRulesIsRefused(string text, string problem)
     {
         var parsing = () => Rulebook.Parse(text);
