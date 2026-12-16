@@ -1,0 +1,113 @@
+# The armor table of the System Reference Document 5.1.
+# An armor or a shield is a layer the character has while it is worn, and no longer.
+#
+# Every armor raises ArmorBase to its own number. The base rules do the same without armor,
+# so the best way that applies wins, and two armors worn by mistake count as the better one.
+
+# Light armor: the whole Dexterity modifier.
+name: Padded Armor
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  ArmorBase: { at_least: 11 + DexterityMod }
+features:
+  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+---
+name: Leather Armor
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  ArmorBase: { at_least: 11 + DexterityMod }
+---
+name: Studded Leather Armor
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  ArmorBase: { at_least: 12 + DexterityMod }
+---
+# Medium armor: the Dexterity modifier, up to 2.
+# The formula has a comma, so it takes the long form: inside { } a comma would start the next key.
+name: Hide Armor
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  ArmorBase:
+    at_least: 12 + min(DexterityMod, 2)
+---
+name: Chain Shirt
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  ArmorBase:
+    at_least: 13 + min(DexterityMod, 2)
+---
+name: Scale Mail
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  ArmorBase:
+    at_least: 14 + min(DexterityMod, 2)
+features:
+  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+---
+name: Breastplate
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  ArmorBase:
+    at_least: 14 + min(DexterityMod, 2)
+---
+name: Half Plate Armor
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  ArmorBase:
+    at_least: 15 + min(DexterityMod, 2)
+features:
+  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+---
+# Heavy armor: no Dexterity. Some slow a wearer who is not strong enough by 10 feet.
+name: Ring Mail
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  WearingHeavyArmor: { at_least: 1 }
+  ArmorBase: { at_least: 14 }
+features:
+  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+---
+name: Chain Mail
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  WearingHeavyArmor: { at_least: 1 }
+  ArmorBase: { at_least: 16 }
+  Speed: { add: -10, if: Strength < 13 and SlowedByHeavyArmor == 1 }
+features:
+  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+---
+name: Splint Armor
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  WearingHeavyArmor: { at_least: 1 }
+  ArmorBase: { at_least: 17 }
+  Speed: { add: -10, if: Strength < 15 and SlowedByHeavyArmor == 1 }
+features:
+  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+---
+name: Plate Armor
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  WearingHeavyArmor: { at_least: 1 }
+  ArmorBase: { at_least: 18 }
+  Speed: { add: -10, if: Strength < 15 and SlowedByHeavyArmor == 1 }
+features:
+  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+---
+# A shield adds to whatever gives the armor class. It does not stack: a character holds one.
+name: Shield
+sheet:
+  WieldingShield: 1
+  AC: { add: 2 }

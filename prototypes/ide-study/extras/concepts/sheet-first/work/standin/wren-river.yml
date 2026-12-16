@@ -1,0 +1,11 @@
+# A stand-in for River Folk: the typed-in values of Wren, River Folk picked where Base offers it.
+base: Base
+about:
+  Name: Stand-in for River Folk
+values:
+  Grit: 3
+  Wits: 2
+  Charm: 4
+picks:
+  Base:
+    Homeland: River Folk

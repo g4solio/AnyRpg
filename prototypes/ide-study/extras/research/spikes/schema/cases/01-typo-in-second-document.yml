@@ -1,0 +1,7 @@
+name: Dwarf
+sheet:
+  Constitution: { add: 2 }
+---
+name: Hill Dwarf
+sheet:
+  HP: { ad: Level }

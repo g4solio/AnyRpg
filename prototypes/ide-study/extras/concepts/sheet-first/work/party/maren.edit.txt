@@ -1,0 +1,231 @@
+About
+  Name  Sister Maren
+
+Values
+  Level                        2
+  Classes                      1
+  FirstClasses                 1
+  Races                        1
+  Backgrounds                  0
+  Strength                     14
+  Dexterity                    10
+  Constitution                 16
+  Intelligence                 10
+  Wisdom                       17
+  Charisma                     12
+  StrengthMaximum              20
+  ConstitutionMaximum          20
+  WearingArmor                 1
+  WieldingShield               1
+  WearingHeavyArmor            1
+  SlowedByHeavyArmor           0
+  StrengthMod                  2
+  DexterityMod                 0
+  ConstitutionMod              3
+  IntelligenceMod              0
+  WisdomMod                    3
+  CharismaMod                  1
+  Proficiency                  2
+  Initiative                   0
+  Attacks                      1
+  CriticalOn                   20
+  HP                           21
+  Speed                        25
+  Darkvision                   60
+  AC                           19
+  StrengthSaveProficiency      0
+  DexteritySaveProficiency     0
+  ConstitutionSaveProficiency  0
+  IntelligenceSaveProficiency  0
+  WisdomSaveProficiency        1
+  CharismaSaveProficiency      1
+  StrengthSave                 2
+  DexteritySave                0
+  ConstitutionSave             3
+  IntelligenceSave             0
+  WisdomSave                   5
+  CharismaSave                 3
+  AcrobaticsProficiency        0
+  AnimalHandlingProficiency    0
+  ArcanaProficiency            0
+  AthleticsProficiency         0
+  DeceptionProficiency         0
+  HistoryProficiency           0
+  InsightProficiency           0
+  IntimidationProficiency      0
+  InvestigationProficiency     0
+  MedicineProficiency          1
+  NatureProficiency            0
+  PerceptionProficiency        0
+  PerformanceProficiency       0
+  PersuasionProficiency        0
+  ReligionProficiency          1
+  SleightOfHandProficiency     0
+  StealthProficiency           0
+  SurvivalProficiency          0
+  Acrobatics                   0
+  AnimalHandling               3
+  Arcana                       0
+  Athletics                    2
+  Deception                    1
+  History                      0
+  Insight                      3
+  Intimidation                 1
+  Investigation                0
+  Medicine                     5
+  Nature                       0
+  Perception                   3
+  Performance                  1
+  Persuasion                   1
+  Religion                     2
+  SleightOfHand                0
+  Stealth                      0
+  Survival                     3
+  PassivePerception            13
+  Weapons                      1
+  SimpleWeaponProficiency      1
+  MartialWeaponProficiency     0
+  MartialMeleeProficiency      0
+  MeleeAttack                  2
+  MeleeDamage                  2
+  FinesseAttack                2
+  FinesseDamage                2
+  RangedAttack                 0
+  RangedDamage                 0
+  MonkWeaponAttack             2
+  MonkWeaponDamage             2
+  MonkWeaponDie                0
+  OneHandedDamage              0
+  ClericLevel                  2
+  CasterLevel                  2
+  CasterClasses                1
+  ClericSpellSaveDC            13
+  ClericSpellAttack            5
+  ClericSpellsPrepared         5
+  ClericCantrips               3
+  SpellSlots1                  3
+  CantripDice                  1
+  ChannelDivinityUses          1
+  BattleaxeProficiency         1
+  HandaxeProficiency           1
+  LightHammerProficiency       1
+  WarhammerProficiency         1
+  ArmorBase                    17
+  MaceProficiency              1
+
+Features
+  Unarmed Strike (Weapon Attacks)
+    +4 to hit, 3 bludgeoning damage.
+  Proficiencies (Cleric as first class)
+    Light and medium armor, and shields. Simple weapons.
+  Spellcasting (Cleric 1)
+    You cast cleric spells with Wisdom. Your spell save DC is 13 and your spell attack bonus is 5. You know 3 cantrips and prepare 5 spells from the cleric list after a long rest.
+  Divine Domain (Cleric 1)
+    You choose a domain of your deity. It grants features at levels 1, 2, 6, 8 and 17.
+  Guidance (Guidance)
+    School        Divination
+    Casting Time  1 action
+    Range         Touch
+    Components    V, S
+    Duration      Concentration, up to 1 minute
+    Once before the spell ends, a willing creature you touch can roll a d4 and add it to an ability check of its choice, before or after it rolls the check. The spell then ends.
+  Sacred Flame (Sacred Flame)
+    School        Evocation
+    Casting Time  1 action
+    Range         60 feet
+    Components    V, S
+    Duration      Instantaneous
+    Radiance like a flame falls on a creature you can see in range. It makes a Dexterity saving throw, with no benefit from cover, and takes 1d8 radiant damage on a failure.
+  Spare the Dying (Spare the Dying)
+    School        Necromancy
+    Casting Time  1 action
+    Range         Touch
+    Components    V, S
+    Duration      Instantaneous
+    A living creature you touch that has 0 hit points becomes stable. It does nothing to undead and constructs.
+  Healing Word (Healing Word)
+    Level         1
+    School        Evocation
+    Casting Time  1 bonus action
+    Range         60 feet
+    Components    V
+    Duration      Instantaneous
+    A creature you can see in range regains 1d4 + your spellcasting ability modifier hit points. It does nothing to undead and constructs. Each slot level above 1st adds 1d4.
+  Shield of Faith (Shield of Faith)
+    Level         1
+    School        Abjuration
+    Casting Time  1 bonus action
+    Range         60 feet
+    Components    V, S, M (a small parchment with a bit of holy text)
+    Duration      Concentration, up to 10 minutes
+    A shimmering field gives a creature of your choice in range +2 to AC until the spell ends.
+  Guiding Bolt (Guiding Bolt)
+    Level         1
+    School        Evocation
+    Casting Time  1 action
+    Range         120 feet
+    Components    V, S
+    Duration      1 round
+    A ranged spell attack against a creature in range. On a hit it takes 4d6 radiant damage, and the next attack roll against it before the end of your next turn has advantage. Each slot level above 1st adds 1d6.
+  Sanctuary (Sanctuary)
+    Level         1
+    School        Abjuration
+    Casting Time  1 bonus action
+    Range         30 feet
+    Components    V, S, M (a small silver mirror)
+    Duration      1 minute
+    Until the spell ends, a creature that targets the creature you ward with an attack or a harmful spell first makes a Wisdom saving throw, and on a failure picks another target or loses the attack or the spell. Effects on an area are not stopped. The spell ends if the warded creature attacks, or casts a spell that affects an enemy.
+  Command (Command)
+    Level         1
+    School        Enchantment
+    Casting Time  1 action
+    Range         60 feet
+    Components    V
+    Duration      1 round
+    You speak a command of one word, like approach, drop, flee, grovel or halt, to a creature you can see in range. Unless it is undead, does not understand your language or would be directly harmed, it makes a Wisdom saving throw, and on a failure obeys on its next turn. Each slot level above 1st adds one more creature, all within 30 feet of each other.
+  Bonus Proficiency (Life Domain with Cleric 1)
+    Heavy armor.
+  Disciple of Life (Life Domain with Cleric 1)
+    A spell of 1st level or higher that you cast to restore hit points restores 2 + the spell's level more.
+  Bless (Bless)
+    Level         1
+    School        Enchantment
+    Casting Time  1 action
+    Range         30 feet
+    Components    V, S, M (a sprinkle of holy water)
+    Duration      Concentration, up to 1 minute
+    Up to three creatures of your choice in range add a d4 to every attack roll and saving throw they make until the spell ends. Each slot level above 1st adds one more creature.
+  Cure Wounds (Cure Wounds)
+    Level         1
+    School        Evocation
+    Casting Time  1 action
+    Range         Touch
+    Components    V, S
+    Duration      Instantaneous
+    A creature you touch regains 1d8 + your spellcasting ability modifier hit points. It does nothing to undead and constructs. Each slot level above 1st adds 1d8.
+  Channel Divinity (Cleric 2)
+    You channel divine energy into an effect that your class or your domain gives. The number of uses between short or long rests is 1.
+  Turn Undead (Cleric 2)
+    As an action with Channel Divinity, each undead within 30 feet that sees or hears you makes a Wisdom saving throw against DC 13. On a failure it is turned for 1 minute, or until it takes damage. A turned undead moves away from you and can only Dash, or Dodge if it cannot move.
+  Preserve Life (Life Domain with Cleric 2)
+    As an action with Channel Divinity, you restore 10 hit points, divided as you choose among creatures within 30 feet. None of them goes above half its hit points, and undead and constructs are not healed.
+  Darkvision (Dwarf)
+    Within 60 feet you see in dim light as if it were bright light, and in darkness as if it were dim light, in shades of gray.
+  Dwarven Resilience (Dwarf)
+    You have advantage on saving throws against poison, and resistance to poison damage.
+  Dwarven Combat Training (Dwarf)
+    You are proficient with the battleaxe, handaxe, light hammer and warhammer.
+  Tool Proficiency (Dwarf)
+    You are proficient with one of smith's tools, brewer's supplies or mason's tools.
+  Stonecunning (Dwarf)
+    On Intelligence (History) checks about the origin of stonework you count as proficient and add double your proficiency bonus.
+  Speed (Dwarf)
+    Your base walking speed is 25 feet. It is not reduced by wearing heavy armor.
+  Languages (Dwarf)
+    Common and Dwarvish.
+  Dwarven Toughness (Hill Dwarf)
+    Your hit point maximum increases by 1, and by 1 more every time you gain a level.
+  Stealth Disadvantage (Chain Mail)
+    You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Mace (Mace)
+    +4 to hit, 1d6+2 bludgeoning damage.

@@ -1,0 +1,134 @@
+# The values every D&D 5e character has.
+# A bare formula is where a value starts; races, classes, feats and items add to it.
+name: Base
+sheet:
+  Level: 0
+  # Every class adds 1 at its first level.
+  Classes: 0
+  # The class a character starts with adds 1.
+  FirstClasses: 0
+  # Every race adds 1, and every background. A subrace adds nothing.
+  Races: 0
+  Backgrounds: 0
+
+  # Entered by the player.
+  Strength: 0
+  Dexterity: 0
+  Constitution: 0
+  Intelligence: 0
+  Wisdom: 0
+  Charisma: 0
+  # The highest Strength and Constitution can go. The Barbarian's Primal Champion raises both.
+  StrengthMaximum: 20
+  ConstitutionMaximum: 20
+
+  # An armor raises the first to 1 while it is worn, and the shield the second while it is held.
+  WearingArmor: 0
+  WieldingShield: 0
+  # A heavy armor raises it to 1 too, while it is worn.
+  WearingHeavyArmor: 0
+  # Heavy armor slows who is not strong enough for it: 1 yes, 0 no.
+  SlowedByHeavyArmor: 1
+
+  StrengthMod: floor((Strength - 10) / 2)
+  DexterityMod: floor((Dexterity - 10) / 2)
+  ConstitutionMod: floor((Constitution - 10) / 2)
+  IntelligenceMod: floor((Intelligence - 10) / 2)
+  WisdomMod: floor((Wisdom - 10) / 2)
+  CharismaMod: floor((Charisma - 10) / 2)
+
+  Proficiency: floor(2 + (Level - 1) / 4)
+  Initiative: DexterityMod
+  Attacks: 1
+  # The lowest roll of the d20 that is a critical hit.
+  CriticalOn: 20
+
+  # The classes add their hit dice, the race adds its speed and what it sees in the dark.
+  HP: ConstitutionMod * Level
+  Speed: 0
+  Darkvision: 0
+
+  # Every way to work out the armor class raises ArmorBase, and the best one that applies wins.
+  # This is the way without armor; an armor gives its own. What stacks on top, like a shield, adds to AC.
+  ArmorBase: { at_least: 10 + DexterityMod, if: WearingArmor == 0 }
+  AC: ArmorBase
+
+  # Saving throws. Proficiency: 0 none, 1 proficient.
+  StrengthSaveProficiency: 0
+  DexteritySaveProficiency: 0
+  ConstitutionSaveProficiency: 0
+  IntelligenceSaveProficiency: 0
+  WisdomSaveProficiency: 0
+  CharismaSaveProficiency: 0
+
+  StrengthSave: StrengthMod + StrengthSaveProficiency * Proficiency
+  DexteritySave: DexterityMod + DexteritySaveProficiency * Proficiency
+  ConstitutionSave: ConstitutionMod + ConstitutionSaveProficiency * Proficiency
+  IntelligenceSave: IntelligenceMod + IntelligenceSaveProficiency * Proficiency
+  WisdomSave: WisdomMod + WisdomSaveProficiency * Proficiency
+  CharismaSave: CharismaMod + CharismaSaveProficiency * Proficiency
+
+  # Skills. Proficiency: 0 none, 1 proficient, 2 expertise.
+  AcrobaticsProficiency: 0
+  AnimalHandlingProficiency: 0
+  ArcanaProficiency: 0
+  AthleticsProficiency: 0
+  DeceptionProficiency: 0
+  HistoryProficiency: 0
+  InsightProficiency: 0
+  IntimidationProficiency: 0
+  InvestigationProficiency: 0
+  MedicineProficiency: 0
+  NatureProficiency: 0
+  PerceptionProficiency: 0
+  PerformanceProficiency: 0
+  PersuasionProficiency: 0
+  ReligionProficiency: 0
+  SleightOfHandProficiency: 0
+  StealthProficiency: 0
+  SurvivalProficiency: 0
+
+  Acrobatics: DexterityMod + AcrobaticsProficiency * Proficiency
+  AnimalHandling: WisdomMod + AnimalHandlingProficiency * Proficiency
+  Arcana: IntelligenceMod + ArcanaProficiency * Proficiency
+  Athletics: StrengthMod + AthleticsProficiency * Proficiency
+  Deception: CharismaMod + DeceptionProficiency * Proficiency
+  History: IntelligenceMod + HistoryProficiency * Proficiency
+  Insight: WisdomMod + InsightProficiency * Proficiency
+  Intimidation: CharismaMod + IntimidationProficiency * Proficiency
+  Investigation: IntelligenceMod + InvestigationProficiency * Proficiency
+  Medicine: WisdomMod + MedicineProficiency * Proficiency
+  Nature: IntelligenceMod + NatureProficiency * Proficiency
+  Perception: WisdomMod + PerceptionProficiency * Proficiency
+  Performance: CharismaMod + PerformanceProficiency * Proficiency
+  Persuasion: CharismaMod + PersuasionProficiency * Proficiency
+  Religion: IntelligenceMod + ReligionProficiency * Proficiency
+  SleightOfHand: DexterityMod + SleightOfHandProficiency * Proficiency
+  Stealth: DexterityMod + StealthProficiency * Proficiency
+  Survival: WisdomMod + SurvivalProficiency * Proficiency
+
+  PassivePerception: 10 + Perception
+
+# What the rules ask of every character. The sheet lists the checks that do not hold.
+checks:
+  Strength is at most 20: Strength <= StrengthMaximum
+  Dexterity is at most 20: Dexterity <= 20
+  Constitution is at most 20: Constitution <= ConstitutionMaximum
+  Intelligence is at most 20: Intelligence <= 20
+  Wisdom is at most 20: Wisdom <= 20
+  Charisma is at most 20: Charisma <= 20
+  # The choice below picks one, but a layer can also be added to a character without being picked.
+  No more than one first class: FirstClasses <= 1
+  # Nothing asks for a race or a background, so a character can have none.
+  No more than one race: Races <= 1
+  No more than one background: Backgrounds <= 1
+
+# How a weapon attack is worked out, and the unarmed strike: see equipment/weapons.yml.
+brings: Weapon Attacks
+
+# The class a character starts with gives more than a class it takes later:
+# the whole hit die, the saving throws, the skills. Each class says what, in a layer of this group.
+choose:
+  First Class:
+    pick: 1
+    from: First Class

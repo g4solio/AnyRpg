@@ -1,0 +1,6 @@
+name: Pack Mule
+sheet:
+  Load: { add: 4 }
+  Pace: { at_most: 2 }
+features:
+  Stubborn: The mule will not cross deep water.

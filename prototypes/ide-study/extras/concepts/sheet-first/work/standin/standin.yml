@@ -1,0 +1,18 @@
+# A stand-in, made by the studio: the typed-in values of Sister Maren,
+# the layer that changed (Circle of the Land with Druid 2) and what it needs, every other choice open.
+base: Base
+about:
+  Name: Stand-in for Circle of the Land with Druid 2
+values:
+  Strength: 14
+  Dexterity: 10
+  Constitution: 14
+  Intelligence: 10
+  Wisdom: 16
+  Charisma: 12
+layers:
+  - Druid 1
+  - Druid 2
+picks:
+  Druid 2:
+    Druid Circle: Circle of the Land

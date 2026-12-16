@@ -1,0 +1,14 @@
+name: Hill Folk
+groups: Homeland
+sheet:
+  Grit: { add: 1 }
+  Pace: { add: 1 }
+features:
+  Sure-Footed: Steep paths do not slow you down.
+---
+name: River Folk
+groups: Homeland
+sheet:
+  Charm: { add: 1 }
+features:
+  Boatwise: You can steer any small boat.

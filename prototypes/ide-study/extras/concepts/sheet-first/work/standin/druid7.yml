@@ -1,0 +1,23 @@
+base: Base
+about:
+  Name: Stand-in for Druid 7
+values:
+  Strength: 14
+  Dexterity: 10
+  Constitution: 14
+  Intelligence: 10
+  Wisdom: 16
+  Charisma: 12
+layers:
+  - Druid 1
+  - Druid 2
+  - Druid 3
+  - Druid 4
+  - Druid 5
+  - Druid 6
+  - Druid 7
+picks:
+  Base:
+    First Class: Druid as first class
+  Druid 2:
+    Druid Circle: Circle of the Land

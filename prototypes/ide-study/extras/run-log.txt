@@ -1,0 +1,38 @@
+== build the engine (MyRpg.slnx), whose DLLs partydiff reads
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.11
+== make the cases
+made 8 cases in /c/Code/MyRpg/.claude/worktrees/wf_093b99ed-a47-12/prototypes/partydiff/cases
+== build partydiff
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.94
+== compare: out/NN-name.txt and .html
+01-gauntlets: 138 ms warm, 551 ms cold, 4 findings, 4 of 4 changed
+02-chain-mail-17: 122 ms warm, 145 ms cold, 2 findings, 2 of 4 changed
+03-proficiency-3: 129 ms warm, 135 ms cold, 1 findings, 4 of 4 changed
+04-frost-spark: 119 ms warm, 152 ms cold, 5 findings, 1 of 4 changed
+05-circle-of-the-land: 112 ms warm, 141 ms cold, 3 findings, 0 of 4 changed
+06-fighting-styl: 112 ms warm, 125 ms cold, 3 findings, 1 of 4 changed
+07-max-hit-points: 126 ms warm, 142 ms cold, 6 findings, 2 of 4 changed
+08-couriers-river-folk: 2 ms warm, 2 ms cold, 3 findings, 0 of 1 changed
+== verify every sheet against the console (myrpg)
+Every sheet is the console's: 58 sheets, read by both.
+== no D&D word in the code
+No D&D word in partydiff/*.cs or *.csproj (9 files, 2451 lines).
+== render out/*.png at 1440x900
+rendered 01-gauntlets.html
+rendered 02-chain-mail-17.html
+rendered 03-proficiency-3.html
+rendered 04-frost-spark.html
+rendered 05-circle-of-the-land.html
+rendered 06-fighting-styl.html
+rendered 07-max-hit-points.html
+rendered 08-couriers-river-folk.html

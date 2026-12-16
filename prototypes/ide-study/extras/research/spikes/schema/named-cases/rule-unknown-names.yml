@@ -1,0 +1,6 @@
+name: Knight
+requires: Squier
+choose:
+  Oath:
+    pick: 1
+    from: Oath Of Nothing

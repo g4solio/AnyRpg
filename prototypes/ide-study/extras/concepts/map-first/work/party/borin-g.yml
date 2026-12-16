@@ -1,0 +1,36 @@
+# A sample character for the D&D 5e rules: a Hill Dwarf Fighter of level 4, a Champion in chain mail.
+# The two skills of the first class are not picked yet, so the sheet lists them as still to choose.
+# From the repository folder:
+#   dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/fighter.yml
+# See docs/rule-files.md, "Character files".
+base: Base
+about:
+  Name: Borin Flintbeard
+values:
+  Strength: 16
+  Dexterity: 12
+  Constitution: 14
+  Intelligence: 10
+  Wisdom: 12
+  Charisma: 8
+layers:
+  - Gauntlets of the Brawler
+  - Fighter 1
+  - Fighter 2
+  - Fighter 3
+  - Fighter 4
+  - Dwarf
+  - Chain Mail
+picks:
+  Base:
+    First Class: Fighter as first class
+  Fighter 1:
+    Fighting Style: Defense Fighting Style
+  Fighter 3:
+    Martial Archetype: Champion
+  Fighter 4:
+    Ability Score Improvement:
+      - Strength +1
+      - Strength +1
+  Dwarf:
+    Subrace: Hill Dwarf

@@ -1,0 +1,22 @@
+# The School of Evocation of the System Reference Document 5.1, an arcane tradition of the Wizard.
+# Feature texts are short summaries, not the original wording.
+# The Wizard picks its tradition at level 2; each part below joins once the character has that Wizard level.
+name: School of Evocation
+groups: Arcane Tradition
+with:
+  Wizard 2:
+    features:
+      Evocation Savant: Copying an evocation spell into your spellbook costs half the gold and half the time.
+      Sculpt Spells: When you cast an evocation spell, pick up to 1 + the spell's level creatures you can see. They succeed on their saving throws against it, and take no damage where they would take half.
+
+  Wizard 6:
+    features:
+      Potent Cantrip: A creature that succeeds on its saving throw against your damaging cantrip still takes half the damage, and no other effect.
+
+  Wizard 10:
+    features:
+      Empowered Evocation: You add {IntelligenceMod} to one damage roll of any wizard evocation spell you cast.
+
+  Wizard 14:
+    features:
+      Overchannel: When you cast a wizard spell of 1st to 5th level that deals damage, you can deal its maximum damage. After the first use, each use before a long rest deals you 2d12 necrotic damage for each level of the spell, and 1d12 more for each use after that.

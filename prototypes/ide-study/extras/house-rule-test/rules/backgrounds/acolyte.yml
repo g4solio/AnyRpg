@@ -1,0 +1,10 @@
+# The Acolyte of the System Reference Document 5.1, the one background there.
+# Feature texts are short summaries, not the original wording.
+name: Acolyte
+# Its two skills come with it. A class that offers one of them cannot have it picked again.
+brings: [Insight Proficiency, Religion Proficiency]
+sheet:
+  Backgrounds: 1
+features:
+  Shelter of the Faithful: You and your companions can expect free healing and care at a temple or shrine of your faith, and those who share your religion will support you at a modest lifestyle.
+  Languages: Two languages of your choice.

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyRpg studio spike</title>
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; margin: 24px 32px; background: #fbfaf7; color: #222; }
+  h1 { font-size: 20px; margin: 0 0 4px; } .note { color: #555; font-size: 13px; margin-bottom: 14px; }
+  .cols { display: grid; grid-template-columns: 520px 1fr; gap: 28px; }
+  textarea { width: 100%; height: 420px; font: 13px/1.45 Consolas, monospace; border: 1px solid #ccc; border-radius: 4px; padding: 8px; box-sizing: border-box; }
+  .mistake { background: #fdeceb; border: 1px solid #e6a7a1; padding: 8px 12px; border-radius: 4px; font: 13px Consolas, monospace; }
+  table { border-collapse: collapse; font-size: 13px; } td { padding: 2px 10px 2px 0; vertical-align: top; } .num { font-weight: 600; text-align: right; }
+  .steps { color: #666; font-size: 12px; } .changed { background: #fff3b0; }
+</style>
+</head>
+<body>
+<h1>Local workbench spike: edit a rule file, see the sheet follow</h1>
+<div class="note">ASP.NET Core minimal API on the real engine. This page is one HTML file: no npm, no bundler. Editing saves the file and works the sheet out again.</div>
+<div class="cols">
+  <div><b>races/dwarf.yml</b><textarea id="editor" spellcheck="false"></textarea></div>
+  <div id="sheet"></div>
+</div>
+<script type="module">
+  const file = "races/dwarf.yml";
+  const watched = ["Constitution", "HP", "Speed", "Darkvision", "AC"];
+  const editor = document.getElementById("editor");
+  const sheetBox = document.getElementById("sheet");
+  let before = {};
+  async function refresh() {
+    const sheet = await (await fetch("/api/sheet")).json();
+    if (sheet.mistake) { sheetBox.innerHTML = `<div class="mistake">${sheet.mistake}</div>`; return; }
+    const rows = sheet.values.filter(v => watched.includes(v.name)).map(v => {
+      const changed = before[v.name] !== undefined && before[v.name] !== v.value;
+      const steps = v.steps.map(s => `${s.source} ${s.operation} ${s.amount}`).join("<br>");
+      return `<tr class="${changed ? "changed" : ""}"><td>${v.name}</td><td class="num">${v.value}</td><td class="steps">${steps}</td></tr>`;
+    }).join("");
+    before = Object.fromEntries(sheet.values.map(v => [v.name, v.value]));
+    sheetBox.innerHTML = `<b>Borin's sheet</b><table>${rows}</table><p class="steps">Still to choose: ${sheet.open.map(c => `${c.name} (${c.source})`).join(", ")}</p>`;
+  }
+  let timer;
+  editor.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      await fetch(`/api/file?path=${encodeURIComponent(file)}`, { method: "PUT", body: editor.value });
+      await refresh();
+    }, 300);
+  });
+  editor.value = await (await fetch(`/api/file?path=${encodeURIComponent(file)}`)).text();
+  await refresh();
+  window.studio = { editor, refresh };
+</script>
+</body>
+</html>

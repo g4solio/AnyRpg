@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyRpg Studio - rules/dnd5e</title>
+<style>
+:root{
+  --bg0:#111318; --bg1:#16191f; --bg2:#1b1e25; --bg3:#22262f; --bg4:#2a2f3a;
+  --line:#262a33; --line2:#323743;
+  --tx:#d7dbe3; --tx2:#a2aab8; --tx3:#6f7786; --tx4:#4d5462;
+  --acc:#e3a857; --acc2:#f0c27f; --accs:rgba(227,168,87,.13); --accl:rgba(227,168,87,.32);
+  --err:#f0716a; --errs:rgba(240,113,106,.12); --warn:#e6b450; --info:#71a9f0; --infos:rgba(113,169,240,.12); --ok:#7cc48d; --oks:rgba(124,196,141,.12);
+  --k:#c49bf0; --vkey:#7fc2f4; --val:#6dd3c1; --name:#acd58e; --label:#e5c58c; --num:#f2a66d; --op:#8d96a5; --prose:#cdd2da; --com:#69727f;
+  --mono:'Cascadia Mono','Cascadia Code',Consolas,monospace;
+  --ui:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
+  --lh:17px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg0);color:var(--tx);font:12.5px/1.4 var(--ui);-webkit-font-smoothing:antialiased}
+#app{width:1440px;height:900px;display:grid;grid-template-columns:1440px;grid-template-rows:38px minmax(0,1fr) 24px;overflow:hidden}
+.mono{font-family:var(--mono)}
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:0 12px 0 10px;background:var(--bg0);border-bottom:1px solid var(--line);min-width:0;overflow:hidden}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.1px;color:#eef0f4;width:300px;flex:none;white-space:nowrap;overflow:hidden}
+.brand small{font-weight:400;color:var(--tx3);font-size:11.5px}
+.search{flex:0 1 440px;min-width:0;height:26px;margin-left:30px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--bg2);border:1px solid var(--line2);border-radius:6px;color:var(--tx3);white-space:nowrap;overflow:hidden}
+.search .kbd{margin-left:auto}
+.kbd{font:10.5px var(--ui);color:var(--tx3);border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 5px;line-height:15px}
+.top .sp{flex:1}
+.pill{display:flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:6px;background:var(--bg2);border:1px solid var(--line2);color:var(--tx2);white-space:nowrap}
+.pill b{color:var(--tx);font-weight:600}
+.pill.acc{border-color:rgba(227,168,87,.45);background:var(--accs);color:var(--acc2)}
+.pill.acc b{color:#f7d9a8}
+.avatar{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;font-weight:700;color:#1b1e25}
+.btn{height:26px;padding:0 11px;border-radius:6px;border:1px solid var(--line2);background:var(--bg3);color:var(--tx);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#1d1606;font-weight:600}
+/* ---------- main ---------- */
+.main{display:grid;grid-template-columns:46px 250px minmax(0,1fr) 428px;min-height:0;min-width:0}
+.main > *{min-width:0}
+.activity{background:var(--bg0);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:2px}
+.act{width:46px;height:42px;display:grid;place-items:center;color:var(--tx3);position:relative}
+.act.on{color:var(--tx)}
+.act.on:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;background:var(--acc);border-radius:2px}
+.act .badge{position:absolute;right:8px;top:7px;min-width:14px;height:14px;border-radius:7px;background:var(--err);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;padding:0 3px}
+.act .badge.amber{background:var(--acc);color:#1d1606}
+.left,.right{background:var(--bg1);min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.left{border-right:1px solid var(--line)}
+.right{border-left:1px solid var(--line)}
+.sec{border-bottom:1px solid var(--line)}
+.sech{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--tx2)}
+.sech .sub{font-weight:400;letter-spacing:0;text-transform:none;color:var(--tx3);font-size:11px}
+.sech .r{margin-left:auto;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400;color:var(--tx3);font-size:11px}
+.chev{display:inline-block;width:12px;color:var(--tx3);font-size:9px}
+.tree{padding:0 0 6px}
+.tree.scroll{overflow:hidden;position:relative;padding:0}
+.sbar{position:absolute;right:2px;width:6px;border-radius:3px;background:#363c48}
+.tr{display:flex;align-items:center;height:21px;padding-right:10px;color:var(--tx2);white-space:nowrap;gap:6px}
+.tr .ic{width:14px;text-align:center;color:var(--tx3);font-size:10px;flex:none}
+.tr.sel{background:#262b36;color:#fff;box-shadow:inset 2px 0 0 var(--acc)}
+.tr .r{margin-left:auto;font-size:11px;color:var(--tx3)}
+.tr .r.e{color:var(--err);font-weight:700}
+.tr .r.m{color:var(--acc)}
+.tr.dim{color:var(--tx3)}
+.fi{width:9px;height:11px;border:1.3px solid currentColor;border-radius:1.5px;opacity:.7;flex:none}
+.folder{width:12px;height:9px;border:1.3px solid currentColor;border-radius:1.5px;opacity:.65;flex:none;position:relative}
+.lock{font-size:9.5px;color:var(--tx3)}
+.person{display:flex;align-items:center;gap:8px;height:26px;padding:0 10px 0 14px;color:var(--tx2)}
+.person .av{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:700;color:#1b1e25;flex:none}
+.person b{color:var(--tx);font-weight:600}
+.person .r{margin-left:auto;font-size:11px;color:var(--tx3)}
+.person.sel{background:#262b36;box-shadow:inset 2px 0 0 var(--acc)}
+.tag{display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.2px}
+.tag.e{background:var(--errs);color:var(--err)}
+.tag.a{background:var(--accs);color:var(--acc2)}
+.tag.i{background:var(--infos);color:var(--info)}
+.tag.g{background:var(--bg3);color:var(--tx2)}
+.tag.o{background:var(--oks);color:var(--ok)}
+.ol{padding:2px 0 8px}
+.olr{display:flex;align-items:center;gap:6px;height:20px;padding:0 10px 0 10px;white-space:nowrap;color:var(--tx2)}
+.olr .ln{margin-left:auto;font:10.5px var(--mono);color:var(--tx4)}
+.olr.i1{padding-left:24px}.olr.i2{padding-left:38px}
+.olr .gl{width:13px;text-align:center;flex:none;font-size:10px}
+.olr.cur{background:#232833}
+.olh{padding:8px 10px 2px 24px;font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--tx3);text-transform:uppercase}
+.rep{display:flex;align-items:center;gap:5px;height:20px;padding:0 8px 0 22px;white-space:nowrap;color:var(--tx2);font-size:11.8px}
+.rep .lv{margin-left:auto;display:flex;gap:2px;flex:none}
+.rep .lv i{font-style:normal;font:9.5px var(--mono);color:var(--tx2);background:var(--bg3);border-radius:3px;padding:0 2.5px;line-height:14px}
+.rep .ar{font:10.5px var(--mono);color:var(--num)}
+/* ---------- center ---------- */
+.center{display:grid;grid-template-rows:34px 24px minmax(0,1fr) var(--bottom);min-width:0;min-height:0;background:var(--bg2)}
+.tabs{display:flex;background:var(--bg1);border-bottom:1px solid var(--line);min-width:0;overflow:hidden}
+.tab{display:flex;align-items:center;gap:7px;padding:0 12px;border-right:1px solid var(--line);color:var(--tx3);white-space:nowrap;font-size:12.5px}
+.tab.on{background:var(--bg2);color:var(--tx);box-shadow:inset 0 2px 0 var(--acc);border-right-color:var(--line)}
+.tab .x{color:var(--tx3);font-size:12px}
+.tab .dot{width:8px;height:8px;border-radius:50%;background:var(--tx2)}
+.tab .cnt{color:var(--err);font-size:11px;font-weight:700}
+.tab .ty{font:9.5px var(--mono);color:var(--tx3);border:1px solid var(--line2);border-radius:3px;padding:0 3px}
+.crumbs{display:flex;align-items:center;gap:6px;padding:0 14px;color:var(--tx3);font-size:12px;white-space:nowrap;overflow:hidden;border-bottom:1px solid #20242c}
+.crumbs b{color:var(--tx2);font-weight:400}
+.crumbs .s{color:var(--tx4)}
+.crumbs .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.edwrap{position:relative;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 14px}
+.ed{position:relative;padding-top:4px;overflow:hidden;font:12.5px/var(--lh) var(--mono)}
+.row{display:flex;height:var(--lh);white-space:pre;position:relative}
+.row .gn{width:56px;flex:none;text-align:right;padding-right:22px;color:var(--tx4);position:relative;user-select:none}
+.row .gm{position:absolute;right:7px;top:4px;width:8px;height:8px;border-radius:50%}
+.row .gm.e{background:var(--err)}
+.row .gm.i{background:var(--info)}
+.enote{margin:2px 14px 5px 60px;padding:6px 10px 7px;border-left:2px solid var(--info);background:rgba(113,169,240,.07);border-radius:0 6px 6px 0;font:12px/1.45 var(--ui);color:#c5d3e8;white-space:normal}
+.enote b{color:#e3ecf8;font-weight:600}
+.enote .nf{display:flex;gap:16px;margin-top:5px;font-size:11.5px}
+.enote .nf a{color:var(--info)}
+.vsub{padding:7px 14px 2px;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--tx3)}
+.row .gm.ap{background:rgba(124,196,141,.55);width:6px;height:6px;top:5px;right:8px}
+.row .gm.na{border:1.5px solid var(--tx3);width:7px;height:7px;top:5px;right:7px}
+.row .gm.mod{border-radius:0;width:3px;height:var(--lh);top:0;right:2px;background:var(--acc)}
+.row .fd{position:absolute;right:12px;top:0;color:var(--tx4);font-size:10px}
+.row .code{flex:1;min-width:0;overflow:hidden;padding-left:4px}
+.row.cur{background:rgba(255,255,255,.035)}
+.row.cur .gn{color:var(--tx2)}
+.row.sel{background:rgba(227,168,87,.08)}
+.caret{display:inline-block;width:2px;height:15px;background:var(--acc2);vertical-align:-3px;margin:0 -1px}
+.lens{height:16px;display:flex;font:11px/16px var(--ui);color:#7e8796;padding-left:64px;white-space:nowrap;gap:0}
+.lens a{color:#8f98a7;text-decoration:none}
+.lens .sep{color:var(--tx4);margin:0 6px}
+.lens .on{color:var(--acc2)}
+.fold{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:var(--bg4);color:var(--tx2);font:11px/15px var(--ui);vertical-align:1px}
+.inl{display:inline-block;margin-left:12px;padding:0 6px;border-radius:4px;background:#252a34;color:#98a2b3;font:11px/15px var(--ui);vertical-align:1px}
+.inl.acc{background:rgba(227,168,87,.14);color:var(--acc2)}
+.inl.ok{background:var(--oks);color:#9fd5aa}
+.inl.na{background:transparent;border:1px dashed #4b5260;color:#a2aab8}
+.inl.err{background:var(--errs);color:#f6a19c}
+.sq{text-decoration:underline wavy var(--err);text-decoration-skip-ink:none;text-underline-offset:3px}
+.sqi{text-decoration:underline dotted var(--info);text-underline-offset:3px}
+.hl{background:rgba(227,168,87,.16);border-radius:2px;outline:1px solid rgba(227,168,87,.35)}
+/* syntax */
+.k{color:var(--k)} .vk{color:var(--vkey)} .v{color:var(--val)} .n{color:var(--name)} .l{color:var(--label)} .nu{color:var(--num)} .o{color:var(--op)} .p{color:var(--prose)} .c{color:var(--com);font-style:italic} .fnc{color:#d6a6ff} .br{color:#e3a857}
+.ovr{background:var(--bg2);border-left:1px solid #20242c;position:relative}
+.ovr i{position:absolute;left:3px;right:3px;height:3px;border-radius:1px}
+/* hover card */
+.hover{position:absolute;z-index:5;width:506px;background:#20242d;border:1px solid #3a404d;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);font:12px/1.45 var(--ui);color:var(--tx);overflow:hidden}
+.hover .hh{display:flex;align-items:baseline;gap:8px;padding:9px 12px 6px}
+.hover .hh .nm{font:600 13px var(--mono);color:var(--vkey)}
+.hover .hh .kind{color:var(--tx3);font-size:11.5px}
+.hover .hh .r{margin-left:auto;color:var(--tx3);font-size:11px}
+.hover .blk{padding:6px 12px 8px;border-top:1px solid #2f3440}
+.hover .kv{display:grid;grid-template-columns:132px 1fr;gap:2px 10px;font-size:12px}
+.hover .kv .a{color:var(--tx3)}
+.hover table{border-collapse:collapse;width:100%;font-size:11.8px;table-layout:fixed}
+.hover td{padding:1.5px 0;vertical-align:top;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hover td.f{font:11.5px var(--mono);color:var(--tx2);padding-left:10px}
+.hover td.w{color:var(--tx3);text-align:right;font:10.5px var(--mono)}
+.hover td.amt{font:600 11.5px var(--mono);text-align:right;padding-right:10px;color:var(--tx)}
+.hover tr.me td{color:var(--acc2)}
+.hover tr.me td.f{color:#f1d3a3}
+.hover .sum td{border-top:1px solid #3a404d;padding-top:3px}
+.hover .foot{display:flex;gap:14px;align-items:center;padding:7px 12px;background:#1c2028;border-top:1px solid #2f3440;color:var(--tx3);font-size:11.5px}
+.hover .foot a{color:var(--info);text-decoration:none}
+.hover .doc{color:var(--tx2);font-size:11.8px}
+.hover .doc code{font:11.5px var(--mono);color:var(--k)}
+.hover .warnline{display:flex;gap:8px;padding:7px 12px;border-top:1px solid #2f3440;background:rgba(230,180,80,.07);color:#ead3a4;font-size:11.8px}
+/* peek */
+.peek{margin:2px 14px 2px 60px;border:1px solid #3b4250;border-top:2px solid var(--acc);border-radius:0 0 6px 6px;background:#181b22;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.peek .ph{display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;background:#20242d;font:12px var(--ui);color:var(--tx2);border-bottom:1px solid #2c313c}
+.peek .ph b{color:var(--tx);font-weight:600}
+.peek .ph .r{margin-left:auto;color:var(--tx3);font-size:11px}
+.peek .row .gn{width:44px;padding-right:14px}
+/* bottom panel */
+.bottom{border-top:1px solid var(--line2);background:var(--bg1);display:grid;grid-template-rows:30px minmax(0,1fr);min-height:0}
+.btabs{display:flex;align-items:stretch;gap:2px;padding:0 10px;border-bottom:1px solid var(--line)}
+.bt{display:flex;align-items:center;gap:6px;padding:0 10px;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--tx3)}
+.bt.on{color:var(--tx);box-shadow:inset 0 -2px 0 var(--acc)}
+.bt .n{font-weight:700;letter-spacing:0;font-size:10.5px;border-radius:8px;padding:0 5px;background:var(--bg3);color:var(--tx2)}
+.bt .n.e{background:var(--errs);color:var(--err)}
+.btabs .r{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--tx3);font-size:11.5px}
+.bbody{overflow:hidden;min-height:0}
+.prob{display:grid;grid-template-columns:22px 150px minmax(0,1fr) 62px;align-items:start;gap:0 8px;padding:6px 14px 6px 12px;border-bottom:1px solid #1f232b}
+.prob .ic{font-size:13px;line-height:17px;text-align:center}
+.prob .where{font:11.5px/17px var(--mono);color:var(--tx3);white-space:nowrap}
+.prob .msg{color:var(--tx);line-height:17px}
+.prob .msg code{font:11.5px var(--mono);color:var(--tx)}
+.prob .fixes{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.fix{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:4px;background:var(--bg3);border:1px solid var(--line2);color:var(--tx2);font-size:11.5px}
+.fix b{color:var(--acc2);font-weight:600}
+.prob .src{justify-self:end;line-height:17px}
+.prob.sel{background:#20242c}
+/* right panel */
+.rsec{display:flex;flex-direction:column;min-height:0}
+.graph{padding:2px 10px 0}
+.graph svg{display:block;width:100%;height:auto}
+.glegend{display:flex;gap:12px;align-items:center;padding:4px 12px 8px;color:var(--tx3);font-size:11px}
+.glegend i{display:inline-block;width:16px;height:0;border-top:2px solid var(--acc);vertical-align:3px;margin-right:4px}
+.glegend i.d{border-top:2px dashed #5a6170}
+.glegend i.x{border-top:2px dashed var(--err)}
+.who{display:flex;align-items:center;gap:9px;padding:4px 12px 8px}
+.who .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#1b1e25;font-size:12px}
+.who b{display:block;color:#fff;font-size:13px}
+.who span{color:var(--tx3);font-size:11.5px}
+.who .r{margin-left:auto}
+.banner{margin:0 12px 8px;padding:7px 10px;border-radius:6px;background:rgba(230,180,80,.09);border:1px solid rgba(230,180,80,.28);color:#e9d2a2;font-size:11.8px;line-height:1.4;display:flex;gap:8px}
+.banner.try{background:rgba(113,169,240,.08);border-color:rgba(113,169,240,.3);color:#c5dbf7}
+.seg{display:flex;margin:0 12px 6px;background:var(--bg0);border:1px solid var(--line2);border-radius:6px;padding:2px;gap:2px}
+.seg div{flex:1;text-align:center;height:22px;line-height:22px;border-radius:4px;color:var(--tx3);font-size:11.5px;white-space:nowrap}
+.seg div.on{background:var(--bg3);color:var(--tx);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.vals{padding:0 0 4px;font-size:12.5px}
+.vr{display:grid;grid-template-columns:minmax(0,1fr) 48px 160px;align-items:center;height:19px;padding:0 12px 0 14px}
+.vr .nm{font:12px var(--mono);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr .vv{font:600 12px var(--mono);text-align:right;color:var(--tx)}
+.vr .nt{font-size:11px;color:var(--tx3);text-align:right;white-space:nowrap}
+.vr.hit{background:var(--accs);box-shadow:inset 2px 0 0 var(--acc)}
+.vr.hit .nm{color:#f3d6a6}.vr.hit .nt{color:var(--acc2)}
+.vr.rd .nt{color:var(--tx2)}
+.vr.chg .vv{color:var(--acc2)}
+.vr .old{color:var(--tx3);font-weight:400;text-decoration:line-through;margin-right:5px}
+.vgroup{display:flex;align-items:center;height:26px;padding:0 12px 0 10px;border-top:1px solid var(--line);color:var(--tx2);font-size:12px;gap:6px}
+.vgroup .r{margin-left:auto;color:var(--tx3);font-size:11.5px}
+.feat{padding:3px 14px 3px 26px;font-size:11.8px;color:var(--tx2)}
+.feat b{color:var(--tx);font-weight:600}
+.feat .ch{color:var(--acc2)}
+/* party table */
+.ptab{width:100%;border-collapse:collapse;font-size:12px}
+.ptab th{font-weight:600;text-align:left;color:var(--tx2);padding:5px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.ptab th .av{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font-size:8.5px;color:#1b1e25;margin-right:6px;vertical-align:-3px;font-weight:700}
+.ptab td{padding:3px 10px;border-bottom:1px solid #1f232b;white-space:nowrap}
+.ptab td.nm{font:12px var(--mono);color:var(--tx2)}
+.ptab td.nm.f{font-family:var(--ui);color:var(--tx)}
+.ptab td .a{color:var(--tx3);font-family:var(--mono)}
+.ptab td .b{color:var(--acc2);font-weight:600;font-family:var(--mono)}
+.ptab td .same{color:#9aa3b2;font-family:var(--mono)}
+.ptab td .flag{color:var(--warn);margin-left:6px;font-size:11px}
+.ptab td.none{color:var(--tx4)}
+.ptab tr.grp td{color:var(--tx3);font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding-top:7px;border-bottom:none}
+.ptab .new{color:var(--ok)}
+/* trace */
+.trace{height:100%}
+.tl{padding:6px 0 0;overflow:hidden}
+.tq{padding:0 14px 6px;color:var(--tx2);font-size:12px;display:flex;align-items:center;gap:8px}
+.tq b{color:#fff;font-size:13px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 196px 92px 104px;align-items:center;height:22px;padding:0 14px 0 0;white-space:nowrap;font-size:12px}
+.trow .t{display:flex;align-items:center;gap:7px;overflow:hidden}
+.trow .t .ind{display:inline-block;flex:none}
+.trow .op{font:11.5px var(--mono);color:var(--tx2)}
+.trow .op b{color:var(--tx);font-weight:600}
+.trow .src{color:var(--tx)}
+.trow .fx{font:11.5px var(--mono);color:var(--tx3);overflow:hidden;text-overflow:ellipsis}
+.trow .loc{font:11px var(--mono);color:var(--info);text-align:left}
+.trow .st{text-align:right}
+.trow.win{background:rgba(124,196,141,.06)}
+.trow.no .src,.trow.no .op{color:var(--tx3)}
+.trow.sel{background:#262b36;box-shadow:inset 2px 0 0 var(--acc)}
+.trow.why,.trow.more{display:block;line-height:21px}
+.trow.why{height:21px}
+.trow.why .t{color:#b9c0cc;font:11.5px var(--mono)}
+.trow.more .t{color:var(--tx3)}
+.tfoot{display:flex;gap:12px;align-items:center;margin-top:6px;padding:7px 14px;border-top:1px solid var(--line);color:var(--tx3);font-size:11.5px}
+.tfoot .r{margin-left:auto;display:flex;gap:14px}.tfoot a{color:var(--info)}
+.tside{padding:8px 12px;overflow:hidden}
+.tside h4{margin:0 0 5px;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--tx3)}
+.stepthru{font:12px/1.7 var(--mono);background:var(--bg0);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;margin-bottom:10px}
+.stepthru .ar{color:var(--tx4)}
+pre.test{margin:0;font:11px/1.5 var(--mono);background:var(--bg0);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;color:var(--tx2);overflow:hidden}
+pre.test .kw{color:var(--k)} pre.test .s{color:var(--name)} pre.test .nu{color:var(--num)} pre.test .m{color:var(--vkey)}
+/* status */
+.status{display:flex;align-items:center;gap:16px;padding:0 10px;background:#1a1d24;border-top:1px solid var(--line);color:var(--tx2);font-size:11.5px;white-space:nowrap}
+.status .seg2{display:flex;gap:6px;align-items:center}
+.status .r{margin-left:auto;display:flex;gap:16px}
+.status .err{color:var(--err)} .status .inf{color:var(--info)} .status .okc{color:var(--ok)}
+
+/* rename and search by meaning */
+.renamebox{position:absolute;z-index:6;width:430px;background:#20242d;border:1px solid rgba(227,168,87,.7);border-radius:6px;box-shadow:0 12px 34px rgba(0,0,0,.55);padding:8px 10px 8px;font:12px/1.4 var(--ui);color:var(--tx)}
+.renamebox .t{color:var(--tx2);font-size:11.5px;margin-bottom:6px}
+.renamebox .t b{color:var(--acc2);font-weight:600}
+.renamebox .inp{height:26px;border:1px solid #535b6b;background:#14161b;border-radius:4px;padding:0 8px;font:13px/24px var(--mono);color:#fff}
+.renamebox .hint{margin-top:7px;color:var(--tx3);font-size:11px;display:flex;gap:12px}
+.renamebox .hint b{color:var(--tx)}
+.sqn{text-decoration:underline dotted #6f7786;text-underline-offset:4px}
+.sbox{margin:2px 10px 8px;height:27px;border:1px solid rgba(227,168,87,.6);background:var(--bg0);border-radius:5px;display:flex;align-items:center;padding:0 6px 0 9px;font:12.5px var(--mono);color:#fff;gap:6px}
+.sbox .o{margin-left:auto;display:flex;gap:3px}.sbox .o i{font:10px/14px var(--mono);font-style:normal;color:var(--tx3);border:1px solid var(--line2);border-radius:3px;padding:0 3px}
+.kintro{padding:0 12px 6px;color:var(--tx3);font-size:11.5px;line-height:1.45}
+.kh{display:flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;color:var(--tx);white-space:nowrap}
+.kh.on{background:#262b36;box-shadow:inset 2px 0 0 var(--acc)}
+.kh .cnt{margin-left:auto;font-size:11px;color:var(--tx2);background:var(--bg3);border-radius:8px;padding:0 6px}
+.kb{font:700 9px/14px var(--ui);letter-spacing:.5px;text-transform:uppercase;padding:0 4px;border-radius:3px}
+.kb.g{background:rgba(172,213,142,.15);color:var(--name)}.kb.c{background:rgba(229,197,140,.14);color:var(--label)}.kb.f{background:rgba(205,210,218,.1);color:var(--prose)}.kb.l{background:rgba(127,194,244,.13);color:var(--vkey)}
+.ks{padding:0 10px 5px 32px;color:var(--tx3);font-size:11.3px;line-height:1.4}
+.kl{display:flex;gap:8px;padding:1px 10px 1px 32px;font:11px/17px var(--mono);color:var(--tx2);white-space:nowrap}
+.kl .n{color:var(--num);margin-left:auto}
+.qs{padding:0 0 8px}
+.q{display:flex;gap:6px;align-items:center;height:22px;padding:0 10px 0 12px;color:var(--tx);font-size:12px;white-space:nowrap}
+.q .qk{color:var(--k);font:11.5px var(--mono)}
+.q .r{margin-left:auto;color:var(--tx3);font-size:11px}
+.rph{display:flex;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid var(--line);font:12.5px var(--mono);white-space:nowrap}
+.rph span{font:11.5px var(--ui);margin-left:8px}
+.rpf{display:flex;align-items:center;gap:7px;height:21px;padding:0 14px 0 10px;color:var(--tx);font-size:12px}
+.rpf .c{font-size:10.5px;color:var(--tx2);background:var(--bg3);border-radius:8px;padding:0 6px}
+.rpl{display:grid;grid-template-columns:40px minmax(0,1fr) 290px;align-items:center;height:19px;padding:0 14px 0 14px;font:11.8px var(--mono);color:var(--tx2);white-space:nowrap}
+.rpl .ln{color:var(--tx4);text-align:right;padding-right:12px}
+.rpl del{color:#f6a19c;background:rgba(240,113,106,.12);text-decoration:line-through;text-decoration-color:rgba(246,161,156,.6)}
+.rpl ins{color:#a9dcb3;background:rgba(124,196,141,.15);text-decoration:none;margin-left:6px}
+.rpl .ctx{font:11.3px var(--ui);color:var(--tx3);text-align:right;overflow:hidden;text-overflow:ellipsis}
+.rpnote{padding:7px 14px;color:var(--tx3);font-size:11.5px;border-top:1px solid var(--line);margin-top:4px}
+.rpnote b{color:var(--tx2)} .rpnote a{color:var(--info)}
+.pcheck{display:flex;gap:9px;align-items:flex-start;padding:6px 12px 6px 12px;font-size:12px;color:var(--tx);line-height:1.45}
+.pcheck .ok{color:var(--ok);font-weight:700;width:12px;flex:none}
+.pcheck .av{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:700;color:#1b1e25;flex:none;margin-top:1px}
+.pcheck span{color:var(--tx3);font-size:11.5px}
+.alt{padding:4px 12px 4px 28px;font-size:12px;color:var(--tx2);line-height:1.4}
+.alt b{color:var(--acc2);font-weight:600}
+.alt span{display:block;color:var(--tx3);font-size:11.3px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1.5 17.4 5.8v8.4L10 18.5 2.6 14.2V5.8Z" fill="none" stroke="#e3a857" stroke-width="1.6"/><path d="M10 1.5v6.2M2.6 5.8 10 7.7l7.4-1.9M10 7.7 5.2 14.6h9.6Z" fill="none" stroke="#e3a857" stroke-width="1.1" opacity=".8"/></svg>
+      MyRpg Studio <small id="ws"></small>
+    </div>
+    <div class="search">
+      <svg width="13" height="13" viewBox="0 0 14 14"><circle cx="6" cy="6" r="4.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m9.3 9.3 3.4 3.4" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span id="searchText">Go to a layer, group, value, choice or file</span>
+      <span class="kbd">Ctrl P</span>
+    </div>
+    <div class="sp"></div>
+    <div id="topRight" style="display:flex;gap:8px;align-items:center"></div>
+  </header>
+  <div class="main">
+    <nav class="activity" id="activity"></nav>
+    <aside class="left" id="left"></aside>
+    <section class="center" id="center">
+      <div class="tabs" id="tabs"></div>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="edwrap"><div class="ed" id="ed"></div><div class="ovr" id="ovr"></div></div>
+      <div class="bottom" id="bottom"></div>
+    </section>
+    <aside class="right" id="right"></aside>
+  </div>
+  <footer class="status" id="status"></footer>
+</div>
+
+<script type="text/plain" id="src-cleric">
+# The Cleric of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording. The spells themselves are not here.
+
+# What the Cleric gives only as the class a character starts with. The base rules ask for it.
+name: Cleric as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Cleric 1
+# The weapon proficiencies. A class taken later gives none.
+brings: Simple Weapon Proficiency
+sheet:
+  FirstClasses: 1
+  # The whole d8 at first level, in place of the 5 of any other level.
+  HP: 3
+  WisdomSaveProficiency: { at_least: 1 }
+  CharismaSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 2
+    from:
+      - History Proficiency
+      - Insight Proficiency
+      - Medicine Proficiency
+      - Persuasion Proficiency
+      - Religion Proficiency
+features:
+  Proficiencies: Light and medium armor, and shields. Simple weapons.
+---
+name: Cleric
+# Its levels count for the spell slots too: every class that casts reads them from one table.
+counts: [Level, ClericLevel, CasterLevel]
+levels:
+  1:
+    brings: Spell Slots
+    sheet:
+      Classes: 1
+      # The classes that cast with the slots of the table. A class that counts half its levels reads it.
+      CasterClasses: 1
+      # Hit die d8: 5 (the fixed value) for each level.
+      HP: 5 * ClericLevel
+      ClericSpellSaveDC: 8 + Proficiency + WisdomMod
+      ClericSpellAttack: Proficiency + WisdomMod
+      ClericSpellsPrepared: max(1, WisdomMod + ClericLevel)
+      ClericCantrips: { at_least: 3 }
+    checks:
+      Cleric with another class needs Wisdom 13: Classes <= 1 or Wisdom >= 13
+    # The cleric spell list, which Spells offers.
+    adds_to:
+      Cleric Spell List: 1st-Level Cleric Spell
+    choose:
+      Cantrips:
+        pick: ClericCantrips
+        from: Cleric Cantrip
+      Divine Domain:
+        pick: 1
+        from: Divine Domain
+      Spells:
+        pick: ClericSpellsPrepared
+        from: Cleric Spell List
+    features:
+      Spellcasting: You cast cleric spells with Wisdom. Your spell save DC is {ClericSpellSaveDC} and your spell attack bonus is {ClericSpellAttack}. You know {ClericCantrips} cantrips and prepare {ClericSpellsPrepared} spells from the cleric list after a long rest.
+      Divine Domain: You choose a domain of your deity. It grants features at levels 1, 2, 6, 8 and 17.
+
+  2:
+    requires: Cleric 1
+    sheet:
+      # Uses between short or long rests. A paladin has the feature too, and the uses of two classes do not add up.
+      ChannelDivinityUses: { at_least: 1 }
+    features:
+      Channel Divinity: You channel divine energy into an effect that your class or your domain gives. The number of uses between short or long rests is {ChannelDivinityUses}.
+      Turn Undead: As an action with Channel Divinity, each undead within 30 feet that sees or hears you makes a Wisdom saving throw against DC {ClericSpellSaveDC}. On a failure it is turned for 1 minute, or until it takes damage. A turned undead moves away from you and can only Dash, or Dodge if it cannot move.
+
+  3:
+    requires: Cleric 2
+    adds_to:
+      Cleric Spell List: 2nd-Level Cleric Spell
+
+  4:
+    requires: Cleric 3
+    sheet:
+      ClericCantrips: { at_least: 4 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Cleric 4
+    sheet:
+      # The challenge rating up to which a turned undead is destroyed. 0.5 is the 1/2 of the rules.
+      DestroyUndeadCR: { at_least: 0.5 }
+    features:
+      Destroy Undead: An undead that fails its saving throw against your Turn Undead is destroyed, if its challenge rating is {if(DestroyUndeadCR < 1, '1/2', DestroyUndeadCR)} or lower.
+
+  6:
+    requires: Cleric 5
+    sheet:
+      ChannelDivinityUses: { at_least: 2 }
+
+  7:
+    requires: Cleric 6
+
+  8:
+    requires: Cleric 7
+    sheet:
+      DestroyUndeadCR: { at_least: 1 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Cleric 8
+
+  10:
+    requires: Cleric 9
+    sheet:
+      ClericCantrips: { at_least: 5 }
+    features:
+      Divine Intervention:
+        text: As an action, you ask your deity for help and roll percentile dice. It intervenes if you roll {ClericLevel} or lower. After that you cannot ask again for 7 days, or until a long rest if it did not intervene.
+        if: ClericLevel < 20
+
+  11:
+    requires: Cleric 10
+    sheet:
+      DestroyUndeadCR: { at_least: 2 }
+
+  12:
+    requires: Cleric 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Cleric 12
+
+  14:
+    requires: Cleric 13
+    sheet:
+      DestroyUndeadCR: { at_least: 3 }
+
+  15:
+    requires: Cleric 14
+
+  16:
+    requires: Cleric 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Cleric 16
+    sheet:
+      DestroyUndeadCR: { at_least: 4 }
+
+  18:
+    requires: Cleric 17
+    sheet:
+      ChannelDivinityUses: { at_least: 3 }
+
+  19:
+    requires: Cleric 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Cleric 19
+    features:
+      Divine Intervention: As an action, you ask your deity for help, and it intervenes without a roll. After that you cannot ask again for 7 days.
+</script>
+<script type="text/plain" id="src-base">
+# The values every D&D 5e character has.
+# A bare formula is where a value starts; races, classes, feats and items add to it.
+name: Base
+sheet:
+  Level: 0
+  # Every class adds 1 at its first level.
+  Classes: 0
+  # The class a character starts with adds 1.
+  FirstClasses: 0
+  # Every race adds 1, and every background. A subrace adds nothing.
+  Races: 0
+  Backgrounds: 0
+
+  # Entered by the player.
+  Strength: 0
+  Dexterity: 0
+  Constitution: 0
+  Intelligence: 0
+  Wisdom: 0
+  Charisma: 0
+  # The highest Strength and Constitution can go. The Barbarian's Primal Champion raises both.
+  StrengthMaximum: 20
+  ConstitutionMaximum: 20
+
+  # An armor raises the first to 1 while it is worn, and the shield the second while it is held.
+  WearingArmor: 0
+  WieldingShield: 0
+  # A heavy armor raises it to 1 too, while it is worn.
+  WearingHeavyArmor: 0
+  # Heavy armor slows who is not strong enough for it: 1 yes, 0 no.
+  SlowedByHeavyArmor: 1
+
+  StrengthMod: floor((Strength - 10) / 2)
+  DexterityMod: floor((Dexterity - 10) / 2)
+  ConstitutionMod: floor((Constitution - 10) / 2)
+  IntelligenceMod: floor((Intelligence - 10) / 2)
+  WisdomMod: floor((Wisdom - 10) / 2)
+  CharismaMod: floor((Charisma - 10) / 2)
+
+  Proficiency: floor(2 + (Level - 1) / 4)
+  Initiative: DexterityMod
+  Attacks: 1
+  # The lowest roll of the d20 that is a critical hit.
+  CriticalOn: 20
+
+  # The classes add their hit dice, the race adds its speed and what it sees in the dark.
+  HP: ConstitutionMod * Level
+  Speed: 0
+  Darkvision: 0
+
+  # Every way to work out the armor class raises ArmorBase, and the best one that applies wins.
+  # This is the way without armor; an armor gives its own. What stacks on top, like a shield, adds to AC.
+  ArmorBase: { at_least: 10 + DexterityMod, if: WearingArmor == 0 }
+  AC: ArmorBase
+
+  # Saving throws. Proficiency: 0 none, 1 proficient.
+  StrengthSaveProficiency: 0
+  DexteritySaveProficiency: 0
+  ConstitutionSaveProficiency: 0
+  IntelligenceSaveProficiency: 0
+  WisdomSaveProficiency: 0
+  CharismaSaveProficiency: 0
+
+  StrengthSave: StrengthMod + StrengthSaveProficiency * Proficiency
+  DexteritySave: DexterityMod + DexteritySaveProficiency * Proficiency
+  ConstitutionSave: ConstitutionMod + ConstitutionSaveProficiency * Proficiency
+  IntelligenceSave: IntelligenceMod + IntelligenceSaveProficiency * Proficiency
+  WisdomSave: WisdomMod + WisdomSaveProficiency * Proficiency
+  CharismaSave: CharismaMod + CharismaSaveProficiency * Proficiency
+
+  # Skills. Proficiency: 0 none, 1 proficient, 2 expertise.
+  AcrobaticsProficiency: 0
+  AnimalHandlingProficiency: 0
+  ArcanaProficiency: 0
+  AthleticsProficiency: 0
+  DeceptionProficiency: 0
+  HistoryProficiency: 0
+  InsightProficiency: 0
+  IntimidationProficiency: 0
+  InvestigationProficiency: 0
+  MedicineProficiency: 0
+  NatureProficiency: 0
+  PerceptionProficiency: 0
+  PerformanceProficiency: 0
+  PersuasionProficiency: 0
+  ReligionProficiency: 0
+  SleightOfHandProficiency: 0
+  StealthProficiency: 0
+  SurvivalProficiency: 0
+
+  Acrobatics: DexterityMod + AcrobaticsProficiency * Proficiency
+  AnimalHandling: WisdomMod + AnimalHandlingProficiency * Proficiency
+  Arcana: IntelligenceMod + ArcanaProficiency * Proficiency
+  Athletics: StrengthMod + AthleticsProficiency * Proficiency
+  Deception: CharismaMod + DeceptionProficiency * Proficiency
+  History: IntelligenceMod + HistoryProficiency * Proficiency
+  Insight: WisdomMod + InsightProficiency * Proficiency
+  Intimidation: CharismaMod + IntimidationProficiency * Proficiency
+  Investigation: IntelligenceMod + InvestigationProficiency * Proficiency
+  Medicine: WisdomMod + MedicineProficiency * Proficiency
+  Nature: IntelligenceMod + NatureProficiency * Proficiency
+  Perception: WisdomMod + PerceptionProficiency * Proficiency
+  Performance: CharismaMod + PerformanceProficiency * Proficiency
+  Persuasion: CharismaMod + PersuasionProficiency * Proficiency
+  Religion: IntelligenceMod + ReligionProficiency * Proficiency
+  SleightOfHand: DexterityMod + SleightOfHandProficiency * Proficiency
+  Stealth: DexterityMod + StealthProficiency * Proficiency
+  Survival: WisdomMod + SurvivalProficiency * Proficiency
+
+  PassivePerception: 10 + Perception
+
+# What the rules ask of every character. The sheet lists the checks that do not hold.
+checks:
+  Strength is at most 20: Strength <= StrengthMaximum
+  Dexterity is at most 20: Dexterity <= 20
+  Constitution is at most 20: Constitution <= ConstitutionMaximum
+  Intelligence is at most 20: Intelligence <= 20
+  Wisdom is at most 20: Wisdom <= 20
+  Charisma is at most 20: Charisma <= 20
+  # The choice below picks one, but a layer can also be added to a character without being picked.
+  No more than one first class: FirstClasses <= 1
+  # Nothing asks for a race or a background, so a character can have none.
+  No more than one race: Races <= 1
+  No more than one background: Backgrounds <= 1
+
+# How a weapon attack is worked out, and the unarmed strike: see equipment/weapons.yml.
+brings: Weapon Attacks
+
+# The class a character starts with gives more than a class it takes later:
+# the whole hit die, the saving throws, the skills. Each class says what, in a layer of this group.
+choose:
+  First Class:
+    pick: 1
+    from: First Class
+</script>
+<script type="text/plain" id="src-armor">
+name: Chain Mail
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  WearingHeavyArmor: { at_least: 1 }
+  ArmorBase: { at_least: 16 }
+  Speed: { add: -10, if: Strength < 13 and SlowedByHeavyArmor == 1 }
+features:
+  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+</script>
+<script type="text/plain" id="src-items">
+# Magic items of the Friday table, on top of the rules of the book.
+# New layers only: the files of dnd5e stay as the author wrote them.
+name: Ring of Protection
+about:
+  Attunement: Required
+sheet:
+  AC: { add: 1 }
+  StrengthSave: { add: 1 }
+  DexteritySave: { add: 1 }
+  ConstitutionSave: { add: 1 }
+  IntelligenceSave: { add: 1 }
+  WisdomSave: { add: 1 }
+  CharismaSave: { add: 1 }
+features:
+  Ring of Protection: +1 to AC and to saving throws.
+---
+# Made with "New layer like Shield".
+name: Gauntlets of the Brawler
+sheet:
+  MeleeAttack: { add: 1 }
+features:
+  Gauntlets of the Brawler: +1 to hit with melee weapons.
+</script>
+<script type="text/plain" id="src-fighter">
+# The Fighter of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording.
+
+# What the Fighter gives only as the class a character starts with. The base rules ask for it.
+name: Fighter as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Fighter 1
+sheet:
+  FirstClasses: 1
+  # The whole d10 at first level, in place of the 6 of any other level.
+  HP: 4
+  StrengthSaveProficiency: { at_least: 1 }
+  ConstitutionSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 2
+    from:
+      - Acrobatics Proficiency
+      - Animal Handling Proficiency
+      - Athletics Proficiency
+      - History Proficiency
+      - Insight Proficiency
+      - Intimidation Proficiency
+      - Perception Proficiency
+      - Survival Proficiency
+features:
+  Proficiencies: All armor and shields. Simple and martial weapons.
+---
+name: Fighter
+counts: [Level, FighterLevel]
+levels:
+  1:
+    # The weapon proficiencies, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency]
+    sheet:
+      Classes: 1
+      # Hit die d10: 6 (the fixed value) for each level.
+      HP: 6 * FighterLevel
+    checks:
+      Fighter with another class needs Strength 13 or Dexterity 13:
+        Classes <= 1 or Strength >= 13 or Dexterity >= 13
+    choose:
+      Fighting Style:
+        pick: 1
+        from: Fighting Style
+    features:
+      Fighting Style: You adopt one style of fighting as your specialty.
+      Second Wind: As a bonus action, regain 1d10 + {FighterLevel} hit points. Once per short or long rest.
+
+  2:
+    requires: Fighter 1
+    sheet:
+      ActionSurgeUses: 1
+    features:
+      Action Surge: On your turn you can take one more action. Once per short or long rest, and twice from level 17, though only once in the same turn.
+
+  3:
+    requires: Fighter 2
+    choose:
+      Martial Archetype:
+        pick: 1
+        from: Martial Archetype
+    features:
+      Martial Archetype: You choose an archetype. It grants features at levels 3, 7, 10, 15 and 18.
+
+  4:
+    requires: Fighter 3
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Fighter 4
+    sheet:
+      Attacks: { at_least: 2 }
+    features:
+      Extra Attack: You can attack twice when you take the Attack action. Three times from level 11, and four times at level 20.
+
+  6:
+    requires: Fighter 5
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  7:
+    requires: Fighter 6
+
+  8:
+    requires: Fighter 7
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Fighter 8
+    sheet:
+      IndomitableUses: 1
+    features:
+      Indomitable: You can reroll a saving throw you fail, and must use the new roll. Once per long rest, twice from level 13 and three times from level 17.
+
+  10:
+    requires: Fighter 9
+
+  11:
+    requires: Fighter 10
+    sheet:
+      Attacks: { at_least: 3 }
+
+  12:
+    requires: Fighter 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Fighter 12
+    sheet:
+      IndomitableUses: { add: 1 }
+
+  14:
+    requires: Fighter 13
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  15:
+    requires: Fighter 14
+
+  16:
+    requires: Fighter 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Fighter 16
+    sheet:
+      ActionSurgeUses: { add: 1 }
+      IndomitableUses: { add: 1 }
+
+  18:
+    requires: Fighter 17
+
+  19:
+    requires: Fighter 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Fighter 19
+    sheet:
+      Attacks: { at_least: 4 }
+</script>
+
+<script>
+/* ======================================================================
+   A tiny highlighter for rule files: it knows the keywords of docs/rule-files.md
+   and colours a name by what it is (value, layer or group, feature or choice).
+   ====================================================================== */
+const KW = new Set(['name','about','sheet','add','at_least','at_most','if','features','text','checks','requires','brings','choose','pick','from','groups','adds_to','stacks','with','levels','counts','follows']);
+const FUNCS = new Set(['floor','ceiling','min','max','abs','if','signed']);
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const sp = (c,t) => t ? `<span class="${c}">${esc(t)}</span>` : '';
+
+function formula(src){
+  let out='';
+  const re=/\s+|'[^']*'|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*|<=|>=|==|!=|./g;
+  for (const m of src.matchAll(re)){
+    const t=m[0];
+    if (/^\s+$/.test(t)) out+=t;
+    else if (t[0]==="'") out+=sp('n',t);
+    else if (/^\d/.test(t)) out+=sp('nu',t);
+    else if (/^[A-Za-z_]/.test(t)){
+      const after=src.slice(m.index+t.length).trimStart();
+      if (FUNCS.has(t) && after.startsWith('(')) out+=sp('fnc',t);
+      else if (t==='and'||t==='or'||t==='not') out+=sp('k',t);
+      else if (t==='true'||t==='false') out+=sp('nu',t);
+      else out+=sp('v',t);
+    } else out+=sp('o',t);
+  }
+  return out;
+}
+function prose(s){
+  let q='';
+  if (s.length>1 && s[0]==='"' && s.endsWith('"')){ q='"'; s=s.slice(1,-1); }
+  let out='', last=0;
+  for (const m of s.matchAll(/\{\{|\}\}|\{([^{}]*)\}/g)){
+    out+=sp('p',s.slice(last,m.index));
+    if (m[1]!==undefined) out+=sp('br','{')+formula(m[1])+sp('br','}'); else out+=sp('p',m[0]);
+    last=m.index+m[0].length;
+  }
+  out+=sp('p',s.slice(last));
+  return q ? sp('o',q)+out+sp('o',q) : out;
+}
+function names(s, cls){
+  s=s.trim();
+  if (s.startsWith('[') && s.endsWith(']')){
+    const items=s.slice(1,-1).split(',');
+    return sp('o','[')+items.map((x,i)=>(i?sp('o',',')+' ':'')+sp(cls,x.trim())).join('')+sp('o',']');
+  }
+  return sp(cls,s);
+}
+function flow(s){
+  const inner=s.slice(1,-1);
+  const idx=[]; const re=/(add|at_least|at_most|if|text)\s*:/g; let m;
+  while((m=re.exec(inner))) idx.push({k:m[1],start:m.index,end:re.lastIndex});
+  let out=sp('o','{')+esc(inner.slice(0, idx.length?idx[0].start:inner.length));
+  idx.forEach((p,j)=>{
+    let v=inner.slice(p.end, j+1<idx.length?idx[j+1].start:inner.length), tail='';
+    const mm = j+1<idx.length ? v.match(/,\s*$/) : v.match(/\s*$/);
+    if (mm){ tail=mm[0]; v=v.slice(0,v.length-tail.length); }
+    const lead=v.match(/^\s*/)[0];
+    out+=sp('k',p.k)+sp('o',':')+lead+formula(v.slice(lead.length))+(tail.startsWith(',')?sp('o',',')+tail.slice(1):tail);
+  });
+  return out+sp('o','}');
+}
+function highlight(text){
+  const lines=text.replace(/\r/g,'').split('\n');
+  const stack=[]; const out=[];
+  for (const raw of lines){
+    if (!raw.trim()){ out.push(''); continue; }
+    const m=raw.match(/^(\s*)(- )?(.*)$/);
+    const ind=m[1].length, dash=!!m[2], rest=m[3];
+    if (rest.startsWith('#')){ out.push(esc(m[1])+(dash?sp('o','- '):'')+sp('c',rest)); continue; }
+    if (raw.trim()==='---'){ stack.length=0; out.push(sp('o','---')); continue; }
+    const eff = dash ? ind+2 : ind;
+    let key=null, val=null;
+    const ci=rest.indexOf(': ');
+    if (ci>0){ key=rest.slice(0,ci); val=rest.slice(ci+2); }
+    else if (rest.endsWith(':')) key=rest.slice(0,-1);
+    const popTo = key!==null ? eff : ind;
+    while (stack.length && stack[stack.length-1].ind >= popTo) stack.pop();
+    const parent = stack.length ? stack[stack.length-1].key : null;
+    const gp = stack.length>1 ? stack[stack.length-2].key : null;
+    let html=esc(m[1])+(dash?sp('o','- '):'');
+    if (key===null){
+      const pk = parent;
+      html += ['from','brings','requires','groups'].includes(pk) ? sp('n',rest) : formula(rest);
+      out.push(html); continue;
+    }
+    let kc='l';
+    if (parent==='sheet') kc='vk';
+    else if (parent==='levels') kc='nu';
+    else if (parent==='with' || parent==='adds_to') kc='n';
+    else if (['features','checks','choose','about'].includes(parent)) kc='l';
+    else if (KW.has(key)) kc='k';
+    html+=sp(kc,key)+sp('o',':');
+    if (val!==null){
+      html+=' ';
+      if (key==='name') html+=sp('n',val).replace('class="n"','class="n" style="font-weight:600"');
+      else if (['requires','brings','groups','from'].includes(key) && kc==='k') html+=names(val,'n');
+      else if (['counts','follows'].includes(key)) html+=names(val,'v');
+      else if (key==='stacks') html+=sp('nu',val);
+      else if (parent==='adds_to') html+=names(val,'n');
+      else if (parent==='about') html+=sp('p',val);
+      else if (parent==='features' || key==='text') html+=prose(val);
+      else if (val.startsWith('{')) html+=flow(val);
+      else html+=formula(val);
+    } else stack.push({ind:eff,key});
+    out.push(html);
+  }
+  return out;
+}
+const SRC = {};
+for (const id of ['cleric','base','armor','items','fighter']) SRC[id]=document.getElementById('src-'+id).textContent.replace(/^\n/,'');
+
+/* ---------- small building blocks ---------- */
+const AV = {M:['#e3a857','SM'],B:['#7fc2f4','BF'],P:['#acd58e','PU']};
+const av = (k,cls='av') => `<span class="${cls}" style="background:${AV[k][0]}">${AV[k][1]}</span>`;
+const ICON = {
+ files:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15"/></svg>',
+ search:'<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m12.8 12.8 4.4 4.4"/></svg>',
+ refs:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="5" cy="10" r="2.2"/><circle cx="15" cy="4.5" r="2.2"/><circle cx="15" cy="15.5" r="2.2"/><path d="M7 9l6-3.4M7 11l6 3.4"/></svg>',
+ party:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16.5c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6"/><circle cx="14" cy="6.5" r="2.2"/><path d="M13.6 11.2c2 .2 3.4 1.6 3.9 4"/></svg>',
+ debug:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 4.5v11M4 10h12"/><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2"/></svg>',
+ git:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="4.5" r="1.8"/><circle cx="6" cy="15.5" r="1.8"/><circle cx="14" cy="7.5" r="1.8"/><path d="M6 6.3v7.4M14 9.3c0 3-4.5 2.6-7.4 4.6"/></svg>',
+ gear:'<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"/></svg>'
+};
+function activity(on, badges){
+  const items=[['files','Explorer'],['search','Search'],['refs','References'],['party','Party'],['debug','Trace'],['git','Changes']];
+  return items.map(([k])=>`<div class="act ${k===on?'on':''}">${ICON[k]}${badges[k]?`<span class="badge ${badges[k][1]||''}">${badges[k][0]}</span>`:''}</div>`).join('')
+    + `<div style="flex:1"></div><div class="act">${ICON.gear}</div>`;
+}
+
+/* ---------- the editor ---------- */
+function renderEditor(cfg){
+  const hl = highlight(SRC[cfg.src]);
+  const ed = document.getElementById('ed');
+  let html='';
+  const rows=cfg.rows;
+  for (const r of rows){
+    if (r.lens){ html+=`<div class="lens">${r.lens}</div>`; continue; }
+    if (r.peek){ html+=r.peek(); continue; }
+    if (r.note){ html+=`<div class="enote">${r.note}</div>`; continue; }
+    const n=r.n; let code = hl[n-1] ?? '';
+    if (r.fold) code += `<span class="fold">${r.fold}</span>`;
+    if (r.caretAt!==undefined) code = code; // placed after render
+    if (r.inl) code += r.inl;
+    const g = (r.g?`<span class="gm ${r.g}"></span>`:'') + (r.mod?'<span class="gm mod"></span>':'') + (r.fold?'<span class="fd">&#9656;</span>':'') + (r.open?'<span class="fd">&#9662;</span>':'');
+    html+=`<div class="row ${r.cls||''}" data-n="${n}"><span class="gn">${n}${g}</span><span class="code">${code||' '}</span></div>`;
+  }
+  ed.innerHTML=html;
+  // marks that wrap a piece of text of a line
+  for (const mk of cfg.marks||[]){
+    const row=ed.querySelector(`.row[data-n="${mk.n}"] .code`) || document.querySelector(mk.sel);
+    if (!row) continue;
+    wrapText(row, mk.text, mk.cls, mk.id);
+  }
+}
+function wrapText(root, needle, cls, id){
+  const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=w.nextNode())){
+    const i=node.data.indexOf(needle);
+    if (i<0) continue;
+    const r=document.createRange(); r.setStart(node,i); r.setEnd(node,i+needle.length);
+    const s=document.createElement('span'); s.className=cls; if(id) s.id=id;
+    r.surroundContents(s); return s;
+  }
+}
+function placeHover(html, anchorId, dx=0, dy=2, above=false, cls='hover'){
+  const a=document.getElementById(anchorId); const ed=document.getElementById('ed');
+  if (!a) return;
+  const er=ed.getBoundingClientRect(), ar=a.getBoundingClientRect();
+  const h=document.createElement('div'); h.className=cls; h.innerHTML=html;
+  ed.appendChild(h);
+  h.style.left=(ar.left-er.left+dx)+'px';
+  h.style.top= above ? (ar.top-er.top-h.offsetHeight-dy)+'px' : (ar.bottom-er.top+dy)+'px';
+}
+function overview(marks){
+  document.getElementById('ovr').innerHTML = marks.map(m=>`<i style="top:${m.at}%;background:${m.c};${m.h?'height:'+m.h+'px':''}"></i>`).join('');
+}
+
+/* ======================================================================
+   State 1: writing. classes/cleric.yml, the cursor on HP of Cleric 1.
+   ====================================================================== */
+const S1 = {
+  title:'write',
+  bottom:'146px',
+  ws:'rules/dnd5e',
+  topRight:`<div class="pill">Rulebook <b>dnd5e</b> <span style="color:var(--tx3)">45 files</span></div>
+            <div class="pill acc">${av('M','avatar')}<b>Sister Maren</b> <span style="opacity:.8">sheet in the side panel</span> &#9662;</div>
+            <div class="btn">${ICON.party.replace('width="20" height="20"','width="15" height="15"')} Party 3</div>`,
+  activityOn:'files', badges:{files:['1'],party:['3','amber']},
+  left:()=>`
+   <div class="sec">
+     <div class="sech"><span class="chev">&#9662;</span>Rulebook <span class="sub">dnd5e</span><span class="r">45 files</span></div>
+     <div class="tree scroll" style="height:315px">
+       ${tr(1,'folder','backgrounds','',false,true)}
+       ${tr(1,'folder','classes','',true)}
+       ${tr(2,'fi','barbarian.yml')}${tr(2,'fi','bard.yml')}${tr(2,'fi','champion.yml')}${tr(2,'fi','circle-of-the-land.yml')}
+       ${tr(2,'fi','cleric.yml','<span class="r e">1</span><span class="r m" style="margin-left:6px">M</span>',false,false,'sel')}
+       ${tr(2,'fi','college-of-lore.yml')}${tr(2,'fi','draconic-bloodline.yml')}${tr(2,'fi','druid.yml')}
+       ${tr(2,'fi','fighter.yml')}${tr(2,'fi','hunter.yml')}${tr(2,'fi','life-domain.yml')}${tr(2,'fi','monk.yml')}
+       ${tr(2,'fi','oath-of-devotion.yml')}${tr(2,'fi','paladin.yml')}${tr(2,'fi','path-of-the-berserker.yml')}
+       <div class="sbar" style="top:24px;height:112px"></div>
+     </div>
+   </div>
+   <div class="sec">
+     <div class="sech"><span class="chev">&#9662;</span>Party <span class="sub">characters/dnd5e</span><span class="r">3</span></div>
+     <div style="padding:0 0 6px">
+       <div class="person sel">${av('M')}<b>Sister Maren</b><span class="r">Cleric 1-2, Dwarf</span></div>
+       <div class="person">${av('B')}<span>Borin Flintbeard</span><span class="r">Fighter 1-4, Dwarf</span></div>
+       <div class="person">${av('P')}<span>Pip Underbough</span><span class="r">Rogue 1, Halfling</span></div>
+     </div>
+   </div>
+   <div class="sec" style="border-bottom:none;flex:1">
+     <div class="sech"><span class="chev">&#9662;</span>Outline <span class="sub">cleric.yml</span><span class="r">2 layers</span></div>
+     <div class="ol">
+       <div class="olr"><span class="gl" style="color:var(--name)">&#9671;</span><span style="color:var(--tx)">Cleric as first class</span><span class="ln">5</span></div>
+       <div class="olr i1" style="color:var(--tx3);font-size:11.5px">First Class &middot; requires Cleric 1 &middot; 1 choice</div>
+       <div class="olr"><span class="gl" style="color:var(--name)">&#9670;</span><span style="color:var(--tx)">Cleric</span><span style="color:var(--tx3);font-size:11.5px">20 levels</span><span class="ln">29</span></div>
+       <div class="olr i1 cur"><span class="gl" style="color:var(--acc)">&#9679;</span><span class="mono" style="width:18px">1</span>Spellcasting, Divine Domain<span class="ln">33</span></div>
+       <div class="olr i1"><span class="gl" style="color:var(--acc)">&#9679;</span><span class="mono" style="width:18px">2</span>Channel Divinity, Turn Undead<span class="ln">64</span></div>
+       <div class="olr i1"><span class="gl" style="color:var(--err)">&#10006;</span><span class="mono" style="width:18px">3</span><span style="color:#f6a19c">adds_to: 1 mistake</span><span class="ln">73</span></div>
+       <div class="olr i1"><span class="gl"></span><span class="mono" style="width:18px">5</span>Destroy Undead<span class="ln">91</span></div>
+       <div class="olr i1"><span class="gl"></span><span class="mono" style="width:18px">10</span>Divine Intervention <span class="tag g">if</span><span class="ln">123</span></div>
+       <div class="olr i1"><span class="gl"></span><span class="mono" style="width:18px">20</span>Divine Intervention<span class="ln">191</span></div>
+       <div class="olh">The same at several levels</div>
+       <div class="rep">Ability Score Improvement<span class="lv"><i>4</i><i>8</i><i>12</i><i>16</i><i>19</i></span></div>
+       <div class="rep">ClericCantrips <span class="ar">3&rarr;4&rarr;5</span><span class="lv"><i>1</i><i>4</i><i>10</i></span></div>
+       <div class="rep">ChannelDivinityUses <span class="ar">1&rarr;2&rarr;3</span><span class="lv"><i>2</i><i>6</i><i>18</i></span></div>
+       <div class="rep">DestroyUndeadCR <span class="ar">&frac12;&rarr;4</span><span class="lv"><i>5</i><i>8</i><i>11</i><i>14</i><i>17</i></span></div>
+       <div class="rep">requires the level before<span class="lv"><i>2 to 20</i></span></div>
+       <div class="olr" style="margin-top:8px;color:var(--tx3);font-size:11.5px;padding-left:24px"><span style="color:var(--acc)">&#9679;</span>&nbsp;on Sister Maren</div>
+     </div>
+   </div>`,
+  tabs:`<div class="tab on"><span class="fi" style="color:var(--name)"></span>cleric.yml<span class="cnt">1</span><span class="dot" style="background:var(--acc)"></span></div>
+        <div class="tab"><span class="fi"></span>life-domain.yml<span class="x">&times;</span></div>
+        <div class="tab"><span class="fi"></span>base.yml<span class="x">&times;</span></div>
+        <div class="tab"><span class="fi" style="color:var(--acc)"></span>maren.yml<span class="ty">character</span><span class="x">&times;</span></div>`,
+  crumbs:`<b>rules/dnd5e</b><span class="s">&rsaquo;</span><b>classes</b><span class="s">&rsaquo;</span><b>cleric.yml</b><span class="s">&rsaquo;</span><span style="color:var(--name)">Cleric</span><span class="s">&rsaquo;</span>levels<span class="s">&rsaquo;</span><span style="color:var(--num)">1</span><span class="s">&rsaquo;</span>sheet<span class="s">&rsaquo;</span><span style="color:var(--vkey)">HP</span>
+          <span class="r"><span class="tag a">&#9679; values for Sister Maren</span><span class="tag g">Inlay: layer under cursor</span></span>`,
+  editor:{src:'cleric', rows:[
+    {lens:`<span>Cleric 1</span><span class="sep">&middot;</span><span class="on">&#9679; on Sister Maren</span><span class="sep">&middot;</span><a>7 values</a><span class="sep">&middot;</span><a>1 check</a><span class="sep">&middot;</span><a>3 choices</a><span class="sep">&middot;</span><a>2 features</a><span class="sep">&middot;</span><a>3 references</a>`},
+    {n:33,open:1},{n:34,inl:'<span class="inl">Spell Slots 1, 2 count: CasterLevel 2</span>'},{n:35},
+    {n:36,inl:'<span class="inl">+1 &rarr; 1</span>'},{n:37},{n:38,inl:'<span class="inl">+1 &rarr; 1</span>'},{n:39},
+    {n:40,cls:'cur',inl:'<span class="inl acc">+10 &rarr; HP 21</span>'},
+    {n:41,inl:'<span class="inl">= 13</span>'},{n:42,inl:'<span class="inl">= 5</span>'},{n:43,inl:'<span class="inl">= 5</span>'},{n:44,inl:'<span class="inl">wins: 3</span>'},
+    {n:45},{n:46,inl:'<span class="inl ok">&#10003; holds</span>'},{n:47},{n:48},{n:49,inl:'<span class="inl">a group of 15</span>'},
+    {n:50},{n:51},{n:52,inl:'<span class="inl">asks 3 &middot; picked 3</span>'},{n:53},{n:54},{n:55,inl:'<span class="inl">picked Life Domain</span>'},{n:56},{n:57},
+    {n:58,inl:'<span class="inl">asks 5 &middot; picked 5</span>'},{n:59},
+    {n:60,fold:'&#8943; Spellcasting, Divine Domain'},{n:63},
+    {n:64,fold:'&#8943; requires Cleric 1 &middot; ChannelDivinityUses &middot; Channel Divinity, Turn Undead'},
+    {n:72},
+    {lens:`<span>Cleric 3</span><span class="sep">&middot;</span><span>not on Sister Maren</span><span class="sep">&middot;</span><a style="color:var(--info)">Try it on her</a>`},
+    {n:73,open:1},{n:74},{n:75,mod:1},{n:76,mod:1,g:'e',inl:'<span class="inl err">no layer and no group has this name</span>'},{n:77}
+  ], marks:[
+    {n:40,text:'HP',cls:'hl',id:'anchorHP'},
+    {n:76,text:'2nd-Level Cleric Spell',cls:'sq'},
+    {n:56,text:'Divine Domain',cls:'sqi'}
+  ]},
+  overview:[{at:40/194*100,c:'#8b93a1',h:2},{at:76/194*100,c:'#f0716a'},{at:75/194*100,c:'#e3a857',h:5},{at:56/194*100,c:'#71a9f0'},{at:17,c:'rgba(255,255,255,.07)',h:142}],
+  hover:{anchor:'anchorHP', dx:-4, html:`
+    <div class="hh"><span class="nm">HP</span><span class="kind">a value</span><span class="r">27 layers give it &middot; no rule reads it</span></div>
+    <div class="blk"><div class="kv">
+      <span class="a">This line, in Cleric 1</span><span><span class="mono" style="color:var(--k)">add</span> <span class="mono"><span class="nu">5</span> <span class="o">*</span> <span class="v">ClericLevel</span></span></span>
+      <span class="a">On Sister Maren</span><span><b style="color:var(--acc2)">+10</b> <span style="color:var(--tx3)">because ClericLevel is 2</span></span>
+    </div></div>
+    <div class="blk">
+      <div style="color:var(--tx2);margin-bottom:3px">HP is <b style="color:#fff">21</b> on Sister Maren. Her four lines that give it:</div>
+      <table><colgroup><col style="width:168px"><col style="width:44px"><col style="width:178px"><col></colgroup>
+        <tr><td>Base</td><td class="amt">+6</td><td class="f">ConstitutionMod * Level</td><td class="w">base.yml:47</td></tr>
+        <tr><td>Base: Cleric as first class</td><td class="amt">+3</td><td class="f">3</td><td class="w">cleric.yml:14</td></tr>
+        <tr class="me"><td>&#9656; Cleric 1</td><td class="amt">+10</td><td class="f">5 * ClericLevel</td><td class="w">this line</td></tr>
+        <tr><td>Dwarf: Hill Dwarf</td><td class="amt">+2</td><td class="f">Level</td><td class="w">dwarf.yml:29</td></tr>
+        <tr class="sum"><td style="color:var(--tx3)">the four add up to</td><td class="amt">21</td><td></td><td></td></tr>
+      </table>
+    </div>
+    <div class="blk doc"><code>add</code> &nbsp;Adds the amount. A bare formula is short for add. <span style="color:var(--tx3)">Rule files &rsaquo; Operations</span></div>
+    <div class="foot"><a>27 references</a><a>Explain on Maren</a><a>Pin to sheet</a><span style="margin-left:auto">F12 go to &middot; Shift F12 references</span></div>`},
+  bottom:()=>`
+    <div class="btabs"><div class="bt on">Problems <span class="n e">1</span><span class="n">2</span></div><div class="bt">References</div><div class="bt">Party <span class="n">3</span></div><div class="bt">Trace</div><div class="bt">Output</div>
+      <span class="r"><span>All files</span><span class="tag g">Mistakes</span><span class="tag g">Notes</span></span></div>
+    <div class="bbody">
+      <div class="prob sel"><span class="ic" style="color:var(--err)">&#10006;</span><span class="where">cleric.yml 76:26</span>
+        <div><div class="msg">Cleric 3 adds '2nd-Level Cleric Spell' to Cleric Spell List, which is no layer and no group.</div>
+          <div class="fixes"><span class="fix"><b>Fix</b> Start <span class="mono" style="font-size:11px">spells/2nd-level.yml</span> with Lesser Restoration in it</span><span class="fix">Did you mean <b>1st-Level Cleric Spell</b>, a group of 15?</span></div></div>
+        <span class="src"><span class="tag e">engine</span></span></div>
+      <div class="prob"><span class="ic" style="color:var(--info)">&#9432;</span><span class="where">cleric.yml 56:15</span>
+        <div class="msg">Divine Domain offers a group of one layer: Life Domain. A player has one answer.</div><span class="src"><span class="tag i">note</span></span></div>
+      <div class="prob"><span class="ic" style="color:var(--info)">&#9432;</span><span class="where">maren.yml &middot; Spells</span>
+        <div class="msg">Spells offers Bless and Cure Wounds to Sister Maren, who has them already: Life Domain with Cleric 1 brings them.</div><span class="src"><span class="tag i">note</span></span></div>
+    </div>`,
+  right:()=>`
+    <div class="sec rsec">
+      <div class="sech"><span class="chev">&#9662;</span>Around <span class="sub" style="color:var(--tx)">Cleric 1</span><span class="r">follows the cursor &middot; <span class="tag g">1 hop &#9662;</span></span></div>
+      <div class="graph">${GRAPH1}</div>
+      <div class="glegend"><span><i></i>on Sister Maren</span><span><i class="x"></i>broken</span><span style="margin-left:auto">click a box to open its line</span></div>
+    </div>
+    <div class="rsec" style="flex:1;min-height:0">
+      <div class="sech"><span class="chev">&#9662;</span>Sheet <span class="r">as the console prints it</span></div>
+      <div class="who">${av('M').replace('class="av"','class="av"')}<div><b>Sister Maren</b><span>layers: Cleric 1, Cleric 2, Dwarf, Chain Mail, Shield, Mace</span></div></div>
+      <div class="banner"><span>&#9888;</span><span>Worked out with the rules as they last loaded, 9 s ago. The mistake in cleric.yml stops them loading; the sheet follows once it is fixed.</span></div>
+      <div class="seg"><div class="on">This file 17</div><div>Pinned 3</div><div>All 110</div></div>
+      <div class="vals">
+        ${vr('Level','2','counted by levels')}
+        ${vr('Classes','1','')}${vr('FirstClasses','1','')}
+        ${vr('Wisdom','17','read by a check','rd')}
+        ${vr('WisdomMod','3','read','rd')}
+        ${vr('Proficiency','2','read','rd')}
+        ${vr('HP','21','&#9664; this line: +10','hit')}
+        ${vr('WisdomSaveProficiency','1','')}
+        ${vr('CharismaSaveProficiency','1','')}
+        ${vr('ClericLevel','2','read by this line','rd')}
+        ${vr('CasterLevel','2','')}${vr('CasterClasses','1','')}
+        ${vr('ClericSpellSaveDC','13','')}${vr('ClericSpellAttack','5','')}
+        ${vr('ClericSpellsPrepared','5','')}${vr('ClericCantrips','3','')}
+      </div>
+      <div class="vgroup"><span class="chev">&#9656;</span>Features<span class="r">29</span></div>
+      <div class="vgroup"><span class="chev">&#9656;</span>Still to choose<span class="r">none</span></div>
+      <div class="vgroup"><span class="chev">&#9656;</span>Checks that fail<span class="r">none</span></div>
+    </div>`,
+  status:`<span class="seg2">&#9095; main</span><span class="seg2"><span class="err">&#10006; 1</span><span class="inf">&#9432; 2</span></span><span>rules/dnd5e &middot; 45 files &middot; last read in 41 ms</span>
+    <span class="r"><span style="color:var(--acc2)">&#9679; Sister Maren &middot; last good rules</span><span>Ln 40, Col 7</span><span>Rule file</span><span>Spaces: 2</span><span>UTF-8</span><span>engine 6bcab97</span></span>`
+};
+function tr(lv, ic, name, right='', open=false, closed=false, cls=''){
+  const chev = ic==='folder' ? `<span class="ic">${open?'&#9662;':'&#9656;'}</span>` : '<span class="ic"></span>';
+  return `<div class="tr ${cls}" style="padding-left:${lv*12-4}px">${chev}<span class="${ic}"></span><span>${name}</span>${right}</div>`;
+}
+function vr(n,v,note,cls=''){ return `<div class="vr ${cls}"><span class="nm">${n}</span><span class="vv">${v}</span><span class="nt">${note}</span></div>`; }
+
+/* the graph of the layer under the cursor: Cleric 1, one hop */
+function box(x,y,w,h,o){
+  const st = o.broken ? 'stroke:#f0716a;stroke-dasharray:4 3' : o.center ? 'stroke:#e3a857;stroke-width:1.6' : o.faint ? 'stroke:#3a404c;stroke-dasharray:3 3' : 'stroke:#3d4452';
+  let t=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" style="fill:${o.center?'#2a2418':o.fill||'#20242d'};${st}"/>`;
+  let ty=y+13;
+  if (o.tag){ t+=`<text x="${x+8}" y="${ty}" style="font:600 9px var(--ui);letter-spacing:.3px;fill:${o.tagc||'#7f8796'}">${o.tag}</text>`; ty+=13; }
+  t+=`<text x="${x+8}" y="${ty}" style="font:${o.center?'700 12.5px':'600 11px'} var(--ui);fill:${o.titlec||'#e6e9ef'}">${o.title}</text>`; ty+=13;
+  for (const s of o.sub||[]){ t+=`<text x="${x+8}" y="${ty}" style="font:${s.mono?'10px var(--mono)':'10.5px var(--ui)'};fill:${s.c||'#8c95a4'}">${s.t}</text>`; ty+=12.5; }
+  return t;
+}
+function edge(x1,y1,x2,y2,o={}){
+  const c=o.c||'#e3a857', mx=(x1+x2)/2;
+  return `<path d="M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2-5} ${y2}" style="fill:none;stroke:${c};stroke-width:${o.w||1.4};${o.dash?'stroke-dasharray:'+o.dash:''}"/>`+
+         `<path d="M${x2-6} ${y2-3.5} L${x2} ${y2} L${x2-6} ${y2+3.5}" style="fill:none;stroke:${c};stroke-width:1.4"/>`;
+}
+const GRAPH1 = `<svg width="420" height="262" viewBox="0 0 420 262">
+  ${edge(116,38,146,104)}${edge(116,124,146,121)}${edge(116,214,146,140)}
+  ${edge(246,100,276,22)}${edge(246,110,276,76)}${edge(246,124,276,136)}${edge(246,140,276,204)}
+  <path d="M276 150 C 256 180, 262 252, 196 252 C 150 252, 132 240, 118 230" style="fill:none;stroke:#6f7786;stroke-width:1.1;stroke-dasharray:2 3"/>
+  <text x="152" y="247" style="font:9.5px var(--ui);fill:#7f8796">picked here, its part waits for Cleric 1</text>
+  ${box(0,14,116,46,{tag:'REQUIRES IT',title:'Cleric as first class',sub:[{t:'picked for Base'}]})}
+  ${box(0,102,116,44,{tag:'REQUIRES IT',title:'Cleric 2',sub:[{t:'the next level'}]})}
+  ${box(0,190,116,48,{tag:'WAITS FOR IT',title:'Life Domain',sub:[{t:'with Cleric 1, a part'}]})}
+  ${box(146,88,100,72,{center:1,tag:'LAYER',tagc:'#e3a857',title:'Cleric 1',sub:[{t:'cleric.yml:33',mono:1},{t:'7 values, 1 check',c:'#b3a184'}]})}
+  ${box(276,0,144,44,{tag:'BRINGS',title:'Spell Slots',sub:[{t:'follows CasterLevel'}]})}
+  ${box(276,52,144,50,{tag:'CHOICE CANTRIPS',title:'Cleric Cantrip',sub:[{t:'a group of 7 &middot; she picked 3',c:'#e9c58c'}]})}
+  ${box(276,110,144,50,{tag:'CHOICE DIVINE DOMAIN',title:'Divine Domain',sub:[{t:'a group of 1 &middot; Life Domain',c:'#e9c58c'}]})}
+  ${box(276,168,144,86,{tag:'CHOICE SPELLS &middot; ADDS TO',title:'Cleric Spell List',sub:[{t:'+ 1st-Level Cleric Spell (15)',c:'#acd58e'},{t:'   from Cleric 1'},{t:'&#10006; 2nd-Level Cleric Spell',c:'#f0716a'},{t:'   from Cleric 3: no such name',c:'#c98a86'}]})}
+</svg>`;
+
+/* ======================================================================
+   State 2: the table. homebrew/items.yml, the cursor on MeleeAttack.
+   ====================================================================== */
+const S2 = {
+  title:'table', bottom:'318px', ws:'table Friday · on rules/dnd5e',
+  topRight:`<div class="pill">Rulebook <b>dnd5e</b> <span style="color:var(--tx3)">read only</span></div>
+            <div class="pill">Table <b>Friday</b> <span style="color:var(--tx3)">2 files</span></div>
+            <div class="pill acc">${av('P','avatar')}<b>Pip Underbough</b> &#9662;</div>`,
+  activityOn:'party', badges:{party:['3','amber']},
+  left:()=>`
+   <div class="sec">
+     <div class="sech"><span class="chev">&#9662;</span>Table <span class="sub">Friday</span><span class="r">yours</span></div>
+     <div class="tree">
+       ${tr(1,'folder','homebrew','',true)}
+       ${tr(2,'fi','items.yml','<span class="r m">&#9679;</span>',false,false,'sel')}
+       ${tr(2,'fi','spells.yml')}
+       ${tr(1,'folder','party','',false,true)}
+     </div>
+   </div>
+   <div class="sec">
+     <div class="sech"><span class="chev">&#9662;</span>Party <span class="sub">3 characters</span><span class="r">3 sheets change</span></div>
+     <div style="padding:0 0 6px">
+       <div class="person">${av('M')}<span>Sister Maren</span><span class="r"><span class="tag a">6 changes</span></span></div>
+       <div class="person">${av('B')}<span>Borin Flintbeard</span><span class="r"><span class="tag a">7 changes</span></span></div>
+       <div class="person sel">${av('P')}<b>Pip Underbough</b><span class="r"><span class="tag a">4 changes</span></span></div>
+     </div>
+   </div>
+   <div class="sec">
+     <div class="sech"><span class="chev">&#9662;</span>Rulebook <span class="sub">dnd5e</span><span class="r"><span class="lock">&#128274;</span> read only</span></div>
+     <div class="tree">
+       ${tr(1,'folder','backgrounds','',false,true)}${tr(1,'folder','classes','',false,true)}${tr(1,'folder','equipment','',false,true)}
+       ${tr(1,'folder','races','',false,true)}${tr(1,'folder','spells','',false,true)}
+       ${tr(1,'fi','abilities.yml')}${tr(1,'fi','base.yml')}${tr(1,'fi','feats.yml')}${tr(1,'fi','fighting-styles.yml')}${tr(1,'fi','skills.yml')}${tr(1,'fi','spell-slots.yml')}${tr(1,'fi','weapon-proficiencies.yml')}
+       <div style="padding:6px 12px 2px;color:var(--tx3);font-size:11.5px;line-height:1.45">To change a number here, the studio keeps your edit as a patch next to your table, never in the author's file.</div>
+     </div>
+   </div>
+   <div class="sec" style="border-bottom:none;flex:1">
+     <div class="sech"><span class="chev">&#9662;</span>Outline <span class="sub">items.yml</span><span class="r">2 layers</span></div>
+     <div class="ol">
+       <div class="olr"><span class="gl" style="color:var(--name)">&#9671;</span><span style="color:var(--tx)">Ring of Protection</span><span class="ln">3</span></div>
+       <div class="olr i1" style="color:var(--tx3);font-size:11.5px">AC and the 6 saves +1 &middot; 1 fact &middot; 1 feature</div>
+       <div class="olr cur"><span class="gl" style="color:var(--name)">&#9670;</span><span style="color:var(--tx)">Gauntlets of the Brawler</span><span class="ln">18</span></div>
+       <div class="olr i1" style="color:var(--tx3);font-size:11.5px">MeleeAttack +1 &middot; 1 feature &middot; like Shield</div>
+     </div>
+   </div>`,
+  tabs:`<div class="tab on"><span class="fi" style="color:var(--name)"></span>items.yml<span class="dot" style="background:var(--acc)"></span></div>
+        <div class="tab"><span class="fi"></span>weapons.yml<span class="lock">&#128274;</span><span class="x">&times;</span></div>
+        <div class="tab"><span class="fi" style="color:var(--acc)"></span>pip.yml<span class="ty">character</span><span class="x">&times;</span></div>`,
+  crumbs:`<b>Friday</b><span class="s">&rsaquo;</span><b>homebrew</b><span class="s">&rsaquo;</span><b>items.yml</b><span class="s">&rsaquo;</span><span style="color:var(--name)">Gauntlets of the Brawler</span><span class="s">&rsaquo;</span>sheet<span class="s">&rsaquo;</span><span style="color:var(--vkey)">MeleeAttack</span>
+          <span class="r"><span class="tag a">&#9679; values for Pip Underbough, trying the gauntlets</span></span>`,
+  editor:{src:'items', rows:[
+    {n:1},{n:2},
+    {lens:`<span>Ring of Protection</span><span class="sep">&middot;</span><span>on nobody yet</span><span class="sep">&middot;</span><a style="color:var(--info)">Try on the party</a><span class="sep">&middot;</span><a>7 values</a>`},
+    {n:3},{n:4},{n:5},{n:6,fold:'&#8943; AC and the six saves: add 1'},{n:14},{n:15},{n:16},{n:17},
+    {lens:`<span>Gauntlets of the Brawler</span><span class="sep">&middot;</span><span class="on">&#9679; trying on 3 characters</span><span class="sep">&middot;</span><a>changes 3 sheets</a><span class="sep">&middot;</span><a>made from Shield</a>`},
+    {n:18},{n:19},{n:20,cls:'cur',inl:'<span class="inl acc">Pip: -1 &rarr; 0</span>'},{n:21},{n:22,g:'i'},
+    {note:`<b>The words and the number differ.</b> The words say &ldquo;melee weapons&rdquo;; the +1 reaches only those used with Strength. On Pip, FinesseAttack takes DexterityMod, so his rapier and dagger stay at +5.<span class="nf"><a>Show FinesseAttack</a><a>Open Party</a><a>Ignore here</a></span>`},
+    {n:23}
+  ], marks:[{n:20,text:'MeleeAttack',cls:'hl',id:'anchorMA'},{n:22,text:'melee weapons',cls:'sqi'}]},
+  overview:[{at:88,c:'#8b93a1',h:2},{at:0,c:'rgba(255,255,255,.07)',h:420}],
+  bottom:()=>`
+    <div class="btabs"><div class="bt">Problems</div><div class="bt">References</div><div class="bt on">Party <span class="n">3</span></div><div class="bt">Trace</div>
+      <span class="r"><span>Trying the gauntlets on all 3 &middot; nothing saved</span><span class="btn" style="height:22px">Give it to&hellip;</span></span></div>
+    <div class="bbody" style="padding:2px 6px 0">
+      <table class="ptab">
+        <tr><th style="width:200px">What changes</th><th>${av('M')}Sister Maren</th><th>${av('B')}Borin Flintbeard</th><th>${av('P')}Pip Underbough</th></tr>
+        <tr class="grp"><td colspan="4">Values</td></tr>
+        <tr><td class="nm">MeleeAttack</td><td>${ch(2,3)}</td><td>${ch(4,5)}</td><td>${ch(-1,0)}</td></tr>
+        <tr><td class="nm">FinesseAttack</td><td>${ch(2,3)}</td><td>${ch(4,5)}</td><td><span class="same">3</span> <span style="color:var(--tx3)">no change</span><span class="flag">&#9873;</span></td></tr>
+        <tr><td class="nm">MonkWeaponAttack</td><td>${ch(2,3)}</td><td>${ch(4,5)}</td><td>${ch(-1,0)}</td></tr>
+        <tr class="grp"><td colspan="4">Features</td></tr>
+        <tr><td class="nm f">Unarmed Strike</td><td>${ch('+4','+5')} to hit</td><td>${ch('+6','+7')} to hit</td><td>${ch('+1','+2')} to hit</td></tr>
+        <tr><td class="nm f">Mace</td><td>${ch('+4','+5')} to hit</td><td class="none">-</td><td class="none">-</td></tr>
+        <tr><td class="nm f">Longsword</td><td class="none">-</td><td>${ch('+6','+7')} to hit</td><td class="none">-</td></tr>
+        <tr><td class="nm f">Dagger</td><td class="none">-</td><td>${ch('+6','+7')} to hit</td><td><span class="same">+5</span> <span style="color:var(--tx3)">no change</span><span class="flag">&#9873;</span></td></tr>
+        <tr><td class="nm f">Rapier</td><td class="none">-</td><td class="none">-</td><td><span class="same">+5</span> <span style="color:var(--tx3)">no change</span><span class="flag">&#9873;</span></td></tr>
+        <tr><td class="nm f">Gauntlets of the Brawler</td><td class="new">+ new feature</td><td class="new">+ new feature</td><td class="new">+ new feature</td></tr>
+      </table>
+      <div style="display:flex;gap:18px;padding:7px 10px;color:var(--tx3);font-size:11.5px"><span><span style="color:var(--warn)">&#9873;</span> Pip's StrengthMod -1 is below his DexterityMod 3: FinesseAttack took its other branch.</span><span style="margin-left:auto">No check fails &middot; no choice opens &middot; HP, AC and saves unchanged</span></div>
+    </div>`,
+  right:()=>`
+    <div class="sec rsec">
+      <div class="sech"><span class="chev">&#9662;</span>Around <span class="sub" style="color:var(--tx)">MeleeAttack</span><span class="r">on Pip &middot; <span class="tag g">2 hops &#9662;</span></span></div>
+      <div class="graph">${GRAPH2}</div>
+      <div class="glegend"><span><i></i>taken on Pip</span><span><i class="d"></i>not taken on Pip</span></div>
+    </div>
+    <div class="rsec" style="flex:1;min-height:0">
+      <div class="sech"><span class="chev">&#9662;</span>Sheet <span class="r">as the console prints it</span></div>
+      <div class="who">${av('P')}<div><b>Pip Underbough</b><span>layers: Rogue 1, Halfling, Leather Armor, Rapier, Dagger</span></div></div>
+      <div class="banner try"><span>&#9881;</span><span>Trying <b>+ Gauntlets of the Brawler</b>. Nothing is written to pip.yml until you press Give.</span></div>
+      <div class="seg"><div class="on">Changed 2</div><div>This file 8</div><div>All 102</div></div>
+      <div class="vals">
+        <div class="vr hit chg"><span class="nm">MeleeAttack</span><span class="vv"><span class="old">-1</span>0</span><span class="nt">&#9664; this line: +1</span></div>
+        <div class="vr chg"><span class="nm">MonkWeaponAttack</span><span class="vv"><span class="old">-1</span>0</span><span class="nt">reads MeleeAttack</span></div>
+        <div class="vsub">Read it, and did not change</div>
+        ${vr('FinesseAttack','3','took DexterityMod 3','rd')}
+        ${vr('StrengthMod','-1','Strength 8')}
+        ${vr('DexterityMod','3','Dexterity 17')}
+      </div>
+      <div class="vgroup"><span class="chev">&#9662;</span>Features that change<span class="r">2 of 16</span></div>
+      <div class="feat"><b>Unarmed Strike</b> <span class="ch">+1 &rarr; +2 to hit</span>, 0 bludgeoning damage.</div>
+      <div class="feat"><b>Gauntlets of the Brawler</b> <span class="ch">new</span> &middot; +1 to hit with melee weapons.</div>
+      <div class="feat" style="color:var(--tx3)">Rapier +5 and Dagger +5 stay as they are.</div>
+    </div>`,
+  status:`<span class="seg2">&#9095; friday</span><span class="seg2"><span class="okc">&#10003; 0 mistakes</span></span><span>dnd5e (45 files) + Friday (2 files) &middot; last read in 44 ms</span>
+    <span class="r"><span style="color:var(--acc2)">&#9679; Pip Underbough &middot; trying 1 layer</span><span>Ln 20, Col 3</span><span>Rule file</span><span>UTF-8</span><span>engine 6bcab97</span></span>`
+};
+function ch(a,b){ return `<span class="a">${a}</span> <span style="color:var(--tx4)">&rarr;</span> <span class="b">${b}</span>`; }
+const GRAPH2 = `<svg width="420" height="262" viewBox="0 0 420 262">
+  ${edge(122,62,152,110)}${edge(122,154,152,124)}
+  ${edge(252,104,282,32)}${edge(252,116,282,110)}${edge(252,130,282,206,{c:'#5a6170',dash:'4 3'})}
+  ${box(0,36,122,56,{tag:'STARTS IT',title:'Weapon Attacks',sub:[{t:'StrengthMod',mono:1,c:'#6dd3c1'},{t:'Pip: -1'}]})}
+  ${box(0,126,122,56,{tag:'THIS LINE',tagc:'#e3a857',title:'Gauntlets of the',sub:[{t:'Brawler',c:'#e6e9ef'},{t:'add 1 &middot; trying',c:'#e9c58c'}]})}
+  ${box(152,82,100,62,{center:1,tag:'VALUE',tagc:'#e3a857',title:'MeleeAttack',sub:[{t:'Pip: -1 &rarr; 0',c:'#f0c27f'},{t:'2 give, 22 read',c:'#b3a184'}]})}
+  ${box(282,0,138,66,{tag:'READ DIRECTLY',title:'15 weapons',sub:[{t:'Longsword, Greataxe &hellip;'},{t:'Unarmed Strike +1 &rarr; +2',c:'#e9c58c'}]})}
+  ${box(282,76,138,74,{tag:'MONKWEAPONATTACK',title:'8 monk weapons',sub:[{t:'Club, Mace, Spear &hellip;'},{t:'if MonkWeaponDie is 0'},{t:'Pip: -1 &rarr; 0',c:'#e9c58c'}]})}
+  ${box(282,160,138,90,{faint:1,tag:'FINESSEATTACK',title:'5 finesse weapons',titlec:'#aab2bf',sub:[{t:'Dagger, Rapier, Whip &hellip;'},{t:'Strength if it is better'},{t:'Pip: Dexterity is',c:'#e6b450'},{t:'better: no change',c:'#e6b450'}]})}
+</svg>`;
+
+/* ======================================================================
+   State 3: debugging. Why is AC 18? base.yml, with Chain Mail peeked in.
+   ====================================================================== */
+const S3 = {
+  title:'debug', bottom:'262px', ws:'rules/dnd5e',
+  topRight:`<div class="pill">Rulebook <b>dnd5e</b> <span style="color:var(--tx3)">45 files</span></div>
+            <div class="pill acc">${av('M','avatar')}<b>Sister Maren</b> &#9662;</div>
+            <div class="pill" style="border-color:rgba(113,169,240,.5);background:rgba(113,169,240,.1);color:#c5dbf7">Explaining <b style="color:#fff">AC 18</b> &nbsp;&times;</div>`,
+  activityOn:'debug', badges:{party:['3','amber']},
+  left:()=>`
+   <div class="sec">
+     <div class="sech"><span class="chev">&#9662;</span>Rulebook <span class="sub">dnd5e</span><span class="r">45 files</span></div>
+     <div class="tree">
+       ${tr(1,'folder','backgrounds','',false,true)}${tr(1,'folder','classes','',false,true)}
+       ${tr(1,'folder','equipment','',true)}
+       ${tr(2,'fi','armor.yml','<span class="r" style="color:var(--acc2)">2 steps</span>')}${tr(2,'fi','weapons.yml')}
+       ${tr(1,'folder','races','',false,true)}${tr(1,'folder','spells','',false,true)}
+       ${tr(1,'fi','abilities.yml')}
+       ${tr(1,'fi','base.yml','<span class="r" style="color:var(--acc2)">1 step &middot; 1 not</span>',false,false,'sel')}
+       ${tr(1,'fi','feats.yml')}${tr(1,'fi','fighting-styles.yml')}${tr(1,'fi','skills.yml')}${tr(1,'fi','spell-slots.yml')}${tr(1,'fi','weapon-proficiencies.yml')}
+     </div>
+   </div>
+   <div class="sec">
+     <div class="sech"><span class="chev">&#9662;</span>Party <span class="sub">characters/dnd5e</span></div>
+     <div style="padding:0 0 6px">
+       <div class="person sel">${av('M')}<b>Sister Maren</b><span class="r">AC 18</span></div>
+       <div class="person">${av('B')}<span>Borin Flintbeard</span><span class="r">AC 17</span></div>
+       <div class="person">${av('P')}<span>Pip Underbough</span><span class="r">AC 14</span></div>
+     </div>
+   </div>
+   <div class="sec" style="border-bottom:none;flex:1">
+     <div class="sech"><span class="chev">&#9662;</span>Outline <span class="sub">base.yml</span><span class="r">from comments</span></div>
+     <div class="ol">
+       <div class="olr"><span class="gl" style="color:var(--name)">&#9670;</span><span style="color:var(--tx)">Base</span><span style="color:var(--tx3);font-size:11.5px">81 values, 9 checks</span><span class="ln">3</span></div>
+       <div class="olr i1"><span class="gl" style="color:var(--com)">&sect;</span>Entered by the player.<span class="ln">14</span></div>
+       <div class="olr i1"><span class="gl" style="color:var(--com)">&sect;</span>The highest Strength and Con&hellip;<span class="ln">21</span></div>
+       <div class="olr i1"><span class="gl" style="color:var(--com)">&sect;</span>An armor raises the first to 1&hellip;<span class="ln">25</span></div>
+       <div class="olr i1"><span class="gl" style="color:var(--com)">&sect;</span>The classes add their hit dice&hellip;<span class="ln">46</span></div>
+       <div class="olr i1 cur"><span class="gl" style="color:var(--acc)">&sect;</span><span style="color:var(--tx)">Every way to work out the arm&hellip;</span><span class="ln">51</span></div>
+       <div class="olr i1"><span class="gl" style="color:var(--com)">&sect;</span>Saving throws.<span class="ln">56</span></div>
+       <div class="olr i1"><span class="gl" style="color:var(--com)">&sect;</span>Skills.<span class="ln">71</span></div>
+       <div class="olr i1"><span class="gl"></span>checks &middot; 9<span class="ln">113</span></div>
+       <div class="olr i1"><span class="gl"></span>brings Weapon Attacks<span class="ln">127</span></div>
+       <div class="olr i1"><span class="gl"></span>choose First Class &middot; 12 layers<span class="ln">131</span></div>
+     </div>
+   </div>`,
+  tabs:`<div class="tab"><span class="fi"></span>cleric.yml<span class="x">&times;</span></div>
+        <div class="tab on"><span class="fi" style="color:var(--name)"></span>base.yml<span class="x">&times;</span></div>
+        <div class="tab"><span class="fi"></span>armor.yml<span class="x">&times;</span></div>
+        <div class="tab"><span class="fi" style="color:var(--acc)"></span>maren.yml<span class="ty">character</span><span class="x">&times;</span></div>`,
+  crumbs:`<b>rules/dnd5e</b><span class="s">&rsaquo;</span><b>base.yml</b><span class="s">&rsaquo;</span><span style="color:var(--name)">Base</span><span class="s">&rsaquo;</span>sheet<span class="s">&rsaquo;</span><span style="color:var(--vkey)">ArmorBase</span>
+          <span class="r"><span class="tag o">&#9679; gave a step</span><span class="tag g">&#9675; did not apply</span><span class="tag a">on Sister Maren</span></span>`,
+  editor:{src:'base', rows:[
+    {n:46},{n:47,g:'ap',inl:'<span class="inl">+6 &rarr; 21</span>'},{n:48,g:'ap',inl:'<span class="inl">+0 &rarr; 25</span>'},{n:49,g:'ap',inl:'<span class="inl">+0 &rarr; 60</span>'},{n:50},{n:51},{n:52},
+    {lens:`<span>ArmorBase</span><span class="sep">&middot;</span><a>16 lines give it</a><span class="sep">&middot;</span><a>read by AC</a><span class="sep">&middot;</span><span class="on">on Sister Maren: 2 of them, Chain Mail wins with 16</span>`},
+    {n:53,cls:'sel',g:'na',inl:'<span class="inl na">&#9675; did not apply</span>'},
+    {peek:()=>PEEK},
+    {n:54,g:'ap',inl:'<span class="inl acc">+16 &rarr; AC 18</span>'},{n:55},{n:56},
+    {n:57,g:'ap'},{n:58,g:'ap'},{n:59,g:'ap'},{n:60,g:'ap'},{n:61,g:'ap',inl:'<span class="inl">+0 &rarr; 1</span>'},{n:62,g:'ap',inl:'<span class="inl">+0 &rarr; 1</span>'},{n:63},
+    {n:64,g:'ap',inl:'<span class="inl">= 2</span>'},{n:65,g:'ap',inl:'<span class="inl">= 0</span>'}
+  ], marks:[{n:53,text:'WearingArmor == 0',cls:'hl'}]},
+  overview:[{at:53/135*100,c:'#8b93a1',h:2},{at:34,c:'rgba(255,255,255,.07)',h:150}],
+  bottom:()=>`
+    <div class="btabs"><div class="bt">Problems</div><div class="bt">References</div><div class="bt">Party <span class="n">3</span></div><div class="bt on">Trace</div>
+      <span class="r"><span class="tag g">&#10003; Show the lines that did not apply</span><span class="btn" style="height:22px">Copy as test</span></span></div>
+    <div class="bbody"><div class="trace">
+      <div class="tl">
+        <div class="tq"><b>Why is AC 18 on Sister Maren?</b><span style="color:var(--tx3)">each step is a line of a file &middot; click one to open it</span></div>
+        ${trow(0,'&#9662;','<b style="font-size:12.5px">AC</b>','<b>18</b>','','','')}
+        ${trow(1,'&#9662;','Base','add <b>16</b>','AC: ArmorBase','base.yml:54','')}
+        ${trow(2,'&#9662;','<span style="font-family:var(--mono)">ArmorBase</span> <b>16</b> <span style="color:var(--tx3)">&middot; the best one wins</span>','','','','')}
+        ${trow(3,'','Chain Mail','at least <b>16</b>','at_least: 16','armor.yml:84','<span class="tag o">wins</span>','win')}
+        ${trow(3,'','Base','at least 10','at_least: 10 + DexterityMod','base.yml:53','<span class="tag g">&#9675; did not apply</span>','no sel')}
+        <div class="trow why"><span class="t" style="padding-left:${4*18+14}px">if WearingArmor == 0 &nbsp;&rarr;&nbsp; 1 == 0 &nbsp;&rarr;&nbsp; false&nbsp;&nbsp;<span style="font-family:var(--ui);color:var(--tx3)">WearingArmor is 1 (Chain Mail): Dexterity does not count.</span></span></div>
+        <div class="trow more"><span class="t" style="padding-left:${3*18+14}px">14 more lines give ArmorBase: Monk 1, Barbarian 1, Draconic Bloodline with Sorcerer 1 and 11 armors. None is on her.</span></div>
+        ${trow(1,'','Shield','add <b>2</b>','AC: { add: 2 }','armor.yml:113','')}
+        <div class="tfoot"><span>Read from top to bottom, the steps give the value: every add, then at_least, then at_most.</span><span class="r"><a>Pin AC</a><a>Copy as test</a><a>Explain on Borin</a></span></div>
+      </div>
+    </div></div>`,
+  right:()=>`
+    <div class="sec rsec">
+      <div class="sech"><span class="chev">&#9662;</span>Around <span class="sub" style="color:var(--tx)">ArmorBase</span><span class="r">on Sister Maren</span></div>
+      <div class="graph">${GRAPH3}</div>
+      <div class="glegend"><span><i></i>gave a step</span><span><i class="d"></i>did not apply, or not on her</span></div>
+    </div>
+    <div class="rsec" style="flex:1;min-height:0">
+      <div class="sech"><span class="chev">&#9662;</span>Sheet <span class="r">as the console prints it</span></div>
+      <div class="who">${av('M')}<div><b>Sister Maren</b><span>layers: Cleric 1, Cleric 2, Dwarf, Chain Mail, Shield, Mace</span></div></div>
+      <div class="seg"><div>This file 81</div><div class="on">Pinned 6</div><div>All 110</div></div>
+      <div class="vals">
+        ${vr('AC','18','explaining','hit')}
+        ${vr('ArmorBase','16','Chain Mail wins','rd')}
+        ${vr('WearingArmor','1','from Chain Mail','rd')}
+        ${vr('DexterityMod','0','Dexterity 10')}
+        ${vr('Speed','25','not slowed: Strength 14')}
+        ${vr('SlowedByHeavyArmor','0','Dwarf: at most 0')}
+      </div>
+      <div class="vgroup"><span class="chev">&#9656;</span>Features<span class="r">29</span></div>
+      <div class="vgroup"><span class="chev">&#9656;</span>Still to choose<span class="r">none</span></div>
+      <div class="vgroup"><span class="chev">&#9656;</span>Checks that fail<span class="r">none</span></div>
+      <div class="vgroup"><span class="chev">&#9662;</span>Stack<span class="r">the layers, in order</span></div>
+      <div class="feat" style="line-height:1.6">Base &middot; Base: Weapon Attacks &middot; Base: Cleric as first class &middot; Player &middot; Cleric 1 &middot; Cleric 1: Spell Slots &middot; &hellip; &middot; Dwarf &middot; Dwarf: Hill Dwarf &middot; <b style="color:var(--acc2)">Chain Mail</b> &middot; <b style="color:var(--acc2)">Shield</b> &middot; Mace</div>
+    </div>`,
+  status:`<span class="seg2">&#9095; main</span><span class="seg2"><span class="okc">&#10003; 0 mistakes</span></span><span>rules/dnd5e &middot; 45 files &middot; last read in 38 ms</span>
+    <span class="r"><span style="color:var(--info)">Explaining AC on Sister Maren</span><span>Ln 53, Col 3</span><span>Rule file</span><span>UTF-8</span><span>engine 6bcab97</span></span>`
+};
+function trow(depth, chev, label, op, fx, loc, st, cls=''){
+  return `<div class="trow ${cls}"><span class="t" style="padding-left:${depth*18+14}px"><span class="ind" style="width:10px;color:var(--tx3);font-size:9px">${chev}</span><span class="src">${label}</span>${op?`<span class="op" style="margin-left:6px">${op}</span>`:''}</span><span class="fx">${fx?esc(fx):''}</span><span class="loc">${loc}</span><span class="st">${st}</span></div>`;
+}
+const PEEK_ROWS=[79,80,81,82,83,84,85,86,87];
+const PEEK_INL={82:'<span class="inl">&rarr; 1</span>',83:'<span class="inl">&rarr; 1</span>',84:'<span class="inl acc">&rarr; 16, wins ArmorBase</span>',85:'<span class="inl na">&#9675;</span>',87:'<span class="inl">listed</span>'};
+const PEEK_G={82:'ap',83:'ap',84:'ap',85:'na'};
+let PEEK='';
+function buildPeek(){
+  const hl=highlight(SRC.armor);
+  PEEK=`<div class="peek"><div class="ph"><b>equipment/armor.yml</b><span>Chain Mail</span><span style="color:var(--acc2)">&middot; the line that wins ArmorBase on Sister Maren</span><span class="r">Esc to close &middot; Enter to open</span></div><div style="padding:3px 0">`+
+   PEEK_ROWS.map((n,i)=>`<div class="row ${n===84?'sel':''}"><span class="gn">${n}${PEEK_G[n]?`<span class="gm ${PEEK_G[n]}"></span>`:''}</span><span class="code">${hl[i]}${PEEK_INL[n]||''}</span></div>`).join('')+`</div></div>`;
+}
+const GRAPH3 = `<svg width="420" height="262" viewBox="0 0 420 262">
+  ${edge(160,30,190,110)}${edge(160,92,190,122,{c:'#5a6170',dash:'4 3'})}${edge(160,180,190,134,{c:'#3e4450',dash:'3 3'})}
+  ${edge(290,120,316,84)}
+  ${box(0,6,160,50,{tag:'WINS',tagc:'#7cc48d',title:'Chain Mail',sub:[{t:'at least 16 &middot; armor.yml:84',c:'#9fd5aa'}]})}
+  ${box(0,64,160,58,{tag:'DID NOT APPLY',title:'Base',titlec:'#aab2bf',sub:[{t:'at least 10 + DexterityMod'},{t:'if WearingArmor == 0: false',c:'#c9b48d'}]})}
+  ${box(0,132,160,96,{faint:1,tag:'NOT ON HER &middot; 14',title:'Monk 1, Barbarian 1',titlec:'#8c95a4',sub:[{t:'Draconic Bloodline with'},{t:'Sorcerer 1'},{t:'11 armors: Padded Armor &hellip;'},{t:'Plate Armor'}]})}
+  ${box(190,92,100,58,{center:1,tag:'VALUE',tagc:'#e3a857',title:'ArmorBase',sub:[{t:'16 on her',c:'#f0c27f'},{t:'the best wins',c:'#b3a184'}]})}
+  ${box(316,48,104,86,{tag:'READ BY',title:'AC',sub:[{t:'Base: ArmorBase'},{t:'Shield: add 2',c:'#e9c58c'},{t:'AC 18 on her',c:'#f0c27f'}]})}
+</svg>`;
+
+/* ======================================================================
+   State 4: rename by meaning. classes/fighter.yml, F2 on the group Fighting Style.
+   ====================================================================== */
+const S4 = {
+  title:'rename', bottom:'318px', ws:'rules/dnd5e',
+  topRight:`<div class="pill">Rulebook <b>dnd5e</b> <span style="color:var(--tx3)">45 files</span></div>
+            <div class="pill acc">${av('B','avatar')}<b>Borin Flintbeard</b> &#9662;</div>
+            <div class="pill" style="border-color:rgba(227,168,87,.5)">Renaming the group <b>Fighting Style</b> &nbsp;&times;</div>`,
+  activityOn:'search', badges:{party:['3','amber']},
+  left:()=>`
+   <div class="sec" style="border-bottom:none;flex:1">
+     <div class="sech"><span class="chev">&#9662;</span>Search <span class="r">Ctrl Shift F</span></div>
+     <div class="sbox">Fighting Style<span class="o"><i>Aa</i><i>ab</i><i>.*</i></span></div>
+     <div class="seg" style="margin:0 10px 8px"><div>As text &middot; 30 lines</div><div class="on">By meaning &middot; 5 things</div></div>
+     <div class="kinds">
+       <div class="kintro">30 lines in 5 files say &ldquo;Fighting Style&rdquo;. They name five different things:</div>
+       <div class="kh on"><span class="chev">&#9662;</span><span class="kb g">group</span>Fighting Style<span class="cnt">8</span></div>
+       <div class="ks">6 layers join it, 2 choices offer it</div>
+       <div class="kl"><span>fighting-styles.yml</span><span class="n">4 11 20 27 32 39</span></div>
+       <div class="kl"><span>classes/fighter.yml</span><span class="n">46</span></div>
+       <div class="kl"><span>classes/champion.yml</span><span class="n">28</span></div>
+       <div class="kh"><span class="chev">&#9656;</span><span class="kb c">choice</span>Fighting Style<span class="cnt">3</span></div>
+       <div class="ks">of Fighter 1, Paladin 2, Ranger 2 &middot; Borin answers one</div>
+       <div class="kh"><span class="chev">&#9656;</span><span class="kb f">feature</span>Fighting Style<span class="cnt">3</span></div>
+       <div class="ks">of the same three levels</div>
+       <div class="kh"><span class="chev">&#9656;</span><span class="kb c">choice</span>Additional Fighting Style<span class="cnt">2</span></div>
+       <div class="ks">a choice and a feature of Champion with Fighter 10</div>
+       <div class="kh"><span class="chev">&#9656;</span><span class="kb l">layers</span>&hellip; Fighting Style<span class="cnt">14</span></div>
+       <div class="ks">6 layers, written once each, and named 8 times one by one in paladin.yml and ranger.yml</div>
+     </div>
+     <div class="olh" style="padding-left:12px;margin-top:10px">Ask the rulebook</div>
+     <div class="qs">
+       <div class="q"><span class="qk">layers in</span> Martial Weapon <span class="r">23</span></div>
+       <div class="q"><span class="qk">who gives</span> ArmorBase <span class="r">16</span></div>
+       <div class="q"><span class="qk">who reads</span> WisdomMod <span class="r">18</span></div>
+       <div class="q"><span class="qk">choices that offer</span> Bless <span class="r">2</span></div>
+       <div class="q"><span class="qk">words only</span> layers that change no number <span class="r">106</span></div>
+     </div>
+   </div>`,
+  tabs:`<div class="tab"><span class="fi"></span>fighting-styles.yml<span class="x">&times;</span></div>
+        <div class="tab on"><span class="fi" style="color:var(--name)"></span>fighter.yml<span class="x">&times;</span></div>
+        <div class="tab"><span class="fi"></span>champion.yml<span class="x">&times;</span></div>
+        <div class="tab"><span class="fi" style="color:var(--acc)"></span>fighter.yml<span class="ty">character</span><span class="x">&times;</span></div>`,
+  crumbs:`<b>rules/dnd5e</b><span class="s">&rsaquo;</span><b>classes</b><span class="s">&rsaquo;</span><b>fighter.yml</b><span class="s">&rsaquo;</span><span style="color:var(--name)">Fighter</span><span class="s">&rsaquo;</span>levels<span class="s">&rsaquo;</span><span style="color:var(--num)">1</span><span class="s">&rsaquo;</span>choose<span class="s">&rsaquo;</span><span style="color:var(--label)">Fighting Style</span><span class="s">&rsaquo;</span>from
+          <span class="r"><span class="tag a">&#9679; values for Borin</span></span>`,
+  editor:{src:'fighter', rows:[
+    {n:29},{n:30},{n:31},{n:32},
+    {lens:`<span>Fighter 1</span><span class="sep">&middot;</span><span class="on">&#9679; on Borin</span><span class="sep">&middot;</span><a>2 values</a><span class="sep">&middot;</span><a>1 check</a><span class="sep">&middot;</span><a>1 choice</a><span class="sep">&middot;</span><a>2 features</a><span class="sep">&middot;</span><a>2 references</a>`},
+    {n:33,open:1},{n:34},{n:35},{n:36},{n:37,inl:'<span class="inl">+1 &rarr; 1</span>'},{n:38},{n:39,inl:'<span class="inl">+24 &rarr; HP 44</span>'},
+    {n:40},{n:41},{n:42,inl:'<span class="inl ok">&#10003; holds</span>'},{n:43},
+    {n:44,inl:'<span class="inl">a choice &middot; Borin picked Defense Fighting Style</span>'},{n:45},
+    {n:46,cls:'cur'},{n:47},{n:48},{n:49},{n:50},{n:51},{n:52},{n:53},{n:54},{n:55}
+  ], marks:[
+    {n:46,text:'Fighting Style',cls:'hl',id:'anchorFS'},
+    {n:44,text:'Fighting Style',cls:'sqn'},
+    {n:48,text:'Fighting Style',cls:'sqn'}
+  ]},
+  overview:[{at:46/189*100,c:'#e3a857',h:3},{at:16,c:'rgba(255,255,255,.07)',h:130}],
+  widget:{anchor:'anchorFS', dx:-10, html:`
+    <div class="t">Rename the <b>group</b> Fighting Style, not the choice or the feature</div>
+    <div class="inp">Combat Style<span class="caret" style="height:14px;vertical-align:-2px;margin-left:1px"></span></div>
+    <div class="hint"><span><b>8 lines</b> in 3 files</span><span>no character file</span><span style="margin-left:auto">Enter to rename &middot; Shift Enter to preview</span></div>`},
+  bottom:()=>`
+    <div class="btabs"><div class="bt">Problems</div><div class="bt on">References <span class="n">8</span></div><div class="bt">Party <span class="n">3</span></div><div class="bt">Trace</div>
+      <span class="r"><span>Rename preview</span><span class="btn primary" style="height:22px">Rename 8 lines</span><span class="btn" style="height:22px">Cancel</span></span></div>
+    <div class="bbody">
+      <div class="rph"><b>Fighting Style</b> &rarr; <b style="color:#9fd5aa">Combat Style</b><span style="color:var(--tx3)">the group: every layer that joins it, every choice that offers it</span></div>
+      <div class="rpf"><span class="chev">&#9662;</span><span class="fi"></span>fighting-styles.yml<span class="c">6</span></div>
+      ${rpl(4,'groups: ','Archery Fighting Style')}${rpl(11,'groups: ','Defense Fighting Style &middot; Borin has it')}${rpl(20,'groups: ','Dueling Fighting Style')}
+      ${rpl(27,'groups: ','Great Weapon Fighting Style')}${rpl(32,'groups: ','Protection Fighting Style')}${rpl(39,'groups: ','Two-Weapon Fighting Style')}
+      <div class="rpf"><span class="chev">&#9662;</span><span class="fi"></span>classes/fighter.yml<span class="c">1</span></div>
+      ${rpl(46,'from: ','Fighter 1 &middot; choice Fighting Style')}
+      <div class="rpf"><span class="chev">&#9662;</span><span class="fi"></span>classes/champion.yml<span class="c">1</span></div>
+      ${rpl(28,'from: ','Champion with Fighter 10 &middot; choice Additional Fighting Style')}
+      <div class="rpnote">Left as they are: <b>22 lines</b> that say &ldquo;Fighting Style&rdquo; and name something else (3 choices, 3 features, Additional Fighting Style twice, 14 layer names). <a>Show them</a></div>
+    </div>`,
+  right:()=>`
+    <div class="sec rsec">
+      <div class="sech"><span class="chev">&#9662;</span>Around <span class="sub" style="color:var(--tx)">group Fighting Style</span><span class="r">1 hop</span></div>
+      <div class="graph">${GRAPH4}</div>
+      <div class="glegend"><span><i></i>offers, joins</span><span><i class="d"></i>names layers one by one</span></div>
+    </div>
+    <div class="rsec" style="flex:1;min-height:0">
+      <div class="sech"><span class="chev">&#9662;</span>Party, with the rename <span class="r">replayed before you apply</span></div>
+      <div class="pcheck"><span class="ok">&#10003;</span>${av('B')}<div><b>Borin Flintbeard</b> loads, and his sheet does not change.<br><span>His file answers <span class="mono">Fighting Style</span> of Fighter 1: the name of the choice, not of the group. <span class="mono">characters/dnd5e/fighter.yml</span> stays as it is.</span></div></div>
+      <div class="pcheck"><span class="ok">&#10003;</span>${av('M')}<div><b>Sister Maren</b> loads, unchanged.<br><span>No fighting style.</span></div></div>
+      <div class="pcheck"><span class="ok">&#10003;</span>${av('P')}<div><b>Pip Underbough</b> loads, unchanged.<br><span>No fighting style.</span></div></div>
+      <div class="vgroup" style="margin-top:6px"><span class="chev">&#9662;</span>Rename something else instead</div>
+      <div class="alt"><b>the choice</b> Fighting Style of Fighter 1<span>1 rule line, and line 27 of Borin's file</span></div>
+      <div class="alt"><b>the layer</b> Defense Fighting Style<span>3 rule lines: fighting-styles.yml 10, paladin.yml 67, ranger.yml 71, and line 27 of Borin's file</span></div>
+      <div class="alt"><b>the feature</b> Fighting Style of Fighter 1<span>1 rule line; no file names a feature</span></div>
+    </div>`,
+  status:`<span class="seg2">&#9095; main</span><span class="seg2"><span class="okc">&#10003; 0 mistakes</span></span><span>rules/dnd5e &middot; 45 files &middot; last read in 40 ms</span>
+    <span class="r"><span style="color:var(--acc2)">Rename: 8 lines in 3 files &middot; checked on 3 characters</span><span>Ln 46, Col 15</span><span>Rule file</span><span>UTF-8</span><span>engine 6bcab97</span></span>`
+};
+function rpl(n, pre, ctx){
+  return `<div class="rpl"><span class="ln">${n}</span><span><span class="o">${pre.replace(/ /g,'&nbsp;')}</span><del>Fighting Style</del><ins>Combat Style</ins></span><span class="ctx">${ctx}</span></div>`;
+}
+const GRAPH4 = `<svg width="420" height="250" viewBox="0 0 420 250">
+  ${edge(124,34,150,92)}${edge(124,104,150,104)}
+  ${edge(254,104,268,104)}
+  <path d="M124 196 C 200 196, 236 150, 268 138" style="fill:none;stroke:#5a6170;stroke-width:1.3;stroke-dasharray:4 3"/>
+  ${box(0,8,124,62,{tag:'OFFERS IT &middot; PICK 1',title:'Fighter 1',sub:[{t:'choice Fighting Style'},{t:'Borin: Defense',c:'#e9c58c'}]})}
+  ${box(0,80,124,62,{tag:'OFFERS IT &middot; PICK 1',title:'Champion with',sub:[{t:'Fighter 10',c:'#e6e9ef'},{t:'Additional Fighting Style'}]})}
+  ${box(150,70,104,62,{center:1,tag:'GROUP',tagc:'#e3a857',title:'Fighting Style',sub:[{t:'6 layers join it',c:'#f0c27f'},{t:'&rarr; Combat Style',c:'#a9dcb3'}]})}
+  ${box(268,8,152,186,{tag:'JOIN IT',title:'6 fighting styles',sub:[{t:'Archery: RangedAttack'},{t:'Defense: AC, in armor',c:'#e9c58c'},{t:'Dueling: OneHandedDamage'},{t:'Great Weapon: words only',c:'#7f8796'},{t:'Protection: words only',c:'#7f8796'},{t:'Two-Weapon: words only',c:'#7f8796'},{t:''},{t:'fighting-styles.yml',mono:1}]})}
+  ${box(0,160,124,84,{faint:1,tag:'NAME 4 BY HAND',title:'Paladin 2, Ranger 2',titlec:'#aab2bf',sub:[{t:'not the group: a new'},{t:'style in it does not'},{t:'reach them'}]})}
+</svg>`;
+
+/* ---------- render ---------- */
+function render(S){
+  document.documentElement.style.setProperty('--bottom', S.bottom);
+  document.getElementById('ws').textContent = S.ws;
+  document.getElementById('topRight').innerHTML = S.topRight;
+  document.getElementById('activity').innerHTML = activity(S.activityOn, S.badges);
+  document.getElementById('left').innerHTML = S.left();
+  document.getElementById('tabs').innerHTML = S.tabs;
+  document.getElementById('crumbs').innerHTML = S.crumbs;
+  document.getElementById('center').style.gridTemplateRows = `34px 24px minmax(0,1fr) ${S.bottom}`;
+  if (S===S3) buildPeek();
+  renderEditor(S.editor);
+  overview(S.overview);
+  document.getElementById('bottom').innerHTML = S.bottom_html || S.bottomFn();
+  document.getElementById('right').innerHTML = S.right();
+  document.getElementById('status').innerHTML = S.status;
+  if (S.hover) placeHover(S.hover.html, S.hover.anchor, S.hover.dx||0, 3);
+  if (S.widget) placeHover(S.widget.html, S.widget.anchor, S.widget.dx||0, 3, false, 'renamebox');
+  // the caret on the current line
+  const cur=document.querySelector('#ed .row.cur .hl') || document.querySelector('#ed .row.sel .hl');
+  if (cur){ const c=document.createElement('span'); c.className='caret'; cur.after(c); }
+}
+for (const S of [S1,S2,S3,S4]){ S.bottomFn=S.bottom; }
+S1.bottom='150px'; S2.bottom='384px'; S3.bottom='292px'; S4.bottom='318px';
+const pick = {write:S1, table:S2, debug:S3, rename:S4}[location.hash.slice(1)] || S1;
+render(pick);
+</script>
+</body>
+</html>

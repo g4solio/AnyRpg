@@ -1,0 +1,42 @@
+# The Champion of the System Reference Document 5.1, a martial archetype of the Fighter.
+# Feature texts are short summaries, not the original wording.
+# The Fighter picks its archetype at level 3; each part below joins once the character has that Fighter level.
+name: Champion
+groups: Martial Archetype
+with:
+  Fighter 3:
+    sheet:
+      CriticalOn: { at_most: 19 }
+    features:
+      Improved Critical: Your weapon attacks score a critical hit on a roll of 19 or 20.
+
+  Fighter 7:
+    # Jack of All Trades brings it too, and the better half counts.
+    brings: Half Proficiency
+    sheet:
+      # Half the proficiency bonus, rounded up, on Strength, Dexterity and Constitution checks without proficiency.
+      # Half Proficiency adds it.
+      RemarkableAthlete: ceiling(Proficiency / 2)
+      HalfProficiency: { at_least: RemarkableAthlete }
+    features:
+      Remarkable Athlete: You add half your proficiency bonus, rounded up, to Strength, Dexterity and Constitution checks you are not proficient in. Your running long jump covers as many more feet as your Strength modifier.
+
+  Fighter 10:
+    choose:
+      Additional Fighting Style:
+        pick: 1
+        from: Fighting Style
+    features:
+      Additional Fighting Style: You choose a second fighting style.
+
+  Fighter 15:
+    sheet:
+      CriticalOn: { at_most: 18 }
+    features:
+      Superior Critical: Your weapon attacks score a critical hit on a roll of 18 to 20.
+
+  Fighter 18:
+    sheet:
+      SurvivorHealing: 5 + ConstitutionMod
+    features:
+      Survivor: At the start of each of your turns you regain 5 + your Constitution modifier hit points, if you have no more than half of your hit points left and at least 1.

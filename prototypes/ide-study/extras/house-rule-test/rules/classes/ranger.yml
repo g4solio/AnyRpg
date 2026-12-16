@@ -1,0 +1,226 @@
+# The Ranger of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording. The spells themselves are not here.
+
+# What the Ranger gives only as the class a character starts with. The base rules ask for it.
+name: Ranger as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Ranger 1
+sheet:
+  FirstClasses: 1
+  # The whole d10 at first level, in place of the 6 of any other level.
+  HP: 4
+  StrengthSaveProficiency: { at_least: 1 }
+  DexteritySaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 3
+    from:
+      - Animal Handling Proficiency
+      - Athletics Proficiency
+      - Insight Proficiency
+      - Investigation Proficiency
+      - Nature Proficiency
+      - Perception Proficiency
+      - Stealth Proficiency
+      - Survival Proficiency
+features:
+  Proficiencies: Light and medium armor, and shields. Simple and martial weapons.
+---
+name: Ranger
+# A ranger casts from level 2, and only half its levels count for the spell slots: level 2 says how.
+counts: [Level, RangerLevel]
+levels:
+  1:
+    # The weapon proficiencies, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency]
+    sheet:
+      Classes: 1
+      # Hit die d10: 6 (the fixed value) for each level.
+      HP: 6 * RangerLevel
+      # How many kinds of enemy and of terrain the ranger has chosen. Each grows at the levels that say so.
+      FavoredEnemies: { at_least: 1 }
+      FavoredTerrains: { at_least: 1 }
+    checks:
+      Ranger with another class needs Dexterity 13 and Wisdom 13:
+        Classes <= 1 or (Dexterity >= 13 and Wisdom >= 13)
+    features:
+      Favored Enemy: The number of your favored enemies is {FavoredEnemies}. Each is a kind of creature, like beasts or undead, or two races of humanoid. You have advantage on Wisdom (Survival) checks to track them and on Intelligence checks to recall what is known of them, and you learn one language that they speak.
+      Natural Explorer: The number of your favored terrains is {FavoredTerrains}. Your proficiency bonus is doubled on Intelligence and Wisdom checks about such a terrain, with a skill you are proficient in. After an hour of travel in one, difficult terrain does not slow your group, only magic makes it lose its way, you stay alert to danger while you do something else, you move stealthily at a normal pace when alone, you find twice as much food, and you learn the number, the size and the age of the tracks you follow.
+
+  2:
+    requires: Ranger 1
+    brings: Spell Slots
+    sheet:
+      # The classes that cast with the slots of the table.
+      CasterClasses: 1
+      # Half the ranger levels count for the spell slots. A ranger alone rounds the half up,
+      # which gives the table of the Ranger; next to another class that casts, the rules round it down.
+      CasterLevel: if(CasterClasses <= 1, ceiling(RangerLevel / 2), floor(RangerLevel / 2))
+      RangerSpellSaveDC: 8 + Proficiency + WisdomMod
+      RangerSpellAttack: Proficiency + WisdomMod
+      RangerSpellsKnown: { at_least: 2 }
+    # The ranger spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the ranger level that gives the first slot of that spell level, from 2nd at level 5 to 5th at level 17.
+    adds_to:
+      Ranger Spell List: 1st-Level Ranger Spell
+    choose:
+      Fighting Style:
+        pick: 1
+        from:
+          - Archery Fighting Style
+          - Defense Fighting Style
+          - Dueling Fighting Style
+          - Two-Weapon Fighting Style
+      Spells:
+        pick: RangerSpellsKnown
+        from: Ranger Spell List
+    features:
+      Fighting Style: You adopt one style of fighting as your specialty.
+      Spellcasting: You cast ranger spells with Wisdom. Your spell save DC is {RangerSpellSaveDC} and your spell attack bonus is {RangerSpellAttack}. You know {RangerSpellsKnown} ranger spells. When you gain a ranger level you can replace one spell you know with another.
+
+  3:
+    requires: Ranger 2
+    sheet:
+      RangerSpellsKnown: { at_least: 3 }
+    choose:
+      Ranger Archetype:
+        pick: 1
+        from: Ranger Archetype
+    features:
+      Ranger Archetype: You choose an archetype. It grants features at levels 3, 7, 11 and 15.
+      Primeval Awareness: As an action, you spend a spell slot. For 1 minute for each level of the slot you sense whether aberrations, celestials, dragons, elementals, fey, fiends or undead are within 1 mile of you, or within 6 miles in a favored terrain. You learn neither where they are nor how many.
+
+  4:
+    requires: Ranger 3
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Ranger 4
+    sheet:
+      RangerSpellsKnown: { at_least: 4 }
+      Attacks: { at_least: 2 }
+    adds_to:
+      Ranger Spell List: 2nd-Level Ranger Spell
+    features:
+      Extra Attack: You can attack twice when you take the Attack action.
+
+  6:
+    requires: Ranger 5
+    sheet:
+      FavoredEnemies: { at_least: 2 }
+      FavoredTerrains: { at_least: 2 }
+
+  7:
+    requires: Ranger 6
+    sheet:
+      RangerSpellsKnown: { at_least: 5 }
+
+  8:
+    requires: Ranger 7
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+      Land's Stride: Nonmagical difficult terrain costs you no extra movement, and nonmagical plants neither slow nor hurt you. You have advantage on saving throws against plants that magic made or moves to hinder you.
+
+  9:
+    requires: Ranger 8
+    sheet:
+      RangerSpellsKnown: { at_least: 6 }
+    adds_to:
+      Ranger Spell List: 3rd-Level Ranger Spell
+
+  10:
+    requires: Ranger 9
+    sheet:
+      FavoredTerrains: { at_least: 3 }
+    features:
+      Hide in Plain Sight: You spend 1 minute making camouflage from what nature offers. While you stay still against a solid surface, you have +10 on Dexterity (Stealth) checks. You make it again after you move or take an action or a reaction.
+
+  11:
+    requires: Ranger 10
+    sheet:
+      RangerSpellsKnown: { at_least: 7 }
+
+  12:
+    requires: Ranger 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Ranger 12
+    sheet:
+      RangerSpellsKnown: { at_least: 8 }
+    adds_to:
+      Ranger Spell List: 4th-Level Ranger Spell
+
+  14:
+    requires: Ranger 13
+    sheet:
+      FavoredEnemies: { at_least: 3 }
+    features:
+      Vanish: You can Hide as a bonus action. Nobody tracks you without magic, unless you choose to leave a trail.
+
+  15:
+    requires: Ranger 14
+    sheet:
+      RangerSpellsKnown: { at_least: 9 }
+
+  16:
+    requires: Ranger 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Ranger 16
+    sheet:
+      RangerSpellsKnown: { at_least: 10 }
+    adds_to:
+      Ranger Spell List: 5th-Level Ranger Spell
+
+  18:
+    requires: Ranger 17
+    features:
+      Feral Senses: You have no disadvantage on attack rolls against a creature you cannot see. You know where each invisible creature within 30 feet is, if it is not hidden from you and you are neither blinded nor deafened.
+
+  19:
+    requires: Ranger 18
+    sheet:
+      RangerSpellsKnown: { at_least: 11 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Ranger 19
+    features:
+      Foe Slayer: Once on each of your turns, you add {WisdomMod} to the attack roll or the damage roll of an attack against a favored enemy.

@@ -1,0 +1,595 @@
+# The spells of level 1 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feature texts are short summaries, not the original wording.
+# A spell is in the groups of the class lists it is on, from 1st-Level Bard Spell to 1st-Level Wizard Spell.
+# Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
+# A ritual says so in its school, concentration in its duration.
+# Its text names no save DC and no attack bonus: the class that gives it casts it with its own ability.
+name: Alarm
+groups: [1st-Level Ranger Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Abjuration (ritual)
+  Casting Time: 1 minute
+  Range: 30 feet
+  Components: V, S, M (a tiny bell and a piece of silver wire)
+  Duration: 8 hours
+features:
+  Alarm: You ward a door, a window or an area up to a 20-foot cube in range. Until the spell ends, a Tiny or larger creature that touches or enters it sets off an alarm, unless you named it when you cast the spell. The alarm pings in your mind if you are within 1 mile, waking you, or rings like a hand bell for 10 seconds, heard within 60 feet.
+---
+name: Animal Friendship
+groups: [1st-Level Bard Spell, 1st-Level Druid Spell, 1st-Level Ranger Spell]
+about:
+  Level: 1
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a bit of food)
+  Duration: 24 hours
+features:
+  Animal Friendship: A beast you can see in range, that can see and hear you, makes a Wisdom saving throw, and is charmed by you until the spell ends on a failure. A beast with Intelligence 4 or higher is not affected, and the spell ends if you or your companions harm it. Each slot level above 1st adds one more beast.
+---
+name: Bane
+groups: [1st-Level Bard Spell, 1st-Level Cleric Spell]
+about:
+  Level: 1
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a drop of blood)
+  Duration: Concentration, up to 1 minute
+features:
+  Bane: Up to three creatures you can see in range make a Charisma saving throw. Until the spell ends, each that fails subtracts a d4 from every attack roll and saving throw it makes. Each slot level above 1st adds one more creature.
+---
+name: Bless
+groups: [1st-Level Cleric Spell, 1st-Level Paladin Spell]
+about:
+  Level: 1
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a sprinkle of holy water)
+  Duration: Concentration, up to 1 minute
+features:
+  Bless: Up to three creatures of your choice in range add a d4 to every attack roll and saving throw they make until the spell ends. Each slot level above 1st adds one more creature.
+---
+name: Burning Hands
+groups: [1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Evocation
+  Casting Time: 1 action
+  Range: Self (15-foot cone)
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Burning Hands: Each creature in a 15-foot cone from you makes a Dexterity saving throw, and takes 3d6 fire damage on a failure or half as much on a success. Flammable objects in the cone that nobody wears or carries catch fire. Each slot level above 1st adds 1d6.
+---
+name: Charm Person
+groups: [1st-Level Bard Spell, 1st-Level Druid Spell, 1st-Level Sorcerer Spell, 1st-Level Warlock Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: 1 hour
+features:
+  Charm Person: A humanoid you can see in range makes a Wisdom saving throw, with advantage if you or your companions are fighting it. On a failure it is charmed by you and takes you for a friendly acquaintance until the spell ends or you or your companions harm it, and afterwards it knows it was charmed. Each slot level above 1st adds one more humanoid, all within 30 feet of each other.
+---
+name: Color Spray
+groups: [1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Illusion
+  Casting Time: 1 action
+  Range: Self (15-foot cone)
+  Components: V, S, M (powder or sand colored red, yellow and blue)
+  Duration: 1 round
+features:
+  Color Spray: Roll 6d10, and go through the creatures in a 15-foot cone from you from the lowest current hit points up, skipping any that is unconscious or cannot see. Each one whose hit points are no more than what is left of the roll is blinded until the spell ends, and its hit points are taken off the roll. Each slot level above 1st adds 2d10.
+---
+name: Command
+groups: [1st-Level Cleric Spell, 1st-Level Paladin Spell]
+about:
+  Level: 1
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V
+  Duration: 1 round
+features:
+  Command: You speak a command of one word, like approach, drop, flee, grovel or halt, to a creature you can see in range. Unless it is undead, does not understand your language or would be directly harmed, it makes a Wisdom saving throw, and on a failure obeys on its next turn. Each slot level above 1st adds one more creature, all within 30 feet of each other.
+---
+name: Comprehend Languages
+groups: [1st-Level Bard Spell, 1st-Level Sorcerer Spell, 1st-Level Warlock Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Divination (ritual)
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a pinch of soot and salt)
+  Duration: 1 hour
+features:
+  Comprehend Languages: Until the spell ends you understand the literal meaning of any spoken language you hear, and of any written language you see while you touch what it is written on, at about a page a minute. It does not decode secret messages, nor read a glyph or a symbol that is not part of a language.
+---
+name: Create or Destroy Water
+groups: [1st-Level Cleric Spell, 1st-Level Druid Spell]
+about:
+  Level: 1
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a drop of water to create, a few grains of sand to destroy)
+  Duration: Instantaneous
+features:
+  Create or Destroy Water: You create up to 10 gallons of clean water in an open container in range, or as rain in a 30-foot cube that puts out open flames there. Or you destroy up to 10 gallons of water in an open container, or the fog in a 30-foot cube. Each slot level above 1st adds 10 gallons, or 5 feet to the side of the cube.
+---
+name: Cure Wounds
+groups: [1st-Level Bard Spell, 1st-Level Cleric Spell, 1st-Level Druid Spell, 1st-Level Paladin Spell, 1st-Level Ranger Spell]
+about:
+  Level: 1
+  School: Evocation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Cure Wounds: A creature you touch regains 1d8 + your spellcasting ability modifier hit points. It does nothing to undead and constructs. Each slot level above 1st adds 1d8.
+---
+name: Detect Evil and Good
+groups: [1st-Level Cleric Spell, 1st-Level Paladin Spell]
+about:
+  Level: 1
+  School: Divination
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: Concentration, up to 10 minutes
+features:
+  Detect Evil and Good: Until the spell ends you know whether an aberration, a celestial, an elemental, a fey, a fiend or an undead is within 30 feet of you, and where. You also sense a place or an object within 30 feet that was consecrated or desecrated. 1 foot of stone, 1 inch of common metal, a thin sheet of lead or 3 feet of wood or dirt blocks the spell.
+---
+name: Detect Magic
+groups: [1st-Level Bard Spell, 1st-Level Cleric Spell, 1st-Level Druid Spell, 1st-Level Paladin Spell, 1st-Level Ranger Spell, 1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Divination (ritual)
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: Concentration, up to 10 minutes
+features:
+  Detect Magic: Until the spell ends you sense magic within 30 feet of you. As an action you see a faint aura around a creature or an object you can see there that bears magic, and learn its school of magic. 1 foot of stone, 1 inch of common metal, a thin sheet of lead or 3 feet of wood or dirt blocks the spell.
+---
+name: Detect Poison and Disease
+groups: [1st-Level Cleric Spell, 1st-Level Druid Spell, 1st-Level Paladin Spell, 1st-Level Ranger Spell]
+about:
+  Level: 1
+  School: Divination (ritual)
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a yew leaf)
+  Duration: Concentration, up to 10 minutes
+features:
+  Detect Poison and Disease: Until the spell ends you sense where poisons, poisonous creatures and diseases are within 30 feet of you, and what kind each one is. 1 foot of stone, 1 inch of common metal, a thin sheet of lead or 3 feet of wood or dirt blocks the spell.
+---
+name: Disguise Self
+groups: [1st-Level Bard Spell, 1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Illusion
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: 1 hour
+features:
+  Disguise Self: You change how you look, with your clothes, armor, weapons and belongings, until the spell ends or you end it as an action. You can seem up to 1 foot shorter or taller and of any build, but keep the shape of your body, and touch gives the illusion away. A creature that uses its action to examine you sees through it with an Intelligence (Investigation) check against your spell save DC.
+---
+name: Divine Favor
+groups: [1st-Level Paladin Spell]
+about:
+  Level: 1
+  School: Evocation
+  Casting Time: 1 bonus action
+  Range: Self
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Divine Favor: Until the spell ends your weapon attacks deal 1d4 more radiant damage on a hit.
+---
+name: Entangle
+groups: [1st-Level Druid Spell]
+about:
+  Level: 1
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 90 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Entangle: Weeds and vines grow in a 20-foot square in range, which is difficult terrain until the spell ends. Each creature in it when you cast the spell makes a Strength saving throw, and is restrained until the spell ends on a failure. A restrained creature can use its action to make a Strength check against your spell save DC, and frees itself on a success.
+---
+name: Expeditious Retreat
+groups: [1st-Level Sorcerer Spell, 1st-Level Warlock Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Transmutation
+  Casting Time: 1 bonus action
+  Range: Self
+  Components: V, S
+  Duration: Concentration, up to 10 minutes
+features:
+  Expeditious Retreat: When you cast the spell, and as a bonus action on each of your turns until it ends, you can take the Dash action.
+---
+name: Faerie Fire
+groups: [1st-Level Bard Spell, 1st-Level Druid Spell]
+about:
+  Level: 1
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V
+  Duration: Concentration, up to 1 minute
+features:
+  Faerie Fire: Each object in a 20-foot cube in range, and each creature there that fails a Dexterity saving throw, is outlined in blue, green or violet light, and sheds dim light in a 10-foot radius until the spell ends. An attack roll against it has advantage if the attacker can see it, and being invisible does not help it.
+---
+name: False Life
+groups: [1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Necromancy
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a little alcohol or distilled spirits)
+  Duration: 1 hour
+features:
+  False Life: You gain 1d4 + 4 temporary hit points until the spell ends. Each slot level above 1st adds 5 more.
+---
+name: Feather Fall
+groups: [1st-Level Bard Spell, 1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Transmutation
+  Casting Time: 1 reaction, when you or a creature within 60 feet of you falls
+  Range: 60 feet
+  Components: V, M (a small feather or some down)
+  Duration: 1 minute
+features:
+  Feather Fall: Up to five falling creatures in range fall only 60 feet a round until the spell ends. One that lands before then takes no falling damage and lands on its feet, and the spell ends for it.
+---
+name: Find Familiar
+groups: [1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Conjuration (ritual)
+  Casting Time: 1 hour
+  Range: 10 feet
+  Components: V, S, M (charcoal, incense and herbs worth 10 gp, burned in a brass brazier)
+  Duration: Instantaneous
+features:
+  Find Familiar: A spirit serves you as a familiar, in the shape of a small animal you choose, like a bat, a cat, an owl, a rat or a raven, and is a celestial, a fey or a fiend. It obeys you and has its own initiative but cannot attack, and while it is within 100 feet you speak to it in your mind, see and hear through it as an action, and let it deliver your spells of range Touch with its reaction. It vanishes at 0 hit points, you can send it away to a pocket dimension and call it back, and you have only one at a time.
+---
+name: Floating Disk
+groups: [1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Conjuration (ritual)
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a drop of mercury)
+  Duration: 1 hour
+features:
+  Floating Disk: A flat disk of force, 3 feet wide, floats 3 feet above the ground where you can see in range, and carries up to 500 pounds; more ends the spell. It follows you to stay within 20 feet, over rough ground, stairs and slopes, but not up or down 10 feet or more. The spell ends if you get more than 100 feet from it.
+---
+name: Fog Cloud
+groups: [1st-Level Druid Spell, 1st-Level Ranger Spell, 1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Concentration, up to 1 hour
+features:
+  Fog Cloud: A sphere of fog with a radius of 20 feet fills a point in range and spreads around corners. Its area is heavily obscured until the spell ends, or until a wind of at least 10 miles an hour blows it away. Each slot level above 1st adds 20 feet to the radius.
+---
+name: Goodberry
+groups: [1st-Level Druid Spell, 1st-Level Ranger Spell]
+about:
+  Level: 1
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a sprig of mistletoe)
+  Duration: Instantaneous
+features:
+  Goodberry: Up to ten magic berries appear in your hand. A creature eats one as an action to regain 1 hit point, and one berry feeds a creature for a day. The berries lose their magic after 24 hours.
+---
+name: Grease
+groups: [1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (pork rind or butter)
+  Duration: 1 minute
+features:
+  Grease: Slick grease covers a 10-foot square in range, which is difficult terrain until the spell ends. Each creature in it when it appears, and each that enters it or ends its turn there, makes a Dexterity saving throw and falls prone on a failure.
+---
+name: Guiding Bolt
+groups: [1st-Level Cleric Spell]
+about:
+  Level: 1
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: 1 round
+features:
+  Guiding Bolt: A ranged spell attack against a creature in range. On a hit it takes 4d6 radiant damage, and the next attack roll against it before the end of your next turn has advantage. Each slot level above 1st adds 1d6.
+---
+name: Healing Word
+groups: [1st-Level Bard Spell, 1st-Level Cleric Spell, 1st-Level Druid Spell]
+about:
+  Level: 1
+  School: Evocation
+  Casting Time: 1 bonus action
+  Range: 60 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Healing Word: A creature you can see in range regains 1d4 + your spellcasting ability modifier hit points. It does nothing to undead and constructs. Each slot level above 1st adds 1d4.
+---
+name: Hellish Rebuke
+groups: [1st-Level Warlock Spell]
+about:
+  Level: 1
+  School: Evocation
+  Casting Time: 1 reaction, when a creature you can see within 60 feet of you damages you
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Hellish Rebuke: Hellish flames wrap the creature that damaged you. It makes a Dexterity saving throw, and takes 2d10 fire damage on a failure or half as much on a success. Each slot level above 1st adds 1d10.
+---
+name: Heroism
+groups: [1st-Level Bard Spell, 1st-Level Paladin Spell]
+about:
+  Level: 1
+  School: Enchantment
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Heroism: A willing creature you touch cannot be frightened, and gains temporary hit points equal to your spellcasting ability modifier at the start of each of its turns. When the spell ends, it loses those it has left. Each slot level above 1st adds one more creature.
+---
+name: Hideous Laughter
+groups: [1st-Level Bard Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (tiny tarts and a feather waved in the air)
+  Duration: Concentration, up to 1 minute
+features:
+  Hideous Laughter: A creature you can see in range makes a Wisdom saving throw, unless its Intelligence is 4 or less, which leaves it unaffected. On a failure it falls prone laughing, incapacitated and unable to stand until the spell ends. It saves again at the end of each of its turns, and with advantage each time it takes damage, and the spell ends on a success.
+---
+name: Hunter's Mark
+groups: [1st-Level Ranger Spell]
+about:
+  Level: 1
+  School: Divination
+  Casting Time: 1 bonus action
+  Range: 90 feet
+  Components: V
+  Duration: Concentration, up to 1 hour
+features:
+  Hunter's Mark: You mark a creature you can see in range as your quarry. Until the spell ends your weapon attacks deal 1d6 more damage to it on a hit, you have advantage on Wisdom (Perception) and Wisdom (Survival) checks to find it, and once it drops to 0 hit points you can mark another as a bonus action on a later turn. With a slot of 3rd or 4th level the spell lasts up to 8 hours, and with one of 5th level or higher up to 24 hours.
+---
+name: Identify
+groups: [1st-Level Bard Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Divination (ritual)
+  Casting Time: 1 minute
+  Range: Touch
+  Components: V, S, M (a pearl worth at least 100 gp and an owl feather)
+  Duration: Instantaneous
+features:
+  Identify: You touch an object while you cast the spell. If it is magic, you learn its properties and how to use them, whether it needs attunement and how many charges it has, and which spells affect it or made it. Touching a creature instead tells you which spells affect it.
+---
+name: Illusory Script
+groups: [1st-Level Bard Spell, 1st-Level Warlock Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Illusion (ritual)
+  Casting Time: 1 minute
+  Range: Touch
+  Components: S, M (lead-based ink worth at least 10 gp, which the spell uses up)
+  Duration: 10 days
+features:
+  Illusory Script: You write a message that you, the creatures you name when you cast the spell and any creature with truesight read as you meant it. To anyone else it looks like an unknown magical script, or like another message in a language you know. If the spell is dispelled, the message and the illusion both vanish.
+---
+name: Inflict Wounds
+groups: [1st-Level Cleric Spell]
+about:
+  Level: 1
+  School: Necromancy
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Inflict Wounds: A melee spell attack against a creature within your reach. On a hit it takes 3d10 necrotic damage. Each slot level above 1st adds 1d10.
+---
+name: Jump
+groups: [1st-Level Druid Spell, 1st-Level Ranger Spell, 1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a hind leg of a grasshopper)
+  Duration: 1 minute
+features:
+  Jump: A creature you touch jumps three times as far until the spell ends.
+---
+name: Longstrider
+groups: [1st-Level Bard Spell, 1st-Level Druid Spell, 1st-Level Ranger Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a pinch of dirt)
+  Duration: 1 hour
+features:
+  Longstrider: The speed of a creature you touch is 10 feet higher until the spell ends. Each slot level above 1st adds one more creature.
+---
+name: Mage Armor
+groups: [1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a piece of cured leather)
+  Duration: 8 hours
+features:
+  Mage Armor: A willing creature you touch that wears no armor has a base AC of 13 + its Dexterity modifier until the spell ends. The spell ends if it puts on armor, or if you end it as an action.
+---
+name: Magic Missile
+groups: [1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Magic Missile: Three darts of force strike at once, each one a creature of your choice that you can see in range, for 1d4 + 1 force damage each. They can strike one creature or several. Each slot level above 1st adds one more dart.
+---
+name: Protection from Evil and Good
+groups: [1st-Level Cleric Spell, 1st-Level Paladin Spell, 1st-Level Warlock Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (holy water, or powdered silver and iron, which the spell uses up)
+  Duration: Concentration, up to 10 minutes
+features:
+  Protection from Evil and Good: Until the spell ends, aberrations, celestials, elementals, fey, fiends and undead have disadvantage on attack rolls against a willing creature you touch, and cannot charm, frighten or possess it. If one of them already has, the creature has advantage on any new saving throw against that effect.
+---
+name: Purify Food and Drink
+groups: [1st-Level Cleric Spell, 1st-Level Druid Spell, 1st-Level Paladin Spell]
+about:
+  Level: 1
+  School: Transmutation (ritual)
+  Casting Time: 1 action
+  Range: 10 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Purify Food and Drink: All the food and drink that is not magical in a sphere with a radius of 5 feet, at a point in range, is rid of poison and disease.
+---
+name: Sanctuary
+groups: [1st-Level Cleric Spell]
+about:
+  Level: 1
+  School: Abjuration
+  Casting Time: 1 bonus action
+  Range: 30 feet
+  Components: V, S, M (a small silver mirror)
+  Duration: 1 minute
+features:
+  Sanctuary: Until the spell ends, a creature that targets the creature you ward with an attack or a harmful spell first makes a Wisdom saving throw, and on a failure picks another target or loses the attack or the spell. Effects on an area are not stopped. The spell ends if the warded creature attacks, or casts a spell that affects an enemy.
+---
+# The shield a character holds is the layer Shield, and two layers cannot share a name.
+# The spell takes another, and its feature keeps the name of the spell.
+name: Shield Spell
+groups: [1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Abjuration
+  Casting Time: 1 reaction, when an attack hits you or magic missile targets you
+  Range: Self
+  Components: V, S
+  Duration: 1 round
+features:
+  Shield: A barrier of force you cannot see gives you +5 to AC until the start of your next turn, also against the attack that hit you, and magic missile deals you no damage.
+---
+name: Shield of Faith
+groups: [1st-Level Cleric Spell, 1st-Level Paladin Spell]
+about:
+  Level: 1
+  School: Abjuration
+  Casting Time: 1 bonus action
+  Range: 60 feet
+  Components: V, S, M (a small parchment with a bit of holy text)
+  Duration: Concentration, up to 10 minutes
+features:
+  Shield of Faith: A shimmering field gives a creature of your choice in range +2 to AC until the spell ends.
+---
+name: Silent Image
+groups: [1st-Level Bard Spell, 1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Illusion
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a bit of fleece)
+  Duration: Concentration, up to 10 minutes
+features:
+  Silent Image: You make the image of an object, a creature or another thing to see, no larger than a 15-foot cube, at a point in range, with no sound, smell or other sense to it. As an action you move it within range and make its movement look natural. Anything that touches it shows it is an illusion, and a creature that uses its action to examine it sees through it with an Intelligence (Investigation) check against your spell save DC.
+---
+name: Sleep
+groups: [1st-Level Bard Spell, 1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 90 feet
+  Components: V, S, M (fine sand, rose petals or a cricket)
+  Duration: 1 minute
+features:
+  Sleep: Roll 5d8, and go through the creatures within 20 feet of a point in range from the lowest current hit points up, skipping any that is unconscious, undead or immune to being charmed. Each one whose hit points are no more than what is left of the roll falls unconscious until the spell ends, it takes damage or someone wakes it with an action, and its hit points are taken off the roll. Each slot level above 1st adds 2d8.
+---
+name: Speak with Animals
+groups: [1st-Level Bard Spell, 1st-Level Druid Spell, 1st-Level Ranger Spell]
+about:
+  Level: 1
+  School: Divination (ritual)
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: 10 minutes
+features:
+  Speak with Animals: Until the spell ends you understand beasts and can talk with them. What they know is as limited as their minds, but they can at least tell you about places and monsters nearby, and what they have noticed in the past day. The DM may let you talk one into a small favor.
+---
+name: Thunderwave
+groups: [1st-Level Bard Spell, 1st-Level Druid Spell, 1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Evocation
+  Casting Time: 1 action
+  Range: Self (15-foot cube)
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Thunderwave: Each creature in a 15-foot cube from you makes a Constitution saving throw. On a failure it takes 2d8 thunder damage and is pushed 10 feet away from you, and on a success half as much and is not pushed. Loose objects wholly in the cube are pushed 10 feet, the boom is heard 300 feet away, and each slot level above 1st adds 1d8.
+---
+name: Unseen Servant
+groups: [1st-Level Bard Spell, 1st-Level Warlock Spell, 1st-Level Wizard Spell]
+about:
+  Level: 1
+  School: Conjuration (ritual)
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a bit of string and a bit of wood)
+  Duration: 1 hour
+features:
+  Unseen Servant: A force you cannot see, with no mind and no shape, appears on the ground in range, with AC 10, 1 hit point and Strength 2, and it cannot attack. Once on each of your turns, as a bonus action, you have it move up to 15 feet and handle an object, and it does simple chores like fetching, cleaning, folding clothes, lighting fires or serving food until the task is done. The spell ends if it drops to 0 hit points or you send it more than 60 feet from you.

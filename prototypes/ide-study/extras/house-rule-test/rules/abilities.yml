@@ -1,0 +1,37 @@
+# One point more in an ability score, as layers a choice can offer.
+# They stack, so a choice of two can take the same one twice: +2 to one ability, or +1 to two.
+name: Strength +1
+groups: Ability Increase
+stacks: true
+sheet:
+  Strength: { add: 1 }
+---
+name: Dexterity +1
+groups: Ability Increase
+stacks: true
+sheet:
+  Dexterity: { add: 1 }
+---
+name: Constitution +1
+groups: Ability Increase
+stacks: true
+sheet:
+  Constitution: { add: 1 }
+---
+name: Intelligence +1
+groups: Ability Increase
+stacks: true
+sheet:
+  Intelligence: { add: 1 }
+---
+name: Wisdom +1
+groups: Ability Increase
+stacks: true
+sheet:
+  Wisdom: { add: 1 }
+---
+name: Charisma +1
+groups: Ability Increase
+stacks: true
+sheet:
+  Charisma: { add: 1 }

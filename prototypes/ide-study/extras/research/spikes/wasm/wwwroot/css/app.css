@@ -1,0 +1,10 @@
+body { font-family: "Segoe UI", system-ui, sans-serif; margin: 28px 40px; color: #222; background: #fbfaf7; }
+h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 16px; margin: 16px 0 6px; }
+.note { color: #555; max-width: 900px; font-size: 14px; }
+.timing { background: #eef6ee; border: 1px solid #b9d9b9; padding: 6px 10px; display: inline-block; border-radius: 4px; font-size: 14px; }
+.cols { display: flex; gap: 48px; }
+table { border-collapse: collapse; font-size: 14px; } td { padding: 2px 12px 2px 0; } .num { text-align: right; font-weight: 600; }
+.reads { color: #777; }
+.mistake { background: #fdeceb; border: 1px solid #e6a7a1; padding: 10px 14px; border-radius: 4px; font-family: Consolas, monospace; font-size: 14px; max-width: 900px; }
+#blazor-error-ui { display: none; }
+.loading-progress, .loading-progress-text { display: none; }

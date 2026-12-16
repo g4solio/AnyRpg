@@ -1,0 +1,452 @@
+# The spells of level 5 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feature texts are short summaries, not the original wording.
+# A spell is in the groups of the class lists it is on, from 5th-Level Bard Spell to 5th-Level Wizard Spell.
+# Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
+# A ritual says so in its school, concentration in its duration.
+# Its text names no save DC and no attack bonus: the class that gives it casts it with its own ability.
+# Its objects hit with attack bonuses of their own, by size: they are not the caster's spell attack bonus.
+name: Animate Objects
+groups: [5th-Level Bard Spell, 5th-Level Sorcerer Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Animate Objects: Up to ten nonmagical objects in range that nobody wears or carries come alive as constructs you command, until the spell ends or each drops to 0 hit points and is an object again, which takes any damage left over. A Medium object counts as two, a Large one as four and a Huge one as eight, and nothing larger can be animated. By size, its AC, hit points, slam attack bonus and bludgeoning damage are 18, 20, +8 and 1d4 + 4 when Tiny; 16, 25, +6 and 1d8 + 2 when Small; 13, 40, +5 and 2d6 + 1 when Medium; 10, 50, +6 and 2d10 + 2 when Large; and 10, 80, +8 and 2d12 + 4 when Huge. It walks 30 feet, or flies and hovers that fast if it has no legs, and sees only within 30 feet, by blindsight. As a bonus action you give orders to any of them within 500 feet, which they carry out until done; without orders they only defend themselves. Each slot level above 5th adds two more objects.
+---
+name: Antilife Shell
+groups: [5th-Level Druid Spell]
+about:
+  Level: 5
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Self (10-foot radius)
+  Components: V, S
+  Duration: Concentration, up to 1 hour
+features:
+  Antilife Shell: A barrier with a radius of 10 feet moves with you until the spell ends, and keeps out every creature but undead and constructs. Those it keeps out cannot pass or reach through it, but can still cast spells and attack with ranged or reach weapons through it. If you move so that one of them would be pushed through it, the spell ends.
+---
+name: Arcane Hand
+groups: [5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (an eggshell and a snakeskin glove)
+  Duration: Concentration, up to 1 minute
+features:
+  Arcane Hand: A Large hand of force appears in an empty space you can see in range. It is an object with AC 20, Strength 26, Dexterity 10 and as many hit points as your hit point maximum, and the spell ends if they drop to 0. When you cast the spell, and with a bonus action on each later turn, you can move it up to 60 feet and then use it once. It can strike a creature or an object next to it with a melee spell attack, for 4d8 force damage. It can push a creature next to it up to 5 feet plus five times your spellcasting ability modifier, if its Strength check beats the creature's Strength (Athletics). It can grapple a Huge or smaller creature next to it, and while it holds on, a bonus action of yours crushes the creature for 2d6 + your spellcasting ability modifier bludgeoning damage. Or it can stay between you and a creature, giving you half cover against it; the creature cannot move through the hand unless its Strength is higher than the hand's, and then the hand's space is difficult terrain for it. It pushes and grapples with advantage against a Medium or smaller creature. Each slot level above 5th adds 2d8 to the strike and 2d6 to the crush.
+---
+name: Awaken
+groups: [5th-Level Bard Spell, 5th-Level Druid Spell]
+about:
+  Level: 5
+  School: Transmutation
+  Casting Time: 8 hours
+  Range: Touch
+  Components: V, S, M (an agate worth at least 1,000 gp, which the spell uses up)
+  Duration: Instantaneous
+features:
+  Awaken: You touch a beast or a plant of size Huge or smaller with no Intelligence or an Intelligence of 3 or less. It gains Intelligence 10 and speaks one language you know, and a plant can also move its limbs and roots and gains senses like a human's, with statistics the DM chooses. For 30 days it is charmed by you, which ends early if you or your companions harm it; after that it decides for itself, by how you treated it, whether it stays your friend.
+---
+name: Cloudkill
+groups: [5th-Level Sorcerer Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Concentration, up to 10 minutes
+features:
+  Cloudkill: A poisonous fog fills a sphere with a radius of 20 feet around a point in range, spreads around corners and is heavily obscured, until the spell ends or a strong wind blows it away. A creature that enters it for the first time on a turn or starts its turn there makes a Constitution saving throw, even if it holds its breath or does not breathe, and takes 5d8 poison damage on a failure or half as much on a success. At the start of each of your turns the fog rolls 10 feet away from you along the ground, sinking into low places and openings. Each slot level above 5th adds 1d8.
+---
+name: Commune
+groups: [5th-Level Cleric Spell]
+about:
+  Level: 5
+  School: Divination (ritual)
+  Casting Time: 1 minute
+  Range: Self
+  Components: V, S, M (incense and a vial of holy or unholy water)
+  Duration: 1 minute
+features:
+  Commune: You reach your deity or one who speaks for it, and ask it up to three yes-or-no questions before the spell ends. Each answer is true, but it may be unclear when the question is beyond the deity's knowledge, or a short phrase when one word would mislead. Each casting after the first before your next long rest adds a 25 percent chance that you get no answer, which the DM rolls in secret.
+---
+# The API spells it Commune With Nature; the SRD writes the "with" in lowercase, like Speak with Animals.
+name: Commune with Nature
+groups: [5th-Level Druid Spell, 5th-Level Ranger Spell]
+about:
+  Level: 5
+  School: Divination (ritual)
+  Casting Time: 1 minute
+  Range: Self
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Commune with Nature: You pick up to three facts to learn about the land around you, out to 3 miles outdoors or 300 feet in caves and other natural places underground. They can be about its terrain and waters, the plants, minerals, animals or peoples common there, powerful celestials, fey, fiends, elementals or undead in it, influences from other planes on it, or its buildings. It does not work where building has replaced nature, like in dungeons and towns.
+---
+name: Cone of Cold
+groups: [5th-Level Sorcerer Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Evocation
+  Casting Time: 1 action
+  Range: Self (60-foot cone)
+  Components: V, S, M (a small crystal or glass cone)
+  Duration: Instantaneous
+features:
+  Cone of Cold: Each creature in a 60-foot cone from you makes a Constitution saving throw, and takes 8d8 cold damage on a failure or half as much on a success. One it kills is frozen solid, a statue until the ice melts. Each slot level above 5th adds 1d8.
+---
+name: Conjure Elemental
+groups: [5th-Level Druid Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Conjuration
+  Casting Time: 1 minute
+  Range: 90 feet
+  Components: V, S, M (burning incense for air, soft clay for earth, sulfur and phosphorus for fire, or water and sand for water)
+  Duration: Concentration, up to 1 hour
+features:
+  Conjure Elemental: You pick a 10-foot cube of air, earth, fire or water in range, and an elemental of that kind, of challenge rating 5 or lower, comes out of it into an empty space within 10 feet. It is friendly to you and your companions, rolls its own initiative and obeys your spoken commands, which take you no action; without them it only defends itself. It vanishes at 0 hit points or when the spell ends. If your concentration breaks it stays, but turns hostile and may attack, and you cannot dismiss it; it vanishes 1 hour after you called it. Each slot level above 5th adds 1 to the challenge rating.
+---
+# Its save has a DC of its own, 15, whoever casts it: it is not the caster's spell save DC.
+name: Contact Other Plane
+groups: [5th-Level Warlock Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Divination (ritual)
+  Casting Time: 1 minute
+  Range: Self
+  Components: V
+  Duration: 1 minute
+features:
+  Contact Other Plane: Your mind reaches out to a demigod, the ghost of a sage dead for ages or another strange being on another plane, and first you make a DC 15 Intelligence saving throw. If it fails, the contact costs you 6d6 psychic damage and your sanity until you finish a long rest, or until greater restoration cures you, and meanwhile you cannot take actions, understand speech or read, and speak only nonsense. If it succeeds, you ask up to five questions before the spell ends, and the DM answers each with one word, like yes, no, maybe, never, irrelevant or unclear, or with a short phrase when one word would mislead.
+---
+name: Contagion
+groups: [5th-Level Cleric Spell, 5th-Level Druid Spell]
+about:
+  Level: 5
+  School: Necromancy
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: 7 days
+features:
+  Contagion: A melee spell attack against a creature in your reach gives it, on a hit, a disease you choose. At the end of each of its turns it makes a Constitution saving throw. After three failures the disease lasts until the spell ends and it stops saving, and after three successes it recovers and the spell ends. Anything that cures or eases a disease works on it. Blinding Sickness blinds it, with disadvantage on Wisdom checks and saving throws. Filth Fever gives disadvantage on Strength checks and saving throws and on attack rolls with Strength. Flesh Rot gives disadvantage on Charisma checks and vulnerability to all damage. Mindfire gives disadvantage on Intelligence checks and saving throws, and in combat it acts as if under confusion. Seizure gives disadvantage on Dexterity checks and saving throws and on attack rolls with Dexterity. Slimy Doom gives disadvantage on Constitution checks and saving throws, and stuns it until the end of its next turn each time it takes damage.
+---
+name: Creation
+groups: [5th-Level Sorcerer Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Illusion
+  Casting Time: 1 minute
+  Range: 30 feet
+  Components: V, S, M (a tiny piece of the same matter as the object you mean to create)
+  Duration: Special
+features:
+  Creation: You draw shadow stuff from the Shadowfell into a nonliving object in range, no larger than a 5-foot cube, of a shape and a material you have seen before, from vegetable matter like cloth, rope or wood to minerals like stone, crystal or metal. How long it lasts goes by its material, the shortest one if it has several, with a day for vegetable matter, 12 hours for stone or crystal, 1 hour for precious metals, 10 minutes for gems and 1 minute for adamantine or mithral. A spell that uses it as a material component fails. Each slot level above 5th adds 5 feet to the side of the cube.
+---
+name: Dispel Evil and Good
+groups: [5th-Level Cleric Spell, 5th-Level Paladin Spell]
+about:
+  Level: 5
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (holy water, or powdered silver and iron)
+  Duration: Concentration, up to 1 minute
+features:
+  Dispel Evil and Good: While the spell lasts, celestials, elementals, fey, fiends and undead attack you with disadvantage. You can also spend your action to end it in one of two ways. Break Enchantment frees a creature you touch from being charmed, frightened or possessed by any of those creatures. Dismissal is a melee spell attack against one of those creatures in your reach; on a hit the creature makes a Charisma saving throw, and on a failure it goes back to its home plane if it is not there already, an undead to the Shadowfell and a fey to the Feywild.
+---
+name: Dominate Person
+groups: [5th-Level Bard Spell, 5th-Level Sorcerer Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Dominate Person: A humanoid you can see in range makes a Wisdom saving throw, with advantage if you or creatures friendly to you are fighting it, and is charmed by you until the spell ends on a failure. While you are conscious and on the same plane, you give it orders through a telepathic link at no cost of action, and it obeys as well as it can. As an action you control exactly what it does until the end of your next turn, even its reaction if you spend yours. It saves again each time it takes damage, and the spell ends on a success. With a 6th-level slot it lasts up to 10 minutes, with a 7th-level one up to 1 hour, and with one of 8th level or higher up to 8 hours.
+---
+name: Dream
+groups: [5th-Level Bard Spell, 5th-Level Warlock Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Illusion
+  Casting Time: 1 minute
+  Range: Special
+  Components: V, S, M (a handful of sand, a dab of ink and a writing quill plucked from a sleeping bird)
+  Duration: 8 hours
+features:
+  Dream: You, or a willing creature you touch, fall into a trance as the messenger to a creature you know on your plane, which must be one that sleeps. The messenger knows what goes on around it but cannot act or move, and whenever it comes out of the trance the spell ends. While the target sleeps, the messenger appears in its dreams, talks with it and shapes the dream, which it remembers perfectly on waking; if it is awake, the messenger can wait for it to sleep or end the spell. The messenger can also take a monstrous, frightening shape and speak a message of ten words or fewer, after which the target makes a Wisdom saving throw, with disadvantage if you have a piece of its body like hair or a nail clipping. On a failure nightmares fill its sleep, so it gains nothing from that rest, and it takes 3d6 psychic damage when it wakes.
+---
+name: Flame Strike
+groups: [5th-Level Cleric Spell]
+about:
+  Level: 5
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a pinch of sulfur)
+  Duration: Instantaneous
+features:
+  Flame Strike: A column of divine fire falls in a cylinder 10 feet in radius and 40 feet high on a point in range. Each creature in it makes a Dexterity saving throw, and takes 4d6 fire damage and 4d6 radiant damage on a failure or half as much on a success. Each slot level above 5th adds 1d6 to the fire or the radiant damage, your choice.
+---
+name: Geas
+groups: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Druid Spell, 5th-Level Paladin Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Enchantment
+  Casting Time: 1 minute
+  Range: 60 feet
+  Components: V
+  Duration: 30 days
+features:
+  Geas: You lay a command on a creature you can see in range, to perform a service or to keep from an action or a course of activity. If it understands you, it makes a Wisdom saving throw and is charmed by you until the spell ends on a failure; one that cannot understand you is not affected. While charmed, it suffers 5d10 psychic damage whenever it goes directly against your command, but no more than once a day. A command that means certain death ends the spell. You can end it as an action, and remove curse, greater restoration or wish ends it too. With a slot of 7th or 8th level it lasts 1 year, and with one of 9th level until one of those spells ends it.
+---
+name: Greater Restoration
+groups: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Druid Spell]
+about:
+  Level: 5
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (diamond dust worth at least 100 gp, which the spell uses up)
+  Duration: Instantaneous
+features:
+  Greater Restoration: A creature you touch loses one level of exhaustion, or is freed of one effect that charms or petrifies it, of one curse, its attunement to a cursed magic item included, of every reduction to one ability score, or of one effect that reduces its hit point maximum.
+---
+name: Hallow
+groups: [5th-Level Cleric Spell]
+about:
+  Level: 5
+  School: Evocation
+  Casting Time: 24 hours
+  Range: Touch
+  Components: V, S, M (herbs, oils and incense worth at least 1,000 gp, which the spell uses up)
+  Duration: Until dispelled
+features:
+  Hallow: You fill an area of up to 60 feet in radius around a point you touch with holy or unholy power; the spell fails if the area would take in part of another hallow. Celestials, elementals, fey, fiends and undead, except the kinds you leave out, cannot enter it, nor charm, frighten or possess creatures in it, and a creature they charm, frighten or possess is freed when it enters. You can also bind one more effect to it, for every creature or only those of a faith or a kind you name, and one that enters it for the first time on a turn or starts its turn there can make a Charisma saving throw to ignore it until it leaves. The effect is courage, so none can be frightened; darkness, which normal light and light from spells of a lower level than your slot cannot brighten; daylight, which darkness from spells of a lower level cannot put out; resistance, or vulnerability, to one damage type other than bludgeoning, piercing and slashing; everlasting rest, so the dead buried there cannot become undead; no teleporting or travel to other planes and dimensions; fear, so creatures there are frightened; silence, so no sound goes in or out; tongues, so creatures there understand each other; or another the DM offers.
+---
+name: Hold Monster
+groups: [5th-Level Bard Spell, 5th-Level Sorcerer Spell, 5th-Level Warlock Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 90 feet
+  Components: V, S, M (a small, straight piece of iron)
+  Duration: Concentration, up to 1 minute
+features:
+  Hold Monster: A creature you can see in range makes a Wisdom saving throw, and on a failure is paralyzed until the spell ends. Undead are not affected. It saves again at the end of each of its turns, and the spell ends on it with a success. Each slot level above 5th adds one more creature, all within 30 feet of each other.
+---
+name: Insect Plague
+groups: [5th-Level Cleric Spell, 5th-Level Druid Spell, 5th-Level Sorcerer Spell]
+about:
+  Level: 5
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 300 feet
+  Components: V, S, M (a few grains of sugar, some kernels of grain and a smear of fat)
+  Duration: Concentration, up to 10 minutes
+features:
+  Insect Plague: A swarm of biting locusts fills a 20-foot-radius sphere around a point in range until the spell ends, spreading around corners, and its area is lightly obscured and difficult terrain. Each creature in it when it appears, and each one that enters it for the first time on a turn or ends its turn there, makes a Constitution saving throw, and takes 4d10 piercing damage on a failure or half as much on a success. Each slot level above 5th adds 1d10.
+---
+name: Legend Lore
+groups: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Divination
+  Casting Time: 10 minutes
+  Range: Self
+  Components: V, S, M (incense worth at least 250 gp, which the spell uses up, and four ivory strips worth at least 50 gp each)
+  Duration: Instantaneous
+features:
+  Legend Lore: You name or describe a person, a place or an object, and a short account of the lore that matters about it comes to your mind, from tales still told to stories long forgotten or secrets never spread. If it is not of legendary importance you learn nothing, and the more you already know about it, the sharper and fuller the account. What you learn is true, but may come in riddles and figures of speech.
+---
+name: Mass Cure Wounds
+groups: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Druid Spell]
+about:
+  Level: 5
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Mass Cure Wounds: Up to six creatures of your choice within 30 feet of a point in range each regain 3d8 + your spellcasting ability modifier hit points. It does nothing to undead and constructs. Each slot level above 5th adds 1d8.
+---
+name: Mislead
+groups: [5th-Level Bard Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Illusion
+  Casting Time: 1 action
+  Range: Self
+  Components: S
+  Duration: Concentration, up to 1 hour
+features:
+  Mislead: You turn invisible, and a false copy of you stands in your place until the spell ends. Attacking or casting a spell makes you visible again. As an action you move the copy up to twice your speed and have it gesture, speak and act as you like. You can see and hear from where the copy is, switching between its senses and your own as a bonus action on each of your turns, and while you use the copy's senses you are blind and deaf to what is around your body.
+---
+name: Modify Memory
+groups: [5th-Level Bard Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Modify Memory: A creature you can see in range makes a Wisdom saving throw, with advantage if you are fighting it. On a failure it is charmed by you until the spell ends, incapacitated and oblivious to the world around it but still able to hear you, and the spell ends with no change if it takes damage or another spell targets it. Meanwhile you tell it, in a language it understands, how its memory of an event from the last 24 hours that lasted no more than 10 minutes changes, whether erased, made perfectly clear, altered or replaced by another event, and the new memory sets in when the spell ends, if you finished describing it. A new memory need not change how the creature behaves, one that makes no sense may be shrugged off, and remove curse or greater restoration brings back the true one. A slot of 6th level reaches events up to 7 days old, 7th up to 30 days, 8th up to 1 year, and 9th any time in its past.
+---
+name: Passwall
+groups: [5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a pinch of sesame seeds)
+  Duration: 1 hour
+features:
+  Passwall: A passage opens until the spell ends in a wooden, plaster or stone surface you can see in range, like a wall, a ceiling or a floor, up to 5 feet wide, 8 feet tall and 20 feet deep as you choose, without weakening the structure around it. When it closes, creatures and objects still inside are pushed out safely to the nearest unoccupied space by the surface you cast it on.
+---
+name: Planar Binding
+groups: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Druid Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Abjuration
+  Casting Time: 1 hour
+  Range: 60 feet
+  Components: V, S, M (a jewel worth at least 1,000 gp, which the spell uses up)
+  Duration: 24 hours
+features:
+  Planar Binding: A celestial, an elemental, a fey or a fiend that stays in range for the whole casting, often held first in an inverted magic circle, makes a Charisma saving throw, and on a failure must serve you until the spell ends. If another spell summoned or made it, that spell lasts as long as this one. It follows your instructions as best it can, but a hostile one keeps to their letter and twists them to its own ends. Once it has done all you asked, it comes to tell you if you are on the same plane, or else goes back to where you bound it and waits there. A slot of 6th level makes the spell last 10 days, 7th 30 days, 8th 180 days and 9th a year and a day.
+---
+name: Raise Dead
+groups: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Paladin Spell]
+about:
+  Level: 5
+  School: Necromancy
+  Casting Time: 1 hour
+  Range: Touch
+  Components: V, S, M (a diamond worth at least 500 gp, which the spell uses up)
+  Duration: Instantaneous
+features:
+  Raise Dead: A creature you touch, dead no more than 10 days and not undead, comes back to life with 1 hit point if its soul is free and willing. Its mortal wounds close and its poisons and nonmagical diseases are cured, but magical diseases and curses still on it come back with it, lost body parts stay lost, and the spell fails if one it cannot live without is gone, like its head. It takes a -4 penalty to attack rolls, saving throws and ability checks, which drops by 1 each time it finishes a long rest.
+---
+name: Reincarnate
+groups: [5th-Level Druid Spell]
+about:
+  Level: 5
+  School: Transmutation
+  Casting Time: 1 hour
+  Range: Touch
+  Components: V, S, M (rare oils and unguents worth at least 1,000 gp, which the spell uses up)
+  Duration: Instantaneous
+features:
+  Reincarnate: You touch a dead humanoid, or a piece of one, dead no more than 10 days. If its soul is free and willing, it comes back to life in a new adult body, whose race the GM chooses, or rolls with a d100 among dragonborn, hill and mountain dwarf, dark, high and wood elf, forest and rock gnome, half-elf, half-orc, lightfoot and stout halfling, human, the likeliest at one chance in five, and tiefling. It keeps its memories and capabilities, but trades its old racial traits for those of its new race.
+---
+name: Scrying
+groups: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Druid Spell, 5th-Level Warlock Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Divination
+  Casting Time: 10 minutes
+  Range: Self
+  Components: V, S, M (a focus worth at least 1,000 gp, like a crystal ball, a silver mirror or a font of holy water)
+  Duration: Concentration, up to 10 minutes
+features:
+  Scrying: A creature you choose on your plane makes a Wisdom saving throw, which it may fail on purpose if it knows of the spell. The save gets +5 if you have only heard of it, nothing if you have met it and -5 if you know it well, and also -2 if you have a picture of it, -4 if you have something it owns or wore, or -10 if you have a part of its body, like hair or a nail. On a success you cannot target it with this spell for 24 hours. On a failure an invisible sensor appears within 10 feet of it and follows it until the spell ends, and you watch and listen from the sensor as though you stood in its place. You can instead choose a place you have seen, where the sensor stays put. A creature that sees invisible things sees the sensor as a glowing orb the size of a fist.
+---
+name: Seeming
+groups: [5th-Level Bard Spell, 5th-Level Sorcerer Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Illusion
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: 8 hours
+features:
+  Seeming: Any number of creatures you can see in range take on a new look of your choosing, clothes, armor, weapons and gear included, until the spell ends or you end it as an action. An unwilling one makes a Charisma saving throw, and is not affected on a success. Each can seem up to 1 foot shorter or taller and of any build, but keeps the shape of its body, and touch gives the illusion away. A creature that uses its action to examine one sees through it with an Intelligence (Investigation) check against your spell save DC.
+---
+name: Telekinesis
+groups: [5th-Level Sorcerer Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Concentration, up to 10 minutes
+features:
+  Telekinesis: When you cast it, and as an action on each of your turns until it ends, you move with your mind one creature or object you can see in range, switching targets when you like, which frees the last one, but never past the range. A Huge or smaller creature makes a Strength check against your check with your spellcasting ability, and if you win you move it up to 30 feet in any direction, up into the air too, and it is restrained until the end of your next turn, and you repeat the contest to keep hold of it. An object of up to 1,000 pounds that nobody wears or carries moves up to 30 feet, and one a creature wears or carries takes the same contest to pull away. Your grip is fine enough to work a simple tool, open a door or a box, put things in or take them out of an open container, or empty a vial.
+---
+name: Telepathic Bond
+groups: [5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Divination (ritual)
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (bits of eggshell from two different kinds of creatures)
+  Duration: 1 hour
+features:
+  Telepathic Bond: Up to eight willing creatures of your choice in range are linked mind to mind until the spell ends, and talk telepathically whether or not they share a language, at any distance but not across planes. A creature with Intelligence 2 or less is not affected.
+---
+name: Teleportation Circle
+groups: [5th-Level Bard Spell, 5th-Level Sorcerer Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Conjuration
+  Casting Time: 1 minute
+  Range: 10 feet
+  Components: V, M (rare chalks and inks infused with precious gems worth 50 gp, which the spell uses up)
+  Duration: 1 round
+features:
+  Teleportation Circle: You draw a circle of sigils 10 feet across on the ground, linking it to a permanent teleportation circle on your plane whose sigil sequence you know. A portal opens in it until the end of your next turn, and a creature that enters appears within 5 feet of the other circle, or in the nearest free space. You start knowing the sequences of two places on the Material Plane, chosen by the GM, and learn a new one by studying it for 1 minute. Casting the spell in the same place every day for a year makes a permanent circle there.
+---
+name: Tree Stride
+groups: [5th-Level Druid Spell, 5th-Level Ranger Spell]
+about:
+  Level: 5
+  School: Conjuration
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Tree Stride: Once per round until the spell ends, you can spend 5 feet of movement to step into a living tree at least as big as you, and come out of it or of another such tree of the same kind within 500 feet, appearing within 5 feet of it for another 5 feet of movement. You know where every tree of that kind within 500 feet stands. With no movement left you come out within 5 feet of the tree you went into, and none of your turns can end with you inside a tree.
+---
+name: Wall of Force
+groups: [5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a pinch of powder made by crushing a clear gemstone)
+  Duration: Concentration, up to 10 minutes
+features:
+  Wall of Force: A wall of force nobody can see appears at a point in range until the spell ends, at any angle, floating or resting on something, as a dome or sphere up to 10 feet in radius or a flat surface of ten connected 10-foot-by-10-foot panels, all 1/4 inch thick. A creature in its way is pushed to a side of your choice. Nothing passes through it, it reaches into the Ethereal Plane to block travel there too, no damage harms it and dispel magic cannot end it, but disintegrate destroys it at once.
+---
+name: Wall of Stone
+groups: [5th-Level Druid Spell, 5th-Level Sorcerer Spell, 5th-Level Wizard Spell]
+about:
+  Level: 5
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a small block of granite)
+  Duration: Concentration, up to 10 minutes
+features:
+  Wall of Stone: A nonmagical wall of stone appears at a point in range, made of ten connected 10-foot-by-10-foot panels 6 inches thick, or 10-foot-by-20-foot panels 3 inches thick. It takes any shape, like a bridge, a ramp or battlements, and need not stand upright or on firm ground, but cannot share a space with a creature or object and must be joined to and held up by existing stone, and a span longer than 20 feet must use panels of half the size to make room for supports. A creature in its way is pushed to a side of your choice, and one it would close in makes a Dexterity saving throw, moving out with its reaction up to its speed on a success. A panel has AC 15 and 30 hit points for every inch it is thick, and breaking one may bring down those next to it. If you keep concentrating for the whole duration the wall stays for good and cannot be dispelled, otherwise it vanishes when the spell ends.

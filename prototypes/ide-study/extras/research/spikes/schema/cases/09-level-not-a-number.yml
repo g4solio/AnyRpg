@@ -1,0 +1,5 @@
+name: Monk
+levels:
+  first:
+    sheet:
+      HP: 8

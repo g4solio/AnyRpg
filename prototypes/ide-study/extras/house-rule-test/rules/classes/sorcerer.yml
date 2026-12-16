@@ -1,0 +1,270 @@
+# The Sorcerer of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording. The spells themselves are not here.
+
+# What the Sorcerer gives only as the class a character starts with. The base rules ask for it.
+name: Sorcerer as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Sorcerer 1
+# The weapon proficiencies. A class taken later gives none.
+brings:
+  - Dagger Proficiency
+  - Dart Proficiency
+  - Sling Proficiency
+  - Quarterstaff Proficiency
+  - Light Crossbow Proficiency
+sheet:
+  FirstClasses: 1
+  # The whole d6 at first level, in place of the 4 of any other level.
+  HP: 2
+  ConstitutionSaveProficiency: { at_least: 1 }
+  CharismaSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 2
+    from:
+      - Arcana Proficiency
+      - Deception Proficiency
+      - Insight Proficiency
+      - Intimidation Proficiency
+      - Persuasion Proficiency
+      - Religion Proficiency
+features:
+  Proficiencies: Daggers, darts, slings, quarterstaffs and light crossbows.
+---
+name: Sorcerer
+# Its levels count for the spell slots too: every class that casts reads them from one table.
+counts: [Level, SorcererLevel, CasterLevel]
+levels:
+  1:
+    brings: Spell Slots
+    sheet:
+      Classes: 1
+      # The classes that cast with the slots of the table. A class that counts half its levels reads it.
+      CasterClasses: 1
+      # Hit die d6: 4 (the fixed value) for each level.
+      HP: 4 * SorcererLevel
+      SorcererSpellSaveDC: 8 + Proficiency + CharismaMod
+      SorcererSpellAttack: Proficiency + CharismaMod
+      SorcererCantrips: { at_least: 4 }
+      SorcererSpellsKnown: { at_least: 2 }
+    checks:
+      Sorcerer with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
+    # The sorcerer spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the sorcerer level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
+    adds_to:
+      Sorcerer Spell List: 1st-Level Sorcerer Spell
+    choose:
+      Cantrips:
+        pick: SorcererCantrips
+        from: Sorcerer Cantrip
+      Sorcerous Origin:
+        pick: 1
+        from: Sorcerous Origin
+      Spells:
+        pick: SorcererSpellsKnown
+        from: Sorcerer Spell List
+    features:
+      Spellcasting: You cast sorcerer spells with Charisma. Your spell save DC is {SorcererSpellSaveDC} and your spell attack bonus is {SorcererSpellAttack}. You know {SorcererCantrips} cantrips and {SorcererSpellsKnown} sorcerer spells. When you gain a sorcerer level you can replace one spell you know with another.
+      Sorcerous Origin: You choose the source of your magic. It grants features at levels 1, 6, 14 and 18.
+
+  2:
+    requires: Sorcerer 1
+    sheet:
+      SorcererSpellsKnown: { at_least: 3 }
+      SorceryPoints: SorcererLevel
+    features:
+      Font of Magic: You have {SorceryPoints} sorcery points, which come back after a long rest. As a bonus action you turn them into a spell slot, or a spell slot into as many points as its level. A slot of 1st level costs 2 points, of 2nd level 3, of 3rd level 5, of 4th level 6 and of 5th level 7. A slot made this way is gone after a long rest.
+
+  3:
+    requires: Sorcerer 2
+    sheet:
+      SorcererSpellsKnown: { at_least: 4 }
+    adds_to:
+      Sorcerer Spell List: 2nd-Level Sorcerer Spell
+    choose:
+      Metamagic:
+        pick: 2
+        from: Metamagic
+    features:
+      Metamagic: You can bend a spell as you cast it, with one of the options you chose. A spell takes only one of them, unless the option says otherwise. You choose one more option at levels 10 and 17.
+
+  4:
+    requires: Sorcerer 3
+    sheet:
+      SorcererCantrips: { at_least: 5 }
+      SorcererSpellsKnown: { at_least: 5 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Sorcerer 4
+    sheet:
+      SorcererSpellsKnown: { at_least: 6 }
+    adds_to:
+      Sorcerer Spell List: 3rd-Level Sorcerer Spell
+
+  6:
+    requires: Sorcerer 5
+    sheet:
+      SorcererSpellsKnown: { at_least: 7 }
+
+  7:
+    requires: Sorcerer 6
+    sheet:
+      SorcererSpellsKnown: { at_least: 8 }
+    adds_to:
+      Sorcerer Spell List: 4th-Level Sorcerer Spell
+
+  8:
+    requires: Sorcerer 7
+    sheet:
+      SorcererSpellsKnown: { at_least: 9 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Sorcerer 8
+    sheet:
+      SorcererSpellsKnown: { at_least: 10 }
+    adds_to:
+      Sorcerer Spell List: 5th-Level Sorcerer Spell
+
+  10:
+    requires: Sorcerer 9
+    sheet:
+      SorcererCantrips: { at_least: 6 }
+      SorcererSpellsKnown: { at_least: 11 }
+    choose:
+      Metamagic:
+        pick: 1
+        from: Metamagic
+
+  11:
+    requires: Sorcerer 10
+    sheet:
+      SorcererSpellsKnown: { at_least: 12 }
+    adds_to:
+      Sorcerer Spell List: 6th-Level Sorcerer Spell
+
+  12:
+    requires: Sorcerer 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Sorcerer 12
+    sheet:
+      SorcererSpellsKnown: { at_least: 13 }
+    adds_to:
+      Sorcerer Spell List: 7th-Level Sorcerer Spell
+
+  14:
+    requires: Sorcerer 13
+
+  15:
+    requires: Sorcerer 14
+    sheet:
+      SorcererSpellsKnown: { at_least: 14 }
+    adds_to:
+      Sorcerer Spell List: 8th-Level Sorcerer Spell
+
+  16:
+    requires: Sorcerer 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Sorcerer 16
+    sheet:
+      SorcererSpellsKnown: { at_least: 15 }
+    adds_to:
+      Sorcerer Spell List: 9th-Level Sorcerer Spell
+    choose:
+      Metamagic:
+        pick: 1
+        from: Metamagic
+
+  18:
+    requires: Sorcerer 17
+
+  19:
+    requires: Sorcerer 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Sorcerer 19
+    features:
+      Sorcerous Restoration: You regain 4 sorcery points after a short rest.
+---
+# The eight metamagic options, as layers the Sorcerer's choices offer.
+name: Careful Spell
+groups: Metamagic
+features:
+  Careful Spell: When you cast a spell that makes other creatures roll a saving throw, you spend 1 sorcery point and pick up to {max(1, CharismaMod)} of them. They succeed on it.
+---
+name: Distant Spell
+groups: Metamagic
+features:
+  Distant Spell: When you cast a spell with a range of 5 feet or more, you spend 1 sorcery point to double the range. A range of touch becomes 30 feet.
+---
+name: Empowered Spell
+groups: Metamagic
+features:
+  Empowered Spell: When you roll the damage of a spell, you spend 1 sorcery point to reroll up to {max(1, CharismaMod)} of the damage dice, and use the new rolls. It goes with another option on the same spell.
+---
+name: Extended Spell
+groups: Metamagic
+features:
+  Extended Spell: When you cast a spell that lasts 1 minute or longer, you spend 1 sorcery point to double its duration, up to 24 hours.
+---
+name: Heightened Spell
+groups: Metamagic
+features:
+  Heightened Spell: When you cast a spell that makes a creature roll a saving throw, you spend 3 sorcery points to give one target disadvantage on its first saving throw against it.
+---
+name: Quickened Spell
+groups: Metamagic
+features:
+  Quickened Spell: When you cast a spell with a casting time of 1 action, you spend 2 sorcery points to cast it as a bonus action.
+---
+name: Subtle Spell
+groups: Metamagic
+features:
+  Subtle Spell: When you cast a spell, you spend 1 sorcery point to cast it without its somatic and verbal components.
+---
+name: Twinned Spell
+groups: Metamagic
+features:
+  Twinned Spell: When you cast a spell that targets only one creature and has no range of self, you spend as many sorcery points as its level, or 1 for a cantrip, to target a second creature in range. The spell must be unable to target more than one creature at the level you cast it.

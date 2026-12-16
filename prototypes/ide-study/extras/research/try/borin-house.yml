@@ -1,0 +1,7 @@
+base: Base
+values: { Strength: 16, Dexterity: 14, Constitution: 14, Intelligence: 10, Wisdom: 12, Charisma: 8 }
+layers: [Fighter 1, Dwarf, Chain Mail, Longsword, Dagger, Max Hit Points]
+picks:
+  Base: { First Class: Fighter as first class }
+  Fighter 1: { Fighting Style: Dueling Fighting Style }
+  Dwarf: { Subrace: Hill Dwarf }

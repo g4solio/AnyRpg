@@ -1,0 +1,5 @@
+base: Base
+values: { Strength: 14, Dexterity: 16, Constitution: 14, Intelligence: 8, Wisdom: 12, Charisma: 10 }
+layers: [Barbarian 1, Human, Rapier, Raging]
+picks:
+  Base: { First Class: Barbarian as first class }

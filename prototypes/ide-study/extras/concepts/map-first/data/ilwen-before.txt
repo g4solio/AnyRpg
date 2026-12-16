@@ -1,0 +1,213 @@
+About
+  Name  Ilwen
+
+Values
+  Level                        1
+  Classes                      1
+  FirstClasses                 1
+  Races                        1
+  Backgrounds                  0
+  Strength                     8
+  Dexterity                    16
+  Constitution                 13
+  Intelligence                 17
+  Wisdom                       12
+  Charisma                     10
+  StrengthMaximum              20
+  ConstitutionMaximum          20
+  WearingArmor                 0
+  WieldingShield               0
+  WearingHeavyArmor            0
+  SlowedByHeavyArmor           1
+  StrengthMod                  -1
+  DexterityMod                 3
+  ConstitutionMod              1
+  IntelligenceMod              3
+  WisdomMod                    1
+  CharismaMod                  0
+  Proficiency                  2
+  Initiative                   3
+  Attacks                      1
+  CriticalOn                   20
+  HP                           7
+  Speed                        30
+  Darkvision                   60
+  ArmorBase                    13
+  AC                           13
+  StrengthSaveProficiency      0
+  DexteritySaveProficiency     0
+  ConstitutionSaveProficiency  0
+  IntelligenceSaveProficiency  1
+  WisdomSaveProficiency        1
+  CharismaSaveProficiency      0
+  StrengthSave                 -1
+  DexteritySave                3
+  ConstitutionSave             1
+  IntelligenceSave             5
+  WisdomSave                   3
+  CharismaSave                 0
+  AcrobaticsProficiency        0
+  AnimalHandlingProficiency    0
+  ArcanaProficiency            1
+  AthleticsProficiency         0
+  DeceptionProficiency         0
+  HistoryProficiency           1
+  InsightProficiency           0
+  IntimidationProficiency      0
+  InvestigationProficiency     0
+  MedicineProficiency          0
+  NatureProficiency            0
+  PerceptionProficiency        1
+  PerformanceProficiency       0
+  PersuasionProficiency        0
+  ReligionProficiency          0
+  SleightOfHandProficiency     0
+  StealthProficiency           0
+  SurvivalProficiency          0
+  Acrobatics                   3
+  AnimalHandling               1
+  Arcana                       5
+  Athletics                    -1
+  Deception                    0
+  History                      5
+  Insight                      1
+  Intimidation                 0
+  Investigation                3
+  Medicine                     1
+  Nature                       3
+  Perception                   3
+  Performance                  0
+  Persuasion                   0
+  Religion                     3
+  SleightOfHand                3
+  Stealth                      3
+  Survival                     1
+  PassivePerception            13
+  Weapons                      1
+  SimpleWeaponProficiency      0
+  MartialWeaponProficiency     0
+  MartialMeleeProficiency      0
+  MeleeAttack                  -1
+  MeleeDamage                  -1
+  FinesseAttack                3
+  FinesseDamage                3
+  RangedAttack                 3
+  RangedDamage                 3
+  MonkWeaponAttack             -1
+  MonkWeaponDamage             -1
+  MonkWeaponDie                0
+  OneHandedDamage              0
+  DaggerProficiency            1
+  DartProficiency              1
+  SlingProficiency             1
+  QuarterstaffProficiency      1
+  LightCrossbowProficiency     1
+  WizardLevel                  1
+  CasterLevel                  1
+  CasterClasses                1
+  WizardSpellSaveDC            13
+  WizardSpellAttack            5
+  WizardSpellsPrepared         4
+  WizardCantrips               3
+  SpellSlots1                  2
+  LongswordProficiency         1
+  ShortswordProficiency        1
+  ShortbowProficiency          1
+  LongbowProficiency           1
+
+Features
+  Unarmed Strike (Weapon Attacks)
+    +1 to hit, 0 bludgeoning damage.
+  Proficiencies (Wizard as first class)
+    Daggers, darts, slings, quarterstaffs and light crossbows.
+  Spellcasting (Wizard 1)
+    You cast wizard spells with Intelligence. Your spell save DC is 13 and your spell attack bonus is 5. You know 3 cantrips and prepare 4 spells from your spellbook after a long rest. The spellbook holds 6 wizard spells, and more if you copy others into it.
+  Arcane Recovery (Wizard 1)
+    Once a day after a short rest, recover spell slots with a combined level of up to 1, none of them of 6th level or higher.
+  Magic Missile (Magic Missile)
+    Level         1
+    School        Evocation
+    Casting Time  1 action
+    Range         120 feet
+    Components    V, S
+    Duration      Instantaneous
+    Three darts of force strike at once, each one a creature of your choice that you can see in range, for 1d4 + 1 force damage each. They can strike one creature or several. Each slot level above 1st adds one more dart.
+  Shield (Shield Spell)
+    Level         1
+    School        Abjuration
+    Casting Time  1 reaction, when an attack hits you or magic missile targets you
+    Range         Self
+    Components    V, S
+    Duration      1 round
+    A barrier of force you cannot see gives you +5 to AC until the start of your next turn, also against the attack that hit you, and magic missile deals you no damage.
+  Mage Armor (Mage Armor)
+    Level         1
+    School        Abjuration
+    Casting Time  1 action
+    Range         Touch
+    Components    V, S, M (a piece of cured leather)
+    Duration      8 hours
+    A willing creature you touch that wears no armor has a base AC of 13 + its Dexterity modifier until the spell ends. The spell ends if it puts on armor, or if you end it as an action.
+  Sleep (Sleep)
+    Level         1
+    School        Enchantment
+    Casting Time  1 action
+    Range         90 feet
+    Components    V, S, M (fine sand, rose petals or a cricket)
+    Duration      1 minute
+    Roll 5d8, and go through the creatures within 20 feet of a point in range from the lowest current hit points up, skipping any that is unconscious, undead or immune to being charmed. Each one whose hit points are no more than what is left of the roll falls unconscious until the spell ends, it takes damage or someone wakes it with an action, and its hit points are taken off the roll. Each slot level above 1st adds 2d8.
+  Darkvision (Elf)
+    Within 60 feet you see in dim light as if it were bright light, and in darkness as if it were dim light, in shades of gray.
+  Keen Senses (Elf)
+    You are proficient in the Perception skill.
+  Fey Ancestry (Elf)
+    You have advantage on saving throws against being charmed, and magic cannot put you to sleep.
+  Trance (Elf)
+    You do not sleep. You meditate 4 hours a day instead, and it rests you as 8 hours of sleep rest a human.
+  Speed (Elf)
+    Your base walking speed is 30 feet.
+  Languages (Elf)
+    Common and Elvish.
+  Elf Weapon Training (High Elf)
+    You are proficient with the longsword, shortsword, shortbow and longbow.
+  Cantrip (High Elf)
+    You know one cantrip of your choice from the wizard spell list. Intelligence is your spellcasting ability for it.
+  Extra Language (High Elf)
+    You speak, read and write one more language of your choice.
+  Quarterstaff (Quarterstaff)
+    Properties  Versatile (1d8)
+    +1 to hit, 1d6-1 bludgeoning damage.
+  Quarterstaff in two hands (Quarterstaff)
+    +1 to hit, 1d8-1 bludgeoning damage.
+
+Still to choose
+  Cantrips, for Wizard 1: pick 3 of
+    Acid Splash
+    Chill Touch
+    Dancing Lights
+    Fire Bolt
+    Light
+    Mage Hand
+    Mending
+    Message
+    Minor Illusion
+    Poison Spray
+    Prestidigitation
+    Ray of Frost
+    Shocking Grasp
+    True Strike
+  Cantrip, for High Elf: pick 1 of
+    Acid Splash
+    Chill Touch
+    Dancing Lights
+    Fire Bolt
+    Light
+    Mage Hand
+    Mending
+    Message
+    Minor Illusion
+    Poison Spray
+    Prestidigitation
+    Ray of Frost
+    Shocking Grasp
+    True Strike

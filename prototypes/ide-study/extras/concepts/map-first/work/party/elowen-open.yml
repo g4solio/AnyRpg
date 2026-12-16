@@ -1,0 +1,22 @@
+base: Base
+about:
+  Name: Elowen
+values:
+  Strength: 8
+  Dexterity: 14
+  Constitution: 13
+  Intelligence: 15
+  Wisdom: 12
+  Charisma: 10
+layers:
+  - Wizard 1
+  - Elf
+picks:
+  Base:
+    First Class: Wizard as first class
+  Wizard as first class:
+    Skills: [Arcana Proficiency, History Proficiency]
+  Wizard 1:
+    Cantrips: [Fire Bolt, Light, Mage Hand]
+  Elf:
+    Subrace: High Elf

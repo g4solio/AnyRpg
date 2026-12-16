@@ -1,0 +1,380 @@
+# The spells of level 6 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feature texts are short summaries, not the original wording.
+# A spell is in the groups of the class lists it is on, from 6th-Level Bard Spell to 6th-Level Wizard Spell.
+# Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
+# A ritual says so in its school, concentration in its duration.
+# Its text names no save DC and no attack bonus: the class that gives it casts it with its own ability.
+name: Blade Barrier
+groups: [6th-Level Cleric Spell]
+about:
+  Level: 6
+  School: Evocation
+  Casting Time: 1 action
+  Range: 90 feet
+  Components: V, S
+  Duration: Concentration, up to 10 minutes
+features:
+  Blade Barrier: A wall of whirling blades of magic appears in range, straight and up to 100 feet long, or a ring up to 60 feet across, in both cases 20 feet high and 5 feet thick. Creatures on the far side of it have three-quarters cover, and moving through it counts as difficult terrain. A creature that enters it for the first time on a turn or starts its turn there makes a Dexterity saving throw, and takes 6d10 slashing damage on a failure or half as much on a success.
+---
+name: Chain Lightning
+groups: [6th-Level Sorcerer Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Evocation
+  Casting Time: 1 action
+  Range: 150 feet
+  Components: V, S, M (a bit of fur; a piece of amber, glass or a crystal rod; and three silver pins)
+  Duration: Instantaneous
+features:
+  Chain Lightning: A bolt of lightning strikes a creature or object you can see in range, and three more leap from it to up to three other targets within 30 feet of it, none struck twice. Each target makes a Dexterity saving throw, and takes 10d8 lightning damage on a failure or half as much on a success. Each slot level above 6th adds one more bolt leaping from the first target.
+---
+name: Circle of Death
+groups: [6th-Level Sorcerer Spell, 6th-Level Warlock Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Necromancy
+  Casting Time: 1 action
+  Range: 150 feet
+  Components: V, S, M (the powder of a crushed black pearl worth at least 500 gp)
+  Duration: Instantaneous
+features:
+  Circle of Death: A wave of negative energy spreads from a point in range to fill a sphere 60 feet in radius. Each creature in it makes a Constitution saving throw, and takes 8d6 necrotic damage on a failure or half as much on a success. Each slot level above 6th adds 2d6.
+---
+name: Conjure Fey
+groups: [6th-Level Druid Spell, 6th-Level Warlock Spell]
+about:
+  Level: 6
+  School: Conjuration
+  Casting Time: 1 minute
+  Range: 90 feet
+  Components: V, S
+  Duration: Concentration, up to 1 hour
+features:
+  Conjure Fey: You call a fey of challenge rating 6 or lower, or a fey spirit shaped like a beast of that rating, into an unoccupied space you can see in range. It is friendly to you and your allies, rolls its own initiative and follows the spoken commands you give it, which cost you no action, as long as they fit its alignment; without them it only defends itself. It vanishes at 0 hit points or when the spell ends, but if your concentration breaks it stays, turns hostile and out of your control, and vanishes 1 hour after it came. Each slot level above 6th adds 1 to the challenge rating.
+---
+name: Contingency
+groups: [6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Evocation
+  Casting Time: 10 minutes
+  Range: Self
+  Components: V, S, M (an ivory statuette of yourself, decorated with gems worth at least 1,500 gp)
+  Duration: 10 days
+features:
+  Contingency: Along with this spell you cast another of 5th level or lower that you can cast, that takes 1 action and can target you, paying the slots of both, and you name a circumstance. The other spell waits, and takes effect on you alone the first time the circumstance happens, whether you want it or not, and then contingency ends. You have only one contingency at a time, and it ends if the statuette is not on you.
+---
+name: Create Undead
+groups: [6th-Level Cleric Spell, 6th-Level Warlock Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Necromancy
+  Casting Time: 1 minute
+  Range: 10 feet
+  Components: V, S, M (a clay pot of grave dirt, a clay pot of brackish water and, for each corpse, a black onyx stone worth 150 gp)
+  Duration: Instantaneous
+features:
+  Create Undead: Only at night, up to three corpses of Small or Medium humanoids in range rise as ghouls under your control. As a bonus action on each of your turns you give one order, the same for any or all of them within 120 feet, which they follow until it is done, and without orders they only defend themselves. They obey for 24 hours, and casting the spell on up to three of them again before then keeps them another 24 hours, instead of raising new ones. A 7th-level slot handles four ghouls, an 8th-level slot five ghouls or two ghasts or wights, and a 9th-level slot six ghouls, three ghasts or wights, or two mummies.
+---
+name: Disintegrate
+groups: [6th-Level Sorcerer Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a lodestone and a pinch of dust)
+  Duration: Instantaneous
+features:
+  Disintegrate: A thin green ray strikes a creature, an object or a creation of magical force you can see in range. A creature makes a Dexterity saving throw, and takes 10d6 + 40 force damage on a failure or none on a success. If this drops it to 0 hit points, it and all it wears and carries but magic items turn to dust, and only true resurrection or wish can bring it back. A nonmagical object or a creation of force of Large size or smaller is destroyed outright, and a 10-foot cube of a bigger one, but magic items are not affected. Each slot level above 6th adds 3d6.
+---
+name: Eyebite
+groups: [6th-Level Bard Spell, 6th-Level Sorcerer Spell, 6th-Level Warlock Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Necromancy
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Eyebite: Until the spell ends your eyes are dark voids. When you cast it, and as your action on each of your turns after, you target a creature you can see within 60 feet that has not saved against this casting. It makes a Wisdom saving throw, and on a failure suffers one effect of your choice until the spell ends. Asleep, it falls unconscious until it takes damage or is shaken awake with an action. Panicked, it is frightened of you and must Dash away from you on each of its turns, until it is 60 feet away and cannot see you. Sickened, it has disadvantage on attack rolls and ability checks, and repeats the save at the end of each of its turns to end it.
+---
+# The SRD 5.1 gives Find the Path a duration of up to 1 day, where the API says 24 hours: the SRD wins.
+name: Find the Path
+groups: [6th-Level Bard Spell, 6th-Level Cleric Spell, 6th-Level Druid Spell]
+about:
+  Level: 6
+  School: Divination
+  Casting Time: 1 minute
+  Range: Self
+  Components: V, S, M (divining tools such as bones, ivory sticks, cards, teeth or carved runes worth 100 gp, and an object from the place you seek)
+  Duration: Concentration, up to 1 day
+features:
+  Find the Path: You name a fixed place you know on your plane, and as long as you are on that plane you know how far away it is and in which direction. Wherever the way splits, you know which branch leads there quickest, though not which is the safest. The spell fails if the place is on another plane, moves or is not one specific place.
+---
+name: Flesh to Stone
+groups: [6th-Level Warlock Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a pinch of lime, water and earth)
+  Duration: Concentration, up to 1 minute
+features:
+  Flesh to Stone: A creature of flesh you can see in range makes a Constitution saving throw, and on a failure is restrained as its body begins to harden. It repeats the save at the end of each of its turns, and three successes, in a row or not, end the spell, while three failures turn it to stone, petrified until the spell ends. If your concentration lasts the full minute, it stays stone until something removes the effect, and if the statue is broken, the body bears the same harm when it turns back.
+---
+# The SRD 5.1 gives Forbiddance a duration of 1 day, where the API says 24 hours: the SRD wins.
+name: Forbiddance
+groups: [6th-Level Cleric Spell]
+about:
+  Level: 6
+  School: Abjuration (ritual)
+  Casting Time: 10 minutes
+  Range: Touch
+  Components: V, S, M (a sprinkling of holy water, rare incense and powdered ruby worth at least 1,000 gp)
+  Duration: 1 day
+features:
+  Forbiddance: You ward up to 40,000 square feet of floor, to 30 feet above it, against magical travel. Until the spell ends nobody can teleport in, or enter by portals, the Astral or Ethereal Plane, the Feywild, the Shadowfell or plane shift. You also choose one or more of celestials, elementals, fey, fiends and undead, and radiant or necrotic damage, and a chosen creature takes 5d10 of it when it enters for the first time on a turn or starts its turn there, unless it speaks the password you may set. Two forbiddances cannot overlap, and casting it in the same place every day for 30 days makes it last until dispelled, using up the material only on the last casting.
+---
+name: Freezing Sphere
+groups: [6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Evocation
+  Casting Time: 1 action
+  Range: 300 feet
+  Components: V, S, M (a small crystal sphere)
+  Duration: Instantaneous
+features:
+  Freezing Sphere: A globe of cold flies to a point in range and bursts in a 60-foot-radius sphere. Each creature in it makes a Constitution saving throw, taking 10d6 cold damage on a failure or half as much on a success. Water it hits freezes 6 inches deep over a 30-foot square for 1 minute, trapping swimmers on top until they break free with an action and a Strength check against your spell save DC. Or you keep the globe, a cool ball the size of a sling stone that you or whoever you give it to can throw 40 feet or sling, and that bursts where it lands, or on its own after 1 minute. Each slot level above 6th adds 1d6.
+---
+name: Globe of Invulnerability
+groups: [6th-Level Sorcerer Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Self (10-foot radius)
+  Components: V, S, M (a glass or crystal bead that shatters when the spell ends)
+  Duration: Concentration, up to 1 minute
+features:
+  Globe of Invulnerability: A still, faintly shimmering barrier fills a 10-foot radius around you. Spells of 5th level or lower cast from outside it, even from higher slots, have no effect on creatures and objects inside, though they can still target them, and their areas leave the inside out. Each slot level above 6th blocks spells of one more level.
+---
+# The SRD 5.1 asks for monster blood in the material, where the API names an umber hulk: the SRD wins.
+name: Guards and Wards
+groups: [6th-Level Bard Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Abjuration
+  Casting Time: 10 minutes
+  Range: Touch
+  Components: V, S, M (burning incense, a little brimstone and oil, a knotted string, a little monster blood and a small silver rod worth at least 10 gp)
+  Duration: 24 hours
+features:
+  Guards and Wards: You ward up to 2,500 square feet of floor, up to 20 feet high, in any shape and even over several floors, sparing people you name and whoever speaks the password you may set. Fog heavily obscures its corridors, where a creature other than you has a 50 percent chance at each branching to think it goes the opposite way. Doors are locked as by arcane lock, up to ten looking like plain wall, and webs as the web spell fill the stairs, growing back in 10 minutes. You add one of dancing lights in four corridors, magic mouth or stinking cloud in two places, a steady gust of wind in one corridor or room, or a suggestion on a 5-foot square. Dispel magic removes one effect at a time, and casting the spell there every day for a year makes it permanent.
+---
+name: Harm
+groups: [6th-Level Cleric Spell]
+about:
+  Level: 6
+  School: Necromancy
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Harm: A creature you can see in range makes a Constitution saving throw, and takes 14d6 necrotic damage on a failure or half as much on a success, though this damage cannot drop it below 1 hit point. On a failure its hit point maximum also drops by the damage taken, for 1 hour or until an effect that cures disease ends it.
+---
+name: Heal
+groups: [6th-Level Cleric Spell, 6th-Level Druid Spell]
+about:
+  Level: 6
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Heal: A creature you can see in range regains 70 hit points and is cured of blindness, deafness and any disease. Constructs and undead are not affected. Each slot level above 6th adds 10 hit points.
+---
+name: Heroes' Feast
+groups: [6th-Level Cleric Spell, 6th-Level Druid Spell]
+about:
+  Level: 6
+  School: Conjuration
+  Casting Time: 10 minutes
+  Range: 30 feet
+  Components: V, S, M (a bowl set with gems worth at least 1,000 gp, which the spell uses up)
+  Duration: Instantaneous
+features:
+  Heroes' Feast: A grand feast appears, which up to twelve other creatures can share, and which takes 1 hour to eat before it vanishes. Once that hour is over, for 24 hours, each who ate is cured of all disease and poison, is immune to poison and to being frightened, makes Wisdom saving throws with advantage, and adds 2d10 to its hit point maximum and gains as many hit points.
+---
+name: Instant Summons
+groups: [6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Conjuration (ritual)
+  Casting Time: 1 minute
+  Range: Touch
+  Components: V, S, M (a sapphire worth 1,000 gp)
+  Duration: Until dispelled
+features:
+  Instant Summons: You touch an object of 10 pounds or less and no more than 6 feet long, marking it unseen and writing its name, unseen too, on the sapphire, a new one for each casting. Later, as an action, you speak the name and crush the sapphire, and the object appears in your hand from any distance, even another plane, and the spell ends. If a creature holds or carries it, it stays, and you learn who has it and roughly where they are. Dispel magic on the sapphire ends the spell.
+---
+name: Irresistible Dance
+groups: [6th-Level Bard Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V
+  Duration: Concentration, up to 1 minute
+features:
+  Irresistible Dance: A creature you can see in range breaks into a comic dance on the spot, unless it cannot be charmed. Until the spell ends it uses all its movement dancing in place, has disadvantage on Dexterity saving throws and attack rolls, and others have advantage on attack rolls against it. As an action it can make a Wisdom saving throw, and ends the spell on a success.
+---
+name: Magic Jar
+groups: [6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Necromancy
+  Casting Time: 1 minute
+  Range: Self
+  Components: V, S, M (a gem, crystal, reliquary or other ornamental container worth at least 500 gp)
+  Duration: Until dispelled
+features:
+  Magic Jar: Your soul leaves your catatonic body for the container, and your only action there is to send it up to 100 feet, back into your body to end the spell, or into a humanoid you can see. Unless protection from evil and good or magic circle wards it, the humanoid makes a Charisma saving throw. On a failure you take its body, with its statistics but your alignment, Intelligence, Wisdom, Charisma and class features, and its soul goes into the container; on a success you cannot try it again for 24 hours. As an action you can go back to the container if it is within 100 feet. If the host body dies, so does its creature, and you go back to the container only if it is within 100 feet and you succeed on a Charisma saving throw against your spell save DC, or you die. When the spell ends or the container breaks, each soul goes back to its body, and dies if that body is dead or more than 100 feet away. The end of the spell also destroys the container.
+---
+name: Mass Suggestion
+groups: [6th-Level Bard Spell, 6th-Level Sorcerer Spell, 6th-Level Warlock Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, M (a snake's tongue and either a bit of honeycomb or a drop of sweet oil)
+  Duration: 24 hours
+features:
+  Mass Suggestion: Up to twelve creatures of your choice you can see in range, that can hear and understand you, make a Wisdom saving throw, unless they cannot be charmed. Each that fails follows a reasonable-sounding course of action you put in a sentence or two, for the whole duration or until it is done, and it can wait for a condition you set. An obviously harmful request has no effect, and the spell ends for a creature you or your companions damage. A 7th-level slot makes it last 10 days, an 8th-level slot 30 days and a 9th-level slot a year and a day.
+---
+name: Move Earth
+groups: [6th-Level Druid Spell, 6th-Level Sorcerer Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (an iron blade and a small bag of mixed clay, loam and sand)
+  Duration: Concentration, up to 2 hours
+features:
+  Move Earth: You reshape the dirt, sand or clay of an area up to 40 feet on a side in range, raising or lowering it, digging or filling trenches, raising or flattening walls or forming pillars, by no more than half the area's largest side, so up to 20 feet for a 40-foot square. Each change takes 10 minutes, too slow to trap or hurt creatures, and after every 10 minutes of concentration you can pick a new area. Natural stone and stone buildings do not change but shift with the ground and may collapse, and plants ride along with the earth.
+---
+name: Planar Ally
+groups: [6th-Level Cleric Spell]
+about:
+  Level: 6
+  School: Conjuration
+  Casting Time: 10 minutes
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Planar Ally: A god, a primordial, a demon prince or another mighty being you know sends one of its celestials, elementals or fiends to an unoccupied space in range, perhaps the one you ask for by name. It owes you nothing, but if you can talk to it you can bargain for a service, as a rule for 100 gp a minute, 1,000 gp an hour or 10,000 gp a day for up to 10 days, less for safe tasks or ones it believes in, more for dangerous ones. It goes back to its plane once the task or the agreed time is over, or at once if you cannot agree on a price.
+---
+name: Programmed Illusion
+groups: [6th-Level Bard Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Illusion
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a bit of fleece and jade dust worth at least 25 gp)
+  Duration: Until dispelled
+features:
+  Programmed Illusion: You set up an illusion of an object, a creature or another thing to see, no larger than a 30-foot cube, in range, hidden until a condition you choose, something seen or heard within 30 feet of it, happens. Then it plays out the sights and sounds you scripted for up to 5 minutes, and rests 10 minutes before it can play again. Things pass through it, and a creature that uses its action to examine it sees through it with an Intelligence (Investigation) check against your spell save DC, and hears it as hollow.
+---
+name: Sunbeam
+groups: [6th-Level Druid Spell, 6th-Level Sorcerer Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Evocation
+  Casting Time: 1 action
+  Range: Self (60-foot line)
+  Components: V, S, M (a magnifying glass)
+  Duration: Concentration, up to 1 minute
+features:
+  Sunbeam: A beam of light 5 feet wide and 60 feet long flashes from your hand. Each creature in the line makes a Constitution saving throw, undead and oozes with disadvantage, and on a failure takes 6d8 radiant damage and is blinded until your next turn, or on a success takes half as much and is not blinded. Until the spell ends you can send a new line as your action on each of your turns, and a mote in your hand sheds sunlight, bright for 30 feet and dim for 30 more.
+---
+name: Transport via Plants
+groups: [6th-Level Druid Spell]
+about:
+  Level: 6
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 10 feet
+  Components: V, S
+  Duration: 1 round
+features:
+  Transport via Plants: You link a plant of Large size or larger in range, one that is not a creature, to another plant on the same plane at any distance, which you have seen or touched before. Until the spell ends any creature can step into the first plant and out of the other for 5 feet of movement.
+---
+name: True Seeing
+groups: [6th-Level Bard Spell, 6th-Level Cleric Spell, 6th-Level Sorcerer Spell, 6th-Level Warlock Spell, 6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Divination
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (an eye ointment of mushroom powder, saffron and fat that costs 25 gp, which the spell uses up)
+  Duration: 1 hour
+features:
+  True Seeing: A willing creature you touch gains truesight out to 120 feet until the spell ends. Within that distance it also spots secret doors that magic conceals and can look into the Ethereal Plane.
+---
+name: Wall of Ice
+groups: [6th-Level Wizard Spell]
+about:
+  Level: 6
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a small piece of quartz)
+  Duration: Concentration, up to 10 minutes
+features:
+  Wall of Ice: A wall of ice 1 foot thick appears on solid ground in range, as a dome or sphere up to 10 feet in radius, or a flat surface of ten joined 10-foot-square panels. A creature in its space is pushed to one side and makes a Dexterity saving throw, taking 10d6 cold damage on a failure or half as much on a success. Each 10-foot section has AC 12 and 30 hit points and is vulnerable to fire. A broken section leaves freezing air, and a creature that passes through it for the first time on a turn makes a Constitution saving throw, taking 5d6 cold damage on a failure or half as much on a success. Each slot level above 6th adds 2d6 to the first damage and 1d6 to the second.
+---
+name: Wall of Thorns
+groups: [6th-Level Druid Spell]
+about:
+  Level: 6
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a handful of thorns)
+  Duration: Concentration, up to 10 minutes
+features:
+  Wall of Thorns: A wall of thorny brush, up to 60 feet long, 10 feet high and 5 feet thick, or a ring 20 feet across, up to 20 feet high and 5 feet thick, appears on solid ground in range and blocks line of sight. Each creature in it when it appears makes a Dexterity saving throw, taking 7d8 piercing damage on a failure or half as much on a success. Each foot moved through it costs 4 feet, and a creature that enters it for the first time on a turn or ends its turn there makes a Dexterity saving throw, taking 7d8 slashing damage on a failure or half as much on a success. Each slot level above 6th adds 1d8 to both.
+---
+name: Wind Walk
+groups: [6th-Level Druid Spell]
+about:
+  Level: 6
+  School: Transmutation
+  Casting Time: 1 minute
+  Range: 30 feet
+  Components: V, S, M (fire and holy water)
+  Duration: 8 hours
+features:
+  Wind Walk: You and up to ten willing creatures you can see in range turn into wisps of cloud until the spell ends, with a flying speed of 300 feet and resistance to damage from nonmagical weapons, and able only to Dash or change back. Changing either way takes 1 minute, during which the creature is incapacitated and cannot move. A creature still flying as cloud when the spell ends sinks 60 feet a round for 1 minute, landing safely, and falls the rest of the way if it has not landed by then.
+---
+name: Word of Recall
+groups: [6th-Level Cleric Spell]
+about:
+  Level: 6
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 5 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Word of Recall: You and up to five willing creatures within 5 feet teleport to the nearest free spaces at the sanctuary you set before. You set it by casting the spell in a place, like a temple, devoted or strongly tied to your deity; trying to set it anywhere else does nothing, and so does the spell while you have no sanctuary set.

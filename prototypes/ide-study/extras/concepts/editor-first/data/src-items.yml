@@ -1,0 +1,22 @@
+# Magic items of the Friday table, on top of the rules of the book.
+# New layers only: the files of dnd5e stay as the author wrote them.
+name: Ring of Protection
+about:
+  Attunement: Required
+sheet:
+  AC: { add: 1 }
+  StrengthSave: { add: 1 }
+  DexteritySave: { add: 1 }
+  ConstitutionSave: { add: 1 }
+  IntelligenceSave: { add: 1 }
+  WisdomSave: { add: 1 }
+  CharismaSave: { add: 1 }
+features:
+  Ring of Protection: +1 to AC and to saving throws.
+---
+# Made with "New layer like Shield".
+name: Gauntlets of the Brawler
+sheet:
+  MeleeAttack: { add: 1 }
+features:
+  Gauntlets of the Brawler: +1 to hit with melee weapons.

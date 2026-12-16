@@ -1,0 +1,24 @@
+base: Base
+about:
+  Name: Sister Maren
+values:
+  Strength: 14
+  Dexterity: 10
+  Constitution: 14
+  Intelligence: 10
+  Wisdom: 16
+  Charisma: 12
+layers:
+  - Cleric 1
+  - Dwarf
+  - Chain Mail
+  - Shield
+  - Mace
+picks:
+  Base:
+    First Class: Cleric as first class
+  Cleric 1:
+    Divine Domain: Life Domain
+    Spells: [Bless, Healing Word, Shield of Faith, Guiding Bolt]
+  Dwarf:
+    Subrace: Hill Dwarf

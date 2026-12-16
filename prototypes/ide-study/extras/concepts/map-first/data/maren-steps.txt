@@ -1,0 +1,25 @@
+AC 18
+  Base    add 16  reads ArmorBase
+  Shield  add 2
+
+ArmorBase 16
+  Chain Mail  at least 16
+
+HP 21
+  Base                         add 6   reads ConstitutionMod, Level
+  Base: Cleric as first class  add 3
+  Cleric 1                     add 10  reads ClericLevel
+  Dwarf: Hill Dwarf            add 2   reads Level
+
+ClericSpellSaveDC 13
+  Cleric 1  add 13  reads Proficiency, WisdomMod
+
+ClericSpellsPrepared 5
+  Cleric 1  add 5  reads WisdomMod, ClericLevel
+
+SpellSlots1 3
+  Cleric 1: Spell Slots: Spell Slots 1  at least 2  reads CasterLevel
+  Cleric 1: Spell Slots: Spell Slots 2  at least 3  reads CasterLevel
+
+ChannelDivinityUses 1
+  Cleric 2  at least 1

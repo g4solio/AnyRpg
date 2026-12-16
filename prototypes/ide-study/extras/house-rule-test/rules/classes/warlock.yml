@@ -1,0 +1,273 @@
+# The Warlock of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording. The spells and the invocations themselves are not here.
+
+# What the Warlock gives only as the class a character starts with. The base rules ask for it.
+name: Warlock as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Warlock 1
+sheet:
+  FirstClasses: 1
+  # The whole d8 at first level, in place of the 5 of any other level.
+  HP: 3
+  WisdomSaveProficiency: { at_least: 1 }
+  CharismaSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 2
+    from:
+      - Arcana Proficiency
+      - Deception Proficiency
+      - History Proficiency
+      - Intimidation Proficiency
+      - Investigation Proficiency
+      - Nature Proficiency
+      - Religion Proficiency
+features:
+  Proficiencies: Light armor. Simple weapons.
+---
+name: Warlock
+# Pact Magic is not the Spellcasting of the other classes. A warlock has slots of its own:
+# its levels count nothing for the table of spell slots, and the table gives it nothing.
+counts: [Level, WarlockLevel]
+levels:
+  1:
+    # The weapon proficiencies, which the class gives also when it is taken later.
+    brings: Simple Weapon Proficiency
+    sheet:
+      Classes: 1
+      # Hit die d8: 5 (the fixed value) for each level.
+      HP: 5 * WarlockLevel
+      WarlockSpellSaveDC: 8 + Proficiency + CharismaMod
+      WarlockSpellAttack: Proficiency + CharismaMod
+      WarlockCantrips: { at_least: 2 }
+      WarlockSpellsKnown: { at_least: 2 }
+      # The slots of Pact Magic: how many there are, and the one spell level all of them have.
+      PactSlots: { at_least: 1 }
+      PactSlotLevel: { at_least: 1 }
+    checks:
+      Warlock with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
+    # The warlock spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the warlock level that raises its pact slots to that spell level, from 2nd at level 3 to 5th at level 9.
+    # No spell of 6th level or higher is on it: Mystic Arcanum asks for those, from level 11.
+    adds_to:
+      Warlock Spell List: 1st-Level Warlock Spell
+    choose:
+      Otherworldly Patron:
+        pick: 1
+        from: Otherworldly Patron
+      Cantrips:
+        pick: WarlockCantrips
+        from: Warlock Cantrip
+      Spells:
+        pick: WarlockSpellsKnown
+        from: Warlock Spell List
+    features:
+      Otherworldly Patron: You have made a pact with a being of another plane. It grants features at levels 1, 6, 10 and 14.
+      Pact Magic: You cast warlock spells with Charisma. Your spell save DC is {WarlockSpellSaveDC} and your spell attack bonus is {WarlockSpellAttack}. You know {WarlockCantrips} cantrips and {WarlockSpellsKnown} warlock spells. The number of your spell slots is {PactSlots}. All of them are of spell level {PactSlotLevel}, and they come back after a short or long rest. When you gain a warlock level you can replace one spell you know with another.
+
+  2:
+    requires: Warlock 1
+    sheet:
+      WarlockSpellsKnown: { at_least: 3 }
+      PactSlots: { at_least: 2 }
+      WarlockInvocations: { at_least: 2 }
+    features:
+      Eldritch Invocations: You know {WarlockInvocations} eldritch invocations, pieces of forbidden knowledge that give you a lasting magical ability. When you gain a warlock level you can replace one with another that you could learn at that level.
+
+  3:
+    requires: Warlock 2
+    sheet:
+      WarlockSpellsKnown: { at_least: 4 }
+      PactSlotLevel: { at_least: 2 }
+    adds_to:
+      Warlock Spell List: 2nd-Level Warlock Spell
+    choose:
+      Pact Boon:
+        pick: 1
+        from: Pact Boon
+    features:
+      Pact Boon: Your patron gives you a gift for your loyal service.
+
+  4:
+    requires: Warlock 3
+    sheet:
+      WarlockCantrips: { at_least: 3 }
+      WarlockSpellsKnown: { at_least: 5 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Warlock 4
+    sheet:
+      WarlockSpellsKnown: { at_least: 6 }
+      PactSlotLevel: { at_least: 3 }
+      WarlockInvocations: { at_least: 3 }
+    adds_to:
+      Warlock Spell List: 3rd-Level Warlock Spell
+
+  6:
+    requires: Warlock 5
+    sheet:
+      WarlockSpellsKnown: { at_least: 7 }
+
+  7:
+    requires: Warlock 6
+    sheet:
+      WarlockSpellsKnown: { at_least: 8 }
+      PactSlotLevel: { at_least: 4 }
+      WarlockInvocations: { at_least: 4 }
+    adds_to:
+      Warlock Spell List: 4th-Level Warlock Spell
+
+  8:
+    requires: Warlock 7
+    sheet:
+      WarlockSpellsKnown: { at_least: 9 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Warlock 8
+    sheet:
+      WarlockSpellsKnown: { at_least: 10 }
+      PactSlotLevel: { at_least: 5 }
+      WarlockInvocations: { at_least: 5 }
+    adds_to:
+      Warlock Spell List: 5th-Level Warlock Spell
+
+  10:
+    requires: Warlock 9
+    sheet:
+      WarlockCantrips: { at_least: 4 }
+
+  11:
+    requires: Warlock 10
+    sheet:
+      WarlockSpellsKnown: { at_least: 11 }
+      PactSlots: { at_least: 3 }
+    # Each arcanum is one warlock spell of its level, picked here and at levels 13, 15 and 17. None of them is on
+    # the warlock spell list that Spells offers, and an arcanum is not among the spells the warlock knows.
+    choose:
+      Mystic Arcanum:
+        pick: 1
+        from: 6th-Level Warlock Spell
+    features:
+      Mystic Arcanum: Your patron gives you one warlock spell of 6th level of your choice as an arcanum, and one more of 7th level at level 13, of 8th level at level 15 and of 9th level at level 17. You cast each of them once between long rests, without a spell slot.
+
+  12:
+    requires: Warlock 11
+    sheet:
+      WarlockInvocations: { at_least: 6 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Warlock 12
+    sheet:
+      WarlockSpellsKnown: { at_least: 12 }
+    choose:
+      Mystic Arcanum:
+        pick: 1
+        from: 7th-Level Warlock Spell
+
+  14:
+    requires: Warlock 13
+
+  15:
+    requires: Warlock 14
+    sheet:
+      WarlockSpellsKnown: { at_least: 13 }
+      WarlockInvocations: { at_least: 7 }
+    choose:
+      Mystic Arcanum:
+        pick: 1
+        from: 8th-Level Warlock Spell
+
+  16:
+    requires: Warlock 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Warlock 16
+    sheet:
+      WarlockSpellsKnown: { at_least: 14 }
+      PactSlots: { at_least: 4 }
+    choose:
+      Mystic Arcanum:
+        pick: 1
+        from: 9th-Level Warlock Spell
+
+  18:
+    requires: Warlock 17
+    sheet:
+      WarlockInvocations: { at_least: 8 }
+
+  19:
+    requires: Warlock 18
+    sheet:
+      WarlockSpellsKnown: { at_least: 15 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Warlock 19
+    features:
+      Eldritch Master: Once per long rest, you spend 1 minute asking your patron for aid and regain all the spell slots of your Pact Magic.
+---
+# The three pact boons, as layers the Warlock's choice offers.
+name: Pact of the Chain
+groups: Pact Boon
+# Not counted among the spells the warlock knows.
+brings: Find Familiar
+features:
+  Pact of the Chain: You learn the spell find familiar and cast it as a ritual, without counting it among the spells you know. Your familiar can also be an imp, a pseudodragon, a quasit or a sprite. When you take the Attack action you can give up one attack to let it make one of its own with its reaction.
+---
+name: Pact of the Blade
+groups: Pact Boon
+sheet:
+  # The pact weapon takes the form of any melee weapon. The simple ones the warlock is proficient with already.
+  MartialMeleeProficiency: { at_least: 1 }
+features:
+  Pact of the Blade: As an action you make a melee weapon of the form you choose appear in your hand. You are proficient with it, and it counts as magical. It is gone if it is more than 5 feet from you for 1 minute, if you make another, or if you die. With a ritual of 1 hour you can make a magic weapon your pact weapon in its place.
+---
+name: Pact of the Tome
+groups: Pact Boon
+choose:
+  # The lists of all the classes. A cantrip on several of them is one layer, offered once.
+  Cantrips:
+    pick: 3
+    from: [Bard Cantrip, Cleric Cantrip, Druid Cantrip, Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip]
+features:
+  Pact of the Tome: Your patron gives you a Book of Shadows. You pick three cantrips from the lists of any classes. While the book is on you, you cast them at will as warlock spells, without counting them among the cantrips you know. If you lose the book, a ritual of 1 hour gets you another.

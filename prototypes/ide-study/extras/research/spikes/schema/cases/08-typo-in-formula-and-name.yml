@@ -1,0 +1,5 @@
+# The engine refuses both; a schema cannot see either.
+name: Knight
+requires: Squier
+sheet:
+  AC: 10 + Dexterty

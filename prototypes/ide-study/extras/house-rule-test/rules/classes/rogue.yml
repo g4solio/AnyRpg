@@ -1,0 +1,201 @@
+# The Rogue of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording.
+
+# What the Rogue gives only as the class a character starts with. The base rules ask for it.
+name: Rogue as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Rogue 1
+# The weapon proficiencies. A class taken later gives none.
+brings:
+  - Simple Weapon Proficiency
+  - Hand Crossbow Proficiency
+  - Longsword Proficiency
+  - Rapier Proficiency
+  - Shortsword Proficiency
+sheet:
+  FirstClasses: 1
+  # The whole d8 at first level, in place of the 5 of any other level.
+  HP: 3
+  DexteritySaveProficiency: { at_least: 1 }
+  IntelligenceSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 4
+    from:
+      - Acrobatics Proficiency
+      - Athletics Proficiency
+      - Deception Proficiency
+      - Insight Proficiency
+      - Intimidation Proficiency
+      - Investigation Proficiency
+      - Perception Proficiency
+      - Performance Proficiency
+      - Persuasion Proficiency
+      - Sleight of Hand Proficiency
+      - Stealth Proficiency
+features:
+  Proficiencies: Light armor. Simple weapons, hand crossbows, longswords, rapiers and shortswords. Thieves' tools.
+---
+name: Rogue
+counts: [Level, RogueLevel]
+levels:
+  1:
+    sheet:
+      Classes: 1
+      # Hit die d8: 5 (the fixed value) for each level.
+      HP: 5 * RogueLevel
+      # The number of d6: 1, and one more at every odd level.
+      SneakAttackDice: ceiling(RogueLevel / 2)
+    checks:
+      Rogue with another class needs Dexterity 13: Classes <= 1 or Dexterity >= 13
+    choose:
+      Expertise:
+        pick: 2
+        from: [Skill Expertise, Thieves' Tools Expertise]
+    features:
+      Expertise: Your proficiency bonus is doubled on checks with two skills you are proficient in, or with one of them and thieves' tools.
+      Sneak Attack: Once per turn, deal {SneakAttackDice}d6 more damage to a creature you hit with a finesse or ranged weapon, if you have advantage on the attack roll. You need no advantage if another enemy of the target is within 5 feet of it and not incapacitated, and you do not have disadvantage.
+      Thieves' Cant: You know a secret mix of dialect, jargon and code that hides a message in normal talk, and the signs and symbols that convey short messages.
+
+  2:
+    requires: Rogue 1
+    features:
+      Cunning Action: On each of your turns in combat you can Dash, Disengage or Hide as a bonus action.
+
+  3:
+    requires: Rogue 2
+    choose:
+      Roguish Archetype:
+        pick: 1
+        from: Roguish Archetype
+    features:
+      Roguish Archetype: You choose an archetype. It grants features at levels 3, 9, 13 and 17.
+
+  4:
+    requires: Rogue 3
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Rogue 4
+    features:
+      Uncanny Dodge: When an attacker you can see hits you with an attack, you can use your reaction to halve its damage.
+
+  6:
+    requires: Rogue 5
+    choose:
+      Expertise:
+        pick: 2
+        from: [Skill Expertise, Thieves' Tools Expertise]
+    features:
+      Expertise: Your proficiency bonus is doubled on checks with two more skills you are proficient in, or with one of them and thieves' tools.
+
+  7:
+    requires: Rogue 6
+    features:
+      Evasion: When an effect lets you make a Dexterity saving throw to take half damage, you take none on a success and half on a failure.
+
+  8:
+    requires: Rogue 7
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Rogue 8
+
+  10:
+    requires: Rogue 9
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  11:
+    requires: Rogue 10
+    features:
+      Reliable Talent: On an ability check that adds your proficiency bonus, you can treat a d20 roll of 9 or lower as a 10.
+
+  12:
+    requires: Rogue 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Rogue 12
+
+  14:
+    requires: Rogue 13
+    features:
+      Blindsense: While you can hear, you know where any hidden or invisible creature within 10 feet of you is.
+
+  15:
+    requires: Rogue 14
+    sheet:
+      # Slippery Mind.
+      WisdomSaveProficiency: { at_least: 1 }
+    features:
+      Slippery Mind: You are proficient in Wisdom saving throws.
+
+  16:
+    requires: Rogue 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Rogue 16
+
+  18:
+    requires: Rogue 17
+    features:
+      Elusive: No attack roll has advantage against you while you are not incapacitated.
+
+  19:
+    requires: Rogue 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Rogue 19
+    features:
+      Stroke of Luck: You can turn an attack that misses a target in range into a hit, or treat the d20 of an ability check you fail as a 20. Once per short or long rest.
+---
+# Expertise with thieves' tools, which the Rogue can pick in place of a skill.
+# Thieves' tools are no value of the sheet, so it is only described in words.
+name: Thieves' Tools Expertise
+features:
+  Thieves' Tools: Your proficiency bonus is doubled on checks with thieves' tools.

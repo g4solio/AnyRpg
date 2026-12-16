@@ -1,0 +1,189 @@
+# The Fighter of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording.
+
+# What the Fighter gives only as the class a character starts with. The base rules ask for it.
+name: Fighter as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Fighter 1
+sheet:
+  FirstClasses: 1
+  # The whole d10 at first level, in place of the 6 of any other level.
+  HP: 4
+  StrengthSaveProficiency: { at_least: 1 }
+  ConstitutionSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 2
+    from:
+      - Acrobatics Proficiency
+      - Animal Handling Proficiency
+      - Athletics Proficiency
+      - History Proficiency
+      - Insight Proficiency
+      - Intimidation Proficiency
+      - Perception Proficiency
+      - Survival Proficiency
+features:
+  Proficiencies: All armor and shields. Simple and martial weapons.
+---
+name: Fighter
+counts: [Level, FighterLevel]
+levels:
+  1:
+    # The weapon proficiencies, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency]
+    sheet:
+      Classes: 1
+      # Hit die d10: 6 (the fixed value) for each level.
+      HP: 6 * FighterLevel
+    checks:
+      Fighter with another class needs Strength 13 or Dexterity 13:
+        Classes <= 1 or Strength >= 13 or Dexterity >= 13
+    choose:
+      Fighting Style:
+        pick: 1
+        from: Fighting Style
+    features:
+      Fighting Style: You adopt one style of fighting as your specialty.
+      Second Wind: As a bonus action, regain 1d10 + {FighterLevel} hit points. Once per short or long rest.
+
+  2:
+    requires: Fighter 1
+    sheet:
+      ActionSurgeUses: 1
+    features:
+      Action Surge: On your turn you can take one more action. Once per short or long rest, and twice from level 17, though only once in the same turn.
+
+  3:
+    requires: Fighter 2
+    choose:
+      Martial Archetype:
+        pick: 1
+        from: Martial Archetype
+    features:
+      Martial Archetype: You choose an archetype. It grants features at levels 3, 7, 10, 15 and 18.
+
+  4:
+    requires: Fighter 3
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Fighter 4
+    sheet:
+      Attacks: { at_least: 2 }
+    features:
+      Extra Attack: You can attack twice when you take the Attack action. Three times from level 11, and four times at level 20.
+
+  6:
+    requires: Fighter 5
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  7:
+    requires: Fighter 6
+
+  8:
+    requires: Fighter 7
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Fighter 8
+    sheet:
+      IndomitableUses: 1
+    features:
+      Indomitable: You can reroll a saving throw you fail, and must use the new roll. Once per long rest, twice from level 13 and three times from level 17.
+
+  10:
+    requires: Fighter 9
+
+  11:
+    requires: Fighter 10
+    sheet:
+      Attacks: { at_least: 3 }
+
+  12:
+    requires: Fighter 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Fighter 12
+    sheet:
+      IndomitableUses: { add: 1 }
+
+  14:
+    requires: Fighter 13
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  15:
+    requires: Fighter 14
+
+  16:
+    requires: Fighter 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Fighter 16
+    sheet:
+      ActionSurgeUses: { add: 1 }
+      IndomitableUses: { add: 1 }
+
+  18:
+    requires: Fighter 17
+
+  19:
+    requires: Fighter 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Fighter 19
+    sheet:
+      Attacks: { at_least: 4 }

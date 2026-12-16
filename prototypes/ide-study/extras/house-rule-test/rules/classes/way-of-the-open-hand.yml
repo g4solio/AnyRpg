@@ -1,0 +1,25 @@
+# The Way of the Open Hand of the System Reference Document 5.1, a monastic tradition of the Monk.
+# Feature texts are short summaries, not the original wording.
+# The Monk picks its tradition at level 3; each part below joins once the character has that Monk level.
+name: Way of the Open Hand
+groups: Monastic Tradition
+with:
+  Monk 3:
+    features:
+      Open Hand Technique: When you hit with an attack from Flurry of Blows you can knock the target prone unless it succeeds on a Dexterity saving throw, push it up to 15 feet away unless it succeeds on a Strength saving throw, or stop it from taking reactions until the end of your next turn.
+
+  Monk 6:
+    sheet:
+      WholenessOfBodyHealing: 3 * MonkLevel
+    features:
+      Wholeness of Body: As an action, regain {WholenessOfBodyHealing} hit points. Once per long rest.
+
+  Monk 11:
+    sheet:
+      TranquilityDC: 8 + WisdomMod + Proficiency
+    features:
+      Tranquility: At the end of a long rest you gain the effect of a Sanctuary spell, which lasts until your next long rest.
+
+  Monk 17:
+    features:
+      Quivering Palm: When you hit with an unarmed strike, spend 3 ki points to start vibrations that last as many days as your monk level. You can end them with an action and the target makes a Constitution saving throw, dropping to 0 hit points on a failure or taking 10d10 necrotic damage on a success.

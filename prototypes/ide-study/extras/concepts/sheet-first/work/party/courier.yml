@@ -1,0 +1,12 @@
+base: Base
+about:
+  Name: Wren
+values:
+  Grit: 3
+  Wits: 2
+  Charm: 4
+layers:
+  - Pack Mule
+picks:
+  Base:
+    Homeland: Hill Folk

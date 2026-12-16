@@ -1,0 +1,9 @@
+name: Chain Mail
+groups: Armor
+sheet:
+  WearingArmor: { at_least: 1 }
+  WearingHeavyArmor: { at_least: 1 }
+  ArmorBase: { at_least: 16 }
+  Speed: { add: -10, if: Strength < 13 and SlowedByHeavyArmor == 1 }
+features:
+  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.

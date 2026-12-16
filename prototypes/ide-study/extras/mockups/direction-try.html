@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>MyRpg Studio, the direction: trying a change</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="try.css">
+<style>
+.colh{padding:12px 18px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.colh .kick{font-size:10.5px;color:var(--muted);font-weight:650;letter-spacing:.8px;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.colh h2{font-size:19px;font-weight:650;margin-top:3px;letter-spacing:-.2px}
+.colh .meta{color:var(--muted);font-size:12px;margin-top:2px}
+.graft{font-size:10px;font-weight:650;letter-spacing:.3px;text-transform:none;color:var(--violet);background:#f1ecfb;border:1px solid #d9cdf3;border-radius:9px;padding:0 7px;line-height:16px}
+.rt{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12.5px}
+.rt th{text-align:left;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:650;padding:6px 10px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.rt td{padding:5px 10px;border-bottom:1px solid var(--line2);vertical-align:middle;white-space:nowrap}
+.rt tr:last-child td{border-bottom:0}
+.rt .loc{font-family:var(--mono);font-size:10.5px;color:var(--accent)}
+.rt .who2{color:var(--muted);font-size:11.5px}
+.rt tr.new td{background:#eef8f2}
+.rt tr.lost td{background:var(--amber-soft)}
+.rt td.odd{color:var(--amber);font-weight:650}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.box.amber{background:var(--amber-soft);border-color:var(--amber-line);color:#5f3d06}
+.nl{display:flex;gap:9px;padding:5px 0;border-bottom:1px solid var(--line2);font-size:12.5px;line-height:1.45}
+.nl:last-child{border-bottom:0}
+.nl .i{width:16px;height:16px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:10.5px;font-weight:700;margin-top:1px}
+.nl .i.note{background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent-line)}
+.nl .loc{font-family:var(--mono);font-size:10.5px;color:var(--accent);margin-left:auto;white-space:nowrap}
+.sh{display:flex;align-items:center;gap:8px;margin:14px 0 7px}
+.sh h3{font-size:12.5px;font-weight:650}
+.sh .c{color:var(--faint);font-weight:600;font-size:12px}
+.sh .act{margin-left:auto;font-size:11.5px;color:var(--accent);font-weight:600}
+.pq{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:12px}
+.pq b{color:var(--green)}
+.pq s{color:var(--red)}
+.code .tx{white-space:pre-wrap}
+</style></head>
+<body><div class="app" style="grid-template-rows:48px 1fr 26px"><header class="top">
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+<path d="M11 2 20 6.5 11 11 2 6.5Z" fill="#7aa2ff"/>
+<path d="M2 10.5 11 15 20 10.5" fill="none" stroke="#a9c1ff" stroke-width="1.7" stroke-linejoin="round"/>
+<path d="M2 14.5 11 19 20 14.5" fill="none" stroke="#d3e0ff" stroke-width="1.7" stroke-linejoin="round"/></svg>MyRpg Studio<small>the direction</small></div>
+  <nav class="crumbs"><span>tables/friday</span><span class="sep">›</span><b>New layer like Fire Bolt</b><span class="sep">›</span><span class="pill">Trying a change</span></nav>
+  <div class="search"><svg width="13" height="13" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="#8f8c84" stroke-width="1.8"/><path d="M11 11l4 4" stroke="#8f8c84" stroke-width="1.8"/></svg>Go to a value, a layer, a group, a file<kbd>Ctrl K</kbd></div>
+  <span class="rstat"><span class="dot"></span>Rules read · 0 mistakes</span>
+</header>
+<div style="display:grid;grid-template-rows:44px 1fr;min-height:0"><div style="display:flex;align-items:center;gap:12px;padding:0 14px;height:44px;background:#eef2fd;border-bottom:1px solid var(--accent-line);font-size:12.5px;color:#1e3a8a">
+  <span style="width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(44,88,207,.15)"></span>
+  <span><b>Trying a change.</b> Nothing is saved yet: one new file, <code>tables/friday/rules/spells.yml</code>, read on top of <code>rules/dnd5e</code> and tried on 4 characters.</span>
+  <span style="margin-left:auto;display:flex;gap:8px"><span class="btn sm">Discard</span><span class="btn sm primary">Save the file</span></span></div>
+<div class="main" style="grid-template-columns:452px 1fr 400px;min-height:0"><aside class="col" style="background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column">
+  <div style="display:flex;align-items:flex-end;gap:2px;background:var(--panel2);border-bottom:1px solid var(--line);height:38px;padding:0 8px">
+    <span style="background:#fff;border:1px solid var(--line);border-bottom-color:#fff;border-radius:7px 7px 0 0;padding:7px 12px;font-size:12.5px;font-weight:600;margin-bottom:-1px;display:flex;gap:7px;align-items:center">spells.yml <span style="color:var(--green);font-size:15px;line-height:0">●</span><span class="tag green">new, like Fire Bolt</span></span></div>
+  <div style="padding:7px 12px;font-size:11.5px;color:var(--muted);border-bottom:1px solid var(--line2)"><code>tables/friday/rules/spells.yml</code> · not saved · the book is only read</div>
+  <div class="code" style="padding-top:8px;flex:none;white-space:pre"><div class="ln"><span class="no">1</span><span class="tx"><span class="c"># Our table's spells. Copied from Fire Bolt in spells/cantrips.yml, then changed.</span></span></div><div class="ln hl"><span class="no">2</span><span class="tx"><span class="k">name</span><span class="p">:</span> <span class="s">Frost Spark</span></span></div><div class="ln cur"><span class="no">3</span><span class="tx"><span class="k">groups</span><span class="p">:</span> <span class="s" style="background:#e3ebfd;border-radius:3px;outline:1px solid #c6d4f5">Wizard Cantrip</span><span style="border-left:2px solid var(--accent);margin-left:1px"></span></span></div><div class="lens"><span class="no"></span><span class="tx">offered by 3 choices · Fire Bolt also joins <b>Sorcerer Cantrip</b></span></div><div class="ln"><span class="no">4</span><span class="tx"><span class="k">brings</span><span class="p">:</span> <span class="s">Cantrip Dice</span></span></div><div class="ln"><span class="no">5</span><span class="tx"><span class="k">about</span><span class="p">:</span></span></div><div class="ln"><span class="no">6</span><span class="tx">  <span class="v">School</span><span class="p">:</span> Evocation</span></div><div class="ln"><span class="no">7</span><span class="tx">  <span class="v">Casting Time</span><span class="p">:</span> 1 action</span></div><div class="ln hl"><span class="no">8</span><span class="tx">  <span class="v">Range</span><span class="p">:</span> 60 feet</span></div><div class="ln"><span class="no">9</span><span class="tx">  <span class="v">Components</span><span class="p">:</span> V, S</span></div><div class="ln"><span class="no">10</span><span class="tx">  <span class="v">Duration</span><span class="p">:</span> Instantaneous</span></div><div class="ln"><span class="no">11</span><span class="tx"><span class="k">features</span><span class="p">:</span></span></div><div class="lens"><span class="no"></span><span class="tx">words only: no rule reads this text</span></div><div class="ln hl"><span class="no">12</span><span class="tx">  <span class="v">Frost Spark</span><span class="p">:</span> A creature in range makes a Constitution saving throw. On a failure it takes {CantripDice}d6 cold damage, and its speed drops by 10 feet until the start of your next turn.</span></div></div>
+  <div style="padding:8px 14px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line2)">Changed from Fire Bolt: lines 1, 2, 3, 8 and 12. Yellow: the lines that differ.</div>
+  <div style="margin-top:auto;border-top:1px solid var(--line)">
+    <div class="sect" style="padding-bottom:10px"><h4>Try it on <span class="cnt">a copy of each; their files do not change</span></h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:12.5px">
+        <label style="display:flex;gap:8px;align-items:center"><span class="cb">✓</span>Borin Flintbeard</label>
+        <label style="display:flex;gap:8px;align-items:center"><span class="cb">✓</span>Sister Maren</label>
+        <label style="display:flex;gap:8px;align-items:center"><span class="cb">✓</span>Pip Underbough</label>
+        <label style="display:flex;gap:8px;align-items:center"><span class="cb">✓</span>Ilwen</label>
+      </div></div>
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line2);background:var(--panel2);font-size:12px">
+      <span class="tag green">0 mistakes</span><span style="color:var(--muted)">the engine's words, read again after each pause in typing</span></div>
+  </div>
+</aside><main class="col center" style="overflow:hidden">
+  <div class="colh"><div class="kick">Where it shows up <span class="graft">from map first: reach</span></div>
+    <h2>Frost Spark joins Wizard Cantrip</h2>
+    <div class="meta">Every choice that offers the group offers it. Nobody in the party has it yet.</div></div>
+  <div class="body" style="padding-top:12px">
+    <table class="rt">
+      <tr><th>Offered by</th><th>Choice</th><th>Who has the choice</th><th>Where</th></tr>
+      <tr class="new"><td><b>Wizard 1</b></td><td>Cantrips, pick 3</td><td class="who2">Ilwen, still open</td><td class="loc">wizard.yml:60</td></tr>
+      <tr class="new"><td><b>High Elf</b></td><td>Cantrip, pick 1</td><td class="who2">Ilwen, still open</td><td class="loc">elf.yml:32</td></tr>
+      <tr class="new"><td><b>Pact of the Tome</b></td><td>Cantrips, pick 3</td><td class="who2">nobody in the party</td><td class="loc">warlock.yml:271</td></tr>
+      <tr class="lost"><td><b>Sorcerer 1</b></td><td>Cantrips</td><td class="who2">offers Fire Bolt, not Frost Spark</td><td class="loc">sorcerer.yml:60</td></tr>
+    </table>
+    <div class="box amber" style="margin-top:8px;display:flex;gap:10px;align-items:center"><span>The High Elf is the surprise: a race that offers the wizard list. Right by the book, and easy to forget.</span><span class="btn sm" style="margin-left:auto;flex:none">Put it in Sorcerer Cantrip too</span></div>
+    <div class="sh"><h3>Wizard Cantrip, side by side</h3><span class="c">15 layers</span><span class="act">All 15 · New layer like one of these</span></div>
+    <table class="rt">
+      <tr><th>Layer</th><th>School</th><th>Range</th><th>Brings</th><th>Also in</th></tr>
+      <tr><td>Acid Splash</td><td>Conjuration</td><td>60 feet</td><td>Cantrip Dice</td><td>Sorcerer</td></tr>
+      <tr><td>Chill Touch</td><td>Necromancy</td><td>120 feet</td><td>Cantrip Dice</td><td>Sorcerer, Warlock</td></tr>
+      <tr><td>Fire Bolt <span class="who2">copied</span></td><td>Evocation</td><td>120 feet</td><td>Cantrip Dice</td><td>Sorcerer</td></tr>
+      <tr><td>Ray of Frost</td><td>Evocation</td><td>60 feet</td><td>Cantrip Dice</td><td>Sorcerer</td></tr>
+      <tr class="new"><td><b>Frost Spark</b> <span class="tag green">new</span></td><td>Evocation</td><td>60 feet</td><td>Cantrip Dice</td><td class="odd">none</td></tr>
+    </table>
+    <div class="sh"><h3>Notes</h3><span class="c">it loads; worth a look</span><span class="act">graft from editor first</span></div>
+    <div class="box">
+      <div class="nl"><span class="i note">i</span><span>The only layer of Wizard Cantrip that joins no other list: the other 14 all join Sorcerer Cantrip.</span><span class="loc">spells.yml:3</span></div>
+      <div class="nl"><span class="i note">i</span><span>Words only: no rule reads the text of Frost Spark. Whether 1d6 cold and 10 feet are fair is yours to judge.</span><span class="loc">spells.yml:12</span></div>
+    </div>
+    <div class="sh"><h3>Mistakes</h3><span class="c">the engine's words</span></div>
+    <div class="box" style="color:var(--green)">None. The book and the table read with no mistake.</div>
+  </div>
+</main><aside class="col right">
+  <div class="colh"><div class="kick">On the party <span style="color:var(--faint)">4 tried · 1 changed</span></div>
+    <h2 style="font-size:16px">No number moves</h2>
+    <div class="meta">Frost Spark has no line of sheet. Two open choices offer one more.</div></div>
+  <div class="body" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+    <div class="pc"><div class="pch"><div class="av" style="background:#6a45c0;width:24px;height:24px;font-size:11px">I</div><b>Ilwen</b><span class="tag amber" style="margin-left:auto">2 choices</span></div>
+      <div class="pcb">
+        <div class="pq"><span>Cantrips, for Wizard 1 <span style="color:var(--muted)">(open)</span></span><span class="mono">pick 3 of <s>14</s> <b>15</b></span></div>
+        <div class="pq"><span>Cantrip, for High Elf <span style="color:var(--muted)">(open)</span></span><span class="mono">pick 1 of <s>14</s> <b>15</b></span></div>
+        <div style="color:var(--muted);margin-top:4px">+ Frost Spark in both. Nothing else on her sheet changes.</div>
+      </div></div>
+    <div class="pc"><div class="pch"><div class="av" style="background:#8a5a2b;width:24px;height:24px;font-size:11px">B</div><b>Borin Flintbeard</b><span class="tag grey" style="margin-left:auto">no change</span></div>
+      <div class="pcb">Frost Spark is not on him, and none of his choices offers Wizard Cantrip.</div></div>
+    <div class="pc"><div class="pch"><div class="av" style="background:#3f6f8f;width:24px;height:24px;font-size:11px">M</div><b>Sister Maren</b><span class="tag grey" style="margin-left:auto">no change</span></div>
+      <div class="pcb">The same reason: her cantrips come from Cleric Cantrip.</div></div>
+    <div class="pc"><div class="pch"><div class="av" style="background:#4d7a3a;width:24px;height:24px;font-size:11px">P</div><b>Pip Underbough</b><span class="tag grey" style="margin-left:auto">no change</span></div>
+      <div class="pcb">The same reason.</div></div>
+    <div class="note" style="margin:2px 2px 0"><span>ⓘ</span><span>A change that reaches nobody in the party would be the loudest line here, with the choices that could offer it.</span></div>
+  </div>
+</aside></div></div><footer class="sbar"><span><span class="ok">●</span> <b>rules/dnd5e</b> 53 files · <b>tables/friday/rules</b> 1 file, not saved</span><span>791 layers · 63 parts · 223 values</span><span class="ok">0 mistakes</span>
+<span class="r"><span>4 sheets replayed on copies</span><span>engine ab108e3</span></span></footer></div></body></html>

@@ -1,0 +1,17 @@
+# The Tiefling of the System Reference Document 5.1. It has no subrace there.
+# Feature texts are short summaries, not the original wording.
+name: Tiefling
+# Infernal Legacy. A choice that offers Thaumaturgy cannot have it picked again.
+brings: Thaumaturgy
+sheet:
+  Races: 1
+  Intelligence: { add: 1 }
+  Charisma: { add: 2 }
+  Speed: { add: 30 }
+  Darkvision: { at_least: 60 }
+features:
+  Darkvision: Within 60 feet you see in dim light as if it were bright light, and in darkness as if it were dim light, in shades of gray.
+  Hellish Resistance: You have resistance to fire damage.
+  Infernal Legacy: You know the thaumaturgy cantrip. From character level 3 you can cast hellish rebuke as a 2nd-level spell, and from level 5 darkness, each once per long rest. Charisma is your spellcasting ability for them.
+  Speed: Your base walking speed is 30 feet.
+  Languages: Common and Infernal.
