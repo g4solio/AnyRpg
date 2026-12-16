@@ -72,6 +72,20 @@ public class DwarfTests
         dwarf.DescriptionOf("Stonecunning").Should().StartWith("+6 on Intelligence (History) checks");
     }
 
+    // Jack of All Trades adds only to a check without the proficiency bonus, and Stonecunning adds it twice:
+    // a bard of level 2 gets the same +5.
+    [Test]
+    public void StonecunningTakesNoJackOfAllTrades()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var dwarf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Bard").WithLevels(rules, "Bard", 2);
+        dwarf.Set("Intelligence", 12);
+        dwarf.Add(rules.Layer("Dwarf"));
+
+        dwarf.Sheet["JackOfAllTrades"].Should().Be(1);
+        dwarf.DescriptionOf("Stonecunning").Should().StartWith("+5 on Intelligence (History) checks");
+    }
+
     [Test]
     public void SpeedOfTheRaceAndOfTheClassAddUp()
     {

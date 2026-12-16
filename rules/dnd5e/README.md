@@ -373,7 +373,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Magical Secrets and Additional Magical Secrets offer what the bard can cast now: answered again at a higher bard level,
   they can take a spell of a higher level, from any class. The rules keep a spell of a level the bard could cast when it learned it,
   and let a bard swap a spell it knows only for one of the bard list.
-- The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells are not on its sheet.
+- The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells, and what darkness does, are not on its sheet.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
   An armor worn without proficiency does not stop the spells of the sheet either.

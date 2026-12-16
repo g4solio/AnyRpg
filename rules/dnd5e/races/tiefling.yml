@@ -22,7 +22,7 @@ features:
   # The two spells of the legacy come with the character level, whatever the classes. They are named apart
   # from the features of the spells themselves, which a class can give the tiefling too.
   Tiefling Hellish Rebuke:
-    text: "Once per long rest, as a reaction when a creature you can see within 60 feet damages you, you cast hellish rebuke as a 2nd-level spell, with Charisma: the creature takes 3d10 fire damage, half on a Dexterity saving throw against DC {TieflingSpellSaveDC}."
+    text: "Once per long rest, as a reaction when a creature you can see within 60 feet damages you, you cast hellish rebuke as a 2nd-level spell, with Charisma: the creature makes a Dexterity saving throw against DC {TieflingSpellSaveDC}, and takes 3d10 fire damage on a failure or half as much on a success."
     if: Level >= 3
   Tiefling Darkness:
     text: Once per long rest you cast darkness, with Charisma.

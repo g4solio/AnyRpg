@@ -455,7 +455,7 @@ public class MagicItemTests
         wizard.With(_rules, "Robe of the Archmagi");
 
         wizard.Sheet["TieflingSpellSaveDC"].Should().Be(14);
-        wizard.DescriptionOf("Tiefling Hellish Rebuke").Should().EndWith("against DC 14.");
+        wizard.DescriptionOf("Tiefling Hellish Rebuke").Should().Contain("saving throw against DC 14,");
         wizard.FailedChecks().Should().BeEmpty();
     }
 

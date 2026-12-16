@@ -53,4 +53,19 @@ public class GnomeTests
 
         gnome.DescriptionOf("Artificer's Lore").Should().StartWith("+8 on Intelligence (History) checks");
     }
+
+    // Jack of All Trades adds only to a check without the proficiency bonus, and Artificer's Lore adds it twice:
+    // a bard of level 2 gets the same +7.
+    [Test]
+    public void ArtificersLoreTakesNoJackOfAllTrades()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var gnome = new Character(rules.Layer("Base")).WithFirstClass(rules, "Bard").WithLevels(rules, "Bard", 2);
+        gnome.Set("Intelligence", 14);
+        gnome.Add(rules.Layer("Gnome"));
+        gnome.Choose(gnome.ChoiceNamed("Subrace"), rules.Layer("Rock Gnome"));
+
+        gnome.Sheet["JackOfAllTrades"].Should().Be(1);
+        gnome.DescriptionOf("Artificer's Lore").Should().StartWith("+7 on Intelligence (History) checks");
+    }
 }

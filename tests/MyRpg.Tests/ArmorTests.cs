@@ -149,7 +149,7 @@ public class ArmorTests
         Wearing("Leather Armor", dexterity: 10).FeatureNames().Should().NotContain("Stealth Disadvantage");
     }
 
-    // The armors made of metal: the four light ones and hide are leather and cloth.
+    // The armors made of metal. The three light ones are of cloth and leather, and hide of furs and pelts.
     [TestCase("Padded Armor", 0)]
     [TestCase("Leather Armor", 0)]
     [TestCase("Studded Leather Armor", 0)]
@@ -185,11 +185,28 @@ public class ArmorTests
         druid.FailedChecks().Should().Equal(fails ? ["Druid 1: A druid wears no metal"] : []);
     }
 
+    // Mithral is a metal too, light as it is.
+    [Test]
+    public void DruidWearsNoMithral()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var druid = new Character(rules.Layer("Base")).WithFirstClass(rules, "Druid").WithLevels(rules, "Druid", 1);
+
+        druid.With(rules, "Mithral Armor");
+        druid.Choose(druid.ChoiceNamed("Armor"), rules.Layer("Chain Shirt"));
+
+        druid.FailedChecks().Should().Equal("Druid 1: A druid wears no metal");
+    }
+
     // Mithral armor has no Strength requirement and gives no disadvantage on Stealth. The plain armor keeps both:
     // a human of Strength 8 walks 30 feet, and 20 in a heavy armor that asks for 13 or 15.
-    [TestCase("Plate Armor", 18, 20)]
+    // These are the six armors that hinder Stealth and can be mithral: padded armor is light, so it cannot.
+    [TestCase("Scale Mail", 14, 30)]
     [TestCase("Half Plate Armor", 15, 30)]
+    [TestCase("Ring Mail", 14, 30)]
     [TestCase("Chain Mail", 16, 20)]
+    [TestCase("Splint Armor", 17, 20)]
+    [TestCase("Plate Armor", 18, 20)]
     public void MithralHindersNeitherStealthNorSpeed(string armor, int ac, int plainSpeed)
     {
         var rules = TestRulebook.Dnd5e();
