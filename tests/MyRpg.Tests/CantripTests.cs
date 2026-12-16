@@ -193,7 +193,7 @@ public class CantripTests
 
         elf.Choose(cantrip, _rules.Layer("Prestidigitation"));
         elf.FeatureNames().Should().Contain(["Cantrip", "Prestidigitation"]);
-        elf.OpenChoices.Select(choice => choice.Name).Should().Equal("First Class");
+        elf.OpenChoices.Select(choice => choice.Name).Should().Equal("First Class", "Extra Language");
     }
 
     [Test]

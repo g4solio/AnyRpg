@@ -16,7 +16,7 @@ public class HalfElfTests
         halfElf.Sheet["Darkvision"].Should().Be(60);
         halfElf.FeatureNames().Should().Contain(["Fey Ancestry", "Skill Versatility"]);
         halfElf.OpenChoices.Select(choice => choice.Name)
-            .Should().Equal("First Class", "Ability Score Increase", "Skill Versatility");
+            .Should().Equal("First Class", "Ability Score Increase", "Skill Versatility", "Extra Language");
     }
 
     [Test]

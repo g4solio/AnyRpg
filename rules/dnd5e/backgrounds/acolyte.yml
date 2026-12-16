@@ -1,10 +1,18 @@
 # The Acolyte of the System Reference Document 5.1, the one background there.
 # Feature texts are short summaries, not the original wording.
+# The rules suggest personality traits, ideals, bonds and flaws for it, which no rule reads.
+# The ideals are named below. The player writes those of the character under about, in the character file.
 name: Acolyte
 # Its two skills come with it. A class that offers one of them cannot have it picked again.
 brings: [Insight Proficiency, Religion Proficiency]
+about:
+  Equipment: A holy symbol, a prayer book or prayer wheel, 5 sticks of incense, vestments, a set of common clothes, and a pouch with 15 gp
+  Suggested ideals: Tradition (lawful), charity (good), change (chaotic), power (lawful), faith (lawful) or aspiration (any)
 sheet:
   Backgrounds: 1
+choose:
+  Languages:
+    pick: 2
+    from: Language
 features:
   Shelter of the Faithful: You and your companions can expect free healing and care at a temple or shrine of your faith, and those who share your religion will support you at a modest lifestyle.
-  Languages: Two languages of your choice.

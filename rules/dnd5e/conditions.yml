@@ -1,0 +1,129 @@
+# The conditions of the System Reference Document 5.1, blinded to unconscious, and what else comes and goes in play.
+# Feature texts are short summaries, not the original wording.
+# A condition is a layer the character has while it lasts, like Raging: the player adds it when it starts,
+# and takes it off when it ends. The fourteen share the group Condition.
+# Most of what a condition does is advantage, disadvantage or a roll that fails, only described in words.
+name: Blinded
+groups: Condition
+features:
+  Blinded: You see nothing, and a check that needs sight fails. Attacks against you roll with advantage, and yours with disadvantage.
+---
+name: Charmed
+groups: Condition
+features:
+  Charmed: You cannot attack the one who charmed you, nor aim anything harmful at it. It rolls with advantage on checks to sway you.
+---
+name: Deafened
+groups: Condition
+features:
+  Deafened: You hear nothing, and a check that needs hearing fails.
+---
+name: Frightened
+groups: Condition
+features:
+  Frightened: While what you fear is in sight, your checks and attacks roll with disadvantage, and you cannot choose to move closer to it.
+---
+# At most 0, so nothing that adds to the speed raises it.
+name: Grappled
+groups: Condition
+sheet:
+  Speed: { at_most: 0 }
+features:
+  Grappled: Your speed is 0, whatever would add to it. It ends when the one holding you is incapacitated, or when you are moved out of its reach.
+---
+# Paralyzed, Petrified, Stunned and Unconscious bring it.
+name: Incapacitated
+groups: Condition
+features:
+  Incapacitated: You take no actions and no reactions.
+---
+name: Invisible
+groups: Condition
+features:
+  Invisible: Nobody sees you without magic or a special sense, so you count as heavily obscured when you hide, though your noise and tracks can still give you away. Attacks against you roll with disadvantage, and yours with advantage.
+---
+name: Paralyzed
+groups: Condition
+brings: Incapacitated
+sheet:
+  Speed: { at_most: 0 }
+features:
+  Paralyzed: You cannot move or speak, and your Strength and Dexterity saves fail. Attacks against you roll with advantage, and a hit from within 5 feet is a critical hit.
+---
+name: Petrified
+groups: Condition
+brings: Incapacitated
+sheet:
+  Speed: { at_most: 0 }
+features:
+  Petrified: You and the nonmagical things you carry are turned to stone, ten times as heavy and no longer aging. You cannot move or speak, and you know nothing of what goes on. Your Strength and Dexterity saves fail, attacks against you roll with advantage, and you resist all damage. Poison and disease cannot harm you; one already in you waits until you are flesh again.
+---
+name: Poisoned
+groups: Condition
+features:
+  Poisoned: Your attacks and checks roll with disadvantage.
+---
+name: Prone
+groups: Condition
+features:
+  Prone: You can only crawl, spending 2 feet of speed for each foot, until you stand up, which takes half your speed and ends it. Your attacks roll with disadvantage. Attacks against you roll with advantage from within 5 feet, and with disadvantage from farther away.
+---
+name: Restrained
+groups: Condition
+sheet:
+  Speed: { at_most: 0 }
+features:
+  Restrained: Your speed is 0, whatever would add to it. Attacks against you roll with advantage, and your attacks and Dexterity saves with disadvantage.
+---
+name: Stunned
+groups: Condition
+brings: Incapacitated
+sheet:
+  Speed: { at_most: 0 }
+features:
+  Stunned: You cannot move, and you speak only haltingly. Your Strength and Dexterity saves fail, and attacks against you roll with advantage.
+---
+# It does not bring Prone: the character is still prone when it wakes up, so the player adds Prone too.
+name: Unconscious
+groups: Condition
+brings: Incapacitated
+sheet:
+  Speed: { at_most: 0 }
+features:
+  Unconscious: You cannot move or speak, and you know nothing of what goes on. You drop what you hold and fall prone. Your Strength and Dexterity saves fail. Attacks against you roll with advantage, and a hit from within 5 feet is a critical hit.
+---
+# Exhaustion comes in six levels. The player types in ExhaustionLevel, and the character has that level and all below it.
+# The base rules bring this layer to every character: while ExhaustionLevel is 0, none of its levels counts.
+# A long rest with food and drink lowers the level by 1, and the player types in the new one.
+# Levels 2 and 4 halve the speed and the hit point maximum only in words: no operation halves a value,
+# so the sheet keeps the whole numbers. Level 5 does put the speed at 0.
+name: Exhaustion
+follows: ExhaustionLevel
+levels:
+  1:
+    features:
+      Disadvantage on Checks: Your ability checks roll with disadvantage.
+  2:
+    features:
+      Speed Halved: Your speed is half of what the sheet says.
+  3:
+    features:
+      Disadvantage on Attacks and Saves: Your attacks and saving throws roll with disadvantage.
+  4:
+    features:
+      Hit Point Maximum Halved: Your hit point maximum is half of what the sheet says.
+  5:
+    sheet:
+      Speed: { at_most: 0 }
+    features:
+      Speed 0: Your speed is 0.
+  6:
+    features:
+      Death: You die.
+---
+# Inspiration is no condition, but it comes and goes like one: the player adds it when the GM gives it,
+# and takes it off when it is spent or given away. A character has it or not: it does not stack,
+# so a second one is refused.
+name: Inspiration
+features:
+  Inspiration: Spend it to roll one attack, saving throw or ability check with advantage, or give it to another player's character.

@@ -2,9 +2,21 @@
 # Feature texts are short summaries, not the original wording.
 # A class offers a feat as the other way to answer an Ability Score Improvement.
 # A character takes each feat once, so a feat does not stack.
+# A feat whose prerequisite is lost cannot be used until it is back: the check lists what is missing,
+# and the feature waits for it.
 name: Grappler
 groups: Feat
+sheet:
+  Feats: 1
 checks:
   Grappler needs Strength 13 or higher: Strength >= 13
 features:
-  Grappler: You attack a creature you hold in a grapple with advantage. As an action you can make a second grapple check to pin it; if it succeeds, it is restrained, and so are you, until the grapple ends.
+  Grappler:
+    text: You attack a creature you hold in a grapple with advantage. As an action you can make a second grapple check to pin it; if it succeeds, it is restrained, and so are you, until the grapple ends.
+    if: Strength >= 13
+---
+# Feats are an optional rule. A table that plays without them adds this layer to its characters:
+# a feat taken all the same stays on the sheet, and the check fails.
+name: No Feats
+checks:
+  This table plays without feats: Feats == 0

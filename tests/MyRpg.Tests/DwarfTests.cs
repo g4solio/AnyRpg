@@ -38,6 +38,22 @@ public class DwarfTests
     }
 
     [Test]
+    public void ToolProficiencyIsOneOfThree()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var dwarf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
+        dwarf.Add(rules.Layer("Dwarf"));
+        var tool = dwarf.ChoiceNamed("Tool Proficiency");
+        rules.Options(tool).Select(option => option.Name)
+            .Should().Equal("Brewer's Supplies Proficiency", "Mason's Tools Proficiency", "Smith's Tools Proficiency");
+
+        dwarf.Choose(tool, rules.Layer("Smith's Tools Proficiency"));
+
+        dwarf.DescriptionOf("Smith's Tools").Should().Be("You add your proficiency bonus, 2, to ability checks you make with smith's tools.");
+        dwarf.OpenChoices.Should().NotContain(choice => choice.Name == "Tool Proficiency");
+    }
+
+    [Test]
     public void SpeedOfTheRaceAndOfTheClassAddUp()
     {
         var rules = TestRulebook.Dnd5e();

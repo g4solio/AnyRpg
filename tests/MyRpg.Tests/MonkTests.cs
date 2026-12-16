@@ -184,7 +184,7 @@ public class MonkTests
     public void Features()
     {
         Monk(1).Sheet.Features.Select(feature => feature.Name)
-            .Should().Equal("Proficiencies", "Unarmored Defense", "Martial Arts", "Unarmed Strike");
+            .Should().Equal("Hit Dice", "Proficiencies", "Unarmored Defense", "Martial Arts", "Unarmed Strike", "Monk Hit Dice");
 
         Monk(2).Sheet.Features
             .Should().Contain(feature => feature.Name == "Flurry of Blows" && feature.Source == "Monk 2");
