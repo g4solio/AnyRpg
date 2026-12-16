@@ -35,7 +35,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
 - `classes/champion.yml`: the Fighter's martial archetype. It is in the group `Martial Archetype`, and its parts join with Fighter 3, 7, 10, 15 and 18.
-- `classes/wizard.yml`: the Wizard, levels 1 to 20, and `Wizard as first class`. Its spellcasting is numbers: cantrips known, spells prepared, save DC and attack bonus. Its levels count in `CasterLevel`, and its first level brings `Spell Slots` and asks for the cantrips and the spells prepared.
+- `classes/wizard.yml`: the Wizard, levels 1 to 20, and `Wizard as first class`. Its spellcasting is numbers: cantrips known, spells prepared, save DC and attack bonus, and the levels of the slots Arcane Recovery gets back. Its levels count in `CasterLevel`, and its first level brings `Spell Slots` and asks for the cantrips and the spells prepared. Its level 20 asks for the two signature spells.
 - `classes/school-of-evocation.yml`: the Wizard's arcane tradition. It is in the group `Arcane Tradition`, and its parts join with Wizard 2, 6, 10 and 14.
 - `classes/barbarian.yml`: the Barbarian, levels 1 to 20, and `Barbarian as first class`.
   Also `Raging`, the layer a barbarian has while a rage lasts. It requires `Barbarian 1`: without it, the sheet lists it with the failed checks.
@@ -67,10 +67,16 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Also the fourteen favored enemies and the seven favored terrains, in the groups `Favored Enemy` and `Favored Terrain`,
   and `Camouflaged`, the layer a ranger has while it hides in plain sight. It requires `Ranger 10`.
 - `classes/hunter.yml`: the Ranger's archetype. It is in the group `Ranger Archetype`, and its parts join with Ranger 3, 7, 11 and 15. Each part asks for one of the options in the file, which are in the groups `Hunter's Prey`, `Defensive Tactics`, `Multiattack` and `Superior Hunter's Defense`.
-- `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`. Its levels 11, 13, 15 and 17 each ask for the spell of an arcanum.
+- `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`.
+  Its level 2 asks for the eldritch invocations, and its levels 11, 13, 15 and 17 each ask for the spell of an arcanum.
+  Its first level brings `Pact Magic`, whose part joins once another class brings `Spell Slots`: either kind of slot then casts the spells of both.
   Also the three pact boons, in the group `Pact Boon`. The Pact of the Chain brings find familiar.
+  Also `Pact Weapon`, the layer a warlock of the Pact of the Blade has while its pact weapon is in hand. It requires `Pact of the Blade`.
+  Also the 32 eldritch invocations, in the group `Eldritch Invocation`. One with a prerequisite requires it: a warlock level, like `Warlock 5`,
+  a pact boon, or `Eldritch Blast`. Without it, the sheet lists it with the failed checks.
 - `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 3, 5, 6, 7, 9, 10 and 14.
   Those of Warlock 1, 3, 5, 7 and 9 add its expanded spells to `Warlock Spell List`, two of each spell level from 1st to 5th.
+  That of Warlock 10 asks for the type of damage Fiendish Resilience resists: one of the thirteen in the group `Fiendish Resilience`.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
 - `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
@@ -155,6 +161,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A berserker who goes into a frenzy as the rage starts adds `Frenzied` too, and takes it off with `Raging`: then it has one more level of exhaustion to type in.
 - Add `Sacred Weapon` when a paladin of devotion makes the weapon it holds sacred, and take it off when that ends.
 - Add `Camouflaged` while a ranger of level 10 stays still in its camouflage, and take it off when it moves or acts.
+- Add `Pact Weapon` next to the weapon when a warlock of the Pact of the Blade makes its pact weapon appear, and take both off when it is gone.
 - Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
   Add `Inspiration` when the GM gives it, and take it off when it is spent.
 - Add `Strength Drained` once for each point of Strength a shadow drains, and take them off when the character finishes a short or long rest.
@@ -208,9 +215,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Ranger Archetype | `Ranger 3` | the group `Ranger Archetype` |
 | Otherworldly Patron | `Warlock 1` | the group `Otherworldly Patron` |
 | Metamagic | `Sorcerer 3`, 10 and 17 | two of the group `Metamagic` at level 3, one more at each of the other two |
+| Eldritch Invocations | `Warlock 2` | as many as `WarlockInvocations` of the group `Eldritch Invocation` |
 | Pact Boon | `Warlock 3` | the group `Pact Boon` |
 | Mystic Arcanum | `Warlock 11`, 13, 15 and 17 | one of the group `6th-Level Warlock Spell` at level 11, `7th-Level Warlock Spell` at 13, `8th-Level Warlock Spell` at 15 and `9th-Level Warlock Spell` at 17 |
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
+| Rituals | `Book of Ancient Secrets` | two of the eleven spells of level 1 that are rituals, of any class |
+| Signature Spells | `Wizard 20` | two of the group `3rd-Level Wizard Spell`, which do not count against the spells prepared |
 | Magical Secrets | `Bard 10`, 14 and 18 | two of the group `Any Class Spell`: the cantrips, and the spells of every class list of a level the Bard table gives slots for, whatever another class casts. `Bard 1` adds the cantrips and the groups of level 1 of every class to it, and each bard level that adds to `Bard Spell List` adds the groups of its spell level |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
 | Weapon | `Weapon +1`, `Weapon +2` and `Weapon +3` | the groups `Simple Weapon` and `Martial Weapon` |
@@ -225,6 +235,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Additional Magical Secrets | `College of Lore with Bard 6` | two of the group `Any Class Spell`, on top of the spells the bard knows |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
 | Land | `Circle of the Land` | the group `Land`: `Arctic Land`, `Coast Land`, `Desert Land`, `Forest Land`, `Grassland Land`, `Mountain Land` and `Swamp Land` |
+| Fiendish Resilience | `The Fiend with Warlock 10` | the group `Fiendish Resilience`: `Fiendish Resilience to Acid` to `Fiendish Resilience to Thunder`. The player answers again after a rest to change the type |
 | Hunter's Prey, Defensive Tactics, Multiattack, Superior Hunter's Defense | `Hunter with Ranger 3`, 7, 11 and 15 | the group of the same name |
 
 ## Making a monster
@@ -301,6 +312,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `PreserveLifeHealing`,
   `WildShapeUses`, `WildShapeHours`, `WildShapeMaxCR` (0.25 is the challenge rating 1/4), `NaturalRecoveryLevels`, `SorceryPoints`,
   `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses` and `SacredWeaponBonus`.
+  Also `ArcaneRecoveryLevels`, the combined level of the slots Arcane Recovery gets back,
+  and `PactWeaponAttacks`, the attacks of the Attack action with the pact weapon: `Pact Weapon` raises `Attacks` to it.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
   A value named `Die` is the sides of one die: `BardicInspirationDie` 8 is a d8, like `MartialArtsDie`.
 - What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon,
@@ -338,15 +351,18 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - A barbarian of level 20 who reads a manual of gainful exercise or of bodily health: the highest of that score stays 24,
   so a score the manual takes above 24 fails `Strength is at most 20` or `Constitution is at most 20`.
   The rules raise the highest to 26 when the manual is read after level 20.
-- The invocations of a warlock: how many it knows is a number, and which ones is not on the sheet.
-  The same holds for the spells a wizard chooses for Spell Mastery and Signature Spells.
-- A warlock with another class that casts: the rules let it spend either kind of slot on the spells of both. The sheet has the two kinds apart.
+- The two spells a wizard masters with Spell Mastery: which ones is not on the sheet.
+- The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
+  as if every one were in the book.
+- An eldritch invocation without its prerequisite: the choice of `Warlock 2` offers all 32, where the rules let a warlock learn only those whose prerequisites it meets.
+  One picked without them still gives what it gives, like the second attack of Thirsting Blade, and the sheet lists the failed check.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
 - Channel Divinity of a cleric who is a paladin too: the uses do not add up, as the rules say, and the sheet lists the feature once for each class.
-- Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc and the two skills of an acolyte come with them,
+- Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc, the two skills of an acolyte
+  and the Deception and Persuasion of the invocation Beguiling Influence come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
   The rules let them take any skill instead.
-- A cantrip or a spell twice: a character has each once. The same one picked for a second class, for the Pact of the Tome, for Mystic Arcanum or for Magical Secrets, is refused,
+- A cantrip or a spell twice: a character has each once. The same one picked for a second class, for the Pact of the Tome, the Book of Ancient Secrets, Mystic Arcanum or Magical Secrets, is refused,
   and so is thaumaturgy for a tiefling, who has it already, or a spell that a domain, a land, an oath or the Pact of the Chain brings. The player picks another.
   A spell picked before the layer that brings it came opens its choice again.
   A spell that two of them bring, like lesser restoration of the Life Domain and of the Oath of Devotion, comes once.
@@ -384,7 +400,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Gear, a tool or a focus held in a hand takes none on the sheet: only the weapons and the shield count in `Hands`.
 - The properties of a weapon other than the ability it uses, the hands it takes, light, thrown and heavy, like range, reach, loading and ammunition: only described in words, with `about`.
   So is what an improvised weapon is like: the player adds the weapon of the table it is like instead, if the DM says so.
-- Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
+- Which weapon is the pact weapon of a warlock with the Pact of the Blade: while `Pact Weapon` is on, every melee weapon the character wields counts as proficient,
+  and Thirsting Blade raises `Attacks`, which counts for any weapon.
 - Sacred Weapon with a weapon in each hand: the sheet cannot tell which one is sacred, so neither line adds the bonus, and the feature says it.
   A monk who holds the sacred weapon gets the bonus on the unarmed strike of Martial Arts too.
 - Improved Divine Smite: its 1d8 radiant damage is only described in words, not on the lines of the melee weapons.
