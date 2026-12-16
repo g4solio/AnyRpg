@@ -79,6 +79,61 @@ public class PartTests
             .Should().Equal("Base", "Knight", "Knight: Oath", "Oath with Knight");
     }
 
+    // The purse is on the character once, so its part is too, however many coins the character has.
+    [Test]
+    public void PartJoinsOnceWhenTheLayerItWaitsForIsOnTheCharacterTwice()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            sheet:
+              Gold: 0
+            ---
+            name: Coin
+            stacks: true
+            ---
+            name: Purse
+            with:
+              Coin:
+                sheet:
+                  Gold: 10
+                features:
+                  Full Purse: The purse holds coins.
+            """);
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Purse"));
+        character.Add(rules.Layer("Coin"));
+        character.Add(rules.Layer("Coin"));
+
+        character.Sheet["Gold"].Should().Be(10);
+        character.FeatureNames().Should().Equal("Full Purse");
+    }
+
+    // A layer that stacks gives its sheet twice when the character has it twice, and so does its part.
+    [Test]
+    public void PartOfALayerOnTheCharacterTwiceJoinsTwice()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            sheet:
+              Gold: 0
+            ---
+            name: Purse
+            ---
+            name: Charm
+            stacks: true
+            with:
+              Purse:
+                sheet:
+                  Gold: 1
+            """);
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Charm"));
+        character.Add(rules.Layer("Charm"));
+        character.Add(rules.Layer("Purse"));
+
+        character.Sheet["Gold"].Should().Be(2);
+    }
+
     [Test]
     public void PartThatWaitsForNoLayerIsReportedWhenTheRulesAreRead()
     {

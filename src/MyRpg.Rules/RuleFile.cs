@@ -55,14 +55,14 @@ internal class RuleFile : YamlFile
     /// <summary>The groups the layers of the file add to.</summary>
     public IEnumerable<string> GroupsAddedTo => _added.Select(added => Text(added.Group));
 
-    /// <summary>The names the choices of the file offer, and those its layers add to a group.</summary>
-    public IEnumerable<string> Offered =>
-        _options.Select(option => Text(option.Name)).Concat(_added.SelectMany(added => added.Names).Select(Text));
+    /// <summary>The names the choices of the file offer, as they are written.</summary>
+    public IEnumerable<string> Offered => _options.Select(option => Text(option.Name));
 
     /// <summary>
     /// Refuses a part that waits for no layer, a layer that requires or brings no layer,
     /// a choice that offers no layer and no group, a layer that adds what is no layer and no group,
-    /// and one that adds to a group nothing offers: most likely a typo in its name.
+    /// and one that adds to a group no choice offers, by name or through the groups it is added to:
+    /// most likely a typo in its name.
     /// </summary>
     public void RefuseUnknownNames(
         IReadOnlySet<string> layers, IReadOnlySet<string> layersAndGroups, IReadOnlySet<string> offered)
@@ -147,10 +147,22 @@ internal class RuleFile : YamlFile
                 : throw Problem(follows,
                     $"levels that follow a value count nothing: '{Keywords.Follows}' and '{Keywords.Counts}' do not go together.");
 
-        var counted = counts == null ? [] : Names(counts);
+        var counted = counts == null ? [] : Counted(counts, name);
         _values.UnionWith(counted);
 
         return Levels(name, levels, counted).Select(level => (level, nameNode.Start.Line));
+    }
+
+    // Every level would add 2 to a value counted twice: most likely a slip, like a key written twice.
+    private IReadOnlyList<string> Counted(YamlNode counts, string name)
+    {
+        var counted = new HashSet<string>();
+
+        var twice = Items(counts).FirstOrDefault(value => !counted.Add(Text(value)));
+        if (twice != null)
+            throw Problem(twice, $"{name} counts '{Text(twice)}' twice.");
+
+        return Names(counts);
     }
 
     // Every level becomes a layer of its own, which adds 1 to each value the file says its levels count in.
@@ -176,33 +188,31 @@ internal class RuleFile : YamlFile
 
         var levels = ByNumber(node)
             .OrderBy(level => level.Key)
-            .Select(level => Reached($"{name} {level.Key}", level.Value, AtLeast(value, level.Key)))
+            .Select(level => Reached($"{name} {level.Key}", level.Value, AtLeast(Text(value), level.Key)))
             .ToList();
 
         return [new Layer(name, []) { Brings = levels }, .. levels];
     }
 
-    // It is not kept with the formulas of the file: what it reads is the value followed, which is checked by name.
-    // The brackets make it a name whatever it looks like: a value can be named 1.
-    private Formula AtLeast(YamlNode value, int level) =>
-        new($"[{Text(value)}] >= {level}", FileName, value.Start.Line);
+    // No formula: the value is read by its name, whatever it looks like, so a value can be named 1.
+    // That name is checked once every file is read, like the names a formula reads.
+    private static Func<SheetReader, bool> AtLeast(string value, int level) => sheet => sheet[value] >= level;
 
     // A level that follows a value holds a sheet and features: it asks, requires and brings nothing.
     // Each line and each feature waits for the value, and then keeps the condition of its own.
     // The value is asked first: that condition can read what the level gives, which is not on the sheet before.
-    private Layer Reached(string name, YamlNode? node, Formula reached)
+    // A line is shown, and its condition reported, as the file writes it: the wait is written nowhere.
+    private Layer Reached(string name, YamlNode? node, Func<SheetReader, bool> reached)
     {
         var content = Content(node, Keywords.Sheet, Keywords.Features);
         var rules = content.Children.TryGetValue(Keywords.Sheet, out var sheet) ? Rules(sheet) : [];
         var features = content.Children.TryGetValue(Keywords.Features, out var written) ? Features(written, name) : [];
 
-        return new Layer(name, [.. rules.Select(rule => rule with { Condition = Both(reached, rule.Condition) })])
+        return new Layer(name, [.. rules.Select(rule => rule with { Reached = reached })])
         {
-            Features = [.. features.Select(feature => feature with { Condition = Both(reached.IsTrue, feature.Condition) })],
+            Features = [.. features.Select(feature => feature with { Condition = Both(reached, feature.Condition) })],
         };
     }
-
-    private static Formula Both(Formula first, Formula? second) => second == null ? first : first.And(second);
 
     private static Func<SheetReader, bool> Both(Func<SheetReader, bool> first, Func<SheetReader, bool>? second) =>
         second == null ? first : sheet => first(sheet) && second(sheet);
@@ -402,8 +412,9 @@ internal class RuleFile : YamlFile
         bool.TryParse(Text(node), out var answer) ? answer : throw Problem(node, "expected true or false here.");
 
     // Read the same on every machine, whatever its language writes a sign as.
+    // A count is written as people count, 2 and not 2.0: the message says so, since 2.0 is whole too.
     private int Count(YamlNode node, string what) =>
         int.TryParse(Text(node), NumberStyles.Integer, CultureInfo.InvariantCulture, out var count) && count >= 1
             ? count
-            : throw Problem(node, $"{what} must be a number, starting from 1.");
+            : throw Problem(node, $"{what} must be a whole number like 2, written without a point, starting from 1.");
 }

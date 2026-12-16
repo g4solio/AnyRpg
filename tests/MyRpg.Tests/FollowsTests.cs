@@ -147,6 +147,58 @@ public class FollowsTests
         character.FeatureNames().Should().Equal("Purse");
     }
 
+    // The level waits for the rank before its own condition is asked, and a mistake names that condition alone.
+    [Test]
+    public void ConditionOfItsOwnThatCannotBeWorkedOutIsReportedAtItsLine()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            brings: Pay
+            sheet:
+              Rank: 1
+            ---
+            name: Pay
+            follows: Rank
+            levels:
+              1:
+                sheet:
+                  Coins:
+                    add: 2
+                    if: Rank + 'one' > 0
+            """);
+        var character = new Character(rules.Layer("Base"));
+
+        character.Invoking(c => c.Sheet).Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 13: 'Rank + 'one' > 0' cannot be worked out: *");
+    }
+
+    // The wait for the rank is written nowhere, so the line is shown without it.
+    [Test]
+    public void LineIsShownAsItIsWritten()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            brings: Pay
+            sheet:
+              Rank: 1
+            ---
+            name: Pay
+            follows: Rank
+            levels:
+              1:
+                sheet:
+                  Coins: { add: 2 + Bonus, if: Rank > 0 }
+            ---
+            name: Guild
+            sheet:
+              Bonus: 1
+            """);
+        var character = new Character(rules.Layer("Base"));
+
+        character.Invoking(c => c.Sheet).Should().Throw<UndefinedValueException>()
+            .WithMessage("Base: Pay: Pay 1 (Coins: add 2 + Bonus if Rank > 0) reads 'Bonus', which nothing defines.");
+    }
+
     [Test]
     public void ValueNamedLikeANumberIsFollowedAsAValue()
     {
@@ -206,7 +258,7 @@ public class FollowsTests
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet).Should().Throw<UndefinedValueException>()
-            .WithMessage("Base: Pay: Pay 1 (Coins: at_least 2 if [Rank] >= 1) reads 'Rank', which nothing defines.");
+            .WithMessage("Base: Pay: Pay 1 (Coins: at_least 2) reads 'Rank', which nothing defines.");
 
         character.Add(rules.Layer("Squire 1"));
         character.Sheet["Coins"].Should().Be(2);

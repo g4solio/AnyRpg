@@ -38,15 +38,19 @@ public class Formula
             throw new RuleFileException(file, line, $"'{text}' is not a valid formula.");
 
         // Every branch is looked at, also one the formula never takes.
-        var unknown = formula.GetFunctionNames().FirstOrDefault(name => !Functions.Contains(name));
+        var calls = formula.LogicalExpression!.Accept(new FunctionCalls()).ToList();
+        var names = calls.Select(call => call.Identifier.Name).ToList();
+
+        var unknown = names.FirstOrDefault(name => !Functions.Contains(name));
         if (unknown != null)
             throw new RuleFileException(file, line, $"'{text}' calls '{unknown}', which is no function.");
 
-        var signed = formula.GetFunctionNames().FirstOrDefault(name => name.Equals(Signed, StringComparison.OrdinalIgnoreCase));
+        var signed = names.FirstOrDefault(name => name.Equals(Signed, StringComparison.OrdinalIgnoreCase));
         if (signed != null && !inText)
             throw new RuleFileException(file, line, $"'{text}' calls '{signed}', which writes a text: it goes only in a description.");
 
-        foreach (var call in formula.LogicalExpression!.Accept(new FunctionCalls()))
+        // Last, since only a function that exists has a count to check.
+        foreach (var call in calls)
             RefuseWrongCount(call);
     }
 
@@ -58,12 +62,6 @@ public class Formula
     public string Text(SheetReader sheet) => WorkOut(sheet, (result, culture) => Convert.ToString(result, culture) ?? "");
 
     public override string ToString() => _text;
-
-    /// <summary>
-    /// A formula that is true when this one and the other both are, written where this one is.
-    /// The other is worked out only once this one is true.
-    /// </summary>
-    public Formula And(Formula other) => new($"({_text}) and ({other._text})", _file, _line);
 
     /// <summary>
     /// Refuses the formula if it reads a value outside those given: most likely a typo in a name.

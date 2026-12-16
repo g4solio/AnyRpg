@@ -162,7 +162,9 @@ The console program prints the facts with the first feature of the layer, or alo
 
 Each line under `sheet` names a value and says what to do to it. A layer names a value only once.
 
-A name is one word: letters, digits and `_`, without spaces or dots. Write `SleightOfHand`, not `Sleight of Hand`.
+Write a name as one word, of letters, digits and `_`, that does not start with a digit: `SleightOfHand`, not `Sleight of Hand`.
+A formula reads such a name as it is. The engine takes any other name too, but a formula reads it only between square brackets:
+`[Sleight of Hand] + 1`.
 Case counts: `dexterity` is not `Dexterity`.
 
 ### Where a value starts
@@ -196,14 +198,16 @@ Every value a formula reads must start in a layer. The engine looks for it twice
   A [character file](#character-files) that types in a value no layer gives is refused, as most likely a typo:
   no formula of the rule files could read it. A value typed in for a rule written in C#, or only to be shown,
   needs its line in a layer too, like `Luck: 0`.
-- When a sheet is worked out, only the layers of the character count.
-  When a rule reads a value that only some layers give, start the value at 0 in the base layer.
+- When a sheet is worked out, only the layers of the character count, and of their lines only those whose [`if`](#conditions) holds.
+  When a rule reads a value that only some layers give, or only lines with an `if`, start the value at 0 in the base layer.
 
 ### Formulas
 
-A formula can use numbers, the names of values, `+ - * /`, brackets and these functions:
-`floor`, `ceiling`, `min`, `max`, `abs`, and `if(condition, then, otherwise)`.
+A formula can use numbers, the names of values, `+ - * /`, brackets and the functions of the formula library. Among them:
+`floor`, `ceiling`, `min`, `max`, `abs`, `if(condition, then, otherwise)`, `sqrt`, `pow(number, power)`, `truncate`, `sign`
+and `round(number, digits)`. A function can be written in any case: `Floor` is `floor`.
 `/` does not round: `7 / 2` is 3.5, and `floor(7 / 2)` is 3.
+`round` takes two numbers, and rounds a half to the even number: `round(2.5, 0)` is 2, and `round(3.5, 0)` is 4.
 
 A function that does not exist, like `flor`, is refused when the rules are read.
 So is a function given the wrong count of numbers, like `max(Level)`: `min` and `max` take exactly two.
@@ -270,6 +274,10 @@ sheet:
 A condition can compare with `== != < <= > >=` and join with `and`, `or`, `not`.
 
 A feature can have an `if` too: see [A feature that holds only at times](#a-feature-that-holds-only-at-times).
+
+- While the `if` is false, the line gives nothing, not even 0. A value that only lines with an `if` give is then not on the sheet,
+  and a formula that reads it is an error, as one that reads a value no layer gives: start the value at 0 in the base layer.
+- The amount is worked out only while the `if` holds. A mistake in it, like a text where a number belongs, shows only then.
 
 ## Features
 
@@ -516,10 +524,14 @@ levels:
   ```
 
 - What a layer adds can be a group that another layer adds to in turn.
+- What the answer to a choice brought in adds nothing to that choice: a pick cannot put itself, or another pick of the same answer, on offer.
+  The choice offers what it would offer without its answer. A saved answer that counts on such a pick is read, and its choice is open.
 - When the layer that added it goes, a pick that only it offered no longer fits: the choice is open again,
   and the pick stays on the character until the player answers again, as with any [answer that no longer fits](#how-many-to-pick).
-- A group that no choice offers, and that is not added to another group, is an error when the rules are read:
-  most likely a typo in its name. So is a name added that is no layer and no group.
+- Adding to a group that no choice offers is an error when the rules are read: most likely a typo in its name.
+  So is a name added that is no layer and no group.
+  A group added to a group that a choice offers is offered too, and so on, along a chain of `adds_to` that ends in a `from`.
+  A group added only to itself, or two groups added only to each other, are offered by no choice.
 
 ### How many to pick
 
@@ -548,7 +560,7 @@ With a Wisdom modifier of 1:
   open           no         yes                no
 ```
 
-- A plain number is checked when the rules are read: it starts from 1.
+- A plain number is checked when the rules are read: a whole number written without a point, like `2`, from 1.
 - A formula must give a whole number, from 0. The engine does not round and knows no lowest number:
   those are rules of the game, so the formula says them, with `floor`, `ceiling` or `max`.
 - A choice that asks for 0 is not open.
@@ -558,7 +570,7 @@ With a Wisdom modifier of 1:
 
 ### Having the same layer more than once
 
-A character has a layer once. A second copy is refused, whichever way it comes:
+A character has a layer once. A second copy is refused, whichever way the player gives it:
 
 ```
   added again                   Chain Mail, then Chain Mail          refused
@@ -567,8 +579,10 @@ A character has a layer once. A second copy is refused, whichever way it comes:
   added and picked              Stealth added     Hobby: Stealth     refused
 ```
 
-A layer that another layer brings is the one case that is not refused:
-see [Layers that come with another](#layers-that-come-with-another).
+A layer that another layer brings is not refused: see [Layers that come with another](#layers-that-come-with-another).
+Nor is an answer that a [character file](#character-files) keeps, or that comes back with a layer taken off and added again (see below).
+Then every choice that holds the layer is open, and until the player answers again the sheet has the layer twice:
+once for each way it came.
 
 A layer the character can have more than once says so itself, with `stacks`.
 It can be added again, and picked twice or as many times as a choice has picks:
@@ -643,6 +657,8 @@ An answer fits when it fits one way whole: as many layers as that way asks for n
 
 So one choice takes three small things or one big one, and refuses a big one with a small one.
 The player is told the ways: `For Load, Mule asks for 3 of Gear or 1 of Tent, not Tent and Rope.`
+Each way is named as the rule file writes it, without what the layers add to its groups,
+and the names of a way of more than one are in brackets: `3 of [Gear, Rope] or 1 of Tent`.
 
 - A choice of one way is written as always, without the list. A list of one way is the same choice.
 - Each way has its own `pick`, a number or a formula, and its own `from`. Each `pick` follows the sheet on its own.
@@ -684,14 +700,15 @@ it is what a choice would be with nothing to choose.
 `requires` says something else: the layer is wrong without the other one, and the player has to get it.
 `brings` puts the other one there.
 
-A character still has a layer once. The player cannot give a brought layer back, so nothing is refused
+A character is still meant to have a layer once. The player cannot give a brought layer back, so nothing is refused
 where only a brought layer could change. A choice can change, so it does:
 
 ```
   brought by two layers       Elf and Sailor bring Perception           once, with the first that brings it
   brought and added           Sailor, and Perception added by hand      once, as the layer the player added
   brought, then picked        Acolyte, then Skills: Insight             the pick is refused
-  picked, then brought        Skills: Insight, then Acolyte             the choice is open again
+  picked, then brought        Skills: Insight, then Acolyte             the choice is open again, and
+                                                                        Insight counts twice until it is answered
 ```
 
 - A brought layer comes right after the layer that brings it, before what was picked for that layer.
@@ -705,7 +722,8 @@ where only a brought layer could change. A choice can change, so it does:
   wherever the part comes: the order of the layers changes no number.
 - A choice cannot pick a layer that came with another: the player picks something else.
   When the layer that brings it comes later, the answer no longer fits and the choice is open again.
-  The pick stays on the sheet until the player answers again, as for any answer that no longer fits.
+  The pick stays on the sheet until the player answers again, as for any answer that no longer fits:
+  until then the layer counts twice, once as the pick and once as brought.
 - A layer that stacks is brought every time: `brings: [Coin, Coin]` is two coins, on top of those the character has.
 - The names are names of layers: no group, no formula. One that is no layer is an error when the rules are read.
 - A layer cannot bring itself, directly or through the layers it brings: that is an error when the rules are read.
@@ -742,9 +760,12 @@ with:
 This is how a subclass is written: the Monk asks for its tradition once, at level 3,
 and the tradition grows as the Monk gains levels.
 
-- A part holds `about`, `sheet`, `features`, `checks`, `choose`, `requires` and `brings`, like a level of a class.
+- A part holds `about`, `sheet`, `features`, `checks`, `choose`, `requires`, `brings` and `adds_to`, like a level of a class.
 - A part joins after the layer it waits for and what was picked for that layer.
   It shows in the steps of a value as `Way of the Open Hand with Monk 6`, a name no layer can have.
+- A part joins after the first copy of the layer it waits for, and not again after the next copy of a layer that
+  [stacks](#having-the-same-layer-more-than-once): a `Purse` with a part for `Coin` gives it once to a character with two coins.
+  A layer that stacks and is on the character twice has each of its parts twice, as it has its sheet twice.
 - A part waits for a layer, not for a number. "From character level 5" is still an `if` on a line of the sheet.
 - A part waits for a layer the player added, or picked for the choice of a layer, or that one of those brings.
   It does not wait for another part, nor for a layer that a part brings or that was picked for the choice of a part.
@@ -782,9 +803,9 @@ levels:
   A character with Monk 1, Monk 2 and Fighter 1:      Level 3, MonkLevel 2, FighterLevel 1
 ```
 
-- A level holds `about`, `sheet`, `features`, `checks`, `choose`, `requires` and `brings`.
+- A level holds `about`, `sheet`, `features`, `checks`, `choose`, `requires`, `brings` and `adds_to`.
   Nothing else goes next to `levels` but `name`, `counts` and [`follows`](#levels-that-follow-a-value).
-- `counts` takes one name, or a list. The names are the author's: the engine has no `Level` of its own.
+- `counts` takes one name, or a list that names each value once. The names are the author's: the engine has no `Level` of its own.
   A game with ranks and no total writes `counts: SwordRank`.
 - A value that one layer counts, like `MonkLevel`, keeps `KiPoints: MonkLevel` right for a character
   with levels in two classes. A value that every class counts, like `Level`, is their total.
@@ -851,6 +872,7 @@ levels:
 - A level holds `sheet` and `features`, and nothing else: nobody takes such a level, so it asks, requires and brings nothing.
 - A line or a feature with an `if` of its own counts while both hold: the value at the level, and its own.
   Its own is asked only once the value is there, so it can read what the level gives.
+  A message names the line and its `if` as the file writes them, at their own line: the wait for the value is written nowhere.
 - `follows` takes the name of one value, not a formula. To follow half of a value, give the half a name in a `sheet`.
 - The value has to be on the sheet of every character that has the layer, like any value a rule reads.
   Start it at 0 in the base layer, or let the layers that count it bring the layer:
@@ -1086,15 +1108,16 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |
 | A layer that brings itself, directly or through the layers it brings | `Knight brings 'Squire', which leads back to Knight.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
-| `adds_to` a group that no choice offers, and that is not added to another group | `Priest 1 adds to 'Prayer Bok', which no choice offers.` |
+| `adds_to` a group that no choice offers, by name or through a chain of groups it is added to | `Priest 1 adds to 'Prayer Bok', which no choice offers.` |
 | `adds_to` a name that is no layer and no group | `Priest 1 adds 'First Prayr' to Prayer Book, which is no layer and no group.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
 | `stacks` that is not `true` or `false` | `expected true or false here.` |
-| A level that is not a whole number from 1 | `a level must be a number, starting from 1.` |
+| A level that is not a whole number from 1, or is written with a point, like `2.0` | `a level must be a whole number like 2, written without a point, starting from 1.` |
 | One level written twice, as `1` and as `01` | `level 1 is written twice.` |
-| A `pick` written as a number that is not whole, or below 1 | `'pick' must be a number, starting from 1.` |
+| A value that `counts` names twice | `Monk counts 'Level' twice.` |
+| A `pick` written as a number that is not whole, or is written with a point, like `2.0`, or is below 1 | `'pick' must be a whole number like 2, written without a point, starting from 1.` |
 | A choice written as an empty list of ways | `Mule asks for Load with no way to answer it.` |
 | Something next to `levels` that is not `name`, `counts` or `follows` | `next to 'levels' go only 'name', 'counts' and 'follows'; everything else goes inside a level.` |
 | `counts` or `follows` in a layer that has no `levels` | `'counts' goes only next to 'levels'.` |
@@ -1116,8 +1139,8 @@ When a sheet is worked out:
 
 | The problem | What the message says |
 |---|---|
-| A rule or a check reads a value no layer of the character gives | `Base (AC: add 10 + Shield) reads 'Shield', which nothing defines.` |
-| A description, or the `if` of a feature, reads a value no layer of the character gives | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
+| A rule or a check reads a value no layer of the character gives, or only lines whose `if` is false | `Base (AC: add 10 + Shield) reads 'Shield', which nothing defines.` |
+| A description, or the `if` of a feature, reads a value no layer of the character gives, or only lines whose `if` is false | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
 | A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
 | The sheet does not stop changing | `The sheet did not settle after 31 passes. Still changing: HP. A rule probably adds back a value it reads.` |

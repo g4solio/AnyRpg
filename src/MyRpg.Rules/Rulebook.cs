@@ -90,7 +90,11 @@ public class Rulebook
         var layersAndGroups = _layers.Values.SelectMany(layer => layer.Groups.Prepend(layer.Name))
             .Concat(files.SelectMany(file => file.GroupsAddedTo))
             .ToHashSet();
-        var offered = files.SelectMany(file => file.Offered).ToHashSet();
+
+        // A group is offered when a choice names it, or when it is added to a group that is offered, and so on:
+        // a chain of adds_to that ends in a choice. A group added only to itself, or two added only
+        // to each other, are offered by no choice.
+        var offered = Way.Widened(files.SelectMany(file => file.Offered), _adding).ToHashSet();
 
         foreach (var file in files)
             file.RefuseUnknownNames(layers, layersAndGroups, offered);

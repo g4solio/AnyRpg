@@ -29,26 +29,29 @@ public record Way(Func<SheetReader, double> Pick, IReadOnlyList<string> From)
     /// </code>
     /// See docs/rule-files.md, "A group a layer adds to".
     /// </summary>
-    public Way Widened(IEnumerable<Layer> layers)
+    public Way Widened(IEnumerable<Layer> layers) => this with { From = Widened(From, layers) };
+
+    /// <summary>The names, and what the layers add to each one, and to that in turn: each name once.</summary>
+    public static IReadOnlyList<string> Widened(IEnumerable<string> names, IEnumerable<Layer> layers)
     {
         var added = layers.SelectMany(layer => layer.AddsTo)
             .SelectMany(group => group.Value, (group, name) => (Group: group.Key, Name: name))
             .ToLookup(addition => addition.Group, addition => addition.Name);
 
-        var from = new List<string>();
-        var waiting = new Queue<string>(From);
+        var widened = new List<string>();
+        var waiting = new Queue<string>(names);
 
         // A name already in is not followed again, so two groups that add each other end too.
         while (waiting.TryDequeue(out var name))
         {
-            if (from.Contains(name))
+            if (widened.Contains(name))
                 continue;
 
-            from.Add(name);
+            widened.Add(name);
             foreach (var more in added[name])
                 waiting.Enqueue(more);
         }
 
-        return this with { From = from };
+        return widened;
     }
 }
