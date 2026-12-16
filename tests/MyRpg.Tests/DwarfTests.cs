@@ -49,7 +49,9 @@ public class DwarfTests
 
         dwarf.Choose(tool, rules.Layer("Smith's Tools Proficiency"));
 
-        dwarf.DescriptionOf("Smith's Tools").Should().Be("You add your proficiency bonus, 2, to ability checks you make with smith's tools.");
+        dwarf.Sheet["SmithsToolsProficiency"].Should().Be(1);
+        dwarf.Add(rules.Layer("Smith's Tools"));
+        dwarf.DescriptionOf("Smith's Tools").Should().Be("You add 2 to ability checks to work at your craft with them.", "the proficiency bonus");
         dwarf.OpenChoices.Should().NotContain(choice => choice.Name == "Tool Proficiency");
     }
 

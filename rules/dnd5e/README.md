@@ -12,7 +12,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `base.yml`: the values every character has (abilities, saves, plain ability checks, skills, passive scores, AC, HP, what it can carry, experience points),
   and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (24 for the Strength and Constitution of a Barbarian 20),
   no more than one first class, one race and one background, and no more than six levels of exhaustion.
-  It asks the player for the first class of the character, and brings `Weapon Attacks`, `Hit Dice`, `Experience` and `Exhaustion`.
+  It asks the player for the first class of the character, and brings `Weapon Attacks`, `Equipment`, `Hit Dice`, `Experience` and `Exhaustion`.
 - `skills.yml`: proficiency in each skill, as layers a choice can offer. They share the group `Skill Proficiency`.
   Then expertise in each skill, in the group `Skill Expertise`. An expertise requires the proficiency in its skill: without it, the sheet lists it with the failed checks.
   Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency,
@@ -30,7 +30,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Also `Levels by Experience`, for a table that gives levels for experience points: it checks that `XP` reaches `XPForLevel`.
 - `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`, but Deep Speech, which is not written.
   Each is named with `Language`, like `Halfling Language`, since `Halfling` is a race.
-- `tool-proficiencies.yml`: proficiency with the tools a race names: brewer's supplies, mason's tools, smith's tools and tinker's tools.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
@@ -100,6 +99,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/tools.yml`: the 35 tools, in the group `Tool`, and `Artisan's Tools`, `Gaming Set` or `Musical Instrument`. Each stacks, and says what proficiency adds with it.
   A musical instrument says too that a bard casts through it, as through a spellcasting focus.
   Also the proficiency with each tool and with the vehicles of land and of water, in the group `Tool Proficiency`: `Thieves' Tools Proficiency`, `Land Vehicles Proficiency`, and so on.
+  The classes and the races bring them, and the Dwarf's choice of a tool offers three of them.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
   The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency adds to control them.
 - `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
@@ -237,7 +237,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
 
 ## Not modelled yet
-- The rest of the SRD, like adventuring gear, tools and the other equipment that is neither armor nor a weapon, and the magic items.
+- The rest of the SRD, like the magic items.
 - The invocations of a warlock: how many it knows is a number, and which ones is not on the sheet.
   The same holds for the circle spells of a druid of the land, which depend on the land it chooses,
   for the spells of any level, cantrips too, that a bard learns with Magical Secrets,
