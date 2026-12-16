@@ -1125,6 +1125,7 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | Levels that follow what is no value of the rules, or a formula | `Pay follows 'Rnk', which no layer defines.` |
 | Something in a level that follows a value that is not `sheet` or `features` | `unknown key 'choose'; expected one of: sheet, features.` |
 | The same key twice in one place | `Duplicate key Strength` |
+| A `[` or `{` that is not closed before a line indented less than it, like `name: [Base` and then `sheet:` | `a '[' or '{' above is not closed before this line.` |
 | YAML that cannot be read | What the YAML reader says. |
 
 A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
@@ -1162,7 +1163,8 @@ When a character file is read, a mistake names the file, without its folder, and
 fighter.yml, line 9: 'Hil Dwarf' is no layer.
 ```
 
-The messages of a rule file for a wrong key, a missing key and a missing value are the same here. These are its own:
+The messages of a rule file for a wrong key, a missing key, a missing value and YAML that cannot be read are the same here.
+These are its own:
 
 | The problem | What the message says after the line |
 |---|---|

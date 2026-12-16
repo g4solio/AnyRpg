@@ -234,6 +234,8 @@ public class CharacterFileTests
     [TestCase("base: Base\n---\nbase: Base", "character, line 1: expected one character.")]
     [TestCase("layers: [Priest 1]", "character, line 1: 'base' is missing.")]
     [TestCase("base: Bse", "character, line 1: 'Bse' is no layer.")]
+    [TestCase("base: Base\nlayers: [Priest 1\npicks:\n  Priest 1:\n    Calling: Scout",
+        "character, line 3: a '[' or '{' above is not closed before this line.")]
     [TestCase("base: Base\nvalue: 1",
         "character, line 2: unknown key 'value'; expected one of: base, about, values, layers, picks.")]
     [TestCase("base: Base\nabout:\n  Name: [Brena, the tall]", "character, line 3: expected a value here.")]
