@@ -3,8 +3,8 @@
 # The rules suggest personality traits, ideals, bonds and flaws for it, which no rule reads.
 # The ideals are named below. The player writes those of the character under about, in the character file.
 name: Acolyte
-# Its two skills come with it. A class that offers one of them cannot have it picked again.
-brings: [Insight Proficiency, Religion Proficiency]
+# Its two skills and its feature come with it. A class that offers one of the skills cannot have it picked again.
+brings: [Insight Proficiency, Religion Proficiency, Shelter of the Faithful]
 about:
   Equipment: A holy symbol, a prayer book or prayer wheel, 5 sticks of incense, vestments, a set of common clothes, and a pouch with 15 gp
   Suggested ideals: Tradition (lawful), charity (good), change (chaotic), power (lawful), faith (lawful) or aspiration (any)
@@ -13,6 +13,11 @@ sheet:
 choose:
   Languages:
     pick: 2
-    from: Language
+    # An exotic language only with the GM's permission: see Exotic Languages Allowed in languages.yml.
+    from: [Standard Language, Allowed Exotic Language]
+---
+# The feature of the Acolyte, as a layer of its own, so that a custom background can take it too.
+name: Shelter of the Faithful
+groups: Background Feature
 features:
   Shelter of the Faithful: You and your companions can expect free healing and care at a temple or shrine of your faith, and those who share your religion will support you at a modest lifestyle.

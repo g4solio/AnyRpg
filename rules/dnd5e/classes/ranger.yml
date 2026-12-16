@@ -40,6 +40,8 @@ levels:
       HP: 6 * RangerLevel
       # 1 when the Ranger is the first class: see Ranger as first class.
       RangerIsFirstClass: 0
+      # Each favored enemy that speaks a language adds 1: Favored Enemy Language asks for that many.
+      FavoredEnemyLanguages: 0
     checks:
       Ranger with another class needs Dexterity 13 and Wisdom 13:
         Classes <= 1 or (Dexterity >= 13 and Wisdom >= 13)
@@ -63,10 +65,15 @@ levels:
       Favored Terrain:
         pick: 1
         from: Favored Terrain
+      # One language for each favored enemy that speaks one, asked here and not by the enemy: a second humanoid enemy
+      # is the same layer again, and would share the answer of the first. Any language, exotic too, since the enemy speaks it.
+      Favored Enemy Language:
+        pick: FavoredEnemyLanguages
+        from: Language
     features:
       # As the first class or a later one: the lists are the same.
       Proficiencies: Light and medium armor, and shields. Simple and martial weapons.
-      Favored Enemy: You choose a favored enemy at levels 1, 6 and 14, a kind of creature or two races of humanoid. You have advantage on Wisdom (Survival) checks to track your favored enemies and on Intelligence checks to recall what is known of them. With each one you also learn a language it speaks, if it speaks any.
+      Favored Enemy: You choose a favored enemy at levels 1, 6 and 14, a kind of creature or two races of humanoid. You have advantage on Wisdom (Survival) checks to track your favored enemies and on Intelligence checks to recall what is known of them. For each one that speaks a language, you pick one it speaks and learn it.
       Natural Explorer: You choose a favored terrain at levels 1, 6 and 10. Your proficiency bonus is doubled on Intelligence and Wisdom checks about such a terrain, with a skill you are proficient in. After an hour of travel in one, difficult terrain does not slow your group, only magic makes it lose its way, you stay alert to danger while you do something else, you move stealthily at a normal pace when alone, you find twice as much food, and you learn the number, the size and the age of the tracks you follow.
 
   2:
@@ -264,8 +271,12 @@ features:
   Camouflage: Your Dexterity (Stealth) checks add 10 while you stay where you are. Moving, an action or a reaction ends it.
 ---
 # The favored enemies a ranger chooses from at levels 1, 6 and 14, as layers the choices of Favored Enemy offer.
+# Each kind that speaks one of the sixteen languages adds 1 to FavoredEnemyLanguages. In the SRD no beast, construct
+# or ooze does, so those three add nothing. Among the plants, the treant speaks Common, Elvish and Sylvan.
 name: Aberration Favored Enemy
 groups: Favored Enemy
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Aberrations: Your favored enemies include the aberrations, alien beings like the aboleth and the otyugh.
 ---
@@ -276,6 +287,8 @@ features:
 ---
 name: Celestial Favored Enemy
 groups: Favored Enemy
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Celestials: Your favored enemies include the celestials, beings of the Upper Planes, like angels and unicorns.
 ---
@@ -286,26 +299,36 @@ features:
 ---
 name: Dragon Favored Enemy
 groups: Favored Enemy
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Dragons: Your favored enemies include the dragons, like the true dragons and the wyverns.
 ---
 name: Elemental Favored Enemy
 groups: Favored Enemy
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Elementals: Your favored enemies include the elementals, beings of the elemental planes, like fire elementals and djinn.
 ---
 name: Fey Favored Enemy
 groups: Favored Enemy
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Fey: Your favored enemies include the fey, magical beings close to nature, like dryads and satyrs.
 ---
 name: Fiend Favored Enemy
 groups: Favored Enemy
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Fiends: Your favored enemies include the fiends, beings of the Lower Planes, like demons and devils.
 ---
 name: Giant Favored Enemy
 groups: Favored Enemy
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Giants: Your favored enemies include the giants, like hill giants, ogres and trolls.
 ---
@@ -313,11 +336,15 @@ name: Humanoid Favored Enemy
 groups: Favored Enemy
 # Two other races each time: the races themselves are only in words.
 stacks: true
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Humanoids: Your favored enemies include two races of humanoid of your choice, like goblins and orcs.
 ---
 name: Monstrosity Favored Enemy
 groups: Favored Enemy
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Monstrosities: Your favored enemies include the monstrosities, monsters of none of the other kinds, like owlbears and minotaurs.
 ---
@@ -328,11 +355,15 @@ features:
 ---
 name: Plant Favored Enemy
 groups: Favored Enemy
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Plants: Your favored enemies include the plants, plant creatures and fungi like the shambling mound and the shrieker.
 ---
 name: Undead Favored Enemy
 groups: Favored Enemy
+sheet:
+  FavoredEnemyLanguages: 1
 features:
   Undead: Your favored enemies include the undead, like zombies, ghosts and vampires.
 ---
