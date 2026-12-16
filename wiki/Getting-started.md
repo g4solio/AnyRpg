@@ -1,198 +1,246 @@
-# Getting started
+This page prints the sheet of a sample D&D character, shows where its numbers come from, and changes the character.
+You type a few commands and edit one text file. You do not need to know YAML or C#.
 
-This page gets the engine running on your machine. It prints a first sheet from the D&D rules of the repository
-with the console program, then works one out from a program of your own.
-You need git and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+## What you need
 
-## Get the code and run the tests
+- [git](https://git-scm.com/downloads), or the code as a ZIP: on the [repository](https://github.com/g4solio/MyRpg), the green Code button, then Download ZIP.
+- The [.NET 10 SDK](https://dotnet.microsoft.com/download), which builds and runs the program.
 
-```
-git clone https://github.com/g4solio/MyRpg.git
-cd MyRpg
-dotnet test
-```
+You type the commands in a terminal. On Windows, right-click a folder and pick Open in Terminal: it opens in that folder.
+On a Mac or on Linux, open a terminal and type `cd`, a space, and the path of a folder to go into it.
 
-Every test passes. They work out sheets from made-up rules and from the D&D rules as they ship.
-The [README](https://github.com/g4solio/MyRpg#what-is-here) says what each folder holds.
+To get the code, open a terminal in the folder to keep it in, and type `git clone https://github.com/g4solio/MyRpg.git`,
+then `cd MyRpg` to go into the folder it makes.
+Or unpack the ZIP, and open a terminal in `MyRpg-main`, the folder that holds `src` and `rules`.
+Type `dotnet --version` to check the SDK: the number starts with 10.
 
 ## Print a sheet
 
-The repository has a console program, `myrpg`, and a sample character for the D&D rules:
-a Hill Dwarf Fighter of level 4. From the `MyRpg` folder:
+In that folder, type:
 
 ```
 dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/fighter.yml
 ```
 
-The first argument is the folder of a rulebook. The second is a
-[character file](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#character-files):
-what the player decided, and no number of the sheet. The program works the sheet out and prints it.
-Most lines are left out here, where the `...` are:
+What comes after `--` goes to the program: the rulebook, a folder of rule files, then the character file.
+The first run builds the program before it prints, which takes a few seconds.
+The other pages write `myrpg` for `dotnet run --project src/MyRpg.Cli --`, so the line above is `myrpg rules/dnd5e characters/dnd5e/fighter.yml` there.
+Type the long form all the same: `myrpg` alone is not a command on your machine.
 
+## Read the sheet
+
+The character is Borin Flintbeard, a Hill Dwarf Fighter of level 4 in chain mail. Here is its sheet, with `...` where lines are left out:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml -->
 ```
 About
   Name  Borin Flintbeard
 
 Values
-  Level                        4
   ...
-  Strength                     18
+  WearingArmor                 1
   ...
-  HP                           44
-  Speed                        25
-  Darkvision                   60
   AC                           17
   ...
 
 Features
-  Unarmed Strike (Weapon Attacks)
-    +6 to hit, 5 bludgeoning damage.
-  Proficiencies (Fighter as first class)
-    All armor and shields. Simple and martial weapons.
+  ...
+  Improved Critical (Champion with Fighter 3)
+    Your weapon attacks score a critical hit on a roll of 19 or 20.
   ...
 
 Still to choose
   Skills, for Fighter as first class: pick 2 of
     Acrobatics Proficiency
     Animal Handling Proficiency
-    Athletics Proficiency
-    History Proficiency
-    Insight Proficiency
-    Intimidation Proficiency
-    Perception Proficiency
-    Survival Proficiency
+    ...
 ```
 
-- `About` holds what the player wrote about the character, like its name. No rule reads it.
-- `Values` holds every number of the sheet, in the order the rules first give them.
-- `Features` holds what the character can do, each with the layer that gives it.
-- `Still to choose` holds the choices to answer: how many layers to pick, and the layers on offer.
-- `Checks that fail` holds what the rules ask and the character does not keep.
-  A section with nothing in it is left out, like this one here.
+The rules come in layers: a level of a class, a race, an armor, a skill. A character is the layers it has.
+The name in brackets is the layer that gives the line. The five sections:
 
-### Where a number comes from
+- `About`: what the player wrote about the character, like its name. No rule reads it.
+- `Values`: every number of the sheet, with the helper numbers the rules use, like `WearingArmor`, 1 while armor is worn.
+  [How the values are named](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md#how-the-values-are-named) in the D&D README says what each one is.
+- `Features`: what the character can do.
+- `Still to choose`: the choices still open. A choice is a question a layer asks, answered by picking layers from a list.
+- `Checks that fail`: the rules the character breaks. A section with nothing in it is left out, as this one is here.
 
-Name values after the file, and the program prints their steps in place of the sheet:
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml HP -->
+`Fighter as first class` is what the Fighter gives only when it is the class a character starts with, like the whole hit die at level 1.
+`Champion with Fighter 3` is the part of the Champion that waits for Fighter 3; other parts wait for higher levels.
+The [[Glossary]] says more about both.
+
+## Where a number comes from
+
+Add value names at the end of the command, and the program prints the steps behind each one in place of the sheet:
 
 ```
-dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/fighter.yml AC HP
+dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase
 ```
 
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase -->
 ```
 AC 17
   Base                               add 16  reads ArmorBase
   Fighter 1: Defense Fighting Style  add 1   reads WearingArmor
 
-HP 44
-  Base                          add 12  reads ConstitutionMod, Level
-  Base: Fighter as first class  add 4
-  Fighter 1                     add 24  reads FighterLevel
-  Dwarf: Hill Dwarf             add 4   reads Level
+ArmorBase 16
+  Chain Mail  at least 16
 ```
 
-A line is a step: the layer that asks for it, what it does, and the values its rule read.
-`Fighter 1: Defense Fighting Style` is the layer picked for a choice of `Fighter 1`.
+Each line under a value is a step: the layer, the operation, the amount, and the values its rule reads.
+`Base` adds `ArmorBase`, which `Chain Mail` raises to at least 16.
+`Fighter 1: Defense Fighting Style` is the layer `Defense Fighting Style`, picked for a choice of `Fighter 1`: it adds 1 while `WearingArmor` is 1.
+Write a name as `Values` prints it: `ac` gets `The sheet has no value named 'ac'.`
 
-### Change the character
+## Change the character
 
-The program only reads. To change the character, change its file and run again.
-In `characters/dnd5e/fighter.yml`, set `Strength` to 19 in place of 16. The Fighter adds 2 at level 4, and the sheet now ends with:
+The character file holds what the player decided, and nothing the rules work out. It has five keys, the names at the left edge:
 
+```
+base: Base                <- the layer every character starts from
+about:                    <- what the player wrote; no rule reads it
+  Name: Borin Flintbeard
+values:                   <- the numbers the player typed in
+  Strength: 16
+  ...
+layers:                   <- the layers the character has
+  - Fighter 1
+  ...
+picks:                    <- the answers to the choices
+  ...
+```
+
+The program never changes the file. Open `characters/dnd5e/fighter.yml` in a text editor, like Notepad,
+or TextEdit with Smart Quotes turned off (Edit > Substitutions). Change it, save it, and run the command again.
+
+### Answer the open choice
+
+The choice still open and its answer line up like this:
+
+```
+  Skills, for Fighter as first class: pick 2 of
+  ^^^^^^      ^^^^^^^^^^^^^^^^^^^^^^
+    |                   |
+    |      picks:       v
+    |        Fighter as first class:          <- the layer that asks
+    +--------> Skills:                        <- the choice
+                 - Athletics Proficiency      <- the layers picked, one per line
+                 - Perception Proficiency
+```
+
+Under `picks`, add the four lines marked `# new`. A `#` starts a comment, which the program skips, so the marks can stay.
+
+<!-- copied from: characters/dnd5e/fighter.yml, with the four new lines -->
+```yaml
+picks:
+  Base:
+    First Class: Fighter as first class
+  Fighter as first class:         # new
+    Skills:                       # new
+      - Athletics Proficiency     # new
+      - Perception Proficiency    # new
+  Fighter 1:
+    Fighting Style: Defense Fighting Style
+  Fighter 3:
+    Martial Archetype: Champion
+  Fighter 4:
+    Ability Score Improvement:
+      - Strength +1
+      - Strength +1
+  Dwarf:
+    Subrace: Hill Dwarf
+```
+
+The spaces at the start of a line say what it belongs to: each indent is two spaces, never a tab.
+Move the four lines two spaces left, so that `Fighter as first class:` starts at the left edge like `picks:`,
+and the program reads it as a sixth key of the file:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the four new lines two spaces further left -->
+```
+fighter.yml, line 26: unknown key 'Fighter as first class'; expected one of: base, about, values, layers, picks.
+```
+
+Most other wrong indents get a message from the YAML reader, like `While parsing a block mapping, did not find expected key.`
+The line it names can be the one after the mistake.
+A tab gets `While scanning a mapping, found invalid tab as indentation.`, often with line 1: look for the tab yourself.
+[[The YAML you need|The-YAML-you-need]] says more about the spaces.
+
+Move the four lines back, and `Still to choose` is gone, and `Athletics` goes from 4 to 6:
+the Fighter is proficient in it now, and adds its proficiency bonus of 2.
+
+### Wield a longsword and wear a shield
+
+In these rules a weapon in hand and a shield on the arm are layers too. Under `layers`, add two lines after `- Chain Mail`:
+
+```yaml
+  - Chain Mail
+  - Longsword
+  - Shield
+```
+
+The sheet shows the attack, and the AC goes from 17 to 19:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered and the Longsword and Shield lines added -->
+```
+Values
+  ...
+  AC                           19
+  ...
+
+Features
+  ...
+  Longsword (Longsword)
+    Properties  Versatile (1d10)
+    +6 to hit, 1d8+4 slashing damage.
+```
+
+To take one off, delete its line. Without the shield the AC is 17 again, and the sheet adds `Longsword in two hands`, with 1d10+4 damage.
+Put the shield back.
+
+### Break a rule
+
+Under `values`, set `Strength` to 19 in place of 16. The two `Strength +1` picked at Fighter 4 add 2, so Strength is 21,
+and the base rules allow 20 at most. The sheet ends with:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Strength 19 -->
 ```
 Checks that fail
   Strength is at most 20 (Base)
 ```
 
-A check stops nothing: the sheet is printed all the same. Put the 16 back, and answer the open choice.
-Right under the line `picks:`, add:
+A check stops nothing: the whole sheet is printed all the same, worked out with Strength 21. Put the 16 back.
 
-```yaml
-  Fighter as first class:
-    Skills:
-      - Athletics Proficiency
-      - Perception Proficiency
+### Make a typo
+
+Write `Athletcs Proficiency` for `Athletics Proficiency`, and the program prints this line and nothing else:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Athletics misspelled -->
+```
+fighter.yml, line 30: 'Athletcs Proficiency' is no layer.
 ```
 
-`Still to choose` is gone, `Athletics` goes from 4 to 6 and `Perception` from 1 to 3.
+It names the file and the line to look at. Fix the name, and the sheet is back.
 
-A mistake is printed as its message alone: the sheet is not printed, and the exit code is 1.
-With `Athletcs Proficiency` in those lines:
+The other pages start from the fighter as it ships. Before you go on, take out the six lines you added.
 
+## Where to keep your characters
+
+The program reads every `.yml` and `.yaml` file in the rulebook folder as rules, subfolders included.
+Put a character file in `rules/dnd5e`, and it is read as a rule file: no sheet is printed, whichever character you ask for.
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, after a copy of fighter.yml was put in rules/dnd5e -->
 ```
-fighter.yml, line 26: 'Athletcs Proficiency' is no layer.
-```
-
-The message names the character file, without its folder, and the line of the mistake.
-Not every mistake has a line. A rule that reads a value nothing gives is found when the sheet is worked out,
-and its message names the layer and the rule. The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) has the messages.
-
-## Make a program that uses the engine
-
-The console program is one file, [Program.cs](https://github.com/g4solio/MyRpg/blob/main/src/MyRpg.Cli/Program.cs),
-and it uses the engine as any program can. This part makes another one, from nothing.
-
-There is no package to install yet: a program references the project of the engine.
-Next to the `MyRpg` folder, make a console program and point it at `MyRpg.Rules`, which brings the engine with it:
-
-```
-cd ..
-dotnet new console -o MySheet
-cd MySheet
-dotnet add reference ../MyRpg/src/MyRpg.Rules/MyRpg.Rules.csproj
+fighter.yml, line 6: unknown key 'base'; expected one of: name, groups, adds_to, stacks, requires, brings, about, sheet, features, checks, choose, with, levels, counts, follows.
 ```
 
-Replace the content of `Program.cs` with:
-
-```csharp
-using MyRpg.Core;
-using MyRpg.Rules;
-
-var rules = Rulebook.Load("../MyRpg/rules/dnd5e");
-
-var monk = new Character(rules.Layer("Base"));
-monk.Set("Strength", 10);
-monk.Set("Dexterity", 16);
-monk.Set("Constitution", 14);
-monk.Set("Intelligence", 10);
-monk.Set("Wisdom", 14);
-monk.Set("Charisma", 8);
-
-monk.Choose(monk.OpenChoices.Single(), rules.Layer("Monk as first class"));
-monk.Add(rules.Layer("Monk 1"));
-
-Console.WriteLine($"AC {monk.Sheet["AC"]}, HP {monk.Sheet["HP"]}");
-
-foreach (var step in monk.Sheet.Explain("ArmorBase"))
-    Console.WriteLine($"  {step.Source}: {step.Operation} {step.Amount}");
-
-foreach (var choice in monk.OpenChoices)
-    Console.WriteLine($"Still to choose: {choice.Name}, for {choice.Source}");
-```
-
-Run it from the `MySheet` folder, so that the path to the rules is right:
-
-```
-dotnet run
-```
-
-```
-AC 15, HP 10
-  Base: AtLeast 13
-  Monk 1: AtLeast 15
-Still to choose: Skills, for Monk as first class
-```
-
-## What happened
-
-- `Rulebook.Load` read every rule file of `rules/dnd5e`. A mistake in a file would stop it here, with the file and the line.
-- The character starts from the layer `Base`, which says where every value starts. The six numbers are the ones the player typed in.
-- The base layer asks for the class the character starts with. `OpenChoices` holds that question, and `Choose` answers it.
-- `Monk 1`, the first level of the Monk, is a layer like any other.
-- The sheet is worked out from all of that. The armor class is 15: the Monk's 10 + 3 for Dexterity + 2 for Wisdom
-  beats the 10 + 3 of the base rules. `Explain` shows both steps. The hit points are the 8 of a first-level Monk, + 2 for Constitution.
-- The Monk as first class asks for two skills, so a choice is still open. The sheet is worked out anyway.
+Keep characters out of the rulebook folder, like the sample in `characters/dnd5e`.
+To start one of your own, copy `fighter.yml`, change the copy, and give its path to the command.
+[Making a character](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md#making-a-character) in the D&D README lists what the rules offer.
 
 ## Next
 
-- Write the rules of your own game: [[Your first rule file|Your-first-rule-file]]. It reuses this program.
-- See the rest of what a program can do: [[Using the engine from code|Using-the-engine-from-code]].
+- **You play or run a game**: show a house rule or a homebrew item on the sheet, in [[Change a rule|Change-a-rule]].
+- **You write the rules of a game**: write a tiny game from nothing, in [[Your first rule file|Your-first-rule-file]].
+- **You write C#**: use the engine from a program, in [[Using the engine from code|Using-the-engine-from-code]].

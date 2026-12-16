@@ -1,89 +1,57 @@
 # MyRpg
 
-A fork of [MyDnD](https://github.com/enrico9034/MyDnD) that is no longer tied to one game.
-
-## Did you ever think "that's so much time wasted arranging my character sheet"?
-Whether it is DnD or another RP game, that shouldn't be the case.
-We think that you should spend time on things that matter, and not on checking that every rule, even the most obscure, is followed.
-
-## The Goal
-That's why we are developing MyRpg: this tool does all the heavy lifting during the creation and update of your character sheet.
-Once all the rules of your preferred RPG are loaded into the system (it will be very easy: they are plain YAML files),
-they will be respected and activated only when necessary.
+MyRpg works out a character sheet from the rules of a game and the decisions of a player.
+The rules are plain YAML files. The engine is written in C#, and knows no game of its own.
 
 ## How rules look
-A character is a stack of layers: a race, a class level, a feat, an item.
-Each layer says what it adds to the sheet:
+
+A race, a class level, a feat or an item is a **layer**. This is part of the Dwarf,
+from [rules/dnd5e/races/dwarf.yml](rules/dnd5e/races/dwarf.yml):
 
 ```yaml
 name: Dwarf
 sheet:
   Constitution: { add: 2 }
+  Speed: { add: 25 }
 ```
 
-The base layer says where every value starts:
+Each line under `sheet` names a value and says what to do to it.
+
+A character is a stack of layers, and the base layer comes first: it says where each value starts.
+This is part of it, from [rules/dnd5e/base.yml](rules/dnd5e/base.yml):
 
 ```yaml
 name: Base
 sheet:
   Constitution: 0
   ConstitutionMod: floor((Constitution - 10) / 2)
-  HP: 10 + ConstitutionMod
 ```
 
-Besides `add` there are `at_least` and `at_most`, for a value that is never lower or never higher than something,
-and any line can have an `if`:
-
-```yaml
-name: Belt of Giant Strength
-sheet:
-  Strength: { at_least: 21 }
----
-name: Chain Mail
-sheet:
-  Speed: { add: -10, if: Strength < 13 }
-```
-
-The sheet is worked out again from the layers every time something changes,
-and every number can tell where it comes from.
-A layer can also list features in words, ask the player to pick other layers,
-and say with checks what the rules ask of the character. A class is written level by level.
-
-[Rule files](docs/rule-files.md) describes the idea and everything a rule file can say.
-
-## What is here
-
-| Folder | What it holds |
-|---|---|
-| [src/MyRpg.Core](src/MyRpg.Core) | The engine: characters, layers, and the sheet worked out from them. No dependencies. |
-| [src/MyRpg.Rules](src/MyRpg.Rules) | Reads rule files into layers, and writes and reads a character as a file, with YamlDotNet and NCalc. |
-| [src/MyRpg.Cli](src/MyRpg.Cli) | The console program `myrpg`: it prints the sheet of a character kept in a file. |
-| [rules/dnd5e](rules/dnd5e) | The one rulebook written so far: parts of D&D 5e from the SRD. Its [README](rules/dnd5e/README.md) says what it holds and what it does not model yet. |
-| [rules/couriers](rules/couriers) | A second, tiny rulebook: the courier game of the wiki tutorial, with no classes, no levels and no ability modifiers. Its [README](rules/couriers/README.md) says what it holds. |
-| [characters/dnd5e](characters/dnd5e) | A sample character for the D&D rules, kept in a file. |
-| [tests/MyRpg.Tests](tests/MyRpg.Tests) | The tests of the engine, of the console program, and of the D&D rules as they ship. |
+A line with only a number or a formula adds it. So a player who types in Constitution 14 and takes the Dwarf
+gets a Constitution of 0 + 14 + 2 = 16, and a ConstitutionMod of 3.
 
 ## Print a sheet
 
-With the .NET 10 SDK, from the repository folder:
+You need a copy of this repository and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+[Getting started](https://github.com/g4solio/MyRpg/wiki/Getting-started) shows how to get both.
+From the repository folder, run:
 
 ```
 dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/fighter.yml
 ```
 
-The first argument is the folder of a rulebook, the second a [character file](docs/rule-files.md#character-files).
-The program prints what the player wrote about the character, every value of the sheet, what the character can do,
-the choices still to make and the checks that fail.
-Most lines are left out here, where the `...` are:
+`--` hands the rest of the line to the program: a rulebook, which is a folder of rule files, then a [character file](docs/rule-files.md#character-files).
+From here on, and in the wiki, `myrpg` stands for `dotnet run --project src/MyRpg.Cli --`.
 
+The character is Borin, a dwarf fighter of level 4. Here `...` stands for the lines left out:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml -->
 ```
 About
   Name  Borin Flintbeard
 
 Values
-  Level                        4
   ...
-  HP                           44
   Speed                        25
   Darkvision                   60
   AC                           17
@@ -92,8 +60,6 @@ Values
 Features
   Unarmed Strike (Weapon Attacks)
     +6 to hit, 5 bludgeoning damage.
-  Proficiencies (Fighter as first class)
-    All armor and shields. Simple and martial weapons.
   ...
 
 Still to choose
@@ -102,59 +68,83 @@ Still to choose
     ...
 ```
 
-Name values after the file, and it prints the steps behind them in place of the sheet:
+Add value names at the end of the command to see where they come from, like `myrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase`:
 
-```
-dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/fighter.yml AC
-```
-
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase -->
 ```
 AC 17
   Base                               add 16  reads ArmorBase
   Fighter 1: Defense Fighting Style  add 1   reads WearingArmor
+
+ArmorBase 16
+  Chain Mail  at least 16
 ```
 
-The program only reads: to change a character, change its file and run again.
-A mistake is printed as its message alone, with no sheet, and the exit code is 1.
-A mistake in how a file is written names the file and the line; a rule that reads a value nothing gives names its layer.
-[Mistakes](docs/rule-files.md#mistakes) has the messages.
+So AC is 16 from the chain mail, and 1 more from the Defense fighting style.
 
-## Use it from C#
+## Change a rule
 
-Reference `src/MyRpg.Rules`, which brings the engine with it.
-Run from the repository folder, this works out the armor class of a first-level Monk:
+The program never changes a file. To change a rule, edit its file and run the program again.
+Say the dwarves at your table are quick on their feet.
+In [rules/dnd5e/races/dwarf.yml](rules/dnd5e/races/dwarf.yml), add one line to the Dwarf, under `Speed`. This part of the Dwarf then reads:
 
-```csharp
-using MyRpg.Core;
-using MyRpg.Rules;
-
-var rules = Rulebook.Load("rules/dnd5e");
-
-var monk = new Character(rules.Layer("Base"));
-monk.Set("Dexterity", 16);
-monk.Set("Wisdom", 14);
-monk.Choose(monk.OpenChoices.Single(), rules.Layer("Monk as first class"));
-monk.Add(rules.Layer("Monk 1"));
-
-var ac = monk.Sheet["AC"];                    // 15
-var steps = monk.Sheet.Explain("ArmorBase");  // Base: at least 13, Monk 1: at least 15
+```yaml
+name: Dwarf
+sheet:
+  Constitution: { add: 2 }
+  Speed: { add: 25 }
+  Initiative: { add: 1 }
 ```
 
-A character is kept as what the player decided, and read back with a rulebook:
+Before, `myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative` printed:
 
-```csharp
-File.WriteAllText("monk.yml", CharacterFile.Write(monk));
-var again = CharacterFile.Load("monk.yml", rules);
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative -->
 ```
+Initiative 1
+  Base  add 1  reads DexterityMod
+```
+
+Now it prints:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, after adding "Initiative: { add: 1 }" under "Speed: { add: 25 }" in rules/dnd5e/races/dwarf.yml -->
+```
+Initiative 2
+  Base   add 1  reads DexterityMod
+  Dwarf  add 1
+```
+
+Take the line out again: [Change a rule](https://github.com/g4solio/MyRpg/wiki/Change-a-rule) starts from the Dwarf as it ships,
+makes this same change, and goes on to a new subrace, a magic item and the house rules of a table.
+
+## Where to go
+
+- **You play or run a game**: [Getting started](https://github.com/g4solio/MyRpg/wiki/Getting-started)
+  explains the sheet above and changes the character. Then [Change a rule](https://github.com/g4solio/MyRpg/wiki/Change-a-rule)
+  puts a house rule or a homebrew item on the sheet, with no C#.
+- **You write the rules of a game**: [Your first rule file](https://github.com/g4solio/MyRpg/wiki/Your-first-rule-file)
+  writes a tiny game from nothing, and [Writing a class](https://github.com/g4solio/MyRpg/wiki/Writing-a-class) gives it levels.
+  The [rule file reference](docs/rule-files.md) says exactly what every keyword, like `sheet` or `add`, does.
+- **You write C#**: [Using the engine from code](https://github.com/g4solio/MyRpg/wiki/Using-the-engine-from-code)
+  loads a rulebook, keeps a character, reads its sheet and handles mistakes.
+
+The [wiki home](https://github.com/g4solio/MyRpg/wiki) leads to every page.
+
+## What is here
+
+| Folder | What it holds |
+|---|---|
+| [src/MyRpg.Core](src/MyRpg.Core) | The engine: characters, layers, and the sheet worked out from them. No dependencies. |
+| [src/MyRpg.Rules](src/MyRpg.Rules) | Reads rule files into layers, and writes and reads a character as a file, with YamlDotNet and NCalc. |
+| [src/MyRpg.Cli](src/MyRpg.Cli) | The console program `myrpg`: it prints the sheet of a character kept in a file. |
+| [rules/dnd5e](rules/dnd5e) | The D&D 5e rulebook, from the SRD 5.1. Its [README](rules/dnd5e/README.md) says what it holds. |
+| [rules/couriers](rules/couriers) | The courier game: a tiny rulebook made up for the wiki tutorials, with nothing of D&D in it. |
+| [characters/dnd5e](characters/dnd5e) | Character files for the D&D rules, like Borin, the fighter above. |
+| [tests/MyRpg.Tests](tests/MyRpg.Tests) | The tests of the engine, of the console program, and of both rulebooks as they ship. |
+| [docs](docs) | The [rule file reference](docs/rule-files.md), and [how the docs are written](docs/writing-the-docs.md). |
+| [wiki](wiki) | The pages of the [wiki](https://github.com/g4solio/MyRpg/wiki), written here and published from here. |
 
 ## Build and test
-With the .NET 10 SDK:
 
-```
-dotnet test
-```
+From the repository folder, `dotnet test` builds everything and runs every test.
 
-## Documentation
-- [Rule files](docs/rule-files.md): the ideas, every word a rule file can use, and the file a character is kept in.
-- [D&D 5e rules](rules/dnd5e/README.md): what the one rulebook holds.
-- The wiki is not published yet. Its first pages are drafted in [wiki](wiki), and the [wiki plan](docs/wiki-plan.md) says what comes next.
+MyRpg began as a fork of [MyDnD](https://github.com/enrico9034/MyDnD).
