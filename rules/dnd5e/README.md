@@ -103,7 +103,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/tools.yml`: the 35 tools, in the group `Tool`, and `Artisan's Tools`, `Gaming Set` or `Musical Instrument`. Each stacks, and says what proficiency adds with it.
   A musical instrument says too that a bard casts through it, as through a spellcasting focus.
   Also the proficiency with each tool and with the vehicles of land and of water, in the group `Tool Proficiency`: `Thieves' Tools Proficiency`, `Land Vehicles Proficiency`, and so on.
-  The classes and the races bring them, the Dwarf's choice of a tool offers three of them, and the Bard's choices offer the group `Musical Instrument Proficiency`.
+  The classes and the races bring them, and the Dwarf's choice of a tool offers three of them.
+  The Bard's choices offer the group `Musical Instrument Proficiency`, and the Monk's that group and `Artisan's Tools Proficiency`.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
   The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency adds to control them.
 - `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
@@ -391,7 +392,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   whose cards can destroy the magic items the character wears or carries, give or take experience, or raise a score past 20.
 - The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
   they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
-- A druid in armor or with a shield of metal: nothing checks it. The armor proficiencies of the druid say in words that it wears none.
+- A druid in armor or with a shield of metal: nothing checks it. The `Proficiencies` of Druid 1 say in words that it wears none.
 - Multiclassing: what a class gives only when it is not the first one, like the skill of a ranger or a rogue taken later.
   Its weapons and its armor follow the rules: each class brings with its first level what it gives also when it is taken later,
   and the rest only as the first class. The Bard asks a bard taken later for its skill and its musical instrument, and the Monk asks only the first class for its tool or instrument.

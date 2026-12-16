@@ -45,4 +45,4 @@ sheet:
 features:
   Two-Weapon Fighting:
     text: You add your ability modifier to the damage of the bonus attack you make with your second light melee weapon.
-    if: LightMeleeWeapons == 2
+    if: LightMeleeWeapons >= 2

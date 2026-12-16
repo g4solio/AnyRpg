@@ -156,11 +156,13 @@ public class MonkTests
 
         monk.Choose(tool, rules.Layer("Lute Proficiency"));
 
-        monk.DescriptionOf("Lute").Should().Be("You add your proficiency bonus, 2, to ability checks to play music on a lute.");
+        monk.Sheet["LuteProficiency"].Should().Be(1);
+        monk.With(rules, "Lute").DescriptionOf("Lute").Should().Be("You add 2 to ability checks to play it.", "the proficiency bonus");
 
         monk.Choose(tool, rules.Layer("Smith's Tools Proficiency"));
 
-        monk.FeatureNames().Should().Contain("Smith's Tools").And.NotContain("Lute");
+        monk.Sheet["SmithsToolsProficiency"].Should().Be(1);
+        monk.Sheet["LuteProficiency"].Should().Be(0, "the choice was answered again");
         new Character(rules.Layer("Base")).WithLevels(rules, "Monk", 1).Choices
             .Should().NotContain(choice => choice.Name == "Tool or Instrument", "only the first class gives it");
     }
