@@ -206,6 +206,9 @@ sheet:
 # Initiative is a Dexterity check.
 name: Half Proficiency
 sheet:
+  StrengthCheck: { add: HalfProficiency }
+  DexterityCheck: { add: HalfProficiency }
+  ConstitutionCheck: { add: HalfProficiency }
   Initiative: { add: HalfProficiency }
   Athletics: { add: HalfProficiency, if: AthleticsProficiency == 0 }
   Acrobatics: { add: HalfProficiency, if: AcrobaticsProficiency == 0 }

@@ -73,6 +73,19 @@ public class FighterTests
         fighter.Sheet["Athletics"].Should().Be(5, "3 Strength + 2 proficiency");
     }
 
+    // The table of multiclassing: a fighter taken later is proficient with all but heavy armor.
+    [Test]
+    public void ProficienciesAsTheFirstClassAndAsALaterOne()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var first = Fighter(1);
+        var later = new Character(rules.Layer("Base")).WithLevels(rules, "Fighter", 1);
+
+        first.DescriptionOf("Heavy Armor").Should().Be("You are proficient with heavy armor.");
+        first.DescriptionOf("Proficiencies").Should().Be("Light and medium armor, and shields. Simple and martial weapons.");
+        later.FeatureNames().Should().Contain("Proficiencies").And.NotContain("Heavy Armor");
+    }
+
     [Test]
     public void FightingStyle()
     {
@@ -92,6 +105,52 @@ public class FighterTests
         fighter.Sheet["AC"].Should().Be(17, "16 chain mail + 1 Defense");
     }
 
+    // Great Weapon Fighting holds with a two-handed or versatile melee weapon held in two hands.
+    [TestCase(true, "Greatsword")]
+    [TestCase(true, "Longsword")]
+    [TestCase(false, "Longsword", "Shield")]
+    [TestCase(false, "Longsword", "Dagger")]
+    [TestCase(false, "Dagger")]
+    [TestCase(false, "Longbow")]
+    [TestCase(false)]
+    public void GreatWeaponFightingNeedsAWeaponInTwoHands(bool holds, params string[] held)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var fighter = Fighter(1);
+        fighter.Choose(fighter.ChoiceNamed("Fighting Style"), rules.Layer("Great Weapon Fighting Style"));
+        foreach (var layer in held)
+            fighter.Add(rules.Layer(layer));
+
+        fighter.FeatureNames().Contains("Great Weapon Fighting").Should().Be(holds);
+    }
+
+    // The bonus attack with the second light melee weapon adds no ability modifier above 0 to its damage,
+    // unless the fighter has the Two-Weapon Fighting style.
+    [TestCase(null, 16, "+5 to hit, 1d6+3 slashing damage.", "+5 to hit, 1d6+0 slashing damage.")]
+    [TestCase("Two-Weapon", 16, "+5 to hit, 1d6+3 slashing damage.", "+5 to hit, 1d6+3 slashing damage.")]
+    [TestCase(null, 8, "+1 to hit, 1d6-1 slashing damage.", "+1 to hit, 1d6-1 slashing damage.")]
+    public void BonusAttackWithTheSecondWeapon(string? style, int strength, string handaxe, string bonusAttack)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var fighter = Fighter(1);
+        fighter.Set("Strength", strength);
+        if (style != null)
+            fighter.Choose(fighter.ChoiceNamed("Fighting Style"), rules.Layer($"{style} Fighting Style"));
+        fighter.Add(rules.Layer("Handaxe"));
+        fighter.Add(rules.Layer("Dagger"));
+
+        fighter.DescriptionOf("Handaxe").Should().Be(handaxe);
+        fighter.DescriptionOf("Handaxe as a bonus attack").Should().Be(bonusAttack);
+        fighter.FeatureNames().Should().Contain("Dagger as a bonus attack", "either weapon can make it");
+        fighter.FeatureNames().Contains("Two-Weapon Fighting").Should().Be(style != null);
+
+        fighter.Remove(rules.Layer("Dagger"));
+        fighter.Add(rules.Layer("Longsword"));
+
+        fighter.FeatureNames().Should().NotContain("Handaxe as a bonus attack", "a longsword is no light weapon");
+        fighter.FeatureNames().Should().NotContain("Two-Weapon Fighting");
+    }
+
     [Test]
     public void AbilityScoreImprovements()
     {
@@ -107,6 +166,9 @@ public class FighterTests
         Champion(3).Sheet["CriticalOn"].Should().Be(19, "Improved Critical");
         Champion(14).Sheet["CriticalOn"].Should().Be(19);
         Champion(15).Sheet["CriticalOn"].Should().Be(18, "Superior Critical");
+
+        Champion(14).FeatureNames().Should().Contain("Improved Critical").And.NotContain("Superior Critical");
+        Champion(15).FeatureNames().Should().Contain("Superior Critical").And.NotContain("Improved Critical", "Superior Critical takes its place");
     }
 
     [Test]
@@ -124,8 +186,12 @@ public class FighterTests
         champion.Sheet["Initiative"].Should().Be(4, "2 Dexterity + 2");
         champion.Sheet["Acrobatics"].Should().Be(4, "not proficient: 2 Dexterity + 2");
         champion.Sheet["Athletics"].Should().Be(6, "proficient, so nothing more: 3 Strength + 3 proficiency");
+        champion.Sheet["StrengthCheck"].Should().Be(5, "a check without a skill: 3 Strength + 2");
+        champion.DescriptionOf("Remarkable Athlete").Should().StartWith("You add 2, half your proficiency bonus rounded up,")
+            .And.EndWith("Your running long jump covers 3 more feet.");
 
         Champion(6).Sheet.Defines("RemarkableAthlete").Should().BeFalse("it waits for Fighter 7");
+        Champion(6).Sheet["StrengthCheck"].Should().Be(-5, "Strength 0, and nothing on top");
     }
 
     // Without Jack of All Trades: half of each proficiency bonus from 3 to 6, rounded up.
@@ -140,6 +206,9 @@ public class FighterTests
         champion.Set("Dexterity", 14);
 
         champion.Sheet["Initiative"].Should().Be(2 + half);
+        champion.Sheet["StrengthCheck"].Should().Be(2 + half);
+        champion.Sheet["DexterityCheck"].Should().Be(2 + half);
+        champion.Sheet["ConstitutionCheck"].Should().Be(-5 + half, "Constitution 0");
         champion.Sheet["Athletics"].Should().Be(2 + half);
         champion.Sheet["Acrobatics"].Should().Be(2 + half);
         champion.Sheet["SleightOfHand"].Should().Be(2 + half);
@@ -185,6 +254,7 @@ public class FighterTests
         champion.Set("Constitution", 16);
 
         champion.Sheet["SurvivorHealing"].Should().Be(8, "5 + 3 Constitution");
+        champion.DescriptionOf("Survivor").Should().StartWith("At the start of each of your turns you regain 8 hit points,");
     }
 
     [Test]
@@ -192,6 +262,20 @@ public class FighterTests
     {
         Fighter(1).DescriptionOf("Second Wind").Should().StartWith("As a bonus action, regain 1d10 + 1 hit points.");
         Fighter(4).DescriptionOf("Second Wind").Should().StartWith("As a bonus action, regain 1d10 + 4 hit points.");
+    }
+
+    // The texts say what the table of the Fighter gives at each level, as the values do.
+    [TestCase(5, "Extra Attack", "You can attack 2 times, instead of once, when you take the Attack action on your turn.")]
+    [TestCase(11, "Extra Attack", "You can attack 3 times, instead of once, when you take the Attack action on your turn.")]
+    [TestCase(20, "Extra Attack", "You can attack 4 times, instead of once, when you take the Attack action on your turn.")]
+    [TestCase(16, "Action Surge", "The number of uses between short or long rests is 1.")]
+    [TestCase(17, "Action Surge", "The number of uses between short or long rests is 2.")]
+    [TestCase(9, "Indomitable", "The number of uses between long rests is 1.")]
+    [TestCase(13, "Indomitable", "The number of uses between long rests is 2.")]
+    [TestCase(17, "Indomitable", "The number of uses between long rests is 3.")]
+    public void FeaturesSayTheirNumbers(int level, string feature, string text)
+    {
+        Fighter(level).DescriptionOf(feature).Should().EndWith(text);
     }
 
     private static Character Fighter(int level)

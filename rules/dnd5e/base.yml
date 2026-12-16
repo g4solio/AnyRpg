@@ -109,6 +109,12 @@ sheet:
 
   PassivePerception: 10 + Perception
 
+  # Strength, Dexterity and Constitution checks that use no skill, like a Strength check to force a door open.
+  # Half Proficiency raises them.
+  StrengthCheck: StrengthMod
+  DexterityCheck: DexterityMod
+  ConstitutionCheck: ConstitutionMod
+
 # What the rules ask of every character. The sheet lists the checks that do not hold.
 checks:
   Strength is at most 20: Strength <= StrengthMaximum

@@ -17,6 +17,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `feats.yml`: Grappler, the one feat of the SRD, in the group `Feat`. A class offers it in place of an Ability Score Improvement.
   It needs Strength 13 or higher: without it, the sheet lists it with the failed checks.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
+  Its level 18 brings astral projection, which Empty Body casts with ki.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
 - `classes/champion.yml`: the Fighter's martial archetype. It is in the group `Martial Archetype`, and its parts join with Fighter 3, 7, 10, 15 and 18.
@@ -65,9 +66,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside.
 - `equipment/weapons.yml`: the 37 weapons, in the groups `Simple Weapon` and `Martial Weapon`. Each is a layer the character has while it wields it:
   it says its properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
+  A light melee weapon says in a second feature the bonus attack of two-weapon fighting, while the character wields two of them.
   Also `Weapon Attacks`, which the base rules bring: what each kind of weapon adds to its attack and damage, and the unarmed strike.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
+- `tool-proficiencies.yml`: proficiency with each of the 17 artisan's tools and the 10 musical instruments, as layers a choice can offer.
+  They share the groups `Artisan's Tools Proficiency` and `Musical Instrument Proficiency`, and each says in its feature what it adds to a check.
 
 ## Making a character
 - Start from the layer `Base`. The player types in the six ability scores:
@@ -85,6 +89,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 |---|---|---|
 | First Class | `Base` | the group `First Class`: `Monk as first class`, `Fighter as first class`, and so on for each of the twelve classes |
 | Skills | each layer of the group `First Class` | two of the skills of that class; three for the Ranger, four for the Rogue, and any three for the Bard |
+| Tool or Instrument | `Monk as first class` | one of the groups `Artisan's Tools Proficiency` and `Musical Instrument Proficiency` |
 | Subrace | `Dwarf` | the group `Dwarf Subrace`: `Hill Dwarf` |
 | Subrace | `Elf` | the group `Elf Subrace`: `High Elf` |
 | Subrace | `Halfling` | the group `Halfling Subrace`: `Lightfoot` |
@@ -133,18 +138,24 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A skill of two words is one name: `AnimalHandling`, `SleightOfHand`. A layer of `Skill Expertise` gives the 2.
 - `AC`, worked out from `ArmorBase` as [Replacing a formula](../../docs/rule-files.md#replacing-a-formula) shows.
   `HP`, `Speed`, `Darkvision`, `Initiative`, `PassivePerception`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit.
+- `StrengthCheck`, `DexterityCheck` and `ConstitutionCheck`: a check of the ability that uses no skill. `HalfProficiency` adds to them.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races` and `Backgrounds` count the classes, the first classes, the races and the backgrounds.
-- `Weapons` counts the weapons wielded. `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
+- `Weapons` counts the weapons wielded, `MonkWeapons` those that are monk weapons, and `LightMeleeWeapons` those that are light melee weapons.
+  `MeleeWeaponInTwoHands` is 1 while a melee weapon can be held in two hands: a two-handed one, or a versatile one held alone, without a shield.
+  `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
   like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
 - What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
   `FinesseAttack` and `FinesseDamage`, `RangedAttack` and `RangedDamage`, and `MonkWeaponAttack` and `MonkWeaponDamage`, which the unarmed strike uses too.
   A finesse weapon takes those of a melee weapon where Strength is the better ability, else the Dexterity modifier,
   and a monk weapon those of a finesse weapon with Martial Arts, else those of a melee weapon: the attack and the damage use one ability.
   `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee weapon or an unarmed strike whose attack uses Strength.
-  `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield, else 0.
+  `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield
+  who wields no weapon but monk weapons, else 0.
   `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
+  `BonusAttackFinesseDamage` and `BonusAttackMonkWeaponDamage` are what the bonus attack of two-weapon fighting adds to its damage:
+  that of its kind, without the ability modifier where it is above 0, unless `TwoWeaponFighting` is 1, as the style of that name makes it.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
@@ -201,14 +212,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
   as does the Draconic Resilience of a sorcerer, so the better one counts.
 - Proficiencies that are not numbers: armor, tools, instruments and languages are only described in words.
-- Great Weapon Fighting, Protection and Two-Weapon Fighting: only described in words.
-- The bonus attack with a second light weapon: the sheet lists each weapon with its ability modifier on the damage,
-  which that attack adds only with Two-Weapon Fighting, or when it is negative.
+  The tool or instrument a monk picks is a layer, whose feature says what it adds to a check.
+- Great Weapon Fighting and Protection: only described in words. Each is listed while its weapon or its shield is held.
 - Hands: nothing checks how many weapons and shields a character holds, or that a two-handed weapon leaves no hand for a shield.
   The lance counts as held in one hand, as it is when mounted.
 - The properties of a weapon other than the ability it uses and the hands it takes, like range, reach and ammunition: only described in words, with `about`.
 - A thrown weapon has one line, its melee one, which adds the damage of a rage. Thrown, it makes a ranged attack, which a rage adds nothing to.
-- A monk who wields a weapon that is no monk weapon: the rules take Martial Arts away, and the sheet does not. Armor or a shield does take it away.
 - Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
 - Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
 - Things carried but not worn or wielded: only what is worn or wielded is a layer of the character.
@@ -216,5 +225,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
   Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
   the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
+  The Fighter and the Monk say their shorter lists in `Proficiencies` of their first level, and what only the first class adds apart:
+  the heavy armor of the Fighter, the tool or instrument of the Monk.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
-- Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.
+- Jack of All Trades on plain Intelligence, Wisdom and Charisma checks: the sheet has the plain checks of Strength, Dexterity and Constitution,
+  which Jack of All Trades and Remarkable Athlete raise, and of the other three abilities only the skills.

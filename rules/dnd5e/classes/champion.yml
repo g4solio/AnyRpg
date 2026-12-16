@@ -8,7 +8,10 @@ with:
     sheet:
       CriticalOn: { at_most: 19 }
     features:
-      Improved Critical: Your weapon attacks score a critical hit on a roll of 19 or 20.
+      # Superior Critical takes its place at level 15.
+      Improved Critical:
+        text: Your weapon attacks score a critical hit on a roll of 19 or 20.
+        if: FighterLevel < 15
 
   Fighter 7:
     # Jack of All Trades brings it too, and the better half counts.
@@ -19,7 +22,7 @@ with:
       RemarkableAthlete: ceiling(Proficiency / 2)
       HalfProficiency: { at_least: RemarkableAthlete }
     features:
-      Remarkable Athlete: You add half your proficiency bonus, rounded up, to Strength, Dexterity and Constitution checks you are not proficient in. Your running long jump covers as many more feet as your Strength modifier.
+      Remarkable Athlete: You add {RemarkableAthlete}, half your proficiency bonus rounded up, to Strength, Dexterity and Constitution checks that do not use your proficiency bonus already. Your running long jump covers {StrengthMod} more feet.
 
   Fighter 10:
     choose:
@@ -39,4 +42,4 @@ with:
     sheet:
       SurvivorHealing: 5 + ConstitutionMod
     features:
-      Survivor: At the start of each of your turns you regain 5 + your Constitution modifier hit points, if you have no more than half of your hit points left and at least 1.
+      Survivor: At the start of each of your turns you regain {SurvivorHealing} hit points, if you have no more than half of your hit points left and at least 1.

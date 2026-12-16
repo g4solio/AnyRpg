@@ -6,7 +6,7 @@ groups: Monastic Tradition
 with:
   Monk 3:
     features:
-      Open Hand Technique: When you hit with an attack from Flurry of Blows you can knock the target prone unless it succeeds on a Dexterity saving throw, push it up to 15 feet away unless it succeeds on a Strength saving throw, or stop it from taking reactions until the end of your next turn.
+      Open Hand Technique: When you hit with an attack from Flurry of Blows you can knock the target prone unless it succeeds on a DC {KiSaveDC} Dexterity saving throw, push it up to 15 feet away unless it succeeds on a DC {KiSaveDC} Strength saving throw, or stop it from taking reactions until the end of your next turn.
 
   Monk 6:
     sheet:
@@ -18,8 +18,8 @@ with:
     sheet:
       TranquilityDC: 8 + WisdomMod + Proficiency
     features:
-      Tranquility: At the end of a long rest you gain the effect of a Sanctuary spell, which lasts until your next long rest.
+      Tranquility: At the end of a long rest you gain the effect of a sanctuary spell with save DC {TranquilityDC}. It lasts until the start of your next long rest, unless it ends early as the spell can.
 
   Monk 17:
     features:
-      Quivering Palm: When you hit with an unarmed strike, spend 3 ki points to start vibrations that last as many days as your monk level. You can end them with an action and the target makes a Constitution saving throw, dropping to 0 hit points on a failure or taking 10d10 necrotic damage on a success.
+      Quivering Palm: When you hit with an unarmed strike, spend 3 ki points to start harmless vibrations in the target, which last {MonkLevel} days. While you are on the same plane you can end them with an action, and the target makes a DC {KiSaveDC} Constitution saving throw, dropping to 0 hit points on a failure or taking 10d10 necrotic damage on a success. Only one creature at a time can have them, and you can end them harmlessly at any time.

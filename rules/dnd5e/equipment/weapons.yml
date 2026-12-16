@@ -7,12 +7,20 @@
 # brings it: see weapon-proficiencies.yml.
 # A weapon held in one hand stacks, so a character can hold one in each hand. Each weapon adds 1 to Weapons:
 # Dueling, and a second hand on a versatile weapon, ask for it to be the only one.
+# A monk weapon adds 1 to MonkWeapons too: Martial Arts asks that every weapon is one.
+# A light melee weapon adds 1 to LightMeleeWeapons: with one in each hand, either can make the bonus attack
+# of two-weapon fighting, and says so in a line of its own.
 
 # What every character attacks with. The base rules bring it.
 name: Weapon Attacks
 sheet:
-  # How many weapons the character wields.
+  # How many weapons the character wields, how many of them are monk weapons, and how many are light melee weapons.
   Weapons: 0
+  MonkWeapons: 0
+  LightMeleeWeapons: 0
+  # 1 while a melee weapon can be held in two hands: a two-handed one, or a versatile one held alone, without a shield.
+  # Great Weapon Fighting reads it.
+  MeleeWeaponInTwoHands: 0
   # Proficiency with a kind of weapon: 0 none, 1 proficient.
   SimpleWeaponProficiency: 0
   MartialWeaponProficiency: 0
@@ -37,13 +45,18 @@ sheet:
   MonkWeaponDie: 0
   # What a melee weapon held in one hand adds to its damage while it is the only weapon. Dueling raises it.
   OneHandedDamage: 0
+  # The bonus attack of two-weapon fighting leaves the ability modifier out of its damage, where it is above 0,
+  # unless the Two-Weapon Fighting style raises TwoWeaponFighting to 1. A rage still adds to it.
+  TwoWeaponFighting: 0
+  BonusAttackFinesseDamage: FinesseDamage - if(TwoWeaponFighting == 1, 0, max(0, max(StrengthMod, DexterityMod)))
+  BonusAttackMonkWeaponDamage: MonkWeaponDamage - if(TwoWeaponFighting == 1, 0, max(0, if(MonkWeaponDie > 0, max(StrengthMod, DexterityMod), StrengthMod)))
 features:
   # A monk with Martial Arts strikes with its die instead: see Monk 1. Damage is never below 0.
   Unarmed Strike:
     text: "{signed(MeleeAttack + Proficiency)} to hit, {max(0, 1 + MeleeDamage)} bludgeoning damage."
     if: MonkWeaponDie == 0
 ---
-# Simple melee weapons. All but the greatclub are monk weapons.
+# Simple melee weapons. All but the greatclub, which is two-handed, are monk weapons.
 name: Club
 groups: Simple Weapon
 stacks: true
@@ -51,9 +64,14 @@ about:
   Properties: Light
 sheet:
   Weapons: 1
+  MonkWeapons: 1
+  LightMeleeWeapons: 1
   ClubProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Club: "{signed(MonkWeaponAttack + ClubProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} bludgeoning damage."
+  Club as a bonus attack:
+    text: "{signed(MonkWeaponAttack + ClubProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} bludgeoning damage."
+    if: LightMeleeWeapons == 2
 ---
 name: Dagger
 groups: Simple Weapon
@@ -62,9 +80,14 @@ about:
   Properties: Finesse, light, thrown (range 20/60)
 sheet:
   Weapons: 1
+  MonkWeapons: 1
+  LightMeleeWeapons: 1
   DaggerProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Dagger: "{signed(FinesseAttack + DaggerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(FinesseDamage + OneHandedDamage)} piercing damage."
+  Dagger as a bonus attack:
+    text: "{signed(FinesseAttack + DaggerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(BonusAttackFinesseDamage)} piercing damage."
+    if: LightMeleeWeapons == 2
 ---
 name: Greatclub
 groups: Simple Weapon
@@ -72,6 +95,7 @@ about:
   Properties: Two-handed
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1 }
   GreatclubProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Greatclub: "{signed(MeleeAttack + GreatclubProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage)} bludgeoning damage."
@@ -83,9 +107,14 @@ about:
   Properties: Light, thrown (range 20/60)
 sheet:
   Weapons: 1
+  MonkWeapons: 1
+  LightMeleeWeapons: 1
   HandaxeProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Handaxe: "{signed(MonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} slashing damage."
+  Handaxe as a bonus attack:
+    text: "{signed(MonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} slashing damage."
+    if: LightMeleeWeapons == 2
 ---
 name: Javelin
 groups: Simple Weapon
@@ -94,6 +123,7 @@ about:
   Properties: Thrown (range 30/120)
 sheet:
   Weapons: 1
+  MonkWeapons: 1
   JavelinProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Javelin: "{signed(MonkWeaponAttack + JavelinProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} piercing damage."
@@ -105,15 +135,21 @@ about:
   Properties: Light, thrown (range 20/60)
 sheet:
   Weapons: 1
+  MonkWeapons: 1
+  LightMeleeWeapons: 1
   LightHammerProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Light Hammer: "{signed(MonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} bludgeoning damage."
+  Light Hammer as a bonus attack:
+    text: "{signed(MonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} bludgeoning damage."
+    if: LightMeleeWeapons == 2
 ---
 name: Mace
 groups: Simple Weapon
 stacks: true
 sheet:
   Weapons: 1
+  MonkWeapons: 1
   MaceProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Mace: "{signed(MonkWeaponAttack + MaceProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} bludgeoning damage."
@@ -125,6 +161,8 @@ about:
   Properties: Versatile (1d8)
 sheet:
   Weapons: 1
+  MonkWeapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   QuarterstaffProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Quarterstaff: "{signed(MonkWeaponAttack + QuarterstaffProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} bludgeoning damage."
@@ -139,9 +177,14 @@ about:
   Properties: Light
 sheet:
   Weapons: 1
+  MonkWeapons: 1
+  LightMeleeWeapons: 1
   SickleProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Sickle: "{signed(MonkWeaponAttack + SickleProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} slashing damage."
+  Sickle as a bonus attack:
+    text: "{signed(MonkWeaponAttack + SickleProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} slashing damage."
+    if: LightMeleeWeapons == 2
 ---
 name: Spear
 groups: Simple Weapon
@@ -150,6 +193,8 @@ about:
   Properties: Thrown (range 20/60), versatile (1d8)
 sheet:
   Weapons: 1
+  MonkWeapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   SpearProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Spear: "{signed(MonkWeaponAttack + SpearProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} piercing damage."
@@ -209,6 +254,7 @@ about:
   Properties: Versatile (1d10)
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   BattleaxeProficiency: { at_least: MartialMeleeProficiency }
 features:
   Battleaxe: "{signed(MeleeAttack + BattleaxeProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} slashing damage."
@@ -231,6 +277,7 @@ about:
   Properties: Heavy, reach, two-handed
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1 }
   GlaiveProficiency: { at_least: MartialMeleeProficiency }
 features:
   Glaive: "{signed(MeleeAttack + GlaiveProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} slashing damage."
@@ -241,6 +288,7 @@ about:
   Properties: Heavy, two-handed
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1 }
   GreataxeProficiency: { at_least: MartialMeleeProficiency }
 features:
   Greataxe: "{signed(MeleeAttack + GreataxeProficiency * Proficiency)} to hit, 1d12{signed(MeleeDamage)} slashing damage."
@@ -251,6 +299,7 @@ about:
   Properties: Heavy, two-handed
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1 }
   GreatswordProficiency: { at_least: MartialMeleeProficiency }
 features:
   Greatsword: "{signed(MeleeAttack + GreatswordProficiency * Proficiency)} to hit, 2d6{signed(MeleeDamage)} slashing damage."
@@ -261,6 +310,7 @@ about:
   Properties: Heavy, reach, two-handed
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1 }
   HalberdProficiency: { at_least: MartialMeleeProficiency }
 features:
   Halberd: "{signed(MeleeAttack + HalberdProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} slashing damage."
@@ -283,6 +333,7 @@ about:
   Properties: Versatile (1d10)
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   LongswordProficiency: { at_least: MartialMeleeProficiency }
 features:
   Longsword: "{signed(MeleeAttack + LongswordProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} slashing damage."
@@ -296,6 +347,7 @@ about:
   Properties: Heavy, two-handed
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1 }
   MaulProficiency: { at_least: MartialMeleeProficiency }
 features:
   Maul: "{signed(MeleeAttack + MaulProficiency * Proficiency)} to hit, 2d6{signed(MeleeDamage)} bludgeoning damage."
@@ -315,6 +367,7 @@ about:
   Properties: Heavy, reach, two-handed
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1 }
   PikeProficiency: { at_least: MartialMeleeProficiency }
 features:
   Pike: "{signed(MeleeAttack + PikeProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} piercing damage."
@@ -337,9 +390,13 @@ about:
   Properties: Finesse, light
 sheet:
   Weapons: 1
+  LightMeleeWeapons: 1
   ScimitarProficiency: { at_least: MartialMeleeProficiency }
 features:
   Scimitar: "{signed(FinesseAttack + ScimitarProficiency * Proficiency)} to hit, 1d6{signed(FinesseDamage + OneHandedDamage)} slashing damage."
+  Scimitar as a bonus attack:
+    text: "{signed(FinesseAttack + ScimitarProficiency * Proficiency)} to hit, 1d6{signed(BonusAttackFinesseDamage)} slashing damage."
+    if: LightMeleeWeapons == 2
 ---
 name: Shortsword
 groups: Martial Weapon
@@ -348,9 +405,14 @@ about:
   Properties: Finesse, light
 sheet:
   Weapons: 1
+  MonkWeapons: 1
+  LightMeleeWeapons: 1
   ShortswordProficiency: { at_least: MartialMeleeProficiency }
 features:
   Shortsword: "{signed(FinesseAttack + ShortswordProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(FinesseDamage + OneHandedDamage)} piercing damage."
+  Shortsword as a bonus attack:
+    text: "{signed(FinesseAttack + ShortswordProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(BonusAttackFinesseDamage)} piercing damage."
+    if: LightMeleeWeapons == 2
 ---
 name: Trident
 groups: Martial Weapon
@@ -359,6 +421,7 @@ about:
   Properties: Thrown (range 20/60), versatile (1d8)
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   TridentProficiency: { at_least: MartialMeleeProficiency }
 features:
   Trident: "{signed(MeleeAttack + TridentProficiency * Proficiency)} to hit, 1d6{signed(MeleeDamage + OneHandedDamage)} piercing damage."
@@ -382,6 +445,7 @@ about:
   Properties: Versatile (1d10)
 sheet:
   Weapons: 1
+  MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   WarhammerProficiency: { at_least: MartialMeleeProficiency }
 features:
   Warhammer: "{signed(MeleeAttack + WarhammerProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} bludgeoning damage."
