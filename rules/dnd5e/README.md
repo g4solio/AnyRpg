@@ -37,9 +37,15 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
 - `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
+  Its proficiencies are those of Paladin 1, which a paladin taken as a later class has too; only the first class adds heavy armor.
 - `classes/oath-of-devotion.yml`: the Paladin's sacred oath. It is in the group `Sacred Oath`, and its parts join with Paladin 3, 5, 7, 9, 13, 15, 17 and 20.
   Those of Paladin 3, 5, 9, 13 and 17 bring its oath spells, two of each spell level from 1st to 5th, which the paladin always has prepared.
+  Its five tenets are facts about it, with `about`.
+  Also `Sacred Weapon`, the layer a paladin of devotion has while its weapon is sacred. It requires `Oath of Devotion`: without it, the sheet lists it with the failed checks.
 - `classes/ranger.yml`: the Ranger, levels 1 to 20, and `Ranger as first class`. It casts from level 2, like the Paladin.
+  Ranger 1 asks a ranger taken as a later class for one skill of its list.
+  Also the fourteen favored enemies and the seven favored terrains, in the groups `Favored Enemy` and `Favored Terrain`,
+  and `Camouflaged`, the layer a ranger has while it hides in plain sight. It requires `Ranger 10`.
 - `classes/hunter.yml`: the Ranger's archetype. It is in the group `Ranger Archetype`, and its parts join with Ranger 3, 7, 11 and 15. Each part asks for one of the options in the file, which are in the groups `Hunter's Prey`, `Defensive Tactics`, `Multiattack` and `Superior Hunter's Defense`.
 - `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`. Its levels 11, 13, 15 and 17 each ask for the spell of an arcanum.
   Also the three pact boons, in the group `Pact Boon`. The Pact of the Chain brings find familiar.
@@ -79,6 +85,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
+- Add `Sacred Weapon` when a paladin of devotion makes the weapon it holds sacred, and take it off when the minute is over.
+- Add `Camouflaged` while a ranger of level 10 stays still in its camouflage, and take it off when it moves or acts.
 - Answer the choices the layers ask:
 
 | Choice | Asked by | Offers |
@@ -96,6 +104,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
 | Fighting Style | `Paladin 2` | `Defense`, `Dueling`, `Great Weapon Fighting` and `Protection`, each followed by `Fighting Style` |
 | Fighting Style | `Ranger 2` | `Archery`, `Defense`, `Dueling` and `Two-Weapon`, each followed by `Fighting Style` |
+| Skill | `Ranger 1` | one of the skills of the Ranger, when it is not the first class; as the first class it asks for none |
+| Favored Enemy | `Ranger 1`, 6 and 14 | one of the group `Favored Enemy`: `Aberration Favored Enemy` to `Undead Favored Enemy`. `Humanoid Favored Enemy`, two races of humanoid, can be picked at each of the three |
+| Favored Terrain | `Ranger 1`, 6 and 10 | one of the group `Favored Terrain`: `Arctic Favored Terrain` to `Swamp Favored Terrain` |
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
 | Expertise | `Bard 3` and 10 | two of the group `Skill Expertise` |
 | Cantrips | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1` and `Wizard 1` | as many as the class knows, like `WizardCantrips`, of the group of the class, like `Wizard Cantrip` |
@@ -136,6 +147,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races` and `Backgrounds` count the classes, the first classes, the races and the backgrounds.
+  `RangerIsFirstClass` is 1 when the Ranger is the first class: Ranger 1 asks for a skill only when it is 0.
 - `Weapons` counts the weapons wielded. `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
   like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
 - What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
@@ -143,6 +155,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A finesse weapon takes those of a melee weapon where Strength is the better ability, else the Dexterity modifier,
   and a monk weapon those of a finesse weapon with Martial Arts, else those of a melee weapon: the attack and the damage use one ability.
   `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee weapon or an unarmed strike whose attack uses Strength.
+  `Sacred Weapon` adds `SacredWeaponBonus` to the attack of every kind while one weapon is wielded, so it is on the line of that weapon.
+  The unarmed strike of anybody without Martial Arts holds no weapon: it attacks with `StrengthMod` alone.
   `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield, else 0.
   `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
@@ -151,8 +165,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `RageUses`, `RageDamage`, `BrutalCriticalDice`, `IntimidatingPresenceDC` and `SneakAttackDice`,
   `BardicInspirationDie`, `BardicInspirationUses`, `SongOfRestDie`, `JackOfAllTrades`, `HalfProficiency` (the better of `JackOfAllTrades` and `RemarkableAthlete`),
   `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `SorceryPoints`,
-  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`,
-  `FavoredEnemies` and `FavoredTerrains`.
+  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses` and `SacredWeaponBonus`.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
   A value named `Die` is the sides of one die: `BardicInspirationDie` 8 is a d8, like `MartialArtsDie`.
 - What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon.
@@ -177,7 +190,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The same holds for the circle spells of a druid of the land, which depend on the land it chooses,
   for the spells of any level, cantrips too, that a bard learns with Magical Secrets,
   for the spells a wizard chooses for Spell Mastery and Signature Spells,
-  and for what a ranger and a druid of the land choose in words: favored enemies, favored terrains, the land.
+  and for the land a druid of the land chooses, in words.
   The choice of spells of a bard asks for every spell it knows from the bard list, those of Magical Secrets too.
 - A warlock with another class that casts: the rules let it spend either kind of slot on the spells of both. The sheet has the two kinds apart.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
@@ -210,10 +223,14 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - A thrown weapon has one line, its melee one, which adds the damage of a rage. Thrown, it makes a ranged attack, which a rage adds nothing to.
 - A monk who wields a weapon that is no monk weapon: the rules take Martial Arts away, and the sheet does not. Armor or a shield does take it away.
 - Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
-- Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
+- Sacred Weapon with a weapon in each hand: the sheet cannot tell which one is sacred, so neither line adds the bonus, and the feature says it.
+  A monk who holds the sacred weapon gets the bonus on the unarmed strike of Martial Arts too.
+- Improved Divine Smite: its 1d8 radiant damage is only described in words, not on the lines of the melee weapons.
+- Which two races of humanoid a ranger chooses as a favored enemy, and the language each favored enemy teaches it: only in words.
 - Things carried but not worn or wielded: only what is worn or wielded is a layer of the character.
 - Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
 - Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
+  The Paladin and the Ranger say it: the Paladin gives heavy armor only as the first class, and the Ranger asks for one skill as a later class.
   Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
   the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.

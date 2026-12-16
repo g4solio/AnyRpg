@@ -12,6 +12,8 @@ sheet:
   HP: 4
   StrengthSaveProficiency: { at_least: 1 }
   DexteritySaveProficiency: { at_least: 1 }
+  # Ranger 1 asks for one skill only of a ranger taken as a later class.
+  RangerIsFirstClass: { at_least: 1 }
 choose:
   Skills:
     pick: 3
@@ -24,8 +26,6 @@ choose:
       - Perception Proficiency
       - Stealth Proficiency
       - Survival Proficiency
-features:
-  Proficiencies: Light and medium armor, and shields. Simple and martial weapons.
 ---
 name: Ranger
 # A ranger casts from level 2, and only half its levels count for the spell slots: level 2 says how.
@@ -38,15 +38,36 @@ levels:
       Classes: 1
       # Hit die d10: 6 (the fixed value) for each level.
       HP: 6 * RangerLevel
-      # How many kinds of enemy and of terrain the ranger has chosen. Each grows at the levels that say so.
-      FavoredEnemies: { at_least: 1 }
-      FavoredTerrains: { at_least: 1 }
+      # 1 when the Ranger is the first class: see Ranger as first class.
+      RangerIsFirstClass: 0
     checks:
       Ranger with another class needs Dexterity 13 and Wisdom 13:
         Classes <= 1 or (Dexterity >= 13 and Wisdom >= 13)
+    choose:
+      # A ranger taken as a later class picks one skill of the list. As the first class it picks three, and this asks for none.
+      Skill:
+        pick: 1 - RangerIsFirstClass
+        from:
+          - Animal Handling Proficiency
+          - Athletics Proficiency
+          - Insight Proficiency
+          - Investigation Proficiency
+          - Nature Proficiency
+          - Perception Proficiency
+          - Stealth Proficiency
+          - Survival Proficiency
+      # Levels 6 and 14 ask for one more favored enemy, levels 6 and 10 for one more favored terrain.
+      Favored Enemy:
+        pick: 1
+        from: Favored Enemy
+      Favored Terrain:
+        pick: 1
+        from: Favored Terrain
     features:
-      Favored Enemy: The number of your favored enemies is {FavoredEnemies}. Each is a kind of creature, like beasts or undead, or two races of humanoid. You have advantage on Wisdom (Survival) checks to track them and on Intelligence checks to recall what is known of them, and you learn one language that they speak.
-      Natural Explorer: The number of your favored terrains is {FavoredTerrains}. Your proficiency bonus is doubled on Intelligence and Wisdom checks about such a terrain, with a skill you are proficient in. After an hour of travel in one, difficult terrain does not slow your group, only magic makes it lose its way, you stay alert to danger while you do something else, you move stealthily at a normal pace when alone, you find twice as much food, and you learn the number, the size and the age of the tracks you follow.
+      # As the first class or a later one: the lists are the same.
+      Proficiencies: Light and medium armor, and shields. Simple and martial weapons.
+      Favored Enemy: You choose a favored enemy at levels 1, 6 and 14, a kind of creature or two races of humanoid. You have advantage on Wisdom (Survival) checks to track your favored enemies and on Intelligence checks to recall what is known of them. With each one you also learn a language it speaks, if it speaks any.
+      Natural Explorer: You choose a favored terrain at levels 1, 6 and 10. Your proficiency bonus is doubled on Intelligence and Wisdom checks about such a terrain, with a skill you are proficient in. After an hour of travel in one, difficult terrain does not slow your group, only magic makes it lose its way, you stay alert to danger while you do something else, you move stealthily at a normal pace when alone, you find twice as much food, and you learn the number, the size and the age of the tracks you follow.
 
   2:
     requires: Ranger 1
@@ -77,7 +98,7 @@ levels:
         from: Ranger Spell List
     features:
       Fighting Style: You adopt one style of fighting as your specialty.
-      Spellcasting: You cast ranger spells with Wisdom. Your spell save DC is {RangerSpellSaveDC} and your spell attack bonus is {RangerSpellAttack}. You know {RangerSpellsKnown} ranger spells. When you gain a ranger level you can replace one spell you know with another.
+      Spellcasting: You cast ranger spells with Wisdom. Your spell save DC is {RangerSpellSaveDC} and your spell attack bonus is {RangerSpellAttack}. You know {RangerSpellsKnown} ranger spells, of levels you have spell slots for. When you gain a ranger level you can replace one spell you know with another of such a level.
 
   3:
     requires: Ranger 2
@@ -114,9 +135,13 @@ levels:
 
   6:
     requires: Ranger 5
-    sheet:
-      FavoredEnemies: { at_least: 2 }
-      FavoredTerrains: { at_least: 2 }
+    choose:
+      Favored Enemy:
+        pick: 1
+        from: Favored Enemy
+      Favored Terrain:
+        pick: 1
+        from: Favored Terrain
 
   7:
     requires: Ranger 6
@@ -144,10 +169,12 @@ levels:
 
   10:
     requires: Ranger 9
-    sheet:
-      FavoredTerrains: { at_least: 3 }
+    choose:
+      Favored Terrain:
+        pick: 1
+        from: Favored Terrain
     features:
-      Hide in Plain Sight: You spend 1 minute making camouflage from what nature offers. While you stay still against a solid surface, you have +10 on Dexterity (Stealth) checks. You make it again after you move or take an action or a reaction.
+      Hide in Plain Sight: You spend 1 minute making camouflage from what nature offers. While you stay still against a solid surface at least as tall and wide as you, you have +10 on Dexterity (Stealth) checks. You make it again after you move or take an action or a reaction.
 
   11:
     requires: Ranger 10
@@ -174,8 +201,10 @@ levels:
 
   14:
     requires: Ranger 13
-    sheet:
-      FavoredEnemies: { at_least: 3 }
+    choose:
+      Favored Enemy:
+        pick: 1
+        from: Favored Enemy
     features:
       Vanish: You can Hide as a bonus action. Nobody tracks you without magic, unless you choose to leave a trail.
 
@@ -223,4 +252,122 @@ levels:
   20:
     requires: Ranger 19
     features:
-      Foe Slayer: Once on each of your turns, you add {WisdomMod} to the attack roll or the damage roll of an attack against a favored enemy.
+      Foe Slayer: Once on each of your turns, you add {WisdomMod} to the attack roll or the damage roll of an attack against a favored enemy. You can choose after the roll, before its effects.
+---
+# A ranger hidden in plain sight: the player adds it once the camouflage is made and the ranger stays still
+# against a solid surface, and takes it off when the ranger moves, or takes an action or a reaction.
+name: Camouflaged
+requires: Ranger 10
+sheet:
+  Stealth: { add: 10 }
+features:
+  Camouflage: Your Dexterity (Stealth) checks add 10 while you stay where you are. Moving, an action or a reaction ends it.
+---
+# The favored enemies a ranger chooses from at levels 1, 6 and 14, as layers the choices of Favored Enemy offer.
+name: Aberration Favored Enemy
+groups: Favored Enemy
+features:
+  Aberrations: Your favored enemies include the aberrations, alien beings like the aboleth and the otyugh.
+---
+name: Beast Favored Enemy
+groups: Favored Enemy
+features:
+  Beasts: Your favored enemies include the beasts, the animals of the natural world, like wolves, bears and giant spiders.
+---
+name: Celestial Favored Enemy
+groups: Favored Enemy
+features:
+  Celestials: Your favored enemies include the celestials, beings of the Upper Planes, like angels and unicorns.
+---
+name: Construct Favored Enemy
+groups: Favored Enemy
+features:
+  Constructs: Your favored enemies include the constructs, things made and given life, like golems and animated armor.
+---
+name: Dragon Favored Enemy
+groups: Favored Enemy
+features:
+  Dragons: Your favored enemies include the dragons, like the true dragons and the wyverns.
+---
+name: Elemental Favored Enemy
+groups: Favored Enemy
+features:
+  Elementals: Your favored enemies include the elementals, beings of the elemental planes, like fire elementals and djinn.
+---
+name: Fey Favored Enemy
+groups: Favored Enemy
+features:
+  Fey: Your favored enemies include the fey, magical beings close to nature, like dryads and satyrs.
+---
+name: Fiend Favored Enemy
+groups: Favored Enemy
+features:
+  Fiends: Your favored enemies include the fiends, beings of the Lower Planes, like demons and devils.
+---
+name: Giant Favored Enemy
+groups: Favored Enemy
+features:
+  Giants: Your favored enemies include the giants, like hill giants, ogres and trolls.
+---
+name: Humanoid Favored Enemy
+groups: Favored Enemy
+# Two other races each time: the races themselves are only in words.
+stacks: true
+features:
+  Humanoids: Your favored enemies include two races of humanoid of your choice, like goblins and orcs.
+---
+name: Monstrosity Favored Enemy
+groups: Favored Enemy
+features:
+  Monstrosities: Your favored enemies include the monstrosities, monsters of none of the other kinds, like owlbears and minotaurs.
+---
+name: Ooze Favored Enemy
+groups: Favored Enemy
+features:
+  Oozes: Your favored enemies include the oozes, shapeless creatures like the gelatinous cube and the black pudding.
+---
+name: Plant Favored Enemy
+groups: Favored Enemy
+features:
+  Plants: Your favored enemies include the plants, plant creatures and fungi like the shambling mound and the shrieker.
+---
+name: Undead Favored Enemy
+groups: Favored Enemy
+features:
+  Undead: Your favored enemies include the undead, like zombies, ghosts and vampires.
+---
+# The favored terrains a ranger chooses from at levels 1, 6 and 10, as layers the choices of Favored Terrain offer.
+name: Arctic Favored Terrain
+groups: Favored Terrain
+features:
+  Arctic: Your favored terrains include the arctic.
+---
+name: Coast Favored Terrain
+groups: Favored Terrain
+features:
+  Coast: Your favored terrains include coasts.
+---
+name: Desert Favored Terrain
+groups: Favored Terrain
+features:
+  Desert: Your favored terrains include deserts.
+---
+name: Forest Favored Terrain
+groups: Favored Terrain
+features:
+  Forest: Your favored terrains include forests.
+---
+name: Grassland Favored Terrain
+groups: Favored Terrain
+features:
+  Grassland: Your favored terrains include grasslands.
+---
+name: Mountain Favored Terrain
+groups: Favored Terrain
+features:
+  Mountain: Your favored terrains include mountains.
+---
+name: Swamp Favored Terrain
+groups: Favored Terrain
+features:
+  Swamp: Your favored terrains include swamps.
