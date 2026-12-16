@@ -4,6 +4,9 @@
 # Every armor raises ArmorBase to its own number. The base rules do the same without armor,
 # so the best way that applies wins, and two armors worn by mistake count as the better one.
 # Each armor adds 1 to Armors, so the sheet lists such a mistake with the checks that fail: see equipment.yml.
+# An armor of metal raises WearingMetal, which a druid checks.
+# An armor that slows or hinders Stealth does neither while WearingMithral is 1: Mithral Armor raises it, in magic-items.yml.
+# Such an armor starts it at 0 itself, since a monster wears armor and has no Equipment.
 #
 # Each says what it costs, what it weighs, and how long it takes to put on (don) and to take off (doff).
 # Help halves the time to take it off. Worn without proficiency in its kind, it says what that costs.
@@ -86,6 +89,7 @@ about:
   Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  WearingMetal: { at_least: 1 }
   Armors: 1
   ArmorBase:
     at_least: 13 + min(DexterityMod, 2)
@@ -103,11 +107,15 @@ about:
   Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  WearingMetal: { at_least: 1 }
+  WearingMithral: 0
   Armors: 1
   ArmorBase:
     at_least: 14 + min(DexterityMod, 2)
 features:
-  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Stealth Disadvantage:
+    text: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+    if: WearingMithral == 0
   Without Proficiency:
     text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: MediumArmorProficiency == 0
@@ -121,6 +129,7 @@ about:
   Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  WearingMetal: { at_least: 1 }
   Armors: 1
   ArmorBase:
     at_least: 14 + min(DexterityMod, 2)
@@ -138,11 +147,15 @@ about:
   Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  WearingMetal: { at_least: 1 }
+  WearingMithral: 0
   Armors: 1
   ArmorBase:
     at_least: 15 + min(DexterityMod, 2)
 features:
-  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Stealth Disadvantage:
+    text: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+    if: WearingMithral == 0
   Without Proficiency:
     text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: MediumArmorProficiency == 0
@@ -158,10 +171,14 @@ about:
 sheet:
   WearingArmor: { at_least: 1 }
   WearingHeavyArmor: { at_least: 1 }
+  WearingMetal: { at_least: 1 }
+  WearingMithral: 0
   Armors: 1
   ArmorBase: { at_least: 14 }
 features:
-  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Stealth Disadvantage:
+    text: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+    if: WearingMithral == 0
   Without Proficiency:
     text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: HeavyArmorProficiency == 0
@@ -176,11 +193,15 @@ about:
 sheet:
   WearingArmor: { at_least: 1 }
   WearingHeavyArmor: { at_least: 1 }
+  WearingMetal: { at_least: 1 }
+  WearingMithral: 0
   Armors: 1
   ArmorBase: { at_least: 16 }
-  Speed: { add: -10, if: Strength < 13 and SlowedByHeavyArmor == 1 }
+  Speed: { add: -10, if: Strength < 13 and SlowedByHeavyArmor == 1 and WearingMithral == 0 }
 features:
-  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Stealth Disadvantage:
+    text: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+    if: WearingMithral == 0
   Without Proficiency:
     text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: HeavyArmorProficiency == 0
@@ -195,11 +216,15 @@ about:
 sheet:
   WearingArmor: { at_least: 1 }
   WearingHeavyArmor: { at_least: 1 }
+  WearingMetal: { at_least: 1 }
+  WearingMithral: 0
   Armors: 1
   ArmorBase: { at_least: 17 }
-  Speed: { add: -10, if: Strength < 15 and SlowedByHeavyArmor == 1 }
+  Speed: { add: -10, if: Strength < 15 and SlowedByHeavyArmor == 1 and WearingMithral == 0 }
 features:
-  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Stealth Disadvantage:
+    text: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+    if: WearingMithral == 0
   Without Proficiency:
     text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: HeavyArmorProficiency == 0
@@ -214,11 +239,15 @@ about:
 sheet:
   WearingArmor: { at_least: 1 }
   WearingHeavyArmor: { at_least: 1 }
+  WearingMetal: { at_least: 1 }
+  WearingMithral: 0
   Armors: 1
   ArmorBase: { at_least: 18 }
-  Speed: { add: -10, if: Strength < 15 and SlowedByHeavyArmor == 1 }
+  Speed: { add: -10, if: Strength < 15 and SlowedByHeavyArmor == 1 and WearingMithral == 0 }
 features:
-  Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Stealth Disadvantage:
+    text: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+    if: WearingMithral == 0
   Without Proficiency:
     text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: HeavyArmorProficiency == 0

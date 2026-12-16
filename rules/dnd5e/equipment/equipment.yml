@@ -17,6 +17,10 @@ sheet:
   ShieldProficiency: 0
   # How many suits of armor are worn: each adds 1. Two count as the better one, but the rules allow only one.
   Armors: 0
+  # 1 while the armor worn is made of metal: a druid wears none. A shield says nothing of its metal.
+  WearingMetal: 0
+  # What an item adds to every ability check, also those the sheet has no line for: the checks with a tool, and those of a race.
+  AbilityCheckBonus: 0
   # How many hands the weapons and the shield take: one each, two for a two-handed weapon.
   # Gear, a tool or a focus held in a hand does not count.
   Hands: 0

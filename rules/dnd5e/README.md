@@ -278,6 +278,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
   `Small` is 1 for a Small creature. `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take.
+  `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: an armor that slows or hinders Stealth reads it, and starts it at 0.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
   `BarbarianIsFirstClass`, `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
   These start at 0 with the first level of their class.
@@ -318,6 +319,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A value named `Die` is the sides of one die: `BardicInspirationDie` 8 is a d8, like `MartialArtsDie`.
 - What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon,
   and `HighElfSpellSaveDC` and `HighElfSpellAttack`, for the cantrip of the High Elf.
+  `TieflingSpellSaveDC` is the Tiefling's, for its hellish rebuke, and what the items add to a spell save DC counts for it too.
 - What a character casts with: `CasterLevel`, its levels in the classes that cast, and `SpellSlots1` to `SpellSlots9`,
   the slots of each spell level, which follow it. They belong to no class by name.
   The Bard, the Cleric, the Druid, the Sorcerer and the Wizard count every level in `CasterLevel`.
@@ -335,6 +337,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `SorcererWarlockOrWizard` is 1 for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
   `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts, and of the cantrip of a high elf.
   `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. Only a character with such an item has these values.
+  `AbilityCheckBonus`, which every character has, is what the items add to every ability check without a value of its own: the line of each tool, Stonecunning and Artificer's Lore read it.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
   of experience points, which `Experience Points` follows, and `XP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
   `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other.
@@ -370,7 +373,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Magical Secrets and Additional Magical Secrets offer what the bard can cast now: answered again at a higher bard level,
   they can take a spell of a higher level, from any class. The rules keep a spell of a level the bard could cast when it learned it,
   and let a bard swap a spell it knows only for one of the bard list.
-- The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
+- The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells are not on its sheet.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
   An armor worn without proficiency does not stop the spells of the sheet either.
@@ -415,7 +418,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Trade goods, food, drink, lodging and services: the player pays for them, and they leave nothing on the sheet. A lifestyle is a layer.
 - The bonus of a magic weapon, like that of a weapon +1 or a holy avenger, and the damage it deals more, like the fire of a flame tongue:
   only described in words, in a feature of the item. The line of the weapon does not add it.
-- Mithral armor: the armor picked still lists its Stealth Disadvantage, next to the feature of the mithral, which says that it does not hold.
 - The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
   The rules keep it after the armor comes off, until remove curse or similar magic ends it.
 - The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
@@ -425,7 +427,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   whose cards can destroy the magic items the character wears or carries, give or take experience, or raise a score past 20.
 - The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
   they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
-- A druid in armor or with a shield of metal: nothing checks it. The `Proficiencies` of Druid 1 say in words that it wears none.
+- A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.
 - Multiclassing: the first class is the one the player picks. It requires the first level of its class, and nothing asks that the level came first.
   The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.

@@ -61,6 +61,8 @@ levels:
       DruidCantrips: 2
     checks:
       Druid with another class needs Wisdom 13: Classes <= 1 or Wisdom >= 13
+      # Druids will not wear armor made of metal. Whether a shield is, no value says: the Proficiencies say it in words.
+      A druid wears no metal: WearingMetal == 0
     # The druid spell list, which Spells offers: the spells of 1st level here, and those of each higher level
     # at the druid level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
     adds_to:

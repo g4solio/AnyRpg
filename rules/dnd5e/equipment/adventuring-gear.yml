@@ -490,7 +490,7 @@ about:
   Cost: 4 gp
   Weight: 35 lb
 features:
-  Portable Ram: You have +4 on the Strength check to break down a door with it, and advantage too while another creature helps you.
+  Portable Ram: You have {signed(StrengthCheck + 4)} on the Strength check to break down a door with it, and advantage too while another creature helps you.
 ---
 name: Rations
 groups: Adventuring Gear
