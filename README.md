@@ -60,7 +60,7 @@ and say with checks what the rules ask of the character. A class is written leve
 | [src/MyRpg.Cli](src/MyRpg.Cli) | The console program `myrpg`: it prints the sheet of a character kept in a file. |
 | [rules/dnd5e](rules/dnd5e) | The one rulebook written so far: parts of D&D 5e from the SRD. Its [README](rules/dnd5e/README.md) says what it holds and what it does not model yet. |
 | [rules/couriers](rules/couriers) | A second, tiny rulebook: the courier game of the wiki tutorial, with no classes, no levels and no ability modifiers. Its [README](rules/couriers/README.md) says what it holds. |
-| [characters/dnd5e](characters/dnd5e) | A sample character for the D&D rules, kept in a file. |
+| [characters/dnd5e](characters/dnd5e) | A sample character for the D&D rules, kept in a file, and in [monsters](characters/dnd5e/monsters) a file for each monster of the rules. |
 | [tests/MyRpg.Tests](tests/MyRpg.Tests) | The tests of the engine, of the console program, and of the D&D rules as they ship. |
 
 ## Print a sheet

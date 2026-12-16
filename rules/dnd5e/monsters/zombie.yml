@@ -1,0 +1,25 @@
+# The Zombie of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+name: Zombie
+brings: Medium
+about:
+  Type: Medium undead
+  Alignment: neutral evil
+  Damage Immunities: poison
+  Condition Immunities: poisoned
+  Languages: understands the languages it knew in life, and cannot speak
+sheet:
+  Monsters: 1
+  CR: 0.25
+  HitDice: 3
+  Strength: 13
+  Dexterity: 6
+  Constitution: 16
+  Intelligence: 3
+  Wisdom: 6
+  Charisma: 5
+  Speed: 20
+  Darkvision: 60
+  WisdomSaveProficiency: { at_least: 1 }
+features:
+  Undead Fortitude: When damage drops it to 0 hit points, it makes a Constitution saving throw against DC 5 + the damage taken, and on a success it has 1 hit point instead. Radiant damage and a critical hit give it no saving throw.
+  Slam: "{signed(StrengthMod + Proficiency)} to hit, 1d6{signed(StrengthMod)} bludgeoning damage."
