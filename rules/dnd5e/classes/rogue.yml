@@ -220,15 +220,8 @@ levels:
     features:
       Stroke of Luck: You can turn an attack that misses a target in range into a hit, or treat the d20 of an ability check you fail as a 20. Once per short or long rest.
 ---
-# Proficiency with thieves' tools, which Rogue 1 brings. Like a skill: 0 none, 1 proficient, 2 expertise.
-# ThievesTools is what a check with them adds: picking a lock and disarming a trap are Dexterity checks.
-name: Thieves' Tools Proficiency
-sheet:
-  ThievesToolsProficiency: { at_least: 1 }
-  ThievesTools: DexterityMod + ThievesToolsProficiency * Proficiency
----
-# Expertise with thieves' tools, which the Rogue can pick in place of a skill.
-# It requires the proficiency, like the expertise in a skill.
+# Expertise with thieves' tools, which the Rogue can pick in place of a skill. Like the expertise in a skill,
+# it requires the proficiency and doubles it: the line of the thieves' tools says what that adds, see equipment/tools.yml.
 name: Thieves' Tools Expertise
 requires: Thieves' Tools Proficiency
 sheet:

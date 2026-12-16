@@ -31,7 +31,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`, but Deep Speech, which is not written.
   Each is named with `Language`, like `Halfling Language`, since `Halfling` is a race.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
-  Its level 18 brings astral projection, which Empty Body casts with ki.
+  Its level 7 brings `Evasion`, the layer the Rogue brings and the Hunter can pick too, and its level 18 astral projection, which Empty Body casts with ki.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
 - `classes/champion.yml`: the Fighter's martial archetype. It is in the group `Martial Archetype`, and its parts join with Fighter 3, 7, 10, 15 and 18.
@@ -174,7 +174,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Musical Instruments | `Bard as first class` | three of the group `Musical Instrument Proficiency` |
 | Skill, Musical Instrument | `Bard 1`, when the Bard is not the first class | one of the group `Skill Proficiency`, and one of the group `Musical Instrument Proficiency` |
 | Tool or Instrument | `Monk as first class` | one of the groups `Artisan's Tools Proficiency` and `Musical Instrument Proficiency` |
-| Skill | `Rogue 1`, when the Rogue is not the first class | one of the eleven skills of the Rogue |
+| Skill | `Ranger 1` and `Rogue 1`, when that class is not the first class | one of the skills of that class |
 | Subrace | `Dwarf` | the group `Dwarf Subrace`: `Hill Dwarf` |
 | Subrace | `Elf` | the group `Elf Subrace`: `High Elf` |
 | Subrace | `Halfling` | the group `Halfling Subrace`: `Lightfoot` |
@@ -189,7 +189,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
 | Fighting Style | `Paladin 2` | `Defense`, `Dueling`, `Great Weapon Fighting` and `Protection`, each followed by `Fighting Style` |
 | Fighting Style | `Ranger 2` | `Archery`, `Defense`, `Dueling` and `Two-Weapon`, each followed by `Fighting Style` |
-| Skill | `Ranger 1` | one of the skills of the Ranger, when it is not the first class; as the first class it asks for none |
 | Favored Enemy | `Ranger 1`, 6 and 14 | one of the group `Favored Enemy`: `Aberration Favored Enemy` to `Undead Favored Enemy`. `Humanoid Favored Enemy`, two races of humanoid, can be picked at each of the three |
 | Favored Terrain | `Ranger 1`, 6 and 10 | one of the group `Favored Terrain`: `Arctic Favored Terrain` to `Swamp Favored Terrain` |
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
@@ -257,8 +256,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The saving throws `StrengthSave` to `CharismaSave`, with `StrengthSaveProficiency` to `CharismaSaveProficiency`: 0 not proficient, 1 proficient.
 - The skills `Acrobatics` to `Survival`, with `AcrobaticsProficiency` to `SurvivalProficiency`: 0 none, 1 proficient, 2 expertise.
   A skill of two words is one name: `AnimalHandling`, `SleightOfHand`. A layer of `Skill Expertise` gives the 2.
-- `ThievesTools`, what a Dexterity check with thieves' tools adds, to pick a lock or disarm a trap, with `ThievesToolsProficiency`: 0 none, 1 proficient, 2 expertise.
-  Only a character with the proficiency has them.
 - `AC`, worked out from `ArmorBase` as [Replacing a formula](../../docs/rule-files.md#replacing-a-formula) shows.
   `HP`, `Speed`, `Darkvision`, `Initiative`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit.
 - The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill.

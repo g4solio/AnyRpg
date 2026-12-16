@@ -121,8 +121,9 @@ levels:
 
   7:
     requires: Monk 6
+    # The layer the Rogue brings and the Hunter can pick too, in hunter.yml: a character who is both has it once.
+    brings: Evasion
     features:
-      Evasion: When an effect lets you make a Dexterity saving throw to take half damage, you take none on a success and half on a failure.
       Stillness of Mind: Use your action to end one effect on yourself that is causing you to be charmed or frightened.
 
   8:

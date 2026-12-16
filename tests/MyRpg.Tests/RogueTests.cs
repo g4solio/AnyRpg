@@ -97,7 +97,7 @@ public class RogueTests
         rogue.Sheet["Stealth"].Should().Be(7, "3 Dexterity + 2 * 2 proficiency");
         rogue.Sheet["Acrobatics"].Should().Be(5, "proficient only: 3 Dexterity + 2 proficiency");
         rogue.Sheet["ThievesToolsProficiency"].Should().Be(2);
-        rogue.Sheet["ThievesTools"].Should().Be(7, "3 Dexterity + 2 * 2 proficiency");
+        rogue.With(rules, "Thieves' Tools").DescriptionOf("Thieves' Tools").Should().Be("+7 to pick a lock or disarm a trap.", "3 Dexterity + 2 * 2 proficiency");
         rogue.FailedChecks().Should().BeEmpty();
     }
 
@@ -108,7 +108,8 @@ public class RogueTests
         rogue.Set("Dexterity", 16);
 
         rogue.Sheet["ThievesToolsProficiency"].Should().Be(1, "every rogue is proficient with thieves' tools");
-        rogue.Sheet["ThievesTools"].Should().Be(5, "3 Dexterity + 2 proficiency, to pick a lock or disarm a trap");
+        rogue.With(TestRulebook.Dnd5e(), "Thieves' Tools").DescriptionOf("Thieves' Tools")
+            .Should().Be("+5 to pick a lock or disarm a trap.", "3 Dexterity + 2 proficiency");
     }
 
     [Test]
@@ -203,10 +204,11 @@ public class RogueTests
         character.Choose(skill, rules.Layer("Stealth Proficiency"));
 
         character.Sheet["StealthProficiency"].Should().Be(1);
-        character.Sheet["ThievesTools"].Should().Be(4, "2 Dexterity + 2 proficiency");
+        character.Sheet["ThievesToolsProficiency"].Should().Be(1);
+        character.With(rules, "Thieves' Tools").DescriptionOf("Thieves' Tools").Should().Be("+4 to pick a lock or disarm a trap.", "2 Dexterity + 2 proficiency");
         character.Sheet["DexteritySaveProficiency"].Should().Be(0, "the saving throws come only with the first class");
         character.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
-            .Should().Equal("Fighter as first class", "Rogue 1");
+            .Should().Equal("Fighter 1", "Rogue 1");
         character.Sheet.Features.Single(feature => feature.Source == "Rogue 1" && feature.Name == "Proficiencies").Description
             .Should().Be("Light armor. Thieves' tools. One of the Rogue's skills.", "no weapons");
     }

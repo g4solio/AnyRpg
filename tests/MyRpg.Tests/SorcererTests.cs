@@ -197,7 +197,7 @@ public class SorcererTests
     [Test]
     public void DragonAncestorGivesDraconic()
     {
-        DraconicSorcerer(1).DescriptionOf("Languages").Should().Be("Draconic.");
+        DraconicSorcerer(1).DescriptionOf("Draconic").Should().Be("You speak, read and write Draconic.");
     }
 
     [Test]

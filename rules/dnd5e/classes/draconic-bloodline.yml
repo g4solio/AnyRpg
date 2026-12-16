@@ -5,6 +5,8 @@ name: Draconic Bloodline
 groups: Sorcerous Origin
 with:
   Sorcerer 1:
+    # Draconic, the language: a dragonborn sorcerer has it once.
+    brings: Draconic Language
     sheet:
       # Draconic Resilience: one hit point more for each sorcerer level, and scales in place of armor.
       HP: SorcererLevel
@@ -17,8 +19,6 @@ with:
         from: Dragon Ancestor
     features:
       Dragon Ancestor: You choose the kind of dragon you descend from, which gives the damage type of your later features. When you make a Charisma check to deal with dragons, your proficiency bonus is doubled if it applies to the check.
-      # Named as a race names its languages, so that the sheet lists every language under one name.
-      Languages: Draconic.
       Draconic Resilience: Your hit point maximum is 1 higher for each sorcerer level. Without armor, your AC is 13 + your Dexterity modifier.
 
   Sorcerer 6:
