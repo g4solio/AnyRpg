@@ -344,6 +344,69 @@ public class RuleFileTests
         parsing.Should().Throw<RuleFileException>().WithMessage(problem);
     }
 
+    // Inside a '[' or a '{', every line goes further in than the name it is the value of.
+    // The YAML reader stops at a line that does not, and says nothing of its own.
+    [TestCase("name: [Base\nsheet:\n  Level: 0", 2)]
+    [TestCase("name: {Base\nsheet:\n  Level: 0", 2)]
+    [TestCase("name: Base\nsheet:\n  Level: { add: 1\n  Speed: 30", 4)]
+    [TestCase("name: Base\nsheet:\n  Level: { add: 1,\n  if: Speed > 0 }", 4,
+        Description = "closed on a line indented as the name")]
+    public void BracketLeftOpenIsReportedAtTheLineThatFollows(string text, int line)
+    {
+        var parsing = () => Rulebook.Parse(text);
+
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage($"rules, line {line}: a '[' or '{{' above is still open here: " +
+                "close it, or indent this line more.");
+    }
+
+    // A '!' at the start of a text makes a YAML tag, which no rule file needs.
+    // The YAML reader refuses some tags with no word of its own.
+    [TestCase("name: Base\nsheet:\n  Level: !<> 1\n  Speed: 30", 3)]
+    [TestCase("name: Base\nsheet:\n  Level: !<::>\n\n\n  Speed: 30", 3)]
+    [TestCase("name: Base\nsheet:\n  !<> Level: 1\n  Speed: 30", 3)]
+    public void TagTheYamlReaderCannotReadIsAMistake(string text, int line)
+    {
+        var parsing = () => Rulebook.Parse(text);
+
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage($"rules, line {line}: a '!' at the start of a text makes a YAML tag, " +
+                "and this one cannot be read: put the text in quotes.");
+    }
+
+    // The YAML reader names a tab in the indentation where the mapping or the value before it starts, lines above.
+    [TestCase("name: Base\nsheet:\n  Level: 0\n  Speed: 0\n\tLuck: 1", 5, Description = "after a value")]
+    [TestCase("name: Monk\nlevels:\n  1:\n    sheet:\n      Level: 1\n  2:\n    sheet:\n\t  Level: 1", 8,
+        Description = "in a mapping")]
+    [TestCase("name: Base\n---\nname: Monk\nsheet:\n\tLevel: 1", 5, Description = "in the second layer")]
+    [TestCase("name: Base\nabout:\n  Story: |\n    Born\n    \tin the hills.\nsheet:\n\tLevel: 1", 7,
+        Description = "after a tab that a text keeps")]
+    public void TabInTheIndentationIsReportedAtItsLine(string text, int line)
+    {
+        var parsing = () => Rulebook.Parse(text);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage($"rules, line {line}: *tab*");
+    }
+
+    // YAML reads a --- that ends a file as one more layer, with nothing in it.
+    [TestCase("name: Base\n---", 3)]
+    [TestCase("name: Base\n---\n", 3)]
+    [TestCase("---", 2)]
+    public void FileThatEndsWithThreeDashesIsRejected(string text, int line)
+    {
+        var parsing = () => Rulebook.Parse(text);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage($"rules, line {line}: a file must not end with ---.");
+    }
+
+    [Test]
+    public void YamlNestedMoreThanAHundredDeepIsAMistake()
+    {
+        var parsing = () => Rulebook.Parse($"name: {new string('[', 101)}{new string(']', 101)}");
+
+        parsing.Should().Throw<RuleFileException>().WithMessage("rules, line 1: *");
+    }
+
     [Test]
     public void LevelsAndPartsAskChecksToo()
     {
@@ -479,14 +542,56 @@ public class RuleFileTests
         }
     }
 
+    // Every file of the rulebook folder is read as rules, a character file kept there too.
+    [TestCase("base: Base\nlayers:\n  - Monk 1",
+        "rules, line 1: this is a character file, not a rule file: keep it out of the rulebook folder.")]
+    [TestCase("# Odo\nbase: Base\nabout:\n  Name: Odo\nvalues:\n  Strength: 16",
+        "rules, line 2: this is a character file, not a rule file: keep it out of the rulebook folder.")]
+    [TestCase("about:\n  Name: Odo", "rules, line 1: 'name' is missing.", Description = "a layer without its name")]
+    [TestCase("name: Monk\nbase: Base", "rules, line 2: unknown key 'base'; *",
+        Description = "a layer with a word of a character file")]
+    public void CharacterFileReadAsRulesIsRefused(string text, string problem)
+    {
+        var parsing = () => Rulebook.Parse(text);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
+    // A message reads the same on every machine, so the docs can quote it.
     [Test]
-    public void UnknownLayerListsTheKnownOnes()
+    public void FileInASubfolderIsNamedWithASlash()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder, "races"));
+            File.WriteAllText(Path.Combine(folder, "races", "dwarf.yml"), """
+                name: Dwarf
+                sheet:
+                  Constitution: { ad: 2 }
+                """);
+
+            var loading = () => Rulebook.Load(folder);
+
+            loading.Should().Throw<RuleFileException>()
+                .WithMessage("races/dwarf.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    // Every layer of the D&D rules would make a message of 11,000 characters.
+    [Test]
+    public void UnknownLayerIsNamedAlone()
     {
         var rules = TestRulebook.Load();
 
         rules.Invoking(r => r.Layer("Palladin 1"))
             .Should().Throw<KeyNotFoundException>()
-            .WithMessage("No layer named 'Palladin 1'. Known layers: *Paladin 1*");
+            .WithMessage("No layer named 'Palladin 1'.");
     }
 
     [Test]

@@ -117,6 +117,9 @@ internal class RuleFile : YamlFile
 
     private IEnumerable<(Layer, long)> LayersOf(YamlNode document)
     {
+        if (IsCharacterFile(document))
+            throw Problem(document, "this is a character file, not a rule file: keep it out of the rulebook folder.");
+
         var layer = Mapping(document,
             Keywords.Name, Keywords.Groups, Keywords.AddsTo, Keywords.Stacks, Keywords.Requires, Keywords.Brings, Keywords.About,
             Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose, Keywords.With,
@@ -152,6 +155,13 @@ internal class RuleFile : YamlFile
 
         return Levels(name, levels, counted).Select(level => (level, nameNode.Start.Line));
     }
+
+    // Every file of the rulebook folder is read as rules, a character file kept there too.
+    // It always writes base, and only the words of a character file.
+    private bool IsCharacterFile(YamlNode document) =>
+        document is YamlMappingNode file
+        && file.Children.ContainsKey(CharacterFile.Base)
+        && file.Children.Keys.All(key => CharacterFile.Words.Contains(Text(key)));
 
     // Every level would add 2 to a value counted twice: most likely a slip, like a key written twice.
     private IReadOnlyList<string> Counted(YamlNode counts, string name)

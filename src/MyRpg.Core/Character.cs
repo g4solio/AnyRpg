@@ -98,7 +98,8 @@ public class Character
     /// </summary>
     public void Describe(string name, string text)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("A text needs a name.");
 
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -113,7 +114,8 @@ public class Character
     /// <summary>A number the player types in, like an ability score.</summary>
     public void Set(string value, double amount)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException("A value needs a name.");
 
         if (!double.IsFinite(amount))
             throw new ArgumentException($"'{value}' needs a finite number.");

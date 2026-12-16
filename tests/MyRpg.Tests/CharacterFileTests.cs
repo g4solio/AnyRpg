@@ -232,8 +232,14 @@ public class CharacterFileTests
 
     [TestCase("", "character, line 1: expected one character.")]
     [TestCase("base: Base\n---\nbase: Base", "character, line 1: expected one character.")]
+    [TestCase("base: Base\n---", "character, line 3: a file must not end with ---.")]
     [TestCase("layers: [Priest 1]", "character, line 1: 'base' is missing.")]
     [TestCase("base: Bse", "character, line 1: 'Bse' is no layer.")]
+    [TestCase("base: Base\nlayers: [Priest 1\npicks:\n  Priest 1:\n    Calling: Scout",
+        "character, line 3: a '[' or '{' above is still open here: close it, or indent this line more.")]
+    [TestCase("base: Base\nabout:\n  Name: !<> Brena",
+        "character, line 3: a '!' at the start of a text makes a YAML tag, and this one cannot be read: " +
+        "put the text in quotes.")]
     [TestCase("base: Base\nvalue: 1",
         "character, line 2: unknown key 'value'; expected one of: base, about, values, layers, picks.")]
     [TestCase("base: Base\nabout:\n  Name: [Brena, the tall]", "character, line 3: expected a value here.")]

@@ -165,7 +165,7 @@ fighter.yml, line 26: unknown key 'Fighter as first class'; expected one of: bas
 
 Most other wrong indents get a message from the YAML reader, like `While parsing a block mapping, did not find expected key.`
 The line it names can be the one after the mistake.
-A tab gets `While scanning a mapping, found invalid tab as indentation.`, often with line 1: look for the tab yourself.
+A tab gets `While scanning a mapping, found invalid tab as indentation.`, at the line of the tab.
 [[The YAML you need|The-YAML-you-need]] says more about the spaces.
 
 Move the four lines back, and `Still to choose` is gone, and `Athletics` goes from 4 to 6:
@@ -236,7 +236,7 @@ Put a character file in `rules/dnd5e`, and it is read as a rule file: no sheet i
 
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, after a copy of fighter.yml was put in rules/dnd5e -->
 ```
-fighter.yml, line 6: unknown key 'base'; expected one of: name, groups, adds_to, stacks, requires, brings, about, sheet, features, checks, choose, with, levels, counts, follows.
+fighter.yml, line 6: this is a character file, not a rule file: keep it out of the rulebook folder.
 ```
 
 Keep characters out of the rulebook folder, like the sample in `characters/dnd5e`.

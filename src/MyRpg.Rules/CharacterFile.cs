@@ -27,11 +27,14 @@ namespace MyRpg.Rules;
 public static class CharacterFile
 {
     // The words of a character file.
-    private const string Base = "base";
+    internal const string Base = "base";
     private const string About = "about";
     private const string Values = "values";
     private const string Layers = "layers";
     private const string Picks = "picks";
+
+    // All of them, in the order a file writes them.
+    internal static readonly string[] Words = [Base, About, Values, Layers, Picks];
 
     // What a mistake names as its file when the character was not read from one.
     private const string NoFile = "character";
@@ -105,7 +108,7 @@ public static class CharacterFile
             if (documents.Count != 1)
                 throw new RuleFileException(FileName, 1, "expected one character.");
 
-            var file = Mapping(documents[0], Base, About, Values, Layers, Picks);
+            var file = Mapping(documents[0], Words);
             var character = new Character(Layer(Required(file, Base)));
 
             if (file.Children.TryGetValue(About, out var about))

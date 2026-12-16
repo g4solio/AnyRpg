@@ -79,7 +79,7 @@ Words like layer, step and part are explained in the [Glossary](https://github.c
 - A layer can name layers of any file.
 - A number is written with a point on every machine: `1.5`.
 - Keep character files out of the folder: a character file in it is read as a rule file, and refused.
-- A message names a file from the rulebook folder, with the machine's separator: `races\dwarf.yml` on Windows, `races/dwarf.yml` elsewhere.
+- A message names a file from the rulebook folder, with a `/` between folders on every machine: `races/dwarf.yml`.
 
 For YAML itself, like spaces, lists and quotes, see [The YAML you need](https://github.com/g4solio/MyRpg/wiki/The-YAML-you-need).
 
@@ -1079,14 +1079,15 @@ Keep the file outside the rulebook folder, as [Files](#files) says. The reposito
 A mistake is reported as soon as the engine can see it: most when the rules are read, the rest when a sheet is worked out,
 the choices of a character are looked at, or a character file is read.
 
-When the rules are read, a mistake names the file, from the rulebook folder and with the machine's separator, and the line:
-`base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.`
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with ad for add in Constitution of rules/dnd5e/races/dwarf.yml -->
+When the rules are read, a mistake names the file, from the rulebook folder with a `/` between folders on every machine,
+and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add, at_least, at_most, if.`
 
 | The problem | What the message says after the line |
 |---|---|
 | A key that does not belong there | `unknown key 'ad'; expected one of: add, at_least, at_most, if.` |
 | A formula with a comma inside `{ }`: write the line in its [long form](#operations) | `unknown key '2)'; expected one of: add, at_least, at_most, if.` |
-| A character file in the rulebook folder: move it out | `unknown key 'base'; expected one of: name, groups, adds_to, stacks, requires, brings, about, sheet, features, checks, choose, with, levels, counts, follows.` |
+| A character file in the rulebook folder: move it out | `this is a character file, not a rule file: keep it out of the rulebook folder.` |
 | A key that is missing | `'name' is missing.` |
 | A line of `sheet` with no operation, or two | `expected exactly one of: add, at_least, at_most.` |
 | A formula that cannot be read | `'10 +' is not a valid formula.` |
@@ -1105,7 +1106,7 @@ When the rules are read, a mistake names the file, from the rulebook folder and 
 | `adds_to` a group that no choice offers, by name or through a chain of groups it is added to | `Priest 1 adds to 'Prayer Bok', which no choice offers.` |
 | `adds_to` a name that is no layer and no group | `Priest 1 adds 'First Prayr' to Prayer Book, which is no layer and no group.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
-| A file that ends with `---`: take the last `---` away | `expected 'name: value' lines here.`, at the line after the `---` |
+| A file that ends with `---`: take the last `---` away | `a file must not end with ---.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
 | `stacks` that is not `true` or `false` | `expected true or false here.` |
@@ -1123,7 +1124,9 @@ When the rules are read, a mistake names the file, from the rulebook folder and 
 | A text with a colon and a space in it, not in quotes: put the text in quotes | `While scanning a plain scalar value, found invalid mapping.` |
 | A text that starts with `{` and goes on after the `}`, not in quotes: put the text in quotes | `While parsing a block mapping, did not find expected key.` |
 | A text that is only a formula in braces, like `{Level}`, not in quotes: put it in quotes | Under `features`: `unknown key 'Level'; expected one of: text, if.` Under `about`: `expected a value here.` |
-| A tab in the indentation: put spaces in its place. The line named can come before the tab, even line 1 | `While scanning a mapping, found invalid tab as indentation.` or `While scanning a plain scalar, found a tab character that violate indentation.` |
+| A `[` or `{` still open at a line indented no more than the name it is the value of, like `name: [Base` above `sheet:`: close it, or indent that line more | `a '[' or '{' above is still open here: close it, or indent this line more.` |
+| A text that starts with `!` and a tag the YAML reader cannot read, like `!<>`: put the text in quotes | `a '!' at the start of a text makes a YAML tag, and this one cannot be read: put the text in quotes.` |
+| A tab in the indentation: put spaces in its place | `While scanning a mapping, found invalid tab as indentation.` or `While scanning a plain scalar, found a tab character that violate indentation.` |
 | Other YAML that cannot be read | What the YAML reader says. |
 
 A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
@@ -1159,7 +1162,8 @@ When the choices of a character are looked at:
 When a character file is read, a mistake names the file, without its folder, and the line.
 With `Hil Dwarf` for `Hill Dwarf` in [characters/dnd5e/fighter.yml](../characters/dnd5e/fighter.yml): `fighter.yml, line 35: 'Hil Dwarf' is no layer.`
 
-A character file gives the same messages as a rule file for a wrong key, a missing key and a missing value. These are its own:
+A character file gives the same messages as a rule file for a wrong key, a missing key, a missing value,
+a file that ends with `---` and YAML that cannot be read. These are its own:
 
 | The problem | What the message says after the line |
 |---|---|

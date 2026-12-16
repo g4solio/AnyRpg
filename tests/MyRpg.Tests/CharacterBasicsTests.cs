@@ -142,7 +142,8 @@ public class CharacterBasicsTests
     {
         var typing = () => _character.Set(name, 5);
 
-        typing.Should().Throw<ArgumentException>("no formula can read a name of only spaces");
+        typing.Should().Throw<ArgumentException>("no formula can read a name of only spaces")
+            .WithMessage("A value needs a name.");
     }
 
     [Test]
@@ -182,7 +183,7 @@ public class CharacterBasicsTests
     {
         var describing = () => _character.Describe(name, "Brena");
 
-        describing.Should().Throw<ArgumentException>();
+        describing.Should().Throw<ArgumentException>().WithMessage("A text needs a name.");
     }
 
     [Test]

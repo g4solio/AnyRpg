@@ -227,13 +227,12 @@ A typo in a formula, on the right, is caught when the rules are read.
 
 **Put a text in quotes when it holds `: `.** Write the text of Stout Heart as `Initiative: +1 for every dwarf.`, and `myrpg` prints only this:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, on Windows, with Our Table, its Stout Heart text changed to Initiative: +1 for every dwarf. -->
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Stout Heart text changed to Initiative: +1 for every dwarf. -->
 ```
-homebrew\our-table.yml, line 10: While scanning a plain scalar value, found invalid mapping.
+homebrew/our-table.yml, line 10: While scanning a plain scalar value, found invalid mapping.
 ```
 
-`Stout Heart: "Initiative: +1 for every dwarf."` is fine. The message names the file with the separator of your machine:
-`homebrew\our-table.yml` on Windows, `homebrew/our-table.yml` on macOS and Linux.
+`Stout Heart: "Initiative: +1 for every dwarf."` is fine.
 
 **Never end a file with `---`**: [[The YAML you need|The-YAML-you-need]] shows what goes wrong, and the rest of the YAML these files use.
 **Keep character files out of `rules/dnd5e`**, where every `.yml` file is read as rules:

@@ -42,14 +42,12 @@ Make each of these mistakes in turn, and the program prints one line for it:
 borin.yml, line 3: unknown key 'Dexterity'; expected one of: base, about, values, layers, picks.
 borin.yml, line 3: While parsing a block mapping, did not find expected key.
 borin.yml, line 3: While scanning a plain scalar value, found invalid mapping.
-borin.yml, line 2: While scanning a plain scalar, found a tab character that violate indentation.
-borin.yml, line 1: While scanning a mapping, found invalid tab as indentation.
+borin.yml, line 3: While scanning a plain scalar, found a tab character that violate indentation.
+borin.yml, line 6: While scanning a mapping, found invalid tab as indentation.
 ```
 
 The last four come from the YAML reader, the part of the program that reads the spaces, colons and dashes of a file.
 It has words of its own: a mapping is a set of `name: value` lines, and a plain scalar is a value without quotes.
-A tab message can name a line above the tab: line 2 for the tab on line 3, line 1 for the tab on line 6.
-Look for the tab from the line named down.
 
 ## 3. A list
 
@@ -146,11 +144,11 @@ name: Bark Shield
 ```
 
 A line of `---` goes between two layers. Never put one at the end of the file, ready for the next layer:
-it starts a layer with nothing in it, and so no `name: value` lines. The message names the line after the last:
+it starts a layer with nothing in it. The message names the line after the last:
 
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the three lines above and a fourth, ---, in rules/dnd5e/scratch.yml -->
 ```
-scratch.yml, line 5: expected 'name: value' lines here.
+scratch.yml, line 5: a file must not end with ---.
 ```
 
 Delete `scratch.yml` when you are done.
