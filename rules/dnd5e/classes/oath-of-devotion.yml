@@ -26,8 +26,15 @@ with:
     brings: [Lesser Restoration, Zone of Truth]
 
   Paladin 7:
+    sheet:
+      # Aura of Devotion, which holds only while the paladin is conscious.
+      # A paladin who is charmed all the same fails a check of the condition Charmed.
+      Unconscious: 0
+      CannotBeCharmed: { at_least: 1, if: Unconscious == 0 }
     features:
-      Aura of Devotion: While you are conscious, you and the friendly creatures within {AuraRange} feet of you cannot be charmed.
+      Aura of Devotion:
+        text: While you are conscious, you and the friendly creatures within {AuraRange} feet of you cannot be charmed.
+        if: Unconscious == 0
 
   Paladin 9:
     brings: [Beacon of Hope, Dispel Magic]
@@ -63,6 +70,12 @@ sheet:
   # The line of a melee weapon thrown reads its own values, in the same way.
   ThrownAttack: { add: SacredWeaponBonus, if: Weapons == 1 }
   ThrownFinesseAttack: { add: SacredWeaponBonus, if: Weapons == 1 and DexterityMod > StrengthMod }
+  # 1 while the paladin is unconscious: the condition Unconscious raises it.
+  Unconscious: 0
+# Falling unconscious ends it, and the sheet lists the check; the rest of what ends it happens in play.
+# Either way the player takes the layer off.
+checks:
+  Sacred Weapon ends when the paladin falls unconscious: Unconscious == 0
 features:
   Sacred Attack: You add {SacredWeaponBonus} to the attack rolls of the sacred weapon. Its line adds it while it is the only weapon you wield.
   Sacred Light: The weapon sheds bright light for 20 feet and dim light for 20 feet more, and counts as magical.

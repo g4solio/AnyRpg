@@ -3,6 +3,7 @@
 # A condition is a layer the character has while it lasts, like Raging: the player adds it when it starts,
 # and takes it off when it ends. The fourteen share the group Condition.
 # Most of what a condition does is advantage, disadvantage or a roll that fails, only described in words.
+# A character who has a condition it is immune to fails a check of that condition: the player takes the condition off.
 name: Blinded
 groups: Condition
 features:
@@ -10,18 +11,43 @@ features:
 ---
 name: Charmed
 groups: Condition
+sheet:
+  # 1 for who cannot be charmed now, like a conscious paladin of devotion of level 7.
+  CannotBeCharmed: 0
+  # 1 while the Mindless Rage of a raging berserker holds the charm back.
+  CharmAndFearSuspended: 0
+checks:
+  Immune to being charmed: CannotBeCharmed == 0
 features:
-  Charmed: You cannot attack the one who charmed you, nor aim anything harmful at it. It rolls with advantage on checks to sway you.
+  Charmed:
+    text: You cannot attack the one who charmed you, nor aim anything harmful at it. It rolls with advantage on checks to sway you.
+    if: CharmAndFearSuspended == 0
+  Charm Suspended:
+    text: Mindless Rage suspends the charm until the rage ends.
+    if: CharmAndFearSuspended >= 1
 ---
 name: Deafened
 groups: Condition
 features:
   Deafened: You hear nothing, and a check that needs hearing fails.
 ---
+# Its disadvantage on checks holds only while what the character fears is in sight, so the passive scores stay as they are.
 name: Frightened
 groups: Condition
+sheet:
+  # 1 for who cannot be frightened now, like a conscious paladin of level 10.
+  CannotBeFrightened: 0
+  # 1 while the Mindless Rage of a raging berserker holds the fear back.
+  CharmAndFearSuspended: 0
+checks:
+  Immune to being frightened: CannotBeFrightened == 0
 features:
-  Frightened: While what you fear is in sight, your checks and attacks roll with disadvantage, and you cannot choose to move closer to it.
+  Frightened:
+    text: While what you fear is in sight, your checks and attacks roll with disadvantage, and you cannot choose to move closer to it.
+    if: CharmAndFearSuspended == 0
+  Fear Suspended:
+    text: Mindless Rage suspends the fear until the rage ends.
+    if: CharmAndFearSuspended >= 1
 ---
 # At most 0, so nothing that adds to the speed raises it.
 name: Grappled
@@ -60,8 +86,19 @@ features:
 ---
 name: Poisoned
 groups: Condition
+sheet:
+  # 1 for who is immune to poison, like a monk of level 10.
+  CannotBePoisoned: 0
+  # Disadvantage on checks takes 5 from the passive scores, once: exhaustion from level 1 takes them already.
+  # A monster has no level of exhaustion, so it starts here too.
+  ExhaustionLevel: 0
+  PassivePerception: { add: -5, if: ExhaustionLevel == 0 }
+  PassiveInvestigation: { add: -5, if: ExhaustionLevel == 0 }
+  PassiveInsight: { add: -5, if: ExhaustionLevel == 0 }
+checks:
+  Immune to being poisoned: CannotBePoisoned == 0
 features:
-  Poisoned: Your attacks and checks roll with disadvantage.
+  Poisoned: Your attacks and checks roll with disadvantage, and your passive scores are 5 lower.
 ---
 name: Prone
 groups: Condition
@@ -89,29 +126,37 @@ groups: Condition
 brings: Incapacitated
 sheet:
   Speed: { at_most: 0 }
+  # What falling unconscious ends reads it, like a rage, and so does what holds only while the character is conscious,
+  # like the auras of a paladin.
+  Unconscious: { at_least: 1 }
 features:
   Unconscious: You cannot move or speak, and you know nothing of what goes on. You drop what you hold and fall prone. Your Strength and Dexterity saves fail. Attacks against you roll with advantage, and a hit from within 5 feet is a critical hit.
 ---
 # Exhaustion comes in six levels. The player types in ExhaustionLevel, and the character has that level and all below it.
 # The base rules bring this layer to every character: while ExhaustionLevel is 0, none of its levels counts.
 # A long rest with food and drink lowers the level by 1, and the player types in the new one.
-# Levels 2 and 4 halve the speed and the hit point maximum only in words: no operation halves a value,
-# so the sheet keeps the whole numbers. Level 5 does put the speed at 0.
+# Level 1 gives disadvantage on ability checks, which takes 5 from the passive scores.
+# Levels 2 and 4 halve the speed and the hit point maximum only in their texts, which show the halves:
+# no operation halves a value, so the sheet keeps the whole numbers. Level 5 does put the speed at 0.
 name: Exhaustion
 follows: ExhaustionLevel
 levels:
   1:
+    sheet:
+      PassivePerception: { add: -5 }
+      PassiveInvestigation: { add: -5 }
+      PassiveInsight: { add: -5 }
     features:
-      Disadvantage on Checks: Your ability checks roll with disadvantage.
+      Disadvantage on Checks: Your ability checks roll with disadvantage, and your passive scores are 5 lower.
   2:
     features:
-      Speed Halved: Your speed is half of what the sheet says.
+      Speed Halved: Your speed is {floor(Speed / 2)} feet, half of what the sheet says.
   3:
     features:
       Disadvantage on Attacks and Saves: Your attacks and saving throws roll with disadvantage.
   4:
     features:
-      Hit Point Maximum Halved: Your hit point maximum is half of what the sheet says.
+      Hit Point Maximum Halved: Your hit point maximum is {floor(HP / 2)}, half of what the sheet says.
   5:
     sheet:
       Speed: { at_most: 0 }

@@ -31,15 +31,17 @@ counts: [Level, MonkLevel]
 levels:
   1:
     # The weapon proficiencies, which the class gives also when it is taken later.
-    brings: [Simple Weapon Proficiency, Shortsword Proficiency]
+    # Unarmored Defense, which the Barbarian brings too: a character of both classes keeps the one gained first.
+    brings: [Simple Weapon Proficiency, Shortsword Proficiency, Unarmored Defense]
     sheet:
       Classes: 1
       # Hit die d8: 5 (the fixed value) for each level.
       HP: 5 * MonkLevel
-      # Unarmored Defense.
+      # Unarmored Defense. A barbarian who gained the Barbarian's first keeps that one: see unarmored-defense.yml.
+      UnarmoredDefenses: 1
       ArmorBase:
         at_least: 10 + DexterityMod + WisdomMod
-        if: WearingArmor == 0 and WieldingShield == 0
+        if: WearingArmor == 0 and WieldingShield == 0 and BarbarianUnarmoredDefenseFirst == 0
       # The sides of the die: 4 is a d4.
       MartialArtsDie: 4
       # Martial Arts, without armor or a shield and with monk weapons only: a monk weapon and an unarmed strike
@@ -53,7 +55,7 @@ levels:
       Proficiencies: Simple weapons and shortswords.
       Unarmored Defense:
         text: Without armor or a shield, your AC is 10 + your Dexterity modifier + your Wisdom modifier.
-        if: WearingArmor == 0 and WieldingShield == 0
+        if: WearingArmor == 0 and WieldingShield == 0 and BarbarianUnarmoredDefenseFirst == 0
       Martial Arts:
         text: Without armor or a shield, and with no weapon in hand but monk weapons (shortswords, and simple melee weapons that are neither two-handed nor heavy), your unarmed strikes and monk weapons may use Dexterity instead of Strength, and may deal a d{MartialArtsDie} of damage instead of what they normally deal. Attacking with one of them in the Attack action lets you make one unarmed strike as a bonus action.
         if: WearingArmor == 0 and WieldingShield == 0 and Weapons == MonkWeapons
@@ -149,6 +151,8 @@ levels:
     requires: Monk 9
     sheet:
       UnarmoredMovement: { add: 5 }
+      # Purity of Body. A monk who is poisoned all the same fails a check of the condition Poisoned.
+      CannotBePoisoned: { at_least: 1 }
     features:
       Purity of Body: You are immune to disease and poison.
 

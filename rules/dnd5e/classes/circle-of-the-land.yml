@@ -27,6 +27,10 @@ with:
       Land's Stride: Nonmagical difficult terrain costs you no extra movement, and nonmagical plants neither slow nor hurt you. You have advantage on saving throws against plants that magic made or moves to hinder you.
 
   Druid 10:
+    sheet:
+      # A druid who is poisoned all the same fails a check of the condition Poisoned.
+      # The ward against charm and fear holds against elementals and fey only, so it stays in words.
+      CannotBePoisoned: { at_least: 1 }
     features:
       Nature's Ward: Elementals and fey cannot charm or frighten you, and you are immune to poison and disease.
 

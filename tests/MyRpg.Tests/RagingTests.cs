@@ -143,6 +143,51 @@ public class RagingTests
             .Should().NotContain("Relentless Rage", "it comes at level 11");
     }
 
+    // Mindless Rage: a raging berserker of level 6 cannot be charmed or frightened,
+    // and a charm or a fear it had when the rage started waits until the rage ends.
+    [TestCase("Charmed", "Charm Suspended")]
+    [TestCase("Frightened", "Fear Suspended")]
+    public void MindlessRageSuspendsCharmAndFear(string condition, string suspended)
+    {
+        var berserker = Barbarian(6, strength: 16, dexterity: 10);
+        berserker.Choose(berserker.ChoiceNamed("Primal Path"), _rules.Layer("Path of the Berserker"));
+        berserker.Add(_rules.Layer(condition));
+        berserker.FeatureNames().Should().Contain(condition).And.NotContain(suspended);
+
+        berserker.Add(_rules.Layer("Raging"));
+        berserker.FeatureNames().Should().Contain(suspended).And.NotContain(condition);
+        berserker.DescriptionOf(suspended).Should().Contain("until the rage ends");
+        berserker.FailedChecks().Should().BeEmpty();
+
+        berserker.Remove(_rules.Layer("Raging"));
+        berserker.FeatureNames().Should().Contain(condition).And.NotContain(suspended);
+    }
+
+    // Before level 6 a berserker's rage suspends nothing.
+    [Test]
+    public void MindlessRageComesAtLevel6()
+    {
+        var berserker = Barbarian(5, strength: 16, dexterity: 10);
+        berserker.Choose(berserker.ChoiceNamed("Primal Path"), _rules.Layer("Path of the Berserker"));
+
+        berserker.With(_rules, "Charmed").With(_rules, "Raging").FeatureNames()
+            .Should().Contain("Charmed").And.NotContain("Charm Suspended");
+    }
+
+    // A rage ends early when the barbarian falls unconscious: the sheet lists the failed check, and the player takes Raging off.
+    [Test]
+    public void FallingUnconsciousEndsTheRage()
+    {
+        var barbarian = Barbarian(1, strength: 16, dexterity: 10).With(_rules, "Raging");
+
+        barbarian.Add(_rules.Layer("Unconscious"));
+        barbarian.Sheet["Unconscious"].Should().Be(1);
+        barbarian.FailedChecks().Should().Equal("Raging: A rage ends when the barbarian falls unconscious");
+
+        barbarian.Remove(_rules.Layer("Raging"));
+        barbarian.FailedChecks().Should().BeEmpty();
+    }
+
     // Who is no barbarian can be given the layer: the sheet lists the class missing, and adds no damage.
     [Test]
     public void WhoIsNoBarbarianFailsACheck()
