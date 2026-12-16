@@ -57,7 +57,8 @@ levels:
       PaladinSpellSaveDC: 8 + Proficiency + CharismaMod
       PaladinSpellAttack: Proficiency + CharismaMod
       PaladinSpellsPrepared: max(1, CharismaMod + floor(PaladinLevel / 2))
-    # The paladin spell list, which Spells offers.
+    # The paladin spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the paladin level that gives the first slot of that spell level, from 2nd at level 5 to 5th at level 17.
     adds_to:
       Paladin Spell List: 1st-Level Paladin Spell
     choose:
@@ -105,6 +106,8 @@ levels:
     requires: Paladin 4
     sheet:
       Attacks: { at_least: 2 }
+    adds_to:
+      Paladin Spell List: 2nd-Level Paladin Spell
     features:
       Extra Attack: You can attack twice when you take the Attack action.
 
@@ -140,6 +143,8 @@ levels:
 
   9:
     requires: Paladin 8
+    adds_to:
+      Paladin Spell List: 3rd-Level Paladin Spell
 
   10:
     requires: Paladin 9
@@ -164,6 +169,8 @@ levels:
 
   13:
     requires: Paladin 12
+    adds_to:
+      Paladin Spell List: 4th-Level Paladin Spell
 
   14:
     requires: Paladin 13
@@ -188,6 +195,8 @@ levels:
 
   17:
     requires: Paladin 16
+    adds_to:
+      Paladin Spell List: 5th-Level Paladin Spell
 
   18:
     requires: Paladin 17

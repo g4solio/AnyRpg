@@ -1,0 +1,187 @@
+# The spells of level 9 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feature texts are short summaries, not the original wording.
+# A spell is in the groups of the class lists it is on, from 9th-Level Bard Spell to 9th-Level Wizard Spell.
+# Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
+# A ritual says so in its school, concentration in its duration.
+# Its text names no save DC and no attack bonus: the class that gives it casts it with its own ability.
+# No slot is higher than 9th, so none of these spells says what a higher slot adds.
+name: Astral Projection
+groups: [9th-Level Cleric Spell, 9th-Level Warlock Spell, 9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Necromancy
+  Casting Time: 1 hour
+  Range: 10 feet
+  Components: V, S, M (for each creature, a jacinth worth at least 1,000 gp and a carved silver bar worth at least 100 gp, which the spell uses up)
+  Duration: Special
+features:
+  Astral Projection: You and as many as eight willing creatures in range step out of your bodies into the Astral Plane; the spell fails, slot and all, if you are already there. The bodies left behind lie unconscious in suspended animation, needing no food or air and not aging. Each astral form copies its owner's statistics and gear and trails a silver cord back to its body; cutting the cord, which only a few effects can do, kills the creature. Astral forms roam the plane and can take its portals elsewhere; arriving on a new plane, or back on the one you left, draws the body along the cord so the creature can step back into it. Harm to an astral form never reaches the body. You can end the spell for everyone as an action. It also ends for one creature when dispel magic hits its body or its astral form, or when either one falls to 0 hit points; the cord then pulls it back to its body, which wakes. If you are sent back early, the others stay astral and have to make their own way back.
+---
+name: Foresight
+groups: [9th-Level Bard Spell, 9th-Level Druid Spell, 9th-Level Warlock Spell, 9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Divination
+  Casting Time: 1 minute
+  Range: Touch
+  Components: V, S, M (a hummingbird feather)
+  Duration: 8 hours
+features:
+  Foresight: A willing creature you touch sees a moment ahead until the spell ends. Nothing can surprise it, its attack rolls, ability checks and saving throws are made with advantage, and attack rolls against it are made with disadvantage. Casting the spell again ends the earlier one.
+---
+name: Gate
+groups: [9th-Level Cleric Spell, 9th-Level Sorcerer Spell, 9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a diamond worth at least 5,000 gp)
+  Duration: Concentration, up to 1 minute
+features:
+  Gate: Until the spell ends, a round portal 5 to 20 feet across, turned any way you like, links an unoccupied space you can see in range to an exact spot on another plane. Only what moves in through its front crosses over, coming out in the nearest unoccupied space on the other side. Gods and other rulers of a plane can keep it from opening near them or anywhere in their domain. If, as you cast, you speak the real name of a creature on another plane (a title or nickname will not do), the portal opens beside it and pulls it through to you, but it owes you nothing and acts as it likes.
+---
+name: Imprisonment
+groups: [9th-Level Warlock Spell, 9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Abjuration
+  Casting Time: 1 minute
+  Range: 30 feet
+  Components: V, S, M (a vellum picture or a carved statuette of the target, and a special component for the chosen prison worth at least 500 gp per Hit Die of the target)
+  Duration: Until dispelled
+features:
+  Imprisonment: A creature you can see in range makes a Wisdom saving throw; on a success it is immune if you cast this spell again. On a failure it is held in the prison you choose, each needing its own special component. Burial seals it deep underground in a sphere of force nothing can pass, not even by teleport or planar travel (a small mithral orb). Chaining roots it in place, restrained (a fine chain of precious metal). Hedged prison sends it to a tiny demiplane warded against teleport and planar travel (a jade model of the prison). Minimus containment shrinks it to 1 inch inside an unbreakable gem that only light can pass (a large clear gemstone). Slumber puts it to sleep beyond waking (rare sleep-bringing herbs). While held it needs no air, food or drink, does not age, and divination can neither find nor sense it. As you cast you may set a reasonable condition that frees it, one the DM agrees could come to pass; apart from that, only dispel magic cast with a 9th-level slot, on the prison or its component, ends the spell. A component holds one prisoner at a time, and using it again frees the first.
+---
+# The SRD 5.1 makes Mass Heal an evocation, where the API says conjuration: the SRD wins.
+name: Mass Heal
+groups: [9th-Level Cleric Spell]
+about:
+  Level: 9
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Mass Heal: Healing pours out of you, up to 700 hit points in all, split however you like among any creatures you can see in range. Each creature healed also loses every disease and anything that keeps it blinded or deafened. Undead and constructs gain nothing from it.
+---
+name: Meteor Swarm
+groups: [9th-Level Sorcerer Spell, 9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Evocation
+  Casting Time: 1 action
+  Range: 1 mile
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Meteor Swarm: Fiery orbs crash down on four points you can see in range, each bursting in a 40-foot-radius sphere that spreads around corners. Every creature caught makes a Dexterity saving throw, and takes 20d6 fire damage plus 20d6 bludgeoning damage on a failure or half as much on a success. A creature inside more than one burst is hit only once. Objects in the area are damaged, and flammable ones that nobody wears or carries catch fire.
+---
+name: Power Word Kill
+groups: [9th-Level Bard Spell, 9th-Level Sorcerer Spell, 9th-Level Warlock Spell, 9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Power Word Kill: You speak a word of power at a creature you can see in range. It dies at once if it has no more than 100 hit points left; otherwise nothing happens.
+---
+name: Prismatic Wall
+groups: [9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Abjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: 10 minutes
+features:
+  Prismatic Wall: An opaque wall of light in seven colored layers stands until the spell ends, centered on a point in range. It is upright, at most 90 feet long, 30 feet high and 1 inch thick, or else a sphere at most 30 feet across, and the spell fails if it would pass through a creature's space. It lights the area brightly for 100 feet and dimly for 100 feet beyond. You and the creatures you name as you cast cross it unharmed. Any other creature that can see it and comes within 20 feet, or begins its turn that close, must pass a Constitution saving throw or be blinded for 1 minute. A creature reaching into or through the wall makes a Dexterity saving throw against each layer in turn. Red, orange, yellow, green and blue deal 10d6 fire, acid, lightning, poison and cold damage on a failure or half as much on a success. Indigo restrains on a failure; the creature then makes a Constitution saving throw after each of its turns, and three successes free it while three failures turn it to stone for good. Violet blinds on a failure; when your next turn starts the creature makes a Wisdom saving throw, and a success ends the blindness while a failure sends it to another plane the DM picks. While they last, red stops nonmagical ranged attacks, orange magical ones, and indigo any spell cast through. The layers fall one at a time from red to violet, each to one thing only. Red falls to 25 cold damage, orange to a strong wind, yellow to 60 force damage, green to passwall, blue to 25 fire damage, indigo to daylight and violet to dispel magic, those last three also to like spells of equal or higher level. A rod of cancellation destroys the whole wall; an antimagic field does not.
+---
+name: Shapechange
+groups: [9th-Level Druid Spell, 9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a jade circlet worth at least 1,500 gp, worn on your head as you cast)
+  Duration: Concentration, up to 1 hour
+features:
+  Shapechange: Until the spell ends you take the form of a kind of creature you have seen at least once, of challenge rating no higher than your level, that is not a construct or undead; you become a plain one, with no class levels or Spellcasting. Its statistics, hit points and Hit Dice replace yours, but you keep your alignment and your Intelligence, Wisdom and Charisma. You keep your skill and saving throw proficiencies and gain its own, using its bonus where it is higher. Your other features still work if the new body can use them, but you get none of its legendary or lair actions, none of your special senses it lacks, and speech only if it can talk. Your gear falls, merges into the form and does nothing, or is worn by it, as you choose. When you change back you have the hit points you had before; if the form dropped to 0, extra damage carries over. As an action you can switch to another form under the same limits, but your hit points do not rise if it has more.
+---
+name: Storm of Vengeance
+groups: [9th-Level Druid Spell]
+about:
+  Level: 9
+  School: Conjuration
+  Casting Time: 1 action
+  Range: Sight
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Storm of Vengeance: A churning storm cloud spreads 360 feet out from a point you can see. As it appears, every creature beneath it, down to 5,000 feet below, makes a Constitution saving throw, and on a failure takes 2d6 thunder damage and is deafened for 5 minutes. On each of your turns while you keep concentrating, the storm brings something new. Round 2, acid rain deals 1d6 acid damage to every creature and object under it. Round 3, six bolts strike six different creatures or objects you pick under the cloud, and each creature struck makes a Dexterity saving throw, taking 10d6 lightning damage on a failure or half as much on a success. Round 4, hail deals 2d6 bludgeoning damage to each creature under it. Rounds 5 to 10, freezing rain and gusts turn the area into difficult terrain that is heavily obscured, deal 1d6 cold damage to each creature there, make ranged weapon attacks impossible, count as a severe distraction to anyone keeping concentration, and blow away fog, mist and the like, magical or not.
+---
+name: Time Stop
+groups: [9th-Level Sorcerer Spell, 9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Self
+  Components: V
+  Duration: Instantaneous
+features:
+  Time Stop: Time freezes for everyone but you, and you get 1d4 + 1 turns one after another, acting and moving as usual. It ends at once if anything you do or make in those turns affects another creature or an object someone else wears or carries, or if you go farther than 1,000 feet from where you cast it.
+---
+name: True Polymorph
+groups: [9th-Level Bard Spell, 9th-Level Warlock Spell, 9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a drop of mercury, a dab of gum arabic and a wisp of smoke)
+  Duration: Concentration, up to 1 hour
+features:
+  True Polymorph: You change a creature you can see in range into another creature or into an object, or turn a nonmagical object you can see in range, that nobody else wears or carries, into a creature. Shapechangers are immune, and an unwilling creature makes a Wisdom saving throw, unaffected on a success. A creature made another creature takes a form of challenge rating no higher than its own, or its level; the form's statistics, mental scores included, and hit points replace its own. It keeps its alignment and personality, can act, speak and cast only as the new form allows, and its gear melds in, of no use. An object made a creature becomes one no larger than itself, of challenge rating 9 or lower, friendly to you and your allies, and acting on your turn as you direct. A creature made an object changes along with all it wears and carries, takes the object's statistics, and afterwards remembers nothing of that time. The change ends at 0 hit points or death; a creature then gets back the hit points it had before, and extra damage carries over. If you concentrate for the whole hour the change becomes permanent, and a creature made from an object is no longer yours to command, though it may stay friendly.
+---
+name: True Resurrection
+groups: [9th-Level Cleric Spell, 9th-Level Druid Spell]
+about:
+  Level: 9
+  School: Necromancy
+  Casting Time: 1 hour
+  Range: Touch
+  Components: V, S, M (a sprinkle of holy water and diamonds worth at least 25,000 gp, which the spell uses up)
+  Duration: Instantaneous
+features:
+  True Resurrection: You touch a creature dead for no more than 200 years, of any cause but old age. If its soul is free and wants to return, it lives again with every hit point restored. All its wounds close, and any poison, disease or curse it bore at death is gone; missing or damaged organs and limbs are made whole. If its body no longer exists, you say its name, and it appears in a new body in an unoccupied space of your choice within 10 feet.
+---
+name: Weird
+groups: [9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Illusion
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Weird: Phantoms of their worst fears, seen only by them, stalk the creatures in a 30-foot-radius sphere around a point you choose in range. Each makes a Wisdom saving throw, and is frightened until the spell ends on a failure. When each of its turns starts, a frightened creature makes another Wisdom saving throw, taking 4d10 psychic damage on a failure; a success ends the spell for it.
+---
+name: Wish
+groups: [9th-Level Sorcerer Spell, 9th-Level Wizard Spell]
+about:
+  Level: 9
+  School: Conjuration
+  Casting Time: 1 action
+  Range: Self
+  Components: V
+  Duration: Instantaneous
+features:
+  Wish: The simplest use is to cast any other spell of up to 8th level, ignoring its requirements and costly components. Or you choose one of these. A nonmagical object worth no more than 25,000 gp, and at most 300 feet in any direction, appears on the ground in an unoccupied space you can see. Up to twenty creatures you can see regain all their hit points and are freed of everything greater restoration can end. Up to ten creatures you can see gain resistance to one damage type you pick. As many as ten creatures you can see become immune to one spell or magical effect of your choice for 8 hours. Or any roll made in the last round, your own last turn included, is rolled again, with advantage or disadvantage if you like, and you choose which result stands. You can wish for something bigger, but the DM rules what happens, and the bigger the wish, the more can go wrong. Any use but copying a spell strains you. Until you finish a long rest, every spell you cast deals you 1d10 necrotic damage per spell level, which nothing can reduce or prevent. Your Strength falls to 3, unless already lower, for 2d4 days, and each day spent resting with only light activity takes 2 days off. And with a 33 percent chance, you can never cast wish again.

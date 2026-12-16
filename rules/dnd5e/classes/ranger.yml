@@ -60,7 +60,8 @@ levels:
       RangerSpellSaveDC: 8 + Proficiency + WisdomMod
       RangerSpellAttack: Proficiency + WisdomMod
       RangerSpellsKnown: { at_least: 2 }
-    # The ranger spell list, which Spells offers.
+    # The ranger spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the ranger level that gives the first slot of that spell level, from 2nd at level 5 to 5th at level 17.
     adds_to:
       Ranger Spell List: 1st-Level Ranger Spell
     choose:
@@ -106,6 +107,8 @@ levels:
     sheet:
       RangerSpellsKnown: { at_least: 4 }
       Attacks: { at_least: 2 }
+    adds_to:
+      Ranger Spell List: 2nd-Level Ranger Spell
     features:
       Extra Attack: You can attack twice when you take the Attack action.
 
@@ -136,6 +139,8 @@ levels:
     requires: Ranger 8
     sheet:
       RangerSpellsKnown: { at_least: 6 }
+    adds_to:
+      Ranger Spell List: 3rd-Level Ranger Spell
 
   10:
     requires: Ranger 9
@@ -164,6 +169,8 @@ levels:
     requires: Ranger 12
     sheet:
       RangerSpellsKnown: { at_least: 8 }
+    adds_to:
+      Ranger Spell List: 4th-Level Ranger Spell
 
   14:
     requires: Ranger 13
@@ -192,6 +199,8 @@ levels:
     requires: Ranger 16
     sheet:
       RangerSpellsKnown: { at_least: 10 }
+    adds_to:
+      Ranger Spell List: 5th-Level Ranger Spell
 
   18:
     requires: Ranger 17

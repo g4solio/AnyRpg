@@ -1,0 +1,509 @@
+# The spells of level 3 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feature texts are short summaries, not the original wording.
+# A spell is in the groups of the class lists it is on, from 3rd-Level Bard Spell to 3rd-Level Wizard Spell.
+# Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
+# A ritual says so in its school, concentration in its duration.
+# Its text names no save DC and no attack bonus: the class that gives it casts it with its own ability.
+name: Animate Dead
+groups: [3rd-Level Cleric Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Necromancy
+  Casting Time: 1 minute
+  Range: 10 feet
+  Components: V, S, M (a drop of blood, a piece of flesh and a pinch of bone dust)
+  Duration: Instantaneous
+features:
+  Animate Dead: You raise a pile of bones or the corpse of a Small or Medium humanoid in range as an undead that serves you, a skeleton from bones or a zombie from a corpse. As a bonus action on your turn you give one order to any or all of your undead within 60 feet, for their next turn or for a task like guarding a room, and without orders one only defends itself. Each obeys you for 24 hours, and casting the spell on up to four of them before then keeps them for another 24 hours instead of raising a new one. Each slot level above 3rd adds two more undead, raised or kept, each from its own corpse or pile of bones.
+---
+name: Beacon of Hope
+groups: [3rd-Level Cleric Spell]
+about:
+  Level: 3
+  School: Abjuration
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Beacon of Hope: Any number of creatures of your choice in range have advantage on Wisdom saving throws and death saving throws until the spell ends, and any healing they receive gives them the most hit points it could.
+---
+name: Bestow Curse
+groups: [3rd-Level Bard Spell, 3rd-Level Cleric Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Necromancy
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Bestow Curse: A creature you touch makes a Wisdom saving throw, and on a failure is cursed until the spell ends with a curse you choose. It has disadvantage on ability checks and saving throws of one ability, or disadvantage on attack rolls against you, or makes a Wisdom saving throw at the start of each of its turns and does nothing with its action on a failure, or takes 1d8 more necrotic damage from your attacks and spells. The DM may allow another curse no stronger than these, and remove curse ends it. With a slot of 4th level or higher it lasts up to 10 minutes, of 5th or higher 8 hours, of 7th or higher 24 hours and of 9th until dispelled, and from a 5th-level slot on it needs no concentration.
+---
+name: Blink
+groups: [3rd-Level Sorcerer Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: 1 minute
+features:
+  Blink: Until the spell ends you roll a d20 at the end of each of your turns, and on 11 or higher you vanish to the Ethereal Plane. At the start of your next turn, or when the spell ends while you are there, you come back to a free space you can see within 10 feet of where you vanished, or to the nearest free space. While there you see and hear your own plane in shades of gray up to 60 feet away, only what is on the Ethereal Plane can affect you or be affected by you, and nothing outside it can sense you without a special means. You can end the spell as an action, and it fails if you are already on the Ethereal Plane.
+---
+name: Call Lightning
+groups: [3rd-Level Druid Spell]
+about:
+  Level: 3
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Concentration, up to 10 minutes
+features:
+  Call Lightning: A storm cloud 10 feet tall and 60 feet in radius appears 100 feet above you, and the spell fails if there is no room for it. When you cast the spell, and as an action on each of your turns until it ends, a bolt strikes a point you can see in range. Each creature within 5 feet of that point makes a Dexterity saving throw, and takes 3d10 lightning damage on a failure or half as much on a success. Outdoors in a storm you take control of the storm instead, and the damage is 1d10 more. Each slot level above 3rd adds 1d10.
+---
+name: Clairvoyance
+groups: [3rd-Level Bard Spell, 3rd-Level Cleric Spell, 3rd-Level Sorcerer Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Divination
+  Casting Time: 10 minutes
+  Range: 1 mile
+  Components: V, S, M (a focus worth at least 100 gp, a jeweled horn for hearing or a glass eye for seeing)
+  Duration: Concentration, up to 10 minutes
+features:
+  Clairvoyance: An invisible sensor appears in range, in a place you know or an obvious place you do not, like behind a door or around a corner. Until the spell ends you see or hear through it as if you stood there, choosing which when you cast the spell and switching as an action. It cannot be attacked or handled, and a creature that sees invisible things sees it as a glowing orb the size of a fist.
+---
+name: Conjure Animals
+groups: [3rd-Level Druid Spell, 3rd-Level Ranger Spell]
+about:
+  Level: 3
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Concentration, up to 1 hour
+features:
+  Conjure Animals: Fey spirits in the shape of beasts appear in free spaces you can see in range, as you choose one beast of challenge rating 2 or lower, two of 1 or lower, four of 1/2 or lower or eight of 1/4 or lower. They count as fey, are friendly to you and your companions, take their turns together on their own initiative and obey your spoken orders at no cost to you, and without orders they only defend themselves. Each vanishes at 0 hit points or when the spell ends. A slot of 5th level or higher doubles their number, and one of 7th level or higher triples it.
+---
+name: Counterspell
+groups: [3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Abjuration
+  Casting Time: 1 reaction, when you see a creature within 60 feet of you casting a spell
+  Range: 60 feet
+  Components: S
+  Duration: Instantaneous
+features:
+  Counterspell: You stop a creature in the middle of casting a spell. A spell of 3rd level or lower fails with no effect. For a spell of 4th level or higher you make an ability check with your spellcasting ability against 10 + the spell's level, and the spell fails on a success. A higher slot makes any spell of up to the slot's level fail without a check.
+---
+name: Create Food and Water
+groups: [3rd-Level Cleric Spell, 3rd-Level Paladin Spell]
+about:
+  Level: 3
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Create Food and Water: Food weighing 45 pounds and 30 gallons of water appear in range, on the ground or in containers, a day's eating and drinking for up to fifteen humanoids or five steeds. The food tastes of little but keeps them fed, and rots after 24 hours if nobody eats it, while the water stays clean.
+---
+name: Daylight
+groups: [3rd-Level Cleric Spell, 3rd-Level Druid Spell, 3rd-Level Paladin Spell, 3rd-Level Ranger Spell, 3rd-Level Sorcerer Spell]
+about:
+  Level: 3
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: 1 hour
+features:
+  Daylight: A sphere of bright light with a radius of 60 feet spreads from a point in range, and sheds dim light for 60 feet more. On an object you hold, or one nobody wears or carries, the light moves with the object, and covering it fully with something opaque blocks the light. Darkness from a spell of 3rd level or lower that overlaps the light is dispelled.
+---
+name: Dispel Magic
+groups: [3rd-Level Bard Spell, 3rd-Level Cleric Spell, 3rd-Level Druid Spell, 3rd-Level Paladin Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Abjuration
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Dispel Magic: Every spell of 3rd level or lower on one creature, object or magical effect you choose in range ends. For each spell of 4th level or higher on it, you make an ability check with your spellcasting ability against 10 + that spell's level, and end it on a success. A higher slot ends any spell of up to the slot's level without a check.
+---
+name: Fear
+groups: [3rd-Level Bard Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Illusion
+  Casting Time: 1 action
+  Range: Self (30-foot cone)
+  Components: V, S, M (a white feather or the heart of a hen)
+  Duration: Concentration, up to 1 minute
+features:
+  Fear: Each creature in a 30-foot cone from you makes a Wisdom saving throw. On a failure it drops what it holds and is frightened until the spell ends, and on each of its turns it must Dash away from you by the safest way, unless it has nowhere to go. One that ends its turn where it cannot see you makes the saving throw again, and the spell ends for it on a success.
+---
+name: Fireball
+groups: [3rd-Level Sorcerer Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Evocation
+  Casting Time: 1 action
+  Range: 150 feet
+  Components: V, S, M (a tiny ball of bat guano and sulfur)
+  Duration: Instantaneous
+features:
+  Fireball: A streak of light flies to a point in range and bursts into flame. Each creature in a sphere with a radius of 20 feet around that point makes a Dexterity saving throw, and takes 8d6 fire damage on a failure or half as much on a success. The fire spreads around corners and sets fire to flammable objects in the area that nobody wears or carries. Each slot level above 3rd adds 1d6.
+---
+name: Fly
+groups: [3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a wing feather from any bird)
+  Duration: Concentration, up to 10 minutes
+features:
+  Fly: A willing creature you touch has a flying speed of 60 feet until the spell ends, and falls if it is still in the air then, unless it can stop the fall. Each slot level above 3rd adds one more creature.
+---
+name: Gaseous Form
+groups: [3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a bit of gauze and a wisp of smoke)
+  Duration: Concentration, up to 1 hour
+features:
+  Gaseous Form: A willing creature you touch turns into a misty cloud, with all it wears and carries, until the spell ends or it drops to 0 hit points. An incorporeal creature is not affected. It only flies, at a speed of 10 feet, can enter the space of another creature and slip through cracks and tiny openings, though liquids stop it like solid ground, and it keeps hovering even when stunned or incapacitated. It has resistance to damage that is not magical and advantage on Strength, Dexterity and Constitution saving throws, but cannot talk, attack, cast spells or handle objects, and what it carries cannot be used or dropped.
+---
+name: Glyph of Warding
+groups: [3rd-Level Bard Spell, 3rd-Level Cleric Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Abjuration
+  Casting Time: 1 hour
+  Range: Touch
+  Components: V, S, M (incense and powdered diamond worth at least 200 gp, which the spell uses up)
+  Duration: Until dispelled or triggered
+features:
+  Glyph of Warding: You draw a glyph that is hard to see on a surface up to 10 feet across, or inside a book, chest or other thing that closes, and moving that thing more than 10 feet ends the spell. Finding it takes an Intelligence (Investigation) check against your spell save DC. You choose what sets it off and who never does, like those who say a password, and the spell ends once it goes off. With explosive runes, each creature within 20 feet of the glyph, around corners too, makes a Dexterity saving throw, and takes 5d8 acid, cold, fire, lightning or thunder damage, as you chose, on a failure or half as much on a success. A spell glyph holds one of your prepared spells of 3rd level or lower that targets one creature or an area, cast into it as you draw it, and aims it at whoever sets the glyph off, lasting its full duration without concentration. Each slot level above 3rd adds 1d8 to the runes, or one level to the spell the glyph can hold.
+---
+name: Haste
+groups: [3rd-Level Sorcerer Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a shaving of licorice root)
+  Duration: Concentration, up to 1 minute
+features:
+  Haste: Until the spell ends, a willing creature you can see in range has its speed doubled, +2 to AC, advantage on Dexterity saving throws and one more action on each of its turns, only to Attack with one weapon attack, Dash, Disengage, Hide or Use an Object. When the spell ends, it cannot move or act until after its next turn.
+---
+name: Hypnotic Pattern
+groups: [3rd-Level Bard Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Illusion
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: S, M (a glowing stick of incense or a crystal vial of phosphorescent material)
+  Duration: Concentration, up to 1 minute
+features:
+  Hypnotic Pattern: A swirl of colors flashes for a moment in a 30-foot cube in range. Each creature there that sees it makes a Wisdom saving throw, and on a failure is charmed until the spell ends, incapacitated and with a speed of 0. The spell ends for a creature when it takes damage or someone shakes it out of its daze with an action.
+---
+name: Lightning Bolt
+groups: [3rd-Level Sorcerer Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Evocation
+  Casting Time: 1 action
+  Range: Self (100-foot line)
+  Components: V, S, M (a bit of fur and a rod of amber, crystal or glass)
+  Duration: Instantaneous
+features:
+  Lightning Bolt: Lightning bursts from you along a line 5 feet wide and 100 feet long, pointed where you like. Each creature in the line makes a Dexterity saving throw, and takes 8d6 lightning damage on a failure or half as much on a success. Flammable objects in the line that nobody wears or carries catch fire. Each slot level above 3rd adds 1d6.
+---
+name: Magic Circle
+groups: [3rd-Level Cleric Spell, 3rd-Level Paladin Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Abjuration
+  Casting Time: 1 minute
+  Range: 10 feet
+  Components: V, S, M (holy water, or powdered silver and iron, worth at least 100 gp, which the spell uses up)
+  Duration: 1 hour
+features:
+  Magic Circle: A cylinder of magic 10 feet in radius and 20 feet tall rises around a point on the ground you can see in range, against celestials, elementals, fey, fiends or undead, one kind or more as you choose. A creature of a chosen kind cannot enter it by means that are not magical, and must succeed on a Charisma saving throw to teleport or travel between planes into it. It has disadvantage on attack rolls against targets inside, and cannot charm, frighten or possess them. You can turn the circle around instead, to keep such creatures in and protect those outside. Each slot level above 3rd adds 1 hour.
+---
+name: Major Image
+groups: [3rd-Level Bard Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Illusion
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a bit of fleece)
+  Duration: Concentration, up to 10 minutes
+features:
+  Major Image: You make the image of an object, a creature or another thing, no larger than a 20-foot cube, at a point you can see in range. It looks, sounds, smells and feels as warm or cold as the real thing, though never enough to harm, deafen or sicken anyone. As an action, while you are within range, you move it and change it so it seems to walk, talk or make other sounds. Things pass through it, which shows it is an illusion, and a creature that uses its action to examine it sees through it with an Intelligence (Investigation) check against your spell save DC. With a slot of 6th level or higher it lasts until dispelled, without concentration.
+---
+name: Mass Healing Word
+groups: [3rd-Level Cleric Spell]
+about:
+  Level: 3
+  School: Evocation
+  Casting Time: 1 bonus action
+  Range: 60 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Mass Healing Word: Up to six creatures you choose and can see in range each regain 1d4 + your spellcasting ability modifier hit points. It does nothing to undead and constructs. Each slot level above 3rd adds 1d4.
+---
+name: Meld into Stone
+groups: [3rd-Level Cleric Spell, 3rd-Level Druid Spell]
+about:
+  Level: 3
+  School: Transmutation (ritual)
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: 8 hours
+features:
+  Meld into Stone: Spending your movement, you sink into a block or face of stone you touch that is big enough to hold your whole body, together with all you carry, leaving nothing ordinary senses can notice. Inside you cannot see out, have disadvantage on Wisdom (Perception) checks to hear what happens outside, cannot move, and can still cast spells on yourself. Using your movement to step out where you went in ends the spell. Small damage to the stone does not hurt you, but if it is partly destroyed or reshaped so you no longer fit, you are pushed out prone next to where you went in and take 6d6 bludgeoning damage, or 50 bludgeoning damage if it is destroyed entirely or turned into another substance.
+---
+name: Nondetection
+groups: [3rd-Level Bard Spell, 3rd-Level Ranger Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a pinch of diamond dust worth 25 gp sprinkled over the target, which the spell uses up)
+  Duration: 8 hours
+features:
+  Nondetection: You touch a willing creature, or a place or object that measures 10 feet or less each way, and hide it from divination magic until the spell ends. Divination magic of any kind cannot target it, and magical scrying sensors cannot see it.
+---
+name: Phantom Steed
+groups: [3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Illusion (ritual)
+  Casting Time: 1 minute
+  Range: 30 feet
+  Components: V, S
+  Duration: 1 hour
+features:
+  Phantom Steed: A Large, half-real horse, looking as you like, appears in a free space on the ground in range, wearing a saddle, bit and bridle that vanish if carried more than 10 feet away from it. Until the spell ends, you or a creature you pick can ride it. It uses the statistics of a riding horse, except that its speed is 100 feet and it travels 10 miles an hour, or 13 at a fast pace. Any damage to the steed ends the spell, and so can you as an action. When the spell ends, the steed slowly fades, leaving its rider 1 minute to get off.
+---
+name: Plant Growth
+groups: [3rd-Level Bard Spell, 3rd-Level Druid Spell, 3rd-Level Ranger Spell]
+about:
+  Level: 3
+  School: Transmutation
+  Casting Time: 1 action or 8 hours
+  Range: 150 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Plant Growth: Cast as an action, it makes the ordinary plants within 100 feet of a point in range grow thick and tangled, except in any parts you leave out, and a creature moving through them spends 4 feet of movement for each foot. Cast over 8 hours, it enriches the plants within half a mile of a point in range for a year, and they give twice the usual harvest of food.
+---
+name: Protection from Energy
+groups: [3rd-Level Cleric Spell, 3rd-Level Druid Spell, 3rd-Level Ranger Spell, 3rd-Level Sorcerer Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Concentration, up to 1 hour
+features:
+  Protection from Energy: Pick acid, cold, fire, lightning or thunder. Until the spell ends, a willing creature you touch has resistance to that type of damage.
+---
+name: Remove Curse
+groups: [3rd-Level Cleric Spell, 3rd-Level Paladin Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Remove Curse: Every curse on a creature or an object you touch ends. A cursed magic item keeps its curse, but its owner's attunement to it breaks, so it can be taken off or thrown away.
+---
+name: Revivify
+groups: [3rd-Level Cleric Spell, 3rd-Level Paladin Spell]
+about:
+  Level: 3
+  School: Necromancy
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (diamonds worth 300 gp, which the spell uses up)
+  Duration: Instantaneous
+features:
+  Revivify: A creature you touch that died within the last minute comes back to life with 1 hit point. It cannot bring back a creature that died of old age, and it does not restore missing body parts.
+---
+name: Sending
+groups: [3rd-Level Bard Spell, 3rd-Level Cleric Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Evocation
+  Casting Time: 1 action
+  Range: Unlimited
+  Components: V, S, M (a short piece of fine copper wire)
+  Duration: 1 round
+features:
+  Sending: You send a message of up to twenty-five words to a creature you know, at any distance and even on another plane. It hears the message in its mind, knows you sent it if it knows you, understands it if its Intelligence is at least 1, and can answer right away in the same way. A message to another plane has a 5 percent chance not to arrive.
+---
+name: Sleet Storm
+groups: [3rd-Level Druid Spell, 3rd-Level Sorcerer Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 150 feet
+  Components: V, S, M (a pinch of dust and a few drops of water)
+  Duration: Concentration, up to 1 minute
+features:
+  Sleet Storm: Freezing rain and sleet pour down in a cylinder 40 feet in radius and 20 feet high, centered on a point in range, until the spell ends. The cylinder is heavily obscured, open flames in it go out, and its icy ground is difficult terrain. A creature that enters it for the first time on a turn or starts its turn there makes a Dexterity saving throw, and falls prone on a failure. A creature concentrating there makes a Constitution saving throw, and loses its concentration on a failure.
+---
+name: Slow
+groups: [3rd-Level Sorcerer Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a drop of molasses)
+  Duration: Concentration, up to 1 minute
+features:
+  Slow: Up to six creatures you choose within a 40-foot cube in range make a Wisdom saving throw. Until the spell ends, each that fails has its speed halved, -2 to its AC and Dexterity saving throws, and no reactions; on its turn it takes an action or a bonus action, never both, and makes one attack at most, whatever its features or items allow. When it tries to cast a spell that takes 1 action, roll a d20, and on 11 or more the spell only takes effect on its next turn, and is lost unless it spends its action then to finish it. It repeats the saving throw at the end of each of its turns, and the spell ends for it on a success.
+---
+name: Speak with Dead
+groups: [3rd-Level Bard Spell, 3rd-Level Cleric Spell]
+about:
+  Level: 3
+  School: Necromancy
+  Casting Time: 1 action
+  Range: 10 feet
+  Components: V, S, M (burning incense)
+  Duration: 10 minutes
+features:
+  Speak with Dead: A corpse in range that has a mouth and is not undead answers up to five questions you ask before the spell ends, unless this spell was cast on it within the last 10 days. It knows only what it learned while alive, speaks only the languages it spoke then, answers briefly and often in riddles or repetition, and may lie if you treat it with hostility or it sees you as an enemy. Its soul does not come back, so it learns nothing new, knows nothing of what happened after its death and cannot guess at the future.
+---
+name: Speak with Plants
+groups: [3rd-Level Bard Spell, 3rd-Level Druid Spell, 3rd-Level Ranger Spell]
+about:
+  Level: 3
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Self (30-foot radius)
+  Components: V, S
+  Duration: 10 minutes
+features:
+  Speak with Plants: Until the spell ends, plants within 30 feet of you understand you and follow simple commands. You can ask them what happened in the area over the last day, such as which creatures went by or what the weather was, turn difficult terrain made by plants into ordinary terrain or ordinary terrain with plants into difficult terrain, and have them move their branches and stalks, though they cannot uproot themselves. You talk with a plant creature as if you shared a language, without any power over it, and you can make the plants of an entangle spell let a restrained creature go.
+---
+name: Spirit Guardians
+groups: [3rd-Level Cleric Spell]
+about:
+  Level: 3
+  School: Conjuration
+  Casting Time: 1 action
+  Range: Self (15-foot radius)
+  Components: V, S, M (a holy symbol)
+  Duration: Concentration, up to 10 minutes
+features:
+  Spirit Guardians: Spirits circle you within 15 feet until the spell ends, angelic or fey if you are good or neutral, fiendish if you are evil, and leave alone any creatures you can see that you choose when you cast it. A creature in the area moves at half speed, and when it enters the area for the first time on a turn or starts its turn there, it makes a Wisdom saving throw, and takes 3d8 radiant damage on a failure or half as much on a success, necrotic instead of radiant if you are evil. Each slot level above 3rd adds 1d8.
+---
+name: Stinking Cloud
+groups: [3rd-Level Bard Spell, 3rd-Level Sorcerer Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 90 feet
+  Components: V, S, M (a rotten egg or a few skunk cabbage leaves)
+  Duration: Concentration, up to 1 minute
+features:
+  Stinking Cloud: A sphere of yellow, sickening gas with a radius of 20 feet fills a point in range until the spell ends, spreading around corners and heavily obscuring its area. Each creature that starts its turn wholly inside makes a Constitution saving throw against poison, and on a failure loses its action that turn to retching and staggering. A creature that need not breathe or is immune to poison always succeeds. A wind of at least 10 miles an hour blows the cloud away after 4 rounds, and one of at least 20 miles an hour after 1 round.
+---
+name: Tiny Hut
+groups: [3rd-Level Bard Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Evocation (ritual)
+  Casting Time: 1 minute
+  Range: Self (10-foot-radius hemisphere)
+  Components: V, S, M (a small crystal bead)
+  Duration: 8 hours
+features:
+  Tiny Hut: An unmoving dome of force with a radius of 10 feet rises around and over you until the spell ends, and leaving it ends the spell. Up to nine Medium or smaller creatures fit inside with you, and the spell fails if its area holds any bigger creature or more than nine others. Creatures and objects inside when you cast it pass through it freely, nothing else gets through, and no spell or magical effect reaches or is cast through it. Inside it is dry and comfortable whatever the weather, and you can make it dimly lit or dark at will. From outside it is opaque, in a color you choose, and from inside you see through it.
+---
+name: Tongues
+groups: [3rd-Level Bard Spell, 3rd-Level Cleric Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Divination
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, M (a small clay model of a ziggurat)
+  Duration: 1 hour
+features:
+  Tongues: Until the spell ends, the creature you touch understands every spoken language it hears, and whatever it says is understood by every creature that hears it and knows at least one language.
+---
+name: Vampiric Touch
+groups: [3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Necromancy
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Vampiric Touch: A melee spell attack against a creature within your reach. On a hit it takes 3d6 necrotic damage, and you heal half as many hit points as the necrotic damage it took. Until the spell ends, you can use your action on each of your turns to attack this way again. Each slot level above 3rd adds 1d6.
+---
+name: Water Breathing
+groups: [3rd-Level Druid Spell, 3rd-Level Ranger Spell, 3rd-Level Sorcerer Spell, 3rd-Level Wizard Spell]
+about:
+  Level: 3
+  School: Transmutation (ritual)
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a short reed or piece of straw)
+  Duration: 24 hours
+features:
+  Water Breathing: Up to ten willing creatures you can see in range can breathe underwater until the spell ends, and still breathe air as usual.
+---
+name: Water Walk
+groups: [3rd-Level Cleric Spell, 3rd-Level Druid Spell, 3rd-Level Ranger Spell, 3rd-Level Sorcerer Spell]
+about:
+  Level: 3
+  School: Transmutation (ritual)
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a piece of cork)
+  Duration: 1 hour
+features:
+  Water Walk: Until the spell ends, up to ten willing creatures you choose and can see in range can walk on any liquid, from water and mud to snow, quicksand, acid or lava, as though it were firm, harmless ground, though molten lava still burns them with its heat. A chosen creature under a liquid is carried up to its surface at 60 feet a round.
+---
+name: Wind Wall
+groups: [3rd-Level Druid Spell, 3rd-Level Ranger Spell]
+about:
+  Level: 3
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a tiny fan and a feather of exotic origin)
+  Duration: Concentration, up to 1 minute
+features:
+  Wind Wall: A wall of strong wind, up to 50 feet long, 15 feet high and 1 foot thick, rises along the ground from a point in range in any unbroken shape you like, and lasts until the spell ends. Each creature in it when it appears makes a Strength saving throw, and takes 3d8 bludgeoning damage on a failure or half as much on a success. Fog, smoke and other gases cannot get into it, and flying creatures or objects that are Small or smaller cannot cross it, nor can creatures in gaseous form. Loose, light things are blown upward, and arrows, bolts and other ordinary ammunition shot at targets beyond it are turned up and miss, but boulders thrown by giants or siege engines are not.

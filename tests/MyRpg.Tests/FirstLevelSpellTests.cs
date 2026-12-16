@@ -6,7 +6,7 @@ public class FirstLevelSpellTests
     // duration, and the class lists the spell is on. A ritual says so in its school, concentration in its duration.
     // The casting time is the part before a comma, since a reaction goes on to say when.
     // The components are the letters: a material follows them in brackets.
-    private static readonly object[][] Spells =
+    internal static readonly object[][] Spells =
     [
         ["Alarm", "Abjuration (ritual)", "1 minute", "30 feet", "V, S, M", "8 hours", "Ranger, Wizard"],
         ["Animal Friendship", "Enchantment", "1 action", "30 feet", "V, S, M", "24 hours", "Bard, Druid, Ranger"],
@@ -245,27 +245,6 @@ public class FirstLevelSpellTests
     }
 
     [Test]
-    public void ClericWhoPreparesMoreThanTheListHoldsKeepsTheChoiceOpen()
-    {
-        var cleric = Caster("Cleric", 20);
-        cleric.Set("Wisdom", 20);
-        var spells = cleric.ChoiceNamed("Spells");
-        var everyOne = _rules.Options(spells).ToArray();
-
-        cleric.PicksAsked(spells).Should().Be(25, "5 Wisdom and 20 levels");
-        everyOne.Should().HaveCount(15);
-        cleric.Invoking(c => c.Choose(spells, everyOne))
-            .Should().Throw<ArgumentException>().WithMessage("Cleric 1 asks for 25 Spells, not 15.");
-
-        // A saved character keeps them, as an answer that does not fit: the choice is open until the higher levels exist.
-        cleric.Restore(spells, everyOne);
-        var copy = CharacterFile.Read(CharacterFile.Write(cleric), _rules);
-
-        copy.OpenChoices.Should().Contain(choice => choice.Name == "Spells");
-        copy.FeatureNames().Should().Contain(everyOne.Select(spell => spell.Name));
-    }
-
-    [Test]
     public void SavedCasterIsReadBackWithItsSpells()
     {
         var wizard = Caster("Wizard", 5);
@@ -283,7 +262,7 @@ public class FirstLevelSpellTests
     }
 
     // The shield a character holds is the layer Shield, so the spell's layer has another name.
-    private static string LayerOf(string spell) => spell == "Shield" ? "Shield Spell" : spell;
+    internal static string LayerOf(string spell) => spell == "Shield" ? "Shield Spell" : spell;
 
     private Character Caster(string className, int level)
     {

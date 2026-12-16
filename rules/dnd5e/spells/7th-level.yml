@@ -1,0 +1,245 @@
+# The spells of level 7 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feature texts are short summaries, not the original wording.
+# A spell is in the groups of the class lists it is on, from 7th-Level Bard Spell to 7th-Level Wizard Spell.
+# Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
+# No spell of this level is a ritual. Concentration says so in the duration.
+# Its text names no save DC and no attack bonus: the class that gives it casts it with its own ability.
+name: Arcane Sword
+groups: [7th-Level Bard Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a tiny platinum sword with a grip and pommel of copper and zinc, worth 250 gp)
+  Duration: Concentration, up to 1 minute
+features:
+  Arcane Sword: A sword of force hovers at a point in range until the spell ends. When it appears, you make a melee spell attack with it against a creature within 5 feet of it, which takes 3d10 force damage on a hit. On each of your later turns, a bonus action moves the sword up to 20 feet to a place you can see, and it strikes again, at the same creature or a new one.
+---
+name: Conjure Celestial
+groups: [7th-Level Cleric Spell]
+about:
+  Level: 7
+  School: Conjuration
+  Casting Time: 1 minute
+  Range: 90 feet
+  Components: V, S
+  Duration: Concentration, up to 1 hour
+features:
+  Conjure Celestial: A celestial of challenge rating 4 or lower appears in a free space you can see in range, friendly to you and your companions. It rolls its own initiative and takes its own turns, and obeys your spoken commands without costing you an action, unless they go against its alignment; with no command it only defends itself. It vanishes at 0 hit points or when the spell ends. With a slot of 9th level it can be of challenge rating 5 or lower.
+---
+name: Delayed Blast Fireball
+groups: [7th-Level Sorcerer Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Evocation
+  Casting Time: 1 action
+  Range: 150 feet
+  Components: V, S, M (a tiny ball of bat guano and sulfur)
+  Duration: Concentration, up to 1 minute
+features:
+  Delayed Blast Fireball: A glowing bead waits at a point in range until the spell ends, when your concentration breaks or you choose to end it. Then it bursts in a 20-foot-radius sphere that spreads around corners, and each creature there makes a Dexterity saving throw, taking the fire damage on a failure or half as much on a success. The damage starts at 12d6 and grows by 1d6 at the end of each of your turns that the bead has not burst. A creature that touches the bead first makes a Dexterity saving throw; on a failure the bead bursts, and on a success the creature can throw it up to 40 feet, where it bursts on hitting a creature or a solid object. Flammable objects in the area that nobody wears or carries catch fire. Each slot level above 7th adds 1d6 to the starting damage.
+---
+name: Divine Word
+groups: [7th-Level Cleric Spell]
+about:
+  Level: 7
+  School: Evocation
+  Casting Time: 1 bonus action
+  Range: 30 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Divine Word: Any number of creatures you can see in range that can hear you make a Charisma saving throw. What happens to one that fails depends on its current hit points. At 50 or fewer it is deafened for 1 minute; at 40 or fewer, deafened and blinded for 10 minutes; at 30 or fewer, blinded, deafened and stunned for 1 hour; at 20 or fewer it dies. A celestial, an elemental, a fey or a fiend that fails is also sent back to its home plane, whatever its hit points, and for 24 hours only a wish spell can bring it back to your plane.
+---
+name: Etherealness
+groups: [7th-Level Bard Spell, 7th-Level Cleric Spell, 7th-Level Sorcerer Spell, 7th-Level Warlock Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: Up to 8 hours
+features:
+  Etherealness: You step into the edge of the Ethereal Plane until the spell ends or you end it as an action. You move in any direction there, going up or down at double cost, and see and hear your own plane in gray out to 60 feet. You affect and are affected only by what is on the Ethereal Plane, so you pass through the objects of your plane, and creatures that are not on it cannot see or touch you without special magic. When the spell ends you are back on your plane where you stand; if that space is filled, you are pushed to the nearest free space and take 2 force damage for each foot moved. It fails if you are already on the Ethereal Plane, or on a plane that does not touch it, like an Outer Plane. With a slot of 8th level or higher it takes up to three willing creatures within 10 feet of you, counting you, for each slot level above 7th.
+---
+name: Finger of Death
+groups: [7th-Level Sorcerer Spell, 7th-Level Warlock Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Necromancy
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Finger of Death: A creature you can see in range makes a Constitution saving throw, and takes 7d8 + 30 necrotic damage on a failure or half as much on a success. If it kills a humanoid, the body gets up as your zombie when your next turn starts, serving you forever and doing what you tell it as best it can.
+---
+name: Fire Storm
+groups: [7th-Level Cleric Spell, 7th-Level Druid Spell, 7th-Level Sorcerer Spell]
+about:
+  Level: 7
+  School: Evocation
+  Casting Time: 1 action
+  Range: 150 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Fire Storm: Roaring flame fills up to ten 10-foot cubes in range, laid out as you like, each sharing a face with another. Each creature in them makes a Dexterity saving throw, and takes 7d10 fire damage on a failure or half as much on a success. The fire damages objects there and sets alight flammable ones that nobody wears or carries, and you can choose to leave the plants unharmed.
+---
+name: Forcecage
+groups: [7th-Level Bard Spell, 7th-Level Warlock Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Evocation
+  Casting Time: 1 action
+  Range: 100 feet
+  Components: V, S, M (ruby dust worth 1,500 gp)
+  Duration: 1 hour
+features:
+  Forcecage: An invisible prison of force that cannot be moved appears around an area in range. It is either a cage up to 20 feet on a side, of bars half an inch thick and half an inch apart, or a solid box up to 10 feet on a side that no matter passes through and no spell crosses. A creature wholly inside is trapped, and one partly inside or too big to fit is pushed out. A trapped creature cannot get out by mundane means, and before it uses teleportation or travel to another plane to leave, it makes a Charisma saving throw, wasting that magic on a failure. The prison also reaches into the Ethereal Plane, so no one slips out that way, and dispel magic cannot end it.
+---
+name: Magnificent Mansion
+groups: [7th-Level Bard Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Conjuration
+  Casting Time: 1 minute
+  Range: 300 feet
+  Components: V, S, M (a tiny portal carved from ivory, a small piece of polished marble and a tiny silver spoon, each worth at least 5 gp)
+  Duration: 24 hours
+features:
+  Magnificent Mansion: You make a dwelling in another dimension, with one shimmering entrance 5 feet wide and 10 feet tall in range. You open or close it from within 30 feet, and it is invisible while closed. Only you and the creatures you name when you cast the spell can go in. Inside are up to fifty 10-foot cubes of rooms, laid out and furnished as you like, food for a nine-course feast for 100, and 100 servants you can almost see through, who obey you and do any chore a human servant could but harm no one and cannot leave. Anything the spell made turns to smoke if taken out, and when the spell ends everyone inside is put out near the entrance.
+---
+name: Mirage Arcane
+groups: [7th-Level Bard Spell, 7th-Level Druid Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Illusion
+  Casting Time: 10 minutes
+  Range: Sight
+  Components: V, S
+  Duration: 10 days
+features:
+  Mirage Arcane: You disguise the land in an area up to 1 mile square as a different kind of terrain, true to sight, sound, smell and touch, though the lie of the land stays the same, and you can change how buildings look or add new ones. It does not hide, change or add creatures. Since the illusion can be touched, it can make ground difficult terrain or easy to cross, and any piece of it taken out of the area vanishes. A creature with truesight sees the real terrain, but can still touch the illusion.
+---
+name: Plane Shift
+groups: [7th-Level Cleric Spell, 7th-Level Druid Spell, 7th-Level Sorcerer Spell, 7th-Level Warlock Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Conjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a forked metal rod worth at least 250 gp, attuned to one plane of existence)
+  Duration: Instantaneous
+features:
+  Plane Shift: You and up to eight willing creatures holding hands in a circle go to another plane of existence, arriving in or near a destination you name in general terms, or at a teleportation circle there whose sigil sequence you know. Or you make a melee spell attack against a creature within your reach; on a hit it makes a Charisma saving throw, and on a failure it is sent to a random place on the plane you name, left to find its own way back.
+---
+name: Prismatic Spray
+groups: [7th-Level Sorcerer Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Evocation
+  Casting Time: 1 action
+  Range: Self (60-foot cone)
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Prismatic Spray: Rays in eight colors burst from your hand. Each creature in a 60-foot cone makes a Dexterity saving throw, and you roll a d8 for each one to see which ray hits it. On 1 to 5, red, orange, yellow, green or blue, it takes 10d6 fire, acid, lightning, poison or cold damage, in that order, on a failure or half as much on a success. On 6, indigo, a failure restrains it, and it makes a Constitution saving throw at the end of each of its turns, keeping count until three successes free it or three failures turn it to stone for good. On 7, violet, a failure blinds it, and it makes a Wisdom saving throw at the start of your next turn, ending the blindness on a success or being sent to another plane the DM picks on a failure. On 8, it gets two rays, picked by two more d8 rolls in which an 8 is rolled over.
+---
+name: Project Image
+groups: [7th-Level Bard Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Illusion
+  Casting Time: 1 action
+  Range: 500 miles
+  Components: V, S, M (a small copy of you made of materials worth at least 5 gp)
+  Duration: Concentration, up to 1 day
+features:
+  Project Image: An illusory copy of you appears at a place in range you have seen before, whatever lies between. It has your looks and voice but no body, and any damage to it makes it vanish and ends the spell. Your action lets it travel up to twice your speed and do or say whatever you want, with your own mannerisms. You see and hear through its senses, switching to yours and back as a bonus action, and are blinded and deafened to your own surroundings while you use its senses. Things pass through it, which shows it is an illusion, and a creature that uses its action to examine it sees through it with an Intelligence (Investigation) check against your spell save DC.
+---
+name: Regenerate
+groups: [7th-Level Bard Spell, 7th-Level Cleric Spell, 7th-Level Druid Spell]
+about:
+  Level: 7
+  School: Transmutation
+  Casting Time: 1 minute
+  Range: Touch
+  Components: V, S, M (a prayer wheel and holy water)
+  Duration: 1 hour
+features:
+  Regenerate: A creature you touch regains 4d8 + 15 hit points, then 1 hit point at the start of each of its turns until the spell ends. Lost body parts, like fingers, legs or a tail, grow back after 2 minutes, or at once if you press the cut-off part back in place.
+---
+name: Resurrection
+groups: [7th-Level Bard Spell, 7th-Level Cleric Spell]
+about:
+  Level: 7
+  School: Necromancy
+  Casting Time: 1 hour
+  Range: Touch
+  Components: V, S, M (a diamond worth at least 1,000 gp, which the spell uses up)
+  Duration: Instantaneous
+features:
+  Resurrection: You touch a creature dead up to 100 years, and it lives again with all its hit points, unless old age killed it, it is undead, or its soul is not free and willing. Poisons and mundane diseases leave it, deadly wounds heal and lost body parts come back, but magical diseases, curses and the like remain. It subtracts 4 from all its attack rolls, saving throws and ability checks, 1 less each time it finishes a long rest. Raising one dead a year or longer drains you, so until your next long rest you cast no spells and roll attacks, ability checks and saving throws with disadvantage.
+---
+name: Reverse Gravity
+groups: [7th-Level Druid Spell, 7th-Level Sorcerer Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 100 feet
+  Components: V, S, M (a lodestone and iron filings)
+  Duration: Concentration, up to 1 minute
+features:
+  Reverse Gravity: Gravity turns upside down in a cylinder 50 feet in radius and 100 feet high on a point in range. Each creature and object there that is not anchored falls up to the top of the area, though a creature that succeeds on a Dexterity saving throw grabs a fixed object within reach and stays put. One that hits something on the way, like a ceiling, takes damage as from a normal fall, and one that reaches the top floats there until the spell ends, when everything falls back down.
+---
+name: Sequester
+groups: [7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a powder of diamond, emerald, ruby and sapphire dust worth at least 5,000 gp, which the spell uses up)
+  Duration: Until dispelled
+features:
+  Sequester: A willing creature or an object you touch becomes invisible, and divination spells cannot target it nor their scrying sensors perceive it. A creature is held in suspended animation, where time does not pass for it and it stays the same age. You can set a condition that ends the spell, which must happen or be seen within 1 mile of the target, like after a thousand years or when a great monster wakes. Any damage to the target ends it too.
+---
+name: Simulacrum
+groups: [7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Illusion
+  Casting Time: 12 hours
+  Range: Touch
+  Components: V, S, M (enough snow or ice for a life-size copy of the creature, a bit of its hair, nails or body set inside, and powdered ruby worth 1,500 gp sprinkled over the copy, which the spell uses up)
+  Duration: Until dispelled
+features:
+  Simulacrum: You shape a copy of a beast or a humanoid, which must stay in range for the whole casting time; the copy is a creature, partly real and made of ice or snow. It looks like the original and has all its statistics, but half its hit point maximum and none of its equipment. It is friendly to you and the creatures you name, obeys your spoken commands and acts on your turn in combat. It cannot learn, gain levels or regain spent spell slots. Damage to it can be mended in an alchemical laboratory, at 100 gp of rare herbs and minerals per hit point restored. It melts away at 0 hit points, and casting the spell again destroys any copy you made with it before.
+---
+name: Symbol
+groups: [7th-Level Bard Spell, 7th-Level Cleric Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Abjuration
+  Casting Time: 1 minute
+  Range: Touch
+  Components: V, S, M (mercury, phosphorus, and powdered diamond and opal worth at least 1,000 gp in all, which the spell uses up)
+  Duration: Until dispelled or triggered
+features:
+  Symbol: You draw a glyph that is hard to see on a surface up to 10 feet across, or inside an object that closes, like a book or a chest; moving that object more than 10 feet ends the spell. Finding the glyph takes an Intelligence (Investigation) check against your spell save DC. You choose what sets it off, whom it spares, like those who say a password, and its effect. Once set off it sheds dim light in a 60-foot radius for 10 minutes and then the spell ends, and each creature in the light when it goes off, or that enters it for the first time on a turn or ends its turn there, makes a saving throw. The effects, each with its save and what a failure brings, are Death, Constitution, 10d10 necrotic damage, or half as much on a success; Discord, Constitution, 1 minute of bickering, unable to talk sensibly and with disadvantage on attack rolls and ability checks; Fear, Wisdom, frightened for 1 minute, dropping what it holds and moving at least 30 feet from the glyph on each of its turns; Hopelessness, Charisma, 1 minute unable to attack or target anyone with harmful effects; Insanity, Intelligence, 1 minute unable to act, understand speech or read, speaking gibberish while the DM moves it at random; Pain, Constitution, incapacitated for 1 minute; Sleep, Wisdom, unconscious for 10 minutes, until it takes damage or someone uses an action to shake it awake; Stunning, Wisdom, stunned for 1 minute.
+---
+name: Teleport
+groups: [7th-Level Bard Spell, 7th-Level Sorcerer Spell, 7th-Level Wizard Spell]
+about:
+  Level: 7
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 10 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Teleport: You and up to eight willing creatures you can see in range, or one object you can see in range that fits in a 10-foot cube and no unwilling creature holds, go at once to a destination you know on your plane. How well you know it decides the d100 roll the DM makes. A permanent teleportation circle whose sigil sequence you know, or an object taken from the place in the last six months, always gets you there. Otherwise you arrive as planned on 25 or more for a very familiar place, 54 or more for one seen casually, and 74 or more for one viewed once or only described; lower rolls bring, from best to worst, landing off target by 1d10 times 1d10 percent of the trip in a random direction, landing in a similar place elsewhere, or a mishap. A place that does not exist ends in a mishap or a similar place, half the time each. A mishap deals 3d10 force damage to each creature or the object that teleports, and the DM rolls again.
