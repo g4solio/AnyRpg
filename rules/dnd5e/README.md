@@ -9,9 +9,10 @@ The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International
 available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## What is here
-- `base.yml`: the values every character has (abilities, saves, skills, AC, HP), and the checks every character has to keep: no ability score above 20 (24 for the Strength and Constitution of a Barbarian 20), no more than one first class. It asks the player for the first class of the character.
+- `base.yml`: the values every character has (abilities, saves, skills, AC, HP), and the checks every character has to keep: no ability score above 20 (24 for the Strength and Constitution of a Barbarian 20), no more than one first class, one race and one background. It asks the player for the first class of the character.
 - `skills.yml`: proficiency in each skill, as layers a choice can offer. They share the group `Skill Proficiency`.
   Then expertise in each skill, in the group `Skill Expertise`. An expertise requires the proficiency in its skill: without it, the sheet lists it with the failed checks.
+  Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency.
 - `abilities.yml`: one point more in each ability score, as layers a choice can take more than once. They share the group `Ability Increase`.
 - `feats.yml`: Grappler, the one feat of the SRD, in the group `Feat`. A class offers it in place of an Ability Score Improvement.
   It needs Strength 13 or higher: without it, the sheet lists it with the failed checks.
@@ -122,7 +123,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `HP`, `Speed`, `Darkvision`, `Initiative`, `PassivePerception`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
-  `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes` and `FirstClasses` count the classes and the first classes.
+  `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races` and `Backgrounds` count the classes, the first classes, the races and the backgrounds.
 - `Weapons` counts the weapons wielded. `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
   like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
 - What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
@@ -133,7 +134,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
   `RageUses`, `RageDamage`, `BrutalCriticalDice`, `IntimidatingPresenceDC` and `SneakAttackDice`,
-  `BardicInspirationDie`, `BardicInspirationUses`, `SongOfRestDie`, `JackOfAllTrades`,
+  `BardicInspirationDie`, `BardicInspirationUses`, `SongOfRestDie`, `JackOfAllTrades`, `HalfProficiency` (the better of `JackOfAllTrades` and `RemarkableAthlete`),
   `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `SorceryPoints`,
   `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`,
   `FavoredEnemies` and `FavoredTerrains`.
@@ -163,15 +164,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   and for what a ranger and a druid of the land choose in words: favored enemies, favored terrains, the land.
 - A warlock with another class that casts: the rules let it spend either kind of slot on the spells of both. The sheet has the two kinds apart.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
-- Jack of All Trades next to Remarkable Athlete: both add to a skill without proficiency, where the rules give the better one only.
-  Like Remarkable Athlete, it is on the skills and initiative, not on the bare ability checks.
 - Channel Divinity of a cleric who is a paladin too: the uses do not add up, as the rules say, and the sheet lists the feature once for each class.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc and the two skills of an acolyte come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
   The rules let them take any skill instead.
 - A cantrip twice: a character has a cantrip once. The same one picked for a second class, or for the Pact of the Tome, is refused,
   and so is thaumaturgy for a tiefling, who has it already. The player picks another.
-- One race and one background: nothing checks that a character has no more than one of each.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
 - A rage, while it lasts: the sheet has how often a barbarian rages and the damage a rage adds, not whether it is raging now.
@@ -195,4 +193,4 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
   the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
-- Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare Strength, Dexterity and Constitution checks.
+- Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.

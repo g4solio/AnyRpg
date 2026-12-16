@@ -4,6 +4,7 @@ name: Dwarf
 # Dwarven Combat Training.
 brings: [Battleaxe Proficiency, Handaxe Proficiency, Light Hammer Proficiency, Warhammer Proficiency]
 sheet:
+  Races: 1
   Constitution: { add: 2 }
   Speed: { add: 25 }
   Darkvision: { at_least: 60 }

@@ -2,6 +2,7 @@
 # Feature texts are short summaries, not the original wording.
 name: Gnome
 sheet:
+  Races: 1
   Intelligence: { add: 2 }
   Speed: { add: 25 }
   Darkvision: { at_least: 60 }

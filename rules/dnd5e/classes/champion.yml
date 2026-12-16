@@ -11,15 +11,13 @@ with:
       Improved Critical: Your weapon attacks score a critical hit on a roll of 19 or 20.
 
   Fighter 7:
+    # Jack of All Trades brings it too, and the better half counts.
+    brings: Half Proficiency
     sheet:
       # Half the proficiency bonus, rounded up, on Strength, Dexterity and Constitution checks without proficiency.
-      # Initiative is a Dexterity check.
+      # Half Proficiency adds it.
       RemarkableAthlete: ceiling(Proficiency / 2)
-      Initiative: { add: RemarkableAthlete }
-      Athletics: { add: RemarkableAthlete, if: AthleticsProficiency == 0 }
-      Acrobatics: { add: RemarkableAthlete, if: AcrobaticsProficiency == 0 }
-      SleightOfHand: { add: RemarkableAthlete, if: SleightOfHandProficiency == 0 }
-      Stealth: { add: RemarkableAthlete, if: StealthProficiency == 0 }
+      HalfProficiency: { at_least: RemarkableAthlete }
     features:
       Remarkable Athlete: You add half your proficiency bonus, rounded up, to Strength, Dexterity and Constitution checks you are not proficient in. Your running long jump covers as many more feet as your Strength modifier.
 

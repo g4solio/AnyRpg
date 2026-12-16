@@ -7,6 +7,9 @@ sheet:
   Classes: 0
   # The class a character starts with adds 1.
   FirstClasses: 0
+  # Every race adds 1, and every background. A subrace adds nothing.
+  Races: 0
+  Backgrounds: 0
 
   # Entered by the player.
   Strength: 0
@@ -116,6 +119,9 @@ checks:
   Charisma is at most 20: Charisma <= 20
   # The choice below picks one, but a layer can also be added to a character without being picked.
   No more than one first class: FirstClasses <= 1
+  # Nothing asks for a race or a background, so a character can have none.
+  No more than one race: Races <= 1
+  No more than one background: Backgrounds <= 1
 
 # How a weapon attack is worked out, and the unarmed strike: see equipment/weapons.yml.
 brings: Weapon Attacks

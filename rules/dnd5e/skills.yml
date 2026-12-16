@@ -199,3 +199,15 @@ groups: Skill Expertise
 requires: Survival Proficiency
 sheet:
   SurvivalProficiency: { at_least: 2 }
+---
+# Half the proficiency bonus on Strength, Dexterity and Constitution checks without proficiency.
+# Jack of All Trades rounds it down, Remarkable Athlete rounds it up, and the rules give the better one only.
+# Each brings this layer and raises HalfProficiency, so a character with both has the layer once, with the better half.
+# Initiative is a Dexterity check.
+name: Half Proficiency
+sheet:
+  Initiative: { add: HalfProficiency }
+  Athletics: { add: HalfProficiency, if: AthleticsProficiency == 0 }
+  Acrobatics: { add: HalfProficiency, if: AcrobaticsProficiency == 0 }
+  SleightOfHand: { add: HalfProficiency, if: SleightOfHandProficiency == 0 }
+  Stealth: { add: HalfProficiency, if: StealthProficiency == 0 }

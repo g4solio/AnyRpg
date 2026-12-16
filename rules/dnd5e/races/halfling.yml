@@ -2,6 +2,7 @@
 # Feature texts are short summaries, not the original wording.
 name: Halfling
 sheet:
+  Races: 1
   Dexterity: { add: 2 }
   Speed: { add: 25 }
 choose:

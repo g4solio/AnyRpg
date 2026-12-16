@@ -4,6 +4,7 @@ name: Tiefling
 # Infernal Legacy. A choice that offers Thaumaturgy cannot have it picked again.
 brings: Thaumaturgy
 sheet:
+  Races: 1
   Intelligence: { add: 1 }
   Charisma: { add: 2 }
   Speed: { add: 30 }

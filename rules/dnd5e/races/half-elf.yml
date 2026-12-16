@@ -2,6 +2,7 @@
 # Feature texts are short summaries, not the original wording.
 name: Half-Elf
 sheet:
+  Races: 1
   Charisma: { add: 2 }
   Speed: { add: 30 }
   Darkvision: { at_least: 60 }
