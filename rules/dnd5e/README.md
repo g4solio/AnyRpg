@@ -122,7 +122,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Pact Boon | `Warlock 3` | the group `Pact Boon` |
 | Mystic Arcanum | `Warlock 11`, 13, 15 and 17 | one of the group `6th-Level Warlock Spell` at level 11, `7th-Level Warlock Spell` at 13, `8th-Level Warlock Spell` at 15 and `9th-Level Warlock Spell` at 17 |
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
-| Magical Secrets | `Bard 10`, 14 and 18 | two of the group `Any Class Spell`: the cantrips and the spells of every class list, of a level the bard has slots for. `Bard 1` adds the cantrips and the groups of level 1 of every class to it, and each bard level that adds to `Bard Spell List` adds the groups of its spell level |
+| Magical Secrets | `Bard 10`, 14 and 18 | two of the group `Any Class Spell`: the cantrips, and the spells of every class list of a level the Bard table gives slots for, whatever another class casts. `Bard 1` adds the cantrips and the groups of level 1 of every class to it, and each bard level that adds to `Bard Spell List` adds the groups of its spell level |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
@@ -153,7 +153,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `FinesseAttack` and `FinesseDamage`, `RangedAttack` and `RangedDamage`, and `MonkWeaponAttack` and `MonkWeaponDamage`, which the unarmed strike uses too.
   A finesse weapon takes those of a melee weapon where Strength is the better ability, else the Dexterity modifier,
   and a monk weapon those of a finesse weapon with Martial Arts, else those of a melee weapon: the attack and the damage use one ability.
-  `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee weapon or an unarmed strike whose attack uses Strength.
+  The layer `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee weapon or an unarmed strike whose attack uses Strength.
   `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield, else 0.
   `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
@@ -200,6 +200,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A spell picked before the layer that brings it came opens its choice again.
   A spell that both the Life Domain and the Oath of Devotion bring, like lesser restoration, comes once.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
+- Magical Secrets and Additional Magical Secrets offer what the bard can cast now: answered again at a higher bard level,
+  they can take a spell of a higher level, from any class. The rules keep a spell of a level the bard could cast when it learned it,
+  and let a bard swap a spell it knows only for one of the bard list.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.
@@ -211,7 +214,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
   as does the Draconic Resilience of a sorcerer, so the better one counts.
 - Proficiencies that are not numbers: armor, tools and languages are only described in words.
-  Only the musical instruments are layers, which the Bard picks.
+  The musical instruments a bard picks are layers, and they too say their bonus in words.
 - Great Weapon Fighting, Protection and Two-Weapon Fighting: only described in words.
 - The bonus attack with a second light weapon: the sheet lists each weapon with its ability modifier on the damage,
   which that attack adds only with Two-Weapon Fighting, or when it is negative.
@@ -227,6 +230,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
   Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
   the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
-  The Barbarian and the Bard say theirs at their first level: the armor and the shields in words, and the Bard asks there for its skill and its musical instrument.
+  The Barbarian and the Bard give the rest with their first level when they are not the first class:
+  the Barbarian's shields and the Bard's light armor in words, the Bard's skill and musical instrument as choices.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.

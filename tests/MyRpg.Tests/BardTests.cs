@@ -309,8 +309,23 @@ public class BardTests
 
         bard.FeatureNames().Should().Contain(["Fire Bolt", "Fireball"]);
         bard.PicksAsked(bard.ChoiceNamed("Spells")).Should().Be(12);
-        bard.DescriptionOf("Magical Secrets").Should().Contain("at levels 14 and 18; 2 so far.");
+        bard.DescriptionOf("Magical Secrets").Should().Contain("You know 2 of them.");
         Bard(9).Choices.Should().NotContain(choice => choice.Name == "Magical Secrets");
+    }
+
+    // The level comes from the Bard table, not from the slots: a Bard 10 who is a Wizard 3 too
+    // has a slot of 7th level, and still learns no spell above 5th.
+    [Test]
+    public void MagicalSecretsFollowTheBardTable()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = Bard(10).WithLevels(rules, "Wizard", 3);
+        bard.Sheet["SpellSlots7"].Should().Be(1, "caster level 13");
+
+        var offered = rules.Options(bard.ChoiceNamed("Magical Secrets")).ToList();
+
+        offered.Should().HaveCount(237, "the cantrips and the spells of levels 1 to 5, as for a Bard 10 alone")
+            .And.NotContain(rules.Layer("Disintegrate"));
     }
 
     // The two of the College of Lore come at level 6, up to the 3rd level the bard can cast, and on top of the spells known.
