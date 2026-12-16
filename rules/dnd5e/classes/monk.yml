@@ -58,7 +58,7 @@ levels:
         text: Without armor or a shield, your AC is 10 + your Dexterity modifier + your Wisdom modifier.
         if: WearingArmor == 0 and WieldingShield == 0
       Martial Arts:
-        text: Without armor or a shield, and wielding no weapons but monk weapons (shortswords, and simple melee weapons that are neither two-handed nor heavy), you can use Dexterity instead of Strength for your unarmed strikes and monk weapons, and roll a d{MartialArtsDie} in place of their normal damage. When you take the Attack action with one of them, you can make one unarmed strike as a bonus action.
+        text: Without armor or a shield, and with no weapon in hand but monk weapons (shortswords, and simple melee weapons that are neither two-handed nor heavy), your unarmed strikes and monk weapons may use Dexterity instead of Strength, and may deal a d{MartialArtsDie} of damage instead of what they normally deal. Attacking with one of them in the Attack action lets you make one unarmed strike as a bonus action.
         if: WearingArmor == 0 and WieldingShield == 0 and Weapons == MonkWeapons
       Unarmed Strike:
         text: "{signed(MonkWeaponAttack + Proficiency)} to hit, 1d{MonkWeaponDie}{signed(MonkWeaponDamage)} bludgeoning damage."
@@ -113,7 +113,7 @@ levels:
       Attacks: { at_least: 2 }
     features:
       Extra Attack: You can attack twice when you take the Attack action.
-      Stunning Strike: When you hit with a melee weapon attack, you can spend 1 ki point. The target must succeed on a DC {KiSaveDC} Constitution saving throw or be stunned until the end of your next turn.
+      Stunning Strike: When you hit with a melee weapon attack, you can spend 1 ki point to stun the target until the end of your next turn, unless it makes a DC {KiSaveDC} Constitution saving throw.
 
   6:
     requires: Monk 5
@@ -144,7 +144,7 @@ levels:
     features:
       # Part of Unarmored Movement, so it holds only without armor or a shield too.
       Unarmored Movement Improvement:
-        text: While you wear no armor and wield no shield, on your turn you can move along vertical surfaces and across liquids without falling during the move.
+        text: While you wear no armor and wield no shield, your move on your turn can go up vertical surfaces and across liquids, and you do not fall or sink until it ends.
         if: WearingArmor == 0 and WieldingShield == 0
 
   10:
@@ -217,7 +217,7 @@ levels:
     sheet:
       UnarmoredMovement: { add: 5 }
     features:
-      Empty Body: As an action, spend 4 ki points to become invisible for 1 minute, with resistance to all damage but force damage. You can also spend 8 ki points to cast astral projection, without its material components and without taking other creatures with you.
+      Empty Body: As an action, spend 4 ki points to turn invisible for 1 minute; for that minute you resist every kind of damage except force. For 8 ki points you can cast astral projection, with no material components and without taking anyone else along.
 
   19:
     requires: Monk 18

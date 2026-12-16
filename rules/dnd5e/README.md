@@ -216,11 +216,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Great Weapon Fighting and Protection: only described in words. Each is listed while its weapon or its shield is held.
 - Hands: nothing checks how many weapons and shields a character holds, or that a two-handed weapon leaves no hand for a shield.
   The lance counts as held in one hand, as it is when mounted.
-- The properties of a weapon other than the ability it uses and the hands it takes, like range, reach and ammunition: only described in words, with `about`.
+- The properties of a weapon other than the ability it uses, the hands it takes and whether it is light, like range, reach and ammunition: only described in words, with `about`.
 - A thrown weapon has one line, its melee one, which adds the damage of a rage. Thrown, it makes a ranged attack, which a rage adds nothing to.
 - Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
 - Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
-- Things carried but not worn or wielded: only what is worn or wielded is a layer of the character.
+- Things carried but not worn or wielded, like the starting equipment of a class: only what is worn or wielded is a layer of the character.
 - Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
 - Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
   Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,

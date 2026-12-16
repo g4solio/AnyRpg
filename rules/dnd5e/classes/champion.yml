@@ -22,7 +22,7 @@ with:
       RemarkableAthlete: ceiling(Proficiency / 2)
       HalfProficiency: { at_least: RemarkableAthlete }
     features:
-      Remarkable Athlete: You add {RemarkableAthlete}, half your proficiency bonus rounded up, to Strength, Dexterity and Constitution checks that do not use your proficiency bonus already. Your running long jump covers {StrengthMod} more feet.
+      Remarkable Athlete: You add {RemarkableAthlete}, half your proficiency bonus rounded up, to each Strength, Dexterity and Constitution check that would not add your proficiency bonus. Your running long jump covers {StrengthMod} more feet.
 
   Fighter 10:
     choose:

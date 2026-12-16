@@ -156,7 +156,7 @@ public class MonkTests
 
         monk.Choose(tool, rules.Layer("Lute Proficiency"));
 
-        monk.DescriptionOf("Lute").Should().Be("You add your proficiency bonus, 2, to ability checks you make to play it.");
+        monk.DescriptionOf("Lute").Should().Be("You add your proficiency bonus, 2, to ability checks to play music on a lute.");
 
         monk.Choose(tool, rules.Layer("Smith's Tools Proficiency"));
 
@@ -288,6 +288,23 @@ public class MonkTests
         monk.DescriptionOf("Shortsword").Should().Be("+5 to hit, 1d6+3 piercing damage.", "still a finesse weapon, with its own d6");
     }
 
+    // With a light monk weapon in each hand, the bonus attack of two-weapon fighting uses Dexterity, as Martial Arts lets it,
+    // and leaves the modifier out of its damage.
+    [Test]
+    public void BonusAttackWithTwoMonkWeapons()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var monk = Monk(1);
+        monk.Set("Strength", 10);
+        monk.Set("Dexterity", 16);
+        monk.Add(rules.Layer("Sickle"));
+        monk.Add(rules.Layer("Club"));
+
+        monk.DescriptionOf("Sickle").Should().Be("+5 to hit, 1d4+3 slashing damage.");
+        monk.DescriptionOf("Sickle as a bonus attack").Should().Be("+5 to hit, 1d4+0 slashing damage.");
+        monk.DescriptionOf("Club as a bonus attack").Should().Be("+5 to hit, 1d4+0 bludgeoning damage.");
+    }
+
     [Test]
     public void FeaturesSayTheirNumbers()
     {
@@ -310,7 +327,7 @@ public class MonkTests
         monk.Sheet["KiSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Wisdom");
         monk.DescriptionOf("Ki").Should().StartWith("You have 6 ki points").And.EndWith("Your ki save DC is 14.");
         monk.DescriptionOf("Stunning Strike").Should().Contain("a DC 14 Constitution saving throw");
-        monk.DescriptionOf("Martial Arts").Should().Contain("roll a d6 in place of their normal damage");
+        monk.DescriptionOf("Martial Arts").Should().Contain("may deal a d6 of damage");
         monk.DescriptionOf("Unarmored Movement").Should().StartWith("Your speed increases by 15 feet");
     }
 
@@ -335,7 +352,7 @@ public class MonkTests
 
         monk.Sheet["KiSaveDC"].Should().Be(17, "8 + 6 proficiency + 3 Wisdom");
         monk.DescriptionOf("Open Hand Technique").Should().Contain("a DC 17 Dexterity saving throw").And.Contain("a DC 17 Strength saving throw");
-        monk.DescriptionOf("Tranquility").Should().Contain("a sanctuary spell with save DC 17.");
+        monk.DescriptionOf("Tranquility").Should().Contain("a sanctuary spell with save DC 17 protects you");
         monk.DescriptionOf("Quivering Palm").Should().Contain("which last 17 days").And.Contain("a DC 17 Constitution saving throw");
     }
 

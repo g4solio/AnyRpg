@@ -18,7 +18,7 @@ with:
     sheet:
       TranquilityDC: 8 + WisdomMod + Proficiency
     features:
-      Tranquility: At the end of a long rest you gain the effect of a sanctuary spell with save DC {TranquilityDC}. It lasts until the start of your next long rest, unless it ends early as the spell can.
+      Tranquility: When you finish a long rest, a sanctuary spell with save DC {TranquilityDC} protects you until your next long rest starts, unless it ends sooner in its usual ways.
 
   Monk 17:
     features:

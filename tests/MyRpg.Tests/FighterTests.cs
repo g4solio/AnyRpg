@@ -124,6 +124,19 @@ public class FighterTests
         fighter.FeatureNames().Contains("Great Weapon Fighting").Should().Be(holds);
     }
 
+    // The weapon table of the SRD: a melee weapon that is two-handed or versatile, held alone.
+    [TestCaseSource(typeof(WeaponTests), nameof(WeaponTests.Table))]
+    public void GreatWeaponFightingWithEachWeapon(WeaponTests.Weapon weapon)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var fighter = Fighter(1);
+        fighter.Choose(fighter.ChoiceNamed("Fighting Style"), rules.Layer("Great Weapon Fighting Style"));
+        fighter.Add(rules.Layer(weapon.Name));
+
+        fighter.FeatureNames().Contains("Great Weapon Fighting")
+            .Should().Be(!weapon.Ranged && (weapon.TwoHanded || weapon.VersatileDie != null));
+    }
+
     // The bonus attack with the second light melee weapon adds no ability modifier above 0 to its damage,
     // unless the fighter has the Two-Weapon Fighting style.
     [TestCase(null, 16, "+5 to hit, 1d6+3 slashing damage.", "+5 to hit, 1d6+0 slashing damage.")]
@@ -149,6 +162,35 @@ public class FighterTests
 
         fighter.FeatureNames().Should().NotContain("Handaxe as a bonus attack", "a longsword is no light weapon");
         fighter.FeatureNames().Should().NotContain("Two-Weapon Fighting");
+    }
+
+    // The weapon table of the SRD: the bonus attack needs a light melee weapon in each hand, here one of them a dagger.
+    [TestCaseSource(typeof(WeaponTests), nameof(WeaponTests.Table))]
+    public void BonusAttackWithEachWeaponAndADagger(WeaponTests.Weapon weapon)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var fighter = Fighter(1);
+        fighter.Add(rules.Layer(weapon.Name));
+        fighter.Add(rules.Layer("Dagger"));
+        var lightMelee = !weapon.Ranged && weapon.Has("light");
+
+        fighter.FeatureNames().Contains($"{weapon.Name} as a bonus attack").Should().Be(lightMelee);
+        fighter.FeatureNames().Contains("Dagger as a bonus attack").Should().Be(lightMelee);
+    }
+
+    // A rage adds to the damage of a melee weapon attack with Strength: to that of the bonus attack too.
+    [Test]
+    public void BonusAttackKeepsTheDamageOfARage()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var fighter = Fighter(1).WithLevels(rules, "Barbarian", 1);
+        fighter.Set("Strength", 16);
+        fighter.Add(rules.Layer("Handaxe"));
+        fighter.Add(rules.Layer("Light Hammer"));
+        fighter.Add(rules.Layer("Raging"));
+
+        fighter.DescriptionOf("Handaxe").Should().Be("+5 to hit, 1d6+5 slashing damage.", "3 Strength and 2 of the rage");
+        fighter.DescriptionOf("Handaxe as a bonus attack").Should().Be("+5 to hit, 1d6+2 slashing damage.", "the rage alone");
     }
 
     [Test]
@@ -265,9 +307,9 @@ public class FighterTests
     }
 
     // The texts say what the table of the Fighter gives at each level, as the values do.
-    [TestCase(5, "Extra Attack", "You can attack 2 times, instead of once, when you take the Attack action on your turn.")]
-    [TestCase(11, "Extra Attack", "You can attack 3 times, instead of once, when you take the Attack action on your turn.")]
-    [TestCase(20, "Extra Attack", "You can attack 4 times, instead of once, when you take the Attack action on your turn.")]
+    [TestCase(5, "Extra Attack", "The Attack action on your turn gives you 2 attacks, not one.")]
+    [TestCase(11, "Extra Attack", "The Attack action on your turn gives you 3 attacks, not one.")]
+    [TestCase(20, "Extra Attack", "The Attack action on your turn gives you 4 attacks, not one.")]
     [TestCase(16, "Action Surge", "The number of uses between short or long rests is 1.")]
     [TestCase(17, "Action Surge", "The number of uses between short or long rests is 2.")]
     [TestCase(9, "Indomitable", "The number of uses between long rests is 1.")]

@@ -85,7 +85,7 @@ levels:
       # Three from Fighter 11, and four at Fighter 20.
       Attacks: { at_least: 2 }
     features:
-      Extra Attack: You can attack {Attacks} times, instead of once, when you take the Attack action on your turn.
+      Extra Attack: The Attack action on your turn gives you {Attacks} attacks, not one.
 
   6:
     requires: Fighter 5
