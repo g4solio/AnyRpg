@@ -201,6 +201,7 @@ public class WarlockTests
     {
         var rules = TestRulebook.Dnd5e();
         var warlock = Warlock(2);
+        // A warlock of level 2 knows two: the other one has no prerequisite.
         var other = invocation == "Beast Speech" ? "Eyes of the Rune Keeper" : "Beast Speech";
 
         warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layer(invocation), rules.Layer(other));
@@ -367,6 +368,7 @@ public class WarlockTests
         FiendWarlock(14).FeatureNames().Should().Contain("Hurl Through Hell");
     }
 
+    // The thirteen types of damage of the SRD.
     [Test]
     public void FiendishResilienceIsOneOfThirteenTypesOfDamage()
     {
@@ -374,7 +376,12 @@ public class WarlockTests
         FiendWarlock(9).Choices.Should().NotContain(choice => choice.Name == "Fiendish Resilience");
         var warlock = FiendWarlock(10);
         var resilience = warlock.ChoiceNamed("Fiendish Resilience");
-        rules.Options(resilience).Should().HaveCount(13);
+        rules.Options(resilience).Select(option => option.Name).Should().Equal(
+            "Fiendish Resilience to Acid", "Fiendish Resilience to Bludgeoning", "Fiendish Resilience to Cold",
+            "Fiendish Resilience to Fire", "Fiendish Resilience to Force", "Fiendish Resilience to Lightning",
+            "Fiendish Resilience to Necrotic", "Fiendish Resilience to Piercing", "Fiendish Resilience to Poison",
+            "Fiendish Resilience to Psychic", "Fiendish Resilience to Radiant", "Fiendish Resilience to Slashing",
+            "Fiendish Resilience to Thunder");
 
         warlock.Choose(resilience, rules.Layer("Fiendish Resilience to Fire"));
         warlock.DescriptionOf("Fiendish Resilience to Fire").Should().Be("You have resistance to fire damage.");

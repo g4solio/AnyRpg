@@ -193,8 +193,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The choice of spells of a bard asks for every spell it knows from the bard list, those of Magical Secrets too.
 - The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
   as if every one were in the book.
-- An eldritch invocation without its prerequisite: the choice of `Warlock 2` offers all 32, and the sheet lists the failed check next to the feature,
-  where the rules let a warlock learn only those whose prerequisites it meets.
+- An eldritch invocation without its prerequisite: the choice of `Warlock 2` offers all 32, where the rules let a warlock learn only those whose prerequisites it meets.
+  One picked without them still gives what it gives, like the second attack of Thirsting Blade, and the sheet lists the failed check.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
 - Channel Divinity of a cleric who is a paladin too: the uses do not add up, as the rules say, and the sheet lists the feature once for each class.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc, the two skills of an acolyte

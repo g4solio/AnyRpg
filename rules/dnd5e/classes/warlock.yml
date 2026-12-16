@@ -273,7 +273,7 @@ features:
 name: Pact of the Blade
 groups: Pact Boon
 features:
-  Pact of the Blade: As an action you make a melee weapon of the form you choose appear in your hand. You are proficient with it, and it counts as magical. It is gone if it is more than 5 feet from you for 1 minute, if you make another, or if you die. With a ritual of 1 hour you can make a magic weapon your pact weapon in its place.
+  Pact of the Blade: As an action you make a melee weapon of the form you choose appear in your hand. You are proficient with it, and it counts as magical. It is gone if it is more than 5 feet from you for 1 minute, if you make another, if you dismiss it, or if you die. With a ritual of 1 hour you can make a magic weapon your pact weapon in its place.
 ---
 name: Pact of the Tome
 groups: Pact Boon
@@ -312,18 +312,18 @@ features:
 name: Armor of Shadows
 groups: Eldritch Invocation
 features:
-  Armor of Shadows: You can cast mage armor on yourself at will, without a spell slot or material components.
+  Armor of Shadows: At will, you cast mage armor on yourself, and it costs no spell slot and needs no material components.
 ---
 name: Ascendant Step
 groups: Eldritch Invocation
 requires: Warlock 9
 features:
-  Ascendant Step: You can cast levitate on yourself at will, without a spell slot or material components.
+  Ascendant Step: At will, you cast levitate on yourself, and it costs no spell slot and needs no material components.
 ---
 name: Beast Speech
 groups: Eldritch Invocation
 features:
-  Beast Speech: You can cast speak with animals at will, without a spell slot.
+  Beast Speech: At will, you cast speak with animals, and it costs no spell slot.
 ---
 # A class that offers one of the two cannot have it picked again: its choice opens again, for another skill.
 name: Beguiling Influence
@@ -365,7 +365,7 @@ name: Chains of Carceri
 groups: Eldritch Invocation
 requires: [Warlock 15, Pact of the Chain]
 features:
-  Chains of Carceri: You can cast hold monster at will on a celestial, a fiend or an elemental, without a spell slot or material components. You cannot use it on the same creature again before a long rest.
+  Chains of Carceri: At will, you cast hold monster on a celestial, a fiend or an elemental, and it costs no spell slot and needs no material components. Once you use it on a creature, it works on that creature again only after a long rest.
 ---
 name: Devil's Sight
 groups: Eldritch Invocation
@@ -381,7 +381,7 @@ features:
 name: Eldritch Sight
 groups: Eldritch Invocation
 features:
-  Eldritch Sight: You can cast detect magic at will, without a spell slot.
+  Eldritch Sight: At will, you cast detect magic, and it costs no spell slot.
 ---
 name: Eldritch Spear
 groups: Eldritch Invocation
@@ -392,12 +392,12 @@ features:
 name: Eyes of the Rune Keeper
 groups: Eldritch Invocation
 features:
-  Eyes of the Rune Keeper: You can read any writing.
+  Eyes of the Rune Keeper: Whatever is written, in any language, you can read it.
 ---
 name: Fiendish Vigor
 groups: Eldritch Invocation
 features:
-  Fiendish Vigor: You can cast false life on yourself at will as a 1st-level spell, without a spell slot or material components.
+  Fiendish Vigor: At will, you cast false life on yourself as a 1st-level spell, and it costs no spell slot and needs no material components.
 ---
 name: Gaze of Two Minds
 groups: Eldritch Invocation
@@ -413,13 +413,13 @@ features:
 name: Mask of Many Faces
 groups: Eldritch Invocation
 features:
-  Mask of Many Faces: You can cast disguise self at will, without a spell slot.
+  Mask of Many Faces: At will, you cast disguise self, and it costs no spell slot.
 ---
 name: Master of Myriad Forms
 groups: Eldritch Invocation
 requires: Warlock 15
 features:
-  Master of Myriad Forms: You can cast alter self at will, without a spell slot.
+  Master of Myriad Forms: At will, you cast alter self, and it costs no spell slot.
 ---
 name: Minions of Chaos
 groups: Eldritch Invocation
@@ -436,19 +436,19 @@ features:
 name: Misty Visions
 groups: Eldritch Invocation
 features:
-  Misty Visions: You can cast silent image at will, without a spell slot or material components.
+  Misty Visions: At will, you cast silent image, and it costs no spell slot and needs no material components.
 ---
 name: One with Shadows
 groups: Eldritch Invocation
 requires: Warlock 5
 features:
-  One with Shadows: In dim light or darkness you can use your action to become invisible, until you move or take an action or a reaction.
+  One with Shadows: In dim light or darkness you turn invisible as an action. You stay so until you move, or take an action or a reaction.
 ---
 name: Otherworldly Leap
 groups: Eldritch Invocation
 requires: Warlock 9
 features:
-  Otherworldly Leap: You can cast jump on yourself at will, without a spell slot or material components.
+  Otherworldly Leap: At will, you cast jump on yourself, and it costs no spell slot and needs no material components.
 ---
 name: Repelling Blast
 groups: Eldritch Invocation
@@ -486,7 +486,7 @@ name: Visions of Distant Realms
 groups: Eldritch Invocation
 requires: Warlock 15
 features:
-  Visions of Distant Realms: You can cast arcane eye at will, without a spell slot.
+  Visions of Distant Realms: At will, you cast arcane eye, and it costs no spell slot.
 ---
 name: Voice of the Chain Master
 groups: Eldritch Invocation
@@ -498,7 +498,7 @@ name: Whispers of the Grave
 groups: Eldritch Invocation
 requires: Warlock 9
 features:
-  Whispers of the Grave: You can cast speak with dead at will, without a spell slot.
+  Whispers of the Grave: At will, you cast speak with dead, and it costs no spell slot.
 ---
 name: Witch Sight
 groups: Eldritch Invocation

@@ -16,7 +16,7 @@ sheet:
   # Proficiency with a kind of weapon: 0 none, 1 proficient.
   SimpleWeaponProficiency: 0
   MartialWeaponProficiency: 0
-  # The martial weapons that are melee weapons. The Pact of the Blade raises it alone.
+  # The martial weapons that are melee weapons. Pact Weapon raises it alone, while a warlock holds its pact weapon.
   MartialMeleeProficiency: MartialWeaponProficiency
 
   # What a weapon adds to its attack and its damage, by kind, before the proficiency bonus.
