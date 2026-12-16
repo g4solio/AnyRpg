@@ -207,12 +207,15 @@ public class RogueTests
         character.Sheet["DexteritySaveProficiency"].Should().Be(0, "the saving throws come only with the first class");
         character.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
             .Should().Equal("Fighter as first class", "Rogue 1");
+        character.Sheet.Features.Single(feature => feature.Source == "Rogue 1" && feature.Name == "Proficiencies").Description
+            .Should().Be("Light armor. Thieves' tools. One of the Rogue's skills.", "no weapons");
     }
 
     [Test]
     public void UncannyDodgeAndEvasionAreTheLayersTheHunterOffersToo()
     {
         var rules = TestRulebook.Dnd5e();
+        Rogue(4).FeatureNames().Should().NotContain("Uncanny Dodge");
         Rogue(6).FeatureNames().Should().Contain("Uncanny Dodge").And.NotContain("Evasion");
 
         var rogue = Rogue(7).WithLevels(rules, "Ranger", 15);

@@ -77,7 +77,8 @@ public class SorcererTests
         sorcerer.Sheet["SorcererSpellAttack"].Should().Be(6, "3 proficiency + 3 Charisma");
         sorcerer.Sheet["CasterLevel"].Should().Be(5, "every level of a sorcerer casts");
         sorcerer.Sheet.SpellSlots().Should().Equal(4, 3, 2);
-        sorcerer.DescriptionOf("Spellcasting").Should().Contain("can use an arcane focus");
+        sorcerer.DescriptionOf("Spellcasting").Should().Contain("can use an arcane focus")
+            .And.Contain("another of the sorcerer list, of a level you have slots for");
     }
 
     [Test]
@@ -205,7 +206,7 @@ public class SorcererTests
         var sorcerer = DraconicSorcerer(14);
         sorcerer.Add(TestRulebook.Dnd5e().Layer("Human"));
 
-        sorcerer.DescriptionOf("Dragon Wings").Should().Contain("fly as fast as you walk, 30 feet,");
+        sorcerer.DescriptionOf("Dragon Wings").Should().Contain("a flying speed equal to your speed, 30 feet,");
     }
 
     // The SRD asks for a Wisdom saving throw against the aura, and names no DC.

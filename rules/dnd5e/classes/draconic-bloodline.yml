@@ -27,7 +27,7 @@ with:
 
   Sorcerer 14:
     features:
-      Dragon Wings: As a bonus action you sprout dragon wings, and fly as fast as you walk, {Speed} feet, until you dismiss them as a bonus action. They do not come out under armor that was not made for them, and can tear clothing that was not.
+      Dragon Wings: As a bonus action you sprout dragon wings, which give you a flying speed equal to your speed, {Speed} feet, until you dismiss them as a bonus action. They do not come out under armor that was not made for them, and can tear clothing that was not.
 
   Sorcerer 18:
     # The SRD names no DC for the saving throw, so the text gives none.

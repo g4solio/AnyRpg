@@ -16,7 +16,7 @@ brings:
 sheet:
   FirstClasses: 1
   # Rogue 1 reads it: as the first class the Rogue asks for four skills here, so none there.
-  RogueIsFirstClass: 1
+  RogueIsFirstClass: { at_least: 1 }
   # The whole d8 at first level, in place of the 5 of any other level.
   HP: 3
   DexteritySaveProficiency: { at_least: 1 }
@@ -47,7 +47,7 @@ levels:
     brings: Thieves' Tools Proficiency
     sheet:
       Classes: 1
-      # Where the flag starts. Rogue as first class adds 1.
+      # 1 when the Rogue is the first class: Rogue as first class raises it.
       RogueIsFirstClass: 0
       # Hit die d8: 5 (the fixed value) for each level.
       HP: 5 * RogueLevel
@@ -76,8 +76,9 @@ levels:
         pick: 2
         from: [Skill Expertise, Thieves' Tools Expertise]
     features:
+      # A rogue taken after another class gives a shorter list than the first class: no weapons.
       Proficiencies:
-        text: Light armor and thieves' tools, and one of the Rogue's skills. A Rogue taken after the first class gives no more.
+        text: Light armor. Thieves' tools. One of the Rogue's skills.
         if: RogueIsFirstClass == 0
       Expertise: Your proficiency bonus is doubled on checks with two skills you are proficient in, or with one of them and thieves' tools.
       Sneak Attack: Once per turn, deal {SneakAttackDice}d6 more damage to a creature you hit with a finesse or ranged weapon, if you have advantage on the attack roll. You need no advantage if another enemy of the target is within 5 feet of it and not incapacitated, and you do not have disadvantage.

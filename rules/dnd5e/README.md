@@ -26,7 +26,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Also `Raging`, the layer a barbarian has while a rage lasts. It requires `Barbarian 1`: without it, the sheet lists it with the failed checks.
 - `classes/path-of-the-berserker.yml`: the Barbarian's primal path. It is in the group `Primal Path`, and its parts join with Barbarian 3, 6, 10 and 14.
 - `classes/rogue.yml`: the Rogue, levels 1 to 20, and `Rogue as first class`. Also `Thieves' Tools Proficiency`, which the first level brings, and `Thieves' Tools Expertise`, which the Rogue's Expertise offers next to the skills.
-  Its levels 5 and 7 bring `Uncanny Dodge` and `Evasion`, the layers the Hunter can pick too.
+  Like the expertise in a skill, it requires the proficiency. Its levels 5 and 7 bring `Uncanny Dodge` and `Evasion`, the layers the Hunter can pick too.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
 - `classes/bard.yml`: the Bard, levels 1 to 20, and `Bard as first class`. It casts like the Wizard: its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
 - `classes/college-of-lore.yml`: the Bard's college. It is in the group `Bard College`, and its parts join with Bard 3, 6 and 14.
@@ -140,7 +140,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races` and `Backgrounds` count the classes, the first classes, the races and the backgrounds.
-  `RogueIsFirstClass` is 1 while the Rogue is the first class, so that `Rogue 1` asks for its one skill only as a later class.
+  `RogueIsFirstClass` is 1 while the Rogue is the first class, so that `Rogue 1` asks for one skill and lists its shorter proficiencies only as a later class.
 - `Weapons` counts the weapons wielded. `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
   like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
 - What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
@@ -204,7 +204,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - A raging barbarian with more Dexterity than Strength: a finesse weapon, and a monk weapon with Martial Arts, use Dexterity on the sheet,
   without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
-  as does the Draconic Resilience of a sorcerer, so the better one counts.
+  so the better one counts.
 - Proficiencies that are not numbers: armor, tools, instruments and languages are only described in words. Thieves' tools are on the sheet, as `ThievesTools`.
 - Great Weapon Fighting, Protection and Two-Weapon Fighting: only described in words.
 - The bonus attack with a second light weapon: the sheet lists each weapon with its ability modifier on the damage,
