@@ -165,6 +165,20 @@ public class ConditionTests
         dwarf.Sheet["PassiveInvestigation"].Should().Be(10 + change);
     }
 
+    // A monster has no exhaustion, so poison alone takes the 5 from its passive Perception.
+    // The goblin: Wisdom 8 (-1) and no Perception, passive Perception 9.
+    [Test]
+    public void PoisonLowersThePassivePerceptionOfAMonster()
+    {
+        var goblin = new Character(_rules.Layer("Monster")).With(_rules, "Goblin");
+        goblin.Sheet["PassivePerception"].Should().Be(9);
+
+        goblin.Add(_rules.Layer("Poisoned"));
+
+        goblin.Sheet["PassivePerception"].Should().Be(4);
+        goblin.FailedChecks().Should().BeEmpty();
+    }
+
     // No operation halves a value, so the sheet keeps the whole speed and hit point maximum,
     // and the texts of levels 2 and 4 show the halves, rounded down.
     // Constitution 15, 17 with the dwarf's 2 (+3): 10 + 3 hit points at Fighter 1.

@@ -290,7 +290,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `CannotBePoisoned`, `CannotBeFrightened` and `CannotBeCharmed` are 1 for who is immune to that condition now: Purity of Body, Nature's Ward,
   and the auras of courage and devotion while the paladin is conscious. Who has the condition all the same fails `Immune to being poisoned`, and so on.
   `CharmAndFearSuspended` is 1 while the Mindless Rage of a raging berserker holds a charm or a fear back.
-  These start at 0 in the layers that read them, so only who has one of those layers has them.
+  These start at 0 in the layers that read them, so a character has them only with such a layer, or one that raises them.
 - `LightArmorProficiency`, `MediumArmorProficiency`, `HeavyArmorProficiency` and `ShieldProficiency`: 0 not proficient, 1 proficient.
 - For each tool its name and `Proficiency`, without spaces or apostrophes, like `ThievesToolsProficiency` and `PanFluteProficiency`: 0 none, 1 proficient, 2 expertise.
   `LandVehiclesProficiency` and `WaterVehiclesProficiency` the same.
@@ -393,7 +393,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
-  `Raging: A rage ends when the barbarian falls unconscious` with the failed checks, and a paladin's `Sacred Weapon` does the same.
+  `A rage ends when the barbarian falls unconscious (Raging)` with the failed checks, and a paladin's `Sacred Weapon` does the same.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
 - The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
 - A raging barbarian with more Dexterity than Strength: a finesse weapon, and a monk weapon with Martial Arts, use Dexterity on the sheet,

@@ -231,7 +231,8 @@ sheet:
   MeleeDamage: { add: RageDamage, if: WearingHeavyArmor == 0 }
   # 1 while the barbarian is unconscious: the condition Unconscious raises it.
   Unconscious: 0
-# The rest of what ends a rage happens in play, and the player takes the layer off.
+# Falling unconscious ends a rage, and the sheet lists the check; the rest of what ends it happens in play.
+# Either way the player takes the layer off.
 checks:
   A rage ends when the barbarian falls unconscious: Unconscious == 0
 features:

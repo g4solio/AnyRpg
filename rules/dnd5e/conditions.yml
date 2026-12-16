@@ -3,7 +3,7 @@
 # A condition is a layer the character has while it lasts, like Raging: the player adds it when it starts,
 # and takes it off when it ends. The fourteen share the group Condition.
 # Most of what a condition does is advantage, disadvantage or a roll that fails, only described in words.
-# A character immune to a condition that has it all the same fails a check, which names it: the player takes it off.
+# A character who has a condition it is immune to fails a check of that condition: the player takes the condition off.
 name: Blinded
 groups: Condition
 features:
@@ -143,9 +143,9 @@ follows: ExhaustionLevel
 levels:
   1:
     sheet:
-      PassivePerception: -5
-      PassiveInvestigation: -5
-      PassiveInsight: -5
+      PassivePerception: { add: -5 }
+      PassiveInvestigation: { add: -5 }
+      PassiveInsight: { add: -5 }
     features:
       Disadvantage on Checks: Your ability checks roll with disadvantage, and your passive scores are 5 lower.
   2:
