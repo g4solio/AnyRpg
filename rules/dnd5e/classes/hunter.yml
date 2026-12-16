@@ -73,12 +73,12 @@ features:
 name: Volley
 groups: Multiattack
 features:
-  Volley: As an action, you make a ranged attack against each creature within 10 feet of a point you can see in the range of your weapon. Each attack takes its own piece of ammunition and its own attack roll.
+  Volley: As an action, you make a ranged attack against any number of the creatures within 10 feet of a point you can see in the range of your weapon. Each attack takes its own piece of ammunition and its own attack roll.
 ---
 name: Whirlwind Attack
 groups: Multiattack
 features:
-  Whirlwind Attack: As an action, you make a melee attack against each creature within 5 feet of you, with an attack roll for each.
+  Whirlwind Attack: As an action, you make a melee attack against any number of the creatures within 5 feet of you, with an attack roll for each.
 ---
 # Superior Hunter's Defense, at Ranger 15.
 name: Evasion

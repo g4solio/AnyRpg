@@ -66,6 +66,23 @@ public class PaladinTests
         paladin.Sheet["Athletics"].Should().Be(5, "3 Strength + 2 proficiency");
     }
 
+    // The table of multiclassing: a paladin taken later gives all its proficiencies but heavy armor.
+    [Test]
+    public void OnlyTheFirstClassGivesHeavyArmor()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var first = Paladin(1);
+        var later = new Character(rules.Layer("Base")).WithFirstClass(rules, "Rogue").WithLevels(rules, "Rogue", 1)
+            .WithLevels(rules, "Paladin", 1);
+
+        first.Sheet.Features.Where(feature => feature.Source.StartsWith("Paladin")).Select(feature => feature.Name)
+            .Should().StartWith(["Heavy Armor", "Proficiencies"]);
+        first.DescriptionOf("Heavy Armor").Should().Be("You are proficient with heavy armor.");
+        later.Sheet.Features.Single(feature => feature.Source == "Paladin 1" && feature.Name == "Proficiencies").Description
+            .Should().Be("Light and medium armor, and shields. Simple and martial weapons.");
+        later.FeatureNames().Should().NotContain("Heavy Armor");
+    }
+
     [Test]
     public void CastsNoSpellsAtLevel1()
     {
@@ -85,6 +102,17 @@ public class PaladinTests
         paladin.Sheet["PaladinSpellAttack"].Should().Be(6, "3 proficiency + 3 Charisma");
         paladin.Sheet["PaladinSpellsPrepared"].Should().Be(5, "3 Charisma + half of 5 levels, rounded down");
         paladin.Sheet["CasterLevel"].Should().Be(3, "half of 5 levels, rounded up for a paladin alone");
+        paladin.DescriptionOf("Spellcasting").Should().Contain("a holy symbol can be your spellcasting focus");
+    }
+
+    // The oath spells come on top of those the paladin prepares, whichever oath it swore.
+    [Test]
+    public void OathSpellsAreNotCountedAmongThePreparedOnes()
+    {
+        var paladin = Paladin(3);
+        paladin.Set("Charisma", 16);
+
+        paladin.DescriptionOf("Oath Spells").Should().Contain("without counting them among the 4 you prepare");
     }
 
     [Test]
@@ -191,10 +219,29 @@ public class PaladinTests
     {
         var paladin = DevotionPaladin(3);
         paladin.Set("Charisma", 16);
-        paladin.DescriptionOf("Sacred Weapon").Should().Contain("you add 3 to attack rolls");
+        paladin.Sheet["SacredWeaponBonus"].Should().Be(3);
+        paladin.DescriptionOf("Sacred Weapon").Should().Contain("You add 3 to its attack rolls");
 
         paladin.Set("Charisma", 8);
-        paladin.DescriptionOf("Sacred Weapon").Should().Contain("you add 1 to attack rolls", "at least 1");
+        paladin.Sheet["SacredWeaponBonus"].Should().Be(1, "at least 1");
+    }
+
+    [Test]
+    public void TurnTheUnholyUsesTheSpellSaveDC()
+    {
+        var paladin = DevotionPaladin(3);
+        paladin.Set("Charisma", 16);
+
+        paladin.DescriptionOf("Turn the Unholy").Should().Contain("Wisdom saving throw against DC 13").And.Contain("takes no reactions");
+    }
+
+    // The tenets are facts about the oath: shown with it, and read by no rule.
+    [Test]
+    public void TenetsOfDevotion()
+    {
+        Paladin(3).Sheet.About.Should().NotContainKey("Oath of Devotion");
+
+        DevotionPaladin(3).Sheet.About["Oath of Devotion"].Keys.Should().Equal("Honesty", "Courage", "Compassion", "Honor", "Duty");
     }
 
     private static Character Paladin(int level)

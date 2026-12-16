@@ -36,6 +36,7 @@ sheet:
   MartialMeleeProficiency: MartialWeaponProficiency
 
   # What a weapon adds to its attack and its damage, by kind, before the proficiency bonus.
+  # Sacred Weapon raises the attack of every kind while one weapon is held.
   # A melee weapon: Strength. A rage raises the damage.
   MeleeAttack: StrengthMod
   MeleeDamage: StrengthMod
@@ -72,8 +73,9 @@ sheet:
   BonusAttackMonkWeaponDamage: if(MonkWeaponDie > 0, BonusAttackFinesseDamage, MeleeDamage - if(TwoWeaponFighting == 0, max(0, StrengthMod), 0))
 features:
   # A monk with Martial Arts strikes with its die instead: see Monk 1. Damage is never below 0.
+  # No weapon is held, so the attack is Strength alone, whatever raises that of a weapon. A rage still adds to the damage.
   Unarmed Strike:
-    text: "{signed(MeleeAttack + Proficiency)} to hit, {max(0, 1 + MeleeDamage)} bludgeoning damage."
+    text: "{signed(StrengthMod + Proficiency)} to hit, {max(0, 1 + MeleeDamage)} bludgeoning damage."
     if: MonkWeaponDie == 0
 ---
 # Simple melee weapons. All but the greatclub, which is two-handed, are monk weapons.
