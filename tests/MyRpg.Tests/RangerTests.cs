@@ -34,7 +34,7 @@ public class RangerTests
         sheet.SpellSlots().Should().Equal(spellSlots);
     }
 
-    // Favored enemies grow at levels 6 and 14, favored terrains at levels 6 and 10.
+    // A favored enemy is asked for at levels 1, 6 and 14, a favored terrain at levels 1, 6 and 10.
     [TestCase(1, 1, 1)]
     [TestCase(5, 1, 1)]
     [TestCase(6, 2, 2)]
@@ -45,9 +45,53 @@ public class RangerTests
     {
         var ranger = Ranger(level);
 
-        ranger.Sheet["FavoredEnemies"].Should().Be(enemies);
-        ranger.Sheet["FavoredTerrains"].Should().Be(terrains);
-        ranger.DescriptionOf("Favored Enemy").Should().StartWith($"The number of your favored enemies is {enemies}.");
+        ranger.Choices.Count(choice => choice.Name == "Favored Enemy").Should().Be(enemies);
+        ranger.Choices.Count(choice => choice.Name == "Favored Terrain").Should().Be(terrains);
+    }
+
+    [Test]
+    public void FavoredEnemyIsAKindOfCreatureOrTwoRacesOfHumanoid()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var ranger = Ranger(6);
+        var first = FavoredEnemyOf(ranger, "Ranger 1");
+        rules.Options(first).Select(enemy => enemy.Name).Should().BeEquivalentTo(
+            new[] { "Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemental", "Fey", "Fiend", "Giant",
+                "Humanoid", "Monstrosity", "Ooze", "Plant", "Undead" }.Select(kind => $"{kind} Favored Enemy"));
+
+        ranger.Choose(first, rules.Layer("Undead Favored Enemy"));
+
+        ranger.DescriptionOf("Undead").Should().StartWith("Your favored enemies include the undead");
+        ranger.Invoking(r => r.Choose(FavoredEnemyOf(r, "Ranger 6"), rules.Layer("Undead Favored Enemy")))
+            .Should().Throw<ArgumentException>().WithMessage("'Undead Favored Enemy' is already picked for Favored Enemy of Ranger 1.");
+    }
+
+    // Two races of humanoid can be chosen again at a later level: two other races.
+    [Test]
+    public void HumanoidsCanBeChosenMoreThanOnce()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var ranger = Ranger(6);
+
+        ranger.Choose(FavoredEnemyOf(ranger, "Ranger 1"), rules.Layer("Humanoid Favored Enemy"));
+        ranger.Choose(FavoredEnemyOf(ranger, "Ranger 6"), rules.Layer("Humanoid Favored Enemy"));
+
+        ranger.FeatureNames().Count(name => name == "Humanoids").Should().Be(2);
+        ranger.OpenChoices.Should().NotContain(choice => choice.Name == "Favored Enemy");
+    }
+
+    [Test]
+    public void FavoredTerrainIsOneOfSeven()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var ranger = Ranger(1);
+        var terrain = ranger.ChoiceNamed("Favored Terrain");
+        rules.Options(terrain).Select(option => option.Name).Should().BeEquivalentTo(
+            new[] { "Arctic", "Coast", "Desert", "Forest", "Grassland", "Mountain", "Swamp" }.Select(name => $"{name} Favored Terrain"));
+
+        ranger.Choose(terrain, rules.Layer("Forest Favored Terrain"));
+
+        ranger.DescriptionOf("Forest").Should().Be("Your favored terrains include forests.");
     }
 
     [Test]
@@ -84,6 +128,36 @@ public class RangerTests
         ranger.Sheet["Stealth"].Should().Be(5, "3 Dexterity + 2 proficiency");
     }
 
+    // The table of multiclassing: a ranger taken later gives the same armor and weapons, and one skill of its list.
+    [Test]
+    public void LaterRangerPicksOneSkill()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var later = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1)
+            .WithLevels(rules, "Ranger", 1);
+        var skill = later.ChoiceNamed("Skill");
+        skill.Source.Should().Be("Ranger 1");
+        later.PicksAsked(skill).Should().Be(1);
+        rules.Options(skill).Should().HaveCount(8, "the skills of the Ranger");
+
+        later.Choose(skill, rules.Layer("Survival Proficiency"));
+
+        later.Sheet["SurvivalProficiency"].Should().Be(1);
+        later.Sheet.Features.Single(feature => feature.Source == "Ranger 1" && feature.Name == "Proficiencies").Description
+            .Should().Be("Light and medium armor, and shields. Simple and martial weapons.");
+    }
+
+    [Test]
+    public void FirstRangerPicksItsSkillsOnlyOnce()
+    {
+        var ranger = Ranger(1);
+
+        ranger.PicksAsked(ranger.ChoiceNamed("Skill")).Should().Be(0, "the three of Ranger as first class are its skills");
+        ranger.OpenChoices.Select(choice => choice.Name).Should().Contain("Skills").And.NotContain("Skill");
+        ranger.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+            .Should().Equal("Ranger 1");
+    }
+
     [Test]
     public void CastsNoSpellsAtLevel1()
     {
@@ -118,6 +192,32 @@ public class RangerTests
     {
         Ranger(4).Sheet["Attacks"].Should().Be(1);
         Ranger(5).Sheet["Attacks"].Should().Be(2);
+    }
+
+    // Hide in Plain Sight: the player adds the layer while the ranger stays still in its camouflage.
+    [Test]
+    public void CamouflageAddsTenToStealth()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var ranger = Ranger(10);
+        ranger.Set("Dexterity", 16);
+        ranger.Sheet["Stealth"].Should().Be(3);
+
+        ranger.Add(rules.Layer("Camouflaged"));
+
+        ranger.Sheet["Stealth"].Should().Be(13, "3 Dexterity + 10");
+        ranger.FeatureNames().Should().Contain("Camouflage");
+        ranger.FailedChecks().Should().BeEmpty();
+    }
+
+    [Test]
+    public void CamouflageComesAtLevel10()
+    {
+        var ranger = Ranger(9);
+
+        ranger.Add(TestRulebook.Dnd5e().Layer("Camouflaged"));
+
+        ranger.FailedChecks().Should().Equal("Camouflaged: Requires Ranger 10");
     }
 
     [Test]
@@ -187,6 +287,10 @@ public class RangerTests
         var rules = TestRulebook.Dnd5e();
         return new Character(rules.Layer("Base")).WithFirstClass(rules, "Ranger").WithLevels(rules, "Ranger", level);
     }
+
+    // The choice of a favored enemy that this level of the Ranger asks.
+    private static Choice FavoredEnemyOf(Character ranger, string level) =>
+        ranger.Choices.Single(choice => choice.Name == "Favored Enemy" && choice.Source == level);
 
     private static Character Hunter(int level)
     {

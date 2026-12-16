@@ -56,9 +56,15 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
 - `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
+  Its proficiencies are those of Paladin 1, which a paladin taken as a later class has too; only the first class adds heavy armor.
 - `classes/oath-of-devotion.yml`: the Paladin's sacred oath. It is in the group `Sacred Oath`, and its parts join with Paladin 3, 5, 7, 9, 13, 15, 17 and 20.
   Those of Paladin 3, 5, 9, 13 and 17 bring its oath spells, two of each spell level from 1st to 5th, which the paladin always has prepared.
+  Its five tenets are facts about it, with `about`.
+  Also `Sacred Weapon`, the layer a paladin of devotion has while its weapon is sacred. It requires `Oath of Devotion`: without it, the sheet lists it with the failed checks.
 - `classes/ranger.yml`: the Ranger, levels 1 to 20, and `Ranger as first class`. It casts from level 2, like the Paladin.
+  Ranger 1 asks a ranger taken as a later class for one skill of its list.
+  Also the fourteen favored enemies and the seven favored terrains, in the groups `Favored Enemy` and `Favored Terrain`,
+  and `Camouflaged`, the layer a ranger has while it hides in plain sight. It requires `Ranger 10`.
 - `classes/hunter.yml`: the Ranger's archetype. It is in the group `Ranger Archetype`, and its parts join with Ranger 3, 7, 11 and 15. Each part asks for one of the options in the file, which are in the groups `Hunter's Prey`, `Defensive Tactics`, `Multiattack` and `Superior Hunter's Defense`.
 - `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`. Its levels 11, 13, 15 and 17 each ask for the spell of an arcanum.
   Also the three pact boons, in the group `Pact Boon`. The Pact of the Chain brings find familiar.
@@ -146,6 +152,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The player types in the coins too: `CP`, `SP`, `EP`, `GP` and `PP`.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
   A berserker who goes into a frenzy as the rage starts adds `Frenzied` too, and takes it off with `Raging`: then it has one more level of exhaustion to type in.
+- Add `Sacred Weapon` when a paladin of devotion makes the weapon it holds sacred, and take it off when that ends.
+- Add `Camouflaged` while a ranger of level 10 stays still in its camouflage, and take it off when it moves or acts.
 - Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
   Add `Inspiration` when the GM gives it, and take it off when it is spent.
 - Add `Strength Drained` once for each point of Strength a shadow drains, and take them off when the character finishes a short or long rest.
@@ -179,6 +187,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
 | Fighting Style | `Paladin 2` | `Defense`, `Dueling`, `Great Weapon Fighting` and `Protection`, each followed by `Fighting Style` |
 | Fighting Style | `Ranger 2` | `Archery`, `Defense`, `Dueling` and `Two-Weapon`, each followed by `Fighting Style` |
+| Skill | `Ranger 1` | one of the skills of the Ranger, when it is not the first class; as the first class it asks for none |
+| Favored Enemy | `Ranger 1`, 6 and 14 | one of the group `Favored Enemy`: `Aberration Favored Enemy` to `Undead Favored Enemy`. `Humanoid Favored Enemy`, two races of humanoid, can be picked at each of the three |
+| Favored Terrain | `Ranger 1`, 6 and 10 | one of the group `Favored Terrain`: `Arctic Favored Terrain` to `Swamp Favored Terrain` |
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
 | Expertise | `Bard 3` and 10 | two of the group `Skill Expertise` |
 | Cantrips | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1` and `Wizard 1` | as many as the class knows, like `WizardCantrips`, of the group of the class, like `Wizard Cantrip` |
@@ -256,7 +267,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Small` is 1 for a Small creature. `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
-  `BarbarianIsFirstClass` and `BardIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
+  `BarbarianIsFirstClass`, `BardIsFirstClass` and `RangerIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
   These start at 0 with the first level of their class.
 - `LightArmorProficiency`, `MediumArmorProficiency`, `HeavyArmorProficiency` and `ShieldProficiency`: 0 not proficient, 1 proficient.
 - For each tool its name and `Proficiency`, without spaces or apostrophes, like `ThievesToolsProficiency` and `PanFluteProficiency`: 0 none, 1 proficient, 2 expertise.
@@ -271,6 +282,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A finesse weapon takes those of a melee weapon where Strength is the better ability, else the Dexterity modifier,
   and a monk weapon those of a finesse weapon with Martial Arts, else those of a melee weapon: the attack and the damage use one ability.
   The layer `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee attack, with a weapon or unarmed, that uses Strength.
+  `Sacred Weapon` adds `SacredWeaponBonus` to the attack of every kind while one weapon is wielded, so it is on the line of that weapon.
+  The unarmed strike of anybody without Martial Arts is no weapon: it attacks with `StrengthMod` alone.
   `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield,
   and with monk weapons only, else 0.
   `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
@@ -286,8 +299,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `MagicalSecrets` (how many of the spells a bard knows come from Magical Secrets),
   `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `PreserveLifeHealing`,
   `WildShapeUses`, `WildShapeHours`, `WildShapeMaxCR` (0.25 is the challenge rating 1/4), `NaturalRecoveryLevels`, `SorceryPoints`,
-  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`,
-  `FavoredEnemies` and `FavoredTerrains`.
+  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses` and `SacredWeaponBonus`.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
   A value named `Die` is the sides of one die: `BardicInspirationDie` 8 is a d8, like `MartialArtsDie`.
 - What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon,
@@ -326,8 +338,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   so a score the manual takes above 24 fails `Strength is at most 20` or `Constitution is at most 20`.
   The rules raise the highest to 26 when the manual is read after level 20.
 - The invocations of a warlock: how many it knows is a number, and which ones is not on the sheet.
-  The same holds for the spells a wizard chooses for Spell Mastery and Signature Spells,
-  and for what a ranger chooses in words: favored enemies and favored terrains.
+  The same holds for the spells a wizard chooses for Spell Mastery and Signature Spells.
 - A warlock with another class that casts: the rules let it spend either kind of slot on the spells of both. The sheet has the two kinds apart.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
 - Channel Divinity of a cleric who is a paladin too: the uses do not add up, as the rules say, and the sheet lists the feature once for each class.
@@ -373,7 +384,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The properties of a weapon other than the ability it uses, the hands it takes, light, thrown and heavy, like range, reach, loading and ammunition: only described in words, with `about`.
   So is what an improvised weapon is like: the player adds the weapon of the table it is like instead, if the DM says so.
 - Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
-- Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
+- Sacred Weapon with a weapon in each hand: the sheet cannot tell which one is sacred, so neither line adds the bonus, and the feature says it.
+  A monk who holds the sacred weapon gets the bonus on the unarmed strike of Martial Arts too.
+- Improved Divine Smite: its 1d8 radiant damage is only described in words, not on the lines of the melee weapons.
+- Which two races of humanoid a ranger chooses as a favored enemy, and the language each favored enemy teaches it: only in words.
 - An armor or a weapon carried but not worn or wielded: it is a layer only while it is in use, so the sheet does not have the one in the pack.
 - Many copies of one item: the player adds an item once for each, so ammunition, and the equipment packs that hold many items, are not there.
 - The weight carried: each item says its weight with `about`, and nothing adds them up or weighs them against `CarryingCapacity`.
@@ -393,9 +407,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
   they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
 - A druid in armor or with a shield of metal: nothing checks it. The `Proficiencies` of Druid 1 say in words that it wears none.
-- Multiclassing: what a class gives only when it is not the first one, like the skill of a ranger or a rogue taken later.
+- Multiclassing: what a class gives only when it is not the first one, like the skill of a rogue taken later.
   Its weapons and its armor follow the rules: each class brings with its first level what it gives also when it is taken later,
-  and the rest only as the first class. The Bard asks a bard taken later for its skill and its musical instrument, and the Monk asks only the first class for its tool or instrument.
+  and the rest only as the first class. The Bard asks a bard taken later for its skill and its musical instrument, the Ranger a ranger taken later for its skill,
+  and the Monk asks only the first class for its tool or instrument.
   The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
