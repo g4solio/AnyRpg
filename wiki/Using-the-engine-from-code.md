@@ -242,5 +242,7 @@ var load = sheet["Parcels"];  // 7
   The sheet lists one that is missing with the failed checks.
 - A `Layer` holds the layers that come with it in `Brings`, as `brings` does in a rule file.
   They are layers, not names: `new Layer("Climbing Kit", []) { Brings = [rope] }`.
+- A `Layer` adds to groups with `AddsTo`, as `adds_to` does in a rule file: names of layers and groups, by group.
+  `Character.Choices` gives each choice with what the layers of the character add to the groups it offers.
 - `SheetEngine.Settle(layers)` works out a sheet from a list of layers, without a character.
   A layer made in C# can also be given to a character with `Add`.

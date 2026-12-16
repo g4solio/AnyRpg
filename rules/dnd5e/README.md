@@ -40,7 +40,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/ranger.yml`: the Ranger, levels 1 to 20, and `Ranger as first class`. It casts from level 2, like the Paladin.
 - `classes/hunter.yml`: the Ranger's archetype. It is in the group `Ranger Archetype`, and its parts join with Ranger 3, 7, 11 and 15. Each part asks for one of the options in the file, which are in the groups `Hunter's Prey`, `Defensive Tactics`, `Multiattack` and `Superior Hunter's Defense`.
 - `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`. Also the three pact boons, in the group `Pact Boon`. The Pact of the Chain brings find familiar.
-- `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 6, 10 and 14.
+- `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 6, 10 and 14. The first adds burning hands and command to `Warlock Spell List`.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
 - `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
@@ -93,7 +93,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
 | Expertise | `Bard 3` and 10 | two of the group `Skill Expertise` |
 | Cantrips | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1` and `Wizard 1` | as many as the class knows, like `WizardCantrips`, of the group of the class, like `Wizard Cantrip` |
-| Spells | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1`, `Wizard 1`, `Paladin 2` and `Ranger 2` | as many as the class knows or prepares, like `BardSpellsKnown` and `WizardSpellsPrepared`, of the group of the class, like `1st-Level Wizard Spell`. A wizard picks the spells it prepares, not its spellbook |
+| Spells | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1`, `Wizard 1`, `Paladin 2` and `Ranger 2` | as many as the class knows or prepares, like `BardSpellsKnown` and `WizardSpellsPrepared`, of the spell list of the class, like `Wizard Spell List`. The level that asks adds the group `1st-Level Wizard Spell` to it. A wizard picks the spells it prepares, not its spellbook |
 | Monastic Tradition | `Monk 3` | the group `Monastic Tradition` |
 | Martial Archetype | `Fighter 3` | the group `Martial Archetype` |
 | Arcane Tradition | `Wizard 2` | the group `Arcane Tradition` |
@@ -183,8 +183,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   and so is thaumaturgy for a tiefling, who has it already, or a spell that a domain, an oath or the Pact of the Chain brings. The player picks another.
   A spell picked before the layer that brings it came opens its choice again.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
-- The expanded spell list of the Fiend: only described in words. The choice of the warlock's spells does not offer burning hands and command,
-  since a part cannot add to the choice of another layer.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.

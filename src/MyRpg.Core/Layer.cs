@@ -24,6 +24,13 @@ public record Layer(string Name, IReadOnlyList<IRule> Rules)
     public IReadOnlyList<string> Groups { get; init; } = [];
 
     /// <summary>
+    /// What the layer adds to groups, by group: layers and other groups. A choice of the character that offers
+    /// one of those groups then offers what is added too, like the spells of a level a class reaches.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> AddsTo { get; init; } =
+        new Dictionary<string, IReadOnlyList<string>>();
+
+    /// <summary>
     /// The names of the layers this one needs on the character too, like a squire for a knight.
     /// Without one, the sheet is worked out all the same, and lists it with the checks that fail.
     /// </summary>

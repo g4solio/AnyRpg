@@ -48,13 +48,16 @@ levels:
       BardicInspirationUses: max(1, CharismaMod)
     checks:
       Bard with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
+    # The bard spell list, which Spells offers.
+    adds_to:
+      Bard Spell List: 1st-Level Bard Spell
     choose:
       Cantrips:
         pick: BardCantrips
         from: Bard Cantrip
       Spells:
         pick: BardSpellsKnown
-        from: 1st-Level Bard Spell
+        from: Bard Spell List
     features:
       Spellcasting: You cast bard spells with Charisma. Your spell save DC is {BardSpellSaveDC} and your spell attack bonus is {BardSpellAttack}. You know {BardCantrips} cantrips and {BardSpellsKnown} bard spells. When you gain a bard level you can replace one spell you know with another.
       Bardic Inspiration: As a bonus action, you give a d{BardicInspirationDie} to a creature within 60 feet that can hear you. Within 10 minutes it can add the die once to an ability check, an attack roll or a saving throw. The number of uses between {if(BardLevel >= 5, 'short or long', 'long')} rests is {BardicInspirationUses}.

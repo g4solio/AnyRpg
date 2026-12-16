@@ -14,6 +14,9 @@ public class Rulebook
     private readonly Dictionary<string, Layer> _layers = new();
     private readonly HashSet<string> _values;
 
+    // Every layer that can add to a group: the layers, and their parts.
+    private readonly List<Layer> _adding;
+
     private Rulebook(IReadOnlyList<RuleFile> files)
     {
         // When two layers have one name, the mistake says where both are written: the other can be in any file,
@@ -39,6 +42,8 @@ public class Rulebook
         }
 
         _values = files.SelectMany(file => file.Values).ToHashSet();
+        _adding = _layers.Values.SelectMany(layer => layer.Parts.Values.Prepend(layer))
+            .Where(layer => layer.AddsTo.Count > 0).ToList();
 
         RefuseUnknownNames(files);
         Bring(files);
@@ -64,6 +69,10 @@ public class Rulebook
     /// <summary>The layers one way of a choice offers.</summary>
     public IEnumerable<Layer> Options(Way way) => _layers.Values.Where(way.Allows);
 
+    // Whether the choice offers the layer to some character: with what any layer of the rules adds to its groups.
+    // A saved answer is refused only when no character could have picked it.
+    internal bool CanOffer(Choice choice, Layer layer) => choice.Widened(_adding).Allows(layer);
+
     public Layer Layer(string name) =>
         Find(name) ?? throw new KeyNotFoundException(
             $"No layer named '{name}'. Known layers: {string.Join(", ", _layers.Keys)}.");
@@ -78,10 +87,13 @@ public class Rulebook
     private void RefuseUnknownNames(IReadOnlyList<RuleFile> files)
     {
         var layers = _layers.Keys.ToHashSet();
-        var layersAndGroups = _layers.Values.SelectMany(layer => layer.Groups.Prepend(layer.Name)).ToHashSet();
+        var layersAndGroups = _layers.Values.SelectMany(layer => layer.Groups.Prepend(layer.Name))
+            .Concat(files.SelectMany(file => file.GroupsAddedTo))
+            .ToHashSet();
+        var offered = files.SelectMany(file => file.Offered).ToHashSet();
 
         foreach (var file in files)
-            file.RefuseUnknownNames(layers, layersAndGroups);
+            file.RefuseUnknownNames(layers, layersAndGroups, offered);
     }
 
     // A layer can bring a layer of another file, so this waits until every file is read too.

@@ -7,6 +7,7 @@ internal static class Keywords
 {
     public const string Name = "name";
     public const string Groups = "groups";
+    public const string AddsTo = "adds_to";
     public const string Stacks = "stacks";
     public const string Requires = "requires";
     public const string Brings = "brings";

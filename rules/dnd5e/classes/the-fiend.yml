@@ -1,13 +1,14 @@
 # The Fiend of the System Reference Document 5.1, an otherworldly patron of the Warlock.
 # Feature texts are short summaries, not the original wording.
-# Its expanded spell list is only described in words: a part cannot add to the choice of the Warlock.
 # The Warlock picks its patron at level 1; each part below joins once the character has that Warlock level.
 name: The Fiend
 groups: Otherworldly Patron
 with:
   Warlock 1:
+    # Expanded Spell List: the warlock can learn these spells too.
+    adds_to:
+      Warlock Spell List: [Burning Hands, Command]
     features:
-      Expanded Spell List: When you learn a warlock spell, you can also choose from the spells your patron adds, like burning hands and command of 1st level.
       Dark One's Blessing: When you reduce a hostile creature to 0 hit points, you gain {max(1, CharismaMod + WarlockLevel)} temporary hit points.
 
   Warlock 6:

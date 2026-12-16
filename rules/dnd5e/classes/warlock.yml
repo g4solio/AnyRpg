@@ -47,6 +47,9 @@ levels:
       PactSlotLevel: { at_least: 1 }
     checks:
       Warlock with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
+    # The warlock spell list, which Spells offers.
+    adds_to:
+      Warlock Spell List: 1st-Level Warlock Spell
     choose:
       Otherworldly Patron:
         pick: 1
@@ -56,7 +59,7 @@ levels:
         from: Warlock Cantrip
       Spells:
         pick: WarlockSpellsKnown
-        from: 1st-Level Warlock Spell
+        from: Warlock Spell List
     features:
       Otherworldly Patron: You have made a pact with a being of another plane. It grants features at levels 1, 6, 10 and 14.
       Pact Magic: You cast warlock spells with Charisma. Your spell save DC is {WarlockSpellSaveDC} and your spell attack bonus is {WarlockSpellAttack}. You know {WarlockCantrips} cantrips and {WarlockSpellsKnown} warlock spells. The number of your spell slots is {PactSlots}. All of them are of spell level {PactSlotLevel}, and they come back after a short or long rest. When you gain a warlock level you can replace one spell you know with another.
