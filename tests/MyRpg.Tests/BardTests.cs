@@ -4,29 +4,33 @@ public class BardTests
 {
     // The Bard table of the SRD: level, proficiency bonus, cantrips known, spells known,
     // and the sides of the dice of Bardic Inspiration and Song of Rest.
-    [TestCase(1, 2, 2, 4, 6, 0)]
-    [TestCase(2, 2, 2, 5, 6, 6)]
-    [TestCase(3, 2, 2, 6, 6, 6)]
-    [TestCase(4, 2, 3, 7, 6, 6)]
-    [TestCase(5, 3, 3, 8, 8, 6)]
-    [TestCase(6, 3, 3, 9, 8, 6)]
-    [TestCase(7, 3, 3, 10, 8, 6)]
-    [TestCase(8, 3, 3, 11, 8, 6)]
-    [TestCase(9, 4, 3, 12, 8, 8)]
-    [TestCase(10, 4, 4, 14, 10, 8)]
-    [TestCase(11, 4, 4, 15, 10, 8)]
-    [TestCase(12, 4, 4, 15, 10, 8)]
-    [TestCase(13, 5, 4, 16, 10, 10)]
-    [TestCase(14, 5, 4, 18, 10, 10)]
-    [TestCase(15, 5, 4, 19, 12, 10)]
-    [TestCase(16, 5, 4, 19, 12, 10)]
-    [TestCase(17, 6, 4, 20, 12, 12)]
-    [TestCase(18, 6, 4, 22, 12, 12)]
-    [TestCase(19, 6, 4, 22, 12, 12)]
-    [TestCase(20, 6, 4, 22, 12, 12)]
-    public void Table(int level, int proficiency, int cantrips, int spellsKnown, int inspirationDie, int songOfRestDie)
+    // Then how many of the spells known come from Magical Secrets, two at each of levels 10, 14 and 18:
+    // the Spells choice asks for the others.
+    [TestCase(1, 2, 2, 4, 6, 0, 0)]
+    [TestCase(2, 2, 2, 5, 6, 6, 0)]
+    [TestCase(3, 2, 2, 6, 6, 6, 0)]
+    [TestCase(4, 2, 3, 7, 6, 6, 0)]
+    [TestCase(5, 3, 3, 8, 8, 6, 0)]
+    [TestCase(6, 3, 3, 9, 8, 6, 0)]
+    [TestCase(7, 3, 3, 10, 8, 6, 0)]
+    [TestCase(8, 3, 3, 11, 8, 6, 0)]
+    [TestCase(9, 4, 3, 12, 8, 8, 0)]
+    [TestCase(10, 4, 4, 14, 10, 8, 2)]
+    [TestCase(11, 4, 4, 15, 10, 8, 2)]
+    [TestCase(12, 4, 4, 15, 10, 8, 2)]
+    [TestCase(13, 5, 4, 16, 10, 10, 2)]
+    [TestCase(14, 5, 4, 18, 10, 10, 4)]
+    [TestCase(15, 5, 4, 19, 12, 10, 4)]
+    [TestCase(16, 5, 4, 19, 12, 10, 4)]
+    [TestCase(17, 6, 4, 20, 12, 12, 4)]
+    [TestCase(18, 6, 4, 22, 12, 12, 6)]
+    [TestCase(19, 6, 4, 22, 12, 12, 6)]
+    [TestCase(20, 6, 4, 22, 12, 12, 6)]
+    public void Table(int level, int proficiency, int cantrips, int spellsKnown, int inspirationDie, int songOfRestDie,
+        int magicalSecrets)
     {
-        var sheet = Bard(level).Sheet;
+        var bard = Bard(level);
+        var sheet = bard.Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
@@ -34,6 +38,8 @@ public class BardTests
         sheet["BardSpellsKnown"].Should().Be(spellsKnown);
         sheet["BardicInspirationDie"].Should().Be(inspirationDie);
         sheet.ValueOrZero("SongOfRestDie").Should().Be(songOfRestDie);
+        sheet["MagicalSecrets"].Should().Be(magicalSecrets);
+        bard.PicksAsked(bard.ChoiceNamed("Spells")).Should().Be(spellsKnown - magicalSecrets);
     }
 
     [Test]
@@ -80,6 +86,61 @@ public class BardTests
         bard.Sheet["BardSpellAttack"].Should().Be(6, "3 proficiency + 3 Charisma");
         bard.Sheet["CasterLevel"].Should().Be(5, "every level of a bard casts");
         bard.Sheet.SpellSlots().Should().Equal(4, 3, 2);
+        bard.DescriptionOf("Spellcasting").Should().Contain("as a ritual").And.Contain("a musical instrument can be your spellcasting focus");
+    }
+
+    [Test]
+    public void ThreeMusicalInstruments()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = Bard(5);
+        var instruments = bard.ChoiceNamed("Musical Instruments");
+        rules.Options(instruments).Select(option => option.Name).Should().Equal(
+            "Bagpipes Proficiency", "Drum Proficiency", "Dulcimer Proficiency", "Flute Proficiency", "Horn Proficiency",
+            "Lute Proficiency", "Lyre Proficiency", "Pan Flute Proficiency", "Shawm Proficiency", "Viol Proficiency");
+
+        bard.Choose(instruments, rules.Layer("Drum Proficiency"), rules.Layer("Lute Proficiency"), rules.Layer("Viol Proficiency"));
+
+        bard.OpenChoices.Should().NotContain(instruments);
+        bard.DescriptionOf("Lute").Should().Be("You add your proficiency bonus, 3, to ability checks to play music on a lute.");
+        bard.FeatureNames().Should().Contain(["Drum", "Viol"]);
+    }
+
+    // A bard taken after another class gives light armor, and one skill and one musical instrument of the player's choice.
+    [Test]
+    public void LaterClassAsksForOneSkillAndOneInstrument()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1)
+            .WithLevels(rules, "Bard", 1);
+        var skill = character.ChoiceNamed("Skill");
+        var instrument = character.ChoiceNamed("Musical Instrument");
+
+        character.PicksAsked(skill).Should().Be(1);
+        rules.Options(skill).Should().HaveCount(18, "any skill");
+        character.PicksAsked(instrument).Should().Be(1);
+        rules.Options(instrument).Should().HaveCount(10);
+        character.Sheet.Features.Single(feature => feature.Name == "Proficiencies" && feature.Source == "Bard 1")
+            .Description.Should().Be("Light armor. One skill and one musical instrument of your choice.");
+
+        character.Choose(skill, rules.Layer("Performance Proficiency"));
+        character.Choose(instrument, rules.Layer("Flute Proficiency"));
+
+        character.Sheet["PerformanceProficiency"].Should().Be(1);
+        character.FeatureNames().Should().Contain("Flute");
+        character.OpenChoices.Should().NotContain([skill, instrument]);
+    }
+
+    [Test]
+    public void FirstClassIsNotAskedWhatALaterClassGives()
+    {
+        var bard = Bard(1);
+
+        bard.PicksAsked(bard.ChoiceNamed("Skill")).Should().Be(0);
+        bard.PicksAsked(bard.ChoiceNamed("Musical Instrument")).Should().Be(0);
+        bard.OpenChoices.Select(choice => choice.Name).Should().NotContain(["Skill", "Musical Instrument"]);
+        bard.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+            .Should().Equal(["Bard as first class"], "the first class says all it gives");
     }
 
     [Test]
@@ -214,6 +275,74 @@ public class BardTests
     {
         LoreBard(3).DescriptionOf("Cutting Words").Should().Contain("subtract a d6 from");
         LoreBard(10).DescriptionOf("Cutting Words").Should().Contain("subtract a d10 from");
+    }
+
+    // Magical Secrets offers the cantrips and the spells of every class, up to the level the bard can cast:
+    // the 24 cantrips and the 49, 54, 42, 31 and 37 spells of levels 1 to 5 at level 10,
+    // and from level 14 also the 31 and 20 of levels 6 and 7, from level 18 the 16 and 15 of levels 8 and 9.
+    [TestCase(10, new[] { "Bard 10" }, 237)]
+    [TestCase(14, new[] { "Bard 10", "Bard 14" }, 288)]
+    [TestCase(18, new[] { "Bard 10", "Bard 14", "Bard 18" }, 319)]
+    public void MagicalSecretsOffersTheSpellsOfEveryClass(int level, string[] levels, int offered)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = Bard(level);
+        var secrets = bard.Choices.Where(choice => choice.Name == "Magical Secrets").ToList();
+
+        secrets.Select(choice => choice.Source).Should().Equal(levels);
+        secrets.Should().OnlyContain(choice => bard.PicksAsked(choice) == 2);
+        rules.Options(secrets.Last()).Should().HaveCount(offered);
+    }
+
+    // They count among the spells the bard knows: at level 10 it knows 14, and picks 12 of them from the bard list.
+    [Test]
+    public void MagicalSecretsAreAmongTheSpellsKnown()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = Bard(10);
+        var secrets = bard.ChoiceNamed("Magical Secrets");
+
+        bard.Invoking(b => b.Choose(secrets, rules.Layer("Fire Bolt"), rules.Layer("Disintegrate")))
+            .Should().Throw<ArgumentException>().WithMessage("Bard 10 does not offer 'Disintegrate' for Magical Secrets.",
+                "a spell of 6th level waits for a bard of level 11");
+        bard.Choose(secrets, rules.Layer("Fire Bolt"), rules.Layer("Fireball"));
+
+        bard.FeatureNames().Should().Contain(["Fire Bolt", "Fireball"]);
+        bard.PicksAsked(bard.ChoiceNamed("Spells")).Should().Be(12);
+        bard.DescriptionOf("Magical Secrets").Should().Contain("You know 2 of them.");
+        Bard(9).Choices.Should().NotContain(choice => choice.Name == "Magical Secrets");
+    }
+
+    // The level comes from the Bard table, not from the slots: a Bard 10 who is a Wizard 3 too
+    // has a slot of 7th level, and still learns no spell above 5th.
+    [Test]
+    public void MagicalSecretsFollowTheBardTable()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = Bard(10).WithLevels(rules, "Wizard", 3);
+        bard.Sheet["SpellSlots7"].Should().Be(1, "caster level 13");
+
+        var offered = rules.Options(bard.ChoiceNamed("Magical Secrets")).ToList();
+
+        offered.Should().HaveCount(237, "the cantrips and the spells of levels 1 to 5, as for a Bard 10 alone")
+            .And.NotContain(rules.Layer("Disintegrate"));
+    }
+
+    // The two of the College of Lore come at level 6, up to the 3rd level the bard can cast, and on top of the spells known.
+    [Test]
+    public void AdditionalMagicalSecretsAreNotAmongTheSpellsKnown()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = LoreBard(6);
+        var secrets = bard.ChoiceNamed("Additional Magical Secrets");
+
+        bard.PicksAsked(secrets).Should().Be(2);
+        rules.Options(secrets).Should().HaveCount(169, "the 24 cantrips and the 49, 54 and 42 spells of levels 1 to 3");
+        bard.Choose(secrets, rules.Layer("Counterspell"), rules.Layer("Shield Spell"));
+
+        bard.FeatureNames().Should().Contain(["Counterspell", "Shield"]);
+        bard.PicksAsked(bard.ChoiceNamed("Spells")).Should().Be(9, "all the spells known come from the bard list");
+        LoreBard(5).Choices.Should().NotContain(choice => choice.Name == "Additional Magical Secrets");
     }
 
     private static Character Bard(int level)

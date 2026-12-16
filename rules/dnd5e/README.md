@@ -39,6 +39,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/barbarian.yml`: the Barbarian, levels 1 to 20, and `Barbarian as first class`.
   Also `Raging`, the layer a barbarian has while a rage lasts. It requires `Barbarian 1`: without it, the sheet lists it with the failed checks.
 - `classes/path-of-the-berserker.yml`: the Barbarian's primal path. It is in the group `Primal Path`, and its parts join with Barbarian 3, 6, 10 and 14.
+  Also `Frenzied`, the layer a berserker has while a frenzy lasts. It requires `Raging` and `Path of the Berserker`.
 - `classes/rogue.yml`: the Rogue, levels 1 to 20, and `Rogue as first class`. Also `Thieves' Tools Expertise`, which the Rogue's Expertise offers next to the skills.
   Like the expertise in a skill, it requires the proficiency, `Thieves' Tools Proficiency`, which `Rogue 1` brings.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
@@ -140,6 +141,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Add a mount while the character rides it, a vehicle while it drives or steers it, and the lifestyle it lives.
 - The player types in the coins too: `CP`, `SP`, `EP`, `GP` and `PP`.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
+  A berserker who goes into a frenzy as the rage starts adds `Frenzied` too, and takes it off with `Raging`.
 - Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
   Add `Inspiration` when the GM gives it, and take it off when it is spent.
 - Add `Strength Drained` once for each point of Strength a shadow drains, and take them off when the character finishes a short or long rest.
@@ -156,6 +158,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 |---|---|---|
 | First Class | `Base` | the group `First Class`: `Monk as first class`, `Fighter as first class`, and so on for each of the twelve classes |
 | Skills | each layer of the group `First Class` | two of the skills of that class; three for the Ranger, four for the Rogue, and any three for the Bard |
+| Musical Instruments | `Bard as first class` | three of the group `Musical Instrument Proficiency` |
+| Skill, Musical Instrument | `Bard 1`, when the Bard is not the first class | one of the group `Skill Proficiency`, and one of the group `Musical Instrument Proficiency` |
 | Subrace | `Dwarf` | the group `Dwarf Subrace`: `Hill Dwarf` |
 | Subrace | `Elf` | the group `Elf Subrace`: `High Elf` |
 | Subrace | `Halfling` | the group `Halfling Subrace`: `Lightfoot` |
@@ -173,7 +177,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
 | Expertise | `Bard 3` and 10 | two of the group `Skill Expertise` |
 | Cantrips | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1` and `Wizard 1` | as many as the class knows, like `WizardCantrips`, of the group of the class, like `Wizard Cantrip` |
-| Spells | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1`, `Wizard 1`, `Paladin 2` and `Ranger 2` | as many as the class knows or prepares, like `BardSpellsKnown` and `WizardSpellsPrepared`, of the spell list of the class, like `Wizard Spell List`. The level that asks adds the group `1st-Level Wizard Spell` to it, and the level that gives the first slot of each higher spell level adds the group of that level: `Wizard 3` adds `2nd-Level Wizard Spell`, and so on up to `Wizard 17` and `9th-Level Wizard Spell`. The Paladin and the Ranger add 2nd to 5th level at levels 5, 9, 13 and 17, and the Warlock, by its pact slots, at levels 3, 5, 7 and 9. The Fiend adds its expanded spells to the warlock list. A wizard picks the spells it prepares, not its spellbook |
+| Spells | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1`, `Wizard 1`, `Paladin 2` and `Ranger 2` | as many as the class knows or prepares, like `BardSpellsKnown` and `WizardSpellsPrepared`, of the spell list of the class, like `Wizard Spell List`. The level that asks adds the group `1st-Level Wizard Spell` to it, and the level that gives the first slot of each higher spell level adds the group of that level: `Wizard 3` adds `2nd-Level Wizard Spell`, and so on up to `Wizard 17` and `9th-Level Wizard Spell`. The Paladin and the Ranger add 2nd to 5th level at levels 5, 9, 13 and 17, and the Warlock, by its pact slots, at levels 3, 5, 7 and 9. The Fiend adds its expanded spells to the warlock list. A wizard picks the spells it prepares, not its spellbook. A bard picks those it knows less those of Magical Secrets, `MagicalSecrets`, which are asked apart |
 | Monastic Tradition | `Monk 3` | the group `Monastic Tradition` |
 | Martial Archetype | `Fighter 3` | the group `Martial Archetype` |
 | Arcane Tradition | `Wizard 2` | the group `Arcane Tradition` |
@@ -190,6 +194,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Pact Boon | `Warlock 3` | the group `Pact Boon` |
 | Mystic Arcanum | `Warlock 11`, 13, 15 and 17 | one of the group `6th-Level Warlock Spell` at level 11, `7th-Level Warlock Spell` at 13, `8th-Level Warlock Spell` at 15 and `9th-Level Warlock Spell` at 17 |
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
+| Magical Secrets | `Bard 10`, 14 and 18 | two of the group `Any Class Spell`: the cantrips, and the spells of every class list of a level the Bard table gives slots for, whatever another class casts. `Bard 1` adds the cantrips and the groups of level 1 of every class to it, and each bard level that adds to `Bard Spell List` adds the groups of its spell level |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
 | Weapon | `Weapon +1`, `Weapon +2` and `Weapon +3` | the groups `Simple Weapon` and `Martial Weapon` |
 | Armor | `Armor +1`, `Armor +2` and `Armor +3` | the group `Armor` |
@@ -200,6 +205,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Resisted Damage | `Armor of Vulnerability` | `Armor of Vulnerability against Bludgeoning`, `against Piercing` and `against Slashing` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
+| Additional Magical Secrets | `College of Lore with Bard 6` | two of the group `Any Class Spell`, on top of the spells the bard knows |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
 | Hunter's Prey, Defensive Tactics, Multiattack, Superior Hunter's Defense | `Hunter with Ranger 3`, 7, 11 and 15 | the group of the same name |
 
@@ -243,6 +249,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
   `Small` is 1 for a Small creature. `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take.
+- `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
+  `BarbarianIsFirstClass` and `BardIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
+  These start at 0 with the first level of their class.
 - `LightArmorProficiency`, `MediumArmorProficiency`, `HeavyArmorProficiency` and `ShieldProficiency`: 0 not proficient, 1 proficient.
 - For each tool its name and `Proficiency`, without spaces or apostrophes, like `ThievesToolsProficiency` and `PanFluteProficiency`: 0 none, 1 proficient, 2 expertise.
   `LandVehiclesProficiency` and `WaterVehiclesProficiency` the same.
@@ -254,7 +263,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `FinesseAttack` and `FinesseDamage`, `RangedAttack` and `RangedDamage`, and `MonkWeaponAttack` and `MonkWeaponDamage`, which the unarmed strike uses too.
   A finesse weapon takes those of a melee weapon where Strength is the better ability, else the Dexterity modifier,
   and a monk weapon those of a finesse weapon with Martial Arts, else those of a melee weapon: the attack and the damage use one ability.
-  `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee attack, with a weapon or unarmed, that uses Strength.
+  The layer `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee attack, with a weapon or unarmed, that uses Strength.
   `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield,
   and with monk weapons only, else 0.
   `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
@@ -267,6 +276,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
   `RageUses`, `RageDamage`, `BrutalCriticalDice`, `IntimidatingPresenceDC` and `SneakAttackDice`,
   `BardicInspirationDie`, `BardicInspirationUses`, `SongOfRestDie`, `JackOfAllTrades`, `HalfProficiency` (the better of `JackOfAllTrades` and `RemarkableAthlete`),
+  `MagicalSecrets` (how many of the spells a bard knows come from Magical Secrets),
   `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `SorceryPoints`,
   `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`,
   `FavoredEnemies` and `FavoredTerrains`.
@@ -309,21 +319,22 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The rules raise the highest to 26 when the manual is read after level 20.
 - The invocations of a warlock: how many it knows is a number, and which ones is not on the sheet.
   The same holds for the circle spells of a druid of the land, which depend on the land it chooses,
-  for the spells of any level, cantrips too, that a bard learns with Magical Secrets,
   for the spells a wizard chooses for Spell Mastery and Signature Spells,
   and for what a ranger and a druid of the land choose in words: favored enemies, favored terrains, the land.
-  The choice of spells of a bard asks for every spell it knows from the bard list, those of Magical Secrets too.
 - A warlock with another class that casts: the rules let it spend either kind of slot on the spells of both. The sheet has the two kinds apart.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
 - Channel Divinity of a cleric who is a paladin too: the uses do not add up, as the rules say, and the sheet lists the feature once for each class.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc and the two skills of an acolyte come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
   The rules let them take any skill instead.
-- A cantrip or a spell twice: a character has each once. The same one picked for a second class, for the Pact of the Tome or for Mystic Arcanum, is refused,
+- A cantrip or a spell twice: a character has each once. The same one picked for a second class, for the Pact of the Tome, for Mystic Arcanum or for Magical Secrets, is refused,
   and so is thaumaturgy for a tiefling, who has it already, or a spell that a domain, an oath or the Pact of the Chain brings. The player picks another.
   A spell picked before the layer that brings it came opens its choice again.
   A spell that both the Life Domain and the Oath of Devotion bring, like lesser restoration, comes once.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
+- Magical Secrets and Additional Magical Secrets offer what the bard can cast now: answered again at a higher bard level,
+  they can take a spell of a higher level, from any class. The rules keep a spell of a level the bard could cast when it learned it,
+  and let a bard swap a spell it knows only for one of the bard list.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
@@ -337,8 +348,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
-- What holds only in a rage, like Relentless Rage, Frenzy and Mindless Rage, is listed whether the barbarian rages or not.
-  The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
+  The level of exhaustion a frenzy leaves when it ends is only described in words.
+- The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
 - A raging barbarian with more Dexterity than Strength: a finesse weapon, and a monk weapon with Martial Arts, use Dexterity on the sheet,
   without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
@@ -374,9 +385,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   whose cards can destroy the magic items the character wears or carries, give or take experience, or raise a score past 20.
 - The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
   they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
-- Multiclassing: what a class gives only when it is not the first one, like the skill of a bard, a ranger or a rogue taken later, or the musical instrument of a bard.
+- Multiclassing: what a class gives only when it is not the first one, like the skill of a ranger or a rogue taken later.
   Its weapons and its armor follow the rules: each class brings with its first level what it gives also when it is taken later,
-  and the rest only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
+  and the rest only as the first class. The Bard asks a bard taken later for its skill and its musical instrument.
+  The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
