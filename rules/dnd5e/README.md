@@ -49,7 +49,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/life-domain.yml`: the Cleric's divine domain. It is in the group `Divine Domain`, and its parts join with Cleric 1, 2, 3, 5, 6, 7, 8, 9, 14 and 17.
   Those of Cleric 1, 3, 5, 7 and 9 bring its domain spells, two of each spell level from 1st to 5th, which the cleric always has prepared.
 - `classes/druid.yml`: the Druid, levels 1 to 20, and `Druid as first class`. It casts like the Wizard.
-- `classes/circle-of-the-land.yml`: the Druid's circle. It is in the group `Druid Circle`, and its parts join with Druid 2, 3, 6, 10 and 14.
+- `classes/circle-of-the-land.yml`: the Druid's circle. It is in the group `Druid Circle`, and its parts join with Druid 2, 6, 10 and 14.
+  It asks for its land as soon as it is picked, at Druid 2. The seven lands, `Arctic Land` to `Swamp Land`, are in the group `Land`, and each brings its circle spells
+  with Druid 3, 5, 7 and 9, two of each spell level from 2nd to 5th, which the druid always has prepared.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
 - `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
@@ -207,6 +209,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
 | Additional Magical Secrets | `College of Lore with Bard 6` | two of the group `Any Class Spell`, on top of the spells the bard knows |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
+| Land | `Circle of the Land` | the group `Land`: `Arctic Land`, `Coast Land`, `Desert Land`, `Forest Land`, `Grassland Land`, `Mountain Land` and `Swamp Land` |
 | Hunter's Prey, Defensive Tactics, Multiattack, Superior Hunter's Defense | `Hunter with Ranger 3`, 7, 11 and 15 | the group of the same name |
 
 ## Making a monster
@@ -277,7 +280,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `RageUses`, `RageDamage`, `BrutalCriticalDice`, `IntimidatingPresenceDC` and `SneakAttackDice`,
   `BardicInspirationDie`, `BardicInspirationUses`, `SongOfRestDie`, `JackOfAllTrades`, `HalfProficiency` (the better of `JackOfAllTrades` and `RemarkableAthlete`),
   `MagicalSecrets` (how many of the spells a bard knows come from Magical Secrets),
-  `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `SorceryPoints`,
+  `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `PreserveLifeHealing`,
+  `WildShapeUses`, `WildShapeHours`, `WildShapeMaxCR` (0.25 is the challenge rating 1/4), `NaturalRecoveryLevels`, `SorceryPoints`,
   `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`,
   `FavoredEnemies` and `FavoredTerrains`.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
@@ -318,9 +322,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   so a score the manual takes above 24 fails `Strength is at most 20` or `Constitution is at most 20`.
   The rules raise the highest to 26 when the manual is read after level 20.
 - The invocations of a warlock: how many it knows is a number, and which ones is not on the sheet.
-  The same holds for the circle spells of a druid of the land, which depend on the land it chooses,
-  for the spells a wizard chooses for Spell Mastery and Signature Spells,
-  and for what a ranger and a druid of the land choose in words: favored enemies, favored terrains, the land.
+  The same holds for the spells a wizard chooses for Spell Mastery and Signature Spells,
+  and for what a ranger chooses in words: favored enemies and favored terrains.
 - A warlock with another class that casts: the rules let it spend either kind of slot on the spells of both. The sheet has the two kinds apart.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
 - Channel Divinity of a cleric who is a paladin too: the uses do not add up, as the rules say, and the sheet lists the feature once for each class.
@@ -328,9 +331,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
   The rules let them take any skill instead.
 - A cantrip or a spell twice: a character has each once. The same one picked for a second class, for the Pact of the Tome, for Mystic Arcanum or for Magical Secrets, is refused,
-  and so is thaumaturgy for a tiefling, who has it already, or a spell that a domain, an oath or the Pact of the Chain brings. The player picks another.
+  and so is thaumaturgy for a tiefling, who has it already, or a spell that a domain, a land, an oath or the Pact of the Chain brings. The player picks another.
   A spell picked before the layer that brings it came opens its choice again.
-  A spell that both the Life Domain and the Oath of Devotion bring, like lesser restoration, comes once.
+  A spell that two of them bring, like lesser restoration of the Life Domain and of the Oath of Devotion, comes once.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
 - Magical Secrets and Additional Magical Secrets offer what the bard can cast now: answered again at a higher bard level,
   they can take a spell of a higher level, from any class. The rules keep a spell of a level the bard could cast when it learned it,
@@ -351,6 +354,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
 - A raging barbarian with more Dexterity than Strength: a finesse weapon, and a monk weapon with Martial Arts, use Dexterity on the sheet,
   without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
+- Wild Shape: nothing on the sheet changes in the shape of a beast, where the rules give the druid the Strength, Dexterity, Constitution,
+  hit points and speeds of the beast, and no spells until level 18.
+  At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
   as does the Draconic Resilience of a sorcerer, so the better one counts.
 - The tool or instrument a monk picks as the first class: only described in words. Its layers are in `equipment/tools.yml`, but no choice offers them.
@@ -383,6 +389,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   whose cards can destroy the magic items the character wears or carries, give or take experience, or raise a score past 20.
 - The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
   they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
+- A druid in armor or with a shield of metal: nothing checks it. The armor proficiencies of the druid say in words that it wears none.
 - Multiclassing: what a class gives only when it is not the first one, like the skill of a ranger or a rogue taken later.
   Its weapons and its armor follow the rules: each class brings with its first level what it gives also when it is taken later,
   and the rest only as the first class. The Bard asks a bard taken later for its skill and its musical instrument.
