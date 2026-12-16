@@ -62,11 +62,12 @@ levels:
       # The bard spell list, which Spells offers: the spells of 1st level here, and those of each higher level
       # at the bard level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
       Bard Spell List: 1st-Level Bard Spell
-      # What Magical Secrets offers: the cantrips and the spells of every class, of a level the Bard table gives slots for.
-      # It grows at the same bard levels as the bard spell list, so the slots of another class do not count.
-      Any Class Spell: [Bard Cantrip, Cleric Cantrip, Druid Cantrip, Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip,
-                        1st-Level Bard Spell, 1st-Level Cleric Spell, 1st-Level Druid Spell, 1st-Level Paladin Spell,
-                        1st-Level Ranger Spell, 1st-Level Sorcerer Spell, 1st-Level Warlock Spell, 1st-Level Wizard Spell]
+      # What Magical Secrets offers: the cantrips and the spells of every class, in one group for each spell level.
+      # Each group is filled at the same bard level as the bard spell list, so the slots of another class do not count.
+      # Each choice of Magical Secrets names the levels the bard casts when it learns the spells: answered again later, it offers no higher.
+      Any Cantrip: [Bard Cantrip, Cleric Cantrip, Druid Cantrip, Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip]
+      Any 1st-Level Spell: [1st-Level Bard Spell, 1st-Level Cleric Spell, 1st-Level Druid Spell, 1st-Level Paladin Spell,
+                            1st-Level Ranger Spell, 1st-Level Sorcerer Spell, 1st-Level Warlock Spell, 1st-Level Wizard Spell]
     choose:
       # What a bard taken after another class gives: a choice of 0 is not asked, so the first class has none.
       Skill:
@@ -128,8 +129,8 @@ levels:
       BardSpellsKnown: { at_least: 6 }
     adds_to:
       Bard Spell List: 2nd-Level Bard Spell
-      Any Class Spell: [2nd-Level Bard Spell, 2nd-Level Cleric Spell, 2nd-Level Druid Spell, 2nd-Level Paladin Spell,
-                        2nd-Level Ranger Spell, 2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
+      Any 2nd-Level Spell: [2nd-Level Bard Spell, 2nd-Level Cleric Spell, 2nd-Level Druid Spell, 2nd-Level Paladin Spell,
+                            2nd-Level Ranger Spell, 2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
     choose:
       Bard College:
         pick: 1
@@ -162,8 +163,8 @@ levels:
       BardicInspirationDie: { at_least: 8 }
     adds_to:
       Bard Spell List: 3rd-Level Bard Spell
-      Any Class Spell: [3rd-Level Bard Spell, 3rd-Level Cleric Spell, 3rd-Level Druid Spell, 3rd-Level Paladin Spell,
-                        3rd-Level Ranger Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+      Any 3rd-Level Spell: [3rd-Level Bard Spell, 3rd-Level Cleric Spell, 3rd-Level Druid Spell, 3rd-Level Paladin Spell,
+                            3rd-Level Ranger Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
     features:
       Font of Inspiration: You regain all uses of Bardic Inspiration after a short rest too.
 
@@ -180,8 +181,8 @@ levels:
       BardSpellsKnown: { at_least: 10 }
     adds_to:
       Bard Spell List: 4th-Level Bard Spell
-      Any Class Spell: [4th-Level Bard Spell, 4th-Level Cleric Spell, 4th-Level Druid Spell, 4th-Level Paladin Spell,
-                        4th-Level Ranger Spell, 4th-Level Sorcerer Spell, 4th-Level Warlock Spell, 4th-Level Wizard Spell]
+      Any 4th-Level Spell: [4th-Level Bard Spell, 4th-Level Cleric Spell, 4th-Level Druid Spell, 4th-Level Paladin Spell,
+                            4th-Level Ranger Spell, 4th-Level Sorcerer Spell, 4th-Level Warlock Spell, 4th-Level Wizard Spell]
 
   8:
     requires: Bard 7
@@ -203,8 +204,8 @@ levels:
       SongOfRestDie: { at_least: 8 }
     adds_to:
       Bard Spell List: 5th-Level Bard Spell
-      Any Class Spell: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Druid Spell, 5th-Level Paladin Spell,
-                        5th-Level Ranger Spell, 5th-Level Sorcerer Spell, 5th-Level Warlock Spell, 5th-Level Wizard Spell]
+      Any 5th-Level Spell: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Druid Spell, 5th-Level Paladin Spell,
+                            5th-Level Ranger Spell, 5th-Level Sorcerer Spell, 5th-Level Warlock Spell, 5th-Level Wizard Spell]
 
   10:
     requires: Bard 9
@@ -217,12 +218,14 @@ levels:
       Expertise:
         pick: 2
         from: Skill Expertise
+      # The cantrips and the spells up to 5th level, which a Bard 10 casts.
       Magical Secrets:
         pick: 2
-        from: Any Class Spell
+        from: [Any Cantrip, Any 1st-Level Spell, Any 2nd-Level Spell, Any 3rd-Level Spell, Any 4th-Level Spell,
+               Any 5th-Level Spell]
     features:
       Expertise: Your proficiency bonus is doubled on checks with two more skills you are proficient in.
-      Magical Secrets: At levels 10, 14 and 18 you learn two spells from the lists of any class, this one too. Each is a cantrip, or of a level the Bard table gives you slots for. You know {MagicalSecrets} of them. They count as bard spells, and are among the spells you know.
+      Magical Secrets: At levels 10, 14 and 18 you learn two spells from the lists of any class, this one too. Each is a cantrip, or of a level the Bard table gives you slots for when you learn it. You know {MagicalSecrets} of them. They count as bard spells, and are among the spells you know.
 
   11:
     requires: Bard 10
@@ -231,8 +234,8 @@ levels:
     adds_to:
       Bard Spell List: 6th-Level Bard Spell
       # No paladin or ranger spell is of 6th level or higher.
-      Any Class Spell: [6th-Level Bard Spell, 6th-Level Cleric Spell, 6th-Level Druid Spell,
-                        6th-Level Sorcerer Spell, 6th-Level Warlock Spell, 6th-Level Wizard Spell]
+      Any 6th-Level Spell: [6th-Level Bard Spell, 6th-Level Cleric Spell, 6th-Level Druid Spell,
+                            6th-Level Sorcerer Spell, 6th-Level Warlock Spell, 6th-Level Wizard Spell]
 
   12:
     requires: Bard 11
@@ -252,8 +255,8 @@ levels:
       SongOfRestDie: { at_least: 10 }
     adds_to:
       Bard Spell List: 7th-Level Bard Spell
-      Any Class Spell: [7th-Level Bard Spell, 7th-Level Cleric Spell, 7th-Level Druid Spell,
-                        7th-Level Sorcerer Spell, 7th-Level Warlock Spell, 7th-Level Wizard Spell]
+      Any 7th-Level Spell: [7th-Level Bard Spell, 7th-Level Cleric Spell, 7th-Level Druid Spell,
+                            7th-Level Sorcerer Spell, 7th-Level Warlock Spell, 7th-Level Wizard Spell]
 
   14:
     requires: Bard 13
@@ -261,9 +264,11 @@ levels:
       BardSpellsKnown: { at_least: 18 }
       MagicalSecrets: { at_least: 4 }
     choose:
+      # The cantrips and the spells up to 7th level, which a Bard 14 casts.
       Magical Secrets:
         pick: 2
-        from: Any Class Spell
+        from: [Any Cantrip, Any 1st-Level Spell, Any 2nd-Level Spell, Any 3rd-Level Spell, Any 4th-Level Spell,
+               Any 5th-Level Spell, Any 6th-Level Spell, Any 7th-Level Spell]
 
   15:
     requires: Bard 14
@@ -272,8 +277,8 @@ levels:
       BardicInspirationDie: { at_least: 12 }
     adds_to:
       Bard Spell List: 8th-Level Bard Spell
-      Any Class Spell: [8th-Level Bard Spell, 8th-Level Cleric Spell, 8th-Level Druid Spell,
-                        8th-Level Sorcerer Spell, 8th-Level Warlock Spell, 8th-Level Wizard Spell]
+      Any 8th-Level Spell: [8th-Level Bard Spell, 8th-Level Cleric Spell, 8th-Level Druid Spell,
+                            8th-Level Sorcerer Spell, 8th-Level Warlock Spell, 8th-Level Wizard Spell]
 
   16:
     requires: Bard 15
@@ -293,8 +298,8 @@ levels:
       SongOfRestDie: { at_least: 12 }
     adds_to:
       Bard Spell List: 9th-Level Bard Spell
-      Any Class Spell: [9th-Level Bard Spell, 9th-Level Cleric Spell, 9th-Level Druid Spell,
-                        9th-Level Sorcerer Spell, 9th-Level Warlock Spell, 9th-Level Wizard Spell]
+      Any 9th-Level Spell: [9th-Level Bard Spell, 9th-Level Cleric Spell, 9th-Level Druid Spell,
+                            9th-Level Sorcerer Spell, 9th-Level Warlock Spell, 9th-Level Wizard Spell]
 
   18:
     requires: Bard 17
@@ -302,9 +307,11 @@ levels:
       BardSpellsKnown: { at_least: 22 }
       MagicalSecrets: { at_least: 6 }
     choose:
+      # The cantrips and the spells of every level, up to 9th, which a Bard 18 casts.
       Magical Secrets:
         pick: 2
-        from: Any Class Spell
+        from: [Any Cantrip, Any 1st-Level Spell, Any 2nd-Level Spell, Any 3rd-Level Spell, Any 4th-Level Spell,
+               Any 5th-Level Spell, Any 6th-Level Spell, Any 7th-Level Spell, Any 8th-Level Spell, Any 9th-Level Spell]
 
   19:
     requires: Bard 18

@@ -25,6 +25,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Those that hold the character in place put `Speed` at 0, and `Paralyzed`, `Petrified`, `Stunned` and `Unconscious` bring `Incapacitated`.
   `Unconscious` does not bring `Prone`, which lasts after the character wakes up: the player adds `Prone` with it.
   Also `Exhaustion`, whose six levels follow `ExhaustionLevel`, and `Inspiration`, which a character has or not.
+- `combat.yml`: the three degrees of cover, `Half Cover`, `Three-Quarters Cover` and `Total Cover`. Each is a layer the character has while it is behind it, like a condition.
+  Only the best cover counts: each brings `Cover`, which counts them, and two at once fail `Cover: Only the best cover counts`.
+- `travel.yml`: the travel paces `Fast Pace` and `Slow Pace`, each a layer the character has while the party travels at it. The normal pace changes nothing, and has no layer.
+  Each brings `Travel Pace`, and two at once fail `Travel Pace: Only one pace at a time`.
 - `hit-dice.yml`: the hit dice, one for each level, and what a short and a long rest do with them. The base rules bring it, and each of its parts joins with the first level of a class, with the size of its dice.
 - `experience.yml`: the experience points each character level needs, in `XPForLevel`. Its levels follow `Level`, and the base rules bring it.
   Also `Levels by Experience`, for a table that gives levels for experience points: it checks that `XP` reaches `XPForLevel`.
@@ -221,7 +225,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
 | Rituals | `Book of Ancient Secrets` | two of the eleven spells of level 1 that are rituals, of any class |
 | Signature Spells | `Wizard 20` | two of the group `3rd-Level Wizard Spell`, which do not count against the spells prepared |
-| Magical Secrets | `Bard 10`, 14 and 18 | two of the group `Any Class Spell`: the cantrips, and the spells of every class list of a level the Bard table gives slots for, whatever another class casts. `Bard 1` adds the cantrips and the groups of level 1 of every class to it, and each bard level that adds to `Bard Spell List` adds the groups of its spell level |
+| Magical Secrets | `Bard 10`, 14 and 18 | two of the cantrips and the spells of every class list, up to the spell level the Bard table gives slots for at that bard level: 5th at level 10, 7th at 14 and 9th at 18. Answered again at a higher bard level, each offers no more. They are in the groups `Any Cantrip` and `Any 1st-Level Spell` to `Any 9th-Level Spell`, which only the bard levels fill: `Bard 1` adds the cantrips and the groups of level 1 of every class, and each bard level that adds to `Bard Spell List` adds the groups of its spell level. So a bard who casts with another class too reaches only the spell levels of its bard levels |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
 | Weapon | `Weapon +1`, `Weapon +2` and `Weapon +3` | the groups `Simple Weapon` and `Martial Weapon` |
 | Armor | `Armor +1`, `Armor +2` and `Armor +3` | the group `Armor` |
@@ -232,7 +236,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Resisted Damage | `Armor of Vulnerability` | `Armor of Vulnerability against Bludgeoning`, `against Piercing` and `against Slashing` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
-| Additional Magical Secrets | `College of Lore with Bard 6` | two of the group `Any Class Spell`, on top of the spells the bard knows |
+| Additional Magical Secrets | `College of Lore with Bard 6` | two of the groups `Any Cantrip` to `Any 3rd-Level Spell`, the levels a Bard 6 casts, on top of the spells the bard knows |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
 | Land | `Circle of the Land` | the group `Land`: `Arctic Land`, `Coast Land`, `Desert Land`, `Forest Land`, `Grassland Land`, `Mountain Land` and `Swamp Land` |
 | Fiendish Resilience | `The Fiend with Warlock 10` | the group `Fiendish Resilience`: `Fiendish Resilience to Acid` to `Fiendish Resilience to Thunder`. The player answers again after a rest to change the type |
@@ -278,6 +282,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
   `Small` is 1 for a Small creature. `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take.
+- `Covers` counts the covers the character is behind, and `Paces` the travel paces it travels at. Only a character with a cover or a pace has them.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
   `BarbarianIsFirstClass`, `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
   These start at 0 with the first level of their class.
@@ -367,9 +372,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A spell picked before the layer that brings it came opens its choice again.
   A spell that two of them bring, like lesser restoration of the Life Domain and of the Oath of Devotion, comes once.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
-- Magical Secrets and Additional Magical Secrets offer what the bard can cast now: answered again at a higher bard level,
-  they can take a spell of a higher level, from any class. The rules keep a spell of a level the bard could cast when it learned it,
-  and let a bard swap a spell it knows only for one of the bard list.
+- Magical Secrets and Additional Magical Secrets answered again can take other spells, from any class.
+  The rules let a bard swap a spell it knows only for one of the bard list.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.

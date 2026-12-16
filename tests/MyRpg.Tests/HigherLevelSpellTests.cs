@@ -346,6 +346,23 @@ public class HigherLevelSpellTests
         layer.Features.Select(feature => feature.Name).Should().Equal(spell);
     }
 
+    // Some texts hold the numbers of the caster. A human wizard of level 17, with 17 in every ability score,
+    // has a Dexterity modifier of 3, a speed of 30, and 6 + 3 at level 1 and 4 + 3 at each of 16 levels more: 121 hit points.
+    [TestCase("Mirror Image", "A copy has AC 13,")]
+    [TestCase("Arcane Hand", "121 hit points, your hit point maximum,")]
+    [TestCase("Mislead", "up to 60 feet, twice your speed,")]
+    [TestCase("Project Image", "up to 60 feet, twice your speed,")]
+    [TestCase("Shapechange", "a challenge rating of 17 or lower,")]
+    public void TextHoldsTheNumbersOfTheCaster(string spell, string text)
+    {
+        var wizard = Caster("Wizard", 17);
+        wizard.Add(_rules.Layer("Human"));
+
+        wizard.Add(_rules.Layer(spell));
+
+        wizard.DescriptionOf(spell).Should().Contain(text);
+    }
+
     [TestCase(2, 54)]
     [TestCase(3, 42)]
     [TestCase(4, 31)]

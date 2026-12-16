@@ -1,0 +1,36 @@
+# Cover, from the combat rules of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# A cover is a layer the character has while it is behind it, like a condition: the player adds it,
+# and takes it off when the character comes out. It counts against what comes from the other side only.
+# Only the best cover counts, and the degrees do not add up. Each brings Cover, which counts them,
+# so two at once are listed as a failed check.
+name: Cover
+sheet:
+  Covers: 0
+checks:
+  Only the best cover counts: Covers <= 1
+---
+name: Half Cover
+brings: Cover
+sheet:
+  Covers: 1
+  AC: 2
+  DexteritySave: 2
+features:
+  Half Cover: You have +2 to AC and Dexterity saving throws against what comes from the other side of a low wall, a large piece of furniture, a narrow tree trunk or a creature, friend or foe.
+---
+name: Three-Quarters Cover
+brings: Cover
+sheet:
+  Covers: 1
+  AC: 5
+  DexteritySave: 5
+features:
+  Three-Quarters Cover: You have +5 to AC and Dexterity saving throws against what comes from the other side of a portcullis, an arrow slit or a thick tree trunk.
+---
+# Nothing can target the character, so no number changes.
+name: Total Cover
+brings: Cover
+sheet:
+  Covers: 1
+features:
+  Total Cover: Nothing on the other side of what hides you can target you directly with an attack or a spell, though a spell's area can still reach you.
