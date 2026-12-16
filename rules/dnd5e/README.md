@@ -121,7 +121,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Of its table, only the ammunition and the potion of healing, a magic item, are not here.
   Each is a layer the character has while it carries it, and stacks. Each says what it costs and weighs with `about`, and what the character does with it in a feature.
   The focuses are in the groups `Arcane Focus`, `Druidic Focus` and `Holy Symbol` too.
-- `equipment/tools.yml`: the 35 tools, in the group `Tool`, and `Artisan's Tools`, `Gaming Set` or `Musical Instrument`. Each stacks, and says what proficiency adds with it.
+- `equipment/tools.yml`: the 35 tools, in the group `Tool`, and `Artisan's Tools`, `Gaming Set` or `Musical Instrument`. Each stacks, and says what proficiency, and an item like the stone of good luck, add with it.
   A musical instrument says too that a bard casts through it, as through a spellcasting focus.
   Also the proficiency with each tool and with the vehicles of land and of water, in the group `Tool Proficiency`: `Thieves' Tools Proficiency`, `Land Vehicles Proficiency`, and so on.
   The classes and the races bring them, and the Dwarf's choice of a tool offers three of them.
