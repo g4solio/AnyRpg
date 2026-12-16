@@ -35,6 +35,17 @@ public class SacredWeaponTests
             .Should().Equal("Base: Weapon Attacks", "Fighter 1: Archery Fighting Style", "Sacred Weapon");
     }
 
+    // A sacred weapon thrown is still the sacred weapon: its line adds the bonus too, with the ability it uses.
+    [Test]
+    public void ThrownLineAddsToo()
+    {
+        var strong = Paladin(3, strength: 16, dexterity: 10).With(_rules, "Handaxe").With(_rules, "Sacred Weapon");
+        strong.DescriptionOf("Handaxe thrown").Should().Be("+8 to hit, 1d6+3 slashing damage.", "3 Strength, 2 proficiency, 3 Charisma");
+
+        var nimble = Paladin(3, strength: 10, dexterity: 16).With(_rules, "Dagger").With(_rules, "Sacred Weapon");
+        nimble.DescriptionOf("Dagger thrown").Should().Be("+8 to hit, 1d4+3 piercing damage.", "3 Dexterity, 2 proficiency, 3 Charisma");
+    }
+
     // An unarmed strike holds no weapon, so it adds nothing.
     [Test]
     public void UnarmedStrikeIsNoSacredWeapon()

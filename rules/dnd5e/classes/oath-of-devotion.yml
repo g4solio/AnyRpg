@@ -60,6 +60,9 @@ sheet:
   RangedAttack: { add: SacredWeaponBonus, if: Weapons == 1 }
   # A finesse weapon reads MeleeAttack where Strength is the better ability, and Dexterity alone where it is not.
   FinesseAttack: { add: SacredWeaponBonus, if: Weapons == 1 and DexterityMod > StrengthMod }
+  # The line of a melee weapon thrown reads its own values, in the same way.
+  ThrownAttack: { add: SacredWeaponBonus, if: Weapons == 1 }
+  ThrownFinesseAttack: { add: SacredWeaponBonus, if: Weapons == 1 and DexterityMod > StrengthMod }
 features:
   Sacred Attack: You add {SacredWeaponBonus} to the attack rolls of the sacred weapon. Its line adds it while it is the only weapon you wield.
   Sacred Light: The weapon sheds bright light for 20 feet and dim light for 20 feet more, and counts as magical.
