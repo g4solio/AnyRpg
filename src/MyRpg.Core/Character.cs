@@ -184,6 +184,10 @@ public class Character
         Choices.FirstOrDefault(other => KeyOf(other) == KeyOf(choice))
         ?? throw new ArgumentException($"No layer of the character asks for {choice.Name} of {choice.Source}.");
 
+    // The choices the layers ask as the rule files write them, without what the layers add to their groups.
+    // Where what a choice offers does not count, these spare the work: widening an answered choice lays the character out again.
+    private IEnumerable<Choice> AsWritten => Stack().SelectMany(layer => layer.Choices);
+
     // What Choose refuses and Restore takes: an answer that does not fit the character as it is now.
     // AnswerFits asks the same of an answer the character already keeps.
     // ponytail: the answer is judged on the character as it is, with the earlier answer in place,
@@ -211,13 +215,10 @@ public class Character
         if (asked.Ways is [var only])
             return $"{asked.Source} asks for {PicksAsked(asked, only)} {asked.Name}, not {picks.Length}.";
 
-        var ways = Written(asked).Ways.Select(way => $"{PicksAsked(asked, way)} of {Names(way.From)}");
+        var written = AsWritten.First(choice => KeyOf(choice) == KeyOf(asked));
+        var ways = written.Ways.Select(way => $"{PicksAsked(asked, way)} of {Names(way.From)}");
         return $"For {asked.Name}, {asked.Source} asks for {string.Join(" or ", ways)}, not {InWords(picks)}.";
     }
-
-    // The choice as its layer writes it, before the layers of the character add to its groups.
-    private Choice Written(Choice choice) =>
-        Stack().SelectMany(layer => layer.Choices).First(written => KeyOf(written) == KeyOf(choice));
 
     // "Tent", "[Gear, Rope]": the names of one way in brackets, as a rule file writes them,
     // so they read apart from the next way.
@@ -381,8 +382,9 @@ public class Character
         Stack().FirstOrDefault(bringer => bringer.Brings.Any(brought => brought.Name == layer.Name));
 
     // One of the choices the character's layers ask that already holds the layer.
+    // What a choice holds does not hang on what it offers, so the choices are taken as written.
     private Choice? ChoiceHolding(Layer layer, Choice? apartFrom) =>
-        Choices.FirstOrDefault(other =>
+        AsWritten.FirstOrDefault(other =>
             (apartFrom == null || KeyOf(other) != KeyOf(apartFrom))
             && Picks(other).Any(held => held.Name == layer.Name));
 

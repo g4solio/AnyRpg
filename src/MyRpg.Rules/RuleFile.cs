@@ -153,7 +153,7 @@ internal class RuleFile : YamlFile
         return Levels(name, levels, counted).Select(level => (level, nameNode.Start.Line));
     }
 
-    // A value counted twice would take 2 from every level: most likely a slip, like a key written twice.
+    // Every level would add 2 to a value counted twice: most likely a slip, like a key written twice.
     private IReadOnlyList<string> Counted(YamlNode counts, string name)
     {
         var counted = new HashSet<string>();

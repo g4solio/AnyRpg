@@ -524,11 +524,11 @@ levels:
   ```
 
 - What a layer adds can be a group that another layer adds to in turn.
-- What the answer to a choice brought in adds nothing to that choice: a pick cannot put itself, or the next pick, on offer.
-  The choice offers what it offered before it was answered. A saved answer that counts on such a pick is read, and its choice is open.
+- What the answer to a choice brought in adds nothing to that choice: a pick cannot put itself, or another pick of the same answer, on offer.
+  The choice offers what it would offer without its answer. A saved answer that counts on such a pick is read, and its choice is open.
 - When the layer that added it goes, a pick that only it offered no longer fits: the choice is open again,
   and the pick stays on the character until the player answers again, as with any [answer that no longer fits](#how-many-to-pick).
-- A group that no choice offers is an error when the rules are read: most likely a typo in its name.
+- Adding to a group that no choice offers is an error when the rules are read: most likely a typo in its name.
   So is a name added that is no layer and no group.
   A group added to a group that a choice offers is offered too, and so on, along a chain of `adds_to` that ends in a `from`.
   A group added only to itself, or two groups added only to each other, are offered by no choice.
@@ -580,8 +580,9 @@ A character has a layer once. A second copy is refused, whichever way the player
 ```
 
 A layer that another layer brings is not refused: see [Layers that come with another](#layers-that-come-with-another).
-Nor is an answer that a [character file](#character-files) keeps. Then every choice that holds the layer is open,
-and until the player answers again the sheet has the layer twice: once for each way it came.
+Nor is an answer that a [character file](#character-files) keeps, or that comes back with a layer taken off and added again (see below).
+Then every choice that holds the layer is open, and until the player answers again the sheet has the layer twice:
+once for each way it came.
 
 A layer the character can have more than once says so itself, with `stacks`.
 It can be added again, and picked twice or as many times as a choice has picks:
