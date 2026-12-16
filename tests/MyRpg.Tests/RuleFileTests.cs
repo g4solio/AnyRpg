@@ -525,6 +525,32 @@ public class RuleFileTests
         }
     }
 
+    // A message reads the same on every machine, so the docs can quote it.
+    [Test]
+    public void FileInASubfolderIsNamedWithASlash()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder, "races"));
+            File.WriteAllText(Path.Combine(folder, "races", "dwarf.yml"), """
+                name: Dwarf
+                sheet:
+                  Constitution: { ad: 2 }
+                """);
+
+            var loading = () => Rulebook.Load(folder);
+
+            loading.Should().Throw<RuleFileException>()
+                .WithMessage("races/dwarf.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     [Test]
     public void UnknownLayerListsTheKnownOnes()
     {

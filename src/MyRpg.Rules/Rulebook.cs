@@ -54,11 +54,16 @@ public class Rulebook
     public static Rulebook Load(string folder) =>
         new(Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
             .Where(IsRuleFile)
-            .Select(file => new RuleFile(File.ReadAllText(file), Path.GetRelativePath(folder, file)))
+            .Select(file => new RuleFile(File.ReadAllText(file), NameOf(file, folder)))
             .ToList());
 
     private static bool IsRuleFile(string file) =>
         RuleFiles.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase);
+
+    // What a mistake names as the file: its path from the folder, with a / between folders on every machine,
+    // so a message reads the same everywhere.
+    private static string NameOf(string file, string folder) =>
+        Path.GetRelativePath(folder, file).Replace(Path.DirectorySeparatorChar, '/');
 
     /// <summary>Reads rules that are not in a file.</summary>
     public static Rulebook Parse(string yaml) => new([new RuleFile(yaml, NoFile)]);

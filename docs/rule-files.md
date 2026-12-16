@@ -1084,10 +1084,11 @@ change a rule, and every saved character follows.
 A mistake is reported as soon as the engine can see it: most when the rules are read, the rest when a sheet is worked out,
 the choices of a character are looked at, or a character file is read.
 
-When the rules are read, a mistake in a file names the file, from the rulebook folder, and the line:
+When the rules are read, a mistake in a file names the file, from the rulebook folder, and the line.
+A `/` parts the folders on every machine:
 
 ```
-base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
+races/dwarf.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 ```
 
 | The problem | What the message says after the line |
