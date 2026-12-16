@@ -1,0 +1,40 @@
+# The equipment rules of the System Reference Document 5.1 that hold for every character. The base rules bring it.
+#
+# An item is a layer while it is in use, and the player takes it off again:
+#
+#   an armor or a shield    while it is worn                         armor.yml
+#   a weapon                while it is wielded                      weapons.yml
+#   gear, a tool, a focus   while it is carried                      adventuring-gear.yml, tools.yml
+#   a mount, a vehicle      while it is ridden, driven or steered    mounts-and-vehicles.yml
+#   a lifestyle             while the character lives it             lifestyles.yml
+name: Equipment
+sheet:
+  # Proficiency with each kind of armor, and with the shield: 0 none, 1 proficient. The classes bring it:
+  # see armor.yml. An armor worn without it says what that costs.
+  LightArmorProficiency: 0
+  MediumArmorProficiency: 0
+  HeavyArmorProficiency: 0
+  ShieldProficiency: 0
+  # How many suits of armor are worn: each adds 1. Two count as the better one, but the rules allow only one.
+  Armors: 0
+  # How many hands the weapons and the shield take: one each, two for a two-handed weapon.
+  # Gear, a tool or a focus held in a hand does not count.
+  Hands: 0
+  # 1 for a Small creature: the Halfling and the Gnome raise it. A heavy weapon is too big for it.
+  Small: 0
+  # How many mounts the character rides, and how many lifestyles it lives: one of each at most.
+  Mounts: 0
+  Lifestyles: 0
+
+  # The coins, as the player types them in: copper, silver, electrum, gold and platinum pieces.
+  # 10 cp make 1 sp, 5 sp make 1 ep, 2 ep make 1 gp, and 10 gp make 1 pp. Fifty coins weigh a pound.
+  CP: 0
+  SP: 0
+  EP: 0
+  GP: 0
+  PP: 0
+checks:
+  No more than one suit of armor: Armors <= 1
+  No more than two hands in use: Hands <= 2
+  No more than one mount: Mounts <= 1
+  No more than one lifestyle: Lifestyles <= 1

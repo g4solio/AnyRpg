@@ -3,111 +3,256 @@
 #
 # Every armor raises ArmorBase to its own number. The base rules do the same without armor,
 # so the best way that applies wins, and two armors worn by mistake count as the better one.
+# Each armor adds 1 to Armors, so the sheet lists such a mistake with the checks that fail: see equipment.yml.
+#
+# Each says what it costs, what it weighs, and how long it takes to put on (don) and to take off (doff).
+# Help halves the time to take it off. Worn without proficiency in its kind, it says what that costs.
 
 # Light armor: the whole Dexterity modifier.
 name: Padded Armor
-groups: Armor
+groups: [Armor, Light Armor]
+about:
+  Cost: 5 gp
+  Weight: 8 lb
+  Don: 1 minute
+  Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase: { at_least: 11 + DexterityMod }
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: LightArmorProficiency == 0
 ---
 name: Leather Armor
-groups: Armor
+groups: [Armor, Light Armor]
+about:
+  Cost: 10 gp
+  Weight: 10 lb
+  Don: 1 minute
+  Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase: { at_least: 11 + DexterityMod }
+features:
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: LightArmorProficiency == 0
 ---
 name: Studded Leather Armor
-groups: Armor
+groups: [Armor, Light Armor]
+about:
+  Cost: 45 gp
+  Weight: 13 lb
+  Don: 1 minute
+  Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase: { at_least: 12 + DexterityMod }
+features:
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: LightArmorProficiency == 0
 ---
 # Medium armor: the Dexterity modifier, up to 2.
 # The formula has a comma, so it takes the long form: inside { } a comma would start the next key.
 name: Hide Armor
-groups: Armor
+groups: [Armor, Medium Armor]
+about:
+  Cost: 10 gp
+  Weight: 12 lb
+  Don: 5 minutes
+  Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase:
     at_least: 12 + min(DexterityMod, 2)
+features:
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: MediumArmorProficiency == 0
 ---
 name: Chain Shirt
-groups: Armor
+groups: [Armor, Medium Armor]
+about:
+  Cost: 50 gp
+  Weight: 20 lb
+  Don: 5 minutes
+  Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase:
     at_least: 13 + min(DexterityMod, 2)
+features:
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: MediumArmorProficiency == 0
 ---
 name: Scale Mail
-groups: Armor
+groups: [Armor, Medium Armor]
+about:
+  Cost: 50 gp
+  Weight: 45 lb
+  Don: 5 minutes
+  Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase:
     at_least: 14 + min(DexterityMod, 2)
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: MediumArmorProficiency == 0
 ---
 name: Breastplate
-groups: Armor
+groups: [Armor, Medium Armor]
+about:
+  Cost: 400 gp
+  Weight: 20 lb
+  Don: 5 minutes
+  Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase:
     at_least: 14 + min(DexterityMod, 2)
+features:
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: MediumArmorProficiency == 0
 ---
 name: Half Plate Armor
-groups: Armor
+groups: [Armor, Medium Armor]
+about:
+  Cost: 750 gp
+  Weight: 40 lb
+  Don: 5 minutes
+  Doff: 1 minute
 sheet:
   WearingArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase:
     at_least: 15 + min(DexterityMod, 2)
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: MediumArmorProficiency == 0
 ---
 # Heavy armor: no Dexterity. Some slow a wearer who is not strong enough by 10 feet.
 name: Ring Mail
-groups: Armor
+groups: [Armor, Heavy Armor]
+about:
+  Cost: 30 gp
+  Weight: 40 lb
+  Don: 10 minutes
+  Doff: 5 minutes
 sheet:
   WearingArmor: { at_least: 1 }
   WearingHeavyArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase: { at_least: 14 }
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: HeavyArmorProficiency == 0
 ---
 name: Chain Mail
-groups: Armor
+groups: [Armor, Heavy Armor]
+about:
+  Cost: 75 gp
+  Weight: 55 lb
+  Don: 10 minutes
+  Doff: 5 minutes
 sheet:
   WearingArmor: { at_least: 1 }
   WearingHeavyArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase: { at_least: 16 }
   Speed: { add: -10, if: Strength < 13 and SlowedByHeavyArmor == 1 }
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: HeavyArmorProficiency == 0
 ---
 name: Splint Armor
-groups: Armor
+groups: [Armor, Heavy Armor]
+about:
+  Cost: 200 gp
+  Weight: 60 lb
+  Don: 10 minutes
+  Doff: 5 minutes
 sheet:
   WearingArmor: { at_least: 1 }
   WearingHeavyArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase: { at_least: 17 }
   Speed: { add: -10, if: Strength < 15 and SlowedByHeavyArmor == 1 }
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: HeavyArmorProficiency == 0
 ---
 name: Plate Armor
-groups: Armor
+groups: [Armor, Heavy Armor]
+about:
+  Cost: 1,500 gp
+  Weight: 65 lb
+  Don: 10 minutes
+  Doff: 5 minutes
 sheet:
   WearingArmor: { at_least: 1 }
   WearingHeavyArmor: { at_least: 1 }
+  Armors: 1
   ArmorBase: { at_least: 18 }
   Speed: { add: -10, if: Strength < 15 and SlowedByHeavyArmor == 1 }
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: HeavyArmorProficiency == 0
 ---
-# A shield adds to whatever gives the armor class. It does not stack: a character holds one.
+# A shield adds to whatever gives the armor class, and takes a hand. It does not stack: a character holds one.
 name: Shield
+about:
+  Cost: 10 gp
+  Weight: 6 lb
+  Don: 1 action
+  Doff: 1 action
 sheet:
   WieldingShield: 1
+  Hands: 1
   AC: { add: 2 }
+features:
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: ShieldProficiency == 0
+---
+# Proficiency with each kind of armor, and with the shield, as layers a class brings:
+# what a class gives also when it is taken later with its first level, the rest only as the first class.
+name: Light Armor Proficiency
+sheet:
+  LightArmorProficiency: { at_least: 1 }
+---
+name: Medium Armor Proficiency
+sheet:
+  MediumArmorProficiency: { at_least: 1 }
+---
+name: Heavy Armor Proficiency
+sheet:
+  HeavyArmorProficiency: { at_least: 1 }
+---
+name: Shield Proficiency
+sheet:
+  ShieldProficiency: { at_least: 1 }

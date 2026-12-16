@@ -10,6 +10,7 @@ sheet:
   Races: 1
   Dexterity: { add: 2 }
   Speed: { add: 25 }
+  Small: { at_least: 1 }
 choose:
   Subrace:
     pick: 1
