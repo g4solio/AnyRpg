@@ -7,9 +7,9 @@ groups: Sacred Oath
 about:
   Honesty: Never lie or cheat, and keep your word.
   Courage: Act without fear, though with care.
-  Compassion: Help others, guard the weak and punish whoever threatens them. Be merciful to your foes, but wisely.
-  Honor: Deal fairly with others and be an example to them. Do all the good you can with as little harm as you can.
-  Duty: Answer for what you do and what comes of it, keep safe those in your care, and obey rightful authority.
+  Compassion: Help others, shield the weak and punish who threatens them. Show your foes a wise mercy.
+  Honor: Be fair, set a good example, and do the most good for the least harm.
+  Duty: Answer for your deeds, guard those in your care, and obey just authority.
 with:
   Paladin 3:
     # Oath Spells: always prepared, and not counted among the spells the paladin prepares.
@@ -47,7 +47,7 @@ with:
       Holy Nimbus: As an action, for 1 minute you shed bright light for 30 feet and dim light for 30 more. An enemy that starts its turn in the bright light takes 10 radiant damage, and you have advantage on saving throws against the spells of fiends and undead. Once per long rest.
 ---
 # A weapon a paladin of devotion has made sacred: the player adds it when the paladin uses Sacred Weapon,
-# and takes it off when the minute is over.
+# and takes it off when it ends.
 name: Sacred Weapon
 requires: Oath of Devotion
 sheet:
@@ -55,6 +55,7 @@ sheet:
   SacredWeaponBonus: 0
   # The attack of each kind of weapon, which the line of the weapon held reads: see Weapon Attacks.
   # With a weapon in each hand the sheet cannot tell which one is sacred, so neither line adds it.
+  # The unarmed strike of Martial Arts reads them too, so a monk who holds the weapon adds it there as well.
   MeleeAttack: { add: SacredWeaponBonus, if: Weapons == 1 }
   RangedAttack: { add: SacredWeaponBonus, if: Weapons == 1 }
   # A finesse weapon reads MeleeAttack where Strength is the better ability, and Dexterity alone where it is not.

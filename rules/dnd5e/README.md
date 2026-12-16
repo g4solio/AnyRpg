@@ -85,7 +85,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
-- Add `Sacred Weapon` when a paladin of devotion makes the weapon it holds sacred, and take it off when the minute is over.
+- Add `Sacred Weapon` when a paladin of devotion makes the weapon it holds sacred, and take it off when that ends.
 - Add `Camouflaged` while a ranger of level 10 stays still in its camouflage, and take it off when it moves or acts.
 - Answer the choices the layers ask:
 
@@ -156,7 +156,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   and a monk weapon those of a finesse weapon with Martial Arts, else those of a melee weapon: the attack and the damage use one ability.
   `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee weapon or an unarmed strike whose attack uses Strength.
   `Sacred Weapon` adds `SacredWeaponBonus` to the attack of every kind while one weapon is wielded, so it is on the line of that weapon.
-  The unarmed strike of anybody without Martial Arts holds no weapon: it attacks with `StrengthMod` alone.
+  The unarmed strike of anybody without Martial Arts is no weapon: it attacks with `StrengthMod` alone.
   `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield, else 0.
   `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),

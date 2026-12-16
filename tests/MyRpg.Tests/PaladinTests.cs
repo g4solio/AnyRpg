@@ -76,10 +76,11 @@ public class PaladinTests
             .WithLevels(rules, "Paladin", 1);
 
         first.Sheet.Features.Where(feature => feature.Source.StartsWith("Paladin")).Select(feature => feature.Name)
-            .Should().StartWith(["Heavy Armor Proficiency", "Proficiencies"]);
+            .Should().StartWith(["Heavy Armor", "Proficiencies"]);
+        first.DescriptionOf("Heavy Armor").Should().Be("You are proficient with heavy armor.");
         later.Sheet.Features.Single(feature => feature.Source == "Paladin 1" && feature.Name == "Proficiencies").Description
             .Should().Be("Light and medium armor, and shields. Simple and martial weapons.");
-        later.FeatureNames().Should().NotContain("Heavy Armor Proficiency");
+        later.FeatureNames().Should().NotContain("Heavy Armor");
     }
 
     [Test]

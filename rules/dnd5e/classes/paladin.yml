@@ -24,7 +24,7 @@ choose:
       - Religion Proficiency
 features:
   # The rest of the list comes with Paladin 1, which a paladin taken as a later class has too.
-  Heavy Armor Proficiency: You are proficient with heavy armor, which the paladin gives only as the class you start with.
+  Heavy Armor: You are proficient with heavy armor.
 ---
 name: Paladin
 # A paladin casts from level 2, and only half its levels count for the spell slots: level 2 says how.
