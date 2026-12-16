@@ -77,6 +77,8 @@ public class SorcererTests
         sorcerer.Sheet["SorcererSpellAttack"].Should().Be(6, "3 proficiency + 3 Charisma");
         sorcerer.Sheet["CasterLevel"].Should().Be(5, "every level of a sorcerer casts");
         sorcerer.Sheet.SpellSlots().Should().Equal(4, 3, 2);
+        sorcerer.DescriptionOf("Spellcasting").Should().Contain("can use an arcane focus")
+            .And.Contain("another of the sorcerer list, of a level you have slots for");
     }
 
     [Test]
@@ -127,6 +129,22 @@ public class SorcererTests
         sorcerer.FailedChecks().Should().Equal("Sorcerer 1: Sorcerer with another class needs Charisma 13");
     }
 
+    // The table of multiclassing gives the Sorcerer nothing: no saving throw, no skill, no weapon.
+    [Test]
+    public void AsALaterClassTheSorcererGivesNoProficiency()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base"))
+            .WithFirstClass(rules, "Rogue").WithLevels(rules, "Rogue", 1).WithLevels(rules, "Sorcerer", 1);
+
+        character.Sheet["ConstitutionSaveProficiency"].Should().Be(0);
+        character.Sheet["CharismaSaveProficiency"].Should().Be(0);
+        character.Choices.Where(choice => choice.Name == "Skills").Select(choice => choice.Source)
+            .Should().Equal("Rogue as first class");
+        character.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+            .Should().Equal("Rogue as first class");
+    }
+
     [Test]
     public void DraconicBloodlineFeaturesComeWithTheSorcererLevels()
     {
@@ -173,7 +191,30 @@ public class SorcererTests
         sorcerer.Choose(ancestor, rules.Layer("Red Dragon Ancestor"));
 
         sorcerer.DescriptionOf("Red Dragon Ancestor").Should().Contain("fire");
-        sorcerer.DescriptionOf("Elemental Affinity").Should().Contain("you add 3 to one damage roll");
+        sorcerer.DescriptionOf("Elemental Affinity").Should().Contain("you can add 3 to one damage roll");
+    }
+
+    [Test]
+    public void DragonAncestorGivesDraconic()
+    {
+        DraconicSorcerer(1).DescriptionOf("Languages").Should().Be("Draconic.");
+    }
+
+    [Test]
+    public void DragonWingsFlyAsFastAsTheSorcererWalks()
+    {
+        var sorcerer = DraconicSorcerer(14);
+        sorcerer.Add(TestRulebook.Dnd5e().Layer("Human"));
+
+        sorcerer.DescriptionOf("Dragon Wings").Should().Contain("a flying speed equal to your speed, 30 feet,");
+    }
+
+    // The SRD asks for a Wisdom saving throw against the aura, and names no DC.
+    [Test]
+    public void DraconicPresenceNamesNoDC()
+    {
+        DraconicSorcerer(18).DescriptionOf("Draconic Presence").Should().Contain("makes a Wisdom saving throw, or is charmed")
+            .And.NotContain("DC");
     }
 
     private static Character Sorcerer(int level)

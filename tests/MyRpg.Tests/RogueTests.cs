@@ -97,7 +97,29 @@ public class RogueTests
         rogue.Sheet["Stealth"].Should().Be(7, "3 Dexterity + 2 * 2 proficiency");
         rogue.Sheet["Acrobatics"].Should().Be(5, "proficient only: 3 Dexterity + 2 proficiency");
         rogue.Sheet["ThievesToolsProficiency"].Should().Be(2);
+        rogue.Sheet["ThievesTools"].Should().Be(7, "3 Dexterity + 2 * 2 proficiency");
         rogue.FailedChecks().Should().BeEmpty();
+    }
+
+    [Test]
+    public void ThievesToolsAddTheProficiencyBonusToDexterity()
+    {
+        var rogue = Rogue(1);
+        rogue.Set("Dexterity", 16);
+
+        rogue.Sheet["ThievesToolsProficiency"].Should().Be(1, "every rogue is proficient with thieves' tools");
+        rogue.Sheet["ThievesTools"].Should().Be(5, "3 Dexterity + 2 proficiency, to pick a lock or disarm a trap");
+    }
+
+    [Test]
+    public void ThievesToolsExpertiseIsForACharacterProficientWithThem()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base"));
+
+        character.Add(rules.Layer("Thieves' Tools Expertise"));
+
+        character.FailedChecks().Should().Equal("Thieves' Tools Expertise: Requires Thieves' Tools Proficiency");
     }
 
     [Test]
@@ -155,6 +177,53 @@ public class RogueTests
 
         rogue.Add(rules.Layer("Fighter 1"));
         rogue.FailedChecks().Should().Equal("Rogue 1: Rogue with another class needs Dexterity 13");
+    }
+
+    [Test]
+    public void AsTheFirstClassTheRogueAsksForNoSkillAtLevel1()
+    {
+        var rogue = Rogue(1);
+
+        rogue.PicksAsked(rogue.ChoiceNamed("Skill")).Should().Be(0, "Rogue as first class asks for four skills instead");
+        rogue.OpenChoices.Should().NotContain(choice => choice.Name == "Skill");
+        rogue.FeatureNames().Count(name => name == "Proficiencies").Should().Be(1, "only those of the first class");
+    }
+
+    // The table of multiclassing: light armor, one skill of the class and thieves' tools.
+    [Test]
+    public void AsALaterClassTheRogueGivesOneSkillAndThievesTools()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base"))
+            .WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1).WithLevels(rules, "Rogue", 1);
+        character.Set("Dexterity", 14);
+        var skill = character.ChoiceNamed("Skill");
+        rules.Options(skill).Should().HaveCount(11, "one of the eleven skills of the Rogue");
+
+        character.Choose(skill, rules.Layer("Stealth Proficiency"));
+
+        character.Sheet["StealthProficiency"].Should().Be(1);
+        character.Sheet["ThievesTools"].Should().Be(4, "2 Dexterity + 2 proficiency");
+        character.Sheet["DexteritySaveProficiency"].Should().Be(0, "the saving throws come only with the first class");
+        character.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+            .Should().Equal("Fighter as first class", "Rogue 1");
+        character.Sheet.Features.Single(feature => feature.Source == "Rogue 1" && feature.Name == "Proficiencies").Description
+            .Should().Be("Light armor. Thieves' tools. One of the Rogue's skills.", "no weapons");
+    }
+
+    [Test]
+    public void UncannyDodgeAndEvasionAreTheLayersTheHunterOffersToo()
+    {
+        var rules = TestRulebook.Dnd5e();
+        Rogue(4).FeatureNames().Should().NotContain("Uncanny Dodge");
+        Rogue(6).FeatureNames().Should().Contain("Uncanny Dodge").And.NotContain("Evasion");
+
+        var rogue = Rogue(7).WithLevels(rules, "Ranger", 15);
+        rogue.Choose(rogue.ChoiceNamed("Ranger Archetype"), rules.Layer("Hunter"));
+
+        rogue.FeatureNames().Should().ContainSingle(name => name == "Evasion");
+        rogue.Invoking(r => r.Choose(r.ChoiceNamed("Superior Hunter's Defense"), rules.Layer("Evasion")))
+            .Should().Throw<ArgumentException>().WithMessage("'Evasion' already comes with Rogue 7.");
     }
 
     [Test]
