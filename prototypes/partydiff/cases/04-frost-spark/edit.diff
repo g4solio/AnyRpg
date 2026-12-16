@@ -1,0 +1,16 @@
+diff -ruN before/homebrew/spells.yml after/homebrew/spells.yml
+--- before/homebrew/spells.yml	1970-01-01 01:00:00.000000000 +0100
++++ after/homebrew/spells.yml	2026-12-16 15:11:45.117495900 +0100
+@@ -0,0 +1,12 @@
++# Our table's spells. Copied from Fire Bolt in spells/cantrips.yml, then changed.
++name: Frost Spark
++groups: Wizard Cantrip
++brings: Cantrip Dice
++about:
++  School: Evocation
++  Casting Time: 1 action
++  Range: 60 feet
++  Components: V, S
++  Duration: Instantaneous
++features:
++  Frost Spark: A creature in range makes a Constitution saving throw. On a failure it takes {CantripDice}d6 cold damage, and its speed drops by 10 feet until the start of your next turn.

@@ -1,0 +1,12 @@
+diff -ruN before/base.yml after/base.yml
+--- before/base.yml	2026-12-16 15:11:44.529840400 +0100
++++ after/base.yml	2026-12-16 15:11:44.791244900 +0100
+@@ -37,7 +37,7 @@
+   WisdomMod: floor((Wisdom - 10) / 2)
+   CharismaMod: floor((Charisma - 10) / 2)
+ 
+-  Proficiency: floor(2 + (Level - 1) / 4)
++  Proficiency: floor(3 + (Level - 1) / 4)
+   Initiative: DexterityMod
+   Attacks: 1
+   # The lowest roll of the d20 that is a critical hit.

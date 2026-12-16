@@ -1,0 +1,72 @@
+partydiff 01  Gauntlets of the Brawler: a new item, given to everyone
+The change: homebrew/items.yml is new. 1 layer new: Gauntlets of the Brawler. 4 character files add Gauntlets of the Brawler.
+
+LOOK HERE FIRST
+! Pip Underbough: FinesseAttack 3, the same, though its rule names MeleeAttack, which moved -1 -> 0.
+    Its rule, in Base: Weapon Attacks: if(StrengthMod >= DexterityMod, MeleeAttack, DexterityMod)
+    It read StrengthMod -1 and DexterityMod 3, not MeleeAttack. It shows in Rapier: +5 to hit, 1d8+3 piercing damage.
+i MeleeAttack (Gauntlets of the Brawler, homebrew/items.yml:7) moves 10 values and 7 texts on 4 characters.
+i Ilwen: FinesseAttack 3, the same, though its rule names MeleeAttack, which moved -1 -> 0.
+    Its rule, in Base: Weapon Attacks: if(StrengthMod >= DexterityMod, MeleeAttack, DexterityMod)
+    It read StrengthMod -1 and DexterityMod 3, not MeleeAttack.
+i Gauntlets of the Brawler is in no group a choice offers, and nothing brings it: only a character file adds it.
+
+ON THE PARTY: 4 characters, 4 changed
+  Borin Flintbeard  MeleeAttack 4 -> 5, and 2 values, 1 text that read it; 1 feature added
+  Ilwen             MeleeAttack -1 -> 0, and 1 value, 3 texts that read it; 1 feature added; 1 value did not follow
+  Sister Maren      MeleeAttack 2 -> 3, and 2 values, 2 texts that read it; 1 feature added
+  Pip Underbough    MeleeAttack -1 -> 0, and 1 value, 1 text that read it; 1 feature added; 1 value did not follow
+
+-- Borin Flintbeard, borin.yml ---------------------------------------------------------------------------------------
+  + 1 layer: Gauntlets of the Brawler
+  MeleeAttack 4 -> 5       new step: Gauntlets of the Brawler, add 1   homebrew/items.yml:7
+      steps now: Base: Weapon Attacks add 4 + Gauntlets of the Brawler add 1
+    and 2 values that read it: FinesseAttack 4 -> 5, MonkWeaponAttack 4 -> 5
+    and 1 text: Unarmed Strike +6 -> +7 to hit, ...
+  + feature Gauntlets of the Brawler, with its layer: +1 to hit with melee weapons.
+
+-- Ilwen, ilwen.yml --------------------------------------------------------------------------------------------------
+  + 1 layer: Gauntlets of the Brawler
+  MeleeAttack -1 -> 0      new step: Gauntlets of the Brawler, add 1   homebrew/items.yml:7
+      steps now: Base: Weapon Attacks add -1 + Gauntlets of the Brawler add 1
+    and 1 value that reads it: MonkWeaponAttack -1 -> 0
+    and 3 texts: Unarmed Strike +1 -> +2 to hit, ...; Quarterstaff +1 -> +2 to hit, ...; Quarterstaff in two hands +1
+      -> +2 to hit, ...
+  + feature Gauntlets of the Brawler, with its layer: +1 to hit with melee weapons.
+  ! FinesseAttack 3, the same: its rule names MeleeAttack -1 -> 0, and read StrengthMod -1, DexterityMod 3 instead
+
+-- Sister Maren, maren.yml -------------------------------------------------------------------------------------------
+  + 1 layer: Gauntlets of the Brawler
+  MeleeAttack 2 -> 3       new step: Gauntlets of the Brawler, add 1   homebrew/items.yml:7
+      steps now: Base: Weapon Attacks add 2 + Gauntlets of the Brawler add 1
+    and 2 values that read it: FinesseAttack 2 -> 3, MonkWeaponAttack 2 -> 3
+    and 2 texts: Unarmed Strike +4 -> +5 to hit, ...; Mace +4 -> +5 to hit, ...
+  + feature Gauntlets of the Brawler, with its layer: +1 to hit with melee weapons.
+
+-- Pip Underbough, pip.yml -------------------------------------------------------------------------------------------
+  + 1 layer: Gauntlets of the Brawler
+  MeleeAttack -1 -> 0      new step: Gauntlets of the Brawler, add 1   homebrew/items.yml:7
+      steps now: Base: Weapon Attacks add -1 + Gauntlets of the Brawler add 1
+    and 1 value that reads it: MonkWeaponAttack -1 -> 0
+    and 1 text: Unarmed Strike +1 -> +2 to hit, ...
+  + feature Gauntlets of the Brawler, with its layer: +1 to hit with melee weapons.
+  ! FinesseAttack 3, the same: its rule names MeleeAttack -1 -> 0, and read StrengthMod -1, DexterityMod 3 instead
+      it shows in Rapier: +5 to hit, 1d8+3 piercing damage.
+
+THE RULEBOOK: rules/dnd5e
+  homebrew/items.yml, new
+      1  # Homebrew of the Friday table. Copied from Shield in equipment/armor.yml, then changed.
+      2  name: Gauntlets of the Brawler
+      3  about:
+      4    Rarity: Uncommon
+      5    Attunement: No
+      6  sheet:
+      7    MeleeAttack: { add: 1 }
+      8  features:
+      9    Gauntlets of the Brawler: +1 to hit with melee weapons.
+
+  Gauntlets of the Brawler: new, homebrew/items.yml:2. On the party: Borin Flintbeard, Ilwen, Sister Maren and Pip
+    Underbough.
+    Reach: No choice offers it and nothing brings it: only a character file adds it.
+
+Read both rulebooks, replayed 8 sheets, compared them and found the reach in 138 ms once warm (the first run took 551 ms).

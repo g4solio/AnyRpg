@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A throwaway prototype. It is in no solution, and it references the DLLs the repository already built,
+    as the research probe does: build the repository first (dotnet build MyRpg.slnx), then this.
+    Inside the repository the DLLs are found next to this folder; a copy elsewhere is given -p:MyRpgBin=<folder>/.
+    No NuGet package: NCalc, which it uses to read the names in a formula, comes with the engine.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>partydiff</AssemblyName>
+    <RootNamespace>PartyDiff</RootNamespace>
+    <!--
+      Every method is compiled fully the first time it runs, so the second run is as fast as it will get.
+      With the default (tiered) JIT the same speed comes after about 20 runs: what a studio that stays open reaches anyway.
+    -->
+    <TieredCompilation>false</TieredCompilation>
+    <MyRpgBin Condition="'$(MyRpgBin)' == ''">$(MSBuildThisFileDirectory)../../../src/MyRpg.Cli/bin/Debug/net10.0/</MyRpgBin>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(MyRpgBin)*.dll" Exclude="$(MyRpgBin)myrpg.dll" />
+  </ItemGroup>
+
+  <Target Name="NeedsTheEngine" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(MyRpgBin)MyRpg.Rules.dll')">
+    <Error Text="No MyRpg.Rules.dll in $(MyRpgBin). Build the repository first (dotnet build MyRpg.slnx), or pass -p:MyRpgBin=&lt;folder of myrpg.dll&gt;/." />
+  </Target>
+
+</Project>

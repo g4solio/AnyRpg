@@ -1,0 +1,41 @@
+partydiff 04  Frost Spark: a new cantrip, copied from Fire Bolt
+The change: homebrew/spells.yml is new. 1 layer new: Frost Spark.
+
+LOOK HERE FIRST
+! Nobody in the party has Frost Spark (homebrew/spells.yml:2).
+    It is offered by Pact of the Tome > Cantrips, Wizard 1 > Cantrips and High Elf > Cantrip.
+! Frost Spark is not offered where Ray of Frost is, the layer of the book most like it (7 of 7 lines the same):
+    Sorcerer 1 > Cantrips.
+i No value of the party moves. Frost Spark has no line of sheet: its words are yours to judge.
+i Ilwen: Cantrips, for Wizard 1 (open): pick 3 of 15, was 3 of 14: + Frost Spark
+i Ilwen: Cantrip, for High Elf (open): pick 1 of 15, was 1 of 14: + Frost Spark
+
+ON THE PARTY: 4 characters, 1 changed
+  Ilwen  2 choices now offer Frost Spark too
+  Borin Flintbeard, Sister Maren and Pip Underbough
+         no change: Frost Spark is not on the character
+
+-- Ilwen, ilwen.yml --------------------------------------------------------------------------------------------------
+  ? Cantrips, for Wizard 1 (open): pick 3 of 15, was 3 of 14: + Frost Spark
+  ? Cantrip, for High Elf (open): pick 1 of 15, was 1 of 14: + Frost Spark
+
+THE RULEBOOK: rules/dnd5e
+  homebrew/spells.yml, new
+      1  # Our table's spells. Copied from Fire Bolt in spells/cantrips.yml, then changed.
+      2  name: Frost Spark
+      3  groups: Wizard Cantrip
+      4  brings: Cantrip Dice
+      5  about:
+      6    School: Evocation
+      7    Casting Time: 1 action
+      8    Range: 60 feet
+      9    Components: V, S
+     10    Duration: Instantaneous
+     11  features:
+     12    Frost Spark: A creature in range makes a Constitution saving throw. On a failure it takes {CantripDice}d6 cold damage, and its speed drops by 10 feet until the start of your next turn.
+
+  Frost Spark: new, homebrew/spells.yml:2. Nobody in the party has it.
+    Reach: It is offered by Pact of the Tome > Cantrips, Wizard 1 > Cantrips and High Elf > Cantrip.
+  Frost Spark is most like Ray of Frost (7 of 7 lines the same); Ray of Frost is offered by Sorcerer 1 > Cantrips too.
+
+Read both rulebooks, replayed 8 sheets, compared them and found the reach in 119 ms once warm (the first run took 152 ms).

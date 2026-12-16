@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>partydiff 04: Frost Spark: a new cantrip, copied from Fire Bolt</title>
+<style>:root { --ink: #1d2433; --soft: #5b6475; --line: #dde2ea; --paper: #f6f7f9; --alert: #b4231a; --alert-bg: #fdecea;
+        --note-bg: #eef1f6; --add: #0b6b3a; --add-bg: #e3f5ea; --del: #a1261b; --del-bg: #fbe7e5; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+header { padding: 14px 24px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+header h1 { display: inline; font-size: 21px; margin: 0 0 0 10px; }
+header p { margin: 4px 0 0; color: var(--soft); }
+.tag { font: 12px "Cascadia Mono", Consolas, monospace; background: var(--ink); color: #fff; padding: 2px 7px; border-radius: 3px; vertical-align: 3px; }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 0 0 8px; }
+h2 small, h3 small, h4 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--soft); margin-left: 6px; }
+.top { display: grid; grid-template-columns: 1fr 560px; gap: 18px; padding: 16px 24px 0; }
+section, aside { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin-bottom: 14px; }
+.finding { display: flex; gap: 10px; padding: 6px 8px; border-radius: 4px; margin-bottom: 6px; }
+.finding > b { flex: 0 0 20px; height: 20px; border-radius: 50%; text-align: center; font-size: 13px; line-height: 20px; color: #fff; background: var(--soft); }
+.finding.alert { background: var(--alert-bg); } .finding.alert > b { background: var(--alert); }
+.finding.note { background: var(--note-bg); }
+.finding p { margin: 0; } .finding.alert > div > p:first-child { font-weight: 600; }
+.more { color: var(--soft); font-size: 13px; margin: 2px 0 0 !important; }
+.quiet { color: var(--soft); }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; white-space: nowrap; padding: 5px 14px 5px 0; vertical-align: top; font-weight: 600; }
+td { padding: 5px 0; } tr + tr th, tr + tr td { border-top: 1px solid var(--line); }
+tr.still { color: var(--soft); } tr.still th { font-weight: 400; }
+a { color: inherit; }
+aside h4 { margin: 10px 0 4px; font: 600 13px "Cascadia Mono", Consolas, monospace; }
+pre { margin: 0 0 6px; font: 12.5px/1.45 "Cascadia Mono", Consolas, monospace; background: var(--paper); border-radius: 4px; padding: 6px 0; overflow: hidden; white-space: pre-wrap; }
+pre span { display: block; padding: 0 8px; } pre u { text-decoration: none; display: inline-block; width: 30px; color: var(--soft); }
+pre .add { background: var(--add-bg); } pre .del { background: var(--del-bg); }
+.unit { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; } .unit p { margin: 0 0 4px; }
+.reach { color: var(--soft); font-size: 13px; margin: 2px 0; } .reach.lost { color: var(--alert); font-weight: 600; } .reach.gained { color: var(--add); }
+code { font: 12px "Cascadia Mono", Consolas, monospace; color: var(--soft); }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 24px 14px; background: none; border: 0; padding: 0; }
+article { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+article h3 { margin: 0 0 8px; font-size: 16px; }
+article p { margin: 4px 0; }
+.layers i, .follow i { font-style: normal; color: var(--soft); margin-right: 4px; }
+.cause { border-left: 3px solid var(--ink); padding: 2px 0 2px 10px; margin: 8px 0; }
+.value { font-size: 16px; font-weight: 600; } .was { color: var(--del); } .now { color: var(--add); }
+.step { font-size: 13px; } .sum { font-size: 12.5px; color: var(--soft); }
+.follow { font-size: 13px; margin-top: 4px; } .follow ul { margin: 2px 0 0; padding-left: 18px; }
+.chip { display: inline-block; background: var(--note-bg); border-radius: 3px; padding: 0 6px; margin: 1px 2px; white-space: nowrap; }
+del, ins { padding: 0 3px; border-radius: 2px; margin: 0 1px; } del { background: var(--del-bg); color: var(--del); } ins { background: var(--add-bg); color: var(--add); text-decoration: none; }
+.mistake { background: var(--alert-bg); color: var(--alert); padding: 6px 8px; border-radius: 4px; font-weight: 600; }
+.held { color: var(--alert); } .odd { color: #8a5a00; } .choice { color: var(--soft); }
+.feature.added::first-letter { color: var(--add); } .feature.gone::first-letter { color: var(--del); }
+footer { color: var(--soft); font-size: 12px; padding: 0 24px 18px; }
+/* page.html#details: the cards alone under the header, to be seen or shot without scrolling. */
+body:has(#details:target) .top { display: none; } body:has(#details:target) .cards { margin-top: 16px; }
+td { vertical-align: top; }</style></head><body><i id="details"></i>
+<header><span class="tag">partydiff 04</span><h1>Frost Spark: a new cantrip, copied from Fire Bolt</h1>
+<p>homebrew/spells.yml is new. 1 layer new: Frost Spark.</p></header>
+<main class="top"><div>
+<section><h2>Look here first</h2><div class="finding alert"><b>!</b><div><p>Nobody in the party has Frost Spark (homebrew/spells.yml:2).</p><p class="more">It is offered by Pact of the Tome &gt; Cantrips, Wizard 1 &gt; Cantrips and High Elf &gt; Cantrip.</p></div></div><div class="finding alert"><b>!</b><div><p>Frost Spark is not offered where Ray of Frost is, the layer of the book most like it (7 of 7 lines the same): Sorcerer 1 &gt; Cantrips.</p></div></div><div class="finding note"><b>i</b><div><p>No value of the party moves. Frost Spark has no line of sheet: its words are yours to judge.</p></div></div><div class="finding note"><b>i</b><div><p>Ilwen: Cantrips, for Wizard 1 (open): pick 3 of 15, was 3 of 14: + Frost Spark</p></div></div><div class="finding note"><b>i</b><div><p>Ilwen: Cantrip, for High Elf (open): pick 1 of 15, was 1 of 14: + Frost Spark</p></div></div></section><section><h2>On the party <small>4 characters, 1 changed</small></h2><table><tr class="moved"><th><a href="#c-ilwen">Ilwen</a></th><td>2 choices now offer Frost Spark too</td></tr><tr class="still"><th>Borin Flintbeard<br>Sister Maren<br>Pip Underbough</th><td>no change: Frost Spark is not on the character</td></tr></table></section></div><aside><h2>The rulebook <small>rules/dnd5e</small></h2><h4>homebrew/spells.yml <small>new</small></h4><pre><span class="add"><u>1</u># Our table&#39;s spells. Copied from Fire Bolt in spells/cantrips.yml, then changed.</span><span class="add"><u>2</u>name: Frost Spark</span><span class="add"><u>3</u>groups: Wizard Cantrip</span><span class="add"><u>4</u>brings: Cantrip Dice</span><span class="add"><u>5</u>about:</span><span class="add"><u>6</u>  School: Evocation</span><span class="add"><u>7</u>  Casting Time: 1 action</span><span class="add"><u>8</u>  Range: 60 feet</span><span class="add"><u>9</u>  Components: V, S</span><span class="add"><u>10</u>  Duration: Instantaneous</span><span class="add"><u>11</u>features:</span><span class="add"><u>12</u>  Frost Spark: A creature in range makes a Constitution saving throw. On a failure it takes {CantripDice}d6 cold damage, and its speed drops by 10 feet until the start of your next turn.</span></pre><div class="unit"><p><b>Frost Spark</b> new, <code>homebrew/spells.yml:2</code>. <em>Nobody in the party has it.</em></p><p class="reach">Reach: It is offered by Pact of the Tome &gt; Cantrips, Wizard 1 &gt; Cantrips and High Elf &gt; Cantrip.</p></div><p class="reach">Frost Spark is most like Ray of Frost (7 of 7 lines the same); Ray of Frost is offered by Sorcerer 1 &gt; Cantrips too.</p></aside></main><section class="cards"><article id="c-ilwen"><h3>Ilwen <small>ilwen.yml</small></h3><p class="choice">? Cantrips, for Wizard 1 (open): pick 3 of 15, was 3 of 14: + Frost Spark</p><p class="choice">? Cantrip, for High Elf (open): pick 1 of 15, was 1 of 14: + Frost Spark</p></article></section>
+<footer>Read both rulebooks, replayed 8 sheets, compared them and found the reach in
+119 ms once warm (the first run took 152 ms).</footer>
+</body></html>

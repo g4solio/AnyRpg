@@ -1,0 +1,12 @@
+diff -ruN before/equipment/armor.yml after/equipment/armor.yml
+--- before/equipment/armor.yml	2026-12-16 15:11:44.210882000 +0100
++++ after/equipment/armor.yml	2026-12-16 15:11:44.428990400 +0100
+@@ -81,7 +81,7 @@
+ sheet:
+   WearingArmor: { at_least: 1 }
+   WearingHeavyArmor: { at_least: 1 }
+-  ArmorBase: { at_least: 16 }
++  ArmorBase: { at_least: 17 }
+   Speed: { add: -10, if: Strength < 13 and SlowedByHeavyArmor == 1 }
+ features:
+   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.

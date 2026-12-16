@@ -1,0 +1,12 @@
+diff -ruN before/fighting-styles.yml after/fighting-styles.yml
+--- before/fighting-styles.yml	2026-12-16 15:11:45.532224600 +0100
++++ after/fighting-styles.yml	2026-12-16 15:11:45.800141300 +0100
+@@ -8,7 +8,7 @@
+   Archery: You gain +2 to attack rolls with ranged weapons.
+ ---
+ name: Defense Fighting Style
+-groups: Fighting Style
++groups: Fighting Styl
+ sheet:
+   AC: { add: 1, if: WearingArmor == 1 }
+ features:

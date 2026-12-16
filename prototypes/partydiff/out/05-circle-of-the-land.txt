@@ -1,0 +1,26 @@
+partydiff 05  Circle of the Land with Druid 2 adds 2 cantrips, not 1
+The change: classes/circle-of-the-land.yml line 9 changed. 1 layer changed: Circle of the Land with Druid 2.
+
+LOOK HERE FIRST
+! Nobody in the party has Circle of the Land with Druid 2 (classes/circle-of-the-land.yml:9).
+    It joins a character that has Druid 2 and Circle of the Land, which is offered by Druid 2 > Druid Circle.
+i No value of the party moves.
+i Words of Circle of the Land with Druid 2 that did not change, though its numbers did:
+    Bonus Cantrip: "You know one more druid cantrip. It is counted with your cantrips."
+    Natural Recovery: "Once a day during a short rest, recover spell slots with a combined level of up to ..."
+
+ON THE PARTY: 4 characters, 0 changed
+  Borin Flintbeard, Ilwen, Sister Maren and Pip Underbough
+                    no change: Circle of the Land with Druid 2 is not on the character
+
+THE RULEBOOK: rules/dnd5e
+  classes/circle-of-the-land.yml, changed
+      9 -      DruidCantrips: { add: 1 }
+      9 +      DruidCantrips: { add: 2 }
+
+  Circle of the Land with Druid 2: changed, classes/circle-of-the-land.yml:9. Nobody in the party has it.
+    sheet DruidCantrips: add 1 -> add 2
+    Reach, the same: It joins a character that has Druid 2 and Circle of the Land, which is offered by Druid 2 > Druid
+      Circle.
+
+Read both rulebooks, replayed 8 sheets, compared them and found the reach in 112 ms once warm (the first run took 141 ms).

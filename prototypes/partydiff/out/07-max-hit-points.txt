@@ -1,0 +1,56 @@
+partydiff 07  Max Hit Points: every level gives the whole hit die
+The change: homebrew/house-rules.yml is new. 3 layers new: Max Hit Points, Max Hit Points with Cleric 1 and Max Hit Points with Fighter 1. 4 character files add Max Hit Points.
+
+LOOK HERE FIRST
+! Ilwen and Pip Underbough have Max Hit Points and do not change: the parts of Max Hit Points wait for Cleric 1 or
+    Fighter 1, which they do not have.
+i HP (Max Hit Points with Fighter 1, homebrew/house-rules.yml:10) moves 1 value on 1 character.
+i HP (Max Hit Points with Cleric 1, homebrew/house-rules.yml:7) moves 1 value on 1 character.
+i Borin Flintbeard: HP 44 -> 60, now the sum of Base 12 + Base: Fighter as first class 4 + Fighter 1 24 + Max Hit
+    Points with Fighter 1 16 + Dwarf: Hill Dwarf 4.
+i Sister Maren: HP 21 -> 27, now the sum of Base 6 + Base: Cleric as first class 3 + Cleric 1 10 + Max Hit Points with
+    Cleric 1 6 + Dwarf: Hill Dwarf 2.
+i Max Hit Points is in no group a choice offers, and nothing brings it: only a character file adds it.
+
+ON THE PARTY: 4 characters, 2 changed
+  Borin Flintbeard          HP 44 -> 60
+  Sister Maren              HP 21 -> 27
+  Ilwen and Pip Underbough  no change, though they have Max Hit Points: the parts of Max Hit Points wait for Cleric 1
+                              or Fighter 1, which they do not have
+
+-- Borin Flintbeard, borin.yml ---------------------------------------------------------------------------------------
+  + 2 layers: Max Hit Points with Fighter 1 and Max Hit Points
+  HP 44 -> 60              new step: Max Hit Points with Fighter 1, add 16   homebrew/house-rules.yml:10
+      steps now: Base add 12 + Base: Fighter as first class add 4 + Fighter 1 add 24 + Max Hit Points with Fighter 1
+        add 16 + Dwarf: Hill Dwarf add 4
+
+-- Sister Maren, maren.yml -------------------------------------------------------------------------------------------
+  + 2 layers: Max Hit Points with Cleric 1 and Max Hit Points
+  HP 21 -> 27              new step: Max Hit Points with Cleric 1, add 6   homebrew/house-rules.yml:7
+      steps now: Base add 6 + Base: Cleric as first class add 3 + Cleric 1 add 10 + Max Hit Points with Cleric 1 add 6
+        + Dwarf: Hill Dwarf add 2
+
+THE RULEBOOK: rules/dnd5e
+  homebrew/house-rules.yml, new
+      1  # House rules of the Friday table.
+      2  # Every level gives the whole hit die: a layer with parts, added to every character.
+      3  name: Max Hit Points
+      4  with:
+      5    Cleric 1:
+      6      sheet:
+      7        HP: 3 * ClericLevel
+      8    Fighter 1:
+      9      sheet:
+     10        HP: 4 * FighterLevel
+
+  Max Hit Points: new, homebrew/house-rules.yml:3. On the party: Borin Flintbeard, Ilwen, Sister Maren and Pip
+    Underbough.
+    Reach: No choice offers it and nothing brings it: only a character file adds it.
+
+  Max Hit Points with Cleric 1: new, homebrew/house-rules.yml:5. On the party: Sister Maren.
+    Reach: It joins a character that has Cleric 1 and Max Hit Points, which no choice offers.
+
+  Max Hit Points with Fighter 1: new, homebrew/house-rules.yml:8. On the party: Borin Flintbeard.
+    Reach: It joins a character that has Fighter 1 and Max Hit Points, which no choice offers.
+
+Read both rulebooks, replayed 8 sheets, compared them and found the reach in 126 ms once warm (the first run took 142 ms).

@@ -1,0 +1,12 @@
+diff -ruN before/classes/circle-of-the-land.yml after/classes/circle-of-the-land.yml
+--- before/classes/circle-of-the-land.yml	2026-12-16 15:11:45.208052200 +0100
++++ after/classes/circle-of-the-land.yml	2026-12-16 15:11:45.441388500 +0100
+@@ -6,7 +6,7 @@
+ with:
+   Druid 2:
+     sheet:
+-      DruidCantrips: { add: 1 }
++      DruidCantrips: { add: 2 }
+     features:
+       Bonus Cantrip: You know one more druid cantrip. It is counted with your cantrips.
+       Natural Recovery: Once a day during a short rest, recover spell slots with a combined level of up to {ceiling(DruidLevel / 2)}, none of them of 6th level or higher.

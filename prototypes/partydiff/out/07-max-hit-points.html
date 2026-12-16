@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>partydiff 07: Max Hit Points: every level gives the whole hit die</title>
+<style>:root { --ink: #1d2433; --soft: #5b6475; --line: #dde2ea; --paper: #f6f7f9; --alert: #b4231a; --alert-bg: #fdecea;
+        --note-bg: #eef1f6; --add: #0b6b3a; --add-bg: #e3f5ea; --del: #a1261b; --del-bg: #fbe7e5; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+header { padding: 14px 24px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+header h1 { display: inline; font-size: 21px; margin: 0 0 0 10px; }
+header p { margin: 4px 0 0; color: var(--soft); }
+.tag { font: 12px "Cascadia Mono", Consolas, monospace; background: var(--ink); color: #fff; padding: 2px 7px; border-radius: 3px; vertical-align: 3px; }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 0 0 8px; }
+h2 small, h3 small, h4 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--soft); margin-left: 6px; }
+.top { display: grid; grid-template-columns: 1fr 560px; gap: 18px; padding: 16px 24px 0; }
+section, aside { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin-bottom: 14px; }
+.finding { display: flex; gap: 10px; padding: 6px 8px; border-radius: 4px; margin-bottom: 6px; }
+.finding > b { flex: 0 0 20px; height: 20px; border-radius: 50%; text-align: center; font-size: 13px; line-height: 20px; color: #fff; background: var(--soft); }
+.finding.alert { background: var(--alert-bg); } .finding.alert > b { background: var(--alert); }
+.finding.note { background: var(--note-bg); }
+.finding p { margin: 0; } .finding.alert > div > p:first-child { font-weight: 600; }
+.more { color: var(--soft); font-size: 13px; margin: 2px 0 0 !important; }
+.quiet { color: var(--soft); }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; white-space: nowrap; padding: 5px 14px 5px 0; vertical-align: top; font-weight: 600; }
+td { padding: 5px 0; } tr + tr th, tr + tr td { border-top: 1px solid var(--line); }
+tr.still { color: var(--soft); } tr.still th { font-weight: 400; }
+a { color: inherit; }
+aside h4 { margin: 10px 0 4px; font: 600 13px "Cascadia Mono", Consolas, monospace; }
+pre { margin: 0 0 6px; font: 12.5px/1.45 "Cascadia Mono", Consolas, monospace; background: var(--paper); border-radius: 4px; padding: 6px 0; overflow: hidden; white-space: pre-wrap; }
+pre span { display: block; padding: 0 8px; } pre u { text-decoration: none; display: inline-block; width: 30px; color: var(--soft); }
+pre .add { background: var(--add-bg); } pre .del { background: var(--del-bg); }
+.unit { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; } .unit p { margin: 0 0 4px; }
+.reach { color: var(--soft); font-size: 13px; margin: 2px 0; } .reach.lost { color: var(--alert); font-weight: 600; } .reach.gained { color: var(--add); }
+code { font: 12px "Cascadia Mono", Consolas, monospace; color: var(--soft); }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 24px 14px; background: none; border: 0; padding: 0; }
+article { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+article h3 { margin: 0 0 8px; font-size: 16px; }
+article p { margin: 4px 0; }
+.layers i, .follow i { font-style: normal; color: var(--soft); margin-right: 4px; }
+.cause { border-left: 3px solid var(--ink); padding: 2px 0 2px 10px; margin: 8px 0; }
+.value { font-size: 16px; font-weight: 600; } .was { color: var(--del); } .now { color: var(--add); }
+.step { font-size: 13px; } .sum { font-size: 12.5px; color: var(--soft); }
+.follow { font-size: 13px; margin-top: 4px; } .follow ul { margin: 2px 0 0; padding-left: 18px; }
+.chip { display: inline-block; background: var(--note-bg); border-radius: 3px; padding: 0 6px; margin: 1px 2px; white-space: nowrap; }
+del, ins { padding: 0 3px; border-radius: 2px; margin: 0 1px; } del { background: var(--del-bg); color: var(--del); } ins { background: var(--add-bg); color: var(--add); text-decoration: none; }
+.mistake { background: var(--alert-bg); color: var(--alert); padding: 6px 8px; border-radius: 4px; font-weight: 600; }
+.held { color: var(--alert); } .odd { color: #8a5a00; } .choice { color: var(--soft); }
+.feature.added::first-letter { color: var(--add); } .feature.gone::first-letter { color: var(--del); }
+footer { color: var(--soft); font-size: 12px; padding: 0 24px 18px; }
+/* page.html#details: the cards alone under the header, to be seen or shot without scrolling. */
+body:has(#details:target) .top { display: none; } body:has(#details:target) .cards { margin-top: 16px; }
+td { vertical-align: top; }</style></head><body><i id="details"></i>
+<header><span class="tag">partydiff 07</span><h1>Max Hit Points: every level gives the whole hit die</h1>
+<p>homebrew/house-rules.yml is new. 3 layers new: Max Hit Points, Max Hit Points with Cleric 1 and Max Hit Points with Fighter 1. 4 character files add Max Hit Points.</p></header>
+<main class="top"><div>
+<section><h2>Look here first</h2><div class="finding alert"><b>!</b><div><p>Ilwen and Pip Underbough have Max Hit Points and do not change: the parts of Max Hit Points wait for Cleric 1 or Fighter 1, which they do not have.</p></div></div><div class="finding note"><b>i</b><div><p>HP (Max Hit Points with Fighter 1, homebrew/house-rules.yml:10) moves 1 value on 1 character.</p></div></div><div class="finding note"><b>i</b><div><p>HP (Max Hit Points with Cleric 1, homebrew/house-rules.yml:7) moves 1 value on 1 character.</p></div></div><div class="finding note"><b>i</b><div><p>Borin Flintbeard: HP 44 -&gt; 60, now the sum of Base 12 + Base: Fighter as first class 4 + Fighter 1 24 + Max Hit Points with Fighter 1 16 + Dwarf: Hill Dwarf 4.</p></div></div><div class="finding note"><b>i</b><div><p>Sister Maren: HP 21 -&gt; 27, now the sum of Base 6 + Base: Cleric as first class 3 + Cleric 1 10 + Max Hit Points with Cleric 1 6 + Dwarf: Hill Dwarf 2.</p></div></div><div class="finding note"><b>i</b><div><p>Max Hit Points is in no group a choice offers, and nothing brings it: only a character file adds it.</p></div></div></section><section><h2>On the party <small>4 characters, 2 changed</small></h2><table><tr class="moved"><th><a href="#c-borin">Borin Flintbeard</a></th><td>HP 44 -&gt; 60</td></tr><tr class="moved"><th><a href="#c-maren">Sister Maren</a></th><td>HP 21 -&gt; 27</td></tr><tr class="still"><th>Ilwen<br>Pip Underbough</th><td>no change, though they have Max Hit Points: the parts of Max Hit Points wait for Cleric 1 or Fighter 1, which they do not have</td></tr></table></section></div><aside><h2>The rulebook <small>rules/dnd5e</small></h2><h4>homebrew/house-rules.yml <small>new</small></h4><pre><span class="add"><u>1</u># House rules of the Friday table.</span><span class="add"><u>2</u># Every level gives the whole hit die: a layer with parts, added to every character.</span><span class="add"><u>3</u>name: Max Hit Points</span><span class="add"><u>4</u>with:</span><span class="add"><u>5</u>  Cleric 1:</span><span class="add"><u>6</u>    sheet:</span><span class="add"><u>7</u>      HP: 3 * ClericLevel</span><span class="add"><u>8</u>  Fighter 1:</span><span class="add"><u>9</u>    sheet:</span><span class="add"><u>10</u>      HP: 4 * FighterLevel</span></pre><div class="unit"><p><b>Max Hit Points</b> new, <code>homebrew/house-rules.yml:3</code>. On the party: Borin Flintbeard, Ilwen, Sister Maren and Pip Underbough.</p><p class="reach">Reach: No choice offers it and nothing brings it: only a character file adds it.</p></div><div class="unit"><p><b>Max Hit Points with Cleric 1</b> new, <code>homebrew/house-rules.yml:5</code>. On the party: Sister Maren.</p><p class="reach">Reach: It joins a character that has Cleric 1 and Max Hit Points, which no choice offers.</p></div><div class="unit"><p><b>Max Hit Points with Fighter 1</b> new, <code>homebrew/house-rules.yml:8</code>. On the party: Borin Flintbeard.</p><p class="reach">Reach: It joins a character that has Fighter 1 and Max Hit Points, which no choice offers.</p></div></aside></main><section class="cards"><article id="c-borin"><h3>Borin Flintbeard <small>borin.yml</small></h3><p class="layers"><i>+ 2 layers</i> Max Hit Points with Fighter 1 and Max Hit Points</p><div class="cause"><div class="value">HP <span class="was">44</span> &rarr; <span class="now">60</span></div><div class="step">new step: Max Hit Points with Fighter 1, add 16 <code>homebrew/house-rules.yml:10</code></div><div class="sum">steps now: Base add 12 + Base: Fighter as first class add 4 + Fighter 1 add 24 + Max Hit Points with Fighter 1 add 16 + Dwarf: Hill Dwarf add 4</div></div></article><article id="c-maren"><h3>Sister Maren <small>maren.yml</small></h3><p class="layers"><i>+ 2 layers</i> Max Hit Points with Cleric 1 and Max Hit Points</p><div class="cause"><div class="value">HP <span class="was">21</span> &rarr; <span class="now">27</span></div><div class="step">new step: Max Hit Points with Cleric 1, add 6 <code>homebrew/house-rules.yml:7</code></div><div class="sum">steps now: Base add 6 + Base: Cleric as first class add 3 + Cleric 1 add 10 + Max Hit Points with Cleric 1 add 6 + Dwarf: Hill Dwarf add 2</div></div></article></section>
+<footer>Read both rulebooks, replayed 8 sheets, compared them and found the reach in
+126 ms once warm (the first run took 142 ms).</footer>
+</body></html>
