@@ -79,8 +79,7 @@ public class Rulebook
     internal bool CanOffer(Choice choice, Layer layer) => choice.Widened(_adding).Allows(layer);
 
     public Layer Layer(string name) =>
-        Find(name) ?? throw new KeyNotFoundException(
-            $"No layer named '{name}'. Known layers: {string.Join(", ", _layers.Keys)}.");
+        Find(name) ?? throw new KeyNotFoundException($"No layer named '{name}'.");
 
     // For a reader that says itself where an unknown name is written.
     internal Layer? Find(string name) => _layers.GetValueOrDefault(name);

@@ -32,7 +32,7 @@ var tiny = Rulebook.Parse("""
 |---|---|
 | `Rulebook.Load(folder)` | Reads every `.yml` and `.yaml` file of the folder and of its subfolders. |
 | `Rulebook.Parse(yaml)` | Reads rules held in a string. A mistake names `rules` in place of a file. |
-| `rules.Layer(name)` | The layer of that name. A `KeyNotFoundException` if there is none: its message lists the known layers. |
+| `rules.Layer(name)` | The layer of that name. A `KeyNotFoundException` if there is none: `No layer named 'Palladin 1'.` |
 | `rules.Options(choice)` | The layers a choice offers, in any of its ways, each once. |
 | `rules.Options(way)` | The layers one way of a choice offers. |
 

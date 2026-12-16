@@ -565,14 +565,15 @@ public class RuleFileTests
         }
     }
 
+    // Every layer of the D&D rules would make a message of 11,000 characters.
     [Test]
-    public void UnknownLayerListsTheKnownOnes()
+    public void UnknownLayerIsNamedAlone()
     {
         var rules = TestRulebook.Load();
 
         rules.Invoking(r => r.Layer("Palladin 1"))
             .Should().Throw<KeyNotFoundException>()
-            .WithMessage("No layer named 'Palladin 1'. Known layers: *Paladin 1*");
+            .WithMessage("No layer named 'Palladin 1'.");
     }
 
     [Test]
