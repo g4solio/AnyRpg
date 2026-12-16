@@ -1,5 +1,6 @@
 # The values every D&D 5e character has.
 # A bare formula is where a value starts; races, classes, feats and items add to it.
+# What a monster has too, like the six scores, the saving throws and the skills, is in Creature, which it brings.
 name: Base
 sheet:
   Level: 0
@@ -13,13 +14,6 @@ sheet:
   # Every feat adds 1. A table that plays without feats checks it: see No Feats, in feats.yml.
   Feats: 0
 
-  # Entered by the player.
-  Strength: 0
-  Dexterity: 0
-  Constitution: 0
-  Intelligence: 0
-  Wisdom: 0
-  Charisma: 0
   # The highest each score can go. The Barbarian's Primal Champion raises Strength and Constitution.
   # An item that sets a score above 20 has to raise the maximum of that score too, or the check below fails.
   StrengthMaximum: 20
@@ -36,25 +30,9 @@ sheet:
   # Entered by the player while the character is exhausted, from 1 to 6: see Exhaustion, in conditions.yml.
   ExhaustionLevel: 0
 
-  # An armor raises the first to 1 while it is worn, and the shield the second while it is held.
-  WearingArmor: 0
-  WieldingShield: 0
-  # A heavy armor raises it to 1 too, while it is worn.
-  WearingHeavyArmor: 0
-  # Heavy armor slows who is not strong enough for it: 1 yes, 0 no.
-  SlowedByHeavyArmor: 1
-
-  StrengthMod: floor((Strength - 10) / 2)
-  DexterityMod: floor((Dexterity - 10) / 2)
-  ConstitutionMod: floor((Constitution - 10) / 2)
-  IntelligenceMod: floor((Intelligence - 10) / 2)
-  WisdomMod: floor((Wisdom - 10) / 2)
-  CharismaMod: floor((Charisma - 10) / 2)
-
   Proficiency: floor(2 + (Level - 1) / 4)
-  Initiative: DexterityMod
   Attacks: 1
-  # The lowest roll of the d20 that is a critical hit.
+  # The lowest roll of the d20 that is a critical hit with a weapon attack.
   CriticalOn: 20
 
   # The classes add their hit dice, the race adds its speed and what it sees in the dark.
@@ -62,25 +40,11 @@ sheet:
   Speed: 0
   Darkvision: 0
 
-  # Every way to work out the armor class raises ArmorBase, and the best one that applies wins.
-  # This is the way without armor; an armor gives its own. What stacks on top, like a shield, adds to AC.
-  ArmorBase: { at_least: 10 + DexterityMod, if: WearingArmor == 0 }
-  AC: ArmorBase
-
-  # Saving throws. Proficiency: 0 none, 1 proficient.
-  StrengthSaveProficiency: 0
-  DexteritySaveProficiency: 0
-  ConstitutionSaveProficiency: 0
-  IntelligenceSaveProficiency: 0
-  WisdomSaveProficiency: 0
-  CharismaSaveProficiency: 0
-
-  StrengthSave: StrengthMod + StrengthSaveProficiency * Proficiency
-  DexteritySave: DexterityMod + DexteritySaveProficiency * Proficiency
-  ConstitutionSave: ConstitutionMod + ConstitutionSaveProficiency * Proficiency
-  IntelligenceSave: IntelligenceMod + IntelligenceSaveProficiency * Proficiency
-  WisdomSave: WisdomMod + WisdomSaveProficiency * Proficiency
-  CharismaSave: CharismaMod + CharismaSaveProficiency * Proficiency
+  # How far the character jumps, in feet, after a run of at least 10 feet. Standing, it jumps half as far.
+  LongJump: Strength
+  HighJump: max(0, 3 + StrengthMod)
+  # Climbing costs a foot more for each foot, so half the speed, unless something lets it climb at full speed.
+  ClimbSpeed: floor(Speed / 2)
 
   # Ability checks that use no skill, like Strength to break down a door.
   StrengthCheck: StrengthMod
@@ -89,50 +53,6 @@ sheet:
   IntelligenceCheck: IntelligenceMod
   WisdomCheck: WisdomMod
   CharismaCheck: CharismaMod
-
-  # Skills. Proficiency: 0 none, 1 proficient, 2 expertise.
-  AcrobaticsProficiency: 0
-  AnimalHandlingProficiency: 0
-  ArcanaProficiency: 0
-  AthleticsProficiency: 0
-  DeceptionProficiency: 0
-  HistoryProficiency: 0
-  InsightProficiency: 0
-  IntimidationProficiency: 0
-  InvestigationProficiency: 0
-  MedicineProficiency: 0
-  NatureProficiency: 0
-  PerceptionProficiency: 0
-  PerformanceProficiency: 0
-  PersuasionProficiency: 0
-  ReligionProficiency: 0
-  SleightOfHandProficiency: 0
-  StealthProficiency: 0
-  SurvivalProficiency: 0
-
-  Acrobatics: DexterityMod + AcrobaticsProficiency * Proficiency
-  AnimalHandling: WisdomMod + AnimalHandlingProficiency * Proficiency
-  Arcana: IntelligenceMod + ArcanaProficiency * Proficiency
-  Athletics: StrengthMod + AthleticsProficiency * Proficiency
-  Deception: CharismaMod + DeceptionProficiency * Proficiency
-  History: IntelligenceMod + HistoryProficiency * Proficiency
-  Insight: WisdomMod + InsightProficiency * Proficiency
-  Intimidation: CharismaMod + IntimidationProficiency * Proficiency
-  Investigation: IntelligenceMod + InvestigationProficiency * Proficiency
-  Medicine: WisdomMod + MedicineProficiency * Proficiency
-  Nature: IntelligenceMod + NatureProficiency * Proficiency
-  Perception: WisdomMod + PerceptionProficiency * Proficiency
-  Performance: CharismaMod + PerformanceProficiency * Proficiency
-  Persuasion: CharismaMod + PersuasionProficiency * Proficiency
-  Religion: IntelligenceMod + ReligionProficiency * Proficiency
-  SleightOfHand: DexterityMod + SleightOfHandProficiency * Proficiency
-  Stealth: DexterityMod + StealthProficiency * Proficiency
-  Survival: WisdomMod + SurvivalProficiency * Proficiency
-
-  # A check made without a roll: 10, and what the check adds.
-  PassivePerception: 10 + Perception
-  PassiveInvestigation: 10 + Investigation
-  PassiveInsight: 10 + Insight
 
   # In pounds. Pushing or dragging more than it can carry drops the speed to 5 feet.
   # A Tiny creature carries half, and a Large one twice as much; no race here is either.
@@ -153,11 +73,19 @@ checks:
   No more than one race: Races <= 1
   No more than one background: Backgrounds <= 1
   Exhaustion has six levels: ExhaustionLevel <= 6
+  # 20 is the highest level, whatever the classes.
+  A character has at most 20 levels: Level <= 20
 
-# How a weapon attack is worked out, and what every character has of the equipment rules: see equipment/.
+# What a monster has too: see creature.yml.
+# How a weapon attack is worked out, the unarmed strike, and what every character has of the equipment rules: see equipment/.
 # The hit dice of each class, the experience each level needs and the six levels of exhaustion:
 # see hit-dice.yml, experience.yml and conditions.yml.
-brings: [Weapon Attacks, Equipment, Hit Dice, Experience, Exhaustion]
+brings: [Creature, Weapon Attacks, Unarmed Strike, Equipment, Hit Dice, Experience, Exhaustion]
+
+# What every character needs to live: air, food and water. A monster has none of them on its sheet.
+features:
+  Holding Breath: "You can hold your breath for {max(0.5, 1 + ConstitutionMod)} minutes. Out of breath, you last {max(1, ConstitutionMod)} rounds, then drop to 0 hit points and are dying."
+  Food and Water: "You need a pound of food and a gallon of water a day, two in hot weather. You last {max(1, 3 + ConstitutionMod)} days without food; each day past that costs a level of exhaustion."
 
 # The class a character starts with gives more than a class it takes later:
 # the whole hit die, the saving throws, the skills. Each class says what, in a layer of this group.

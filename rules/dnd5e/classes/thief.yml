@@ -5,9 +5,14 @@ name: Thief
 groups: Roguish Archetype
 with:
   Rogue 3:
+    sheet:
+      # Climbing costs no extra movement, and a running jump, long or high, goes as many feet farther as the Dexterity modifier.
+      ClimbSpeed: { at_least: Speed }
+      LongJump: DexterityMod
+      HighJump: DexterityMod
     features:
       Fast Hands: The bonus action of Cunning Action can also make a Dexterity (Sleight of Hand) check, use thieves' tools to disarm a trap or open a lock, or take the Use an Object action.
-      Second-Story Work: Climbing costs you no extra movement, and your running jump covers {DexterityMod} more feet.
+      Second-Story Work: "Climbing costs you no extra movement: you climb at {ClimbSpeed} feet. Your running long jump covers {LongJump} feet, your running high jump {HighJump}."
 
   Rogue 9:
     features:

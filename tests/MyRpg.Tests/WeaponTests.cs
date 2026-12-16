@@ -284,6 +284,159 @@ public class WeaponTests
         fighter.DescriptionOf("Handaxe as a bonus attack").Should().Be("+1 to hit, 1d6-1 slashing damage.");
     }
 
+    // A light weapon that can be thrown can be thrown for the bonus attack too: the dagger, the handaxe and the light hammer.
+    // It reads the ability of its thrown line, and adds no positive modifier to the damage, unless with Two-Weapon Fighting.
+    // Strength 16 (+3), Dexterity 14 (+2).
+    [TestCase(null, "Dagger", "+5 to hit, 1d4+0 piercing damage.")]
+    [TestCase(null, "Handaxe", "+5 to hit, 1d6+0 slashing damage.")]
+    [TestCase(null, "Light Hammer", "+5 to hit, 1d4+0 bludgeoning damage.")]
+    [TestCase("Two-Weapon", "Dagger", "+5 to hit, 1d4+3 piercing damage.")]
+    [TestCase("Two-Weapon", "Handaxe", "+5 to hit, 1d6+3 slashing damage.")]
+    [TestCase("Two-Weapon", "Light Hammer", "+5 to hit, 1d4+3 bludgeoning damage.")]
+    public void BonusAttackWithASecondLightWeaponThrown(string? style, string weapon, string line)
+    {
+        var fighter = Fighter(style, strength: 16, dexterity: 14).With(_rules, "Sickle").With(_rules, weapon);
+
+        fighter.DescriptionOf($"{weapon} thrown as a bonus attack").Should().Be(line);
+        fighter.FeatureNames().Should().NotContain("Sickle thrown as a bonus attack", "a sickle cannot be thrown");
+    }
+
+    // With Dexterity the better ability, the dagger thrown for the bonus attack uses it, as its thrown line does,
+    // and so does the handaxe of a monk with Martial Arts. Strength 10, Dexterity 16 (+3), one in each hand.
+    [TestCase("Fighter", "Dagger", "+5 to hit, 1d4+3 piercing damage.", "+5 to hit, 1d4+0 piercing damage.")]
+    [TestCase("Monk", "Handaxe", "+5 to hit, 1d6+3 slashing damage.", "+5 to hit, 1d6+0 slashing damage.")]
+    public void BonusAttackThrownWithDexterity(string className, string weapon, string thrown, string bonusAttack)
+    {
+        var character = new Character(_rules.Layer("Base")).WithFirstClass(_rules, className).WithLevels(_rules, className, 1);
+        character.Set("Strength", 10);
+        character.Set("Dexterity", 16);
+        character.With(_rules, weapon).With(_rules, weapon);
+
+        character.Sheet.Features.Where(feature => feature.Name == $"{weapon} thrown").Select(feature => feature.Description)
+            .Should().Equal(thrown, thrown);
+        character.Sheet.Features.Where(feature => feature.Name == $"{weapon} thrown as a bonus attack").Select(feature => feature.Description)
+            .Should().Equal(bonusAttack, bonusAttack);
+    }
+
+    // Improved Divine Smite: from Paladin 11 a hit with a melee weapon deals 1d8 radiant damage more, thrown too.
+    // A bow is no melee weapon, and an unarmed strike no weapon. An improvised weapon is a melee weapon when it attacks
+    // within 5 feet, and a ranged one when it is thrown. Strength 16 (+3), Dexterity 14 (+2), proficiency 4.
+    [TestCase("Longsword", "Longsword", "+7 to hit, 1d8+3 slashing damage plus 1d8 radiant damage.")]
+    [TestCase("Longsword", "Longsword in two hands", "+7 to hit, 1d10+3 slashing damage plus 1d8 radiant damage.")]
+    [TestCase("Handaxe", "Handaxe", "+7 to hit, 1d6+3 slashing damage plus 1d8 radiant damage.")]
+    [TestCase("Handaxe", "Handaxe thrown", "+7 to hit, 1d6+3 slashing damage plus 1d8 radiant damage.")]
+    [TestCase("Longbow", "Longbow", "+6 to hit, 1d8+2 piercing damage.")]
+    [TestCase("Longbow", "Unarmed Strike", "+7 to hit, 4 bludgeoning damage.")]
+    [TestCase("Improvised Weapon", "Improvised Weapon", "+3 to hit, 1d4+3 damage plus 1d8 radiant damage.")]
+    [TestCase("Improvised Weapon", "Improvised Weapon thrown", "+2 to hit, 1d4+2 damage.")]
+    public void ImprovedDivineSmite(string weapon, string feature, string line)
+    {
+        var paladin = Paladin(10).With(_rules, weapon);
+        paladin.DescriptionOf(feature).Should().Be(line.Replace(" plus 1d8 radiant damage", ""), "it waits for Paladin 11");
+
+        paladin.Add(_rules.Layer("Paladin 11"));
+
+        paladin.DescriptionOf(feature).Should().Be(line);
+    }
+
+    // Every line of a melee weapon says the radiant damage, and no line of a ranged weapon.
+    [TestCaseSource(nameof(Table))]
+    public void ImprovedDivineSmiteOnEveryMeleeWeapon(Weapon weapon)
+    {
+        var paladin = Paladin(11).With(_rules, weapon.Name);
+
+        paladin.Sheet.Features.Where(feature => feature.Source == weapon.Name && feature.Name.StartsWith(weapon.Name))
+            .Should().NotBeEmpty()
+            .And.OnlyContain(feature => feature.Description.EndsWith(" plus 1d8 radiant damage.") == !weapon.Ranged);
+    }
+
+    // The bonus attack of a paladin with a light weapon in each hand, and the one thrown, are melee weapons too.
+    [Test]
+    public void ImprovedDivineSmiteOnTheBonusAttack()
+    {
+        var paladin = Paladin(11).With(_rules, "Dagger").With(_rules, "Handaxe");
+
+        paladin.DescriptionOf("Handaxe as a bonus attack").Should().Be("+7 to hit, 1d6+0 slashing damage plus 1d8 radiant damage.");
+        paladin.DescriptionOf("Handaxe thrown as a bonus attack").Should().Be("+7 to hit, 1d6+0 slashing damage plus 1d8 radiant damage.");
+    }
+
+    // A raging barbarian more nimble than strong: a finesse weapon uses Dexterity, which leaves the rage out of its damage.
+    // A second line says what the weapon does with Strength instead: a lower attack, more damage.
+    // Far more nimble, Strength and the rage deal less than Dexterity alone, and no line offers that.
+    // Barbarian 1: proficiency 2, rage damage 2.
+    [TestCase(14, 16, true, "+5 to hit, 1d8+3 piercing damage.", "+4 to hit, 1d8+4 piercing damage.")]
+    [TestCase(14, 16, false, "+5 to hit, 1d8+3 piercing damage.", null)]
+    [TestCase(10, 16, true, "+5 to hit, 1d8+3 piercing damage.", null)]
+    [TestCase(16, 16, true, "+5 to hit, 1d8+5 piercing damage.", null)]
+    [TestCase(18, 14, true, "+6 to hit, 1d8+6 piercing damage.", null)]
+    public void RagingWithAFinesseWeaponSaysWhatStrengthDoes(int strength, int dexterity, bool raging, string rapier, string? withStrength)
+    {
+        var barbarian = Barbarian(strength, dexterity).With(_rules, "Rapier");
+        if (raging)
+            barbarian.With(_rules, "Raging");
+
+        barbarian.DescriptionOf("Rapier").Should().Be(rapier);
+        if (withStrength == null)
+            barbarian.FeatureNames().Should().NotContain("Rapier with Strength");
+        else
+            barbarian.DescriptionOf("Rapier with Strength").Should().Be(withStrength);
+    }
+
+    // A raging barbarian who is a monk too, without armor, Strength 14 (+2) and Dexterity 16 (+3): a finesse weapon,
+    // and a monk weapon with Martial Arts, use Dexterity, so each has a line with Strength and the rage. No other weapon has one.
+    [TestCaseSource(nameof(Table))]
+    public void RagingMonkSaysWhatEachWeaponDoesWithStrength(Weapon weapon)
+    {
+        var monk = Barbarian(strength: 14, dexterity: 16).With(_rules, "Monk 1").With(_rules, weapon.Name).With(_rules, "Raging");
+        monk.Set("Wisdom", 13);
+        var withStrength = !weapon.Ranged && (weapon.Finesse || weapon.MonkWeapon);
+
+        monk.FailedChecks().Should().BeEmpty();
+        monk.FeatureNames().Contains($"{weapon.Name} with Strength").Should().Be(withStrength);
+        if (withStrength)
+            monk.DescriptionOf($"{weapon.Name} with Strength").Should().Be(weapon.Line(2 + 2, weapon.Die, 2 + 2));
+    }
+
+    // A monk in armor attacks like anybody else: its monk weapon uses Strength already, and says the rage on its own line.
+    [Test]
+    public void RagingMonkInArmorNeedsNoLineWithStrength()
+    {
+        var monk = Barbarian(strength: 14, dexterity: 16).With(_rules, "Monk 1").With(_rules, "Quarterstaff").With(_rules, "Raging");
+        monk.Set("Wisdom", 13);
+
+        monk.With(_rules, "Hide Armor");
+
+        monk.DescriptionOf("Quarterstaff").Should().Be("+4 to hit, 1d6+4 bludgeoning damage.");
+        monk.FeatureNames().Should().NotContain("Quarterstaff with Strength");
+    }
+
+    // A raging monk far more nimble than strong deals more with Dexterity than with Strength and the rage,
+    // so no line offers Strength. Strength 13 (+1) and rage damage 2, against Dexterity 18 (+4).
+    [Test]
+    public void RagingMonkFarMoreNimbleNeedsNoLineWithStrength()
+    {
+        var monk = Barbarian(strength: 13, dexterity: 18).With(_rules, "Monk 1").With(_rules, "Quarterstaff").With(_rules, "Raging");
+        monk.Set("Wisdom", 13);
+
+        monk.DescriptionOf("Quarterstaff").Should().Be("+6 to hit, 1d6+4 bludgeoning damage.");
+        monk.FeatureNames().Should().NotContain("Quarterstaff with Strength");
+    }
+
+    // A Large monster whose stat block rolls twice the dice of its weapons: the ogre, Strength 19 (+4), Dexterity 8 (-1),
+    // proficiency 2 and proficient with every weapon. Each line of each weapon of the table rolls twice its dice.
+    [TestCaseSource(nameof(Table))]
+    public void LargeMonsterRollsTwiceTheDice(Weapon weapon)
+    {
+        var ogre = new Character(_rules.Layer("Monster")).With(_rules, "Ogre").With(_rules, weapon.Name);
+        var ability = weapon.Ranged && !weapon.Finesse ? -1 : 4;
+
+        ogre.DescriptionOf(weapon.Name).Should().Be(weapon.Line(ability + 2, Twice(weapon.Die), ability));
+        if (weapon.VersatileDie != null)
+            ogre.DescriptionOf($"{weapon.Name} in two hands").Should().Be(weapon.Line(ability + 2, Twice(weapon.VersatileDie), ability));
+        if (weapon.Thrown)
+            ogre.DescriptionOf($"{weapon.Name} thrown").Should().Be(weapon.Line(ability + 2, Twice(weapon.Die), ability));
+    }
+
     // The bonus attack asks for two light melee weapons: a light weapon and a longsword, or a hand crossbow, are not.
     [TestCase("Dagger", "Longsword")]
     [TestCase("Dagger", "Hand Crossbow")]
@@ -369,7 +522,7 @@ public class WeaponTests
 
         monk.DescriptionOf("Quarterstaff").Should().Be("+2 to hit, 1d6+0 bludgeoning damage.", "Strength 10, and its own d6");
         monk.DescriptionOf("Unarmed Strike").Should().Be("+2 to hit, 1 bludgeoning damage.");
-        monk.Sheet.Features.Single(feature => feature.Name == "Unarmed Strike").Source.Should().Be("Weapon Attacks");
+        monk.Sheet.Features.Single(feature => feature.Name == "Unarmed Strike").Source.Should().Be("Unarmed Strike");
         monk.FeatureNames().Should().NotContain("Martial Arts");
         monk.Sheet["MartialArtsDie"].Should().Be(4, "the die stays what the table of the monk says");
     }
@@ -400,6 +553,28 @@ public class WeaponTests
     // Martial Arts rolls its d8 at level 11 in place of a smaller die of a monk weapon.
     private static string MonkDie(Weapon weapon, string die) =>
         weapon.MonkWeapon && int.Parse(die[2..]) < 8 ? "1d8" : die;
+
+    // A Large monster rolls twice the dice of the table: "2d8" for "1d8", "4d6" for "2d6". The blowgun and the net roll none.
+    private static string Twice(string die) =>
+        die.Split('d') is [var count, var sides] ? $"{2 * int.Parse(count)}d{sides}" : die;
+
+    // A paladin of this level, Strength 16 (+3) and Dexterity 14 (+2).
+    private Character Paladin(int level)
+    {
+        var paladin = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Paladin").WithLevels(_rules, "Paladin", level);
+        paladin.Set("Strength", 16);
+        paladin.Set("Dexterity", 14);
+        return paladin;
+    }
+
+    // A barbarian of level 1.
+    private Character Barbarian(int strength, int dexterity)
+    {
+        var barbarian = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Barbarian").WithLevels(_rules, "Barbarian", 1);
+        barbarian.Set("Strength", strength);
+        barbarian.Set("Dexterity", dexterity);
+        return barbarian;
+    }
 
     // A human fighter of level 1 with this fighting style, or none.
     private Character Fighter(string? style, int strength, int dexterity)
