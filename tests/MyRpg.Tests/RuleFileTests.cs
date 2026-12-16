@@ -184,8 +184,10 @@ public class RuleFileTests
         }
     }
 
-    [TestCase("0", "rules, line 4: 'pick' must be a number, starting from 1.")]
-    [TestCase("1.5", "rules, line 4: 'pick' must be a number, starting from 1.")]
+    [TestCase("0", "rules, line 4: 'pick' must be a whole number like 2, written without a point, starting from 1.")]
+    [TestCase("1.5", "rules, line 4: 'pick' must be a whole number like 2, written without a point, starting from 1.")]
+    [TestCase("2.0", "rules, line 4: 'pick' must be a whole number like 2, written without a point, starting from 1.",
+        Description = "whole, but written with a point")]
     [TestCase("Level +", "rules, line 4: 'Level +' is not a valid formula.")]
     public void PickIsCheckedWhenTheRulesAreRead(string pick, string problem)
     {
@@ -295,6 +297,36 @@ public class RuleFileTests
             """);
 
         parsing.Should().Throw<RuleFileException>().WithMessage("rules, line 2: 'counts' goes only next to 'levels'.");
+    }
+
+    // Each level would add 2 to it: most likely a slip, as a key written twice is.
+    [TestCase("[Level, MonkLevel, Level]", "rules, line 2: Monk counts 'Level' twice.")]
+    [TestCase("\n  - Level\n  - Level", "rules, line 4: Monk counts 'Level' twice.")]
+    public void ValueCountedTwiceIsRejected(string counts, string problem)
+    {
+        var parsing = () => Rulebook.Parse($"""
+            name: Monk
+            counts: {counts}
+            levels:
+              1:
+            """);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
+    [TestCase("0")]
+    [TestCase("2.0", Description = "whole, but written with a point")]
+    public void LevelThatIsNotAWholeNumberFromOneIsRejected(string level)
+    {
+        var parsing = () => Rulebook.Parse($"""
+            name: Monk
+            levels:
+              1:
+              {level}:
+            """);
+
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 4: a level must be a whole number like 2, written without a point, starting from 1.");
     }
 
     [TestCase("1", "rules, line 5: Duplicate key 1", Description = "YAML itself refuses one key twice")]

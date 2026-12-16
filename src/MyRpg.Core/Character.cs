@@ -12,8 +12,9 @@ public class Character
     /// <summary>The name of the layer that holds the numbers the player typed in, as the steps of a value show it.</summary>
     public const string Player = "Player";
 
-    // What waits for a layer when the parts are left out.
-    private static readonly Parts NoParts = new(Array.Empty<Layer>().ToLookup(part => part.Name), []);
+    // What waits for a layer when the parts are left out: nothing.
+    // A new one each time, since it keeps which layers have had their parts.
+    private static Parts NoParts => new(Array.Empty<Layer>().ToLookup(part => part.Name), []);
 
     private readonly OrderedDictionary<string, string> _about = new();
     private readonly OrderedDictionary<string, double> _entered = new();
@@ -43,14 +44,15 @@ public class Character
 
     /// <summary>
     /// Every choice the layers ask for, made or not. A group a choice offers holds too
-    /// what the layers of the character add to it.
+    /// what the layers of the character add to it, but for the layers its own answer brought in:
+    /// a pick cannot put itself on offer.
     /// </summary>
     public IEnumerable<Choice> Choices
     {
         get
         {
             var stack = Stack();
-            return stack.SelectMany(layer => layer.Choices).Select(choice => choice.Widened(stack));
+            return stack.SelectMany(layer => layer.Choices).Select(choice => choice.Widened(StackWithout(choice, stack)));
         }
     }
 
@@ -184,7 +186,8 @@ public class Character
 
     // What Choose refuses and Restore takes: an answer that does not fit the character as it is now.
     // AnswerFits asks the same of an answer the character already keeps.
-    // ponytail: the answer is judged on the character as it is, with the earlier answer in place:
+    // ponytail: the answer is judged on the character as it is, with the earlier answer in place,
+    // but for what the choice offers, which leaves its answer out (see Choices):
     // a pick that changes the count of its own choice opens the choice again, and the choices of the layers
     // the answer replaces still hold their picks. Judge it with the new answer in place if a rule needs that.
     private void RefuseAnswerThatDoesNotFit(Choice asked, Layer[] picks)
@@ -202,15 +205,24 @@ public class Character
         choice.Ways.Where(way => PicksAsked(choice, way) == picks.Count).ToList().Any(way => picks.All(way.Allows));
 
     // With one way the message gives the number, as it always has: every pick is on offer by then.
-    // With more it names the ways, and what was picked.
+    // With more it names the ways as the rule file writes them, and what was picked.
     private string DoesNotFit(Choice asked, Layer[] picks)
     {
         if (asked.Ways is [var only])
             return $"{asked.Source} asks for {PicksAsked(asked, only)} {asked.Name}, not {picks.Length}.";
 
-        var ways = asked.Ways.Select(way => $"{PicksAsked(asked, way)} of {string.Join(", ", way.From)}");
+        var ways = Written(asked).Ways.Select(way => $"{PicksAsked(asked, way)} of {Names(way.From)}");
         return $"For {asked.Name}, {asked.Source} asks for {string.Join(" or ", ways)}, not {InWords(picks)}.";
     }
+
+    // The choice as its layer writes it, before the layers of the character add to its groups.
+    private Choice Written(Choice choice) =>
+        Stack().SelectMany(layer => layer.Choices).First(written => KeyOf(written) == KeyOf(choice));
+
+    // "Tent", "[Gear, Rope]": the names of one way in brackets, as a rule file writes them,
+    // so they read apart from the next way.
+    private static string Names(IReadOnlyList<string> from) =>
+        from is [var one] ? one : $"[{string.Join(", ", from)}]";
 
     // "an empty answer", "Tough", "Tough and Quick", "Tough, Quick and Strength Drill".
     private static string InWords(Layer[] picks) => picks.Length switch
@@ -271,6 +283,22 @@ public class Character
         _sheet = null;
     }
 
+    // The layers of the character as they would be without the answer to the choice: those Choose sees
+    // when the choice is answered a first time. A choice that has no answer has brought nothing in.
+    // The layers and the other answers are enough: what a choice offers reads no number.
+    private IReadOnlyList<Layer> StackWithout(Choice choice, IReadOnlyList<Layer> stack)
+    {
+        if (!_picks.ContainsKey(KeyOf(choice)))
+            return stack;
+
+        var unanswered = new Character(BaseLayer);
+        unanswered._layers.AddRange(_layers);
+        foreach (var (key, picks) in _picks.Where(answer => answer.Key != KeyOf(choice)))
+            unanswered._picks.Add(key, picks);
+
+        return unanswered.Stack();
+    }
+
     // The order of docs/rule-files.md, "The sheet is worked out from the layers".
     private IReadOnlyList<Layer> Stack()
     {
@@ -288,7 +316,16 @@ public class Character
 
     // The parts that wait for each layer, and the layers no part brings again:
     // those the character has apart from the parts, then every one a part brought on the way.
-    private sealed record Parts(ILookup<string, Layer> Waiting, HashSet<string> Had);
+    private sealed record Parts(ILookup<string, Layer> Waiting, HashSet<string> Had)
+    {
+        // The layers whose parts have joined already.
+        private readonly HashSet<string> _joined = [];
+
+        // A part joins after the first copy of the layer it waits for. A layer that stacks can come again,
+        // and the part is no more often on the character than the layer that holds it.
+        //   Purse, Coin, Coin  ==>  Purse, Coin, Purse with Coin, Coin
+        public IEnumerable<Layer> JoiningAfter(Layer layer) => _joined.Add(layer.Name) ? Waiting[layer.Name] : [];
+    }
 
     private List<Layer> LaidOut(IReadOnlyList<Layer> layers, Parts parts)
     {
@@ -306,7 +343,7 @@ public class Character
     [
         layer,
         .. ComingWith(layer, had).SelectMany(next => WithWhatFollows(next, parts, had)),
-        .. parts.Waiting[layer.Name].SelectMany(part => WithWhatFollows(part, NoParts, parts.Had)),
+        .. parts.JoiningAfter(layer).SelectMany(part => WithWhatFollows(part, NoParts, parts.Had)),
     ];
 
     // What comes with a layer: the layers it brings, then the layers picked for its choices.

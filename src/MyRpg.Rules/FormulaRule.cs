@@ -5,8 +5,17 @@ namespace MyRpg.Rules;
 /// <summary>One line of a rule file: apply a formula to a value, if a condition holds.</summary>
 public record FormulaRule(string Value, Operation Operation, Formula Amount, Formula? Condition = null) : IRule
 {
+    /// <summary>
+    /// What the line waits for before its condition is asked, like the value a level follows reaching that level.
+    /// The file writes it nowhere on the line, so the line is shown without it.
+    /// </summary>
+    public Func<SheetReader, bool>? Reached { get; init; }
+
     public IEnumerable<Change> Apply(SheetReader sheet)
     {
+        if (Reached != null && !Reached(sheet))
+            return [];
+
         if (Condition != null && !Condition.IsTrue(sheet))
             return [];
 

@@ -110,6 +110,19 @@ public class HowManyToPickTests
             .WithMessage("Priest 1 (Prayers) reads 'Missing', which nothing defines.");
     }
 
+    // As for a rule, the message names the file and the line of the formula, and ends with what the library says.
+    [Test]
+    public void PickThatCannotBeWorkedOutIsReportedWithItsFileAndLine()
+    {
+        var rules = Prayers("Wisdom + 'one'");
+        var priest = new Character(rules.Layer("Base"));
+        priest.Add(rules.Layer("Priest 1"));
+
+        priest.Invoking(p => p.OpenChoices)
+            .Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 13: 'Wisdom + 'one'' cannot be worked out: *");
+    }
+
     [Test]
     public void PickThatRaisesItsOwnCountOpensTheChoiceAgain()
     {

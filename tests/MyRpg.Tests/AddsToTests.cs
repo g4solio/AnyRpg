@@ -139,8 +139,45 @@ public class AddsToTests
         rules.Options(priest.ChoiceNamed("Prayers")).Select(option => option.Name).Should().Equal("Blessing", "Ward", "Vigil");
     }
 
+    // Choose sees the choice before its answer, so what the answer adds is not on offer for it.
+    [Test]
+    public void PickDoesNotPutItselfOnOfferForItsOwnChoice()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            choose:
+              Spell:
+                pick: 1
+                from: Common Spell
+            ---
+            name: Spark
+            groups: Common Spell
+            ---
+            name: Wish
+            adds_to:
+              Common Spell: Wish
+            """);
+        var character = CharacterFile.Read("""
+            base: Base
+            picks:
+              Base:
+                Spell: Wish
+            """, rules);
+        var spell = character.ChoiceNamed("Spell");
+
+        character.OpenChoices.Select(choice => choice.Name).Should().Equal("Spell");
+        rules.Options(spell).Select(option => option.Name).Should().Equal("Spark");
+        character.Invoking(c => c.Choose(spell, rules.Layer("Wish")))
+            .Should().Throw<ArgumentException>().WithMessage("Base does not offer 'Wish' for Spell.");
+    }
+
     [TestCase("Prayer Bok: First Prayer", "rules, line 9: Priest 1 adds to 'Prayer Bok', which no choice offers.")]
     [TestCase("Prayer Bok: []", "rules, line 9: Priest 1 adds to 'Prayer Bok', which no choice offers.")]
+    [TestCase("Prayer Bok: Prayer Bok", "rules, line 9: Priest 1 adds to 'Prayer Bok', which no choice offers.",
+        Description = "a group added to itself")]
+    [TestCase("Prayer Bok: Hymn Bok\n      Hymn Bok: Prayer Bok",
+        "rules, line 9: Priest 1 adds to 'Prayer Bok', which no choice offers.",
+        Description = "two groups added to each other, and to no group a choice offers")]
     [TestCase("Prayer Book: First Prayr",
         "rules, line 9: Priest 1 adds 'First Prayr' to Prayer Book, which is no layer and no group.")]
     public void MistakeInAddsToIsRefused(string line, string problem)

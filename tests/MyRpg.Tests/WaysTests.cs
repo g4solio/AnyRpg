@@ -90,6 +90,37 @@ public class WaysTests
         squire.OpenChoices.Should().ContainSingle("nothing was kept");
     }
 
+    // A way is named as the rule file writes it, without what the layers add to its group.
+    // The names of a way of more than one are in brackets, so they read apart from the next way.
+    [Test]
+    public void WaysAreNamedAsTheyAreWritten()
+    {
+        var rules = Rulebook.Parse("""
+            name: Mule
+            adds_to:
+              Gear: Extra Gear
+            choose:
+              Load:
+                - pick: 3
+                  from: [Gear, Rope]
+                - pick: 1
+                  from: Tent
+            ---
+            name: Rope
+            stacks: true
+            ---
+            name: Lamp
+            groups: Extra Gear
+            ---
+            name: Tent
+            """);
+        var mule = new Character(rules.Layer("Mule"));
+
+        mule.Invoking(m => m.Choose(m.ChoiceNamed("Load"), rules.Layer("Tent"), rules.Layer("Rope")))
+            .Should().Throw<ArgumentException>()
+            .WithMessage("For Load, Mule asks for 3 of [Gear, Rope] or 1 of Tent, not Tent and Rope.");
+    }
+
     [Test]
     public void ChoiceOfOneWayKeepsItsMessage()
     {
