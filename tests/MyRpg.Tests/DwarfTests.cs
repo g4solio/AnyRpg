@@ -55,6 +55,37 @@ public class DwarfTests
         dwarf.OpenChoices.Should().NotContain(choice => choice.Name == "Tool Proficiency");
     }
 
+    // Stonecunning counts as proficient in History and adds double the bonus: Intelligence 12 (+1) and twice 2.
+    // The stone of good luck adds 1 to every ability check, this one too.
+    [Test]
+    public void Stonecunning()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var dwarf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
+        dwarf.Set("Intelligence", 12);
+        dwarf.Add(rules.Layer("Dwarf"));
+
+        dwarf.DescriptionOf("Stonecunning").Should().StartWith("+5 on Intelligence (History) checks about the origin of stonework");
+
+        dwarf.With(rules, "Stone of Good Luck");
+
+        dwarf.DescriptionOf("Stonecunning").Should().StartWith("+6 on Intelligence (History) checks");
+    }
+
+    // Jack of All Trades adds only to a check without the proficiency bonus, and Stonecunning adds it twice:
+    // a bard of level 2 gets the same +5.
+    [Test]
+    public void StonecunningTakesNoJackOfAllTrades()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var dwarf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Bard").WithLevels(rules, "Bard", 2);
+        dwarf.Set("Intelligence", 12);
+        dwarf.Add(rules.Layer("Dwarf"));
+
+        dwarf.Sheet["JackOfAllTrades"].Should().Be(1);
+        dwarf.DescriptionOf("Stonecunning").Should().StartWith("+5 on Intelligence (History) checks");
+    }
+
     [Test]
     public void SpeedOfTheRaceAndOfTheClassAddUp()
     {

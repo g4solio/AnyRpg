@@ -265,10 +265,11 @@ public class EquipmentTests
         _rules.Layer(lifestyle).About["Cost"].Should().Be(cost);
     }
 
-    // Gear that attacks reads the sheet: Dexterity 16 (+3) and Strength 14.
+    // Gear that attacks, lifts or breaks a door reads the sheet: Dexterity 16 (+3) and Strength 14 (+2).
     [TestCase("Acid", "+3 to hit, 2d6 acid damage.")]
     [TestCase("Holy Water", "+3 to hit, 2d6 radiant damage to a fiend or an undead.")]
     [TestCase("Block and Tackle", "With its pulleys you hoist up to 1680 pounds, four times what you can lift.")]
+    [TestCase("Portable Ram", "You have +6 on the Strength check to break down a door with it, and advantage too while another creature helps you.")]
     public void GearReadsTheSheet(string item, string start)
     {
         var character = new Character(_rules.Layer("Base")).With(_rules, item);
@@ -320,6 +321,17 @@ public class EquipmentTests
         fighter.With(_rules, $"{tool.Name} Proficiency");
 
         fighter.DescriptionOf(tool.Name).Should().Contain(tool.Name == "Thieves' Tools" ? "+2 to pick a lock" : "add 2 to ability checks");
+    }
+
+    // A check with a tool is an ability check, so the stone of good luck adds its 1 to the line of every tool.
+    [TestCaseSource(nameof(Tools))]
+    public void ToolLineAddsTheStoneOfGoodLuck(Item tool)
+    {
+        var fighter = new Character(_rules.Layer("Base")).WithLevels(_rules, "Fighter", 1)
+            .With(_rules, tool.Name).With(_rules, $"{tool.Name} Proficiency").With(_rules, "Stone of Good Luck");
+        fighter.Set("Dexterity", 10);
+
+        fighter.DescriptionOf(tool.Name).Should().Contain(tool.Name == "Thieves' Tools" ? "+3 to pick a lock" : "add 3 to ability checks");
     }
 
     // A bard can cast through a musical instrument as through a spellcasting focus, proficient with it or not.

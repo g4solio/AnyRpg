@@ -13,8 +13,18 @@ sheet:
   Charisma: { add: 2 }
   Speed: { add: 30 }
   Darkvision: { at_least: 60 }
+  # Infernal Legacy casts with Charisma: hellish rebuke asks for a saving throw against it.
+  TieflingSpellSaveDC: 8 + Proficiency + CharismaMod
 features:
   Darkvision: Within 60 feet you see in dim light as if it were bright light, and in darkness as if it were dim light, in shades of gray.
   Hellish Resistance: You have resistance to fire damage.
-  Infernal Legacy: You know the thaumaturgy cantrip. From character level 3 you can cast hellish rebuke as a 2nd-level spell, and from level 5 darkness, each once per long rest. Charisma is your spellcasting ability for them.
+  Infernal Legacy: You know the thaumaturgy cantrip, and cast it with Charisma.
+  # The two spells of the legacy come with the character level, whatever the classes. They are named apart
+  # from the features of the spells themselves, which a class can give the tiefling too.
+  Tiefling Hellish Rebuke:
+    text: "Once per long rest, as a reaction when a creature you can see within 60 feet damages you, you cast hellish rebuke as a 2nd-level spell, with Charisma: the creature makes a Dexterity saving throw against DC {TieflingSpellSaveDC}, and takes 3d10 fire damage on a failure or half as much on a success."
+    if: Level >= 3
+  Tiefling Darkness:
+    text: Once per long rest you cast darkness, with Charisma.
+    if: Level >= 5
   Speed: Your base walking speed is 30 feet.
