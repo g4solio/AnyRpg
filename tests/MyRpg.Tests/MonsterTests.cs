@@ -83,8 +83,9 @@ public class MonsterTests
         var sheet = Load(block.File).Sheet;
 
         sheet["CR"].Should().Be(block.ChallengeRating);
-        sheet["XP"].Should().Be(block.XP);
+        sheet["ChallengeXP"].Should().Be(block.XP);
         sheet["Proficiency"].Should().Be(block.Proficiency);
+        sheet.Defines("XP").Should().BeFalse("XP is the experience a character has earned");
     }
 
     [TestCaseSource(nameof(StatBlocks))]
@@ -183,7 +184,8 @@ public class MonsterTests
     [TestCase("swarm-of-rats", "Bite", "+2 to hit, reach 0 feet")]
     [TestCase("swarm-of-rats", "Bite", "2d6 piercing damage, or 1d6 once it is down to 12 hit points or fewer.")]
     [TestCase("ogre", "Greatclub", "+6 to hit, 2d8+4 bludgeoning damage.")]
-    [TestCase("ogre", "Javelin", "+6 to hit, reach 5 feet or range 30/120 feet, 2d6+4 piercing damage.")]
+    [TestCase("ogre", "Javelin", "+6 to hit, 2d6+4 piercing damage.")]
+    [TestCase("ogre", "Javelin thrown", "+6 to hit, 2d6+4 piercing damage.")]
     [TestCase("owlbear", "Beak", "+7 to hit, 1d10+5 piercing damage.")]
     [TestCase("owlbear", "Claws", "+7 to hit, 2d8+5 slashing damage.")]
     [TestCase("gelatinous-cube", "Pseudopod", "+4 to hit, 3d6 acid damage.")]
@@ -218,7 +220,8 @@ public class MonsterTests
     [TestCase("pit-fiend", "Innate Spellcasting", "spell save DC 21")]
     [TestCase("pit-fiend", "Bite", "+14 to hit, 4d6+8 piercing damage. The target makes a DC 21 Constitution saving throw")]
     [TestCase("pit-fiend", "Claw", "+14 to hit, reach 10 feet, 2d8+8 slashing damage.")]
-    [TestCase("pit-fiend", "Mace", "+14 to hit, reach 10 feet, 2d6+8 bludgeoning damage plus 6d6 fire damage.")]
+    [TestCase("pit-fiend", "Mace", "+14 to hit, 2d6+8 bludgeoning damage.")]
+    [TestCase("pit-fiend", "Pit Fiend's Mace", "a reach of 10 feet, and a hit with it deals 6d6 fire damage more.")]
     [TestCase("pit-fiend", "Tail", "+14 to hit, reach 10 feet, 3d10+8 bludgeoning damage.")]
     [TestCase("lich", "Spellcasting", "spell save DC 20, +12 to hit with spell attacks")]
     [TestCase("lich", "Paralyzing Touch", "+12 to hit with a melee spell attack, 3d6 cold damage. The target makes a DC 18 Constitution")]
@@ -280,7 +283,7 @@ public class MonsterTests
         monster.Set("CR", ChallengeRating(challenge));
 
         monster.Sheet["Proficiency"].Should().Be(proficiency);
-        monster.Sheet["XP"].Should().Be(xp);
+        monster.Sheet["ChallengeXP"].Should().Be(xp);
     }
 
     // Ten hit dice of each size, with Constitution 10: the average of a die, rounded down once for the ten.
@@ -334,16 +337,74 @@ public class MonsterTests
         both.Sheet["Strength"].Should().Be(15);
     }
 
-    // Weapon Attacks gives every creature its unarmed strike, so a monster's sheet lists one too,
-    // and the vampire's own comes next to it.
-    [Test]
-    public void TheUnarmedStrikeOfAnyCreatureIsListedToo()
+    // A monster has only the attacks of its stat block: the unarmed strike of a character is not one of them.
+    // Of the 22, only the vampire strikes unarmed, with its own.
+    [TestCaseSource(nameof(StatBlocks))]
+    public void NoUnarmedStrikeButItsOwn(StatBlock block)
     {
-        Load("vampire").Sheet.Features.Where(feature => feature.Name == "Unarmed Strike")
-            .Select(feature => $"{feature.Source}: {feature.Description}")
-            .Should().Equal(
-                "Weapon Attacks: +9 to hit, 5 bludgeoning damage.",
-                "Vampire: +9 to hit, 1d8+4 bludgeoning damage, or it grapples the target instead (escape DC 18).");
+        Load(block.File).Sheet.Features.Where(feature => feature.Name == "Unarmed Strike").Select(feature => feature.Source)
+            .Should().Equal(block.File == "vampire" ? ["Vampire"] : []);
+    }
+
+    // A monster and a character work out what every creature has the same way: Monster and Base both bring Creature.
+    // What differs, like the hit points and the proficiency bonus, each says itself.
+    [TestCase("Strength")]
+    [TestCase("DexterityMod")]
+    [TestCase("WearingArmor")]
+    [TestCase("WearingHeavyArmor")]
+    [TestCase("SlowedByHeavyArmor")]
+    [TestCase("Initiative")]
+    [TestCase("AC")]
+    [TestCase("WisdomSave")]
+    [TestCase("StealthProficiency")]
+    [TestCase("Stealth")]
+    [TestCase("PassivePerception")]
+    [TestCase("PassiveInvestigation")]
+    [TestCase("PassiveInsight")]
+    public void MonsterAndCharacterShareWhatEveryCreatureHas(string value)
+    {
+        var goblin = Load("goblin");
+        var character = new Character(_rules.Layer("Base"));
+
+        goblin.Sheet.Explain(value).First().Source.Should().Be("Monster: Creature");
+        character.Sheet.Explain(value).First().Source.Should().Be("Base: Creature");
+    }
+
+    [TestCase("HP")]
+    [TestCase("Proficiency")]
+    [TestCase("Speed")]
+    public void MonsterAndCharacterEachSayWhatDiffers(string value)
+    {
+        Load("goblin").Sheet.Explain(value).First().Source.Should().Be("Monster");
+        new Character(_rules.Layer("Base")).Sheet.Explain(value).First().Source.Should().Be("Base");
+    }
+
+    // A monster has the passive scores of a character, though a stat block lists only the passive Perception.
+    // The medusa: Intelligence 12, Wisdom 13 and Insight +4.
+    [Test]
+    public void MonsterHasEveryPassiveScore()
+    {
+        var medusa = Load("medusa").Sheet;
+
+        medusa["PassivePerception"].Should().Be(14);
+        medusa["PassiveInvestigation"].Should().Be(11, "10 + 1 Intelligence");
+        medusa["PassiveInsight"].Should().Be(14, "10 + 4 Insight");
+    }
+
+    // The ogre and the pit fiend are Large, and their stat blocks roll twice the dice of the weapon table:
+    // they wield the weapons of the table, whose lines read WeaponDice, as the stat blocks give them.
+    // The ogre's javelin is its line in melee and its line thrown.
+    [TestCase("ogre", "Greatclub", "Greatclub", "+6 to hit, 2d8+4 bludgeoning damage.")]
+    [TestCase("ogre", "Javelin", "Javelin", "+6 to hit, 2d6+4 piercing damage.")]
+    [TestCase("ogre", "Javelin", "Javelin thrown", "+6 to hit, 2d6+4 piercing damage.")]
+    [TestCase("pit-fiend", "Mace", "Mace", "+14 to hit, 2d6+8 bludgeoning damage.")]
+    public void LargeMonsterRollsTwiceTheDiceOfItsWeapon(string file, string weapon, string feature, string line)
+    {
+        var monster = Load(file);
+
+        monster.Sheet["WeaponDice"].Should().Be(2);
+        monster.Sheet.Features.Single(given => given.Name == feature).Source.Should().Be(weapon);
+        monster.DescriptionOf(feature).Should().Be(line);
     }
 
     // The werewolf in each of its forms: only its armor class changes, and its speed as a wolf.
@@ -517,10 +578,9 @@ public class MonsterTests
 
     private Character Load(string monster) => CharacterFile.Load(FileOf(monster), _rules);
 
-    // The features of the monster itself, its forms and what it wields, by name: not the unarmed strike of any creature.
+    // The features of the monster itself, its forms and what it wields, by name.
     private static Dictionary<string, string> OwnFeatures(Character monster) =>
-        monster.Sheet.Features.Where(feature => feature.Source != "Weapon Attacks")
-            .ToDictionary(feature => feature.Name, feature => feature.Description);
+        monster.Sheet.Features.ToDictionary(feature => feature.Name, feature => feature.Description);
 
     // Every value with its number.
     private static string[] Numbers(Sheet sheet) => [.. sheet.Values.Select(value => $"{value} {sheet[value]}")];

@@ -39,7 +39,7 @@ features:
   Multiattack:
     text: It makes two attacks, no more than one of them a bite.
     if: BatForm == 0 and MistForm == 0
-  # The unarmed strike of the vampire, not the one of Weapon Attacks that any creature has.
+  # Its own unarmed strike: a monster has only the attacks of its stat block, not the unarmed strike of a character.
   Unarmed Strike:
     text: "{signed(StrengthMod + Proficiency)} to hit, 1d8{signed(StrengthMod)} bludgeoning damage, or it grapples the target instead (escape DC 18)."
     if: BatForm == 0 and MistForm == 0

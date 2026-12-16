@@ -180,7 +180,7 @@ public class MonkTests
         monk.Sheet["Dexterity"].Should().Be(17, "15 + 2");
         monk.Sheet["DexterityMod"].Should().Be(3, "17 => +3");
         monk.Sheet.Explain("Dexterity").Select(step => step.Source)
-            .Should().Equal("Base", "Player", "Monk 4: Dexterity +1", "Monk 4: Dexterity +1");
+            .Should().Equal("Base: Creature", "Player", "Monk 4: Dexterity +1", "Monk 4: Dexterity +1");
 
         monk.Choose(improvement, rules.Layer("Dexterity +1"), rules.Layer("Wisdom +1"));
 
@@ -224,7 +224,9 @@ public class MonkTests
     {
         var rules = TestRulebook.Dnd5e();
         Monk(1).Sheet.Features.Select(feature => feature.Name)
-            .Should().Equal("Hit Dice", "Proficiencies", "Unarmored Defense", "Martial Arts", "Unarmed Strike", "Monk Hit Dice");
+            .Should().Equal(
+                "Holding Breath", "Food and Water", "Hit Dice", "Proficiencies", "Unarmored Defense", "Martial Arts", "Unarmed Strike",
+                "Monk Hit Dice");
         new Character(rules.Layer("Base")).WithLevels(rules, "Monk", 1).DescriptionOf("Proficiencies")
             .Should().Be("Simple weapons and shortswords.", "what the table of multiclassing gives a monk taken later too");
 
@@ -266,7 +268,7 @@ public class MonkTests
         monk.Sheet["MonkWeaponDie"].Should().Be(weapon.MonkWeapon ? 4 : 0);
         monk.FeatureNames().Contains("Martial Arts").Should().Be(weapon.MonkWeapon);
         monk.Sheet.Features.Single(feature => feature.Name == "Unarmed Strike").Source
-            .Should().Be(weapon.MonkWeapon ? "Monk 1" : "Weapon Attacks");
+            .Should().Be(weapon.MonkWeapon ? "Monk 1" : "Unarmed Strike");
     }
 
     [Test]

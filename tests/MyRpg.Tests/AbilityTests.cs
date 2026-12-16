@@ -1,7 +1,7 @@
 namespace MyRpg.Tests;
 
-/// <summary>What base.yml works out from the ability scores beyond their modifiers:
-/// the plain ability checks, the passive scores and what Strength carries.</summary>
+/// <summary>What base.yml works out from the ability scores beyond their modifiers: the plain ability checks,
+/// the passive scores, what Strength carries, how far a character jumps and climbs, and how long it lasts without air or food.</summary>
 public class AbilityTests
 {
     private static readonly string[] Abilities = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"];
@@ -73,6 +73,52 @@ public class AbilityTests
 
         character.Sheet["CarryingCapacity"].Should().Be(195, "15 pounds for each point");
         character.Sheet["PushDragLift"].Should().Be(390, "twice as much");
+    }
+
+    // After a run of 10 feet a character jumps as many feet long as its Strength score, and 3 + its Strength modifier high,
+    // never below 0. Climbing costs a foot more for each foot, so it climbs at half its speed, rounded down.
+    // The human adds 1 to the Strength typed in, and walks 30 feet; the dwarf walks 25.
+    [TestCase("Human", 15, 16, 6, 15)]
+    [TestCase("Dwarf", 3, 3, 0, 12)]
+    public void JumpingAndClimbing(string race, int strength, int longJump, int highJump, int climbSpeed)
+    {
+        var character = new Character(_rules.Layer("Base")).With(_rules, race);
+
+        character.Set("Strength", strength);
+
+        character.Sheet["LongJump"].Should().Be(longJump);
+        character.Sheet["HighJump"].Should().Be(highJump);
+        character.Sheet["ClimbSpeed"].Should().Be(climbSpeed);
+    }
+
+    // How long a character holds its breath: 1 + its Constitution modifier minutes, at least half a minute.
+    // Then as many rounds as its modifier, at least 1. It lasts 3 + its modifier days without food, at least 1.
+    // A Constitution of 14 holds 3 minutes and lasts 2 rounds, as the SRD says.
+    [TestCase(14, "3 minutes", "2 rounds", "5 days")]
+    [TestCase(10, "1 minutes", "1 rounds", "3 days")]
+    [TestCase(8, "0.5 minutes", "1 rounds", "2 days")]
+    [TestCase(1, "0.5 minutes", "1 rounds", "1 days")]
+    public void BreathFoodAndWaterFollowConstitution(int constitution, string breath, string outOfBreath, string withoutFood)
+    {
+        var character = new Character(_rules.Layer("Base"));
+
+        character.Set("Constitution", constitution);
+
+        character.DescriptionOf("Holding Breath").Should().Be(
+            $"You can hold your breath for {breath}. Out of breath, you last {outOfBreath}, then drop to 0 hit points and are dying.");
+        character.DescriptionOf("Food and Water").Should().Be(
+            "You need a pound of food and a gallon of water a day, two in hot weather. "
+            + $"You last {withoutFood} without food; each day past that costs a level of exhaustion.");
+    }
+
+    // The jumps and the needs of a character are not on the sheet of a monster, which has what its stat block gives.
+    [Test]
+    public void MonsterHasNoneOfTheNeedsOfACharacter()
+    {
+        var monster = new Character(_rules.Layer("Monster"));
+
+        monster.FeatureNames().Should().NotContain(["Holding Breath", "Food and Water"]);
+        monster.Sheet.Defines("LongJump").Should().BeFalse();
     }
 
     private Character Character(string className, int level) =>

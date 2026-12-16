@@ -53,6 +53,21 @@ public class ExperienceTests
         fighter.FailedChecks().Should().BeEmpty();
     }
 
+    // 20 is the highest level, with the levels of every class counted together.
+    [Test]
+    public void TwentyLevelsAtMost()
+    {
+        var character = Fighter(20);
+        character.Set("Strength", 13);
+        character.Set("Intelligence", 13);
+        character.FailedChecks().Should().BeEmpty();
+
+        character.Add(_rules.Layer("Wizard 1"));
+
+        character.Sheet["Level"].Should().Be(21);
+        character.FailedChecks().Should().Equal("Base: A character has at most 20 levels");
+    }
+
     private Character Fighter(int level) =>
         new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", level);
 }

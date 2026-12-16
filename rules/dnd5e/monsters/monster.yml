@@ -3,8 +3,9 @@
 # like Goblin, with the armor and the weapons the stat block names: see characters/dnd5e/monsters.
 #
 # A monster has much of what a character has: the six abilities, the saving throws, the skills, the armor class,
-# and the same armor and weapons. Those lines repeat those of base.yml. What only a character has is left out:
-# levels and classes, a race and a background, the first class, and the highest score of 20.
+# and the same armor and weapons. Those lines are in Creature, which Base brings too: see creature.yml.
+# What only a character has is left out: levels and classes, a race and a background, the first class,
+# the highest score of 20, and the unarmed strike, since a stat block lists every attack the monster has.
 # Equipment is left out too, with its coins and its checks: a stat block lists every weapon at once, more than two hands hold.
 # The proficiency bonus follows the challenge rating instead of the level, and the hit points follow the hit dice.
 #
@@ -15,6 +16,7 @@
 name: Monster
 # A monster wields the weapons and wears the armor its stat block gives it, and is proficient with them.
 brings:
+  - Creature
   - Weapon Attacks
   - Simple Weapon Proficiency
   - Martial Weapon Proficiency
@@ -30,102 +32,22 @@ sheet:
   # The challenge rating: 0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2.
   CR: 0
 
-  # The monster gives its six scores.
-  Strength: 0
-  Dexterity: 0
-  Constitution: 0
-  Intelligence: 0
-  Wisdom: 0
-  Charisma: 0
-
-  # An armor raises the first to 1 while it is worn, and the shield the second while it is held.
-  WearingArmor: 0
-  WieldingShield: 0
-  # Heavy armor slows who is not strong enough for it: 1 yes, 0 no.
-  SlowedByHeavyArmor: 1
   # 1 for a Small monster: the size Small raises it. A heavy weapon is too big for it, as for a Small character.
   Small: 0
-
-  StrengthMod: floor((Strength - 10) / 2)
-  DexterityMod: floor((Dexterity - 10) / 2)
-  ConstitutionMod: floor((Constitution - 10) / 2)
-  IntelligenceMod: floor((Intelligence - 10) / 2)
-  WisdomMod: floor((Wisdom - 10) / 2)
-  CharismaMod: floor((Charisma - 10) / 2)
+  # A monster rides no mount on its sheet: Equipment counts those of a character. A lance reads it, for its hands.
+  Mounts: 0
 
   # +2 up to challenge 4, and 1 more every 4 challenge ratings after: +9 at challenge 30.
   Proficiency: max(2, floor(2 + (CR - 1) / 4))
-  Initiative: DexterityMod
 
   # How many hit dice the monster has, and the sides of one, which its size gives: a d10 for a Large monster.
   HitDice: 0
   HitDie: 0
   # The average of the dice, rounded down, and the Constitution modifier once for each die: 7d10 + 21 is 59.
   HP: floor(HitDice * (HitDie + 1) / 2) + HitDice * ConstitutionMod
-  # The walking speed. A monster that flies, swims or climbs gives FlySpeed, SwimSpeed or ClimbSpeed too.
+  # The walking speed. A monster that flies, swims or climbs gives FlySpeed, SwimSpeed or ClimbSpeed too,
+  # as one that sees far gives Blindsight, Darkvision or Truesight.
   Speed: 0
-
-  # Every way to work out the armor class raises ArmorBase, and the best one that applies wins.
-  # This is the way without armor. An armor gives its own, and so does the natural armor of a monster.
-  ArmorBase: { at_least: 10 + DexterityMod, if: WearingArmor == 0 }
-  AC: ArmorBase
-
-  # Saving throws. Proficiency: 0 none, 1 proficient.
-  StrengthSaveProficiency: 0
-  DexteritySaveProficiency: 0
-  ConstitutionSaveProficiency: 0
-  IntelligenceSaveProficiency: 0
-  WisdomSaveProficiency: 0
-  CharismaSaveProficiency: 0
-
-  StrengthSave: StrengthMod + StrengthSaveProficiency * Proficiency
-  DexteritySave: DexterityMod + DexteritySaveProficiency * Proficiency
-  ConstitutionSave: ConstitutionMod + ConstitutionSaveProficiency * Proficiency
-  IntelligenceSave: IntelligenceMod + IntelligenceSaveProficiency * Proficiency
-  WisdomSave: WisdomMod + WisdomSaveProficiency * Proficiency
-  CharismaSave: CharismaMod + CharismaSaveProficiency * Proficiency
-
-  # Skills. Proficiency: 0 none, 1 proficient, 2 twice the proficiency bonus, as some stat blocks give.
-  AcrobaticsProficiency: 0
-  AnimalHandlingProficiency: 0
-  ArcanaProficiency: 0
-  AthleticsProficiency: 0
-  DeceptionProficiency: 0
-  HistoryProficiency: 0
-  InsightProficiency: 0
-  IntimidationProficiency: 0
-  InvestigationProficiency: 0
-  MedicineProficiency: 0
-  NatureProficiency: 0
-  PerceptionProficiency: 0
-  PerformanceProficiency: 0
-  PersuasionProficiency: 0
-  ReligionProficiency: 0
-  SleightOfHandProficiency: 0
-  StealthProficiency: 0
-  SurvivalProficiency: 0
-
-  Acrobatics: DexterityMod + AcrobaticsProficiency * Proficiency
-  AnimalHandling: WisdomMod + AnimalHandlingProficiency * Proficiency
-  Arcana: IntelligenceMod + ArcanaProficiency * Proficiency
-  Athletics: StrengthMod + AthleticsProficiency * Proficiency
-  Deception: CharismaMod + DeceptionProficiency * Proficiency
-  History: IntelligenceMod + HistoryProficiency * Proficiency
-  Insight: WisdomMod + InsightProficiency * Proficiency
-  Intimidation: CharismaMod + IntimidationProficiency * Proficiency
-  Investigation: IntelligenceMod + InvestigationProficiency * Proficiency
-  Medicine: WisdomMod + MedicineProficiency * Proficiency
-  Nature: IntelligenceMod + NatureProficiency * Proficiency
-  Perception: WisdomMod + PerceptionProficiency * Proficiency
-  Performance: CharismaMod + PerformanceProficiency * Proficiency
-  Persuasion: CharismaMod + PersuasionProficiency * Proficiency
-  Religion: IntelligenceMod + ReligionProficiency * Proficiency
-  SleightOfHand: DexterityMod + SleightOfHandProficiency * Proficiency
-  Stealth: DexterityMod + StealthProficiency * Proficiency
-  Survival: WisdomMod + SurvivalProficiency * Proficiency
-
-  # The senses that see far, like Darkvision, are given by the monsters that have them.
-  PassivePerception: 10 + Perception
 
   # The row of the table of experience points, which the layer Experience Points follows.
   # The rows of a table are whole numbers, so the three fractions take the first rows:
@@ -134,8 +56,9 @@ sheet:
   #   row         0    1     2     3    4   5   ...   33
   #
   ChallengeRow: if(CR >= 1, CR + 3, if(CR >= 0.5, 3, if(CR >= 0.25, 2, if(CR >= 0.125, 1, 0))))
+  # The experience points the monster is worth; XP is what a character has earned.
   # Challenge 0 gives none, or 10 to a monster with an attack that does harm: such a monster says so itself.
-  XP: 0
+  ChallengeXP: 0
 
 # What the rules ask of every monster. The sheet lists the checks that do not hold.
 checks:
@@ -182,107 +105,107 @@ sheet:
   HitDie: { at_least: 20 }
 ---
 # The experience points a monster is worth, by challenge rating. Its levels follow ChallengeRow:
-# nobody adds them, and each one counts once the monster's row reaches it. Each raises XP to its own number,
+# nobody adds them, and each one counts once the monster's row reaches it. Each raises ChallengeXP to its own number,
 # so the highest row the monster reaches wins.
 name: Experience Points
 follows: ChallengeRow
 levels:
   1:  # challenge 1/8
     sheet:
-      XP: { at_least: 25 }
+      ChallengeXP: { at_least: 25 }
   2:  # challenge 1/4
     sheet:
-      XP: { at_least: 50 }
+      ChallengeXP: { at_least: 50 }
   3:  # challenge 1/2
     sheet:
-      XP: { at_least: 100 }
+      ChallengeXP: { at_least: 100 }
   4:  # challenge 1
     sheet:
-      XP: { at_least: 200 }
+      ChallengeXP: { at_least: 200 }
   5:  # challenge 2
     sheet:
-      XP: { at_least: 450 }
+      ChallengeXP: { at_least: 450 }
   6:  # challenge 3
     sheet:
-      XP: { at_least: 700 }
+      ChallengeXP: { at_least: 700 }
   7:  # challenge 4
     sheet:
-      XP: { at_least: 1100 }
+      ChallengeXP: { at_least: 1100 }
   8:  # challenge 5
     sheet:
-      XP: { at_least: 1800 }
+      ChallengeXP: { at_least: 1800 }
   9:  # challenge 6
     sheet:
-      XP: { at_least: 2300 }
+      ChallengeXP: { at_least: 2300 }
   10:  # challenge 7
     sheet:
-      XP: { at_least: 2900 }
+      ChallengeXP: { at_least: 2900 }
   11:  # challenge 8
     sheet:
-      XP: { at_least: 3900 }
+      ChallengeXP: { at_least: 3900 }
   12:  # challenge 9
     sheet:
-      XP: { at_least: 5000 }
+      ChallengeXP: { at_least: 5000 }
   13:  # challenge 10
     sheet:
-      XP: { at_least: 5900 }
+      ChallengeXP: { at_least: 5900 }
   14:  # challenge 11
     sheet:
-      XP: { at_least: 7200 }
+      ChallengeXP: { at_least: 7200 }
   15:  # challenge 12
     sheet:
-      XP: { at_least: 8400 }
+      ChallengeXP: { at_least: 8400 }
   16:  # challenge 13
     sheet:
-      XP: { at_least: 10000 }
+      ChallengeXP: { at_least: 10000 }
   17:  # challenge 14
     sheet:
-      XP: { at_least: 11500 }
+      ChallengeXP: { at_least: 11500 }
   18:  # challenge 15
     sheet:
-      XP: { at_least: 13000 }
+      ChallengeXP: { at_least: 13000 }
   19:  # challenge 16
     sheet:
-      XP: { at_least: 15000 }
+      ChallengeXP: { at_least: 15000 }
   20:  # challenge 17
     sheet:
-      XP: { at_least: 18000 }
+      ChallengeXP: { at_least: 18000 }
   21:  # challenge 18
     sheet:
-      XP: { at_least: 20000 }
+      ChallengeXP: { at_least: 20000 }
   22:  # challenge 19
     sheet:
-      XP: { at_least: 22000 }
+      ChallengeXP: { at_least: 22000 }
   23:  # challenge 20
     sheet:
-      XP: { at_least: 25000 }
+      ChallengeXP: { at_least: 25000 }
   24:  # challenge 21
     sheet:
-      XP: { at_least: 33000 }
+      ChallengeXP: { at_least: 33000 }
   25:  # challenge 22
     sheet:
-      XP: { at_least: 41000 }
+      ChallengeXP: { at_least: 41000 }
   26:  # challenge 23
     sheet:
-      XP: { at_least: 50000 }
+      ChallengeXP: { at_least: 50000 }
   27:  # challenge 24
     sheet:
-      XP: { at_least: 62000 }
+      ChallengeXP: { at_least: 62000 }
   28:  # challenge 25
     sheet:
-      XP: { at_least: 75000 }
+      ChallengeXP: { at_least: 75000 }
   29:  # challenge 26
     sheet:
-      XP: { at_least: 90000 }
+      ChallengeXP: { at_least: 90000 }
   30:  # challenge 27
     sheet:
-      XP: { at_least: 105000 }
+      ChallengeXP: { at_least: 105000 }
   31:  # challenge 28
     sheet:
-      XP: { at_least: 120000 }
+      ChallengeXP: { at_least: 120000 }
   32:  # challenge 29
     sheet:
-      XP: { at_least: 135000 }
+      ChallengeXP: { at_least: 135000 }
   33:  # challenge 30
     sheet:
-      XP: { at_least: 155000 }
+      ChallengeXP: { at_least: 155000 }

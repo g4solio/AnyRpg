@@ -242,13 +242,25 @@ public class RogueTests
         Thief(17).FeatureNames().Should().Contain("Thief's Reflexes");
     }
 
+    // Second-Story Work: the thief climbs at its full speed, and its running jumps, long and high, go as many feet farther
+    // as its Dexterity modifier. A human of speed 30, Strength 12 (+1) and Dexterity 16 (+3) on the sheet.
     [Test]
-    public void SecondStoryWorkSaysHowFarTheJumpGoes()
+    public void SecondStoryWorkClimbsAtFullSpeedAndJumpsFarther()
     {
-        var thief = Thief(3);
-        thief.Set("Dexterity", 16);
+        var rogue = Rogue(3).With(TestRulebook.Dnd5e(), "Human");
+        rogue.Set("Strength", 11);
+        rogue.Set("Dexterity", 15);
+        rogue.Sheet["ClimbSpeed"].Should().Be(15, "half the speed, as anybody climbs");
 
-        thief.DescriptionOf("Second-Story Work").Should().EndWith("your running jump covers 3 more feet.");
+        var thief = Thief(3).With(TestRulebook.Dnd5e(), "Human");
+        thief.Set("Strength", 11);
+        thief.Set("Dexterity", 15);
+
+        thief.Sheet["ClimbSpeed"].Should().Be(30);
+        thief.Sheet["LongJump"].Should().Be(15, "12 Strength + 3 Dexterity");
+        thief.Sheet["HighJump"].Should().Be(7, "3 + 1 Strength + 3 Dexterity");
+        thief.DescriptionOf("Second-Story Work").Should().Be(
+            "Climbing costs you no extra movement: you climb at 30 feet. Your running long jump covers 15 feet, your running high jump 7.");
     }
 
     private static Character Rogue(int level)
