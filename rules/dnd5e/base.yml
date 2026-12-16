@@ -10,6 +10,8 @@ sheet:
   # Every race adds 1, and every background. A subrace adds nothing.
   Races: 0
   Backgrounds: 0
+  # Every feat adds 1. A table that plays without feats checks it: see No Feats, in feats.yml.
+  Feats: 0
 
   # Entered by the player.
   Strength: 0
@@ -18,9 +20,21 @@ sheet:
   Intelligence: 0
   Wisdom: 0
   Charisma: 0
-  # The highest Strength and Constitution can go. The Barbarian's Primal Champion raises both.
+  # The highest each score can go. The Barbarian's Primal Champion raises Strength and Constitution.
+  # An item that sets a score above 20 has to raise the maximum of that score too, or the check below fails.
   StrengthMaximum: 20
+  DexterityMaximum: 20
   ConstitutionMaximum: 20
+  IntelligenceMaximum: 20
+  WisdomMaximum: 20
+  CharismaMaximum: 20
+
+  # Entered by the player: the experience points the character has earned.
+  XP: 0
+  # The experience points the level of the character needs. Experience raises it: see experience.yml.
+  XPForLevel: 0
+  # Entered by the player while the character is exhausted, from 1 to 6: see Exhaustion, in conditions.yml.
+  ExhaustionLevel: 0
 
   # An armor raises the first to 1 while it is worn, and the shield the second while it is held.
   WearingArmor: 0
@@ -68,6 +82,14 @@ sheet:
   WisdomSave: WisdomMod + WisdomSaveProficiency * Proficiency
   CharismaSave: CharismaMod + CharismaSaveProficiency * Proficiency
 
+  # Ability checks that use no skill, like Strength to break down a door.
+  StrengthCheck: StrengthMod
+  DexterityCheck: DexterityMod
+  ConstitutionCheck: ConstitutionMod
+  IntelligenceCheck: IntelligenceMod
+  WisdomCheck: WisdomMod
+  CharismaCheck: CharismaMod
+
   # Skills. Proficiency: 0 none, 1 proficient, 2 expertise.
   AcrobaticsProficiency: 0
   AnimalHandlingProficiency: 0
@@ -107,24 +129,35 @@ sheet:
   Stealth: DexterityMod + StealthProficiency * Proficiency
   Survival: WisdomMod + SurvivalProficiency * Proficiency
 
+  # A check made without a roll: 10, and what the check adds.
   PassivePerception: 10 + Perception
+  PassiveInvestigation: 10 + Investigation
+  PassiveInsight: 10 + Insight
+
+  # In pounds. Pushing or dragging more than it can carry drops the speed to 5 feet.
+  # A Tiny creature carries half, and a Large one twice as much; no race here is either.
+  CarryingCapacity: 15 * Strength
+  PushDragLift: 30 * Strength
 
 # What the rules ask of every character. The sheet lists the checks that do not hold.
 checks:
   Strength is at most 20: Strength <= StrengthMaximum
-  Dexterity is at most 20: Dexterity <= 20
+  Dexterity is at most 20: Dexterity <= DexterityMaximum
   Constitution is at most 20: Constitution <= ConstitutionMaximum
-  Intelligence is at most 20: Intelligence <= 20
-  Wisdom is at most 20: Wisdom <= 20
-  Charisma is at most 20: Charisma <= 20
+  Intelligence is at most 20: Intelligence <= IntelligenceMaximum
+  Wisdom is at most 20: Wisdom <= WisdomMaximum
+  Charisma is at most 20: Charisma <= CharismaMaximum
   # The choice below picks one, but a layer can also be added to a character without being picked.
   No more than one first class: FirstClasses <= 1
   # Nothing asks for a race or a background, so a character can have none.
   No more than one race: Races <= 1
   No more than one background: Backgrounds <= 1
+  Exhaustion has six levels: ExhaustionLevel <= 6
 
 # How a weapon attack is worked out, and the unarmed strike: see equipment/weapons.yml.
-brings: Weapon Attacks
+# The hit dice of each class, the experience each level needs and the six levels of exhaustion:
+# see hit-dice.yml, experience.yml and conditions.yml.
+brings: [Weapon Attacks, Hit Dice, Experience, Exhaustion]
 
 # The class a character starts with gives more than a class it takes later:
 # the whole hit die, the saving throws, the skills. Each class says what, in a layer of this group.

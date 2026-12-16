@@ -47,6 +47,8 @@ Values
 Features
   Unarmed Strike (Weapon Attacks)
     +6 to hit, 5 bludgeoning damage.
+  Hit Dice (Hit Dice)
+    You have 4, one for each level. On a short rest you can spend any you have left: roll each one and add +3, and regain that many hit points. A long rest gives back spent ones, up to 2.
   Proficiencies (Fighter as first class)
     All armor and shields. Simple and martial weapons.
   ...

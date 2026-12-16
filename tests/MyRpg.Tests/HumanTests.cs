@@ -17,7 +17,8 @@ public class HumanTests
         Abilities.Select(ability => human.Sheet[ability]).Should().AllBeEquivalentTo(11, "10 + 1 to every ability");
         human.Sheet["Speed"].Should().Be(30);
         human.Sheet["Darkvision"].Should().Be(0);
-        human.OpenChoices.Select(choice => choice.Name).Should().Equal(["First Class"], "a human has no subrace to pick");
+        human.OpenChoices.Select(choice => choice.Name)
+            .Should().Equal(["First Class", "Extra Language"], "a human has no subrace to pick, only a language");
     }
 
     [Test]
