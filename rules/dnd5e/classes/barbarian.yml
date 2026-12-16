@@ -6,6 +6,8 @@ name: Barbarian as first class
 groups: First Class
 # The class a character starts with is one it has the first level of.
 requires: Barbarian 1
+# The light and medium armor. A class taken later gives the shield only.
+brings: [Light Armor Proficiency, Medium Armor Proficiency]
 sheet:
   FirstClasses: 1
   # The whole d12 at first level, in place of the 7 of any other level.
@@ -29,8 +31,8 @@ name: Barbarian
 counts: [Level, BarbarianLevel]
 levels:
   1:
-    # The weapon proficiencies, which the class gives also when it is taken later.
-    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency]
+    # The weapons and the shield, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency, Shield Proficiency]
     sheet:
       Classes: 1
       # Hit die d12: 7 (the fixed value) for each level.

@@ -32,8 +32,8 @@ name: Ranger
 counts: [Level, RangerLevel]
 levels:
   1:
-    # The weapon proficiencies, which the class gives also when it is taken later.
-    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency]
+    # The weapons, the light and medium armor and the shield, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency, Light Armor Proficiency, Medium Armor Proficiency, Shield Proficiency]
     sheet:
       Classes: 1
       # Hit die d10: 6 (the fixed value) for each level.

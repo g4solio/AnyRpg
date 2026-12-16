@@ -1,0 +1,748 @@
+# The adventuring gear of the System Reference Document 5.1, with the spellcasting focuses of its table.
+# Each is a layer the character has while it carries it, and it stacks: a character can carry more than one.
+# Descriptions are short summaries, not the original wording.
+#
+# What an item is goes under about: what it costs and weighs, what it holds, how long it burns.
+# What the character can do with it is a feature. An item the table gives no weight has none here.
+#
+# An item thrown is used as an improvised weapon: Dexterity, and no proficiency.
+#
+# Left out of the table: the ammunition, which comes by the score and is used up, and the potion of healing,
+# a magic item.
+
+name: Abacus
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 2 lb
+---
+name: Acid
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 25 gp a vial
+  Weight: 1 lb
+features:
+  Acid: "{signed(DexterityMod)} to hit, 2d6 acid damage. As an action, splash it on a creature within 5 feet, or throw it as far as 20 feet."
+---
+name: Alchemist's Fire
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 50 gp a flask
+  Weight: 1 lb
+features:
+  Alchemist's Fire: "{signed(DexterityMod)} to hit. As an action, throw it as far as 20 feet: a target it hits burns for 1d4 fire damage when each of its turns starts, until a creature spends its action on a DC 10 Dexterity check to put the fire out."
+---
+name: Antitoxin
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 50 gp a vial
+features:
+  Antitoxin: Drink it to have advantage on saving throws against poison for 1 hour. It does nothing for an undead or a construct.
+---
+name: Backpack
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 5 lb
+  Holds: 1 cubic foot or 30 pounds, and more strapped outside
+---
+name: Ball Bearings
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp a bag of 1,000
+  Weight: 2 lb
+features:
+  Ball Bearings: As an action, spill them over a 10-foot square. A creature that crosses it makes a DC 10 Dexterity saving throw or falls prone, unless it moves at half speed.
+---
+name: Barrel
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 70 lb
+  Holds: 40 gallons of liquid or 4 cubic feet
+---
+name: Basket
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 4 sp
+  Weight: 2 lb
+  Holds: 2 cubic feet or 40 pounds
+---
+name: Bedroll
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 7 lb
+---
+name: Bell
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp
+---
+name: Blanket
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 sp
+  Weight: 3 lb
+---
+name: Block and Tackle
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 5 lb
+features:
+  Block and Tackle: With its pulleys you hoist up to {120 * Strength} pounds, four times what you can lift.
+---
+name: Book
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 25 gp
+  Weight: 5 lb
+---
+name: Glass Bottle
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 2 lb
+  Holds: 1 1/2 pints of liquid
+---
+name: Bucket
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 cp
+  Weight: 2 lb
+  Holds: 3 gallons of liquid or 1/2 cubic foot
+---
+name: Caltrops
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp a bag of 20
+  Weight: 2 lb
+features:
+  Caltrops: As an action, spread them over a 5-foot square. A creature that enters it makes a DC 15 Dexterity saving throw or stops moving this turn, takes 1 piercing damage, and moves 10 feet slower until it regains a hit point. Moving at half speed avoids them.
+---
+name: Candle
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 cp
+  Light: bright 5 feet around, dim 5 feet more, for 1 hour
+---
+name: Crossbow Bolt Case
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 1 lb
+  Holds: 20 crossbow bolts
+---
+name: Map or Scroll Case
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 1 lb
+  Holds: 10 sheets of paper or 5 of parchment, rolled up
+---
+name: Chain
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 gp for 10 feet
+  Weight: 10 lb
+  Breaks: with 10 hit points of damage, or a DC 20 Strength check
+---
+name: Chalk
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 cp a piece
+---
+name: Chest
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 25 lb
+  Holds: 12 cubic feet or 300 pounds
+---
+name: Climber's Kit
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 25 gp
+  Weight: 12 lb
+features:
+  Climber's Kit: As an action, anchor yourself. You then fall no more than 25 feet from the anchor, and climb no farther than 25 feet from it until you undo it.
+---
+name: Common Clothes
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 sp
+  Weight: 3 lb
+---
+name: Costume
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 4 lb
+---
+name: Fine Clothes
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 15 gp
+  Weight: 6 lb
+---
+name: Traveler's Clothes
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 4 lb
+---
+name: Component Pouch
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 25 gp
+  Weight: 2 lb
+  Holds: the material components of your spells, all but those with a cost
+---
+name: Crowbar
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 5 lb
+features:
+  Crowbar: You have advantage on Strength checks where its leverage helps.
+---
+name: Fishing Tackle
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 4 lb
+---
+name: Flask or Tankard
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 cp
+  Weight: 1 lb
+  Holds: 1 pint of liquid
+---
+name: Grappling Hook
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 4 lb
+---
+name: Hammer
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 3 lb
+---
+name: Sledgehammer
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 10 lb
+---
+name: Healer's Kit
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 3 lb
+  Uses: 10
+features:
+  Healer's Kit: As an action, spend one use to stabilize a creature at 0 hit points, without a Wisdom (Medicine) check.
+---
+name: Holy Water
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 25 gp a flask
+  Weight: 1 lb
+  Made: by a cleric or a paladin, in a ritual of 1 hour, with 25 gp of powdered silver and a spell slot of level 1
+features:
+  Holy Water: "{signed(DexterityMod)} to hit, 2d6 radiant damage to a fiend or an undead. As an action, splash it on a creature within 5 feet, or throw it as far as 20 feet."
+---
+name: Hourglass
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 25 gp
+  Weight: 1 lb
+---
+name: Hunting Trap
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 25 lb
+features:
+  Hunting Trap: As an action, set it. A creature that steps on it makes a DC 13 Dexterity saving throw or takes 1d4 piercing damage and is held by its chain. A creature within reach can spend its action on a DC 13 Strength check to free it, and each one failed deals it 1 more piercing damage.
+---
+name: Ink
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 10 gp a 1-ounce bottle
+---
+name: Ink Pen
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 cp
+---
+name: Jug or Pitcher
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 cp
+  Weight: 4 lb
+  Holds: 1 gallon of liquid
+---
+name: 10-Foot Ladder
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 sp
+  Weight: 25 lb
+---
+name: Lamp
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 sp
+  Weight: 1 lb
+  Light: bright 15 feet around, dim 30 feet more
+  Burns: 6 hours on a flask of oil
+---
+name: Bullseye Lantern
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 10 gp
+  Weight: 2 lb
+  Light: bright in a cone of 60 feet, dim 60 feet more
+  Burns: 6 hours on a flask of oil
+---
+name: Hooded Lantern
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 2 lb
+  Light: bright 30 feet around, dim 30 feet more; with the hood down, as an action, dim 5 feet
+  Burns: 6 hours on a flask of oil
+---
+name: Lock
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 10 gp
+  Weight: 1 lb
+  Opens: with its key, or by someone proficient with thieves' tools, with a DC 15 Dexterity check
+---
+name: Magnifying Glass
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 100 gp
+features:
+  Magnifying Glass: You have advantage on checks to appraise or inspect a small or detailed item. In bright sunlight it lights tinder in about 5 minutes.
+---
+name: Manacles
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 6 lb
+  Binds: a Small or Medium creature, who escapes with a DC 20 Dexterity check or breaks them with a DC 20 Strength check
+  Opens: with its key, or by someone proficient with thieves' tools, with a DC 15 Dexterity check
+  Breaks: with 15 hit points of damage
+---
+name: Mess Kit
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 sp
+  Weight: 1 lb
+---
+name: Steel Mirror
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 1/2 lb
+---
+name: Oil
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 sp a flask
+  Weight: 1 lb
+  Burns: 6 hours in a lamp or a lantern
+features:
+  Oil: "{signed(DexterityMod)} to hit. As an action, splash it on a creature within 5 feet, or throw it as far as 20 feet: the target takes 5 more fire damage from the next fire that hurts it within a minute. Poured on a 5-foot square of level ground and lit, it burns for 2 rounds: a creature that enters it or ends its turn there takes 5 fire damage."
+---
+name: Paper
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 sp a sheet
+---
+name: Parchment
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 sp a sheet
+---
+name: Perfume
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 gp a vial
+---
+name: Miner's Pick
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 10 lb
+---
+name: Piton
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 cp
+  Weight: 1/4 lb
+---
+name: Basic Poison
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 100 gp a vial
+features:
+  Basic Poison: As an action, coat a weapon that slashes or pierces, or three pieces of ammunition at most. For 1 minute, a creature it hits makes a DC 10 Constitution saving throw or takes 1d4 poison damage.
+---
+name: 10-Foot Pole
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 cp
+  Weight: 7 lb
+---
+name: Iron Pot
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 10 lb
+  Holds: 1 gallon of liquid
+---
+name: Pouch
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 sp
+  Weight: 1 lb
+  Holds: 1/5 cubic foot or 6 pounds, like 20 sling bullets or 50 blowgun needles
+---
+name: Quiver
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 1 lb
+  Holds: 20 arrows
+---
+name: Portable Ram
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 4 gp
+  Weight: 35 lb
+features:
+  Portable Ram: You have +4 on the Strength check to break down a door with it, and advantage too while another creature helps you.
+---
+name: Rations
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 sp a day
+  Weight: 2 lb
+---
+name: Robes
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 4 lb
+---
+name: Hempen Rope
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp for 50 feet
+  Weight: 10 lb
+  Breaks: with 2 hit points of damage, or a DC 17 Strength check
+---
+name: Silk Rope
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 10 gp for 50 feet
+  Weight: 5 lb
+  Breaks: with 2 hit points of damage, or a DC 17 Strength check
+---
+name: Sack
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 cp
+  Weight: 1/2 lb
+  Holds: 1 cubic foot or 30 pounds
+---
+name: Merchant's Scale
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 3 lb
+  Weighs: small things, up to 2 pounds
+---
+name: Sealing Wax
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 sp
+---
+name: Shovel
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 5 lb
+---
+name: Signal Whistle
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 cp
+---
+name: Signet Ring
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 gp
+---
+name: Soap
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 cp
+---
+name: Spellbook
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 50 gp
+  Weight: 3 lb
+  Holds: the spells of a wizard, on 100 pages of vellum
+---
+name: Iron Spikes
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp for 10
+  Weight: 5 lb
+---
+name: Spyglass
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1,000 gp
+  Weight: 1 lb
+  Shows: things twice as big
+---
+name: Two-Person Tent
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 20 lb
+  Sleeps: two
+---
+name: Tinderbox
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 5 sp
+  Weight: 1 lb
+  Lights: a torch, or other fuel in the open, as an action; any other fire in 1 minute
+---
+name: Torch
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 cp
+  Weight: 1 lb
+  Light: bright 20 feet around, dim 20 feet more, for 1 hour
+  Burning: a melee attack that hits with it deals 1 fire damage
+---
+name: Vial
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 gp
+  Holds: 4 ounces of liquid
+---
+name: Waterskin
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 2 sp
+  Weight: 5 lb when full
+  Holds: 4 pints of liquid
+---
+name: Whetstone
+groups: Adventuring Gear
+stacks: true
+about:
+  Cost: 1 cp
+  Weight: 1 lb
+---
+# Arcane Focus: a spellcasting focus.
+name: Crystal
+groups: [Adventuring Gear, Arcane Focus]
+stacks: true
+about:
+  Cost: 10 gp
+  Weight: 1 lb
+features:
+  Spellcasting Focus: A sorcerer, a warlock or a wizard can cast through it in place of the material components that have no cost.
+---
+name: Orb
+groups: [Adventuring Gear, Arcane Focus]
+stacks: true
+about:
+  Cost: 20 gp
+  Weight: 3 lb
+features:
+  Spellcasting Focus: A sorcerer, a warlock or a wizard can cast through it in place of the material components that have no cost.
+---
+name: Rod
+groups: [Adventuring Gear, Arcane Focus]
+stacks: true
+about:
+  Cost: 10 gp
+  Weight: 2 lb
+features:
+  Spellcasting Focus: A sorcerer, a warlock or a wizard can cast through it in place of the material components that have no cost.
+---
+name: Staff
+groups: [Adventuring Gear, Arcane Focus]
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 4 lb
+features:
+  Spellcasting Focus: A sorcerer, a warlock or a wizard can cast through it in place of the material components that have no cost.
+---
+name: Wand
+groups: [Adventuring Gear, Arcane Focus]
+stacks: true
+about:
+  Cost: 10 gp
+  Weight: 1 lb
+features:
+  Spellcasting Focus: A sorcerer, a warlock or a wizard can cast through it in place of the material components that have no cost.
+---
+# Druidic Focus: a spellcasting focus.
+name: Sprig of Mistletoe
+groups: [Adventuring Gear, Druidic Focus]
+stacks: true
+about:
+  Cost: 1 gp
+features:
+  Spellcasting Focus: A druid can cast through it in place of the material components that have no cost.
+---
+name: Totem
+groups: [Adventuring Gear, Druidic Focus]
+stacks: true
+about:
+  Cost: 1 gp
+features:
+  Spellcasting Focus: A druid can cast through it in place of the material components that have no cost.
+---
+name: Wooden Staff
+groups: [Adventuring Gear, Druidic Focus]
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 4 lb
+features:
+  Spellcasting Focus: A druid can cast through it in place of the material components that have no cost.
+---
+name: Yew Wand
+groups: [Adventuring Gear, Druidic Focus]
+stacks: true
+about:
+  Cost: 10 gp
+  Weight: 1 lb
+features:
+  Spellcasting Focus: A druid can cast through it in place of the material components that have no cost.
+---
+# Holy Symbol: a spellcasting focus.
+name: Amulet
+groups: [Adventuring Gear, Holy Symbol]
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 1 lb
+features:
+  Spellcasting Focus: A cleric or a paladin can cast through it in place of the material components that have no cost, holding it, wearing it in sight, or bearing it on a shield.
+---
+name: Emblem
+groups: [Adventuring Gear, Holy Symbol]
+stacks: true
+about:
+  Cost: 5 gp
+features:
+  Spellcasting Focus: A cleric or a paladin can cast through it in place of the material components that have no cost, holding it, wearing it in sight, or bearing it on a shield.
+---
+name: Reliquary
+groups: [Adventuring Gear, Holy Symbol]
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 2 lb
+features:
+  Spellcasting Focus: A cleric or a paladin can cast through it in place of the material components that have no cost, holding it, wearing it in sight, or bearing it on a shield.

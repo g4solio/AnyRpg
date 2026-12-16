@@ -31,8 +31,8 @@ public class GnomeTests
         gnome.Choose(subrace, rules.Layer("Rock Gnome"));
 
         gnome.Sheet["Constitution"].Should().Be(13, "12 + 1");
-        gnome.FeatureNames().Should().Contain(["Artificer's Lore", "Tinker", "Tinker's Tools"]);
-        gnome.Sheet.Features.Single(feature => feature.Name == "Tinker's Tools").Source.Should().Be("Tinker's Tools Proficiency");
+        gnome.FeatureNames().Should().Contain(["Artificer's Lore", "Tinker"]);
+        gnome.Sheet["TinkersToolsProficiency"].Should().Be(1, "the Rock Gnome brings Tinker's Tools Proficiency");
         gnome.Sheet.Explain("Constitution").Last().Source.Should().Be("Gnome: Rock Gnome");
     }
 }

@@ -32,8 +32,8 @@ name: Warlock
 counts: [Level, WarlockLevel]
 levels:
   1:
-    # The weapon proficiencies, which the class gives also when it is taken later.
-    brings: Simple Weapon Proficiency
+    # The simple weapons and light armor, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Light Armor Proficiency]
     sheet:
       Classes: 1
       # Hit die d8: 5 (the fixed value) for each level.

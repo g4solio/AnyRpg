@@ -1,0 +1,68 @@
+# The lifestyles of the System Reference Document 5.1: how a character lives between adventures, and what it pays
+# for each day of it: lodging, food and drink, and the care of its equipment. Descriptions are short summaries,
+# not the original wording.
+# Each is a layer the character has while it lives so, and adds 1 to Lifestyles: one at a time.
+#
+# The prices of single meals, nights at an inn and services are no layers: a character pays them, and has nothing after.
+name: Wretched Lifestyle
+groups: Lifestyle
+about:
+  Cost: nothing
+sheet:
+  Lifestyles: 1
+features:
+  Wretched Lifestyle: You have no home and shelter where you can, among violence, disease and hunger. Most people do not notice you.
+---
+name: Squalid Lifestyle
+groups: Lifestyle
+about:
+  Cost: 1 sp a day
+sheet:
+  Lifestyles: 1
+features:
+  Squalid Lifestyle: You live in a leaking stable or a hut of mud, among disease and misfortune, with few protections of the law.
+---
+name: Poor Lifestyle
+groups: Lifestyle
+about:
+  Cost: 2 sp a day
+sheet:
+  Lifestyles: 1
+features:
+  Poor Lifestyle: Plain food, a room in a flophouse and worn clothes. The law protects you a little, but crime and disease are near.
+---
+name: Modest Lifestyle
+groups: Lifestyle
+about:
+  Cost: 1 gp a day
+sheet:
+  Lifestyles: 1
+features:
+  Modest Lifestyle: A clean, plain room in an old quarter of town. You do not go hungry, and you keep your equipment in repair.
+---
+name: Comfortable Lifestyle
+groups: Lifestyle
+about:
+  Cost: 2 gp a day
+sheet:
+  Lifestyles: 1
+features:
+  Comfortable Lifestyle: A small cottage, or a room of your own at a good inn, and nicer clothes. You mix with merchants, crafters and officers.
+---
+name: Wealthy Lifestyle
+groups: Lifestyle
+about:
+  Cost: 4 gp a day
+sheet:
+  Lifestyles: 1
+features:
+  Wealthy Lifestyle: A large house in a good quarter, or rooms at a fine inn, with a few servants. You live like a rich merchant.
+---
+name: Aristocratic Lifestyle
+groups: Lifestyle
+about:
+  Cost: 10 gp a day at least
+sheet:
+  Lifestyles: 1
+features:
+  Aristocratic Lifestyle: The finest lodgings, food and tailors, and servants for all you need. You move among the powerful, and their plots.

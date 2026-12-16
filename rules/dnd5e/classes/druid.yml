@@ -6,8 +6,9 @@ name: Druid as first class
 groups: First Class
 # The class a character starts with is one it has the first level of.
 requires: Druid 1
-# The weapon proficiencies. A class taken later gives none.
+# The weapons and the herbalism kit. A class taken later gives neither.
 brings:
+  - Herbalism Kit Proficiency
   - Club Proficiency
   - Dagger Proficiency
   - Dart Proficiency
@@ -44,7 +45,8 @@ name: Druid
 counts: [Level, DruidLevel, CasterLevel]
 levels:
   1:
-    brings: Spell Slots
+    # The light and medium armor and the shield, which the class gives also when it is taken later.
+    brings: [Spell Slots, Light Armor Proficiency, Medium Armor Proficiency, Shield Proficiency]
     sheet:
       Classes: 1
       # The classes that cast with the slots of the table. A class that counts half its levels reads it.

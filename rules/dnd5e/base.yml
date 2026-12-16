@@ -154,10 +154,10 @@ checks:
   No more than one background: Backgrounds <= 1
   Exhaustion has six levels: ExhaustionLevel <= 6
 
-# How a weapon attack is worked out, and the unarmed strike: see equipment/weapons.yml.
+# How a weapon attack is worked out, and what every character has of the equipment rules: see equipment/.
 # The hit dice of each class, the experience each level needs and the six levels of exhaustion:
 # see hit-dice.yml, experience.yml and conditions.yml.
-brings: [Weapon Attacks, Hit Dice, Experience, Exhaustion]
+brings: [Weapon Attacks, Equipment, Hit Dice, Experience, Exhaustion]
 
 # The class a character starts with gives more than a class it takes later:
 # the whole hit die, the saving throws, the skills. Each class says what, in a layer of this group.

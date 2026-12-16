@@ -37,5 +37,7 @@ features:
 ---
 name: Two-Weapon Fighting Style
 groups: Fighting Style
+sheet:
+  TwoWeaponFighting: { at_least: 1 }
 features:
   Two-Weapon Fighting: You add your ability modifier to the damage of the attack you make with your second weapon.

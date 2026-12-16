@@ -6,6 +6,8 @@ name: Paladin as first class
 groups: First Class
 # The class a character starts with is one it has the first level of.
 requires: Paladin 1
+# Heavy armor. A class taken later gives the light and medium armor and the shield only.
+brings: Heavy Armor Proficiency
 sheet:
   FirstClasses: 1
   # The whole d10 at first level, in place of the 6 of any other level.
@@ -30,8 +32,8 @@ name: Paladin
 counts: [Level, PaladinLevel]
 levels:
   1:
-    # The weapon proficiencies, which the class gives also when it is taken later.
-    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency]
+    # The weapons, the light and medium armor and the shield, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency, Light Armor Proficiency, Medium Armor Proficiency, Shield Proficiency]
     sheet:
       Classes: 1
       # Hit die d10: 6 (the fixed value) for each level.
