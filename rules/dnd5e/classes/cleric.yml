@@ -44,7 +44,8 @@ levels:
       ClericCantrips: { at_least: 3 }
     checks:
       Cleric with another class needs Wisdom 13: Classes <= 1 or Wisdom >= 13
-    # The cleric spell list, which Spells offers.
+    # The cleric spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the cleric level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
     adds_to:
       Cleric Spell List: 1st-Level Cleric Spell
     choose:
@@ -72,6 +73,8 @@ levels:
 
   3:
     requires: Cleric 2
+    adds_to:
+      Cleric Spell List: 2nd-Level Cleric Spell
 
   4:
     requires: Cleric 3
@@ -91,6 +94,8 @@ levels:
     sheet:
       # The challenge rating up to which a turned undead is destroyed. 0.5 is the 1/2 of the rules.
       DestroyUndeadCR: { at_least: 0.5 }
+    adds_to:
+      Cleric Spell List: 3rd-Level Cleric Spell
     features:
       Destroy Undead: An undead that fails its saving throw against your Turn Undead is destroyed, if its challenge rating is {if(DestroyUndeadCR < 1, '1/2', DestroyUndeadCR)} or lower.
 
@@ -101,6 +106,8 @@ levels:
 
   7:
     requires: Cleric 6
+    adds_to:
+      Cleric Spell List: 4th-Level Cleric Spell
 
   8:
     requires: Cleric 7
@@ -117,6 +124,8 @@ levels:
 
   9:
     requires: Cleric 8
+    adds_to:
+      Cleric Spell List: 5th-Level Cleric Spell
 
   10:
     requires: Cleric 9
@@ -131,6 +140,8 @@ levels:
     requires: Cleric 10
     sheet:
       DestroyUndeadCR: { at_least: 2 }
+    adds_to:
+      Cleric Spell List: 6th-Level Cleric Spell
 
   12:
     requires: Cleric 11
@@ -145,6 +156,8 @@ levels:
 
   13:
     requires: Cleric 12
+    adds_to:
+      Cleric Spell List: 7th-Level Cleric Spell
 
   14:
     requires: Cleric 13
@@ -153,6 +166,8 @@ levels:
 
   15:
     requires: Cleric 14
+    adds_to:
+      Cleric Spell List: 8th-Level Cleric Spell
 
   16:
     requires: Cleric 15
@@ -169,6 +184,8 @@ levels:
     requires: Cleric 16
     sheet:
       DestroyUndeadCR: { at_least: 4 }
+    adds_to:
+      Cleric Spell List: 9th-Level Cleric Spell
 
   18:
     requires: Cleric 17

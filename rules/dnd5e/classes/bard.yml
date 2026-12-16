@@ -48,7 +48,8 @@ levels:
       BardicInspirationUses: max(1, CharismaMod)
     checks:
       Bard with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
-    # The bard spell list, which Spells offers.
+    # The bard spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the bard level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
     adds_to:
       Bard Spell List: 1st-Level Bard Spell
     choose:
@@ -96,6 +97,8 @@ levels:
     requires: Bard 2
     sheet:
       BardSpellsKnown: { at_least: 6 }
+    adds_to:
+      Bard Spell List: 2nd-Level Bard Spell
     choose:
       Bard College:
         pick: 1
@@ -126,6 +129,8 @@ levels:
     sheet:
       BardSpellsKnown: { at_least: 8 }
       BardicInspirationDie: { at_least: 8 }
+    adds_to:
+      Bard Spell List: 3rd-Level Bard Spell
     features:
       Font of Inspiration: You regain all uses of Bardic Inspiration after a short rest too.
 
@@ -140,6 +145,8 @@ levels:
     requires: Bard 6
     sheet:
       BardSpellsKnown: { at_least: 10 }
+    adds_to:
+      Bard Spell List: 4th-Level Bard Spell
 
   8:
     requires: Bard 7
@@ -159,6 +166,8 @@ levels:
     sheet:
       BardSpellsKnown: { at_least: 12 }
       SongOfRestDie: { at_least: 8 }
+    adds_to:
+      Bard Spell List: 5th-Level Bard Spell
 
   10:
     requires: Bard 9
@@ -178,6 +187,8 @@ levels:
     requires: Bard 10
     sheet:
       BardSpellsKnown: { at_least: 15 }
+    adds_to:
+      Bard Spell List: 6th-Level Bard Spell
 
   12:
     requires: Bard 11
@@ -195,6 +206,8 @@ levels:
     sheet:
       BardSpellsKnown: { at_least: 16 }
       SongOfRestDie: { at_least: 10 }
+    adds_to:
+      Bard Spell List: 7th-Level Bard Spell
 
   14:
     requires: Bard 13
@@ -206,6 +219,8 @@ levels:
     sheet:
       BardSpellsKnown: { at_least: 19 }
       BardicInspirationDie: { at_least: 12 }
+    adds_to:
+      Bard Spell List: 8th-Level Bard Spell
 
   16:
     requires: Bard 15
@@ -223,6 +238,8 @@ levels:
     sheet:
       BardSpellsKnown: { at_least: 20 }
       SongOfRestDie: { at_least: 12 }
+    adds_to:
+      Bard Spell List: 9th-Level Bard Spell
 
   18:
     requires: Bard 17

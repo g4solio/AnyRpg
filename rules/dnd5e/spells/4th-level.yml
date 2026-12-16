@@ -1,0 +1,377 @@
+# The spells of level 4 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feature texts are short summaries, not the original wording.
+# A spell is in the groups of the class lists it is on, from 4th-Level Bard Spell to 4th-Level Wizard Spell.
+# Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
+# A ritual says so in its school, concentration in its duration.
+# Its text names no save DC and no attack bonus: the class that gives it casts it with its own ability.
+name: Arcane Eye
+groups: [4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Divination
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a bit of bat fur)
+  Duration: Concentration, up to 1 hour
+features:
+  Arcane Eye: An invisible eye of magic appears in range and floats there until the spell ends. You see in your mind what it sees, in every direction at once, with darkvision to 30 feet. As an action you move it up to 30 feet, and it can go as far from you as you like, but not to another plane. A solid barrier stops it, though it slips through any gap 1 inch wide.
+---
+name: Banishment
+groups: [4th-Level Cleric Spell, 4th-Level Paladin Spell, 4th-Level Sorcerer Spell, 4th-Level Warlock Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Abjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (an item the target finds distasteful)
+  Duration: Concentration, up to 1 minute
+features:
+  Banishment: A creature you can see in range makes a Charisma saving throw, and on a failure you banish it. One native to your current plane is held, incapacitated, in a harmless demiplane, and reappears in the space it left, or the nearest free one, when the spell ends. One from another plane is sent back to its home plane, and comes back the same way only if the spell ends early, before its full minute is up. Each slot level above 4th adds one more creature.
+---
+name: Black Tentacles
+groups: [4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 90 feet
+  Components: V, S, M (a piece of tentacle from a giant octopus or a giant squid)
+  Duration: Concentration, up to 1 minute
+features:
+  Black Tentacles: Black tentacles writhe across a 20-foot square of ground you can see in range, making it difficult terrain until the spell ends. Each time a creature enters it for the first time on a turn, or starts its turn there, it makes a Dexterity saving throw, and on a failure takes 3d6 bludgeoning damage and is restrained by them until the spell ends. A creature already restrained when its turn starts there takes 3d6 bludgeoning damage regardless. As its action, a restrained creature can try to break free with its pick of a Strength or Dexterity check against your spell save DC.
+---
+name: Blight
+groups: [4th-Level Druid Spell, 4th-Level Sorcerer Spell, 4th-Level Warlock Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Necromancy
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Blight: Necromantic energy drains a creature you pick and can see in range, which makes a Constitution saving throw, and takes 8d8 necrotic damage on a failure or half as much on a success. Undead and constructs are not affected. A plant creature or a magic plant saves with disadvantage and takes the most damage the dice can roll, and a plant that is neither magic nor a creature, like a tree or a bush, withers and dies with no saving throw. Each slot level above 4th adds 1d8.
+---
+name: Compulsion
+groups: [4th-Level Bard Spell]
+about:
+  Level: 4
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Compulsion: Creatures of your choice in range that you can see and that can hear you make a Wisdom saving throw, and one that cannot be charmed succeeds. Until the spell ends, as a bonus action on each of your turns you name a horizontal direction, and on its next turn each creature that failed moves as far as it can that way, after taking its action if it likes. It need not walk into a plainly deadly hazard like a fire or a pit, but it still draws opportunity attacks along the way. After that move it saves again, and the effect ends for it on a success.
+---
+name: Confusion
+groups: [4th-Level Bard Spell, 4th-Level Druid Spell, 4th-Level Sorcerer Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 90 feet
+  Components: V, S, M (three nut shells)
+  Duration: Concentration, up to 1 minute
+features:
+  Confusion: Each creature in a sphere with a radius of 10 feet, centered on a point in range, makes a Wisdom saving throw. One that fails cannot take reactions, and when each of its turns begins it rolls a d10. On 1 it spends all its movement going in a random direction and takes no action, on 2 to 6 it stays put and does nothing, on 7 or 8 its action is a melee attack on a random creature within its reach, or it does nothing if none is there, and on 9 or 10 it moves and acts as it likes. When each of its turns ends it saves again, and the effect ends for it on a success. Each slot level above 4th adds 5 feet to the radius.
+---
+name: Conjure Minor Elementals
+groups: [4th-Level Druid Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Conjuration
+  Casting Time: 1 minute
+  Range: 90 feet
+  Components: V, S
+  Duration: Concentration, up to 1 hour
+features:
+  Conjure Minor Elementals: You call up elementals in free spaces you can see in range, picking either one of challenge rating 2 or lower, two of 1 or lower, four of 1/2 or lower, or eight of 1/4 or lower. They are friendly to you and your allies, share one initiative roll and take their own turns, and follow the orders you speak with no action from you. With no orders they only defend themselves. Each one vanishes when it drops to 0 hit points or the spell ends, and the DM has their statistics. A slot of 6th level doubles their number, and one of 8th level triples it.
+---
+name: Conjure Woodland Beings
+groups: [4th-Level Druid Spell, 4th-Level Ranger Spell]
+about:
+  Level: 4
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (one holly berry for each creature summoned)
+  Duration: Concentration, up to 1 hour
+features:
+  Conjure Woodland Beings: You call up fey creatures in free spaces you can see in range, picking either one of challenge rating 2 or lower, two of 1 or lower, four of 1/2 or lower, or eight of 1/4 or lower. They are friendly to you and your allies, share one initiative roll and take their own turns, and follow the orders you speak with no action from you. With no orders they only defend themselves. Each one vanishes when it drops to 0 hit points or the spell ends, and the DM has their statistics. A slot of 6th level doubles their number, and one of 8th level triples it.
+---
+name: Control Water
+groups: [4th-Level Cleric Spell, 4th-Level Druid Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 300 feet
+  Components: V, S, M (a drop of water and a pinch of dust)
+  Duration: Concentration, up to 10 minutes
+features:
+  Control Water: Until the spell ends you control the freestanding water in a cube in range, as large as 100 feet on each side. You pick one effect when you cast it, and as an action on your turn you repeat it or switch to another. Flood raises standing water by up to 20 feet, spilling over any shore, or on a large body of water sends a 20-foot wave across the area at the start of each of your turns, which carries Huge or smaller vehicles along and has a 25 percent chance to capsize each one it hits. Part Water opens a trench across the area between two walls of water. Redirect Flow makes flowing water in the area run the way you choose, even up walls. Whirlpool needs water at least 50 feet across and 25 feet deep, and makes a vortex that pulls each creature and object in the water within 25 feet of it 10 feet closer. A creature that goes into the vortex for the first time on a turn, or starts its turn in it, makes a Strength saving throw, and on a failure takes 2d8 bludgeoning damage and is trapped in it until the spell ends, or on a success takes half as much and is not trapped. Swimming away from it takes a Strength (Athletics) check against your spell save DC, which a trapped creature makes as its action and with disadvantage, and an object takes 2d8 bludgeoning damage each round it stays in the vortex.
+---
+name: Death Ward
+groups: [4th-Level Cleric Spell, 4th-Level Paladin Spell]
+about:
+  Level: 4
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: 8 hours
+features:
+  Death Ward: The first time damage would drop the creature you touch to 0 hit points, it drops to 1 hit point instead, and the spell ends. If an effect that would kill it outright without dealing damage strikes it while the spell lasts, the effect does nothing to it, and the spell ends.
+---
+name: Dimension Door
+groups: [4th-Level Bard Spell, 4th-Level Sorcerer Spell, 4th-Level Warlock Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 500 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Dimension Door: You teleport to exactly the spot in range you want, one you can see, picture, or describe by distance and direction, like 300 feet north and 50 feet up. You bring what you can carry, and one willing creature no bigger than you that is within 5 feet of you, with what it can carry. If a creature or an object already fills the spot, you and anyone who came along each take 4d6 force damage, and the teleport fails.
+---
+name: Divination
+groups: [4th-Level Cleric Spell]
+about:
+  Level: 4
+  School: Divination (ritual)
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (incense and an offering fitting your religion, together worth at least 25 gp, which the spell uses up)
+  Duration: Instantaneous
+features:
+  Divination: Your offering reaches a god or one of its servants, and you ask one question about a goal, an event or an activity within the next 7 days. The DM gives a true answer, maybe a short phrase, a riddling rhyme or an omen, which does not foresee later things that might change the outcome. Each time you cast it again before you finish a long rest adds a 25 percent chance that the answer is random, which the DM rolls in secret.
+---
+name: Dominate Beast
+groups: [4th-Level Druid Spell, 4th-Level Sorcerer Spell]
+about:
+  Level: 4
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Dominate Beast: A beast you can see in range makes a Wisdom saving throw, with advantage if you or your allies are fighting it, and is charmed by you until the spell ends on a failure. While you are conscious and on its plane you give it orders in your mind with no action, like attack that one or bring me this, and it tries hard to carry them out. As an action you take full control of it until the end of your next turn, and you can spend your reaction to have it use its own. Each time it takes damage it saves again, and the spell ends on a success. With a slot of 5th level it lasts up to 10 minutes, of 6th level up to 1 hour, and of 7th level or higher up to 8 hours.
+---
+name: Fabricate
+groups: [4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Transmutation
+  Casting Time: 10 minutes
+  Range: 120 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Fabricate: Raw materials you can see in range become a finished object of the same stuff, like a boat from a fallen tree or a cloak from a heap of wool. The object is Large or smaller, fitting in a 10-foot cube or eight joined 5-foot cubes, or at most Medium, fitting in one 5-foot cube, if it is made of metal, stone or another mineral, and it is only as good as its materials. The spell cannot make or change creatures or magic items, nor finely crafted things like armor, weapons, glass or jewelry, unless you are proficient with the artisan's tools for that craft.
+---
+name: Faithful Hound
+groups: [4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a tiny silver whistle, a piece of bone and a thread)
+  Duration: 8 hours
+features:
+  Faithful Hound: A phantom watchdog appears in a free space you can see in range, and stays until the spell ends, you dismiss it as an action, or you move more than 100 feet from it. Only you can see it, and nothing can harm it. If a Small or larger creature draws within 30 feet of it and has not first spoken the password you set, it starts barking loudly. It sees invisible creatures and into the Ethereal Plane, and is not fooled by illusions. As each of your turns begins it bites one creature hostile to you within 5 feet of it, using your spell attack bonus, and deals 4d8 piercing damage on a hit.
+---
+name: Fire Shield
+groups: [4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Evocation
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a bit of phosphorus or a firefly)
+  Duration: 10 minutes
+features:
+  Fire Shield: Thin flames wrap around you until the spell ends or you dismiss them as an action, giving off bright light out to 10 feet and dim light for 10 feet more. You choose a warm shield, which gives you resistance to cold damage, or a chill shield, which gives you resistance to fire damage. Each time a creature that is within 5 feet of you hits you with a melee attack, flame bursts from the shield and deals it 2d8 fire damage if the shield is warm, or 2d8 cold damage if it is chill.
+---
+name: Freedom of Movement
+groups: [4th-Level Bard Spell, 4th-Level Cleric Spell, 4th-Level Druid Spell, 4th-Level Ranger Spell]
+about:
+  Level: 4
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a leather strap tied around an arm or a similar limb)
+  Duration: 1 hour
+features:
+  Freedom of Movement: Until the spell ends, difficult terrain does not slow the willing creature you touch, and no spell or other magic can lower its speed or leave it paralyzed or restrained. It can spend 5 feet of movement to slip free of bonds that are not magical, like manacles or a creature's grapple, and being underwater hinders neither its movement nor its attacks.
+---
+name: Giant Insect
+groups: [4th-Level Druid Spell]
+about:
+  Level: 4
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: Concentration, up to 10 minutes
+features:
+  Giant Insect: One scorpion, up to three spiders, up to five wasps or up to ten centipedes in range each grow into the giant version of their kind until the spell ends, like a spider into a giant spider. They obey the orders you speak and act on your turn in combat, and the DM has their statistics and runs their actions and movement. One shrinks back at 0 hit points, or when you end the effect on it as an action. The DM may let you pick other creatures, like a bee that grows into something like a giant wasp.
+---
+name: Greater Invisibility
+groups: [4th-Level Bard Spell, 4th-Level Sorcerer Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Illusion
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Greater Invisibility: You or a creature you touch is invisible until the spell ends, along with what it wears or carries while that stays on it. Unlike invisibility, attacking or casting a spell does not end it.
+---
+name: Guardian of Faith
+groups: [4th-Level Cleric Spell]
+about:
+  Level: 4
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V
+  Duration: 8 hours
+features:
+  Guardian of Faith: A Large spectral guardian, a blur but for a shining sword and a shield marked with the symbol of your deity, hovers in a free space you can see in range and fills it until the spell ends. A creature hostile to you that moves within 10 feet of it for the first time on a turn makes a Dexterity saving throw, and takes 20 radiant damage on a failure or half as much on a success. The guardian vanishes once it has dealt 60 damage in all.
+---
+name: Hallucinatory Terrain
+groups: [4th-Level Bard Spell, 4th-Level Druid Spell, 4th-Level Warlock Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Illusion
+  Casting Time: 10 minutes
+  Range: 300 feet
+  Components: V, S, M (a stone, a twig and a bit of green plant)
+  Duration: 24 hours
+features:
+  Hallucinatory Terrain: Within range, a 150-foot cube of natural land takes on the sight, sound and smell of a different kind of natural land, like a road that seems a bog, or a cliff that seems a gentle slope. Buildings, gear and creatures there keep their own look. The ground still feels as it really is, so a creature that walks in is likely to see through it, and where touch does not give it away, one that studies it closely can see through it with an Intelligence (Investigation) check against your spell save DC, and from then on sees it only as a faint image laid over the real ground.
+---
+name: Ice Storm
+groups: [4th-Level Druid Spell, 4th-Level Sorcerer Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Evocation
+  Casting Time: 1 action
+  Range: 300 feet
+  Components: V, S, M (a pinch of dust and a few drops of water)
+  Duration: Instantaneous
+features:
+  Ice Storm: Hail as hard as rock pounds a cylinder 20 feet in radius and 40 feet high at a point in range. Each creature in it makes a Dexterity saving throw, and takes 2d8 bludgeoning damage and 4d6 cold damage on a failure or half as much on a success. The fallen hail makes the area difficult terrain until your next turn ends. Each slot level above 4th adds 1d8 to the bludgeoning damage.
+---
+name: Locate Creature
+groups: [4th-Level Bard Spell, 4th-Level Cleric Spell, 4th-Level Druid Spell, 4th-Level Paladin Spell, 4th-Level Ranger Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Divination
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a bit of fur from a bloodhound)
+  Duration: Concentration, up to 1 hour
+features:
+  Locate Creature: Until the spell ends you sense the direction of a creature you describe or name, while it is within 1,000 feet of you, and which way it is moving. It can be one creature you know, or the nearest of a kind, like a dwarf or a griffon, if you have seen one from within 30 feet at least once. A creature in another form, like one under polymorph, is not found, and running water at least 10 feet wide on the straight path between you blocks the spell.
+---
+name: Phantasmal Killer
+groups: [4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Illusion
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Phantasmal Killer: You give shape to the worst fears of a creature you can see in range, seen by it alone. It makes a Wisdom saving throw, and on a failure is frightened until the spell ends. At the start of each of its turns until then it saves again, and takes 4d10 psychic damage on a failure, while a success ends the spell. Each slot level above 4th adds 1d10.
+---
+name: Polymorph
+groups: [4th-Level Bard Spell, 4th-Level Druid Spell, 4th-Level Sorcerer Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a caterpillar cocoon)
+  Duration: Concentration, up to 1 hour
+features:
+  Polymorph: A creature you can see in range becomes a beast whose challenge rating is no higher than its own, or than its level, until the spell ends or it drops to 0 hit points or dies. An unwilling one makes a Wisdom saving throw and is not changed on a success, and a shapechanger or a creature at 0 hit points is not affected. The beast's statistics, mental ones too, and its hit points replace the creature's, but it keeps its alignment and personality. When it changes back it has the hit points it had before, less any damage left over from dropping to 0. It cannot speak, cast spells or do anything that needs hands or speech, and its gear merges into the new body and cannot be used.
+---
+name: Private Sanctum
+groups: [4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Abjuration
+  Casting Time: 10 minutes
+  Range: 120 feet
+  Components: V, S, M (a thin sheet of lead, a piece of opaque glass, a wad of cotton or cloth, and powdered chrysolite)
+  Duration: 24 hours
+features:
+  Private Sanctum: You ward a cube in range, from 5 to 100 feet on a side, until the spell ends or you end it as an action. You choose any of these protections. Sound does not cross its edge. Its edge looks dark and foggy and blocks sight, darkvision too. Sensors of divination spells cannot appear inside or pass its edge. Divination spells cannot target creatures inside. Nothing teleports in or out, and planar travel does not work inside. If you cast it on that spot daily for a year, the ward becomes permanent. Each slot level above 4th adds 100 feet to the side of the cube.
+---
+name: Resilient Sphere
+groups: [4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Evocation
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a half sphere of clear crystal and a matching half sphere of gum arabic)
+  Duration: Concentration, up to 1 minute
+features:
+  Resilient Sphere: A shining sphere of force closes around a Large or smaller creature or object in range until the spell ends, and an unwilling creature escapes it with a successful Dexterity saving throw. Nothing passes its wall either way, not objects, energy or spells, but the one inside can breathe. The sphere takes no damage, nothing outside can harm what is inside, and what is inside cannot harm anything outside. It weighs nothing, others can pick it up and carry it, and the creature inside can use its action to roll it at up to half its speed. Disintegrate destroys it without harming what is inside.
+---
+name: Secret Chest
+groups: [4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Conjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a fine chest, 3 feet by 2 feet by 2 feet, of rare materials worth at least 5,000 gp, and a Tiny copy of it of the same materials worth at least 50 gp)
+  Duration: Instantaneous
+features:
+  Secret Chest: You touch the chest and its copy, and hide the chest, with up to 12 cubic feet of things that are not alive in it, on the Ethereal Plane. As an action you touch the copy to call the chest back to the ground within 5 feet of you, and as an action you touch both to send it away again. After 60 days there is a 5 percent chance each day, adding up, that the spell ends. It also ends if you cast it again, if the copy is destroyed, or if you end it as an action, and a chest still on the Ethereal Plane then is lost for good.
+---
+name: Stone Shape
+groups: [4th-Level Cleric Spell, 4th-Level Druid Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (soft clay, roughly worked into the shape you want)
+  Duration: Instantaneous
+features:
+  Stone Shape: You touch a Medium or smaller stone object, or a section of stone at most 5 feet across in every direction, and mold it into whatever shape you want, such as a weapon or an idol from a big rock, a small passage through a wall less than 5 feet thick, or a stone door sealed fast to its frame. What you make may have a latch and as many as two hinges, but nothing more intricate.
+---
+name: Stoneskin
+groups: [4th-Level Druid Spell, 4th-Level Ranger Spell, 4th-Level Sorcerer Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (diamond dust worth 100 gp, which the spell uses up)
+  Duration: Concentration, up to 1 hour
+features:
+  Stoneskin: You touch a willing creature and its skin hardens like stone, so until the spell ends it has resistance to bludgeoning, piercing and slashing damage that is not magical.
+---
+name: Wall of Fire
+groups: [4th-Level Druid Spell, 4th-Level Sorcerer Spell, 4th-Level Wizard Spell]
+about:
+  Level: 4
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a small piece of phosphorus)
+  Duration: Concentration, up to 1 minute
+features:
+  Wall of Fire: An opaque wall of flame rises on a solid surface in range until the spell ends, either straight and up to 60 feet long or a ring up to 20 feet across, and in both cases 20 feet tall and 1 foot thick. Each creature in its area when it appears makes a Dexterity saving throw, and takes 5d8 fire damage on a failure or half as much on a success. You pick one side to burn when you cast it, and a creature takes 5d8 fire damage, with no saving throw, when it finishes its turn inside the wall or no more than 10 feet from that side, or goes into the wall for the first time on a turn. The other side is harmless. Each slot level above 4th adds 1d8.

@@ -50,7 +50,8 @@ levels:
       SorcererSpellsKnown: { at_least: 2 }
     checks:
       Sorcerer with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
-    # The sorcerer spell list, which Spells offers.
+    # The sorcerer spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the sorcerer level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
     adds_to:
       Sorcerer Spell List: 1st-Level Sorcerer Spell
     choose:
@@ -79,6 +80,8 @@ levels:
     requires: Sorcerer 2
     sheet:
       SorcererSpellsKnown: { at_least: 4 }
+    adds_to:
+      Sorcerer Spell List: 2nd-Level Sorcerer Spell
     choose:
       Metamagic:
         pick: 2
@@ -104,6 +107,8 @@ levels:
     requires: Sorcerer 4
     sheet:
       SorcererSpellsKnown: { at_least: 6 }
+    adds_to:
+      Sorcerer Spell List: 3rd-Level Sorcerer Spell
 
   6:
     requires: Sorcerer 5
@@ -114,6 +119,8 @@ levels:
     requires: Sorcerer 6
     sheet:
       SorcererSpellsKnown: { at_least: 8 }
+    adds_to:
+      Sorcerer Spell List: 4th-Level Sorcerer Spell
 
   8:
     requires: Sorcerer 7
@@ -132,6 +139,8 @@ levels:
     requires: Sorcerer 8
     sheet:
       SorcererSpellsKnown: { at_least: 10 }
+    adds_to:
+      Sorcerer Spell List: 5th-Level Sorcerer Spell
 
   10:
     requires: Sorcerer 9
@@ -147,6 +156,8 @@ levels:
     requires: Sorcerer 10
     sheet:
       SorcererSpellsKnown: { at_least: 12 }
+    adds_to:
+      Sorcerer Spell List: 6th-Level Sorcerer Spell
 
   12:
     requires: Sorcerer 11
@@ -163,6 +174,8 @@ levels:
     requires: Sorcerer 12
     sheet:
       SorcererSpellsKnown: { at_least: 13 }
+    adds_to:
+      Sorcerer Spell List: 7th-Level Sorcerer Spell
 
   14:
     requires: Sorcerer 13
@@ -171,6 +184,8 @@ levels:
     requires: Sorcerer 14
     sheet:
       SorcererSpellsKnown: { at_least: 14 }
+    adds_to:
+      Sorcerer Spell List: 8th-Level Sorcerer Spell
 
   16:
     requires: Sorcerer 15
@@ -187,6 +202,8 @@ levels:
     requires: Sorcerer 16
     sheet:
       SorcererSpellsKnown: { at_least: 15 }
+    adds_to:
+      Sorcerer Spell List: 9th-Level Sorcerer Spell
     choose:
       Metamagic:
         pick: 1

@@ -1,0 +1,197 @@
+# The spells of level 8 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feature texts are short summaries, not the original wording.
+# A spell is in the groups of the class lists it is on, from 8th-Level Bard Spell to 8th-Level Wizard Spell.
+# Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
+# A ritual says so in its school, concentration in its duration.
+# Its text names no save DC and no attack bonus: the class that gives it casts it with its own ability.
+name: Animal Shapes
+groups: [8th-Level Druid Spell]
+about:
+  Level: 8
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S
+  Duration: Concentration, up to 24 hours
+features:
+  Animal Shapes: Any number of willing creatures you can see in range turn into beasts you choose, each Large or smaller and of challenge rating 4 or lower, and on later turns you can use your action to give them new shapes. Each takes the statistics and hit points of its beast but keeps its alignment, Intelligence, Wisdom and Charisma, can do only what the beast's body allows, cannot speak or cast spells, and its gear becomes part of the new shape and cannot be used. A creature turns back, with the hit points it had before, when the spell ends or its beast drops to 0 hit points; in that case damage left over goes on to its own hit points.
+---
+name: Antimagic Field
+groups: [8th-Level Cleric Spell, 8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Self (10-foot-radius sphere)
+  Components: V, S, M (a pinch of powdered iron or iron filings)
+  Duration: Concentration, up to 1 hour
+features:
+  Antimagic Field: Until the spell ends, a sphere with a radius of 10 feet moves with you, centered on you, where all magic stops working except that of an artifact or a deity. No spell can be cast in it, and a slot spent trying is lost; spells and effects on what is inside are suppressed, a spell that targets something inside does nothing to it, and the area of another spell cannot reach in. Magic items and magic weapons there work as mundane ones, teleportation and travel between planes into or out of it fail, portals in it close, and creatures and objects made or summoned by magic vanish until it no longer covers their space. A suppressed effect's duration keeps running, and neither dispel magic nor another antimagic field touches the sphere.
+---
+name: Antipathy/Sympathy
+groups: [8th-Level Druid Spell, 8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Enchantment
+  Casting Time: 1 hour
+  Range: 60 feet
+  Components: V, S, M (a lump of alum soaked in vinegar for antipathy, or a drop of honey for sympathy)
+  Duration: 10 days
+features:
+  Antipathy/Sympathy: You name a kind of intelligent creature, like goblins or red dragons, and give a Huge or smaller creature or object in range, or an area up to a 200-foot cube, an aura that repels or draws that kind until the spell ends. A creature of that kind that sees the target or comes within 60 feet of it makes a Wisdom saving throw. On a failure, with antipathy it is frightened while it can see the target or is within 60 feet of it, and uses its movement to get to the nearest safe spot where it cannot see the target; with sympathy it uses its movement each turn to get within reach of the target or into the area, and then cannot willingly move away. An affected creature saves again when the target harms it, when it ends its turn more than 60 feet away without seeing the target, and every 24 hours, and is free on a success. After a successful save the aura cannot affect that creature for 1 minute.
+---
+name: Clone
+groups: [8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Necromancy
+  Casting Time: 1 hour
+  Range: Touch
+  Components: V, S, M (a diamond worth at least 1,000 gp and at least 1 cubic inch of flesh of the creature to clone, which the spell uses up, and a vessel worth at least 2,000 gp with a lid that seals, big enough for a Medium creature)
+  Duration: Instantaneous
+features:
+  Clone: An inert copy of a living creature grows in the sealed vessel, full grown after 120 days, or younger if you choose, and lasts as long as nobody disturbs the vessel. If the creature dies after the clone is grown, and its soul is free and willing, the soul moves into the clone, the same person in body, mind and abilities but with none of the original's gear. The old remains, if any are left, can no longer be brought back to life.
+---
+name: Control Weather
+groups: [8th-Level Cleric Spell, 8th-Level Druid Spell, 8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Transmutation
+  Casting Time: 10 minutes
+  Range: Self (5-mile radius)
+  Components: V, S, M (burning incense and bits of earth and wood mixed in water)
+  Duration: Concentration, up to 8 hours
+features:
+  Control Weather: You must be outdoors to cast it, and it ends if you go where you have no clear path to the sky. Until the spell ends you control the weather within 5 miles of you, moving any of precipitation, temperature and wind one step up or down its scale from what the GM says the weather is now, and turning the wind as you like. A change takes 1d4 x 10 minutes, and then you can make another. Precipitation goes from clear, light clouds, overcast or ground fog, rain, hail or snow, to torrential rain, driving hail or a blizzard; temperature from unbearable heat, hot, warm, cool, cold, to arctic cold; wind from calm, moderate, strong, gale, to storm. When the spell ends the weather slowly goes back to normal.
+---
+name: Demiplane
+groups: [8th-Level Warlock Spell, 8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: S
+  Duration: 1 hour
+features:
+  Demiplane: A shadowy door, wide enough for a Medium creature, appears on a flat solid surface you can see in range. It opens onto an empty room of wood or stone, 30 feet on each side, in a demiplane. When the spell ends the door vanishes from both sides, trapping whatever is inside. Each casting makes a new demiplane or opens onto one you made before, or onto one another caster made with this spell if you know what it is like and what is in it.
+---
+name: Dominate Monster
+groups: [8th-Level Bard Spell, 8th-Level Sorcerer Spell, 8th-Level Warlock Spell, 8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Concentration, up to 1 hour
+features:
+  Dominate Monster: A creature you can see in range makes a Wisdom saving throw, with advantage if you or your companions are fighting it, and on a failure is charmed by you until the spell ends. While you are conscious and on the same plane you give it orders through a telepathic link, no action needed, and it carries them out as well as it can, guarding itself once it has no order left. As an action you take full control of it until the end of your next turn, spending your own reaction for any reaction it takes. Each time it takes damage it makes the save again, and the spell ends on a success. With a 9th-level slot the spell lasts up to 8 hours.
+---
+name: Earthquake
+groups: [8th-Level Cleric Spell, 8th-Level Druid Spell, 8th-Level Sorcerer Spell]
+about:
+  Level: 8
+  School: Evocation
+  Casting Time: 1 action
+  Range: 500 feet
+  Components: V, S, M (a pinch of dirt, a piece of rock and a lump of clay)
+  Duration: Concentration, up to 1 minute
+features:
+  Earthquake: Until the spell ends the ground shakes in a circle with a radius of 100 feet around a point on the ground you can see in range, and is difficult terrain. Each creature on the ground there that is concentrating makes a Constitution saving throw, and loses its concentration on a failure. When you cast the spell, and at the end of each of your turns concentrating on it, each creature on the ground there makes a Dexterity saving throw and falls prone on a failure. At the start of your next turn 1d6 fissures, each 1d10 x 10 feet deep and 10 feet wide, open across the area where the GM chooses, and a creature where one opens makes a Dexterity saving throw or falls in. Structures there take 50 bludgeoning damage when you cast the spell and at the start of each of your turns. When one collapses, or a fissure opens under it, each creature within a distance of half its height makes a Dexterity saving throw. On a failure it takes 5d6 bludgeoning damage, falls prone and is trapped under the rubble until it gets out with a DC 20 Strength (Athletics) check as an action; on a success it takes half as much and is neither prone nor trapped.
+---
+name: Feeblemind
+groups: [8th-Level Bard Spell, 8th-Level Druid Spell, 8th-Level Warlock Spell, 8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 150 feet
+  Components: V, S, M (a handful of clay, crystal, glass or mineral spheres)
+  Duration: Instantaneous
+features:
+  Feeblemind: A creature you can see in range takes 4d6 psychic damage and makes an Intelligence saving throw. On a failure its Intelligence and Charisma become 1, and it cannot cast spells, use magic items, understand language or communicate in a way others understand, though it still recognizes its friends and will tag along with them and even defend them. Every 30 days it makes the save again, and is cured on a success. Greater restoration, heal or wish also cure it.
+---
+name: Glibness
+groups: [8th-Level Bard Spell, 8th-Level Warlock Spell]
+about:
+  Level: 8
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Self
+  Components: V
+  Duration: 1 hour
+features:
+  Glibness: Until the spell ends, you can treat the roll of any Charisma check you make as a 15, and magic that would tell whether you speak the truth always finds you truthful, whatever you say.
+---
+name: Holy Aura
+groups: [8th-Level Cleric Spell]
+about:
+  Level: 8
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a tiny reliquary worth at least 1,000 gp holding a sacred relic, like a scrap of a saint's robe or a page of holy text)
+  Duration: Concentration, up to 1 minute
+features:
+  Holy Aura: Until the spell ends, creatures of your choice within 30 feet of you when you cast it glow with dim light out to 5 feet, roll every saving throw with advantage, and other creatures make attack rolls against them with disadvantage. When a fiend or an undead hits one of them with a melee attack, it makes a Constitution saving throw, and is blinded until the spell ends on a failure.
+---
+name: Incendiary Cloud
+groups: [8th-Level Sorcerer Spell, 8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 150 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Incendiary Cloud: A cloud of smoke and white-hot embers fills a sphere with a radius of 20 feet centered on a point in range, spreading around corners. Its area is heavily obscured until the spell ends, or until a wind of at least 10 miles an hour blows it away. Each creature in it when it appears, and each that enters it for the first time on a turn or ends its turn there, makes a Dexterity saving throw, and takes 10d8 fire damage on a failure or half as much on a success. At the start of each of your turns the cloud moves 10 feet away from you in a direction you choose.
+---
+name: Maze
+groups: [8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Concentration, up to 10 minutes
+features:
+  Maze: A creature you can see in range is banished into a labyrinth in a demiplane until the spell ends. As an action it can try to find the way out with a DC 20 Intelligence check, and ends the spell on a success; a minotaur or a goristro demon always gets out. When the spell ends it comes back to the space it left, or the nearest free one.
+---
+name: Mind Blank
+groups: [8th-Level Bard Spell, 8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: 24 hours
+features:
+  Mind Blank: Until the spell ends, a willing creature you touch is immune to psychic damage, to being charmed, to divination spells and to anything that would sense its emotions or read its thoughts. Even wish, and magic of like power, cannot touch its mind or learn about it.
+---
+name: Power Word Stun
+groups: [8th-Level Bard Spell, 8th-Level Sorcerer Spell, 8th-Level Warlock Spell, 8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Power Word Stun: You speak a word of power to a creature you can see in range. If its current hit points are 150 or fewer it is stunned, and otherwise nothing happens. At the end of each of its turns it makes a Constitution saving throw, and is no longer stunned on a success.
+---
+name: Sunburst
+groups: [8th-Level Druid Spell, 8th-Level Sorcerer Spell, 8th-Level Wizard Spell]
+about:
+  Level: 8
+  School: Evocation
+  Casting Time: 1 action
+  Range: 150 feet
+  Components: V, S, M (fire and a piece of sunstone)
+  Duration: Instantaneous
+features:
+  Sunburst: Sunlight flashes within 60 feet of a point in range. Each creature there makes a Constitution saving throw, with disadvantage if it is an undead or an ooze. On a failure it takes 12d6 radiant damage and is blinded for 1 minute, and on a success it takes half as much and is not blinded. A blinded creature makes the save again at the end of each of its turns, and can see again on a success. Darkness that a spell made in the area is dispelled.

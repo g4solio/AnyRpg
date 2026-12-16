@@ -58,7 +58,8 @@ levels:
       DruidCantrips: 2
     checks:
       Druid with another class needs Wisdom 13: Classes <= 1 or Wisdom >= 13
-    # The druid spell list, which Spells offers.
+    # The druid spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the druid level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
     adds_to:
       Druid Spell List: 1st-Level Druid Spell
     choose:
@@ -87,6 +88,8 @@ levels:
 
   3:
     requires: Druid 2
+    adds_to:
+      Druid Spell List: 2nd-Level Druid Spell
 
   4:
     requires: Druid 3
@@ -106,12 +109,16 @@ levels:
 
   5:
     requires: Druid 4
+    adds_to:
+      Druid Spell List: 3rd-Level Druid Spell
 
   6:
     requires: Druid 5
 
   7:
     requires: Druid 6
+    adds_to:
+      Druid Spell List: 4th-Level Druid Spell
 
   8:
     requires: Druid 7
@@ -127,6 +134,8 @@ levels:
 
   9:
     requires: Druid 8
+    adds_to:
+      Druid Spell List: 5th-Level Druid Spell
 
   10:
     requires: Druid 9
@@ -135,6 +144,8 @@ levels:
 
   11:
     requires: Druid 10
+    adds_to:
+      Druid Spell List: 6th-Level Druid Spell
 
   12:
     requires: Druid 11
@@ -149,12 +160,16 @@ levels:
 
   13:
     requires: Druid 12
+    adds_to:
+      Druid Spell List: 7th-Level Druid Spell
 
   14:
     requires: Druid 13
 
   15:
     requires: Druid 14
+    adds_to:
+      Druid Spell List: 8th-Level Druid Spell
 
   16:
     requires: Druid 15
@@ -169,6 +184,8 @@ levels:
 
   17:
     requires: Druid 16
+    adds_to:
+      Druid Spell List: 9th-Level Druid Spell
 
   18:
     requires: Druid 17

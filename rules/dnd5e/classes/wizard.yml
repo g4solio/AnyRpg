@@ -50,7 +50,8 @@ levels:
       WizardCantrips: { at_least: 3 }
     checks:
       Wizard with another class needs Intelligence 13: Classes <= 1 or Intelligence >= 13
-    # The wizard spell list, which Spells offers.
+    # The wizard spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the wizard level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
     adds_to:
       Wizard Spell List: 1st-Level Wizard Spell
     choose:
@@ -76,6 +77,8 @@ levels:
 
   3:
     requires: Wizard 2
+    adds_to:
+      Wizard Spell List: 2nd-Level Wizard Spell
 
   4:
     requires: Wizard 3
@@ -92,12 +95,16 @@ levels:
 
   5:
     requires: Wizard 4
+    adds_to:
+      Wizard Spell List: 3rd-Level Wizard Spell
 
   6:
     requires: Wizard 5
 
   7:
     requires: Wizard 6
+    adds_to:
+      Wizard Spell List: 4th-Level Wizard Spell
 
   8:
     requires: Wizard 7
@@ -112,6 +119,8 @@ levels:
 
   9:
     requires: Wizard 8
+    adds_to:
+      Wizard Spell List: 5th-Level Wizard Spell
 
   10:
     requires: Wizard 9
@@ -120,6 +129,8 @@ levels:
 
   11:
     requires: Wizard 10
+    adds_to:
+      Wizard Spell List: 6th-Level Wizard Spell
 
   12:
     requires: Wizard 11
@@ -134,12 +145,16 @@ levels:
 
   13:
     requires: Wizard 12
+    adds_to:
+      Wizard Spell List: 7th-Level Wizard Spell
 
   14:
     requires: Wizard 13
 
   15:
     requires: Wizard 14
+    adds_to:
+      Wizard Spell List: 8th-Level Wizard Spell
 
   16:
     requires: Wizard 15
@@ -154,6 +169,8 @@ levels:
 
   17:
     requires: Wizard 16
+    adds_to:
+      Wizard Spell List: 9th-Level Wizard Spell
 
   18:
     requires: Wizard 17
