@@ -96,7 +96,7 @@ public class RogueTests
         rogue.Sheet["StealthProficiency"].Should().Be(2);
         rogue.Sheet["Stealth"].Should().Be(7, "3 Dexterity + 2 * 2 proficiency");
         rogue.Sheet["Acrobatics"].Should().Be(5, "proficient only: 3 Dexterity + 2 proficiency");
-        rogue.FeatureNames().Should().Contain("Thieves' Tools");
+        rogue.Sheet["ThievesToolsProficiency"].Should().Be(2);
         rogue.FailedChecks().Should().BeEmpty();
     }
 

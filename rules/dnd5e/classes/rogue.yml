@@ -41,6 +41,8 @@ name: Rogue
 counts: [Level, RogueLevel]
 levels:
   1:
+    # Light armor and thieves' tools, which the class gives also when it is taken later.
+    brings: [Light Armor Proficiency, Thieves' Tools Proficiency]
     sheet:
       Classes: 1
       # Hit die d8: 5 (the fixed value) for each level.
@@ -194,8 +196,9 @@ levels:
     features:
       Stroke of Luck: You can turn an attack that misses a target in range into a hit, or treat the d20 of an ability check you fail as a 20. Once per short or long rest.
 ---
-# Expertise with thieves' tools, which the Rogue can pick in place of a skill.
-# Thieves' tools are no value of the sheet, so it is only described in words.
+# Expertise with thieves' tools, which the Rogue can pick in place of a skill. Like the expertise in a skill,
+# it requires the proficiency and doubles it: the line of the thieves' tools says what that adds, see equipment/tools.yml.
 name: Thieves' Tools Expertise
-features:
-  Thieves' Tools: Your proficiency bonus is doubled on checks with thieves' tools.
+requires: Thieves' Tools Proficiency
+sheet:
+  ThievesToolsProficiency: { at_least: 2 }

@@ -1,0 +1,653 @@
+# The tools of the System Reference Document 5.1. Each is a layer the character has while it carries it,
+# and it stacks: a character can carry more than one. Descriptions are short summaries, not the original wording.
+#
+# A tool is used with whatever ability the DM asks for, so its line gives what proficiency adds to the check:
+# the proficiency bonus, or twice that with expertise. The line is there only with proficiency.
+# Thieves' tools pick a lock with Dexterity, so their line gives the whole bonus.
+#
+#   ThievesToolsProficiency   0 none, 1 proficient, 2 expertise
+#                             each tool starts its own at 0, and the layers of proficiency below raise it
+
+# Artisan's tools: each is a craft of its own, with a proficiency of its own.
+name: Alchemist's Supplies
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 50 gp
+  Weight: 8 lb
+sheet:
+  AlchemistsSuppliesProficiency: 0
+features:
+  Alchemist's Supplies:
+    text: You add {AlchemistsSuppliesProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: AlchemistsSuppliesProficiency >= 1
+---
+name: Brewer's Supplies
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 20 gp
+  Weight: 9 lb
+sheet:
+  BrewersSuppliesProficiency: 0
+features:
+  Brewer's Supplies:
+    text: You add {BrewersSuppliesProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: BrewersSuppliesProficiency >= 1
+---
+name: Calligrapher's Supplies
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 10 gp
+  Weight: 5 lb
+sheet:
+  CalligraphersSuppliesProficiency: 0
+features:
+  Calligrapher's Supplies:
+    text: You add {CalligraphersSuppliesProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: CalligraphersSuppliesProficiency >= 1
+---
+name: Carpenter's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 8 gp
+  Weight: 6 lb
+sheet:
+  CarpentersToolsProficiency: 0
+features:
+  Carpenter's Tools:
+    text: You add {CarpentersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: CarpentersToolsProficiency >= 1
+---
+name: Cartographer's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 15 gp
+  Weight: 6 lb
+sheet:
+  CartographersToolsProficiency: 0
+features:
+  Cartographer's Tools:
+    text: You add {CartographersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: CartographersToolsProficiency >= 1
+---
+name: Cobbler's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 5 lb
+sheet:
+  CobblersToolsProficiency: 0
+features:
+  Cobbler's Tools:
+    text: You add {CobblersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: CobblersToolsProficiency >= 1
+---
+name: Cook's Utensils
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 8 lb
+sheet:
+  CooksUtensilsProficiency: 0
+features:
+  Cook's Utensils:
+    text: You add {CooksUtensilsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: CooksUtensilsProficiency >= 1
+---
+name: Glassblower's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 30 gp
+  Weight: 5 lb
+sheet:
+  GlassblowersToolsProficiency: 0
+features:
+  Glassblower's Tools:
+    text: You add {GlassblowersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: GlassblowersToolsProficiency >= 1
+---
+name: Jeweler's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 25 gp
+  Weight: 2 lb
+sheet:
+  JewelersToolsProficiency: 0
+features:
+  Jeweler's Tools:
+    text: You add {JewelersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: JewelersToolsProficiency >= 1
+---
+name: Leatherworker's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 5 lb
+sheet:
+  LeatherworkersToolsProficiency: 0
+features:
+  Leatherworker's Tools:
+    text: You add {LeatherworkersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: LeatherworkersToolsProficiency >= 1
+---
+name: Mason's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 10 gp
+  Weight: 8 lb
+sheet:
+  MasonsToolsProficiency: 0
+features:
+  Mason's Tools:
+    text: You add {MasonsToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: MasonsToolsProficiency >= 1
+---
+name: Painter's Supplies
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 10 gp
+  Weight: 5 lb
+sheet:
+  PaintersSuppliesProficiency: 0
+features:
+  Painter's Supplies:
+    text: You add {PaintersSuppliesProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: PaintersSuppliesProficiency >= 1
+---
+name: Potter's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 10 gp
+  Weight: 3 lb
+sheet:
+  PottersToolsProficiency: 0
+features:
+  Potter's Tools:
+    text: You add {PottersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: PottersToolsProficiency >= 1
+---
+name: Smith's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 20 gp
+  Weight: 8 lb
+sheet:
+  SmithsToolsProficiency: 0
+features:
+  Smith's Tools:
+    text: You add {SmithsToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: SmithsToolsProficiency >= 1
+---
+name: Tinker's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 50 gp
+  Weight: 10 lb
+sheet:
+  TinkersToolsProficiency: 0
+features:
+  Tinker's Tools:
+    text: You add {TinkersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: TinkersToolsProficiency >= 1
+---
+name: Weaver's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 5 lb
+sheet:
+  WeaversToolsProficiency: 0
+features:
+  Weaver's Tools:
+    text: You add {WeaversToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: WeaversToolsProficiency >= 1
+---
+name: Woodcarver's Tools
+groups: [Tool, Artisan's Tools]
+stacks: true
+about:
+  Cost: 1 gp
+  Weight: 5 lb
+sheet:
+  WoodcarversToolsProficiency: 0
+features:
+  Woodcarver's Tools:
+    text: You add {WoodcarversToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    if: WoodcarversToolsProficiency >= 1
+---
+# Gaming sets.
+name: Dice Set
+groups: [Tool, Gaming Set]
+stacks: true
+about:
+  Cost: 1 sp
+sheet:
+  DiceSetProficiency: 0
+features:
+  Dice Set:
+    text: You add {DiceSetProficiency * Proficiency} to ability checks you make to play a game with it.
+    if: DiceSetProficiency >= 1
+---
+name: Playing Card Set
+groups: [Tool, Gaming Set]
+stacks: true
+about:
+  Cost: 5 sp
+sheet:
+  PlayingCardSetProficiency: 0
+features:
+  Playing Card Set:
+    text: You add {PlayingCardSetProficiency * Proficiency} to ability checks you make to play a game with it.
+    if: PlayingCardSetProficiency >= 1
+---
+# Musical instruments. A bard can use one as a spellcasting focus.
+name: Bagpipes
+groups: [Tool, Musical Instrument]
+stacks: true
+about:
+  Cost: 30 gp
+  Weight: 6 lb
+sheet:
+  BagpipesProficiency: 0
+features:
+  Bagpipes:
+    text: You add {BagpipesProficiency * Proficiency} to ability checks you make to play music with it.
+    if: BagpipesProficiency >= 1
+---
+name: Drum
+groups: [Tool, Musical Instrument]
+stacks: true
+about:
+  Cost: 6 gp
+  Weight: 3 lb
+sheet:
+  DrumProficiency: 0
+features:
+  Drum:
+    text: You add {DrumProficiency * Proficiency} to ability checks you make to play music with it.
+    if: DrumProficiency >= 1
+---
+name: Dulcimer
+groups: [Tool, Musical Instrument]
+stacks: true
+about:
+  Cost: 25 gp
+  Weight: 10 lb
+sheet:
+  DulcimerProficiency: 0
+features:
+  Dulcimer:
+    text: You add {DulcimerProficiency * Proficiency} to ability checks you make to play music with it.
+    if: DulcimerProficiency >= 1
+---
+name: Flute
+groups: [Tool, Musical Instrument]
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 1 lb
+sheet:
+  FluteProficiency: 0
+features:
+  Flute:
+    text: You add {FluteProficiency * Proficiency} to ability checks you make to play music with it.
+    if: FluteProficiency >= 1
+---
+name: Lute
+groups: [Tool, Musical Instrument]
+stacks: true
+about:
+  Cost: 35 gp
+  Weight: 2 lb
+sheet:
+  LuteProficiency: 0
+features:
+  Lute:
+    text: You add {LuteProficiency * Proficiency} to ability checks you make to play music with it.
+    if: LuteProficiency >= 1
+---
+name: Lyre
+groups: [Tool, Musical Instrument]
+stacks: true
+about:
+  Cost: 30 gp
+  Weight: 2 lb
+sheet:
+  LyreProficiency: 0
+features:
+  Lyre:
+    text: You add {LyreProficiency * Proficiency} to ability checks you make to play music with it.
+    if: LyreProficiency >= 1
+---
+name: Horn
+groups: [Tool, Musical Instrument]
+stacks: true
+about:
+  Cost: 3 gp
+  Weight: 2 lb
+sheet:
+  HornProficiency: 0
+features:
+  Horn:
+    text: You add {HornProficiency * Proficiency} to ability checks you make to play music with it.
+    if: HornProficiency >= 1
+---
+name: Pan Flute
+groups: [Tool, Musical Instrument]
+stacks: true
+about:
+  Cost: 12 gp
+  Weight: 2 lb
+sheet:
+  PanFluteProficiency: 0
+features:
+  Pan Flute:
+    text: You add {PanFluteProficiency * Proficiency} to ability checks you make to play music with it.
+    if: PanFluteProficiency >= 1
+---
+name: Shawm
+groups: [Tool, Musical Instrument]
+stacks: true
+about:
+  Cost: 2 gp
+  Weight: 1 lb
+sheet:
+  ShawmProficiency: 0
+features:
+  Shawm:
+    text: You add {ShawmProficiency * Proficiency} to ability checks you make to play music with it.
+    if: ShawmProficiency >= 1
+---
+name: Viol
+groups: [Tool, Musical Instrument]
+stacks: true
+about:
+  Cost: 30 gp
+  Weight: 1 lb
+sheet:
+  ViolProficiency: 0
+features:
+  Viol:
+    text: You add {ViolProficiency * Proficiency} to ability checks you make to play music with it.
+    if: ViolProficiency >= 1
+---
+# The other tools.
+name: Disguise Kit
+groups: Tool
+stacks: true
+about:
+  Cost: 25 gp
+  Weight: 3 lb
+sheet:
+  DisguiseKitProficiency: 0
+features:
+  Disguise Kit:
+    text: You add {DisguiseKitProficiency * Proficiency} to ability checks you make to disguise how you look.
+    if: DisguiseKitProficiency >= 1
+---
+name: Forgery Kit
+groups: Tool
+stacks: true
+about:
+  Cost: 15 gp
+  Weight: 5 lb
+sheet:
+  ForgeryKitProficiency: 0
+features:
+  Forgery Kit:
+    text: You add {ForgeryKitProficiency * Proficiency} to ability checks you make to forge a document.
+    if: ForgeryKitProficiency >= 1
+---
+name: Herbalism Kit
+groups: Tool
+stacks: true
+about:
+  Cost: 5 gp
+  Weight: 3 lb
+sheet:
+  HerbalismKitProficiency: 0
+features:
+  Herbalism Kit:
+    text: You add {HerbalismKitProficiency * Proficiency} to ability checks you make to find or use herbs. With it you can make antitoxin and potions of healing.
+    if: HerbalismKitProficiency >= 1
+---
+name: Navigator's Tools
+groups: Tool
+stacks: true
+about:
+  Cost: 25 gp
+  Weight: 2 lb
+sheet:
+  NavigatorsToolsProficiency: 0
+features:
+  Navigator's Tools:
+    text: You add {NavigatorsToolsProficiency * Proficiency} to ability checks you make to chart a course at sea, or not to get lost there.
+    if: NavigatorsToolsProficiency >= 1
+---
+name: Poisoner's Kit
+groups: Tool
+stacks: true
+about:
+  Cost: 50 gp
+  Weight: 2 lb
+sheet:
+  PoisonersKitProficiency: 0
+features:
+  Poisoner's Kit:
+    text: You add {PoisonersKitProficiency * Proficiency} to ability checks you make to make or use poisons.
+    if: PoisonersKitProficiency >= 1
+---
+name: Thieves' Tools
+groups: Tool
+stacks: true
+about:
+  Cost: 25 gp
+  Weight: 1 lb
+sheet:
+  ThievesToolsProficiency: 0
+features:
+  Thieves' Tools:
+    text: "{signed(DexterityMod + ThievesToolsProficiency * Proficiency)} to pick a lock or disarm a trap."
+    if: ThievesToolsProficiency >= 1
+---
+# Proficiency with each tool, and with the vehicles of land and of water, as layers a class, a race or a background
+# brings, or a choice offers by its group. A vehicle reads its own: see mounts-and-vehicles.yml.
+name: Alchemist's Supplies Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  AlchemistsSuppliesProficiency: { at_least: 1 }
+---
+name: Brewer's Supplies Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  BrewersSuppliesProficiency: { at_least: 1 }
+---
+name: Calligrapher's Supplies Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  CalligraphersSuppliesProficiency: { at_least: 1 }
+---
+name: Carpenter's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  CarpentersToolsProficiency: { at_least: 1 }
+---
+name: Cartographer's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  CartographersToolsProficiency: { at_least: 1 }
+---
+name: Cobbler's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  CobblersToolsProficiency: { at_least: 1 }
+---
+name: Cook's Utensils Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  CooksUtensilsProficiency: { at_least: 1 }
+---
+name: Glassblower's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  GlassblowersToolsProficiency: { at_least: 1 }
+---
+name: Jeweler's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  JewelersToolsProficiency: { at_least: 1 }
+---
+name: Leatherworker's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  LeatherworkersToolsProficiency: { at_least: 1 }
+---
+name: Mason's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  MasonsToolsProficiency: { at_least: 1 }
+---
+name: Painter's Supplies Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  PaintersSuppliesProficiency: { at_least: 1 }
+---
+name: Potter's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  PottersToolsProficiency: { at_least: 1 }
+---
+name: Smith's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  SmithsToolsProficiency: { at_least: 1 }
+---
+name: Tinker's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  TinkersToolsProficiency: { at_least: 1 }
+---
+name: Weaver's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  WeaversToolsProficiency: { at_least: 1 }
+---
+name: Woodcarver's Tools Proficiency
+groups: [Tool Proficiency, Artisan's Tools Proficiency]
+sheet:
+  WoodcarversToolsProficiency: { at_least: 1 }
+---
+name: Dice Set Proficiency
+groups: [Tool Proficiency, Gaming Set Proficiency]
+sheet:
+  DiceSetProficiency: { at_least: 1 }
+---
+name: Playing Card Set Proficiency
+groups: [Tool Proficiency, Gaming Set Proficiency]
+sheet:
+  PlayingCardSetProficiency: { at_least: 1 }
+---
+name: Bagpipes Proficiency
+groups: [Tool Proficiency, Musical Instrument Proficiency]
+sheet:
+  BagpipesProficiency: { at_least: 1 }
+---
+name: Drum Proficiency
+groups: [Tool Proficiency, Musical Instrument Proficiency]
+sheet:
+  DrumProficiency: { at_least: 1 }
+---
+name: Dulcimer Proficiency
+groups: [Tool Proficiency, Musical Instrument Proficiency]
+sheet:
+  DulcimerProficiency: { at_least: 1 }
+---
+name: Flute Proficiency
+groups: [Tool Proficiency, Musical Instrument Proficiency]
+sheet:
+  FluteProficiency: { at_least: 1 }
+---
+name: Lute Proficiency
+groups: [Tool Proficiency, Musical Instrument Proficiency]
+sheet:
+  LuteProficiency: { at_least: 1 }
+---
+name: Lyre Proficiency
+groups: [Tool Proficiency, Musical Instrument Proficiency]
+sheet:
+  LyreProficiency: { at_least: 1 }
+---
+name: Horn Proficiency
+groups: [Tool Proficiency, Musical Instrument Proficiency]
+sheet:
+  HornProficiency: { at_least: 1 }
+---
+name: Pan Flute Proficiency
+groups: [Tool Proficiency, Musical Instrument Proficiency]
+sheet:
+  PanFluteProficiency: { at_least: 1 }
+---
+name: Shawm Proficiency
+groups: [Tool Proficiency, Musical Instrument Proficiency]
+sheet:
+  ShawmProficiency: { at_least: 1 }
+---
+name: Viol Proficiency
+groups: [Tool Proficiency, Musical Instrument Proficiency]
+sheet:
+  ViolProficiency: { at_least: 1 }
+---
+name: Disguise Kit Proficiency
+groups: Tool Proficiency
+sheet:
+  DisguiseKitProficiency: { at_least: 1 }
+---
+name: Forgery Kit Proficiency
+groups: Tool Proficiency
+sheet:
+  ForgeryKitProficiency: { at_least: 1 }
+---
+name: Herbalism Kit Proficiency
+groups: Tool Proficiency
+sheet:
+  HerbalismKitProficiency: { at_least: 1 }
+---
+name: Navigator's Tools Proficiency
+groups: Tool Proficiency
+sheet:
+  NavigatorsToolsProficiency: { at_least: 1 }
+---
+name: Poisoner's Kit Proficiency
+groups: Tool Proficiency
+sheet:
+  PoisonersKitProficiency: { at_least: 1 }
+---
+name: Thieves' Tools Proficiency
+groups: Tool Proficiency
+sheet:
+  ThievesToolsProficiency: { at_least: 1 }
+---
+name: Land Vehicles Proficiency
+groups: [Tool Proficiency, Vehicle Proficiency]
+sheet:
+  LandVehiclesProficiency: { at_least: 1 }
+---
+name: Water Vehicles Proficiency
+groups: [Tool Proficiency, Vehicle Proficiency]
+sheet:
+  WaterVehiclesProficiency: { at_least: 1 }

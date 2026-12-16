@@ -1,0 +1,297 @@
+# The mounts and vehicles of the System Reference Document 5.1, as the rider and the driver see them.
+# A mount is a layer the character has while it rides it, and a vehicle while it drives or steers it.
+# Descriptions are short summaries, not the original wording.
+#
+# A mount is another creature: its own armor class and hit points, and the barding it wears, are not on this sheet.
+
+# What riding asks and gives, whatever the mount. Each mount brings it.
+name: Riding
+features:
+  Riding: Getting on or off a mount within 5 feet costs half your speed. A mount trained to carry a rider moves as you direct it, on your initiative, and can only Dash, Disengage or Dodge.
+  Staying On: "When your mount is moved against its will, or you are knocked prone, you fall off unless you succeed on a DC 10 Dexterity saving throw: {signed(DexteritySave)}."
+---
+# The mounts. Each adds 1 to Mounts, so a lance takes one hand: see weapons.yml.
+# A mount is a size larger than its rider: one of Medium size carries only a Small rider.
+name: Camel
+groups: Mount
+brings: Riding
+about:
+  Cost: 50 gp
+  Speed: 50 feet
+  Carrying Capacity: 480 lb
+sheet:
+  Mounts: 1
+---
+name: Donkey
+groups: Mount
+brings: Riding
+about:
+  Cost: 8 gp
+  Speed: 40 feet
+  Carrying Capacity: 420 lb
+sheet:
+  Mounts: 1
+checks:
+  Carries only a Small rider: Small == 1
+---
+name: Mule
+groups: Mount
+brings: Riding
+about:
+  Cost: 8 gp
+  Speed: 40 feet
+  Carrying Capacity: 420 lb
+sheet:
+  Mounts: 1
+checks:
+  Carries only a Small rider: Small == 1
+---
+name: Elephant
+groups: Mount
+brings: Riding
+about:
+  Cost: 200 gp
+  Speed: 40 feet
+  Carrying Capacity: 1,320 lb
+sheet:
+  Mounts: 1
+---
+name: Draft Horse
+groups: Mount
+brings: Riding
+about:
+  Cost: 50 gp
+  Speed: 40 feet
+  Carrying Capacity: 540 lb
+sheet:
+  Mounts: 1
+---
+name: Riding Horse
+groups: Mount
+brings: Riding
+about:
+  Cost: 75 gp
+  Speed: 60 feet
+  Carrying Capacity: 480 lb
+sheet:
+  Mounts: 1
+---
+name: Mastiff
+groups: Mount
+brings: Riding
+about:
+  Cost: 25 gp
+  Speed: 40 feet
+  Carrying Capacity: 195 lb
+sheet:
+  Mounts: 1
+checks:
+  Carries only a Small rider: Small == 1
+---
+name: Pony
+groups: Mount
+brings: Riding
+about:
+  Cost: 30 gp
+  Speed: 40 feet
+  Carrying Capacity: 225 lb
+sheet:
+  Mounts: 1
+checks:
+  Carries only a Small rider: Small == 1
+---
+name: Warhorse
+groups: Mount
+brings: Riding
+about:
+  Cost: 400 gp
+  Speed: 60 feet
+  Carrying Capacity: 540 lb
+sheet:
+  Mounts: 1
+---
+# Tack: each is a layer while it is on the mount the character rides.
+name: Bit and Bridle
+groups: Tack
+about:
+  Cost: 2 gp
+  Weight: 1 lb
+---
+name: Saddlebags
+groups: Tack
+about:
+  Cost: 4 gp
+  Weight: 8 lb
+---
+name: Exotic Saddle
+groups: Tack
+about:
+  Cost: 60 gp
+  Weight: 40 lb
+  Needed: to ride a mount that swims or flies
+---
+name: Military Saddle
+groups: Tack
+about:
+  Cost: 20 gp
+  Weight: 30 lb
+features:
+  Military Saddle: You have advantage on any check you make to stay on your mount.
+---
+name: Pack Saddle
+groups: Tack
+about:
+  Cost: 5 gp
+  Weight: 15 lb
+---
+name: Riding Saddle
+groups: Tack
+about:
+  Cost: 10 gp
+  Weight: 25 lb
+---
+# Feed for a mount, carried like gear: it stacks.
+name: Animal Feed
+groups: Tack
+stacks: true
+about:
+  Cost: 5 cp a day
+  Weight: 10 lb
+---
+# Vehicles of land, drawn by animals. An animal pulls five times its carrying capacity, the vehicle included,
+# and animals pulling together add theirs up. Each starts the proficiency it reads: see tools.yml.
+name: Carriage
+groups: Land Vehicle
+about:
+  Cost: 100 gp
+  Weight: 600 lb
+sheet:
+  LandVehiclesProficiency: 0
+features:
+  Carriage:
+    text: You add {LandVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: LandVehiclesProficiency >= 1
+---
+name: Cart
+groups: Land Vehicle
+about:
+  Cost: 15 gp
+  Weight: 200 lb
+sheet:
+  LandVehiclesProficiency: 0
+features:
+  Cart:
+    text: You add {LandVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: LandVehiclesProficiency >= 1
+---
+name: Chariot
+groups: Land Vehicle
+about:
+  Cost: 250 gp
+  Weight: 100 lb
+sheet:
+  LandVehiclesProficiency: 0
+features:
+  Chariot:
+    text: You add {LandVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: LandVehiclesProficiency >= 1
+---
+name: Sled
+groups: Land Vehicle
+about:
+  Cost: 20 gp
+  Weight: 300 lb
+sheet:
+  LandVehiclesProficiency: 0
+features:
+  Sled:
+    text: You add {LandVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: LandVehiclesProficiency >= 1
+---
+name: Wagon
+groups: Land Vehicle
+about:
+  Cost: 35 gp
+  Weight: 400 lb
+sheet:
+  LandVehiclesProficiency: 0
+features:
+  Wagon:
+    text: You add {LandVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: LandVehiclesProficiency >= 1
+---
+# Vehicles of water.
+name: Galley
+groups: Water Vehicle
+about:
+  Cost: 30,000 gp
+  Speed: 4 miles an hour
+sheet:
+  WaterVehiclesProficiency: 0
+features:
+  Galley:
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: WaterVehiclesProficiency >= 1
+---
+name: Keelboat
+groups: Water Vehicle
+about:
+  Cost: 3,000 gp
+  Speed: 1 miles an hour
+  Waters: rivers and lakes, against no strong current; going downstream, add the speed of the current, about 3 miles an hour
+sheet:
+  WaterVehiclesProficiency: 0
+features:
+  Keelboat:
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: WaterVehiclesProficiency >= 1
+---
+name: Longship
+groups: Water Vehicle
+about:
+  Cost: 10,000 gp
+  Speed: 3 miles an hour
+sheet:
+  WaterVehiclesProficiency: 0
+features:
+  Longship:
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: WaterVehiclesProficiency >= 1
+---
+name: Rowboat
+groups: Water Vehicle
+about:
+  Cost: 50 gp
+  Speed: 1 1/2 miles an hour
+  Waters: rivers and lakes, against no strong current; going downstream, add the speed of the current, about 3 miles an hour
+  Weight: 100 lb, to carry it over land
+sheet:
+  WaterVehiclesProficiency: 0
+features:
+  Rowboat:
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: WaterVehiclesProficiency >= 1
+---
+name: Sailing Ship
+groups: Water Vehicle
+about:
+  Cost: 10,000 gp
+  Speed: 2 miles an hour
+sheet:
+  WaterVehiclesProficiency: 0
+features:
+  Sailing Ship:
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: WaterVehiclesProficiency >= 1
+---
+name: Warship
+groups: Water Vehicle
+about:
+  Cost: 25,000 gp
+  Speed: 2 1/2 miles an hour
+sheet:
+  WaterVehiclesProficiency: 0
+features:
+  Warship:
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    if: WaterVehiclesProficiency >= 1

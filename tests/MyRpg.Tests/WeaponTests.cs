@@ -5,46 +5,46 @@ namespace MyRpg.Tests;
 /// <summary>The weapons of the SRD 5.1, in equipment/weapons.yml, and who is proficient with them.</summary>
 public class WeaponTests
 {
-    // The weapon table of the SRD 5.1: name, kind, damage, properties. "-" where it has none.
+    // The weapon table of the SRD 5.1: name, kind, cost, weight, damage, properties. "-" where it has none.
     public static readonly Weapon[] Table =
     [
-        new("Club", "Simple Melee", "1d4 bludgeoning", "Light"),
-        new("Dagger", "Simple Melee", "1d4 piercing", "Finesse, light, thrown (range 20/60)"),
-        new("Greatclub", "Simple Melee", "1d8 bludgeoning", "Two-handed"),
-        new("Handaxe", "Simple Melee", "1d6 slashing", "Light, thrown (range 20/60)"),
-        new("Javelin", "Simple Melee", "1d6 piercing", "Thrown (range 30/120)"),
-        new("Light Hammer", "Simple Melee", "1d4 bludgeoning", "Light, thrown (range 20/60)"),
-        new("Mace", "Simple Melee", "1d6 bludgeoning", "-"),
-        new("Quarterstaff", "Simple Melee", "1d6 bludgeoning", "Versatile (1d8)"),
-        new("Sickle", "Simple Melee", "1d4 slashing", "Light"),
-        new("Spear", "Simple Melee", "1d6 piercing", "Thrown (range 20/60), versatile (1d8)"),
-        new("Light Crossbow", "Simple Ranged", "1d8 piercing", "Ammunition (range 80/320), loading, two-handed"),
-        new("Dart", "Simple Ranged", "1d4 piercing", "Finesse, thrown (range 20/60)"),
-        new("Shortbow", "Simple Ranged", "1d6 piercing", "Ammunition (range 80/320), two-handed"),
-        new("Sling", "Simple Ranged", "1d4 bludgeoning", "Ammunition (range 30/120)"),
-        new("Battleaxe", "Martial Melee", "1d8 slashing", "Versatile (1d10)"),
-        new("Flail", "Martial Melee", "1d8 bludgeoning", "-"),
-        new("Glaive", "Martial Melee", "1d10 slashing", "Heavy, reach, two-handed"),
-        new("Greataxe", "Martial Melee", "1d12 slashing", "Heavy, two-handed"),
-        new("Greatsword", "Martial Melee", "2d6 slashing", "Heavy, two-handed"),
-        new("Halberd", "Martial Melee", "1d10 slashing", "Heavy, reach, two-handed"),
-        new("Lance", "Martial Melee", "1d12 piercing", "Reach, special"),
-        new("Longsword", "Martial Melee", "1d8 slashing", "Versatile (1d10)"),
-        new("Maul", "Martial Melee", "2d6 bludgeoning", "Heavy, two-handed"),
-        new("Morningstar", "Martial Melee", "1d8 piercing", "-"),
-        new("Pike", "Martial Melee", "1d10 piercing", "Heavy, reach, two-handed"),
-        new("Rapier", "Martial Melee", "1d8 piercing", "Finesse"),
-        new("Scimitar", "Martial Melee", "1d6 slashing", "Finesse, light"),
-        new("Shortsword", "Martial Melee", "1d6 piercing", "Finesse, light"),
-        new("Trident", "Martial Melee", "1d6 piercing", "Thrown (range 20/60), versatile (1d8)"),
-        new("War Pick", "Martial Melee", "1d8 piercing", "-"),
-        new("Warhammer", "Martial Melee", "1d8 bludgeoning", "Versatile (1d10)"),
-        new("Whip", "Martial Melee", "1d4 slashing", "Finesse, reach"),
-        new("Blowgun", "Martial Ranged", "1 piercing", "Ammunition (range 25/100), loading"),
-        new("Hand Crossbow", "Martial Ranged", "1d6 piercing", "Ammunition (range 30/120), light, loading"),
-        new("Heavy Crossbow", "Martial Ranged", "1d10 piercing", "Ammunition (range 100/400), heavy, loading, two-handed"),
-        new("Longbow", "Martial Ranged", "1d8 piercing", "Ammunition (range 150/600), heavy, two-handed"),
-        new("Net", "Martial Ranged", "-", "Special, thrown (range 5/15)"),
+        new("Club", "Simple Melee", "1 sp", "2 lb", "1d4 bludgeoning", "Light"),
+        new("Dagger", "Simple Melee", "2 gp", "1 lb", "1d4 piercing", "Finesse, light, thrown (range 20/60)"),
+        new("Greatclub", "Simple Melee", "2 sp", "10 lb", "1d8 bludgeoning", "Two-handed"),
+        new("Handaxe", "Simple Melee", "5 gp", "2 lb", "1d6 slashing", "Light, thrown (range 20/60)"),
+        new("Javelin", "Simple Melee", "5 sp", "2 lb", "1d6 piercing", "Thrown (range 30/120)"),
+        new("Light Hammer", "Simple Melee", "2 gp", "2 lb", "1d4 bludgeoning", "Light, thrown (range 20/60)"),
+        new("Mace", "Simple Melee", "5 gp", "4 lb", "1d6 bludgeoning", "-"),
+        new("Quarterstaff", "Simple Melee", "2 sp", "4 lb", "1d6 bludgeoning", "Versatile (1d8)"),
+        new("Sickle", "Simple Melee", "1 gp", "2 lb", "1d4 slashing", "Light"),
+        new("Spear", "Simple Melee", "1 gp", "3 lb", "1d6 piercing", "Thrown (range 20/60), versatile (1d8)"),
+        new("Light Crossbow", "Simple Ranged", "25 gp", "5 lb", "1d8 piercing", "Ammunition (range 80/320), loading, two-handed"),
+        new("Dart", "Simple Ranged", "5 cp", "1/4 lb", "1d4 piercing", "Finesse, thrown (range 20/60)"),
+        new("Shortbow", "Simple Ranged", "25 gp", "2 lb", "1d6 piercing", "Ammunition (range 80/320), two-handed"),
+        new("Sling", "Simple Ranged", "1 sp", "-", "1d4 bludgeoning", "Ammunition (range 30/120)"),
+        new("Battleaxe", "Martial Melee", "10 gp", "4 lb", "1d8 slashing", "Versatile (1d10)"),
+        new("Flail", "Martial Melee", "10 gp", "2 lb", "1d8 bludgeoning", "-"),
+        new("Glaive", "Martial Melee", "20 gp", "6 lb", "1d10 slashing", "Heavy, reach, two-handed"),
+        new("Greataxe", "Martial Melee", "30 gp", "7 lb", "1d12 slashing", "Heavy, two-handed"),
+        new("Greatsword", "Martial Melee", "50 gp", "6 lb", "2d6 slashing", "Heavy, two-handed"),
+        new("Halberd", "Martial Melee", "20 gp", "6 lb", "1d10 slashing", "Heavy, reach, two-handed"),
+        new("Lance", "Martial Melee", "10 gp", "6 lb", "1d12 piercing", "Reach, special"),
+        new("Longsword", "Martial Melee", "15 gp", "3 lb", "1d8 slashing", "Versatile (1d10)"),
+        new("Maul", "Martial Melee", "10 gp", "10 lb", "2d6 bludgeoning", "Heavy, two-handed"),
+        new("Morningstar", "Martial Melee", "15 gp", "4 lb", "1d8 piercing", "-"),
+        new("Pike", "Martial Melee", "5 gp", "18 lb", "1d10 piercing", "Heavy, reach, two-handed"),
+        new("Rapier", "Martial Melee", "25 gp", "2 lb", "1d8 piercing", "Finesse"),
+        new("Scimitar", "Martial Melee", "25 gp", "3 lb", "1d6 slashing", "Finesse, light"),
+        new("Shortsword", "Martial Melee", "10 gp", "2 lb", "1d6 piercing", "Finesse, light"),
+        new("Trident", "Martial Melee", "5 gp", "4 lb", "1d6 piercing", "Thrown (range 20/60), versatile (1d8)"),
+        new("War Pick", "Martial Melee", "5 gp", "2 lb", "1d8 piercing", "-"),
+        new("Warhammer", "Martial Melee", "15 gp", "2 lb", "1d8 bludgeoning", "Versatile (1d10)"),
+        new("Whip", "Martial Melee", "2 gp", "3 lb", "1d4 slashing", "Finesse, reach"),
+        new("Blowgun", "Martial Ranged", "10 gp", "1 lb", "1 piercing", "Ammunition (range 25/100), loading"),
+        new("Hand Crossbow", "Martial Ranged", "75 gp", "3 lb", "1d6 piercing", "Ammunition (range 30/120), light, loading"),
+        new("Heavy Crossbow", "Martial Ranged", "50 gp", "18 lb", "1d10 piercing", "Ammunition (range 100/400), heavy, loading, two-handed"),
+        new("Longbow", "Martial Ranged", "50 gp", "2 lb", "1d8 piercing", "Ammunition (range 150/600), heavy, two-handed"),
+        new("Net", "Martial Ranged", "1 gp", "3 lb", "-", "Special, thrown (range 5/15)"),
     ];
 
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
@@ -62,11 +62,17 @@ public class WeaponTests
     {
         var layer = _rules.Layer(weapon.Name);
 
-        layer.Groups.Should().Equal(weapon.Simple ? "Simple Weapon" : "Martial Weapon");
+        layer.Groups.Should().Equal(weapon.Simple ? "Simple Weapon" : "Martial Weapon", $"{weapon.Kind} Weapon");
         layer.Stacks.Should().Be(!weapon.TwoHanded, "a weapon held in one hand can be held in each hand");
+        layer.About["Cost"].Should().Be(weapon.Cost);
+
+        if (weapon.Weight == "-")
+            layer.About.Should().NotContainKey("Weight");
+        else
+            layer.About["Weight"].Should().Be(weapon.Weight);
 
         if (weapon.Properties == "-")
-            layer.About.Should().BeEmpty();
+            layer.About.Should().NotContainKey("Properties");
         else if (weapon.Has("special"))
             layer.About["Properties"].Should().StartWith(weapon.Properties + ".", "what is special follows in short");
         else
@@ -75,21 +81,27 @@ public class WeaponTests
 
     // A fighter stronger than nimble, with the Dueling style and that weapon only: Strength, but for a ranged weapon
     // without finesse, tells the kind the weapon reads, and Dueling counts for a melee weapon in one hand.
+    // Thrown, a melee weapon keeps its ability but loses Dueling: it is no longer held.
     [TestCaseSource(nameof(Table))]
     public void StrongFighterWithDueling(Weapon weapon)
     {
         var fighter = Fighter("Dueling", strength: 18, dexterity: 14).With(_rules, weapon.Name);
         var ability = weapon.Ranged && !weapon.Finesse ? 2 : 4;
-        var dueling = !weapon.Ranged && !weapon.TwoHanded ? 2 : 0;
+        var dueling = !weapon.Ranged && weapon.Hands == 1 ? 2 : 0;
 
         fighter.Sheet["Weapons"].Should().Be(1);
+        fighter.Sheet["Hands"].Should().Be(weapon.Hands);
         fighter.DescriptionOf(weapon.Name).Should().Be(weapon.Line(ability + 2, weapon.Die, ability + dueling));
         if (weapon.VersatileDie != null)
             fighter.DescriptionOf($"{weapon.Name} in two hands").Should().Be(weapon.Line(ability + 2, weapon.VersatileDie, ability));
+
+        fighter.FeatureNames().Contains($"{weapon.Name} thrown").Should().Be(weapon.Thrown);
+        if (weapon.Thrown)
+            fighter.DescriptionOf($"{weapon.Name} thrown").Should().Be(weapon.Line(4 + 2, weapon.Die, 4));
     }
 
     // A fighter with the Archery style, more nimble than strong: Archery counts for a ranged weapon only,
-    // never for a thrown melee weapon.
+    // never for a thrown melee weapon, which keeps the ability it uses in melee.
     [TestCaseSource(nameof(Table))]
     public void NimbleFighterWithArchery(Weapon weapon)
     {
@@ -98,6 +110,8 @@ public class WeaponTests
         var archery = weapon.Ranged ? 2 : 0;
 
         fighter.DescriptionOf(weapon.Name).Should().Be(weapon.Line(ability + 2 + archery, weapon.Die, ability));
+        if (weapon.Thrown)
+            fighter.DescriptionOf($"{weapon.Name} thrown").Should().Be(weapon.Line(ability + 2, weapon.Die, ability));
     }
 
     // A cleric is proficient with the simple weapons only: the proficiency bonus counts for them, not the others.
@@ -244,11 +258,97 @@ public class WeaponTests
         swordsman.DescriptionOf("Longsword").Should().Be(longsword);
     }
 
+    // A light melee weapon in each hand: each says its bonus attack, which adds no positive ability modifier to the damage.
+    // Strength 16 (+3), Dexterity 14 (+2): the shortsword is a finesse weapon, and uses the better one.
+    [TestCase(null, "+5 to hit, 1d6+0 piercing damage.", "+5 to hit, 1d6+0 slashing damage.")]
+    [TestCase("Two-Weapon", "+5 to hit, 1d6+3 piercing damage.", "+5 to hit, 1d6+3 slashing damage.")]
+    public void BonusAttackWithASecondLightWeapon(string? style, string shortsword, string handaxe)
+    {
+        var fighter = Fighter(style, strength: 16, dexterity: 14).With(_rules, "Shortsword").With(_rules, "Handaxe");
+
+        fighter.DescriptionOf("Shortsword").Should().Be("+5 to hit, 1d6+3 piercing damage.");
+        fighter.DescriptionOf("Shortsword as a bonus attack").Should().Be(shortsword);
+        fighter.DescriptionOf("Handaxe as a bonus attack").Should().Be(handaxe);
+    }
+
+    // A negative modifier counts all the same.
+    [Test]
+    public void BonusAttackKeepsANegativeModifier()
+    {
+        var fighter = Fighter(null, strength: 8, dexterity: 8).With(_rules, "Handaxe").With(_rules, "Light Hammer");
+
+        fighter.DescriptionOf("Handaxe as a bonus attack").Should().Be("+1 to hit, 1d6-1 slashing damage.");
+    }
+
+    // The bonus attack asks for two light melee weapons: a light weapon and a longsword, or a hand crossbow, are not.
+    [TestCase("Dagger", "Longsword")]
+    [TestCase("Dagger", "Hand Crossbow")]
+    [TestCase("Dagger", null)]
+    public void NoBonusAttackWithoutTwoLightMeleeWeapons(string first, string? second)
+    {
+        var fighter = Fighter(null, strength: 16, dexterity: 14).With(_rules, first);
+        if (second != null)
+            fighter.With(_rules, second);
+
+        fighter.FeatureNames().Should().NotContain(name => name.EndsWith(" as a bonus attack"));
+    }
+
+    // A lance takes two hands unless its wielder is mounted, and Dueling counts for it only in one hand.
+    [Test]
+    public void LanceTakesOneHandOnAMount()
+    {
+        var fighter = Fighter("Dueling", strength: 18, dexterity: 14).With(_rules, "Lance").With(_rules, "Shield");
+
+        fighter.FailedChecks().Should().Equal("Equipment: No more than two hands in use");
+        fighter.DescriptionOf("Lance").Should().Be("+6 to hit, 1d12+4 piercing damage.");
+
+        fighter.With(_rules, "Warhorse");
+
+        fighter.Sheet["Hands"].Should().Be(2);
+        fighter.FailedChecks().Should().BeEmpty();
+        fighter.DescriptionOf("Lance").Should().Be("+6 to hit, 1d12+6 piercing damage.");
+    }
+
+    [TestCase("Greataxe", "Shield")]
+    [TestCase("Longbow", "Dagger")]
+    [TestCase("Longsword", "Dagger", "Dagger")]
+    public void NoMoreThanTwoHands(params string[] held)
+    {
+        var fighter = Fighter(null, strength: 16, dexterity: 14);
+        foreach (var item in held)
+            fighter.With(_rules, item);
+
+        fighter.FailedChecks().Should().Equal("Equipment: No more than two hands in use");
+    }
+
+    // A Small creature has disadvantage with a heavy weapon: the halfling says so, the human does not.
+    [TestCaseSource(nameof(Table))]
+    public void HeavyWeaponIsTooHeavyForASmallCreature(Weapon weapon)
+    {
+        var halfling = Fighter(null, strength: 16, dexterity: 14).With(_rules, "Halfling").With(_rules, weapon.Name);
+        var human = Fighter(null, strength: 16, dexterity: 14).With(_rules, "Human").With(_rules, weapon.Name);
+
+        halfling.FeatureNames().Contains("Too Heavy").Should().Be(weapon.Has("heavy"));
+        human.FeatureNames().Should().NotContain("Too Heavy");
+    }
+
+    // An improvised weapon is used without proficiency: Strength in melee, Dexterity thrown. Dueling counts in melee.
+    [Test]
+    public void ImprovisedWeapon()
+    {
+        var fighter = Fighter("Dueling", strength: 18, dexterity: 14).With(_rules, "Improvised Weapon");
+
+        fighter.DescriptionOf("Improvised Weapon").Should().Be("+4 to hit, 1d4+6 damage.");
+        fighter.DescriptionOf("Improvised Weapon thrown").Should().Be("+2 to hit, 1d4+2 damage.");
+    }
+
+    // Martial Arts asks for no armor, no shield, and monk weapons only: a dart is a simple ranged weapon, so no monk weapon.
     [TestCase("Leather Armor")]
     [TestCase("Shield")]
-    public void MonkInArmorOrWithAShieldAttacksLikeAnybodyElse(string armor)
+    [TestCase("Dart")]
+    public void MonkWithoutMartialArtsAttacksLikeAnybodyElse(string armorOrWeapon)
     {
-        var monk = Read("Monk").With(_rules, armor);
+        var monk = Read("Monk").With(_rules, armorOrWeapon);
 
         monk.DescriptionOf("Quarterstaff").Should().Be("+2 to hit, 1d6+0 bludgeoning damage.", "Strength 10, and its own d6");
         monk.DescriptionOf("Unarmed Strike").Should().Be("+2 to hit, 1 bludgeoning damage.");
@@ -352,7 +452,7 @@ public class WeaponTests
         """;
 
     /// <summary>A row of the weapon table, and what follows from it.</summary>
-    public record Weapon(string Name, string Kind, string Damage, string Properties)
+    public record Weapon(string Name, string Kind, string Cost, string Weight, string Damage, string Properties)
     {
         public bool Simple => Kind.StartsWith("Simple");
 
@@ -361,6 +461,12 @@ public class WeaponTests
         public bool Finesse => Has("finesse");
 
         public bool TwoHanded => Has("two-handed");
+
+        // A melee weapon that can be thrown, so it has a line for that. The dart and the net are ranged weapons already.
+        public bool Thrown => !Ranged && Has("thrown");
+
+        // Two for a two-handed weapon, and for the lance of a rider without a mount.
+        public int Hands => TwoHanded || Name == "Lance" ? 2 : 1;
 
         // The shortsword, and every simple melee weapon that is neither two-handed nor heavy.
         public bool MonkWeapon => Name == "Shortsword" || (Simple && !Ranged && !TwoHanded && !Has("heavy"));

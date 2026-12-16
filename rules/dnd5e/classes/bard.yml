@@ -32,7 +32,8 @@ name: Bard
 counts: [Level, BardLevel, CasterLevel]
 levels:
   1:
-    brings: Spell Slots
+    # Light armor, which the class gives also when it is taken later.
+    brings: [Spell Slots, Light Armor Proficiency]
     sheet:
       Classes: 1
       # The classes that cast with the slots of the table. A class that counts half its levels reads it.

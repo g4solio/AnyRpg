@@ -26,6 +26,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Also `Raging`, the layer a barbarian has while a rage lasts. It requires `Barbarian 1`: without it, the sheet lists it with the failed checks.
 - `classes/path-of-the-berserker.yml`: the Barbarian's primal path. It is in the group `Primal Path`, and its parts join with Barbarian 3, 6, 10 and 14.
 - `classes/rogue.yml`: the Rogue, levels 1 to 20, and `Rogue as first class`. Also `Thieves' Tools Expertise`, which the Rogue's Expertise offers next to the skills.
+  Like the expertise in a skill, it requires the proficiency, `Thieves' Tools Proficiency`, which `Rogue 1` brings.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
 - `classes/bard.yml`: the Bard, levels 1 to 20, and `Bard as first class`. It casts like the Wizard: its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
 - `classes/college-of-lore.yml`: the Bard's college. It is in the group `Bard College`, and its parts join with Bard 3, 6 and 14.
@@ -56,10 +57,25 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `races/half-orc.yml`: the Half-Orc, with no subrace. Its Intimidation comes with it, like the Perception of the Elf.
 - `races/tiefling.yml`: the Tiefling, with no subrace. Its thaumaturgy comes with it.
 - `backgrounds/acolyte.yml`: the Acolyte, the one background of the SRD. A background is a layer like a race, and its two skills come with it.
-- `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside.
-- `equipment/weapons.yml`: the 37 weapons, in the groups `Simple Weapon` and `Martial Weapon`. Each is a layer the character has while it wields it:
-  it says its properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
+- `equipment/equipment.yml`: `Equipment`, which the base rules bring: the proficiency with each kind of armor, the coins,
+  and the checks every character has to keep: no more than one suit of armor, two hands in use, one mount and one lifestyle.
+- `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside,
+  and the groups `Light Armor`, `Medium Armor` and `Heavy Armor`. Each says with `about` what it costs and weighs, and how long it takes to put on and take off.
+  Worn without proficiency, it says what that costs. Also the layers `Light Armor Proficiency` to `Shield Proficiency`, which the classes bring.
+- `equipment/weapons.yml`: the 37 weapons, in the groups `Simple Weapon` and `Martial Weapon`, and `Simple Melee Weapon` to `Martial Ranged Weapon`. Each is a layer the character has while it wields it:
+  it says its cost, weight and properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
+  A melee weapon that can be thrown has a line for that, a light melee weapon one for the bonus attack while another is held,
+  and a heavy weapon says it is too heavy for a Small creature.
   Also `Weapon Attacks`, which the base rules bring: what each kind of weapon adds to its attack and damage, and the unarmed strike.
+  And `Improvised Weapon`, for anything else wielded, and `Silvered Weapon`, added next to the weapon that is silvered.
+- `equipment/adventuring-gear.yml`: the adventuring gear, with the spellcasting focuses, the component pouch and the spellbook: 94 layers in the group `Adventuring Gear`.
+  Each is a layer the character has while it carries it, and stacks. Each says what it costs and weighs with `about`, and what the character does with it in a feature.
+  The focuses are in the groups `Arcane Focus`, `Druidic Focus` and `Holy Symbol` too.
+- `equipment/tools.yml`: the 35 tools, in the group `Tool`, and `Artisan's Tools`, `Gaming Set` or `Musical Instrument`. Each stacks, and says what proficiency adds with it.
+  Also the proficiency with each tool and with the vehicles of land and of water, in the group `Tool Proficiency`: `Thieves' Tools Proficiency`, `Land Vehicles Proficiency`, and so on.
+- `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
+  The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency adds to control them.
+- `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
 
@@ -72,6 +88,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Fighter 3: Requires Fighter 2`.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
+- Add the gear and the tools the character carries, like `Backpack` or `Thieves' Tools`, once for each it carries.
+  Add a mount while the character rides it, a vehicle while it drives or steers it, and the lifestyle it lives.
+- The player types in the coins too: `CP`, `SP`, `EP`, `GP` and `PP`.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
 - Answer the choices the layers ask:
 
@@ -129,15 +148,27 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races` and `Backgrounds` count the classes, the first classes, the races and the backgrounds.
-- `Weapons` counts the weapons wielded. `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
+  `Small` is 1 for a Small creature. `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
+  and `Hands` the hands the weapons and the shield take.
+- `LightArmorProficiency`, `MediumArmorProficiency`, `HeavyArmorProficiency` and `ShieldProficiency`: 0 not proficient, 1 proficient.
+- For each tool its name and `Proficiency`, without spaces or apostrophes, like `ThievesToolsProficiency` and `PanFluteProficiency`: 0 none, 1 proficient, 2 expertise.
+  `LandVehiclesProficiency` and `WaterVehiclesProficiency` the same.
+- `CP`, `SP`, `EP`, `GP` and `PP`: the coins, as typed in.
+- `Weapons` counts the weapons wielded, `MonkWeapons` the monk weapons among them, and `LightMeleeWeapons` the light melee weapons.
+  `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
   like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
 - What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
   `FinesseAttack` and `FinesseDamage`, `RangedAttack` and `RangedDamage`, and `MonkWeaponAttack` and `MonkWeaponDamage`, which the unarmed strike uses too.
   A finesse weapon takes those of a melee weapon where Strength is the better ability, else the Dexterity modifier,
   and a monk weapon those of a finesse weapon with Martial Arts, else those of a melee weapon: the attack and the damage use one ability.
   `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee weapon or an unarmed strike whose attack uses Strength.
-  `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield, else 0.
+  `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield,
+  and with monk weapons only, else 0.
   `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
+  A melee weapon thrown reads `ThrownAttack` and `ThrownDamage`, `ThrownFinesseAttack` and `ThrownFinesseDamage`, or `ThrownMonkWeaponAttack` and `ThrownMonkWeaponDamage`:
+  the ability of its melee kind, without the rage or Dueling.
+  The bonus attack with a second light weapon reads `BonusAttackFinesseDamage` or `BonusAttackMonkWeaponDamage`: the damage of its kind
+  without a positive ability modifier, unless `TwoWeaponFighting` is 1, which the Two-Weapon Fighting style gives.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
@@ -184,7 +215,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A spell picked before the layer that brings it came opens its choice again.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
-- Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
+- Advantage and disadvantage on rolls, and resistance to damage: only described in words. So is what an armor worn without proficiency,
+  a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
+  An armor worn without proficiency does not stop the spells of the sheet either.
+- The Small size of the Halfling and the Gnome counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
 - What holds only in a rage, like Relentless Rage, Frenzy and Mindless Rage, is listed whether the barbarian rages or not.
@@ -193,21 +227,23 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
   as does the Draconic Resilience of a sorcerer, so the better one counts.
-- Proficiencies that are not numbers: armor, tools, instruments and languages are only described in words.
-- Great Weapon Fighting, Protection and Two-Weapon Fighting: only described in words.
-- The bonus attack with a second light weapon: the sheet lists each weapon with its ability modifier on the damage,
-  which that attack adds only with Two-Weapon Fighting, or when it is negative.
-- Hands: nothing checks how many weapons and shields a character holds, or that a two-handed weapon leaves no hand for a shield.
-  The lance counts as held in one hand, as it is when mounted.
-- The properties of a weapon other than the ability it uses and the hands it takes, like range, reach and ammunition: only described in words, with `about`.
-- A thrown weapon has one line, its melee one, which adds the damage of a rage. Thrown, it makes a ranged attack, which a rage adds nothing to.
-- A monk who wields a weapon that is no monk weapon: the rules take Martial Arts away, and the sheet does not. Armor or a shield does take it away.
+- Languages are only described in words. So are the tools a race or a class names or lets the player pick, which have layers in `equipment/tools.yml` but are not brought:
+  the artisan's tools of the dwarf, the tinker's tools of the rock gnome, the three musical instruments of the bard and the tool or instrument of the monk.
+- Great Weapon Fighting and Protection: only described in words.
+- The bonus attack with a second light weapon that is thrown: the sheet has the bonus attack in melee only.
+- Gear, a tool or a focus held in a hand takes none on the sheet: only the weapons and the shield count in `Hands`.
+- The properties of a weapon other than the ability it uses, the hands it takes and heavy, like range, reach, loading and ammunition: only described in words, with `about`.
+  So is what an improvised weapon is like: the player adds the weapon of the table it is like instead, if the DM says so.
 - Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
 - Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
-- Things carried but not worn or wielded: only what is worn or wielded is a layer of the character.
-- Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
-- Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
-  Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
-  the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
+- An armor or a weapon carried but not worn or wielded: it is a layer only while it is in use, so the sheet does not have the one in the pack.
+- Many copies of one item: the player adds an item once for each, so ammunition, and the equipment packs that hold many items, are not there.
+- The weight carried and the carrying capacity: each item says its weight with `about`, and nothing adds them up.
+- The starting equipment of the classes and of the Acolyte: the player adds what the character takes.
+- A mount's own sheet, its armor class, hit points and attacks, and the barding it wears. The rider's sheet has what the mount costs and carries, and its speed, in words.
+- Trade goods, food, drink, lodging and services: the player pays for them, and they leave nothing on the sheet. A lifestyle is a layer.
+- Multiclassing: what a class gives only when it is not the first one, like the skill of a bard, a ranger or a rogue taken later, or the musical instrument of a bard.
+  Its weapons and its armor follow the rules: each class brings with its first level what it gives also when it is taken later,
+  and the rest only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.

@@ -123,8 +123,8 @@ checks:
   No more than one race: Races <= 1
   No more than one background: Backgrounds <= 1
 
-# How a weapon attack is worked out, and the unarmed strike: see equipment/weapons.yml.
-brings: Weapon Attacks
+# How a weapon attack is worked out, and what every character has of the equipment rules: see equipment/.
+brings: [Weapon Attacks, Equipment]
 
 # The class a character starts with gives more than a class it takes later:
 # the whole hit die, the saving throws, the skills. Each class says what, in a layer of this group.
