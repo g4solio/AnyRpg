@@ -1,0 +1,653 @@
+# The spells of level 2 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feature texts are short summaries, not the original wording.
+# A spell is in the groups of the class lists it is on, from 2nd-Level Bard Spell to 2nd-Level Wizard Spell.
+# Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
+# A ritual says so in its school, concentration in its duration.
+# Its text names no save DC and no attack bonus: the class that gives it casts it with its own ability.
+name: Acid Arrow
+groups: [2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 1 action
+  Range: 90 feet
+  Components: V, S, M (powdered rhubarb leaf and the stomach of an adder)
+  Duration: Instantaneous
+features:
+  Acid Arrow: A ranged spell attack against a creature in range. On a hit it takes 4d4 acid damage, and 2d4 more acid damage at the end of its next turn. On a miss it takes half the first damage and nothing later. Each slot level above 2nd adds 1d4 to the first damage and 1d4 to the later one.
+---
+name: Aid
+groups: [2nd-Level Cleric Spell, 2nd-Level Paladin Spell]
+about:
+  Level: 2
+  School: Abjuration
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a tiny strip of white cloth)
+  Duration: 8 hours
+features:
+  Aid: Up to three creatures of your choice in range raise both their hit point maximum and their current hit points by 5 until the spell ends. Each slot level above 2nd adds 5 more.
+---
+name: Alter Self
+groups: [2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: Concentration, up to 1 hour
+features:
+  Alter Self: You take one of three changes until the spell ends, and can trade it for another as an action. With gills and webbed fingers you breathe water and swim as fast as you walk. Or you pick how you look, your height, weight, face, voice, hair and race included, and can change it again as an action, but not your size or the shape of your body, and your statistics stay the same. Or you grow claws, fangs, horns or another natural weapon, which is magic. Your unarmed strikes then deal 1d6 bludgeoning, piercing or slashing damage, as fits the weapon, you are proficient with them, and they get +1 to attack and damage rolls.
+---
+name: Animal Messenger
+groups: [2nd-Level Bard Spell, 2nd-Level Druid Spell, 2nd-Level Ranger Spell]
+about:
+  Level: 2
+  School: Enchantment (ritual)
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a bit of food)
+  Duration: 24 hours
+features:
+  Animal Messenger: A Tiny beast you can see in range, like a squirrel, a blue jay or a bat, carries a message of up to 25 words to a place you have been and to a recipient you describe in broad terms. Until the spell ends it travels there, about 50 miles a day if it flies or 25 miles otherwise, and speaks the message in your voice to a creature that fits your description, and to no other. If it does not arrive in time, the message is lost and the beast goes back to where you cast the spell. Each slot level above 2nd adds 48 hours to the duration.
+---
+name: Arcane Lock
+groups: [2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (gold dust worth at least 25 gp, which the spell uses up)
+  Duration: Until dispelled
+features:
+  Arcane Lock: A closed door, window, gate, chest or other way in that you touch is locked until the spell ends. You and the creatures you name when you cast the spell open it as usual, and you can set a password that, spoken within 5 feet of it, suppresses the spell for 1 minute. Nobody else gets through while the spell holds, short of breaking it, and breaking it or picking its locks takes a DC 10 higher than usual. A knock spell cast on it suppresses this one for 10 minutes.
+---
+name: Arcanist's Magic Aura
+groups: [2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Illusion
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a small square of silk)
+  Duration: 24 hours
+features:
+  Arcanist's Magic Aura: You touch a willing creature, or an object nobody else wears or carries, and give it one or both of two illusions until the spell ends, to mislead the spells that study it. A false aura makes an object seem magic or not magic to detect magic and the like, or of a school of magic you choose, and you can let anyone who handles it see the false magic. A mask makes spells and effects that sense creature types, like a paladin's Divine Sense, take the target for a creature type or alignment of your choice. Cast on the same target with the same illusion every day for 30 days, the spell lasts until it is dispelled.
+---
+name: Augury
+groups: [2nd-Level Cleric Spell]
+about:
+  Level: 2
+  School: Divination (ritual)
+  Casting Time: 1 minute
+  Range: Self
+  Components: V, S, M (marked sticks, bones or similar tokens worth at least 25 gp)
+  Duration: Instantaneous
+features:
+  Augury: You ask a power beyond the world about something you mean to do in the next 30 minutes, and the DM gives you an omen. Weal for a good outcome, woe for a bad one, weal and woe for both, or nothing if it is neither. The omen does not foresee what could change things later, like other spells or a companion lost or gained. Each casting after the first before your next long rest has a cumulative 25 percent chance, rolled in secret by the DM, to give a random reading.
+---
+name: Barkskin
+groups: [2nd-Level Druid Spell, 2nd-Level Ranger Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a handful of oak bark)
+  Duration: Concentration, up to 1 hour
+features:
+  Barkskin: The skin of a willing creature you touch turns rough like bark, and its AC is at least 16 until the spell ends, whatever armor it wears.
+---
+name: Blindness/Deafness
+groups: [2nd-Level Bard Spell, 2nd-Level Cleric Spell, 2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Necromancy
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V
+  Duration: 1 minute
+features:
+  Blindness/Deafness: A creature you can see in range makes a Constitution saving throw, and on a failure is blinded or deafened, as you choose, until the spell ends. It saves again at the end of each of its turns, and the spell ends on a success. Each slot level above 2nd adds one more creature.
+---
+name: Blur
+groups: [2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Illusion
+  Casting Time: 1 action
+  Range: Self
+  Components: V
+  Duration: Concentration, up to 1 minute
+features:
+  Blur: Your outline smears and shifts, and attack rolls against you have disadvantage until the spell ends. This does not hinder an attacker that needs no eyes to find you, like one with blindsight, or that sees past illusions, like one with truesight.
+---
+name: Branding Smite
+groups: [2nd-Level Paladin Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 1 bonus action
+  Range: Self
+  Components: V
+  Duration: Concentration, up to 1 minute
+features:
+  Branding Smite: The first creature you hit with a weapon attack before the spell ends takes 2d6 extra radiant damage. If it was invisible it becomes visible, and until the spell ends it sheds dim light in a 5-foot radius and cannot turn invisible. Each slot level above 2nd adds 1d6.
+---
+name: Calm Emotions
+groups: [2nd-Level Bard Spell, 2nd-Level Cleric Spell]
+about:
+  Level: 2
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Calm Emotions: Each humanoid in a sphere with a radius of 20 feet around a point in range makes a Charisma saving throw, and may choose to fail it. For each that fails, you pick one of two things. Any effect that charms or frightens it is held off until the spell ends, and then goes on if it has time left. Or it stops caring about creatures of your choice it is hostile to, until it is attacked or harmed by a spell, or sees a friend harmed. When the spell ends it is hostile again, unless the DM rules otherwise.
+---
+name: Continual Flame
+groups: [2nd-Level Cleric Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (ruby dust worth 50 gp, which the spell uses up)
+  Duration: Until dispelled
+features:
+  Continual Flame: An object you touch burns with a flame as bright as a torch. It looks like real fire, yet gives off no heat and needs no air. You can cover it to hide its light, but nothing can smother or douse it.
+---
+name: Darkness
+groups: [2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, M (bat fur and a drop of pitch or a bit of coal)
+  Duration: Concentration, up to 10 minutes
+features:
+  Darkness: Magical darkness fills a sphere with a radius of 15 feet around a point in range, and spreads around corners, until the spell ends. Darkvision does not see through it, and light that is not magic does not light it. Put on an object you hold, or one nobody wears or carries, the darkness moves with the object, and covering it with something opaque, like a bowl or a helm, blocks the darkness. A spell of 2nd level or lower whose light reaches into its area is dispelled.
+---
+name: Darkvision
+groups: [2nd-Level Druid Spell, 2nd-Level Ranger Spell, 2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a pinch of dried carrot or an agate)
+  Duration: 8 hours
+features:
+  Darkvision: A willing creature you touch has darkvision out to 60 feet until the spell ends.
+---
+name: Detect Thoughts
+groups: [2nd-Level Bard Spell, 2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Divination
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a copper piece)
+  Duration: Concentration, up to 1 minute
+features:
+  Detect Thoughts: When you cast the spell, and as an action on each of your turns until it ends, you read what is on the mind of a creature you can see within 30 feet of you, unless its Intelligence is 3 or lower or it speaks no language. As an action you can turn to another creature, or probe deeper into the one you are reading, which then makes a Wisdom saving throw. On a failure you learn its reasoning, its feelings and something that weighs on its mind, and on a success the spell ends. A creature you probe knows it, and until you turn to another it can use its action to make an Intelligence check against yours, ending the spell on a success. When you cast the spell, or as an action, you can also sense thinking creatures within 30 feet that you cannot see, unless 2 feet of rock, 2 inches of a metal other than lead or a thin sheet of lead is in the way, and read their thoughts as above while they stay in range.
+---
+name: Enhance Ability
+groups: [2nd-Level Bard Spell, 2nd-Level Cleric Spell, 2nd-Level Druid Spell, 2nd-Level Sorcerer Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (fur or a feather of a beast)
+  Duration: Concentration, up to 1 hour
+features:
+  Enhance Ability: A creature you touch gains one of these until the spell ends. Bear's Endurance gives advantage on Constitution checks and 2d6 temporary hit points, lost when the spell ends. Bull's Strength gives advantage on Strength checks and doubles its carrying capacity. Cat's Grace gives advantage on Dexterity checks, and no damage from a fall of 20 feet or less unless it is incapacitated. Eagle's Splendor, Fox's Cunning and Owl's Wisdom give advantage on Charisma, Intelligence and Wisdom checks. Each slot level above 2nd adds one more creature.
+---
+name: Enlarge/Reduce
+groups: [2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, S, M (a pinch of powdered iron)
+  Duration: Concentration, up to 1 minute
+features:
+  Enlarge/Reduce: A creature, or an object nobody wears or carries, that you can see in range grows or shrinks until the spell ends. An unwilling creature makes a Constitution saving throw, and is not affected on a success. What a creature wears and carries changes with it, and goes back to its size when dropped. Enlarged, the target doubles in every dimension, as far as there is room, weighs eight times as much and is one size larger. It has advantage on Strength checks and saving throws, and its weapons grow and deal 1d4 more damage. Reduced, it halves in every dimension, weighs an eighth as much and is one size smaller. It has disadvantage on Strength checks and saving throws, and its weapons shrink and deal 1d4 less damage, down to at least 1.
+---
+name: Enthrall
+groups: [2nd-Level Bard Spell, 2nd-Level Warlock Spell]
+about:
+  Level: 2
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: 1 minute
+features:
+  Enthrall: Creatures of your choice in range that you can see and that can hear you make a Wisdom saving throw, with advantage if you or your companions are fighting them, and one that cannot be charmed succeeds. On a failure it has disadvantage on Wisdom (Perception) checks to notice anyone but you, until the spell ends or it can no longer hear you. Being incapacitated or unable to speak ends the spell.
+---
+name: Find Steed
+groups: [2nd-Level Paladin Spell]
+about:
+  Level: 2
+  School: Conjuration
+  Casting Time: 10 minutes
+  Range: 30 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Find Steed: A spirit appears in range as a steed of a form you choose, like a warhorse, a pony, a camel, an elk or a mastiff, with the statistics of that form, but it is a celestial, a fey or a fiend, as you choose. Its Intelligence is at least 6, and it understands one language you speak. It serves you as a mount in and out of combat, a spell you cast that targets only you can target it too while you ride it, and within 1 mile you speak to it in your mind. It vanishes at 0 hit points or when you dismiss it as an action, and casting the spell again brings the same steed back with all its hit points. You have only one steed from this spell at a time, and as an action you can release it from its bond, which makes it vanish.
+---
+name: Find Traps
+groups: [2nd-Level Cleric Spell, 2nd-Level Druid Spell, 2nd-Level Ranger Spell]
+about:
+  Level: 2
+  School: Divination
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Find Traps: You sense whether there is a trap in range and in your line of sight, meaning anything its maker meant to harm or hinder by surprise, like an alarm spell, a glyph of warding or a pit trap, but not a natural danger like a weak floor or a sinkhole. You learn what kind of danger each one poses, but not where it is.
+---
+name: Flame Blade
+groups: [2nd-Level Druid Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 1 bonus action
+  Range: Self
+  Components: V, S, M (a sumac leaf)
+  Duration: Concentration, up to 10 minutes
+features:
+  Flame Blade: A fiery blade the size of a scimitar appears in your free hand until the spell ends. It vanishes if you let go of it, and you call it back as a bonus action. As an action you make a melee spell attack with it, dealing 3d6 fire damage on a hit. It sheds bright light in a 10-foot radius and dim light 10 feet farther. Every two slot levels above 2nd add 1d6.
+---
+name: Flaming Sphere
+groups: [2nd-Level Druid Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a bit of tallow, a pinch of brimstone and a dusting of powdered iron)
+  Duration: Concentration, up to 1 minute
+features:
+  Flaming Sphere: A sphere of fire 5 feet across appears in an empty space in range until the spell ends. Each creature that ends its turn within 5 feet of it makes a Dexterity saving throw, and takes 2d6 fire damage on a failure or half as much on a success. As a bonus action you roll it up to 30 feet, over barriers up to 5 feet high and pits up to 10 feet wide, and a creature it rams makes the same saving throw and stops it for the turn. It sets fire to flammable objects nobody wears or carries, and sheds bright light in a 20-foot radius and dim light 20 feet farther. Each slot level above 2nd adds 1d6.
+---
+name: Gentle Repose
+groups: [2nd-Level Cleric Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Necromancy (ritual)
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a pinch of salt, and a copper piece on each eye of the corpse, which must stay there until the spell ends)
+  Duration: 10 days
+features:
+  Gentle Repose: A corpse or other remains you touch does not decay and cannot become undead until the spell ends. Those days do not count toward the time limit of spells like raise dead.
+---
+name: Gust of Wind
+groups: [2nd-Level Druid Spell, 2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 1 action
+  Range: Self (60-foot line)
+  Components: V, S, M (a legume seed)
+  Duration: Concentration, up to 1 minute
+features:
+  Gust of Wind: A strong wind blows from you in a line 60 feet long and 10 feet wide, in a direction you choose, until the spell ends. Each creature that starts its turn in the line makes a Strength saving throw, and on a failure is pushed 15 feet away from you along the line. Moving closer to you in the line costs 2 feet of movement for every foot. The wind scatters gas and vapor and blows out candles, torches and other open flames, and a lantern or another sheltered flame has a 50 percent chance to go out. As a bonus action on each of your turns you can turn the line another way.
+---
+name: Heat Metal
+groups: [2nd-Level Bard Spell, 2nd-Level Druid Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a piece of iron and a flame)
+  Duration: Concentration, up to 1 minute
+features:
+  Heat Metal: A crafted metal object you can see in range, like a metal weapon or a suit of medium or heavy metal armor, glows red-hot. Each creature touching it takes 2d8 fire damage when you cast the spell, and again each time you use a bonus action on a later turn before the spell ends. A creature holding or wearing it that takes the damage makes a Constitution saving throw, and on a failure drops it if it can. If it keeps the object, it makes its attack rolls and ability checks with disadvantage until your next turn starts. Each slot level above 2nd adds 1d8.
+---
+name: Hold Person
+groups: [2nd-Level Bard Spell, 2nd-Level Cleric Spell, 2nd-Level Druid Spell, 2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a small, straight piece of iron)
+  Duration: Concentration, up to 1 minute
+features:
+  Hold Person: A humanoid you can see in range makes a Wisdom saving throw, and is paralyzed until the spell ends on a failure. It saves again at the end of each of its turns, and the spell ends for it on a success. Each slot level above 2nd adds one more humanoid, all within 30 feet of each other.
+---
+name: Invisibility
+groups: [2nd-Level Bard Spell, 2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Illusion
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (an eyelash encased in gum arabic)
+  Duration: Concentration, up to 1 hour
+features:
+  Invisibility: A creature you touch turns invisible for as long as the spell lasts, with whatever it wears or carries while it keeps hold of it. Making an attack or casting a spell breaks the spell for that creature. Each slot level above 2nd adds one more creature.
+---
+name: Knock
+groups: [2nd-Level Bard Spell, 2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Knock: Pick an object you can see in range that something keeps shut, like a door, a chest, manacles or a padlock. If a mundane lock, a bar or being stuck holds it, that gives way, though only one of several locks opens. If arcane lock holds it, that spell stops working for 10 minutes, and meanwhile the object opens and closes as usual. A loud knock sounds from the object, heard 300 feet away.
+---
+name: Lesser Restoration
+groups: [2nd-Level Bard Spell, 2nd-Level Cleric Spell, 2nd-Level Druid Spell, 2nd-Level Paladin Spell, 2nd-Level Ranger Spell]
+about:
+  Level: 2
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Lesser Restoration: You end one disease on a creature you touch, or one of these conditions on it, blinded, deafened, paralyzed or poisoned.
+---
+name: Levitate
+groups: [2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a small leather loop, or a piece of golden wire bent into a cup with a long shank on one end)
+  Duration: Concentration, up to 10 minutes
+features:
+  Levitate: A creature or object you can see in range, weighing no more than 500 pounds, lifts straight up as far as 20 feet and stays aloft until the spell ends. An unwilling creature makes a Constitution saving throw, and is unaffected on a success. The target can move itself only by pushing or pulling on a fixed surface within reach, like climbing. On your turn you can raise or lower it by as much as 20 feet, as part of your move if it is you, or else with your action, keeping it in range. When the spell ends it drifts slowly down to the ground.
+---
+name: Locate Animals or Plants
+groups: [2nd-Level Bard Spell, 2nd-Level Druid Spell, 2nd-Level Ranger Spell]
+about:
+  Level: 2
+  School: Divination (ritual)
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a bit of fur from a bloodhound)
+  Duration: Instantaneous
+features:
+  Locate Animals or Plants: Name or describe a sort of beast or plant. If one is within 5 miles, you learn how far away the nearest one is and in which direction.
+---
+name: Locate Object
+groups: [2nd-Level Bard Spell, 2nd-Level Cleric Spell, 2nd-Level Druid Spell, 2nd-Level Paladin Spell, 2nd-Level Ranger Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Divination
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a forked twig)
+  Duration: Concentration, up to 10 minutes
+features:
+  Locate Object: Name or describe an object you know. Until the spell ends you sense which way it lies, as long as it is no more than 1,000 feet away, and which way it is heading if it moves. It can be one particular object you have seen at least once from 30 feet or closer, or the closest object of a sort, like a certain kind of weapon, tool, jewelry, furniture or clothing. Lead in the straight line between you and it, even a thin sheet, hides it from the spell.
+---
+name: Magic Mouth
+groups: [2nd-Level Bard Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Illusion (ritual)
+  Casting Time: 1 minute
+  Range: 30 feet
+  Components: V, S, M (a small bit of honeycomb and jade dust worth at least 10 gp, which the spell uses up)
+  Duration: Until dispelled
+features:
+  Magic Mouth: You hide a message of up to 25 words, spoken over up to 10 minutes, in an object you can see in range that nobody wears or carries, and choose what sets it off, something seen or heard within 30 feet of the object. When that happens a mouth appears on the object, or a mouth it already has moves, and speaks the message in your voice. Then the spell ends, or it repeats the message each time, as you chose when you cast it.
+---
+name: Magic Weapon
+groups: [2nd-Level Paladin Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 bonus action
+  Range: Touch
+  Components: V, S
+  Duration: Concentration, up to 1 hour
+features:
+  Magic Weapon: A nonmagical weapon you touch is a magic weapon until the spell ends, with +1 to attack rolls and damage rolls. With a slot of 4th or 5th level the bonus is +2, and with one of 6th level or higher it is +3.
+---
+name: Mirror Image
+groups: [2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Illusion
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S
+  Duration: 1 minute
+features:
+  Mirror Image: Three illusory copies of you share your space until the spell ends, moving with you so no one can tell which is real. When an attack targets you, roll a d20, and the attack turns on a copy instead on 6 or more while three are left, 8 or more with two, or 11 or more with one. A copy has AC 10 + your Dexterity modifier, vanishes when an attack hits it, and ignores everything else. The spell ends once the last copy is gone, or when you dismiss them as an action. It does not fool a creature that cannot see, relies on other senses like blindsight, or sees through illusions as with truesight.
+---
+name: Misty Step
+groups: [2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Conjuration
+  Casting Time: 1 bonus action
+  Range: Self
+  Components: V
+  Duration: Instantaneous
+features:
+  Misty Step: You vanish in a puff of silver mist and reappear in an unoccupied space you can see, up to 30 feet away.
+---
+name: Moonbeam
+groups: [2nd-Level Druid Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S, M (a few seeds of a moonseed plant and a piece of opalescent feldspar)
+  Duration: Concentration, up to 1 minute
+features:
+  Moonbeam: Until the spell ends, a pillar of dim, silvery light 5 feet in radius and 40 feet tall shines down on a point in range. A creature makes a Constitution saving throw when it first enters the pillar on a turn or starts its turn inside, taking 2d10 radiant damage on a failure or half on a success. A shapechanger saves with disadvantage, and if it fails it returns to its true form and cannot change shape until it leaves the light. On each later turn you can spend your action to move the pillar 60 feet. Each slot level above 2nd adds 1d10.
+---
+name: Pass without Trace
+groups: [2nd-Level Druid Spell, 2nd-Level Ranger Spell]
+about:
+  Level: 2
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (ashes from a burned leaf of mistletoe and a sprig of spruce)
+  Duration: Concentration, up to 1 hour
+features:
+  Pass without Trace: Until the spell ends, you and any creatures you pick within 30 feet of you get +10 on Dexterity (Stealth) checks, leave no tracks or other sign of passing, and can be tracked only by magic.
+---
+name: Prayer of Healing
+groups: [2nd-Level Cleric Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 10 minutes
+  Range: 30 feet
+  Components: V
+  Duration: Instantaneous
+features:
+  Prayer of Healing: Up to six creatures you can see in range each regain 2d8 + your spellcasting ability modifier hit points. It does nothing to undead and constructs. Each slot level above 2nd adds 1d8.
+---
+name: Protection from Poison
+groups: [2nd-Level Cleric Spell, 2nd-Level Druid Spell, 2nd-Level Paladin Spell, 2nd-Level Ranger Spell]
+about:
+  Level: 2
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S
+  Duration: 1 hour
+features:
+  Protection from Poison: A creature you touch is cured of one poison afflicting it, one you know of or else one at random. Until the spell ends it saves with advantage against being poisoned and has resistance to poison damage.
+---
+name: Ray of Enfeeblement
+groups: [2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Necromancy
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Concentration, up to 1 minute
+features:
+  Ray of Enfeeblement: A ranged spell attack against a creature in range. On a hit, its weapon attacks that use Strength deal only half damage until the spell ends. It makes a Constitution saving throw at the end of each of its turns, and the spell ends on a success.
+---
+name: Rope Trick
+groups: [2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (powdered corn extract and a twisted loop of parchment)
+  Duration: 1 hour
+features:
+  Rope Trick: A rope of up to 60 feet that you touch rises until it hangs straight up, and at its top an entrance nobody can see opens to a pocket dimension until the spell ends. Up to eight Medium or smaller creatures fit inside, climbing the rope to get there, and they can pull the rope in after them, out of sight. Attacks and spells cannot pass the entrance either way, but those inside see out as through a window of 3 by 5 feet around the rope. When the spell ends, everything inside drops out.
+---
+name: Scorching Ray
+groups: [2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Scorching Ray: Three rays of fire fly at one target or several in range, each one a ranged spell attack that deals 2d6 fire damage on a hit. Each slot level above 2nd adds one more ray.
+---
+name: See Invisibility
+groups: [2nd-Level Bard Spell, 2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Divination
+  Casting Time: 1 action
+  Range: Self
+  Components: V, S, M (a pinch of talc and a little powdered silver)
+  Duration: 1 hour
+features:
+  See Invisibility: Until the spell ends, invisible creatures and objects are plain to your sight, and you can see into the Ethereal Plane, where things and beings look ghostly and translucent.
+---
+name: Shatter
+groups: [2nd-Level Bard Spell, 2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a chip of mica)
+  Duration: Instantaneous
+features:
+  Shatter: A painful ringing bursts from a point in range. Each creature within 10 feet of it makes a Constitution saving throw, with disadvantage if it is made of stone, crystal, metal or another inorganic material, and takes 3d8 thunder damage on a failure or half as much on a success. Nonmagical objects there that nobody wears or carries take the damage too. Each slot level above 2nd adds 1d8.
+---
+name: Silence
+groups: [2nd-Level Bard Spell, 2nd-Level Cleric Spell, 2nd-Level Ranger Spell]
+about:
+  Level: 2
+  School: Illusion (ritual)
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Concentration, up to 10 minutes
+features:
+  Silence: Until the spell ends no sound is made in, or passes through, a sphere with a radius of 20 feet on a point in range. A creature or an object wholly inside is immune to thunder damage, a creature wholly inside is deafened, and nobody can cast a spell with a verbal component there.
+---
+name: Spider Climb
+groups: [2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a drop of bitumen and a spider)
+  Duration: Concentration, up to 1 hour
+features:
+  Spider Climb: Until the spell ends, a willing creature you touch can walk on walls and hang upside down from ceilings while keeping its hands free, and has a climbing speed equal to its walking speed.
+---
+name: Spike Growth
+groups: [2nd-Level Druid Spell, 2nd-Level Ranger Spell]
+about:
+  Level: 2
+  School: Transmutation
+  Casting Time: 1 action
+  Range: 150 feet
+  Components: V, S, M (seven sharp thorns or seven small twigs, each sharpened to a point)
+  Duration: Concentration, up to 10 minutes
+features:
+  Spike Growth: Hard spikes and thorns grow from the ground within 20 feet of a point in range, making it difficult terrain until the spell ends. A creature moving into or through the area takes 2d4 piercing damage for each 5 feet it covers. The spikes are disguised to look natural, so a creature that could not see the area when you cast the spell notices the danger before stepping in only with a Wisdom (Perception) check against your spell save DC.
+---
+name: Spiritual Weapon
+groups: [2nd-Level Cleric Spell]
+about:
+  Level: 2
+  School: Evocation
+  Casting Time: 1 bonus action
+  Range: 60 feet
+  Components: V, S
+  Duration: 1 minute
+features:
+  Spiritual Weapon: A ghostly weapon of any shape you like floats at a point in range until the spell ends or you cast it again. When you cast it, and as a bonus action on a later turn after moving the weapon up to 20 feet, you can make a melee spell attack with it on a creature no more than 5 feet from it, dealing 1d8 + your spellcasting ability modifier force damage on a hit. Every two slot levels above 2nd add 1d8.
+---
+name: Suggestion
+groups: [2nd-Level Bard Spell, 2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 30 feet
+  Components: V, M (a snake's tongue and a bit of honeycomb or a drop of sweet oil)
+  Duration: Concentration, up to 8 hours
+features:
+  Suggestion: In a sentence or two, you urge a reasonable-sounding course of action on a creature you can see in range that can hear and understand you. Unless it cannot be charmed, it makes a Wisdom saving throw, and on a failure follows the suggestion as well as it can, until the spell ends or the task is done. The suggestion can wait for a condition you set, and is dropped if that never comes. Suggesting something plainly harmful to it ends the spell, and so does damage to it from you or your companions.
+---
+name: Warding Bond
+groups: [2nd-Level Cleric Spell]
+about:
+  Level: 2
+  School: Abjuration
+  Casting Time: 1 action
+  Range: Touch
+  Components: V, S, M (a pair of platinum rings worth at least 50 gp each, worn by you and the target until the spell ends)
+  Duration: 1 hour
+features:
+  Warding Bond: A willing creature you touch is linked to you until the spell ends. While you are no more than 60 feet apart it gets +1 to AC and saving throws and resistance to all damage, but whenever it is damaged you take an equal amount. The link breaks when you fall to 0 hit points, when the two of you get more than 60 feet apart, when either of you is the target of this spell again, or when you dismiss it as an action.
+---
+name: Web
+groups: [2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
+about:
+  Level: 2
+  School: Conjuration
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S, M (a bit of spiderweb)
+  Duration: Concentration, up to 1 hour
+features:
+  Web: Sticky webs fill a 20-foot cube from a point in range until the spell ends, as difficult terrain that lightly obscures the area. Unless anchored between two solid things, like walls or trees, or spread 5 feet deep over a floor, wall or ceiling, they collapse at the start of your next turn, ending the spell. A creature entering them on its turn or starting its turn in them makes a Dexterity saving throw, and on a failure is restrained until it pulls free as an action with a Strength check against your spell save DC. The webs burn, each 5-foot cube in 1 round, and anyone who begins its turn in the flames takes 2d4 fire damage.
+---
+name: Zone of Truth
+groups: [2nd-Level Bard Spell, 2nd-Level Cleric Spell, 2nd-Level Paladin Spell]
+about:
+  Level: 2
+  School: Enchantment
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: 10 minutes
+features:
+  Zone of Truth: Until the spell ends, a sphere 15 feet in radius around a point in range guards against lies. A creature makes a Charisma saving throw when it first enters the sphere on a turn or starts its turn there, and on a failure cannot knowingly lie while inside. You learn who failed and who succeeded. An affected creature knows of the spell, and can still dodge questions or give evasive answers that stay within the truth.

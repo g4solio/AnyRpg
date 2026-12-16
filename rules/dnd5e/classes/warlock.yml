@@ -47,7 +47,9 @@ levels:
       PactSlotLevel: { at_least: 1 }
     checks:
       Warlock with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
-    # The warlock spell list, which Spells offers.
+    # The warlock spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the warlock level that raises its pact slots to that spell level, from 2nd at level 3 to 5th at level 9.
+    # No spell of 6th level or higher is on it: Mystic Arcanum asks for those, from level 11.
     adds_to:
       Warlock Spell List: 1st-Level Warlock Spell
     choose:
@@ -78,6 +80,8 @@ levels:
     sheet:
       WarlockSpellsKnown: { at_least: 4 }
       PactSlotLevel: { at_least: 2 }
+    adds_to:
+      Warlock Spell List: 2nd-Level Warlock Spell
     choose:
       Pact Boon:
         pick: 1
@@ -105,6 +109,8 @@ levels:
       WarlockSpellsKnown: { at_least: 6 }
       PactSlotLevel: { at_least: 3 }
       WarlockInvocations: { at_least: 3 }
+    adds_to:
+      Warlock Spell List: 3rd-Level Warlock Spell
 
   6:
     requires: Warlock 5
@@ -117,6 +123,8 @@ levels:
       WarlockSpellsKnown: { at_least: 8 }
       PactSlotLevel: { at_least: 4 }
       WarlockInvocations: { at_least: 4 }
+    adds_to:
+      Warlock Spell List: 4th-Level Warlock Spell
 
   8:
     requires: Warlock 7
@@ -137,6 +145,8 @@ levels:
       WarlockSpellsKnown: { at_least: 10 }
       PactSlotLevel: { at_least: 5 }
       WarlockInvocations: { at_least: 5 }
+    adds_to:
+      Warlock Spell List: 5th-Level Warlock Spell
 
   10:
     requires: Warlock 9
@@ -148,8 +158,14 @@ levels:
     sheet:
       WarlockSpellsKnown: { at_least: 11 }
       PactSlots: { at_least: 3 }
+    # Each arcanum is one warlock spell of its level, picked here and at levels 13, 15 and 17. None of them is on
+    # the warlock spell list that Spells offers, and an arcanum is not among the spells the warlock knows.
+    choose:
+      Mystic Arcanum:
+        pick: 1
+        from: 6th-Level Warlock Spell
     features:
-      Mystic Arcanum: Your patron gives you one spell of 6th level as an arcanum, and one more of 7th level at level 13, of 8th level at level 15 and of 9th level at level 17. You cast each of them once between long rests, without a spell slot.
+      Mystic Arcanum: Your patron gives you one warlock spell of 6th level of your choice as an arcanum, and one more of 7th level at level 13, of 8th level at level 15 and of 9th level at level 17. You cast each of them once between long rests, without a spell slot.
 
   12:
     requires: Warlock 11
@@ -168,6 +184,10 @@ levels:
     requires: Warlock 12
     sheet:
       WarlockSpellsKnown: { at_least: 12 }
+    choose:
+      Mystic Arcanum:
+        pick: 1
+        from: 7th-Level Warlock Spell
 
   14:
     requires: Warlock 13
@@ -177,6 +197,10 @@ levels:
     sheet:
       WarlockSpellsKnown: { at_least: 13 }
       WarlockInvocations: { at_least: 7 }
+    choose:
+      Mystic Arcanum:
+        pick: 1
+        from: 8th-Level Warlock Spell
 
   16:
     requires: Warlock 15
@@ -194,6 +218,10 @@ levels:
     sheet:
       WarlockSpellsKnown: { at_least: 14 }
       PactSlots: { at_least: 4 }
+    choose:
+      Mystic Arcanum:
+        pick: 1
+        from: 9th-Level Warlock Spell
 
   18:
     requires: Warlock 17
