@@ -1,0 +1,735 @@
+# Magic items of the System Reference Document 5.1: those that do the most to a sheet, or do it in an odd way.
+# Feature texts are short summaries, not the original wording. The items are in alphabetical order,
+# after the two layers they share, and the kinds of one item in the order of its table.
+#
+# A magic item is a layer while it does its work: worn, held or carried, as its text says.
+# One that needs attunement is a layer only while the character is attuned to it too.
+# It brings Attunement, which counts it. A character is attuned to one copy of an item at most, so no such item stacks.
+#
+# A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
+# The bonus of a magic weapon is in words: the line of the weapon on the sheet does not add it.
+
+# What every item that needs attunement brings. It stacks, so it comes once with each such item, and counts them.
+name: Attunement
+stacks: true
+sheet:
+  Attunements: 1
+checks:
+  No more than three attuned items: Attunements <= 3
+---
+# What the items made for spellcasters read and add. A class has its spell save DC and its spell attack bonus
+# only from the level where it casts, so each part waits for that level: a value of a class is never put
+# on the sheet of a character who does not cast with it.
+name: Spellcasting Items
+sheet:
+  # 1 for who casts spells with a class: what an item to be attuned by a spellcaster asks for.
+  Spellcaster: 0
+  # 1 for a sorcerer, a warlock or a wizard: what the robe of the archmagi and the staff of power ask for.
+  SorcererWarlockOrWizard: 0
+  # What the items add to the spell save DC and the spell attack bonus of every class that casts.
+  SpellSaveDCBonus: 0
+  SpellAttackBonus: 0
+with:
+  Bard 1:
+    sheet:
+      Spellcaster: { at_least: 1 }
+      BardSpellSaveDC: { add: SpellSaveDCBonus }
+      BardSpellAttack: { add: SpellAttackBonus }
+  Cleric 1:
+    sheet:
+      Spellcaster: { at_least: 1 }
+      ClericSpellSaveDC: { add: SpellSaveDCBonus }
+      ClericSpellAttack: { add: SpellAttackBonus }
+  Druid 1:
+    sheet:
+      Spellcaster: { at_least: 1 }
+      DruidSpellSaveDC: { add: SpellSaveDCBonus }
+      DruidSpellAttack: { add: SpellAttackBonus }
+  Paladin 2:
+    sheet:
+      Spellcaster: { at_least: 1 }
+      PaladinSpellSaveDC: { add: SpellSaveDCBonus }
+      PaladinSpellAttack: { add: SpellAttackBonus }
+  Ranger 2:
+    sheet:
+      Spellcaster: { at_least: 1 }
+      RangerSpellSaveDC: { add: SpellSaveDCBonus }
+      RangerSpellAttack: { add: SpellAttackBonus }
+  Sorcerer 1:
+    sheet:
+      Spellcaster: { at_least: 1 }
+      SorcererWarlockOrWizard: { at_least: 1 }
+      SorcererSpellSaveDC: { add: SpellSaveDCBonus }
+      SorcererSpellAttack: { add: SpellAttackBonus }
+  Warlock 1:
+    sheet:
+      Spellcaster: { at_least: 1 }
+      SorcererWarlockOrWizard: { at_least: 1 }
+      WarlockSpellSaveDC: { add: SpellSaveDCBonus }
+      WarlockSpellAttack: { add: SpellAttackBonus }
+  Wizard 1:
+    sheet:
+      Spellcaster: { at_least: 1 }
+      SorcererWarlockOrWizard: { at_least: 1 }
+      WizardSpellSaveDC: { add: SpellSaveDCBonus }
+      WizardSpellAttack: { add: SpellAttackBonus }
+---
+# The amulet, the gauntlets and the headband set a score to 19, unless it is higher already.
+name: Amulet of Health
+about:
+  Type: Wondrous item
+  Rarity: Rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Constitution: { at_least: 19 }
+---
+# The bonus goes on AC, which only adds up: on ArmorBase the armor's own at_least would swallow it.
+# It counts once an armor is worn: until the player picks which armor it is, none is.
+name: Armor +1
+about:
+  Type: Armor (light, medium or heavy)
+  Rarity: Rare
+choose:
+  Armor:
+    pick: 1
+    from: Armor
+sheet:
+  AC: { add: 1, if: WearingArmor == 1 }
+---
+name: Armor +2
+about:
+  Type: Armor (light, medium or heavy)
+  Rarity: Very rare
+choose:
+  Armor:
+    pick: 1
+    from: Armor
+sheet:
+  AC: { add: 2, if: WearingArmor == 1 }
+---
+name: Armor +3
+about:
+  Type: Armor (light, medium or heavy)
+  Rarity: Legendary
+choose:
+  Armor:
+    pick: 1
+    from: Armor
+sheet:
+  AC: { add: 3, if: WearingArmor == 1 }
+---
+# A plate armor with a curse. The GM picks the damage type it resists, or rolls for it.
+# The curse outlasts the armor, but it is in words, so the sheet loses it with the layer.
+name: Armor of Vulnerability
+about:
+  Type: Armor (plate)
+  Rarity: Rare
+  Attunement: Required
+brings: [Attunement, Plate Armor]
+choose:
+  Resisted Damage:
+    pick: 1
+    from:
+      - Armor of Vulnerability against Bludgeoning
+      - Armor of Vulnerability against Piercing
+      - Armor of Vulnerability against Slashing
+features:
+  Curse: Identify, or attuning to the armor, reveals the curse. Attuning curses you until remove curse or similar magic ends it, and taking the armor off does not.
+---
+name: Armor of Vulnerability against Bludgeoning
+features:
+  Resistance: You have resistance to bludgeoning damage. While cursed, you have vulnerability to piercing and slashing damage.
+---
+name: Armor of Vulnerability against Piercing
+features:
+  Resistance: You have resistance to piercing damage. While cursed, you have vulnerability to bludgeoning and slashing damage.
+---
+name: Armor of Vulnerability against Slashing
+features:
+  Resistance: You have resistance to slashing damage. While cursed, you have vulnerability to bludgeoning and piercing damage.
+---
+# A bag the character carries. It changes no number: it says what it holds, and how it is lost.
+name: Bag of Holding
+about:
+  Type: Wondrous item
+  Rarity: Uncommon
+  Weight: 15 lb, whatever it holds
+  Holds: 500 lb, up to 64 cubic feet
+features:
+  Bag of Holding: Taking an item out of the bag takes an action. Overloaded, pierced or torn, it bursts, and what it held is scattered in the Astral Plane. Turned inside out, it spills what it holds unharmed, and works again once turned back. A breathing creature inside has air for 10 minutes divided by the number of creatures, 1 minute at least.
+  Astral Gate: Put inside another extradimensional space, like a portable hole, both items are destroyed and a one-way gate to a random place in the Astral Plane opens there. It pulls in every creature within 10 feet, then closes for good.
+---
+# The belts and the potions of giant strength set Strength to the score of their giant, unless it is higher already.
+# That score is above 20, the highest the base rules allow, so they raise the highest too.
+name: Belt of Hill Giant Strength
+about:
+  Type: Wondrous item
+  Rarity: Rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Strength: { at_least: 21 }
+  StrengthMaximum: { at_least: 21 }
+---
+name: Belt of Stone Giant Strength
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Strength: { at_least: 23 }
+  StrengthMaximum: { at_least: 23 }
+---
+name: Belt of Frost Giant Strength
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Strength: { at_least: 23 }
+  StrengthMaximum: { at_least: 23 }
+---
+name: Belt of Fire Giant Strength
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Strength: { at_least: 25 }
+  StrengthMaximum: { at_least: 25 }
+---
+name: Belt of Cloud Giant Strength
+about:
+  Type: Wondrous item
+  Rarity: Legendary
+  Attunement: Required
+brings: Attunement
+sheet:
+  Strength: { at_least: 27 }
+  StrengthMaximum: { at_least: 27 }
+---
+name: Belt of Storm Giant Strength
+about:
+  Type: Wondrous item
+  Rarity: Legendary
+  Attunement: Required
+brings: Attunement
+sheet:
+  Strength: { at_least: 29 }
+  StrengthMaximum: { at_least: 29 }
+---
+# A cursed axe. The curse is in words, like the berserk it brings.
+name: Berserker Axe
+about:
+  Type: Weapon (any axe)
+  Rarity: Rare
+  Attunement: Required
+brings: Attunement
+choose:
+  Axe:
+    pick: 1
+    from: [Battleaxe, Greataxe, Handaxe]
+sheet:
+  # 1 hit point more for each level.
+  HP: { add: Level }
+features:
+  Berserker Axe: +1 to attack and damage rolls with this axe.
+  Curse: Attuning curses you. While cursed you keep the axe within reach and will not part with it, and you attack with disadvantage with any other weapon, unless no foe you can see or hear is within 60 feet.
+  Berserk: When a hostile creature damages you while you have the axe, you make a DC 15 Wisdom saving throw. On a failure you go berserk, and use your action each round to attack the nearest creature with the axe, picked at random among equals, and your extra attacks on the next nearest once it falls. It ends when you start your turn with no creature you can see or hear within 60 feet.
+---
+name: Boots of Striding and Springing
+about:
+  Type: Wondrous item
+  Rarity: Uncommon
+  Attunement: Required
+brings: Attunement
+sheet:
+  # 30 feet, unless the wearer is faster already, and heavy armor does not slow it.
+  Speed: { at_least: 30 }
+  SlowedByHeavyArmor: { at_most: 0 }
+features:
+  Striding and Springing: A heavy load does not slow you either. You jump three times as far as you could without the boots, but no farther than the movement you have left.
+---
+name: Bracers of Defense
+about:
+  Type: Wondrous item
+  Rarity: Rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  AC: { add: 2, if: WearingArmor == 0 and WieldingShield == 0 }
+---
+name: Cloak of Protection
+about:
+  Type: Wondrous item
+  Rarity: Uncommon
+  Attunement: Required
+brings: Attunement
+sheet:
+  AC: { add: 1 }
+  StrengthSave: { add: 1 }
+  DexteritySave: { add: 1 }
+  ConstitutionSave: { add: 1 }
+  IntelligenceSave: { add: 1 }
+  WisdomSave: { add: 1 }
+  CharismaSave: { add: 1 }
+---
+# The wielder moves some of the sword's +3 to its AC each turn: how much, the player types in as DefenderToAC.
+name: Defender
+about:
+  Type: Weapon (any sword)
+  Rarity: Legendary
+  Attunement: Required
+brings: Attunement
+choose:
+  Sword:
+    pick: 1
+    from: [Greatsword, Longsword, Rapier, Scimitar, Shortsword]
+sheet:
+  DefenderToAC: 0
+  AC: { add: DefenderToAC }
+checks:
+  Defender moves 0 to 3 to AC: DefenderToAC >= 0 and DefenderToAC <= 3
+features:
+  Defender: "{signed(3 - DefenderToAC)} to attack and damage rolls with this sword, and {signed(DefenderToAC)} to AC. On your first attack each turn you can move some or all of the +3 to your AC, until the start of your next turn."
+---
+name: Flame Tongue
+about:
+  Type: Weapon (any sword)
+  Rarity: Rare
+  Attunement: Required
+brings: Attunement
+choose:
+  Sword:
+    pick: 1
+    from: [Greatsword, Longsword, Rapier, Scimitar, Shortsword]
+features:
+  Flame Tongue: As a bonus action you speak the command word, and flames burst from the blade. They burn until you speak it again, or drop or sheathe the sword.
+---
+# The layer a character has while the flames of its sword burn: the player adds it, and takes it off when they go out.
+name: Flame Tongue Ablaze
+requires: Flame Tongue
+features:
+  Ablaze: Your sword deals 2d6 fire damage more on a hit, and sheds bright light for 40 feet and dim light for 40 feet more.
+---
+name: Gauntlets of Ogre Power
+about:
+  Type: Wondrous item
+  Rarity: Uncommon
+  Attunement: Required
+brings: Attunement
+sheet:
+  Strength: { at_least: 19 }
+---
+# Who sees in the dark already sees 60 feet farther. Each race that does sees 60 feet, and raises Darkvision
+# with at_least, which comes after every add: an add of 60 would be lost under it, so each part says the sum.
+name: Goggles of Night
+about:
+  Type: Wondrous item
+  Rarity: Uncommon
+sheet:
+  Darkvision: { at_least: 60 }
+with:
+  Dwarf:
+    sheet:
+      Darkvision: { at_least: 120 }
+  Elf:
+    sheet:
+      Darkvision: { at_least: 120 }
+  Gnome:
+    sheet:
+      Darkvision: { at_least: 120 }
+  Half-Elf:
+    sheet:
+      Darkvision: { at_least: 120 }
+  Half-Orc:
+    sheet:
+      Darkvision: { at_least: 120 }
+  Tiefling:
+    sheet:
+      Darkvision: { at_least: 120 }
+features:
+  Goggles of Night: You have darkvision out to {Darkvision} feet.
+---
+name: Headband of Intellect
+about:
+  Type: Wondrous item
+  Rarity: Uncommon
+  Attunement: Required
+brings: Attunement
+sheet:
+  Intelligence: { at_least: 19 }
+---
+# Only a paladin can attune to it: without the class, the sheet lists the level missing.
+name: Holy Avenger
+about:
+  Type: Weapon (any sword)
+  Rarity: Legendary
+  Attunement: By a paladin
+requires: Paladin 1
+brings: Attunement
+choose:
+  Sword:
+    pick: 1
+    from: [Greatsword, Longsword, Rapier, Scimitar, Shortsword]
+features:
+  Holy Avenger: +3 to attack and damage rolls with this sword. A fiend or an undead it hits takes 2d10 radiant damage more.
+# The aura grows with the paladin levels, which only a paladin has on the sheet.
+with:
+  Paladin 1:
+    features:
+      Holy Aura: While you hold the drawn sword, you and every creature friendly to you within {if(PaladinLevel >= 17, 30, 10)} feet have advantage on saving throws against spells and other magical effects.
+---
+# An ioun stone orbits the head of who tossed it up, and works while it does.
+# The stones that raise a score by 2, to a maximum of 20, are not here: see README.md, "Not modelled yet".
+name: Ioun Stone of Mastery
+about:
+  Type: Wondrous item
+  Rarity: Legendary
+  Attunement: Required
+brings: Attunement
+sheet:
+  # Everything that reads the proficiency bonus follows: saves, skills, attacks, save DCs.
+  Proficiency: { add: 1 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Protection
+about:
+  Type: Wondrous item
+  Rarity: Rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  AC: { add: 1 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+# A manual is a layer for good once the character has studied it: 48 hours within 6 days.
+# The book then has no magic for a century, but another copy has: it stacks.
+# Only Strength and Constitution have a highest value of their own in the base rules, so the manual and the tomes
+# for the other four scores are not here: see README.md, "Not modelled yet".
+name: Manual of Bodily Health
+stacks: true
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+sheet:
+  Constitution: { add: 2 }
+  ConstitutionMaximum: { add: 2 }
+---
+name: Manual of Gainful Exercise
+stacks: true
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+sheet:
+  Strength: { add: 2 }
+  StrengthMaximum: { add: 2 }
+---
+# A layer cannot take a feature of another away: the armor picked still lists its Stealth Disadvantage,
+# and the mithral says that it does not hold.
+name: Mithral Armor
+about:
+  Type: Armor (medium or heavy, but not hide)
+  Rarity: Uncommon
+choose:
+  Armor:
+    pick: 1
+    from:
+      - Chain Shirt
+      - Scale Mail
+      - Breastplate
+      - Half Plate Armor
+      - Ring Mail
+      - Chain Mail
+      - Splint Armor
+      - Plate Armor
+sheet:
+  # No Strength requirement: the armor slows nobody.
+  SlowedByHeavyArmor: { at_most: 0 }
+features:
+  Mithral: The armor has no Strength requirement, and gives no disadvantage on Dexterity (Stealth) checks, whatever its Stealth Disadvantage says. A mithral chain shirt or breastplate can be worn under normal clothes.
+---
+# A potion is a layer for the hour it lasts.
+name: Potion of Hill Giant Strength
+about:
+  Type: Potion
+  Rarity: Uncommon
+  Duration: 1 hour
+sheet:
+  Strength: { at_least: 21 }
+  StrengthMaximum: { at_least: 21 }
+---
+name: Potion of Stone Giant Strength
+about:
+  Type: Potion
+  Rarity: Rare
+  Duration: 1 hour
+sheet:
+  Strength: { at_least: 23 }
+  StrengthMaximum: { at_least: 23 }
+---
+name: Potion of Frost Giant Strength
+about:
+  Type: Potion
+  Rarity: Rare
+  Duration: 1 hour
+sheet:
+  Strength: { at_least: 23 }
+  StrengthMaximum: { at_least: 23 }
+---
+name: Potion of Fire Giant Strength
+about:
+  Type: Potion
+  Rarity: Rare
+  Duration: 1 hour
+sheet:
+  Strength: { at_least: 25 }
+  StrengthMaximum: { at_least: 25 }
+---
+name: Potion of Cloud Giant Strength
+about:
+  Type: Potion
+  Rarity: Very rare
+  Duration: 1 hour
+sheet:
+  Strength: { at_least: 27 }
+  StrengthMaximum: { at_least: 27 }
+---
+name: Potion of Storm Giant Strength
+about:
+  Type: Potion
+  Rarity: Legendary
+  Duration: 1 hour
+sheet:
+  Strength: { at_least: 29 }
+  StrengthMaximum: { at_least: 29 }
+---
+name: Ring of Protection
+about:
+  Type: Ring
+  Rarity: Rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  AC: { add: 1 }
+  StrengthSave: { add: 1 }
+  DexteritySave: { add: 1 }
+  ConstitutionSave: { add: 1 }
+  IntelligenceSave: { add: 1 }
+  WisdomSave: { add: 1 }
+  CharismaSave: { add: 1 }
+---
+# The charges spent are not on the sheet: they change in play, and a character keeps only decisions.
+name: Ring of Three Wishes
+about:
+  Type: Ring
+  Rarity: Legendary
+  Charges: 3, and none come back
+features:
+  Ring of Three Wishes: As an action you spend 1 charge to cast wish from the ring. Once the last charge is spent, it is a plain ring.
+---
+# Its color tells the alignment it was made for, which is no value of the sheet: that stays in words.
+name: Robe of the Archmagi
+about:
+  Type: Wondrous item
+  Rarity: Legendary
+  Attunement: By a sorcerer, a warlock or a wizard who shares the alignment of its color
+brings: [Attunement, Spellcasting Items]
+sheet:
+  # A base AC of its own without armor. The best way that applies wins.
+  ArmorBase: { at_least: 15 + DexterityMod, if: WearingArmor == 0 }
+  SpellSaveDCBonus: { add: 2 }
+  SpellAttackBonus: { add: 2 }
+checks:
+  Attuned by a sorcerer, a warlock or a wizard: SorcererWarlockOrWizard == 1
+features:
+  Robe of the Archmagi: You have advantage on saving throws against spells and other magical effects. A white robe is made for good, a gray one for neutrality and a black one for evil.
+---
+# The shield comes with the magic one, and the bonus adds to its 2.
+name: Shield +1
+about:
+  Type: Armor (shield)
+  Rarity: Uncommon
+brings: Shield
+sheet:
+  AC: { add: 1 }
+---
+name: Shield +2
+about:
+  Type: Armor (shield)
+  Rarity: Rare
+brings: Shield
+sheet:
+  AC: { add: 2 }
+---
+name: Shield +3
+about:
+  Type: Armor (shield)
+  Rarity: Very rare
+brings: Shield
+sheet:
+  AC: { add: 3 }
+---
+# The staff is a quarterstaff, which comes with it. The charges it has left change in play: they stay in words.
+name: Staff of Power
+about:
+  Type: Staff
+  Rarity: Very rare
+  Attunement: By a sorcerer, a warlock or a wizard
+  Charges: 20, and 2d8 + 4 come back each dawn
+brings: [Attunement, Spellcasting Items, Quarterstaff]
+sheet:
+  AC: { add: 2 }
+  StrengthSave: { add: 2 }
+  DexteritySave: { add: 2 }
+  ConstitutionSave: { add: 2 }
+  IntelligenceSave: { add: 2 }
+  WisdomSave: { add: 2 }
+  CharismaSave: { add: 2 }
+  SpellAttackBonus: { add: 2 }
+checks:
+  Attuned by a sorcerer, a warlock or a wizard: SorcererWarlockOrWizard == 1
+features:
+  Staff of Power: +2 to attack and damage rolls with the staff as a quarterstaff. When you spend its last charge, roll a d20. On a 1 it keeps that bonus and loses everything else, on a 20 it gets 1d8 + 2 charges back.
+  Power Strike: When you hit with the staff in melee, you can spend 1 charge to deal 1d6 force damage more.
+  Staff Spells: As an action you spend charges to cast a spell from the staff, with your own spell save DC and spell attack bonus. Magic missile or ray of enfeeblement costs 1, levitate 2, cone of cold, hold monster, wall of force, and fireball or lightning bolt as 5th-level spells 5, and globe of invulnerability 6.
+  Retributive Strike: As an action you break the staff, and its charges explode in a 30-foot sphere. You have a 50 percent chance to escape to a random plane, or take 16 force damage for each charge. Every other creature there makes a DC 17 Dexterity saving throw, and takes 8, 6 or 4 damage for each charge within 10, 20 or 30 feet, or half as much on a success.
+---
+# A stone of good luck works while it is anywhere on the character.
+name: Stone of Good Luck
+about:
+  Type: Wondrous item
+  Rarity: Uncommon
+  Attunement: Required
+brings: Attunement
+sheet:
+  # Every ability check the sheet has a line for: the skills, and initiative.
+  Acrobatics: { add: 1 }
+  AnimalHandling: { add: 1 }
+  Arcana: { add: 1 }
+  Athletics: { add: 1 }
+  Deception: { add: 1 }
+  History: { add: 1 }
+  Insight: { add: 1 }
+  Intimidation: { add: 1 }
+  Investigation: { add: 1 }
+  Medicine: { add: 1 }
+  Nature: { add: 1 }
+  Perception: { add: 1 }
+  Performance: { add: 1 }
+  Persuasion: { add: 1 }
+  Religion: { add: 1 }
+  SleightOfHand: { add: 1 }
+  Stealth: { add: 1 }
+  Survival: { add: 1 }
+  Initiative: { add: 1 }
+  # Every saving throw.
+  StrengthSave: { add: 1 }
+  DexteritySave: { add: 1 }
+  ConstitutionSave: { add: 1 }
+  IntelligenceSave: { add: 1 }
+  WisdomSave: { add: 1 }
+  CharismaSave: { add: 1 }
+features:
+  Good Luck: +1 to every ability check and saving throw, also those the sheet has no line for.
+---
+name: Vorpal Sword
+about:
+  Type: Weapon (any sword that deals slashing damage)
+  Rarity: Legendary
+  Attunement: Required
+brings: Attunement
+choose:
+  Sword:
+    pick: 1
+    from: [Greatsword, Longsword, Scimitar]
+features:
+  Vorpal Sword: +3 to attack and damage rolls with this sword, and it ignores resistance to slashing damage.
+  Beheading: When you roll a 20 to hit a creature with a head, you cut one off, and it dies if it cannot live without it. A creature immune to slashing damage, with no head or no need of one, with legendary actions, or too big for the blade, takes 6d8 slashing damage more instead.
+---
+name: Wand of Magic Missiles
+about:
+  Type: Wand
+  Rarity: Uncommon
+  Charges: 7, and 1d6 + 1 come back each dawn
+features:
+  Wand of Magic Missiles: As an action you spend charges to cast magic missile from the wand, 1 for the 1st-level spell and 1 more for each slot level above. When you spend its last charge, roll a d20. On a 1 the wand crumbles to ashes.
+---
+# A wand of the war mage works while it is held.
+name: Wand of the War Mage +1
+about:
+  Type: Wand
+  Rarity: Uncommon
+  Attunement: By a spellcaster
+brings: [Attunement, Spellcasting Items]
+sheet:
+  SpellAttackBonus: { add: 1 }
+checks:
+  Attuned by a spellcaster: Spellcaster == 1
+features:
+  Wand of the War Mage: Your spell attacks ignore half cover.
+---
+name: Wand of the War Mage +2
+about:
+  Type: Wand
+  Rarity: Rare
+  Attunement: By a spellcaster
+brings: [Attunement, Spellcasting Items]
+sheet:
+  SpellAttackBonus: { add: 2 }
+checks:
+  Attuned by a spellcaster: Spellcaster == 1
+features:
+  Wand of the War Mage: Your spell attacks ignore half cover.
+---
+name: Wand of the War Mage +3
+about:
+  Type: Wand
+  Rarity: Very rare
+  Attunement: By a spellcaster
+brings: [Attunement, Spellcasting Items]
+sheet:
+  SpellAttackBonus: { add: 3 }
+checks:
+  Attuned by a spellcaster: Spellcaster == 1
+features:
+  Wand of the War Mage: Your spell attacks ignore half cover.
+---
+name: Weapon +1
+about:
+  Type: Weapon (any)
+  Rarity: Uncommon
+choose:
+  Weapon:
+    pick: 1
+    from: [Simple Weapon, Martial Weapon]
+features:
+  Weapon +1: +1 to attack and damage rolls with this weapon.
+---
+name: Weapon +2
+about:
+  Type: Weapon (any)
+  Rarity: Rare
+choose:
+  Weapon:
+    pick: 1
+    from: [Simple Weapon, Martial Weapon]
+features:
+  Weapon +2: +2 to attack and damage rolls with this weapon.
+---
+name: Weapon +3
+about:
+  Type: Weapon (any)
+  Rarity: Very rare
+choose:
+  Weapon:
+    pick: 1
+    from: [Simple Weapon, Martial Weapon]
+features:
+  Weapon +3: +3 to attack and damage rolls with this weapon.

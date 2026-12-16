@@ -60,6 +60,17 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/weapons.yml`: the 37 weapons, in the groups `Simple Weapon` and `Martial Weapon`. Each is a layer the character has while it wields it:
   it says its properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
   Also `Weapon Attacks`, which the base rules bring: what each kind of weapon adds to its attack and damage, and the unarmed strike.
+- `equipment/magic-items.yml`: 30 magic items, those that do the most to a sheet or do it in an odd way:
+  the belts and the potions of giant strength, the amulet of health, the gauntlets of ogre power and the headband of intellect,
+  the manuals of bodily health and of gainful exercise, the ring and the cloak of protection, the bracers of defense, the stone of good luck,
+  the ioun stones of mastery and of protection, the boots of striding and springing, the goggles of night, the robe of the archmagi,
+  the staff of power, the wands of the war mage and of magic missiles, the ring of three wishes, the bag of holding,
+  the weapons, armors and shields +1, +2 and +3, the mithral armor, the armor of vulnerability, the berserker axe,
+  the defender, the flame tongue, the holy avenger and the vorpal sword.
+  An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `Attunement: No more than three attuned items`.
+  One that only a paladin can attune to requires `Paladin 1`. One for a spellcaster brings `Spellcasting Items`, which tells who casts,
+  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts: the item checks the class.
+  A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
 
@@ -73,6 +84,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
+- Add a magic item while it does its work: worn, held or carried, as its text says, and attuned to, if it needs that.
+  A potion is on the character for the hour it lasts, and a manual for good once it is read. A second manual of one kind adds again.
+- Add `Flame Tongue Ablaze` while the flames of a flame tongue burn, and take it off when they go out.
+  Type in `DefenderToAC`, how much of the +3 of a defender goes to AC this turn.
 - Answer the choices the layers ask:
 
 | Choice | Asked by | Offers |
@@ -110,6 +125,13 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Pact Boon | `Warlock 3` | the group `Pact Boon` |
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
+| Weapon | `Weapon +1`, `Weapon +2` and `Weapon +3` | the groups `Simple Weapon` and `Martial Weapon` |
+| Armor | `Armor +1`, `Armor +2` and `Armor +3` | the group `Armor` |
+| Armor | `Mithral Armor` | the medium and heavy armors but `Hide Armor`: `Chain Shirt` to `Plate Armor` |
+| Sword | `Defender`, `Flame Tongue` and `Holy Avenger` | `Greatsword`, `Longsword`, `Rapier`, `Scimitar` and `Shortsword` |
+| Sword | `Vorpal Sword` | the swords that slash: `Greatsword`, `Longsword` and `Scimitar` |
+| Axe | `Berserker Axe` | `Battleaxe`, `Greataxe` and `Handaxe` |
+| Resisted Damage | `Armor of Vulnerability` | `Armor of Vulnerability against Bludgeoning`, `against Piercing` and `against Slashing` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
@@ -118,6 +140,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
   `StrengthMaximum` and `ConstitutionMaximum`: the highest those two can go, 20 until the Barbarian's Primal Champion raises them to 24.
+  A belt or a potion of giant strength raises the highest Strength to its score, and a manual raises the highest of its score by 2.
   The checks keep their names, `Strength is at most 20` and `Constitution is at most 20`, whatever the maximum.
 - `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
   `Proficiency` follows `Level`.
@@ -161,11 +184,20 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Such a value is not on the sheet before the level that gives it, and who casts no spells has none of them.
 - `CantripDice`: how many dice the damage of a cantrip rolls, and how many beams an eldritch blast has:
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
+- What the magic items count, read and add: `Attunements` counts the items the character is attuned to.
+  `Spellcaster` is 1 for who casts spells with a class, from the level where that class casts, and `SorcererWarlockOrWizard` is 1
+  for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
+  `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts.
+  `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. Only a character with such an item has these values.
 
 ## Not modelled yet
-- The rest of the SRD: the spells of level 2 and up.
+- The rest of the SRD: the spells of level 2 and up, and the magic items that are not in `equipment/magic-items.yml`.
 - A feat whose prerequisite is lost, like Grappler below Strength 13: the sheet lists the failed check and still lists the feat's feature,
   where the rules say the feat cannot be used until the prerequisite is back.
+- A magic item on a character who cannot attune to it, like a holy avenger on a fighter or a fourth attuned item:
+  the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
+- Who counts as a spellcaster for an item: the sheet counts a class that casts, from the level where it casts,
+  and not a race that casts a spell, like the high elf with its cantrip or the tiefling.
 - The spells of level 2 and up of a class that casts. Its choice of spells offers those of level 1, and asks for as many as the class knows or prepares in all.
   Where that is more than the list of level 1 holds, the choice stays open: a warlock of level 7 knows 8 spells, and the list has 7.
   The engine refuses an answer with fewer, a saved character that holds them loads, and the console lists the choice as still to choose, with what it holds.
@@ -204,7 +236,19 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - A monk who wields a weapon that is no monk weapon: the rules take Martial Arts away, and the sheet does not. Armor or a shield does take it away.
 - Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
 - Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
-- Things carried but not worn or wielded: only what is worn or wielded is a layer of the character.
+- The bonus of a magic weapon, like that of a weapon +1 or a holy avenger, and the damage it deals more, like the fire of a flame tongue:
+  only described in words, in a feature of the item. The line of the weapon does not add it.
+- Mithral armor: the armor picked still lists its Stealth Disadvantage, next to the feature of the mithral, which says that it does not hold.
+- The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
+  The rules keep it after the armor comes off, until remove curse or similar magic ends it.
+- The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
+- Magic items that the rule files cannot say yet:
+  the ioun stones of agility, fortitude, insight, intellect, leadership and strength, and the belt of dwarvenkind, which raise a score by 2 to a maximum of 20;
+  the manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence,
+  which raise the highest Dexterity, Intelligence, Wisdom or Charisma, and the base rules have no such values;
+  the boots and the potion of speed, which double the speed; and the deck of many things.
+- Things carried but not worn or wielded: only what is worn or wielded is a layer of the character,
+  and a magic item that works while it is carried, like the bag of holding and the stone of good luck.
 - Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
 - Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
   Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
