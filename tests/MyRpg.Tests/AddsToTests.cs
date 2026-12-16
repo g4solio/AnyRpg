@@ -140,6 +140,7 @@ public class AddsToTests
     }
 
     [TestCase("Prayer Bok: First Prayer", "rules, line 9: Priest 1 adds to 'Prayer Bok', which no choice offers.")]
+    [TestCase("Prayer Bok: []", "rules, line 9: Priest 1 adds to 'Prayer Bok', which no choice offers.")]
     [TestCase("Prayer Book: First Prayr",
         "rules, line 9: Priest 1 adds 'First Prayr' to Prayer Book, which is no layer and no group.")]
     public void MistakeInAddsToIsRefused(string line, string problem)

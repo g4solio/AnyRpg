@@ -26,7 +26,8 @@ internal class RuleFile : YamlFile
     private readonly List<(string Layer, YamlNode Name)> _requires = [];
     private readonly List<(string Layer, YamlNode Name, List<Layer> Brought)> _brings = [];
     private readonly List<(string Layer, string Choice, YamlNode Name)> _options = [];
-    private readonly List<(string Layer, YamlNode Group, YamlNode Name)> _added = [];
+    // Each group a layer adds to, with what it adds: an empty list too, so a typo in the group is still caught.
+    private readonly List<(string Layer, YamlNode Group, IReadOnlyList<YamlNode> Names)> _added = [];
 
     // The values that levels follow, where they are written. Another file can give one, so they wait like the names.
     private readonly List<(string Layer, YamlNode Value)> _follows = [];
@@ -56,7 +57,7 @@ internal class RuleFile : YamlFile
 
     /// <summary>The names the choices of the file offer, and those its layers add to a group.</summary>
     public IEnumerable<string> Offered =>
-        _options.Select(option => Text(option.Name)).Concat(_added.Select(added => Text(added.Name)));
+        _options.Select(option => Text(option.Name)).Concat(_added.SelectMany(added => added.Names).Select(Text));
 
     /// <summary>
     /// Refuses a part that waits for no layer, a layer that requires or brings no layer,
@@ -81,7 +82,8 @@ internal class RuleFile : YamlFile
         foreach (var (layer, group, _) in _added.Where(added => !offered.Contains(Text(added.Group))))
             throw Problem(group, $"{layer} adds to '{Text(group)}', which no choice offers.");
 
-        foreach (var (layer, group, name) in _added.Where(added => !layersAndGroups.Contains(Text(added.Name))))
+        foreach (var (layer, group, names) in _added)
+        foreach (var name in names.Where(name => !layersAndGroups.Contains(Text(name))))
             throw Problem(name, $"{layer} adds '{Text(name)}' to {Text(group)}, which is no layer and no group.");
     }
 
@@ -243,7 +245,7 @@ internal class RuleFile : YamlFile
     {
         var groups = Mapping(node).Children;
         foreach (var (group, added) in groups)
-            _added.AddRange(Items(added).Select(item => (name, group, item)));
+            _added.Add((name, group, Items(added).ToList()));
 
         return groups.ToDictionary(group => Text(group.Key), group => Names(group.Value));
     }
