@@ -358,6 +358,17 @@ public class MonkTests
         monk.DescriptionOf("Quivering Palm").Should().Contain("which last 17 days").And.Contain("a DC 17 Constitution saving throw");
     }
 
+    // Evasion is the layer that Rogue 7 brings and the Hunter can pick too: a monk who is a rogue has it once.
+    [Test]
+    public void EvasionIsTheLayerTheRogueBringsToo()
+    {
+        var rules = TestRulebook.Dnd5e();
+        Monk(6).FeatureNames().Should().NotContain("Evasion");
+        Monk(7).DescriptionOf("Evasion").Should().StartWith("When an effect lets you make a Dexterity saving throw to take half damage");
+
+        Monk(7).WithLevels(rules, "Rogue", 7).FeatureNames().Should().ContainSingle(name => name == "Evasion");
+    }
+
     private static Character Monk(int level)
     {
         var rules = TestRulebook.Dnd5e();

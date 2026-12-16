@@ -31,7 +31,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`, but Deep Speech, which is not written.
   Each is named with `Language`, like `Halfling Language`, since `Halfling` is a race.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
-  Its level 18 brings astral projection, which Empty Body casts with ki.
+  Its level 7 brings `Evasion`, the layer the Rogue brings and the Hunter can pick too, and its level 18 astral projection, which Empty Body casts with ki.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
 - `classes/champion.yml`: the Fighter's martial archetype. It is in the group `Martial Archetype`, and its parts join with Fighter 3, 7, 10, 15 and 18.
@@ -43,6 +43,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Also `Frenzied`, the layer a berserker has while a frenzy lasts. It requires `Raging` and `Path of the Berserker`.
 - `classes/rogue.yml`: the Rogue, levels 1 to 20, and `Rogue as first class`. Also `Thieves' Tools Expertise`, which the Rogue's Expertise offers next to the skills.
   Like the expertise in a skill, it requires the proficiency, `Thieves' Tools Proficiency`, which `Rogue 1` brings.
+  Its levels 5 and 7 bring `Uncanny Dodge` and `Evasion`, the layers the Hunter can pick too.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
 - `classes/bard.yml`: the Bard, levels 1 to 20, and `Bard as first class`. It casts like the Wizard: its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
 - `classes/college-of-lore.yml`: the Bard's college. It is in the group `Bard College`, and its parts join with Bard 3, 6 and 14.
@@ -173,6 +174,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Musical Instruments | `Bard as first class` | three of the group `Musical Instrument Proficiency` |
 | Skill, Musical Instrument | `Bard 1`, when the Bard is not the first class | one of the group `Skill Proficiency`, and one of the group `Musical Instrument Proficiency` |
 | Tool or Instrument | `Monk as first class` | one of the groups `Artisan's Tools Proficiency` and `Musical Instrument Proficiency` |
+| Skill | `Ranger 1` and `Rogue 1`, when that class is not the first class | one of the skills of that class |
 | Subrace | `Dwarf` | the group `Dwarf Subrace`: `Hill Dwarf` |
 | Subrace | `Elf` | the group `Elf Subrace`: `High Elf` |
 | Subrace | `Halfling` | the group `Halfling Subrace`: `Lightfoot` |
@@ -187,7 +189,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
 | Fighting Style | `Paladin 2` | `Defense`, `Dueling`, `Great Weapon Fighting` and `Protection`, each followed by `Fighting Style` |
 | Fighting Style | `Ranger 2` | `Archery`, `Defense`, `Dueling` and `Two-Weapon`, each followed by `Fighting Style` |
-| Skill | `Ranger 1` | one of the skills of the Ranger, when it is not the first class; as the first class it asks for none |
 | Favored Enemy | `Ranger 1`, 6 and 14 | one of the group `Favored Enemy`: `Aberration Favored Enemy` to `Undead Favored Enemy`. `Humanoid Favored Enemy`, two races of humanoid, can be picked at each of the three |
 | Favored Terrain | `Ranger 1`, 6 and 10 | one of the group `Favored Terrain`: `Arctic Favored Terrain` to `Swamp Favored Terrain` |
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
@@ -267,7 +268,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Small` is 1 for a Small creature. `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
-  `BarbarianIsFirstClass`, `BardIsFirstClass` and `RangerIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
+  `BarbarianIsFirstClass`, `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
   These start at 0 with the first level of their class.
 - `LightArmorProficiency`, `MediumArmorProficiency`, `HeavyArmorProficiency` and `ShieldProficiency`: 0 not proficient, 1 proficient.
 - For each tool its name and `Proficiency`, without spaces or apostrophes, like `ThievesToolsProficiency` and `PanFluteProficiency`: 0 none, 1 proficient, 2 expertise.
@@ -373,7 +374,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   hit points and speeds of the beast, and no spells until level 18.
   At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
-  as does the Draconic Resilience of a sorcerer, so the better one counts.
+  so the better one counts.
 - Languages are layers, and what a language lets the character do is only described in words.
 - The permission of the GM for an exotic language: a choice of a language offers all sixteen alike.
   The groups `Standard Language` and `Exotic Language` tell them apart.
@@ -388,6 +389,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A monk who holds the sacred weapon gets the bonus on the unarmed strike of Martial Arts too.
 - Improved Divine Smite: its 1d8 radiant damage is only described in words, not on the lines of the melee weapons.
 - Which two races of humanoid a ranger chooses as a favored enemy, and the language each favored enemy teaches it: only in words.
+- Climbing and jumping: no value says how fast a character climbs or how far it jumps, so Second-Story Work of the Thief says in words what it changes.
 - An armor or a weapon carried but not worn or wielded: it is a layer only while it is in use, so the sheet does not have the one in the pack.
 - Many copies of one item: the player adds an item once for each, so ammunition, and the equipment packs that hold many items, are not there.
 - The weight carried: each item says its weight with `about`, and nothing adds them up or weighs them against `CarryingCapacity`.
@@ -407,11 +409,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
   they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
 - A druid in armor or with a shield of metal: nothing checks it. The `Proficiencies` of Druid 1 say in words that it wears none.
-- Multiclassing: what a class gives only when it is not the first one, like the skill of a rogue taken later.
-  Its weapons and its armor follow the rules: each class brings with its first level what it gives also when it is taken later,
-  and the rest only as the first class. The Bard asks a bard taken later for its skill and its musical instrument, the Ranger a ranger taken later for its skill,
-  and the Monk asks only the first class for its tool or instrument.
-  The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
+- Multiclassing: the first class is the one the player picks. It requires the first level of its class, and nothing asks that the level came first.
+  The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.
+  The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.

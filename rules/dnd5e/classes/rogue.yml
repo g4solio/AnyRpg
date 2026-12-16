@@ -15,6 +15,8 @@ brings:
   - Shortsword Proficiency
 sheet:
   FirstClasses: 1
+  # Rogue 1 reads it: as the first class the Rogue asks for four skills here, so none there.
+  RogueIsFirstClass: { at_least: 1 }
   # The whole d8 at first level, in place of the 5 of any other level.
   HP: 3
   DexteritySaveProficiency: { at_least: 1 }
@@ -45,6 +47,8 @@ levels:
     brings: [Light Armor Proficiency, Thieves' Tools Proficiency]
     sheet:
       Classes: 1
+      # 1 when the Rogue is the first class: Rogue as first class raises it.
+      RogueIsFirstClass: 0
       # Hit die d8: 5 (the fixed value) for each level.
       HP: 5 * RogueLevel
       # The number of d6: 1, and one more at every odd level.
@@ -52,13 +56,33 @@ levels:
     checks:
       Rogue with another class needs Dexterity 13: Classes <= 1 or Dexterity >= 13
     choose:
+      # One of the Rogue's skills, for a Rogue taken after the first class.
+      # As the first class it asks for 0: Rogue as first class asks for four instead.
+      Skill:
+        pick: 1 - RogueIsFirstClass
+        from:
+          - Acrobatics Proficiency
+          - Athletics Proficiency
+          - Deception Proficiency
+          - Insight Proficiency
+          - Intimidation Proficiency
+          - Investigation Proficiency
+          - Perception Proficiency
+          - Performance Proficiency
+          - Persuasion Proficiency
+          - Sleight of Hand Proficiency
+          - Stealth Proficiency
       Expertise:
         pick: 2
         from: [Skill Expertise, Thieves' Tools Expertise]
     features:
+      # A rogue taken after another class gives a shorter list than the first class: no weapons.
+      Proficiencies:
+        text: Light armor. Thieves' tools. One of the Rogue's skills.
+        if: RogueIsFirstClass == 0
       Expertise: Your proficiency bonus is doubled on checks with two skills you are proficient in, or with one of them and thieves' tools.
       Sneak Attack: Once per turn, deal {SneakAttackDice}d6 more damage to a creature you hit with a finesse or ranged weapon, if you have advantage on the attack roll. You need no advantage if another enemy of the target is within 5 feet of it and not incapacitated, and you do not have disadvantage.
-      Thieves' Cant: You know a secret mix of dialect, jargon and code that hides a message in normal talk, and the signs and symbols that convey short messages.
+      Thieves' Cant: You know a secret mix of dialect, jargon and code that hides a message in normal talk from all who do not know it. Such a message takes four times as long to say as the plain idea. You also know the secret signs and symbols that convey short, simple messages.
 
   2:
     requires: Rogue 1
@@ -87,8 +111,8 @@ levels:
 
   5:
     requires: Rogue 4
-    features:
-      Uncanny Dodge: When an attacker you can see hits you with an attack, you can use your reaction to halve its damage.
+    # The layer the Hunter can pick too, in hunter.yml: a character who is both has it once.
+    brings: Uncanny Dodge
 
   6:
     requires: Rogue 5
@@ -101,8 +125,8 @@ levels:
 
   7:
     requires: Rogue 6
-    features:
-      Evasion: When an effect lets you make a Dexterity saving throw to take half damage, you take none on a success and half on a failure.
+    # The layer the Hunter can pick too, in hunter.yml: a character who is both has it once.
+    brings: Evasion
 
   8:
     requires: Rogue 7
