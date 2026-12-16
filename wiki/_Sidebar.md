@@ -1,13 +1,26 @@
-**MyRpg**
+**Start**
 
 - [[Home]]
 - [[Getting started|Getting-started]]
+- [[The YAML you need|The-YAML-you-need]]
+
+**Play or run a game**
+
+- [[Change a rule|Change-a-rule]]
+
+**Write the rules of a game**
+
 - [[Your first rule file|Your-first-rule-file]]
+- [[Writing a class|Writing-a-class]]
 - [[How a sheet is worked out|How-a-sheet-is-worked-out]]
+
+**Write C#**
+
 - [[Using the engine from code|Using-the-engine-from-code]]
 
-**In the repository**
+**Look up**
 
+- [[Glossary]]
 - [Rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md)
-- [D&D 5e rules](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md)
-- [README](https://github.com/g4solio/MyRpg#readme)
+- [The D&D README](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md)
+- [The repository](https://github.com/g4solio/MyRpg#readme)

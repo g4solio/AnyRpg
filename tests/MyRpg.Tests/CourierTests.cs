@@ -1,7 +1,7 @@
 namespace MyRpg.Tests;
 
 /// <summary>
-/// The courier game of rules/couriers, played as wiki/Your-first-rule-file.md plays it, step by step.
+/// The courier game of rules/couriers, played as wiki/Your-first-rule-file.md plays it, section by section.
 /// The numbers that page and wiki/How-a-sheet-is-worked-out.md print are the numbers asserted here.
 /// <para>
 /// The game has no classes, no levels and no ability modifiers. Every test lists the whole sheet,
@@ -23,7 +23,7 @@ public class CourierTests
         _courier.Set("Charm", 4);
     }
 
-    // Step 2 of the tutorial.
+    // Section 2 of the tutorial, "Work out a sheet".
     [Test]
     public void BaseLayerWorksOutTheSheet()
     {
@@ -32,7 +32,7 @@ public class CourierTests
         _courier.FailedChecks().Should().BeEmpty();
     }
 
-    // Step 3: the homeland is added like any layer, before the tutorial makes it a choice.
+    // Section 3, "A layer": the homeland is added like any layer, before the tutorial makes it a choice.
     [Test]
     public void LayerChangesTheValuesThatReadGrit()
     {
@@ -43,7 +43,7 @@ public class CourierTests
         Steps(_courier, "Grit").Should().Equal("Base: Add 0", "Player: Add 3", "Hill Folk: Add 1");
     }
 
-    // Step 4.
+    // Section 4, "A choice".
     [Test]
     public void HomelandIsAChoiceOfTheBaseLayer()
     {
@@ -72,7 +72,7 @@ public class CourierTests
         Features(_courier).Should().Equal("Boatwise, from River Folk");
     }
 
-    // Step 5.
+    // Section 5, "A check".
     [Test]
     public void ScoreAbove5FailsTheCheckAndStopsNothing()
     {
@@ -86,7 +86,7 @@ public class CourierTests
         Steps(_courier, "Grit").Should().Equal("Base: Add 0", "Base: Hill Folk: Add 1", "Player: Add 5");
     }
 
-    // Step 6.
+    // Section 6, "An item".
     [Test]
     public void MuleIsPutDownAgain()
     {
@@ -127,7 +127,8 @@ public class CourierTests
         _courier.Sheet.Explain("Load").Select(step => step.Reads.Count).Should().Equal([1, 0], "the mule reads nothing");
     }
 
-    // Step 7: the two mistakes, each made in a copy of the rule files. Both show when the rules are read.
+    // Section 7, "When something is wrong": the two mistakes, each made in a copy of the rule files.
+    // Both show when the rules are read.
     [Test]
     public void TypoInANameShowsWhenTheRulesAreRead()
     {
@@ -173,14 +174,14 @@ public class CourierTests
         CharacterFile.Write(copy).Should().Be(text);
     }
 
-    // What the Print of the tutorial writes for each value: "Grit 3".
+    // Each value of the sheet with its number, as myrpg lists it under Values: "Grit 3".
     private static IEnumerable<string> Numbers(Character character) =>
         character.Sheet.Values.Select(value => $"{value} {character.Sheet[value]}");
 
     private static IEnumerable<string> Features(Character character) =>
         character.Sheet.Features.Select(feature => $"{feature.Name}, from {feature.Source}");
 
-    // What the Explain of the tutorial writes for each step: "Hill Folk: Add 1".
+    // Each step of a value, from Sheet.Explain: "Hill Folk: Add 1", which myrpg prints as "Hill Folk  add 1".
     private static IEnumerable<string> Steps(Character character, string value) =>
         character.Sheet.Explain(value).Select(step => $"{step.Source}: {step.Operation} {step.Amount}");
 

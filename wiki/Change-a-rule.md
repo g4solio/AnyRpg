@@ -1,0 +1,250 @@
+The rules of D&D are the `.yml` files in `rules/dnd5e` and its subfolders. To change a rule, edit its file and print the sheet again:
+every number that depends on it follows.
+
+This page does that to the sample fighter, a dwarf: it gives a race a trait, adds a subrace and a magic item, and writes the house rules of a table.
+As in [[Getting started|Getting-started]], `myrpg` stands for `dotnet run --project src/MyRpg.Cli --`.
+Each printout is of the fighter as it ships, with the changes of this page made so far.
+If you changed the fighter in Getting started, take those changes out first.
+If YAML is new to you, read [[The YAML you need|The-YAML-you-need]] first.
+
+## Give a race a trait
+
+Say the dwarves of your table react fast: +1 to initiative. Open `rules/dnd5e/races/dwarf.yml` in a text editor.
+Under `sheet`, the layer `Dwarf` lists what a dwarf does to the numbers. Add the line marked `# new` at the end of that list:
+
+<!-- copied from: rules/dnd5e/races/dwarf.yml, with the new line -->
+```yaml
+sheet:
+  Races: 1
+  Constitution: { add: 2 }
+  Speed: { add: 25 }
+  Darkvision: { at_least: 60 }
+  SlowedByHeavyArmor: { at_most: 0 }
+  Initiative: { add: 1 }               # new
+```
+
+So that the sheet says it in words too, add a line at the end of its `features`, just above the line `---`, indented like the others:
+
+```yaml
+  Stout Heart: You add 1 to your initiative.
+```
+
+Print the sheet again. Under `Values`, `Initiative` goes from 1 to 2, and `Stout Heart (Dwarf)` joins the features.
+Add `Initiative` at the end of the command to see where the 2 comes from:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, with Initiative and Stout Heart added to races/dwarf.yml -->
+```
+Initiative 2
+  Base   add 1  reads DexterityMod
+  Dwarf  add 1
+```
+
+The base rules give the Dexterity modifier, 1, and the dwarf adds 1.
+A line of `sheet` must use the name the rules use: `Initiative`, not `Init`. `Values` holds every name, and
+[How the values are named](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md#how-the-values-are-named)
+in the D&D README says what each one is.
+
+## Add a subrace
+
+The SRD has one dwarf subrace, the Hill Dwarf. A new one needs no change to `dwarf.yml`.
+Make a folder `homebrew` in `rules/dnd5e` for what your table adds: `myrpg` reads it with the rest.
+In it, make a file `forge-dwarf.yml`:
+
+```yaml
+# A subrace of our table.
+name: Forge Dwarf
+groups: Dwarf Subrace
+sheet:
+  Strength: { add: 1 }
+features:
+  Forge Born: You have resistance to fire damage.
+```
+
+The Dwarf asks for its subrace out of the group `Dwarf Subrace`, and the line `groups` puts the Forge Dwarf in it.
+So the choice offers both, and `dwarf.yml` stays as it is:
+
+```
+  Dwarf  -- Subrace, from Dwarf Subrace -->  Hill Dwarf    races/dwarf.yml
+                                             Forge Dwarf   homebrew/forge-dwarf.yml
+```
+
+[Groups](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#groups) in the reference says more.
+Pick the new one: near the end of `characters/dnd5e/fighter.yml`, change `Subrace: Hill Dwarf` to `Subrace: Forge Dwarf`.
+Strength goes from 18 to 19, and the Hill Dwarf's +1 Wisdom and 4 hit points are gone.
+Add `Strength` at the end of the command: its last step is the subrace, named with the layer that asked for it:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Strength, with homebrew/forge-dwarf.yml and the Forge Dwarf picked -->
+```
+Strength 19
+  Base                    add 0
+  Player                  add 16
+  Fighter 4: Strength +1  add 1
+  Fighter 4: Strength +1  add 1
+  Dwarf: Forge Dwarf      add 1
+```
+
+Without the line `groups`, the Dwarf does not offer it, and the character file is refused:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the Forge Dwarf picked and its groups line taken out -->
+```
+fighter.yml, line 35: Dwarf does not offer 'Forge Dwarf' for Subrace.
+```
+
+## Make a magic item
+
+An item is a layer the character has while it is worn. In `homebrew`, make a file `cloak.yml`:
+
+```yaml
+# A magic item of our table.
+name: Cloak of the Mountain
+about:
+  Type: Wondrous item
+  Rarity: Uncommon
+sheet:
+  AC: { add: 1 }
+  StrengthSave: { add: 1 }
+  DexteritySave: { add: 1 }
+  ConstitutionSave: { add: 1 }
+  IntelligenceSave: { add: 1 }
+  WisdomSave: { add: 1 }
+  CharismaSave: { add: 1 }
+features:
+  Mountain's Mantle: While you wear it, you gain +1 to AC and to every saving throw. Your AC is {AC}.
+```
+
+- `about` holds [facts](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#facts-about-a-layer) about the item.
+  The sheet shows them, and no rule reads them.
+- The six saving throws are `StrengthSave` to `CharismaSave`, as How the values are named says.
+- `{AC}` is a [formula](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#features): the sheet writes the AC in its place.
+
+The cloak does what the shipped Cloak of Protection does, without the attunement:
+copying an item and changing it is the quickest way to make one.
+
+Put the cloak on: in `fighter.yml`, add the line `- Cloak of the Mountain` at the end of `layers`.
+AC goes from 17 to 18, every save goes up by 1, and the cloak ends the features, its facts first:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the Forge Dwarf, homebrew/cloak.yml, and Cloak of the Mountain under layers -->
+```
+Features
+  ...
+  Mountain's Mantle (Cloak of the Mountain)
+    Type    Wondrous item
+    Rarity  Uncommon
+    While you wear it, you gain +1 to AC and to every saving throw. Your AC is 18.
+
+...
+```
+
+To take it off, you would delete the line. Keep it on for now.
+
+**Add to `AC`, not to `ArmorBase`.** Put the cloak's +1 on `ArmorBase` instead, and AC stays 17. The steps of `ArmorBase` show why:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml ArmorBase, with the Forge Dwarf and the cloak, its AC line changed to ArmorBase -->
+```
+ArmorBase 16
+  Cloak of the Mountain  add 1
+  Chain Mail             at least 16
+```
+
+Every `add` comes before an `at_least`: the cloak makes `ArmorBase` 1, then the chain mail raises it to 16.
+`ArmorBase` is what the armor alone gives: 16 for chain mail, 10 + the Dexterity modifier without armor.
+`AC` is `ArmorBase` plus what adds on top, like a shield or the cloak.
+[Replacing a formula](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#replacing-a-formula) in the reference shows how the armors are written.
+Put the +1 back on `AC`.
+
+**A score above 20 needs its maximum raised too.** The base rules check that Strength is no higher than `StrengthMaximum`, 20.
+An item that goes past it raises the maximum as well, like the shipped belts of giant strength. In `homebrew`, make `gauntlets.yml`:
+
+```yaml
+name: Gauntlets of the Forge
+sheet:
+  Strength: { add: 2 }
+  StrengthMaximum: { add: 2 }
+```
+
+Put them on: add `- Gauntlets of the Forge` at the end of `layers`. The fighter's Strength goes from 19 to 21,
+its maximum to 22, and no check fails. Delete the last line of `gauntlets.yml`, and the maximum is 20 again:
+the sheet ends with `Strength is at most 20 (Base)` under `Checks that fail`. Take the gauntlets off again.
+
+**Attunement.** A shipped item that needs it, like the Cloak of Protection, has two lines for it.
+`Attunement: Required`, under `about`, is for the sheet to show. `brings: Attunement` counts the item: a fourth one fails a check.
+Copy both into yours. [What is here](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md#what-is-here) in the D&D README lists the magic items.
+
+## Keep house rules apart from the SRD files
+
+Editing `dwarf.yml` works, but it is a shipped file: when an update of the rules changes it too, `git pull` can conflict with your edit.
+`git pull` leaves files of your own alone, like those in `homebrew`. With a ZIP download, copy your `homebrew` folder into the new `rules/dnd5e`.
+So take the two lines out of `dwarf.yml` again, and make `homebrew/our-table.yml`:
+
+```yaml
+# The house rules of our table. Every character takes this layer.
+name: Our Table
+checks:
+  One class only: Classes <= 1
+with:
+  Dwarf:
+    sheet:
+      Initiative: { add: 1 }
+    features:
+      Stout Heart: You add 1 to your initiative.
+```
+
+- Under `with`, a [part](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#parts-that-wait-for-another-layer)
+  waits for a layer. The part `Dwarf` joins a character who has the Dwarf, and nobody else.
+  A part can wait for a class level, a subrace or an armor too: `Fighter 1`, `Hill Dwarf`, `Chain Mail`.
+- The check is outside the parts, so it holds for every character with the layer. A check stops nothing:
+  a fighter who takes `Wizard 1` too still gets a sheet, with `One class only (Our Table)` under `Checks that fail`.
+  See [Rules a table plays by](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#rules-a-table-plays-by).
+
+Every character of the table takes the layer: in `fighter.yml`, add the line `- Our Table` at the end of `layers`.
+Ask for `Initiative` again: the trait is back, now from the part:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, with races/dwarf.yml as it ships, the Forge Dwarf, the cloak, and homebrew/our-table.yml under layers -->
+```
+Initiative 2
+  Base                  add 1  reads DexterityMod
+  Our Table with Dwarf  add 1
+```
+
+## What to watch
+
+**A typo in the name on the left of a line starts a new value, and nothing says so.**
+A layer may start a value of its own, so `Initative: { add: 1 }` is no mistake to `myrpg`.
+`Initiative` stays 1, and `Values` has one name more, near its end:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Initiative line written Initative -->
+```
+Values
+  ...
+  Initiative                   1
+  ...
+  Initative                    1
+  ...
+```
+
+When a number does not move, look near the end of `Values`, or ask for the value by name: its steps show who adds to it.
+A typo in a formula, on the right, is caught when the rules are read.
+
+**Put a text in quotes when it holds `: `.** Write the text of Stout Heart as `Initiative: +1 for every dwarf.`, and `myrpg` prints only this:
+
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, on Windows, with Our Table, its Stout Heart text changed to Initiative: +1 for every dwarf. -->
+```
+homebrew\our-table.yml, line 10: While scanning a plain scalar value, found invalid mapping.
+```
+
+`Stout Heart: "Initiative: +1 for every dwarf."` is fine. The message names the file with the separator of your machine:
+`homebrew\our-table.yml` on Windows, `homebrew/our-table.yml` on macOS and Linux.
+
+**Never end a file with `---`**: [[The YAML you need|The-YAML-you-need]] shows what goes wrong, and the rest of the YAML these files use.
+**Keep character files out of `rules/dnd5e`**, where every `.yml` file is read as rules:
+see [where to keep your characters](https://github.com/g4solio/MyRpg/wiki/Getting-started#where-to-keep-your-characters).
+[Mistakes](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) in the reference has every message.
+
+When you are done, take your changes out of `fighter.yml`. It is a shipped file too: the other pages start from it as it ships,
+and an update of the rules can change it. Keep the characters of your table in copies.
+
+## Next
+
+- Why the steps come in the order they do: [[How a sheet is worked out|How-a-sheet-is-worked-out]].
+- Every word a rule file can use: the [rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md).
+- A game of your own, from nothing: [[Your first rule file|Your-first-rule-file]].

@@ -1,108 +1,146 @@
-# Rule files
+# Rule file reference
 
-The rules of a game are plain YAML files. This page holds the ideas behind them and every word a rule file can use.
+This page says exactly what each word of a rule file does, what a character file holds, and what each message means.
+
+Two layers of the courier game, cut short from [rules/couriers](../rules/couriers):
+
+```yaml
+name: Base
+sheet:
+  Grit: 0
+  Stamina: 10 + Grit * 2
+---
+name: Hill Folk
+sheet:
+  Grit: { add: 1 }
+features:
+  Sure-Footed: Steep paths do not slow you down.
+```
+
+The courier of [rules/couriers/README.md](../rules/couriers/README.md) typed in Grit 3, Wits 2 and Charm 4,
+picked Hill Folk and took the Pack Mule. As in [Getting started](https://github.com/g4solio/MyRpg/wiki/Getting-started), `myrpg` is the console program:
+`dotnet run --project src/MyRpg.Cli --`, run from the repository folder.
+Save the courier as `courier.yml` in the repository folder, and `myrpg rules/couriers courier.yml` prints its sheet:
+
+<!-- printed by: myrpg rules/couriers courier.yml -->
+```
+Values
+  Grit     4
+  Wits     2
+  Charm    4
+  Stamina  18
+  Load     10
+  Pace     2
+
+Features
+  Sure-Footed (Hill Folk)
+    Steep paths do not slow you down.
+  Stubborn (Pack Mule)
+    The mule will not cross deep water.
+```
+
+Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lines come from the rest of the files.
+
+## Contents
 
 | Keyword | Goes in | What it says |
 |---|---|---|
 | [`name`](#a-layer) | a layer | The name of the layer. |
-| [`about`](#facts-about-a-layer) | a layer, a level, a part | Facts about the layer itself, like the range of a spell. They are shown, and no rule reads them. |
 | [`sheet`](#values) | a layer, a level, a part | What the layer does to the values of the sheet. |
 | [`add`, `at_least`, `at_most`](#operations) | a line of `sheet` | What to do to the value. |
 | [`if`](#conditions) | a line of `sheet`, a feature | When the line counts, or when the character has the feature. |
 | [`features`](#features) | a layer, a level, a part | What the character can do, in words. The words can hold formulas in `{ }`. |
-| [`text`](#a-feature-that-holds-only-at-times) | a feature with an `if` | What the feature says. |
+| [`text`](#a-feature-that-holds-only-at-times) | the long form of a feature | What the feature says. |
 | [`checks`](#checks) | a layer, a level, a part | What the rules ask of the character. |
-| [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one. |
-| [`brings`](#layers-that-come-with-another) | a layer, a level, a part | The layers that come with this one. |
+| [`levels`](#levels) | a layer | The layer is written level by level, like a class. |
+| [`counts`](#levels) | a layer with `levels` | The values every level adds 1 to. |
 | [`choose`](#choices) | a layer, a level, a part | What the player picks. |
 | [`pick`, `from`](#choices) | a choice, or each of its [ways](#more-than-one-way-to-answer) | How many layers, as a number or a [formula](#how-many-to-pick), and out of which. |
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
-| [`adds_to`](#a-group-a-layer-adds-to) | a layer, a level, a part | What the layer adds to a group, for the character that has it. |
 | [`stacks`](#having-the-same-layer-more-than-once) | a layer | A character can have the layer more than once: added again, or picked more than once. |
+| [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one. |
+| [`brings`](#layers-that-come-with-another) | a layer, a level, a part | The layers that come with this one. |
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
-| [`levels`](#levels) | a layer | The layer is written level by level, like a class. |
-| [`counts`](#levels) | a layer with `levels` | The values every level adds 1 to. |
-| [`follows`](#levels-that-follow-a-value) | a layer with `levels` | The value the levels follow: nobody adds them, and each one counts once the value reaches it. |
+| [`adds_to`](#a-group-a-layer-adds-to) | a layer, a level, a part | What the layer adds to a group, for the character that has it. |
+| [`follows`](#levels-that-follow-a-value) | a layer with `levels` | A value to read the levels by, like spell slots by caster level. Nobody adds such a level: it counts once the value reaches it. |
+| [`about`](#facts-about-a-layer) | a layer, a level, a part | Facts about the layer itself, like the range of a spell. They are shown, and no rule reads them. |
+| [Character files](#character-files): `base`, `about`, `values`, `layers`, `picks` | a character file | What the player decided, kept in a file. |
+| [Mistakes](#mistakes) | | Every message, and what it means. |
 
 Everything else in a rule file is a name the author picks: of a layer, a fact, a value, a feature, a check, a choice or a group.
+Words like layer, step and part are explained in the [Glossary](https://github.com/g4solio/MyRpg/wiki/Glossary).
+[Files](#files) and [The idea](#the-idea) come before the keywords, and [Patterns](#patterns) after them: rules that need no keyword of their own.
 
-A saved character is a file too, with five words: `base`, `about`, `values`, `layers` and `picks`.
-See [Character files](#character-files).
+## Files
+
+- A rulebook is a folder. Every `.yml` and `.yaml` file in it is read, subfolders included.
+- A file holds one layer or several, separated by a line with `---`. `---` never ends a file: the empty layer after it is a mistake.
+- `#` starts a comment, at the start of a line or after a space.
+- A layer can name layers of any file.
+- A number is written with a point on every machine: `1.5`.
+- Keep character files out of the folder: a character file in it is read as a rule file, and refused.
+- A message names a file from the rulebook folder, with a `/` between folders on every machine: `races/dwarf.yml`.
+
+For YAML itself, like spaces, lists and quotes, see [The YAML you need](https://github.com/g4solio/MyRpg/wiki/The-YAML-you-need).
 
 ## The idea
 
 ### A character keeps only decisions
 
-A character keeps what the player decided: the numbers they typed in, the layers they took and the choices they made.
-It also keeps what the player wrote about it, like its name: a text, which no rule reads.
-A [character file](#character-files) holds exactly that.
-A **layer** is anything a character can have: a race, a class level, a feat, an item.
-Each layer says what it does to the sheet. A layer can be taken off again: an armor is a layer only while it is worn.
+A character keeps what the player decided: the numbers they typed in, the layers they took, the choices they made,
+and what they wrote about it, like its name. A [character file](#character-files) holds exactly that.
+A **layer** is anything a character can have: a homeland, a class level, a feat, an item. Each layer says what it does to the sheet.
+A layer can be taken off again: the Pack Mule is a layer only while it travels with the courier.
 
 ### The sheet is worked out from the layers
 
-The **sheet** is never stored. Every time something changes it is worked out again from the layers, stacked in this order:
+The **sheet** is never stored. Every time something changes it is worked out again from the layers, stacked in an order. The courier above:
 
 ```
-  what the player decided                                  what is worked out
-  -----------------------                                  ------------------
-
-  Base                        where every value starts
-    Monk as first class       picked for the base layer
-      Acrobatics Proficiency  picked for that layer
-      Stealth Proficiency
-  Player                      the numbers typed in        ==>  Sheet
-  Dwarf                       the layers, in the order         AC 15, HP 17, Stealth 5 ...
-    Hill Dwarf                the character got them,          each with the steps that made it
-  Monk 1                      each followed by what
-  Monk 2                      was picked for it
+  Base            the base layer
+    Hill Folk     picked for the choice Homeland of Base
+  Player          Grit 3, Wits 2 and Charm 4, typed in
+  Pack Mule       a layer the courier took
 ```
 
-- The base layer comes first: it says where every value starts.
-- The numbers the player typed in are a layer too, named `Player`, after the base layer.
-  Each one adds to its value, so the base layer starts a typed-in value at 0.
-- Then come the layers, in the order the character got them.
-- A layer picked for a choice comes right after the layer that asked for it,
-  so what the base layer asks for comes even before `Player`.
-- A layer that another [brings](#layers-that-come-with-another) comes right after it too, before what was picked for it.
-- A part that waits for another layer comes after that layer and what was picked for it (see [Parts](#parts-that-wait-for-another-layer)).
-
-The order changes no number. It is the order in which the steps of a value, the features and the failed checks are listed.
+- The base layer comes first, then `Player`: the numbers the player typed in, each added to its value.
+  Then come the layers the character got, in the order it got them.
+- Each layer is followed by what comes with it: the layers it [brings](#layers-that-come-with-another),
+  the layers picked for its choices, then the [parts](#parts-that-wait-for-another-layer) that wait for it,
+  each followed in turn by what comes with it. So what the base layer asks for comes even before `Player`.
+- The order changes no number. It is the order in which the steps of a value, the features and the failed checks are listed.
 
 ### Rules read each other
 
-The rules of all the layers are applied again and again, until a pass changes nothing.
-In each pass every rule reads the sheet of the pass before.
-So a rule can read any value, whichever layer changes it and wherever that layer sits in the stack:
-the Monk's armor class follows Wisdom even when an item raises Wisdom later.
-
-Three things follow:
+The rules of all the layers are applied again and again, in passes, until a pass changes nothing.
+Each rule reads the sheet of the pass before, so it can read any value, wherever the layer that changes it sits:
+`Stamina` in `Base` reads the Grit that Hill Folk adds after it.
 
 - The first pass reads every value as 0, so a formula can divide by 0 there, or fail in another way.
   That is no mistake: a rule is judged on the finished sheet only.
-- A value must not be added to itself, directly or through other values, like `HP: { add: HP }`.
-  The sheet would never stop changing.
-- A change moves one step along a chain of values in each pass: `B` reads `A`, `C` reads `B`, and so on,
-  so a chain settles in as many passes as it has values. The engine gives up when a sheet of 30 values
-  still changes in pass 31, and never before pass 20. It then names the values still changing.
-  A chain of up to 999 values settles: the engine gives up at pass 1000 at the latest.
+- A value must not be added to itself, directly or through other values, like `Stamina: { add: Stamina }`: the sheet would never stop changing.
+- In each pass a change reaches one more value along a chain: Grit is 4 after the first pass, and Stamina reads that 4 in the second.
+  So a chain settles in as many passes as it has values. The engine gives up on a sheet still changing
+  after one pass more than it has values, at least 20 passes and at most 1000, and names the values still changing.
 
 ### Every number tells where it comes from
 
-The sheet is built from steps, and it keeps them. These are the steps of `ArmorBase`
-for a character with Dexterity 16, Wisdom 14 and the first level of Monk:
+The sheet keeps the steps that made each value. `myrpg rules/couriers courier.yml Grit Stamina` prints them for the two values named after the file:
 
+<!-- printed by: myrpg rules/couriers courier.yml Grit Stamina -->
 ```
-  ArmorBase   Base     at least 13    read WearingArmor, DexterityMod
-              Monk 1   at least 15    read WearingArmor, WieldingShield, DexterityMod, WisdomMod
-                       -----------
-                       15
+Grit 4
+  Base             add 0
+  Base: Hill Folk  add 1
+  Player           add 3
+
+Stamina 18
+  Base  add 18  reads Grit
 ```
 
-Each step names the layer, the operation, the amount and the values its rule read.
-Read from top to bottom, the steps give the value.
-A picked layer is named with the layer that asked for it: `Base: Monk as first class`.
-A layer that another brings is named with that one: `Acolyte: Insight Proficiency`.
+Each step names the layer, the operation, the amount and the values its rule reads. From top to bottom, the steps give the value.
+A picked layer is named with the layer that asked for it, `Base: Hill Folk`, and a brought layer with the layer that brings it.
+[How a sheet is worked out](https://github.com/g4solio/MyRpg/wiki/How-a-sheet-is-worked-out) follows this courier pass by pass.
 
 ## A layer
 
@@ -119,57 +157,18 @@ The name is how the player, the code and the other layers find the layer: no two
 One name is taken: `Player`, which the sheet gives to what the player types in.
 Every other key is optional. A layer with only a name is fine, for instance one that other layers wait for.
 
-## Facts about a layer
-
-What a player wants to read about the layer itself goes under `about`, as `name: text`:
-the range of a spell, the weight of a rope. The author picks the names.
-
-```yaml
-name: Grey Cloak
-about:
-  Weight: 1 lb
-  Made of: Elven wool
-sheet:
-  Stealth: 2
-features:
-  Unseen: Once a day, nobody sees you for {Level} minutes.
-```
-
-```
-  about      what the layer is           shown as it is written, and no rule reads it
-  sheet      what it does to a number    added up with every other layer
-  features   what the character can do   shown with its formulas worked out
-```
-
-The console program prints the facts with the first feature of the layer, or alone when the layer has none:
-
-```
-  Unseen (Grey Cloak)
-    Weight   1 lb
-    Made of  Elven wool
-    Once a day, nobody sees you for 3 minutes.
-```
-
-- A fact is a text, never a number: `Level: 3` under `about` is the text `3`, and leaves the value `Level` as it is.
-  A number that a rule reads or changes goes under [`sheet`](#values).
-- A fact holds no formula: `{Level}` is shown as `{Level}`. A text that follows the sheet is a [feature](#features).
-- The sheet lists the facts by layer, in the order they are written, for as long as the character has the layer.
-  A layer the character has twice gives them once.
-- A text of several lines is written after a `|`.
-- It is the `about` of a [character file](#character-files), said of a layer.
-
 ## Values
 
 Each line under `sheet` names a value and says what to do to it. A layer names a value only once.
+A layer that has a line for a value **gives** it. The messages say that it **defines** it: the two mean the same.
 
 Write a name as one word, of letters, digits and `_`, that does not start with a digit: `SleightOfHand`, not `Sleight of Hand`.
 A formula reads such a name as it is. The engine takes any other name too, but a formula reads it only between square brackets:
-`[Sleight of Hand] + 1`.
-Case counts: `dexterity` is not `Dexterity`.
+`[Sleight of Hand] + 1`. Case counts: `dexterity` is not `Dexterity`.
 
 ### Where a value starts
 
-A bare formula is short for `add`, and it is how the base layer says where a value starts:
+A bare formula, without `{ }`, is short for `add`. It is how the base layer says where a value starts:
 
 ```yaml
 name: Base
@@ -183,23 +182,19 @@ sheet:
 Every value a formula reads must start in a layer. The engine looks for it twice:
 
 ```
-  A formula reads           When the rules are read         When a sheet is worked out
-  ------------------------  ------------------------------  ----------------------------------
-  Dexterty                  refused, with its file          -
-  no layer gives it         and its line
-
-  Shield                    fine: a layer of the            refused, if the character
-  only Buckler gives it     rules gives it                  has no Buckler
+  a formula reads                    when the rules are read            when a sheet is worked out
+  Dexterty, which no layer gives     refused, with its file and line    -
+  Shield, which only Buckler gives   fine                               refused, if the character has no Buckler
 ```
 
-- When the rules are read, the layers of every file count. A name none of them gives is most likely a typo.
-- A number the player types in does not count. It adds to where the value starts,
-  so a score the player types in needs its line in a layer too, like `Constitution: 0`.
-  A [character file](#character-files) that types in a value no layer gives is refused, as most likely a typo:
-  no formula of the rule files could read it. A value typed in for a rule written in C#, or only to be shown,
-  needs its line in a layer too, like `Luck: 0`.
-- When a sheet is worked out, only the layers of the character count, and of their lines only those whose [`if`](#conditions) holds.
-  When a rule reads a value that only some layers give, or only lines with an `if`, start the value at 0 in the base layer.
+- When a rule reads a value that only some layers give, or only lines with an [`if`](#conditions),
+  start the value at 0 in the base layer.
+- A number the player types in does not start a value: it adds to where the value starts.
+  So a score the player types in needs its line in a layer too, like `Constitution: 0`.
+  A [character file](#character-files) that types in a value no layer gives is refused, as most likely a typo.
+
+A typo in the name a line changes is not caught: the line starts a new value.
+With `Lod: { add: 4 }` in the Pack Mule, the courier's `Load` stays 6, and the sheet lists `Lod 4` at the end of `Values`.
 
 ### Formulas
 
@@ -225,11 +220,13 @@ in a line of `sheet`, an `if`, a check or a pick it is refused when the rules ar
 
 ## Operations
 
-| Operation | What it does |
-|---|---|
-| `add` | Adds the amount. |
-| `at_least` | Raises the value to the amount, if it is lower. |
-| `at_most` | Lowers the value to the amount, if it is higher. |
+A line of `sheet` has exactly one operation. Each one has three spellings: in a rule file, in the steps the program prints, and in C#.
+
+| In a rule file | Printed | In C# | What it does |
+|---|---|---|---|
+| `add` | `add` | `Operation.Add` | Adds the amount. |
+| `at_least` | `at least` | `Operation.AtLeast` | Raises the value to the amount, if it is lower. |
+| `at_most` | `at most` | `Operation.AtMost` | Lowers the value to the amount, if it is higher. |
 
 ```yaml
 name: Belt of Giant Strength
@@ -241,16 +238,15 @@ sheet:
   CriticalOn: { at_most: 19 }
 ```
 
-The operations are applied in the order of the table, whatever the order of the layers:
-first everything that adds, then `at_least`, then `at_most`. A line has exactly one operation.
+The operations are applied in the order of the table, whatever the order of the layers: first `add`, then `at_least`, then `at_most`.
 Every value starts from 0 before its first step, so a value that only `at_least` gives is never below 0.
 
 ```
-  Strength   15 --add 2--> 17 --at_least 21--> 21 --at_most 20--> 20
+  Strength   15 --add 2--> 17 --at least 21--> 21 --at most 20--> 20
 ```
 
-A formula with a comma, like `min(DexterityMod, 2)`, cannot go inside `{ }` as it is: there a comma starts the next key.
-Write the line in its long form:
+A formula with a comma, like `min(DexterityMod, 2)`, cannot go inside `{ }` as it is: there a comma starts the next key,
+and the message is `unknown key '2)'`. Write the line in its long form:
 
 ```yaml
 name: Hide Armor
@@ -260,20 +256,22 @@ sheet:
 ```
 
 Or put the formula in quotes: `ArmorBase: { at_least: "12 + min(DexterityMod, 2)" }`.
+[The YAML you need](https://github.com/g4solio/MyRpg/wiki/The-YAML-you-need) shows both forms of a line.
 
 ## Conditions
 
-Any line of `sheet` can have an `if`. The line counts only while the formula is true:
+Any line of `sheet` can have an `if`. The line counts only while the formula is true.
+Chain mail slows a character with less than 13 Strength:
 
 ```yaml
 name: Chain Mail
 sheet:
-  Speed: { add: -10, if: Strength < 13 and SlowedByHeavyArmor == 1 }
+  Speed: { add: -10, if: Strength < 13 }
 ```
 
 A condition can compare with `== != < <= > >=` and join with `and`, `or`, `not`.
-
-A feature can have an `if` too: see [A feature that holds only at times](#a-feature-that-holds-only-at-times).
+Put brackets after `not`: `not (Strength > 13)`. Without them `not` takes `Strength` alone, and nothing says so.
+A [feature](#a-feature-that-holds-only-at-times) can have an `if` too.
 
 - While the `if` is false, the line gives nothing, not even 0. A value that only lines with an `if` give is then not on the sheet,
   and a formula that reads it is an error, as one that reads a value no layer gives: start the value at 0 in the base layer.
@@ -281,13 +279,15 @@ A feature can have an `if` too: see [A feature that holds only at times](#a-feat
 
 ## Features
 
-What the character can do that is not a number, as `Name: description`.
-The sheet lists them with the layer that gave each one.
+What the character can do that is not a number, as `Name: description`. The sheet lists them with the layer that gave each one.
 
 ```yaml
 features:
   Flurry of Blows: After the Attack action, spend 1 ki point to make two unarmed strikes as a bonus action.
 ```
+
+Put the description in quotes when it holds a colon followed by a space, or when it starts with `{`:
+`Rage: "Bonus action: you fly into a rage."`. Without the quotes YAML reads it as something else, and the program [says so](#mistakes).
 
 A description can hold [formulas](#formulas) in braces. Each one is worked out on the finished sheet and written in its place:
 
@@ -298,18 +298,14 @@ features:
   Standing: "{if(Honor > 0, 'Trusted', 'Watched')} by the guild."
 ```
 
-```
-  what the file says                    the sheet, at Fighter level 4
-  regain 1d10 + {FighterLevel} ...  ==> regain 1d10 + 4 ...
-```
+At Fighter level 4 the sheet shows `As a bonus action, regain 1d10 + 4 hit points.`
 
+**Fine print**
 - A formula can give a word, written between `'`, as the last one does. The rules still read the number, `Honor`:
   no rule reads a description.
 - A description is worked out last, like a [check](#checks): it reads the finished numbers and changes none of them.
 - A number is written as it is, `4` or `0.5`. Round it in the formula where the text wants it whole: `{floor(Level / 2)}`.
-- To show a brace, write it twice: `Costs {{2}} coins.` shows `Costs {2} coins.`
-  Any other `{` and `}` go in pairs around a formula.
-- Put the description in quotes when it holds a colon followed by a space, or when it starts with `{`.
+- To show a brace, write it twice: `Costs {{2}} coins.` shows `Costs {2} coins.` Any other `{` and `}` go in pairs around a formula.
 
 ### A feature that holds only at times
 
@@ -333,12 +329,12 @@ features:
   armor put down     ==>  Martial Arts, Unarmored Defense
 ```
 
+**Fine print**
 - The sheet lists the feature only while the `if` is true. The number and the words then say the same:
   give the feature the `if` of the line of `sheet` it speaks of.
 - The `if` is judged last, on the finished sheet, like the description. It reads the numbers and changes none.
-- `text` is a description like any other: it can hold formulas in braces.
-  It is not worked out while the feature is left out.
-- `text` is always written in the long form. The `if` can be left out, and the feature then always holds.
+- `text` is a description like any other: its formulas in braces are not worked out while the feature is left out.
+- The long form always has a `text`. The `if` can be left out, and the feature then always holds.
 - No rule can read whether a feature is listed. When a number depends on the same thing, it says so with its own `if`.
 
 ## Checks
@@ -354,75 +350,81 @@ checks:
 ```
 
 A check stops nothing. The player can still type the number or take the layer, and the sheet is worked out
-all the same. It lists the checks that do not hold, each with the layer that asks it:
+all the same. It lists the checks that do not hold, each with the layer that asks it. With Strength 22 typed in:
 
+<!-- printed by: myrpg checks strong.yml, where checks holds the Base above and strong.yml is: base: Base, values: Strength: 22 -->
 ```
-  Player   Strength 22
-  Base     asks "Strength is at most 20"   ==>   Sheet
-                                                 Strength 22
-                                                 failed checks:
-                                                   Base: Strength is at most 20
+Values
+  Strength  22
+
+Checks that fail
+  Strength is at most 20 (Base)
 ```
 
-The checks of the base layer hold for every character. Any other layer asks its checks only while it is on the character,
-so what is about one class sits in that class:
+The base layer asks its checks of every character. Any other layer asks its checks only while it is on the character,
+so what is about one feat sits in that feat:
 
 ```yaml
-name: Monk
-levels:
-  1:
-    sheet:
-      Classes: 1
-    checks:
-      Monk with another class needs Dexterity 13 and Wisdom 13:
-        Classes <= 1 or (Dexterity >= 13 and Wisdom >= 13)
+name: Grappler
+checks:
+  Grappler needs Strength 13: Strength >= 13
 ```
 
+**Fine print**
 - A check reads the finished sheet and changes none of its numbers.
 - A check that reads a value no layer gives is an error, like any other formula.
 - A layer that stacks and is on the character twice asks its checks once.
-- `Classes` is a value like any other, not a word of the engine: in the D&D rules each class adds 1 to it at its first level.
 - A layer without a layer it [requires](#a-layer-that-requires-another) is listed with the checks that fail too.
 
-## A layer that requires another
+## Levels
 
-A layer can name the layers a character needs to have it, with `requires`: one name, or a list.
-It goes in a layer, in a level and in a part.
+A layer can be written level by level, like a class. Every level becomes a layer of its own, named after it: "Monk 2".
+`counts` names the values every level adds 1 to.
 
 ```yaml
-name: Knight
-requires: Squire            # or a list: [Squire, Oath]
+name: Monk
+counts: [Level, MonkLevel]
+levels:
+  1:
+    sheet:
+      HP: 5 * MonkLevel
+  2:
+    sheet:
+      KiPoints: MonkLevel
+    features:
+      Ki: You have as many ki points as monk levels.
+  3:
 ```
 
-Like a check, it stops nothing: a character can have the Knight without the Squire, and the sheet is worked out
-all the same. It lists the missing layer with the checks that fail, with the layer that requires it:
-
 ```
-  the character      the rule file says           the sheet
+  the file                             the layers     what `counts` adds to each
 
-  Knight             Knight requires Squire  ==>  failed checks:
-                                                    Knight: Requires Squire
+  name: Monk                           Monk 1         Level 1, MonkLevel 1
+  counts: [Level, MonkLevel]   ==>     Monk 2         Level 1, MonkLevel 1
+  levels: 1, 2, 3                      Monk 3         Level 1, MonkLevel 1
 
-  Knight, Squire     Knight requires Squire  ==>  no failed check
+  A character with Monk 1, Monk 2 and Fighter 1:      Level 3, MonkLevel 2, FighterLevel 1
 ```
 
-`with` says something else. A part waits for another layer: it adds what it holds once that layer is there,
-and says nothing while it is not. `requires` says the layer is wrong without the other one.
-
-- A required layer counts however it is on the character: as the base layer, added by the player,
-  picked for a choice, or brought by another layer.
-- The order does not matter: the Knight can come before the Squire.
-- Nothing is refused. A requirement can break later, when a layer is taken off or a choice is answered again,
-  so the sheet says what is wrong, and a saved character always loads.
-- The names are names of layers: no group, no formula. One that is no layer is an error when the rules are read.
-- A layer that stacks and is on the character twice is listed once.
-- A missing layer is listed after the checks that are formulas, in the order of the stack.
-- A requirement on a number, like Strength 13, stays a check.
+**Fine print**
+- A level holds `about`, `sheet`, `features`, `checks`, `choose`, `requires`, `brings` and `adds_to`.
+  Nothing else goes next to `levels` but `name`, `counts` and [`follows`](#levels-that-follow-a-value).
+- `counts` takes one name, or a list that names each value once. The names are the author's: the engine has no `Level` of its own.
+  A game with ranks and no total writes `counts: SwordRank`.
+- A value that one layer counts, like `MonkLevel`, keeps `KiPoints: MonkLevel` right for a character
+  with levels in two classes. A value that every class counts, like `Level`, is their total.
+- Without `counts` the levels add to no value: they are layers named after their level, and no more.
+- A character with no level has none of the counted values. When the base layer reads one, start it there at 0.
+- A level that is empty, or that the file skips, is still a level.
+- The engine does not put levels in order by itself: a character can have `Monk 3` without `Monk 2`.
+  A level that needs the one before it says so, with `requires: Monk 2` in level 3,
+  and the sheet of a character with `Monk 1` and `Monk 3` then lists `Requires Monk 2 (Monk 3)` under `Checks that fail`.
+  The D&D rules write it in every level from 2. A level that adds nothing else is written with only that line.
 
 ## Choices
 
-A layer can ask the player to pick other layers. An option is just the name of a layer,
-so choosing means "add one of these layers to the character".
+A layer can ask the player to pick other layers. An option is the name of a layer,
+so choosing means "add one of these layers to the character". The Monk as a [first class](#what-only-the-first-class-gives) asks for two skills:
 
 ```yaml
 name: Monk as first class
@@ -433,41 +435,30 @@ choose:
            Insight Proficiency, Religion Proficiency, Stealth Proficiency]
 ```
 
-This is what the Monk gives as the class a character starts with: see [What only the first class gives](#what-only-the-first-class-gives).
-
 | Key | What it holds |
 |---|---|
 | `pick` | How many layers to pick: a number, or a formula. Always written, even when it is 1. |
 | `from` | What is on offer: one name or a list of names. |
 
-A choice that can be answered in more than one way is a list of them, each with its `pick` and `from`:
-see [More than one way to answer](#more-than-one-way-to-answer).
-
-A name in `from` is a layer, or a whole group of layers:
-
-```
-  Monk as first class
-    |
-    +-- choose "Skills", pick 2, from:
-          |
-          +-- "Stealth Proficiency"  -->  the layer with that name
-          +-- "Skill Proficiency"    -->  every layer in that group
-```
+A name in `from` is a layer, or a whole [group](#groups) of layers.
+A choice that can be answered in more than one way is a list of them: see [More than one way to answer](#more-than-one-way-to-answer).
 
 The picked layers join the character right after the layer that asked.
-In the steps of a value a picked layer is shown with the layer that asked for it: `Monk 4: Dexterity +1`.
+In the steps of a value a picked layer is shown with the layer that asked for it: `Fighter 4: Strength +1`.
 
+A choice left open stops nothing: the sheet is worked out without it, and the console program lists it under `Still to choose`.
+
+**Fine print**
 - The player must pick exactly as many layers as the choice asks now, all on offer, and each only once unless it stacks (see below).
   A choice of several ways takes an answer that fits one of them whole.
 - A picked layer can ask a choice of its own, like a feat that grants a skill.
 - A pick may not lead back to the layer that asked for it, directly or through the layers it picked.
-- A choice left open stops nothing: the sheet is worked out without it.
 - A name in `from` that is no layer, no group and no group a layer [adds to](#a-group-a-layer-adds-to)
   is an error when the rules are read.
 
 ### Groups
 
-A layer joins a group with `groups`, which takes one name or a list:
+A layer joins a group with `groups`, which takes one name or a list, like `groups: [Wizard Spell, Sorcerer Spell]`:
 
 ```yaml
 name: Acrobatics Proficiency
@@ -476,62 +467,9 @@ sheet:
   AcrobaticsProficiency: { at_least: 1 }
 ```
 
-```yaml
-name: Fire Bolt
-groups: [Wizard Spell, Sorcerer Spell]
-```
-
 So `from: Skill Proficiency` offers every skill without listing them, and a new layer joins every choice
 that names its group, without touching the layers that ask.
-
-### A group a layer adds to
-
-A group can also grow with the character. `adds_to` names a group, and what the layer puts in it:
-one layer or group, or a list. A choice that offers the group then offers that too, to a character that has the layer.
-
-```yaml
-name: Cleric
-levels:
-  1:
-    adds_to:
-      Cleric Spell List: 1st-Level Cleric Spell
-    choose:
-      Spells:
-        pick: ClericSpellsPrepared
-        from: Cleric Spell List
-  3:
-    adds_to:
-      Cleric Spell List: 2nd-Level Cleric Spell
-```
-
-```
-  Spells, from Cleric Spell List
-    |
-    +-- Cleric 1 adds 1st-Level Cleric Spell     a cleric 1 picks from these
-    +-- Cleric 3 adds 2nd-Level Cleric Spell     a cleric 3 from these too
-```
-
-- A group that only `adds_to` fills is a group all the same: `from` can name it.
-- Any layer can add: a level, a picked layer, a part. The patron a warlock picks adds its spells to the warlock spell list:
-
-  ```yaml
-  name: The Fiend
-  groups: Otherworldly Patron
-  with:
-    Warlock 1:
-      adds_to:
-        Warlock Spell List: [Burning Hands, Command]
-  ```
-
-- What a layer adds can be a group that another layer adds to in turn.
-- What the answer to a choice brought in adds nothing to that choice: a pick cannot put itself, or another pick of the same answer, on offer.
-  The choice offers what it would offer without its answer. A saved answer that counts on such a pick is read, and its choice is open.
-- When the layer that added it goes, a pick that only it offered no longer fits: the choice is open again,
-  and the pick stays on the character until the player answers again, as with any [answer that no longer fits](#how-many-to-pick).
-- Adding to a group that no choice offers is an error when the rules are read: most likely a typo in its name.
-  So is a name added that is no layer and no group.
-  A group added to a group that a choice offers is offered too, and so on, along a chain of `adds_to` that ends in a `from`.
-  A group added only to itself, or two groups added only to each other, are offered by no choice.
+A group can also grow with the character: see [A group a layer adds to](#a-group-a-layer-adds-to).
 
 ### How many to pick
 
@@ -543,9 +481,9 @@ counts: [Level, ClericLevel]
 levels:
   1:
     choose:
-      Prepared Spells:
+      Spells:
         pick: max(1, ClericLevel + WisdomMod)
-        from: Cleric Spell
+        from: Cleric Spell List
 ```
 
 The number follows the sheet. When it grows, with a level or more Wisdom, the choice is open again
@@ -560,6 +498,7 @@ With a Wisdom modifier of 1:
   open           no         yes                no
 ```
 
+**Fine print**
 - A plain number is checked when the rules are read: a whole number written without a point, like `2`, from 1.
 - A formula must give a whole number, from 0. The engine does not round and knows no lowest number:
   those are rules of the game, so the formula says them, with `floor`, `ceiling` or `max`.
@@ -579,11 +518,6 @@ A character has a layer once. A second copy is refused, whichever way the player
   added and picked              Stealth added     Hobby: Stealth     refused
 ```
 
-A layer that another layer brings is not refused: see [Layers that come with another](#layers-that-come-with-another).
-Nor is an answer that a [character file](#character-files) keeps, or that comes back with a layer taken off and added again (see below).
-Then every choice that holds the layer is open, and until the player answers again the sheet has the layer twice:
-once for each way it came.
-
 A layer the character can have more than once says so itself, with `stacks`.
 It can be added again, and picked twice or as many times as a choice has picks:
 
@@ -595,24 +529,13 @@ sheet:
   Strength: { add: 1 }
 ```
 
-The choice stays as it is. With six such layers, one per ability, this is an ability score improvement:
-+2 to one ability is the same layer twice, +1 to two abilities is two layers.
+The choice needs no keyword for that. With six such layers, one per ability, a choice with `pick: 2` and `from: Ability Increase`
+is an ability score improvement: +2 to one ability is the same layer twice, +1 to two abilities is two layers.
 
-```yaml
-choose:
-  Ability Score Improvement:
-    pick: 2
-    from: Ability Increase
-```
-
-A layer that does not stack goes to one choice only. The Champion's second fighting style
-cannot be the one the Fighter took at level 1:
-
-```
-  Fighter 1                  Fighting Style              Defense Fighting Style
-  Champion with Fighter 10   Additional Fighting Style   Defense Fighting Style   refused
-```
-
+**Fine print**
+- A layer that another layer brings is not refused, unless it is picked: see [Layers that come with another](#layers-that-come-with-another).
+  Nor is an answer that a [character file](#character-files) keeps, or that comes back with a layer taken off and added again.
+  Then every choice that holds the layer is open, and until the player answers again the sheet has the layer twice.
 - Answering the same choice again is fine: the new answer replaces the old one and lets go of what it held.
 - A layer that stacks can go to as many choices as ask for it, and be added as often as the player likes.
   How many are too many is a rule of the game: a check counts them (see [Flags and counts](#flags-and-counts)).
@@ -655,27 +578,60 @@ An answer fits when it fits one way whole: as many layers as that way asks for n
   Tent, Rope         a mix of the two ways  refused
 ```
 
-So one choice takes three small things or one big one, and refuses a big one with a small one.
-The player is told the ways: `For Load, Mule asks for 3 of Gear or 1 of Tent, not Tent and Rope.`
-Each way is named as the rule file writes it, without what the layers add to its groups,
-and the names of a way of more than one are in brackets: `3 of [Gear, Rope] or 1 of Tent`.
+The console program prints every way of an open choice, and a way after the first starts with `or`.
+An answer that no longer fits, or that mixes two ways, is read from a [character file](#character-files) as it is,
+and its picks are shown after `now`:
 
-- A choice of one way is written as always, without the list. A list of one way is the same choice.
-- Each way has its own `pick`, a number or a formula, and its own `from`. Each `pick` follows the sheet on its own.
-- A layer can be on offer in two ways. It is one option of the choice all the same.
-- What a choice of one way refuses, a choice of several refuses too: a layer it does not offer,
-  and one that does not stack picked twice or held by another choice.
-- A [character file](#character-files) keeps the picks, not the way. An answer that mixes two ways, or no longer fits its way,
-  is read as it is, and its choice is open.
-- The console program prints every way, and a way after the first starts with `or`:
-
+<!-- printed by: myrpg mule mule.yml, where mule holds the four layers above and mule.yml is: base: Mule, picks: Mule: Load: [Tent, Rope] -->
 ```
-  Load, for Mule: pick 3 of
+Still to choose
+  Load, for Mule (now: Tent, Rope): pick 3 of
     Rope
     Lamp
   or pick 1 of
     Tent
 ```
+
+`Choose`, which answers a choice from C#, refuses such an answer: `For Load, Mule asks for 3 of Gear or 1 of Tent, not Tent and Rope.`
+Each way is named as the rule file writes it, without what the layers add to its groups,
+and the names of a way of more than one are in brackets: `3 of [Gear, Rope] or 1 of Tent`.
+
+**Fine print**
+- A choice of one way is written as always, without the list. A list of one way is the same choice.
+- Each way has its own `pick`, a number or a formula, and its own `from`. Each `pick` follows the sheet on its own.
+- A layer can be on offer in two ways. It is one option of the choice all the same.
+- What a choice of one way refuses, a choice of several refuses too: a layer it does not offer,
+  and one that does not stack picked twice or held by another choice.
+- A character file keeps the picks, not the way.
+
+## A layer that requires another
+
+A layer can name the layers a character needs to have it, with `requires`: one name, or a list. It goes in a layer, a level and a part.
+
+```yaml
+name: Knight
+requires: Squire            # or a list: [Squire, Oath]
+```
+
+A character can have the Knight without the Squire, and the sheet is worked out all the same.
+It lists the missing layer with the checks that fail, with the layer that requires it:
+
+<!-- printed by: myrpg knight knight.yml, where knight holds Base, Squire and the Knight above, and knight.yml is: base: Base, layers: [Knight] -->
+```
+Checks that fail
+  Requires Squire (Knight)
+```
+
+**Fine print**
+- A required layer counts however it is on the character: as the base layer, added by the player,
+  picked for a choice, or brought by another layer.
+- The order does not matter: the Knight can come before the Squire.
+- Nothing is refused. A requirement can break later, when a layer is taken off or a choice is answered again,
+  so the sheet says what is wrong, and a saved character always loads.
+- The names are names of layers: no group, no formula. One that is no layer is an error when the rules are read.
+- A layer that stacks and is on the character twice is listed once.
+- A missing layer is listed after the checks that are formulas, in the order of the stack.
+- A requirement on a number, like Strength 13, stays a check.
 
 ## Layers that come with another
 
@@ -687,30 +643,27 @@ brings: [Insight Proficiency, Religion Proficiency]
 ```
 
 The brought layers are on the character as long as the layer is, right after it. The player answers nothing:
-it is what a choice would be with nothing to choose.
+it is what a choice would be with nothing to choose. [`requires`](#a-layer-that-requires-another) only says that a layer is missing.
 
 ```
   the character      the stack                     the steps of InsightProficiency
 
-  Acolyte       ==>  Acolyte                       Base                           add 0
-                       Insight Proficiency         Acolyte: Insight Proficiency   at least 1
+  Acolyte       ==>  Acolyte                       Base                          add 0
+                       Insight Proficiency         Acolyte: Insight Proficiency  at least 1
                        Religion Proficiency
 ```
 
-`requires` says something else: the layer is wrong without the other one, and the player has to get it.
-`brings` puts the other one there.
-
-A character is still meant to have a layer once. The player cannot give a brought layer back, so nothing is refused
-where only a brought layer could change. A choice can change, so it does:
+A character is still meant to have a layer once. The player cannot give a brought layer back, so it is never refused.
+A pick can be given back, so the pick gives way:
 
 ```
   brought by two layers       Elf and Sailor bring Perception           once, with the first that brings it
   brought and added           Sailor, and Perception added by hand      once, as the layer the player added
   brought, then picked        Acolyte, then Skills: Insight             the pick is refused
-  picked, then brought        Skills: Insight, then Acolyte             the choice is open again, and
-                                                                        Insight counts twice until it is answered
+  picked, then brought        Skills: Insight, then Acolyte             the choice is open again: Insight counts twice
 ```
 
+**Fine print**
 - A brought layer comes right after the layer that brings it, before what was picked for that layer.
   The steps of a value show it with the layer that brought it: `Acolyte: Insight Proficiency`.
 - A brought layer is a layer like any other. It can ask a choice and bring layers of its own,
@@ -757,9 +710,12 @@ with:
   Monk 11 is not there yet                    +-- with Monk 11  waits
 ```
 
-This is how a subclass is written: the Monk asks for its tradition once, at level 3,
-and the tradition grows as the Monk gains levels.
+This is how a subclass is written: the Monk asks for its tradition once, at level 3, and it grows as the Monk gains levels.
 
+`requires` says something else. A part waits: it adds what it holds once the other layer is there, and says nothing while it is not.
+A layer that requires another is wrong without it, and the sheet lists it with the checks that fail.
+
+**Fine print**
 - A part holds `about`, `sheet`, `features`, `checks`, `choose`, `requires`, `brings` and `adds_to`, like a level of a class.
 - A part joins after the layer it waits for and what was picked for that layer.
   It shows in the steps of a value as `Way of the Open Hand with Monk 6`, a name no layer can have.
@@ -773,55 +729,60 @@ and the tradition grows as the Monk gains levels.
   but with none of its own parts.
 - A part that names no layer is an error when the rules are read.
 
-## Levels
+## A group a layer adds to
 
-A layer can be written level by level, like a class. Every level becomes a layer of its own, named after it: "Monk 2".
-`counts` names the values every level adds 1 to.
+A [group](#groups) can also grow with the character. `adds_to` names a group, and what the layer puts in it:
+one layer or group, or a list. A choice that offers the group then offers that too, to a character that has the layer.
 
 ```yaml
-name: Monk
-counts: [Level, MonkLevel]
+name: Cleric
 levels:
   1:
-    sheet:
-      HP: 5 * MonkLevel
-  2:
-    sheet:
-      KiPoints: MonkLevel
-    features:
-      Ki: You have as many ki points as monk levels.
+    adds_to:
+      Cleric Spell List: 1st-Level Cleric Spell
+    choose:
+      Spells:
+        pick: ClericSpellsPrepared
+        from: Cleric Spell List
   3:
+    adds_to:
+      Cleric Spell List: 2nd-Level Cleric Spell
 ```
 
 ```
-  the file                             the layers     what `counts` adds to each
-
-  name: Monk                           Monk 1         Level 1, MonkLevel 1
-  counts: [Level, MonkLevel]   ==>     Monk 2         Level 1, MonkLevel 1
-  levels: 1, 2, 3                      Monk 3         Level 1, MonkLevel 1
-
-  A character with Monk 1, Monk 2 and Fighter 1:      Level 3, MonkLevel 2, FighterLevel 1
+  Spells, from Cleric Spell List
+    |
+    +-- Cleric 1 adds 1st-Level Cleric Spell     a cleric 1 picks from these
+    +-- Cleric 3 adds 2nd-Level Cleric Spell     a cleric 3 from these too
 ```
 
-- A level holds `about`, `sheet`, `features`, `checks`, `choose`, `requires`, `brings` and `adds_to`.
-  Nothing else goes next to `levels` but `name`, `counts` and [`follows`](#levels-that-follow-a-value).
-- `counts` takes one name, or a list that names each value once. The names are the author's: the engine has no `Level` of its own.
-  A game with ranks and no total writes `counts: SwordRank`.
-- A value that one layer counts, like `MonkLevel`, keeps `KiPoints: MonkLevel` right for a character
-  with levels in two classes. A value that every class counts, like `Level`, is their total.
-- Without `counts` the levels add to no value: they are layers named after their level, and no more.
-- A character with no level has none of the counted values. When the base layer reads one, start it there at 0.
-- A level that is empty, or that the file skips, is still a level.
-- The engine does not put levels in order by itself: a character can have `Monk 3` without `Monk 2`.
-  A level that needs the one before it says so, with `requires: Monk 2` in level 3,
-  and a character with `Monk 1` and `Monk 3` then fails `Monk 3: Requires Monk 2`.
-  The D&D rules write it in every level from 2. A level they skip is written with only that line.
+Any layer can add: a level, a picked layer, a part. The patron a warlock picks adds its spells to the warlock spell list:
+
+```yaml
+name: The Fiend
+groups: Otherworldly Patron
+with:
+  Warlock 1:
+    adds_to:
+      Warlock Spell List: [Burning Hands, Command]
+```
+
+**Fine print**
+- A group that only `adds_to` fills is a group all the same: `from` can name it.
+- What a layer adds can be a group that another layer adds to in turn.
+- The layers that the answer to a choice brought in add nothing to that choice: a pick cannot put itself, or another pick of the same answer, on offer.
+  The choice offers what it would offer without its answer. A saved answer that counts on such a pick is read, and its choice is open.
+- When the layer that added it goes, a pick that only it offered no longer fits: the choice is open again,
+  and the pick stays on the character until the player answers again, as with any [answer that no longer fits](#how-many-to-pick).
+- Adding to a group that no choice offers is an error when the rules are read: most likely a typo in its name.
+  So is a name added that is no layer and no group.
+  A group added to a group that a choice offers is offered too, and so on, along a chain of `adds_to` that ends in a `from`.
+  A group added only to itself, or two groups added only to each other, are offered by no choice.
 
 ## Levels that follow a value
 
-Some tables are read by a number, not climbed one level at a time: the pay of a guild by rank,
-the spell slots of D&D by the levels of every class that casts. `follows` names the value.
-Nobody adds such levels: each one counts once the value has reached it.
+Some tables are read by a number, not climbed one level at a time: the pay of a guild by rank, the spell slots of D&D
+by the levels of every class that casts. `follows` names the value. Nobody adds such levels: each counts once the value reaches it.
 
 ```yaml
 name: Pay
@@ -866,8 +827,9 @@ levels:
   Squire 1, Squire 2, Scribe 1       3        Coins 5, Seat       the squire and the scribe count together
 ```
 
-- The file gives a layer named after it, `Pay`, which [brings](#layers-that-come-with-another) one layer
-  for each level written: `Pay 1`, `Pay 3`. A level the file skips is no layer.
+**Fine print**
+- Unlike a class, `Pay` is a layer too: it [brings](#layers-that-come-with-another) one layer
+  for each level written, `Pay 1` and `Pay 3`. A level the file skips is no layer.
 - A character gets the levels by having `Pay`. Here the base layer brings it, so every character has it.
 - A level holds `sheet` and `features`, and nothing else: nobody takes such a level, so it asks, requires and brings nothing.
 - A line or a feature with an `if` of its own counts while both hold: the value at the level, and its own.
@@ -876,11 +838,50 @@ levels:
 - `follows` takes the name of one value, not a formula. To follow half of a value, give the half a name in a `sheet`.
 - The value has to be on the sheet of every character that has the layer, like any value a rule reads.
   Start it at 0 in the base layer, or let the layers that count it bring the layer:
-  in the D&D rules the first level of a class that casts brings `Spell Slots`, so who casts no spells has no line of it.
+  in the D&D rules the level at which a class starts casting brings `Spell Slots`, and the Warlock has its own slots.
 - `follows` and `counts` do not go together: levels that follow a value count nothing.
 - Only what a level holds waits for the value. The level itself is on the character with `Pay`, whatever the rank:
   a part that waits for `Pay 3`, or a layer that requires it, does not wait for rank 3. Write an `if` on the value there.
 - The steps of a value name the level after the layers it came with: `Base: Pay: Pay 3`.
+
+## Facts about a layer
+
+What a player wants to read about the layer itself goes under `about`, as `name: text`:
+the range of a spell, the weight of a rope. The author picks the names.
+
+```yaml
+name: Grey Cloak
+about:
+  Weight: 1 lb
+  Made of: Elven wool
+sheet:
+  Stealth: 2
+features:
+  Unseen: Once a day, nobody sees you for {Level} minutes.
+```
+
+The console program prints the facts with the first feature of the layer, or alone when the layer has none:
+
+<!-- printed by: myrpg cloak cloak.yml, where cloak holds the Grey Cloak and a Base with Level: 0 and Stealth: 0, and cloak.yml is: base: Base, values: Level: 3, layers: [Grey Cloak] -->
+```
+Values
+  Level    3
+  Stealth  2
+
+Features
+  Unseen (Grey Cloak)
+    Weight   1 lb
+    Made of  Elven wool
+    Once a day, nobody sees you for 3 minutes.
+```
+
+**Fine print**
+- A fact is a text, never a number: `Level: 3` under `about` is the text `3`, and leaves the value `Level` as it is.
+  A number that a rule reads or changes goes under [`sheet`](#values).
+- A fact holds no formula: `{Level}` is shown as `{Level}`. A text that follows the sheet is a [feature](#features).
+- The sheet lists the facts by layer, in the order they are written, for as long as the character has the layer.
+  A layer the character has twice gives them once.
+- A text of several lines is written after a `|`, as in the `about` of a [character file](#character-files).
 
 ## Patterns
 
@@ -889,9 +890,8 @@ Some rules have no keyword of their own. They are said with the keywords above.
 ### Replacing a formula
 
 Some things do not add to a number: they are another way to work it out. An armor replaces `10 + DexterityMod`.
-There is no operation for that. Give the number a value of its own, and let every way to work it out
-raise that value with `at_least`. A way that does not always apply says when, with an `if`.
-The best one that applies wins.
+There is no operation for that. Give the number a value of its own, and let every way to work it out raise that value
+with `at_least`. A way that does not always apply says when, with an `if`. The best one that applies wins.
 
 ```yaml
 name: Base
@@ -914,9 +914,8 @@ sheet:
 
 ```
                          ArmorBase
-  Base         at_least  10 + DexterityMod              while no armor is worn
-  Monk 1       at_least  10 + DexterityMod + WisdomMod  while no armor is worn and no shield is held
-  Chain Mail   at_least  16
+  Base         at least  10 + DexterityMod              while no armor is worn
+  Chain Mail   at least  16
                          ---------------------
                          the best that applies  ==>  AC, and a shield adds 2 on top
 ```
@@ -942,9 +941,9 @@ checks:
   One ring on each hand: Rings <= 2
 ```
 
-Three rings make `Rings` 3, and the sheet lists `Silver Ring: One ring on each hand` once.
+Three rings make `Rings` 3, and the sheet lists `One ring on each hand (Silver Ring)` once.
 Without `stacks` no check is needed: the second ring is refused.
-The D&D rules count classes this way, in `Classes`: each class is a layer of its own.
+The D&D rules count classes this way, in `Classes`: each class adds 1 to it at its first level.
 
 ### What only the first class gives
 
@@ -970,28 +969,22 @@ choose:
   Skills:
     pick: 2
     from: [Acrobatics Proficiency, Stealth Proficiency]
----
-name: Monk
-counts: [Level, MonkLevel]
-levels:
-  1:
-    sheet:
-      HP: 5 * MonkLevel
 ```
+
+With the Monk of [Levels](#levels), a character who starts as a monk and takes a level of fighter later has:
 
 ```
   the player decided              what joins
 
   First Class: Monk     ------>   Monk as first class      HP 3, the saves, the skills
   Monk 1                ------>   Monk 1                   HP 5 * MonkLevel
-  Monk 2                ------>   Monk 2
   Fighter 1             ------>   Fighter 1                HP 6 * FighterLevel
                                   (Fighter as first class is not picked)
 ```
 
 - The first class is what the player says it is. The engine does not work it out from the order of the levels.
 - [`requires`](#a-layer-that-requires-another) tells when the picked class has no first level on the character:
-  `Monk as first class: Requires Monk 1`.
+  the sheet lists `Requires Monk 1 (Monk as first class)`.
 - The choice picks one first class. Another one can still be added to the character without being picked,
   so the D&D rules count the first classes in a value and check that there is no more than one.
 - In the steps of a value the layer shows with the layer that asked for it: `Base: Monk as first class`.
@@ -1000,7 +993,7 @@ levels:
 ### Rules a table plays by
 
 A layer can hold nothing but checks. That is how a table says the rules it plays by:
-a game where a character has one class adds this layer to its characters, or writes the check in its base layer.
+a table that allows one class only adds this layer to its characters, or writes the check in its base layer.
 
 ```yaml
 name: One Class Only
@@ -1008,14 +1001,8 @@ checks:
   One class only: Classes <= 1
 ```
 
-## Files
-
-- A rulebook is a folder. Every `.yml` and `.yaml` file in it is read, subfolders included.
-- A file holds one layer or several, separated by a line with `---`.
-  A file must not end with `---`: the empty layer after it is a mistake.
-- `#` starts a comment, at the start of a line or after a space.
-- A layer can name layers of any other file.
-- A number is written the same on every machine: `1.5`, with a point.
+A house rule that changes a layer of the rulebook can wait for it in a [part](#parts-that-wait-for-another-layer):
+[Change a rule](https://github.com/g4solio/MyRpg/wiki/Change-a-rule) shows how.
 
 ## Character files
 
@@ -1051,6 +1038,7 @@ picks:
       - Strength +1
   Dwarf:
     Subrace: Hill Dwarf
+    Tool Proficiency: Smith's Tools Proficiency
 ```
 
 | Keyword | What it holds |
@@ -1064,36 +1052,42 @@ picks:
 The sheet is not in the file. Reading the file works the sheet out again, with the rules as they are then:
 change a rule, and every saved character follows.
 
+Keep the file outside the rulebook folder, as [Files](#files) says. The repository keeps its sample in [characters/dnd5e](../characters/dnd5e), next to [rules/dnd5e](../rules/dnd5e).
+
+**Fine print**
 - A text under `about` is kept and shown, and no rule reads it: the sheet is the same with it or without it.
   What a rule depends on is a number under `values` or a [choice](#choices), which offers a list and refuses a name it does not have.
-- A text is never a number: `Age: 42` under `about` is the text `42`. A text of several lines is written after a `|`.
-- The layer that asks is written as its choices name it: `Fighter 1`, or `Champion with Fighter 10` for a part.
+- Like a [fact](#facts-about-a-layer), a text under `about` is never a number: `Age: 42` is the text `42`.
+  A text of several lines goes after a `|`, like `Story` above.
+- The layer that asks is written by its name: `Fighter 1`, or `Champion with Fighter 10` when a part asks.
 - The answers can come in any order. The answer to a choice of a picked layer waits for the pick that brings the choice.
-- An answer that no longer fits is read as it is, and its choice is open.
+- An answer that no longer fits is read as it is, and its choice is open: the console program shows its picks after
+  [`now`](#more-than-one-way-to-answer).
   So a character saved right after a new level, before the player answered again, still loads.
   So does a pick its choice does not offer now, since the layer that [adds it](#a-group-a-layer-adds-to) is gone.
   An answer that picks a layer the file also has under `layers` is read the same way, unless the layer stacks.
   So is one that picks a layer another layer brings.
-- A name the rulebook does not have, a value no layer gives, an answer to a choice no layer of the character asks,
-  and a pick its choice can never take, whatever the layers of the rules add to its groups, are mistakes: see [Mistakes](#mistakes).
+- These are [mistakes](#mistakes):
+  - a name the rulebook does not have;
+  - a value no layer gives;
+  - an answer to a choice no layer of the character asks;
+  - a pick its choice can never take, whatever the layers of the rules add to its groups.
 - An answer kept for a layer that was taken off is not written.
-- A character file is not a rule file. Keep it out of the rulebook folder, where every `.yml` and `.yaml` file is read as rules.
 
 ## Mistakes
 
 A mistake is reported as soon as the engine can see it: most when the rules are read, the rest when a sheet is worked out,
 the choices of a character are looked at, or a character file is read.
 
-When the rules are read, a mistake in a file names the file, from the rulebook folder, and the line.
-A `/` parts the folders on every machine:
-
-```
-races/dwarf.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
-```
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with ad for add in Constitution of rules/dnd5e/races/dwarf.yml -->
+When the rules are read, a mistake names the file, from the rulebook folder with a `/` between folders on every machine,
+and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add, at_least, at_most, if.`
 
 | The problem | What the message says after the line |
 |---|---|
 | A key that does not belong there | `unknown key 'ad'; expected one of: add, at_least, at_most, if.` |
+| A formula with a comma inside `{ }`: write the line in its [long form](#operations) | `unknown key '2)'; expected one of: add, at_least, at_most, if.` |
+| A character file in the rulebook folder: move it out | `this is a character file, not a rule file: keep it out of the rulebook folder.` |
 | A key that is missing | `'name' is missing.` |
 | A line of `sheet` with no operation, or two | `expected exactly one of: add, at_least, at_most.` |
 | A formula that cannot be read | `'10 +' is not a valid formula.` |
@@ -1112,9 +1106,8 @@ races/dwarf.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_mo
 | `adds_to` a group that no choice offers, by name or through a chain of groups it is added to | `Priest 1 adds to 'Prayer Bok', which no choice offers.` |
 | `adds_to` a name that is no layer and no group | `Priest 1 adds 'First Prayr' to Prayer Book, which is no layer and no group.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
+| A file that ends with `---`: take the last `---` away | `a file must not end with ---.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
-| A file that ends with `---` | `a file must not end with ---.` |
-| A [character file](#character-files) in the rulebook folder: it writes `base`, and only the words of a character file | `this is a character file, not a rule file: keep it out of the rulebook folder.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
 | `stacks` that is not `true` or `false` | `expected true or false here.` |
 | A level that is not a whole number from 1, or is written with a point, like `2.0` | `a level must be a whole number like 2, written without a point, starting from 1.` |
@@ -1123,19 +1116,22 @@ races/dwarf.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_mo
 | A `pick` written as a number that is not whole, or is written with a point, like `2.0`, or is below 1 | `'pick' must be a whole number like 2, written without a point, starting from 1.` |
 | A choice written as an empty list of ways | `Mule asks for Load with no way to answer it.` |
 | Something next to `levels` that is not `name`, `counts` or `follows` | `next to 'levels' go only 'name', 'counts' and 'follows'; everything else goes inside a level.` |
-| `counts` or `follows` in a layer that has no `levels` | `'counts' goes only next to 'levels'.` |
+| `counts` or `follows` in a layer that has no `levels` | `'counts' goes only next to 'levels'.` or `'follows' goes only next to 'levels'.` |
 | `follows` and `counts` in one layer | `levels that follow a value count nothing: 'follows' and 'counts' do not go together.` |
 | Levels that follow what is no value of the rules, or a formula | `Pay follows 'Rnk', which no layer defines.` |
 | Something in a level that follows a value that is not `sheet` or `features` | `unknown key 'choose'; expected one of: sheet, features.` |
 | The same key twice in one place | `Duplicate key Strength` |
-| A `[` or `{` that is not closed before a line indented less than it, like `name: [Base` and then `sheet:` | `a '[' or '{' above is not closed before this line.` |
-| A tab in the indentation, at the line of the tab | What the YAML reader says, like `While scanning a mapping, found invalid tab as indentation.` |
-| YAML that cannot be read | What the YAML reader says. |
+| A text with a colon and a space in it, not in quotes: put the text in quotes | `While scanning a plain scalar value, found invalid mapping.` |
+| A text that starts with `{` and goes on after the `}`, not in quotes: put the text in quotes | `While parsing a block mapping, did not find expected key.` |
+| A text that is only a formula in braces, like `{Level}`, not in quotes: put it in quotes | Under `features`: `unknown key 'Level'; expected one of: text, if.` Under `about`: `expected a value here.` |
+| A `[` or `{` that is not closed before a line indented less than it, like `name: [Base` above `sheet:`: close it | `a '[' or '{' above is not closed before this line.` |
+| A tab in the indentation: put spaces in its place | `While scanning a mapping, found invalid tab as indentation.` or `While scanning a plain scalar, found a tab character that violate indentation.` |
+| Other YAML that cannot be read | What the YAML reader says. |
 
 A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
 an amount, an `if`, a check, a `pick`, a description. What it reads is checked once every file is read,
 since a formula can read a value another file gives.
-So are the names a part waits for, a layer requires, brings or adds to a group and a choice offers, and the value that levels follow.
+So are the names that parts wait for, that layers require, bring or add to a group, and that choices offer, and the values that levels follow.
 
 When two layers have one name, the message names both places: the line of each layer's `name`.
 A level is at the line of the name of its layer, so `Monk 1` of `name: Monk` with `levels` is at the line of `name: Monk`.
@@ -1148,7 +1144,7 @@ When a sheet is worked out:
 | A description, or the `if` of a feature, reads a value no layer of the character gives, or only lines whose `if` is false | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
 | A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
-| The sheet does not stop changing | `The sheet did not settle after 31 passes. Still changing: HP. A rule probably adds back a value it reads.` |
+| The sheet does not stop changing (see [Rules read each other](#rules-read-each-other)) | `The sheet did not settle after 20 passes. Still changing: Stamina. A rule probably adds back a value it reads.` |
 | A formula that can be read but not worked out, like one that puts a text where a number belongs | `base.yml, line 12: 'Level + 'one'' cannot be worked out: The input string 'one' was not in a correct format.` |
 
 The last one names the file and the line of the formula, and ends with what the formula library says.
@@ -1158,17 +1154,15 @@ When the choices of a character are looked at:
 
 | The problem | What the message says |
 |---|---|
-| A `pick` formula reads a value no layer of the character gives | `Cleric 1 (Prepared Spells) reads 'DomainSpells', which nothing defines.` |
-| A `pick` formula gives a number that is not whole, or below 0 | `Cleric 1 asks for 0.5 Prepared Spells: the number of picks must be a whole number, starting from 0.` |
+| A `pick` formula reads a value no layer of the character gives | `Cleric 1 (Spells) reads 'DomainSpells', which nothing defines.` |
+| A `pick` formula gives a number that is not whole, or below 0 | `Cleric 1 asks for 0.5 Spells: the number of picks must be a whole number, starting from 0.` |
 
-When a character file is read, a mistake names the file, without its folder, and the line:
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Hil Dwarf for Hill Dwarf -->
+When a character file is read, a mistake names the file, without its folder, and the line.
+With `Hil Dwarf` for `Hill Dwarf` in [characters/dnd5e/fighter.yml](../characters/dnd5e/fighter.yml): `fighter.yml, line 35: 'Hil Dwarf' is no layer.`
 
-```
-fighter.yml, line 9: 'Hil Dwarf' is no layer.
-```
-
-The messages of a rule file for a wrong key, a missing key, a missing value, a file that ends with `---`
-and YAML that cannot be read are the same here. These are its own:
+A character file gives the same messages as a rule file for a wrong key, a missing key, a missing value,
+a file that ends with `---` and YAML that cannot be read. These are its own:
 
 | The problem | What the message says after the line |
 |---|---|
@@ -1181,3 +1175,14 @@ and YAML that cannot be read are the same here. These are its own:
 | A pick the choice can never offer, whatever the layers of the rules add to its groups | `Fighter 1 does not offer 'Chain Mail' for Fighting Style.` |
 | A layer that does not stack, twice in one answer | `'Defense Fighting Style' can be picked only once for Fighting Style of Fighter 1.` |
 | A pick that leads back to the layer that asked | `Mirror cannot pick 'Mirror' for Reflection: it leads back to Mirror.` |
+
+The console program prints a mistake as its message alone, with no sheet, and ends with exit code 1.
+It has messages of its own. A path is named whole, as the machine writes it:
+
+<!-- printed by: myrpg; myrpg rules/couriers courier.yml Nope; myrpg rules/courier courier.yml; myrpg rules/couriers curier.yml; all from C:\Code\MyRpg -->
+| The problem | What it prints |
+|---|---|
+| A rulebook folder or a character file left out | `Usage: myrpg <rulebook folder> <character file> [value ...]` |
+| A value named after the file that the sheet does not have | `The sheet has no value named 'Nope'.` |
+| A rulebook folder that cannot be opened | `Could not find a part of the path 'C:\Code\MyRpg\rules\courier'.` |
+| A character file that cannot be opened | `Could not find file 'C:\Code\MyRpg\curier.yml'.` |
