@@ -45,6 +45,8 @@ Values
   ...
 
 Features
+  Unarmed Strike (Weapon Attacks)
+    +6 to hit, 5 bludgeoning damage.
   Proficiencies (Fighter as first class)
     All armor and shields. Simple and martial weapons.
   ...

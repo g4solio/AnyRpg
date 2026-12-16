@@ -1,0 +1,94 @@
+# Proficiency with weapons, as layers a class or a race brings: a whole kind, simple or martial, or one weapon.
+# A weapon reads its own proficiency, which starts at that of its kind: see equipment/weapons.yml.
+# Only the weapons a class or a race names on their own have a layer here.
+name: Simple Weapon Proficiency
+sheet:
+  SimpleWeaponProficiency: { at_least: 1 }
+---
+name: Martial Weapon Proficiency
+sheet:
+  MartialWeaponProficiency: { at_least: 1 }
+---
+name: Battleaxe Proficiency
+sheet:
+  BattleaxeProficiency: { at_least: 1 }
+---
+name: Club Proficiency
+sheet:
+  ClubProficiency: { at_least: 1 }
+---
+name: Dagger Proficiency
+sheet:
+  DaggerProficiency: { at_least: 1 }
+---
+name: Dart Proficiency
+sheet:
+  DartProficiency: { at_least: 1 }
+---
+name: Hand Crossbow Proficiency
+sheet:
+  HandCrossbowProficiency: { at_least: 1 }
+---
+name: Handaxe Proficiency
+sheet:
+  HandaxeProficiency: { at_least: 1 }
+---
+name: Javelin Proficiency
+sheet:
+  JavelinProficiency: { at_least: 1 }
+---
+name: Light Crossbow Proficiency
+sheet:
+  LightCrossbowProficiency: { at_least: 1 }
+---
+name: Light Hammer Proficiency
+sheet:
+  LightHammerProficiency: { at_least: 1 }
+---
+name: Longbow Proficiency
+sheet:
+  LongbowProficiency: { at_least: 1 }
+---
+name: Longsword Proficiency
+sheet:
+  LongswordProficiency: { at_least: 1 }
+---
+name: Mace Proficiency
+sheet:
+  MaceProficiency: { at_least: 1 }
+---
+name: Quarterstaff Proficiency
+sheet:
+  QuarterstaffProficiency: { at_least: 1 }
+---
+name: Rapier Proficiency
+sheet:
+  RapierProficiency: { at_least: 1 }
+---
+name: Scimitar Proficiency
+sheet:
+  ScimitarProficiency: { at_least: 1 }
+---
+name: Shortbow Proficiency
+sheet:
+  ShortbowProficiency: { at_least: 1 }
+---
+name: Shortsword Proficiency
+sheet:
+  ShortswordProficiency: { at_least: 1 }
+---
+name: Sickle Proficiency
+sheet:
+  SickleProficiency: { at_least: 1 }
+---
+name: Sling Proficiency
+sheet:
+  SlingProficiency: { at_least: 1 }
+---
+name: Spear Proficiency
+sheet:
+  SpearProficiency: { at_least: 1 }
+---
+name: Warhammer Proficiency
+sheet:
+  WarhammerProficiency: { at_least: 1 }

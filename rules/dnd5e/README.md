@@ -54,6 +54,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `races/tiefling.yml`: the Tiefling, with no subrace. Its thaumaturgy comes with it.
 - `backgrounds/acolyte.yml`: the Acolyte, the one background of the SRD. A background is a layer like a race, and its two skills come with it.
 - `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside.
+- `equipment/weapons.yml`: the 37 weapons, in the groups `Simple Weapon` and `Martial Weapon`. Each is a layer the character has while it wields it:
+  it says its properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
+  Also `Weapon Attacks`, which the base rules bring: what each kind of weapon adds to its attack and damage, and the unarmed strike.
+- `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
+  The classes and the races bring them.
 
 ## Making a character
 - Start from the layer `Base`. The player types in the six ability scores:
@@ -63,6 +68,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The classes are `Barbarian`, `Bard`, `Cleric`, `Druid`, `Fighter`, `Monk`, `Paladin`, `Ranger`, `Rogue`, `Sorcerer`, `Warlock` and `Wizard`.
   Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Fighter 3: Requires Fighter 2`.
 - Add an armor or a shield while it is worn, and take it off again.
+- Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
 - Answer the choices the layers ask:
 
 | Choice | Asked by | Offers |
@@ -118,6 +124,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races` and `Backgrounds` count the classes, the first classes, the races and the backgrounds.
+- `Weapons` counts the weapons wielded. `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
+  like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
+- What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
+  `FinesseAttack` and `FinesseDamage`, `RangedAttack` and `RangedDamage`, and `MonkWeaponAttack` and `MonkWeaponDamage`, which the unarmed strike uses too.
+  `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield, else 0.
+  `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
@@ -162,13 +174,23 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
 - A rage, while it lasts: the sheet has how often a barbarian rages and the damage a rage adds, not whether it is raging now.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
+  The damage of a rage is not on the weapons' lines either.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
   as does the Draconic Resilience of a sorcerer, so the better one counts.
-- Proficiencies that are not numbers: weapons, armor, tools, instruments and languages are only described in words.
-- Fighting styles other than Defense: their bonus is on attack and damage rolls, which are not on the sheet.
-- Weapons and the rest of the equipment: attack and damage rolls are not on the sheet.
-- Things carried but not worn: only what is worn is a layer of the character.
+- Proficiencies that are not numbers: armor, tools, instruments and languages are only described in words.
+- Great Weapon Fighting, Protection and Two-Weapon Fighting: only described in words.
+- The bonus attack with a second light weapon: the sheet lists each weapon with its ability modifier on the damage,
+  which that attack adds only with Two-Weapon Fighting, or when it is negative.
+- Hands: nothing checks how many weapons and shields a character holds, or that a two-handed weapon leaves no hand for a shield.
+  The lance counts as held in one hand, as it is when mounted.
+- The properties of a weapon other than the ability it uses and the hands it takes, like range, reach and ammunition: only described in words, with `about`.
+- A monk who wields a weapon that is no monk weapon: the rules take Martial Arts away, and the sheet does not. Armor or a shield does take it away.
+- Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
+- Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
+- Things carried but not worn or wielded: only what is worn or wielded is a layer of the character.
 - Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
-- Multiclassing: what a class gives only when it is not the first one, like its shorter list of proficiencies. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
+- Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
+  Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
+  the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.

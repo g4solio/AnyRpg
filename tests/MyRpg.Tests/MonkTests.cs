@@ -184,7 +184,7 @@ public class MonkTests
     public void Features()
     {
         Monk(1).Sheet.Features.Select(feature => feature.Name)
-            .Should().Equal("Proficiencies", "Unarmored Defense", "Martial Arts");
+            .Should().Equal("Proficiencies", "Unarmored Defense", "Martial Arts", "Unarmed Strike");
 
         Monk(2).Sheet.Features
             .Should().Contain(feature => feature.Name == "Flurry of Blows" && feature.Source == "Monk 2");
@@ -199,7 +199,8 @@ public class MonkTests
 
         monk.Add(rules.Layer("Chain Mail"));
         monk.FeatureNames().Should().NotContain("Unarmored Defense").And.NotContain("Unarmored Movement");
-        monk.FeatureNames().Should().Contain("Martial Arts", "armor takes nothing else away");
+        monk.FeatureNames().Should().NotContain("Martial Arts", "a monk in armor attacks like anybody else");
+        monk.FeatureNames().Should().Contain("Flurry of Blows", "armor takes nothing else away");
 
         monk.Remove(rules.Layer("Chain Mail"));
         monk.Add(rules.Layer("Shield"));

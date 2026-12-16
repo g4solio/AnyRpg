@@ -22,6 +22,8 @@ features:
 ---
 name: High Elf
 groups: Elf Subrace
+# Elf Weapon Training.
+brings: [Longsword Proficiency, Shortsword Proficiency, Shortbow Proficiency, Longbow Proficiency]
 sheet:
   Intelligence: { add: 1 }
 choose:

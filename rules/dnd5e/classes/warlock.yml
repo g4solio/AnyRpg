@@ -32,6 +32,8 @@ name: Warlock
 counts: [Level, WarlockLevel]
 levels:
   1:
+    # The weapon proficiencies, which the class gives also when it is taken later.
+    brings: Simple Weapon Proficiency
     sheet:
       Classes: 1
       # Hit die d8: 5 (the fixed value) for each level.
@@ -218,6 +220,9 @@ features:
 ---
 name: Pact of the Blade
 groups: Pact Boon
+sheet:
+  # The pact weapon takes the form of any melee weapon. The simple ones the warlock is proficient with already.
+  MartialMeleeProficiency: { at_least: 1 }
 features:
   Pact of the Blade: As an action you make a melee weapon of the form you choose appear in your hand. You are proficient with it, and it counts as magical. It is gone if it is more than 5 feet from you for 1 minute, if you make another, or if you die. With a ritual of 1 hour you can make a magic weapon your pact weapon in its place.
 ---

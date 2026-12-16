@@ -1,6 +1,8 @@
 # The Dwarf of the System Reference Document 5.1, with its one subrace there, the Hill Dwarf.
 # Feature texts are short summaries, not the original wording.
 name: Dwarf
+# Dwarven Combat Training.
+brings: [Battleaxe Proficiency, Handaxe Proficiency, Light Hammer Proficiency, Warhammer Proficiency]
 sheet:
   Races: 1
   Constitution: { add: 2 }

@@ -29,6 +29,22 @@ public class FeatureTests
         character.DescriptionOf("Second Wind").Should().Be(description);
     }
 
+    [TestCase("{signed(Level)}", 4, "+4")]
+    [TestCase("{signed(Level)}", 0, "+0")]
+    [TestCase("{signed(Level)}", -2, "-2")]
+    [TestCase("{signed(Level * -1)}", 0, "+0", Description = "0 times -1 is -0, which has no sign to write")]
+    [TestCase("{signed(Level / 8)}", 4, "+0.5", Description = "not a whole number")]
+    [TestCase("{signed(Level / 8)}", -4, "-0.5")]
+    [TestCase("{SIGNED(Level)}", 4, "+4", Description = "in whatever case it is written")]
+    [TestCase("{Signed(Level)}", -2, "-2")]
+    public void SignedWritesANumberWithItsSign(string formula, int level, string shown)
+    {
+        var character = CharacterWith($"Regain 1d10{formula} hit points.");
+        character.Set("Level", level);
+
+        character.DescriptionOf("Second Wind").Should().Be($"Regain 1d10{shown} hit points.");
+    }
+
     [Test]
     public void FeatureWithAnIfIsListedOnlyWhileItHolds()
     {
@@ -127,6 +143,12 @@ public class FeatureTests
     [TestCase("Regain {Levl} hit points.", "rules, line 5: 'Levl' reads 'Levl', which no layer defines.")]
     [TestCase("Regain {flor(Level / 2)} hit points.",
         "rules, line 5: 'flor(Level / 2)' calls 'flor', which is no function.")]
+    [TestCase("Regain {signed()} hit points.",
+        "rules, line 5: 'signed()' cannot be worked out: signed() takes exactly 1 argument")]
+    [TestCase("Regain {signed(Level, 2)} hit points.",
+        "rules, line 5: 'signed(Level, 2)' cannot be worked out: signed() takes exactly 1 argument")]
+    [TestCase("Regain {SIGNED(Level, 2)} hit points.",
+        "rules, line 5: 'SIGNED(Level, 2)' cannot be worked out: signed() takes exactly 1 argument")]
     public void MistakeInADescriptionIsReportedWithItsLineAsTheRulesAreRead(string description, string problem)
     {
         var reading = () => CharacterWith(description);

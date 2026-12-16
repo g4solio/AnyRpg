@@ -6,6 +6,13 @@ name: Rogue as first class
 groups: First Class
 # The class a character starts with is one it has the first level of.
 requires: Rogue 1
+# The weapon proficiencies. A class taken later gives none.
+brings:
+  - Simple Weapon Proficiency
+  - Hand Crossbow Proficiency
+  - Longsword Proficiency
+  - Rapier Proficiency
+  - Shortsword Proficiency
 sheet:
   FirstClasses: 1
   # The whole d8 at first level, in place of the 5 of any other level.

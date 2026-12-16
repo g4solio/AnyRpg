@@ -29,6 +29,8 @@ name: Monk
 counts: [Level, MonkLevel]
 levels:
   1:
+    # The weapon proficiencies, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Shortsword Proficiency]
     sheet:
       Classes: 1
       # Hit die d8: 5 (the fixed value) for each level.
@@ -39,6 +41,11 @@ levels:
         if: WearingArmor == 0 and WieldingShield == 0
       # The sides of the die: 4 is a d4.
       MartialArtsDie: 4
+      # Martial Arts, without armor or a shield: a monk weapon and an unarmed strike can use Dexterity,
+      # as a finesse weapon does, and roll the Martial Arts die.
+      MonkWeaponAttack: { at_least: FinesseAttack, if: WearingArmor == 0 and WieldingShield == 0 }
+      MonkWeaponDamage: { at_least: FinesseDamage, if: WearingArmor == 0 and WieldingShield == 0 }
+      MonkWeaponDie: { at_least: MartialArtsDie, if: WearingArmor == 0 and WieldingShield == 0 }
     checks:
       Monk with another class needs Dexterity 13 and Wisdom 13:
         Classes <= 1 or (Dexterity >= 13 and Wisdom >= 13)
@@ -46,7 +53,12 @@ levels:
       Unarmored Defense:
         text: Without armor or a shield, your AC is 10 + your Dexterity modifier + your Wisdom modifier.
         if: WearingArmor == 0 and WieldingShield == 0
-      Martial Arts: With unarmed strikes and monk weapons you can use Dexterity instead of Strength, roll your Martial Arts die for damage, and make one unarmed strike as a bonus action after you attack.
+      Martial Arts:
+        text: With unarmed strikes and monk weapons you can use Dexterity instead of Strength, roll your Martial Arts die for damage, and make one unarmed strike as a bonus action after you attack.
+        if: WearingArmor == 0 and WieldingShield == 0
+      Unarmed Strike:
+        text: "{signed(MonkWeaponAttack + Proficiency)} to hit, 1d{MonkWeaponDie}{signed(MonkWeaponDamage)} bludgeoning damage."
+        if: WearingArmor == 0 and WieldingShield == 0
 
   2:
     requires: Monk 1
