@@ -170,7 +170,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
 
 ## Not modelled yet
-- The rest of the SRD: the equipment that is neither armor nor a weapon, like adventuring gear and tools, and the magic items.
+- The rest of the SRD, like adventuring gear, tools and the other equipment that is neither armor nor a weapon, and the magic items.
 - A feat whose prerequisite is lost, like Grappler below Strength 13: the sheet lists the failed check and still lists the feat's feature,
   where the rules say the feat cannot be used until the prerequisite is back.
 - The invocations of a warlock: how many it knows is a number, and which ones is not on the sheet.
@@ -188,6 +188,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - A cantrip or a spell twice: a character has each once. The same one picked for a second class, for the Pact of the Tome or for Mystic Arcanum, is refused,
   and so is thaumaturgy for a tiefling, who has it already, or a spell that a domain, an oath or the Pact of the Chain brings. The player picks another.
   A spell picked before the layer that brings it came opens its choice again.
+  A spell that both the Life Domain and the Oath of Devotion bring, like lesser restoration, comes once.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.

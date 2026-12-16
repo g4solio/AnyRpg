@@ -561,6 +561,20 @@ public class HigherLevelSpellTests
         cleric.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
     }
 
+    // Lesser Restoration comes with the Life Domain at Cleric 3, and with the Oath of Devotion at Paladin 5.
+    [Test]
+    public void SpellThatTheDomainAndTheOathBothBringComesOnce()
+    {
+        var character = WithSubclass("Cleric", 3, "Divine Domain", "Life Domain").WithLevels(_rules, "Paladin", 5);
+        character.Choose(character.ChoiceNamed("Sacred Oath"), _rules.Layer("Oath of Devotion"));
+        var paladinSpells = character.Choices.Single(choice => choice.Name == "Spells" && choice.Source == "Paladin 2");
+
+        character.FeatureNames().Where(name => name == "Lesser Restoration").Should().ContainSingle();
+        character.FailedChecks().Should().BeEmpty();
+        character.Invoking(c => c.Choose(paladinSpells, Layers("Lesser Restoration", "Aid", "Bless", "Command", "Heroism")))
+            .Should().Throw<ArgumentException>().WithMessage("'Lesser Restoration' already comes with *");
+    }
+
     // The Fiend adds two spells of each level to the warlock spell list, at the warlock level that raises its pact slots to that level.
     [TestCase(3, 2)]
     [TestCase(5, 3)]
