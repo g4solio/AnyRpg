@@ -1,6 +1,11 @@
 # The Human of the System Reference Document 5.1. It has no subrace there.
 # Feature texts are short summaries, not the original wording.
 name: Human
+brings: Common Language
+about:
+  Age: An adult in the late teens, and lives less than a century
+  Alignment: No leaning
+  Size: Medium, from barely 5 to well over 6 feet tall
 sheet:
   Races: 1
   Strength: { add: 1 }
@@ -10,6 +15,9 @@ sheet:
   Wisdom: { add: 1 }
   Charisma: { add: 1 }
   Speed: { add: 30 }
+choose:
+  Extra Language:
+    pick: 1
+    from: Language
 features:
   Speed: Your base walking speed is 30 feet.
-  Languages: Common and one more language of your choice.

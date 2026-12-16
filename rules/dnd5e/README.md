@@ -9,13 +9,27 @@ The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International
 available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## What is here
-- `base.yml`: the values every character has (abilities, saves, skills, AC, HP), and the checks every character has to keep: no ability score above 20 (24 for the Strength and Constitution of a Barbarian 20), no more than one first class, one race and one background. It asks the player for the first class of the character.
+- `base.yml`: the values every character has (abilities, saves, plain ability checks, skills, passive scores, AC, HP, what it can carry, experience points),
+  and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (24 for the Strength and Constitution of a Barbarian 20),
+  no more than one first class, one race and one background, and no more than six levels of exhaustion.
+  It asks the player for the first class of the character, and brings `Weapon Attacks`, `Hit Dice`, `Experience` and `Exhaustion`.
 - `skills.yml`: proficiency in each skill, as layers a choice can offer. They share the group `Skill Proficiency`.
   Then expertise in each skill, in the group `Skill Expertise`. An expertise requires the proficiency in its skill: without it, the sheet lists it with the failed checks.
-  Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency.
+  Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency,
+  plain or with a skill.
 - `abilities.yml`: one point more in each ability score, as layers a choice can take more than once. They share the group `Ability Increase`.
 - `feats.yml`: Grappler, the one feat of the SRD, in the group `Feat`. A class offers it in place of an Ability Score Improvement.
-  It needs Strength 13 or higher: without it, the sheet lists it with the failed checks.
+  It needs Strength 13 or higher: without it, the sheet lists it with the failed checks, and leaves out its feature until the Strength is back.
+  Feats are an optional rule: a table that plays without them adds `No Feats`, which checks that `Feats` is 0. Each feat adds 1 to it.
+- `conditions.yml`: the fourteen conditions, `Blinded` to `Unconscious`, in the group `Condition`. Each is a layer the character has while it lasts, like `Raging`.
+  Those that hold the character in place put `Speed` at 0, and `Paralyzed`, `Petrified`, `Stunned` and `Unconscious` bring `Incapacitated`.
+  Also `Exhaustion`, whose six levels follow `ExhaustionLevel`, and `Inspiration`, which a character has or not.
+- `hit-dice.yml`: the hit dice, one for each level, and what a short and a long rest do with them. The base rules bring it, and each of its parts joins with the first level of a class, with the size of its dice.
+- `experience.yml`: the experience points each character level needs, in `XPForLevel`. Its levels follow `Level`, and the base rules bring it.
+  Also `Levels by Experience`, for a table that gives levels for experience points: it checks that `XP` reaches `XPForLevel`.
+- `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`.
+  Each is named with `Language`, like `Halfling Language`, since `Halfling` is a race.
+- `tool-proficiencies.yml`: proficiency with the tools a race names: brewer's supplies, mason's tools, smith's tools and tinker's tools.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
@@ -46,16 +60,20 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
   The spell shield is the layer `Shield Spell`, since `Shield` is the shield a character holds. Its feature is named `Shield`.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
-- `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other; it asks for its subrace with a choice.
-- `races/elf.yml`: the Elf and its subrace, the High Elf.
+- `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other: it brings its languages,
+  says its age, alignment and size with `about`, and asks for its subrace with a choice.
+  A subrace requires its race: without it, the sheet lists it with the failed checks. The Dwarf also asks for its tool.
+- `races/elf.yml`: the Elf and its subrace, the High Elf. The High Elf casts its cantrip with Intelligence, and picks one more language.
 - `races/halfling.yml`: the Halfling and its subrace, the Lightfoot.
-- `races/human.yml`: the Human, with no subrace.
-- `races/dragonborn.yml`: the Dragonborn, and the ten draconic ancestries it picks from in place of a subrace. They share the group `Draconic Ancestry`.
-- `races/gnome.yml`: the Gnome and its subrace, the Rock Gnome.
-- `races/half-elf.yml`: the Half-Elf, with no subrace, and the five abilities it picks two of for one point more. They share the group `Half-Elf Ability Increase`.
+- `races/human.yml`: the Human, with no subrace. It picks one more language.
+- `races/dragonborn.yml`: the Dragonborn, and the ten draconic ancestries it picks from in place of a subrace. They share the group `Draconic Ancestry`, and each requires the Dragonborn.
+- `races/gnome.yml`: the Gnome and its subrace, the Rock Gnome. Its tinker's tools come with it.
+- `races/half-elf.yml`: the Half-Elf, with no subrace, and the five abilities it picks two of for one point more. They share the group `Half-Elf Ability Increase`,
+  and each requires the Half-Elf. It picks one more language.
 - `races/half-orc.yml`: the Half-Orc, with no subrace. Its Intimidation comes with it, like the Perception of the Elf.
 - `races/tiefling.yml`: the Tiefling, with no subrace. Its thaumaturgy comes with it.
 - `backgrounds/acolyte.yml`: the Acolyte, the one background of the SRD. A background is a layer like a race, and its two skills come with it.
+  It asks for two languages, and says its equipment and the ideals the rules suggest with `about`.
 - `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside.
 - `equipment/weapons.yml`: the 37 weapons, in the groups `Simple Weapon` and `Martial Weapon`. Each is a layer the character has while it wields it:
   it says its properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
@@ -73,6 +91,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
+- Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
+  Add `Inspiration` when the GM gives it, and take it off when it is spent.
+- Type in `XP`, the experience points the character has, and `ExhaustionLevel` while it is exhausted.
+- Write what the rules leave to the player under `about` in the character file: the alignment, the personality traits, the ideal, the bond and the flaw.
+- A table that plays without feats adds `No Feats` to its characters, and one that gives levels for experience points adds `Levels by Experience`.
 - Answer the choices the layers ask:
 
 | Choice | Asked by | Offers |
@@ -87,6 +110,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Ability Score Increase | `Half-Elf` | two of the group `Half-Elf Ability Increase`, each once |
 | Skill Versatility | `Half-Elf` | two of the group `Skill Proficiency` |
 | Cantrip | `High Elf` | one of the group `Wizard Cantrip` |
+| Extra Language | `Human`, `Half-Elf` and `High Elf` | one of the group `Language` |
+| Tool Proficiency | `Dwarf` | `Smith's Tools Proficiency`, `Brewer's Supplies Proficiency` or `Mason's Tools Proficiency` |
+| Languages | `Acolyte` | two of the group `Language` |
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
 | Fighting Style | `Paladin 2` | `Defense`, `Dueling`, `Great Weapon Fighting` and `Protection`, each followed by `Fighting Style` |
 | Fighting Style | `Ranger 2` | `Archery`, `Defense`, `Dueling` and `Two-Weapon`, each followed by `Fighting Style` |
@@ -117,18 +143,24 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
-  `StrengthMaximum` and `ConstitutionMaximum`: the highest those two can go, 20 until the Barbarian's Primal Champion raises them to 24.
-  The checks keep their names, `Strength is at most 20` and `Constitution is at most 20`, whatever the maximum.
+  `StrengthMaximum` to `CharismaMaximum`: the highest each score can go, 20 until something raises it.
+  The Barbarian's Primal Champion raises those of Strength and Constitution to 24, and an item that sets a score above 20 raises its maximum with it.
+  The checks keep their names, like `Strength is at most 20`, whatever the maximum.
+- The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
 - `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
   `Proficiency` follows `Level`.
 - The saving throws `StrengthSave` to `CharismaSave`, with `StrengthSaveProficiency` to `CharismaSaveProficiency`: 0 not proficient, 1 proficient.
 - The skills `Acrobatics` to `Survival`, with `AcrobaticsProficiency` to `SurvivalProficiency`: 0 none, 1 proficient, 2 expertise.
   A skill of two words is one name: `AnimalHandling`, `SleightOfHand`. A layer of `Skill Expertise` gives the 2.
 - `AC`, worked out from `ArmorBase` as [Replacing a formula](../../docs/rule-files.md#replacing-a-formula) shows.
-  `HP`, `Speed`, `Darkvision`, `Initiative`, `PassivePerception`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit.
+  `HP`, `Speed`, `Darkvision`, `Initiative`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit.
+- The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill.
+- `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
+- `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
+  `ExhaustionLevel`, typed in too: 0 for a character who is not exhausted, up to 6.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
-  `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races` and `Backgrounds` count the classes, the first classes, the races and the backgrounds.
+  `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
 - `Weapons` counts the weapons wielded. `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
   like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
 - What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
@@ -148,7 +180,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `FavoredEnemies` and `FavoredTerrains`.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
   A value named `Die` is the sides of one die: `BardicInspirationDie` 8 is a d8, like `MartialArtsDie`.
-- What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon.
+- What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon,
+  and `HighElfSpellSaveDC` and `HighElfSpellAttack`, for the cantrip of the High Elf.
 - What a character casts with: `CasterLevel`, its levels in the classes that cast, and `SpellSlots1` to `SpellSlots9`,
   the slots of each spell level, which follow it. They belong to no class by name.
   The Bard, the Cleric, the Druid, the Sorcerer and the Wizard count every level in `CasterLevel`.
@@ -164,8 +197,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## Not modelled yet
 - The rest of the SRD: the spells of level 2 and up.
-- A feat whose prerequisite is lost, like Grappler below Strength 13: the sheet lists the failed check and still lists the feat's feature,
-  where the rules say the feat cannot be used until the prerequisite is back.
 - The spells of level 2 and up of a class that casts. Its choice of spells offers those of level 1, and asks for as many as the class knows or prepares in all.
   Where that is more than the list of level 1 holds, the choice stays open: a warlock of level 7 knows 8 spells, and the list has 7.
   The engine refuses an answer with fewer, a saved character that holds them loads, and the console lists the choice as still to choose, with what it holds.
@@ -184,7 +215,13 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A spell picked before the layer that brings it came opens its choice again.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
-- Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
+- Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words.
+  So is what a condition does, but for a speed of 0.
+- Size: it is a fact of the race, under `about`, and no rule reads it. A Small character with a heavy weapon has no disadvantage on the sheet.
+- Halving a value: exhaustion of level 2 halves the speed, and of level 4 the hit point maximum. No operation halves a value,
+  so the sheet keeps the whole numbers and the features say to halve them. Level 5 does put the speed at 0.
+- What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
+  The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
 - What holds only in a rage, like Relentless Rage, Frenzy and Mindless Rage, is listed whether the barbarian rages or not.
@@ -193,7 +230,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
   as does the Draconic Resilience of a sorcerer, so the better one counts.
-- Proficiencies that are not numbers: armor, tools, instruments and languages are only described in words.
+- Armor, instruments, and the tools of a class: those proficiencies are only described in words.
+  The languages and the tools of a race are layers, which say in words what they let the character do.
+- A custom background, with another feature, any two skills and any two tools or languages: only the Acolyte is here, as the SRD gives it.
 - Great Weapon Fighting, Protection and Two-Weapon Fighting: only described in words.
 - The bonus attack with a second light weapon: the sheet lists each weapon with its ability modifier on the damage,
   which that attack adds only with Two-Weapon Fighting, or when it is negative.
@@ -205,9 +244,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
 - Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
 - Things carried but not worn or wielded: only what is worn or wielded is a layer of the character.
+  The equipment of the Acolyte is a fact under `about`, and nothing weighs what a character carries against `CarryingCapacity`.
 - Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
 - Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
   Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
   the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
-- Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.

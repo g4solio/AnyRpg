@@ -1,8 +1,12 @@
 # The Tiefling of the System Reference Document 5.1. It has no subrace there.
 # Feature texts are short summaries, not the original wording.
 name: Tiefling
-# Infernal Legacy. A choice that offers Thaumaturgy cannot have it picked again.
-brings: Thaumaturgy
+# Infernal Legacy, and the two languages. A choice that offers Thaumaturgy cannot have it picked again.
+brings: [Thaumaturgy, Common Language, Infernal Language]
+about:
+  Age: Grows up like a human, and lives a few years longer
+  Alignment: Often chaotic, and many end up evil
+  Size: Medium, about as tall and as heavy as a human
 sheet:
   Races: 1
   Intelligence: { add: 1 }
@@ -14,4 +18,3 @@ features:
   Hellish Resistance: You have resistance to fire damage.
   Infernal Legacy: You know the thaumaturgy cantrip. From character level 3 you can cast hellish rebuke as a 2nd-level spell, and from level 5 darkness, each once per long rest. Charisma is your spellcasting ability for them.
   Speed: Your base walking speed is 30 feet.
-  Languages: Common and Infernal.

@@ -72,6 +72,9 @@ levels:
       # Half Proficiency adds it to the Strength, Dexterity and Constitution checks, the lines below to the others.
       JackOfAllTrades: floor(Proficiency / 2)
       HalfProficiency: { at_least: JackOfAllTrades }
+      IntelligenceCheck: { add: JackOfAllTrades }
+      WisdomCheck: { add: JackOfAllTrades }
+      CharismaCheck: { add: JackOfAllTrades }
       AnimalHandling: { add: JackOfAllTrades, if: AnimalHandlingProficiency == 0 }
       Arcana: { add: JackOfAllTrades, if: ArcanaProficiency == 0 }
       Deception: { add: JackOfAllTrades, if: DeceptionProficiency == 0 }

@@ -88,6 +88,8 @@ public class MulticlassTests
         character.Sheet["Stealth"].Should().Be(2 + half);
         character.Sheet["Athletics"].Should().Be(3 + proficiency, "proficient: 3 Strength and the whole bonus, no half on top");
         character.Sheet["Arcana"].Should().Be(proficiency / 2, "an Intelligence check: Jack of All Trades alone, rounded down");
+        character.Sheet["DexterityCheck"].Should().Be(2 + half, "a plain check takes the better half too");
+        character.Sheet["IntelligenceCheck"].Should().Be(proficiency / 2);
     }
 
     private static Character MonkThenFighter()
