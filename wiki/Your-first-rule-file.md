@@ -1,10 +1,31 @@
-# Your first rule file
+This page writes the rules of a tiny game from nothing: a few values, two homelands to choose from,
+a rule every courier must keep, and an item. It is no game you know, so what you see is the engine alone.
+Each numbered section changes a YAML file and runs the console program. There is no C# here.
 
-This tutorial writes the rules of a tiny game from nothing: a few values, two homelands to choose from,
-a rule the character must keep, and an item. It is not D&D nor any other game you know, so what you see is the engine alone.
+## What you will make, and what you need
 
-You need the `MySheet` program of [[Getting started|Getting-started]].
-Every rule file below goes in a folder `couriers` inside `MySheet`, next to `Program.cs`.
+You need only what [[Getting started|Getting-started]] sets up: the `MyRpg` folder and the .NET SDK.
+If YAML is new to you, read [[The YAML you need|The-YAML-you-need]] first.
+
+The rules of a game are a rulebook: a folder of `.yml` files, its rule files. A character is one more file: what the player decided.
+The console program reads both, and prints the sheet the rules work out.
+Run every command from the `MyRpg` folder. As in Getting started, `myrpg` is short for `dotnet run --project src/MyRpg.Cli --`:
+type the long form.
+
+```
+myrpg <rulebook folder> <character file>
+```
+
+## Where the files go
+
+Inside the `MyRpg` folder, make a folder `mine`, and in it a folder `couriers`. By the end they hold:
+
+```
+  mine/couriers/     the rule files: base.yml, homelands.yml, gear.yml
+  mine/courier.yml   the courier: what the player decided
+```
+
+The courier stays next to `couriers`, not in it: every `.yml` file of the rulebook folder is read as a rule file.
 
 ## The game
 
@@ -15,7 +36,8 @@ A courier comes from the hills or from the river, and may travel with a mule.
 
 ## 1. The base layer
 
-Every rulebook has a layer that says where every value starts. Make `couriers/base.yml`:
+The rules come in layers, and a character is the layers it has.
+Every game starts from one layer, the base layer: the values every character has. Make `mine/couriers/base.yml`:
 
 ```yaml
 # The values every courier has.
@@ -31,62 +53,45 @@ sheet:
   Pace: 3
 ```
 
-- A layer has a `name`, and under `sheet` the values it gives.
-- A bare formula, like `3` or `10 + Grit * 2`, is where a value starts.
+- A layer has a [`name`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#a-layer).
+  Under [`sheet`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#values),
+  each line names a value on the left, and says on the right what to do to it.
+- A bare formula, like `3` or `10 + Grit * 2`, adds to the value. The base layer comes first, so that is where the value starts.
 - `Stamina` and `Load` read `Grit`. Whatever changes `Grit` later, they follow.
-- The number the player types in is added to where the value starts. That is why the three scores start at 0.
+- The number the player types in adds to where the value starts, so the three scores start at 0.
 - `#` starts a comment.
 
 ## 2. Work out a sheet
 
-Replace the content of `Program.cs` with:
+Make `mine/courier.yml`, a [character file](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#character-files).
+`base` names the layer the courier starts from, and `values` holds the numbers the player typed in:
 
-```csharp
-using MyRpg.Core;
-using MyRpg.Rules;
-
-var rules = Rulebook.Load("couriers");
-
-var courier = new Character(rules.Layer("Base"));
-courier.Set("Grit", 3);
-courier.Set("Wits", 2);
-courier.Set("Charm", 4);
-
-Print(courier);
-
-static void Print(Character character)
-{
-    var sheet = character.Sheet;
-    foreach (var value in sheet.Values)
-        Console.WriteLine($"{value} {sheet[value]}");
-    foreach (var feature in sheet.Features)
-        Console.WriteLine($"Feature: {feature.Name}, from {feature.Source}");
-    foreach (var check in sheet.FailedChecks)
-        Console.WriteLine($"Failed check: {check.Name}, asked by {check.Source}");
-    foreach (var choice in character.OpenChoices)
-        Console.WriteLine($"Open choice: {choice.Name}, asked by {choice.Source}");
-}
+```yaml
+base: Base
+values:
+  Grit: 3
+  Wits: 2
+  Charm: 4
 ```
 
-`Print` writes every value of the sheet, then what the character can do, the checks it does not keep and the choices still open.
-Run it from the `MySheet` folder:
+Run `myrpg mine/couriers mine/courier.yml`:
 
+<!-- printed by: myrpg mine/couriers mine/courier.yml -->
 ```
-dotnet run
+Values
+  Grit     3
+  Wits     2
+  Charm    4
+  Stamina  16
+  Load     5
+  Pace     3
 ```
 
-```
-Grit 3
-Wits 2
-Charm 4
-Stamina 16
-Load 5
-Pace 3
-```
+The program only reads. To change the courier or the rules, change a file and run again.
 
 ## 3. A layer
 
-A layer is anything a character can have. Make `couriers/homelands.yml` with a first homeland:
+A layer is anything a character can have: a homeland, a skill, an item. Make `mine/couriers/homelands.yml`:
 
 ```yaml
 name: Hill Folk
@@ -97,58 +102,37 @@ features:
   Sure-Footed: Steep paths do not slow you down.
 ```
 
-In `Program.cs`, give the courier the layer, and ask where its `Grit` comes from. The top of the file becomes:
+Give it to the courier: `layers` lists the layers a character has. Add the line `layers: [Hill Folk]`
+at the end of `mine/courier.yml`, and run again. Grit is 4 now, Stamina 18, Load 6 and Pace 4,
+and a new section, `Features`, lists Sure-Footed.
 
-```csharp
-using MyRpg.Core;
-using MyRpg.Rules;
+To see where a number comes from, put its name at the end of the command.
+Run `myrpg mine/couriers mine/courier.yml Grit Stamina`:
 
-var rules = Rulebook.Load("couriers");
-
-var courier = new Character(rules.Layer("Base"));
-courier.Set("Grit", 3);
-courier.Set("Wits", 2);
-courier.Set("Charm", 4);
-courier.Add(rules.Layer("Hill Folk"));
-
-Print(courier);
-Explain(courier, "Grit");
-```
-
-and this function goes at the end, after `Print`:
-
-```csharp
-static void Explain(Character character, string value)
-{
-    Console.WriteLine($"{value}:");
-    foreach (var step in character.Sheet.Explain(value))
-        Console.WriteLine($"  {step.Source}: {step.Operation} {step.Amount}");
-}
-```
-
+<!-- printed by: myrpg mine/couriers mine/courier.yml Grit Stamina -->
 ```
 Grit 4
-Wits 2
-Charm 4
+  Base       add 0
+  Player     add 3
+  Hill Folk  add 1
+
 Stamina 18
-Load 6
-Pace 4
-Feature: Sure-Footed, from Hill Folk
-Grit:
-  Base: Add 0
-  Player: Add 3
-  Hill Folk: Add 1
+  Base  add 18  reads Grit
 ```
 
-- `{ add: 1 }` adds 1 to the value. `at_least` and `at_most` are the other two operations: the mule uses one below.
-- Stamina went from 16 to 18, though `Hill Folk` comes after `Base`. The engine applies the rules again and again
+- [`{ add: 1 }`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#operations) adds 1.
+  `at_least` and `at_most` are the other two operations: the mule uses one in section 6.
+- [`features`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#features) holds what the character can do,
+  in words. The sheet prints each with the layer that gives it.
+- Each line under a value is a step: the layer, the operation, the amount, and the values its rule reads.
+  `Player` is the layer of the numbers typed in.
+- Stamina went from 16 to 18, though Hill Folk comes after Base: the engine applies the rules again and again
   until nothing changes, so every rule sees what every layer does.
-- Every number keeps its steps. `Player` is the layer of the numbers typed in.
 
 ## 4. A choice
 
 A courier comes from the hills or from the river, and the player picks. Put both homelands in a group,
-and let the base layer ask for one layer of the group. `couriers/homelands.yml` becomes:
+and let the base layer ask for one layer of it. `mine/couriers/homelands.yml` becomes:
 
 ```yaml
 name: Hill Folk
@@ -167,121 +151,89 @@ features:
   Boatwise: You can steer any small boat.
 ```
 
-A line with `---` starts the next layer of the file. `couriers/base.yml` asks for a homeland at the end:
+A line with `---` starts the next layer of the file. At the end of `mine/couriers/base.yml`, add:
 
 ```yaml
-# The values every courier has.
-name: Base
-sheet:
-  # Typed in by the player.
-  Grit: 0
-  Wits: 0
-  Charm: 0
-
-  Stamina: 10 + Grit * 2
-  Load: 2 + Grit
-  Pace: 3
 choose:
   Homeland:
     pick: 1
     from: Homeland
 ```
 
-Take the line `courier.Add(rules.Layer("Hill Folk"));` out of `Program.cs`, and run it:
+The homeland is picked now, not added: in `mine/courier.yml`, delete the line `layers: [Hill Folk]`, and run.
+The values are those of section 2 again, and the sheet ends with:
 
+<!-- printed by: myrpg mine/couriers mine/courier.yml (its last lines) -->
 ```
-Grit 3
-Wits 2
-Charm 4
-Stamina 16
-Load 5
-Pace 3
-Open choice: Homeland, asked by Base
-Grit:
-  Base: Add 0
-  Player: Add 3
+Still to choose
+  Homeland, for Base: pick 1 of
+    Hill Folk
+    River Folk
 ```
 
-A choice left open stops nothing: the sheet is worked out without it. Now answer it, with these lines where the `Add` was:
+A choice left open stops nothing: the sheet is worked out without it. Answer it at the end of `mine/courier.yml`:
 
-```csharp
-var homeland = courier.OpenChoices.Single();
-foreach (var option in rules.Options(homeland))
-    Console.WriteLine($"On offer for {homeland.Name}: {option.Name}");
-courier.Choose(homeland, rules.Layer("Hill Folk"));
+```yaml
+picks:
+  Base:
+    Homeland: Hill Folk
 ```
 
+The sheet is the one of section 3 again, with nothing left to choose. Run `myrpg mine/couriers mine/courier.yml Grit` again:
+
+<!-- printed by: myrpg mine/couriers mine/courier.yml Grit -->
 ```
-On offer for Homeland: Hill Folk
-On offer for Homeland: River Folk
 Grit 4
-Wits 2
-Charm 4
-Stamina 18
-Load 6
-Pace 4
-Feature: Sure-Footed, from Hill Folk
-Grit:
-  Base: Add 0
-  Base: Hill Folk: Add 1
-  Player: Add 3
+  Base             add 0
+  Base: Hill Folk  add 1
+  Player           add 3
 ```
 
-- `pick` says how many layers to pick, as a number or a formula, and `from` what is on offer: a group, or the names of layers.
-- A third homeland joins the choice by naming the group in its own file. The base layer does not change.
-- A picked layer comes right after the layer that asked for it, here even before `Player`,
-  and its steps say who asked: `Base: Hill Folk`.
+- [`groups`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#groups) puts a layer in a group.
+  Under [`choose`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#choices), `Homeland:` names the choice.
+  `pick` says how many layers the player picks, and `from` out of what: a group, here `Homeland`, or layers by name.
+- Under `picks`, the answer goes under the layer that asks, then the name of the choice.
+- A picked layer comes right after the layer that asked for it, here even before `Player`.
+  Its steps say who asked: `Base: Hill Folk`.
+- A third homeland would join the choice by naming the group, `groups: Homeland`. `base.yml` would not change.
 
 ## 5. A check
 
-The game says that no score goes above 5. Say it with a check in `couriers/base.yml`:
+The game says that no score goes above 5. In `mine/couriers/base.yml`, between `Pace: 3` and `choose:`, add:
 
 ```yaml
-# The values every courier has.
-name: Base
-sheet:
-  # Typed in by the player.
-  Grit: 0
-  Wits: 0
-  Charm: 0
-
-  Stamina: 10 + Grit * 2
-  Load: 2 + Grit
-  Pace: 3
 checks:
   Scores are at most 5: Grit <= 5 and Wits <= 5 and Charm <= 5
-choose:
-  Homeland:
-    pick: 1
-    from: Homeland
 ```
 
-Try it: change `courier.Set("Grit", 3);` to `courier.Set("Grit", 5);`, and run.
+Each line of [`checks`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#checks) is a name,
+and a formula that must be true. Try it: in `mine/courier.yml`, change `Grit: 3` to `Grit: 5`, and run.
 
+<!-- printed by: myrpg mine/couriers mine/courier.yml, with Grit: 5 in mine/courier.yml -->
 ```
-On offer for Homeland: Hill Folk
-On offer for Homeland: River Folk
-Grit 6
-Wits 2
-Charm 4
-Stamina 22
-Load 8
-Pace 4
-Feature: Sure-Footed, from Hill Folk
-Failed check: Scores are at most 5, asked by Base
-Grit:
-  Base: Add 0
-  Base: Hill Folk: Add 1
-  Player: Add 5
+Values
+  Grit     6
+  Wits     2
+  Charm    4
+  Stamina  22
+  Load     8
+  Pace     4
+
+Features
+  Sure-Footed (Hill Folk)
+    Steep paths do not slow you down.
+
+Checks that fail
+  Scores are at most 5 (Base)
 ```
 
 The hills add 1 to the 5 typed in, and the check reads the finished sheet. It stops nothing: Grit is still 6,
-and the sheet says which rule it breaks. The player and the table decide what to do about it.
-Put Grit back to 3 before you go on.
+and the sheet names the check that fails and the layer that asks it. The player and the table decide what to do.
+Change Grit back to 3.
 
 ## 6. An item
 
-An item is a layer too, and it can be put down again. Make `couriers/gear.yml`:
+An item is a layer too, and the courier can put it down again. Make `mine/couriers/gear.yml`:
 
 ```yaml
 name: Pack Mule
@@ -292,76 +244,105 @@ features:
   Stubborn: The mule will not cross deep water.
 ```
 
-In `Program.cs`, add the mule after the choice is answered, and explain `Pace` in place of `Grit`:
+In `mine/courier.yml`, add the line `layers: [Pack Mule]` above `picks:`. Load is now 10, and Stubborn joins the features.
+Run `myrpg mine/couriers mine/courier.yml Pace`:
 
-```csharp
-courier.Choose(homeland, rules.Layer("Hill Folk"));
-courier.Add(rules.Layer("Pack Mule"));
-
-Print(courier);
-Explain(courier, "Pace");
+<!-- printed by: myrpg mine/couriers mine/courier.yml Pace -->
 ```
-
-```
-On offer for Homeland: Hill Folk
-On offer for Homeland: River Folk
-Grit 4
-Wits 2
-Charm 4
-Stamina 18
-Load 10
 Pace 2
-Feature: Sure-Footed, from Hill Folk
-Feature: Stubborn, from Pack Mule
-Pace:
-  Base: Add 3
-  Base: Hill Folk: Add 1
-  Pack Mule: AtMost 2
+  Base             add 3
+  Base: Hill Folk  add 1
+  Pack Mule        at most 2
 ```
 
-`at_most` lowers the value to 2 if it is higher. It comes after every `add`, whatever the order of the layers,
-so the mule holds the courier to 2 even with the +1 of the hills.
+`at_most` lowers the value to 2 if it is higher. It comes after every `add`, whatever the order of the layers:
 
-Now put the mule down: add `courier.Remove(rules.Layer("Pack Mule"));` right after the `Add`.
-Load is 6 and Pace is 4 again, and Stubborn is gone from the features.
+```
+  Pace   3 --add 1--> 4 --at most 2--> 2
+```
+
+So the mule holds the courier to 2, even with the +1 of the hills.
+
+Now put the mule down: delete the line `layers: [Pack Mule]`. Load is 6 and Pace is 4 again, and Stubborn is gone.
 
 ## 7. When something is wrong
 
-Write `Grt` for `Grit` in the `Stamina` line of `couriers/base.yml`, and run. The rules cannot be read, and `Rulebook.Load` stops the program with:
+Make each of these typos in turn, run, and put the line back before the next.
 
-```
-Unhandled exception. MyRpg.Rules.RuleFileException: base.yml, line 9: '10 + Grt * 2' reads 'Grt', which no layer defines.
-```
+In the `Stamina` line of `mine/couriers/base.yml`, write `Grt` for `Grit`: `Stamina: 10 + Grt * 2`.
 
-Every value a formula reads must start in a layer, so a typo in a name shows as soon as the rules are read.
-That is one more reason for the three scores to start at 0: a number the player types in does not start a value.
-A mistake in the shape of a file shows at the same time. Put `Grit` back, and write `ad` for `add`
-in the `Grit` line of `couriers/homelands.yml`. `Rulebook.Load` stops the program again:
-
+<!-- printed by: myrpg mine/couriers mine/courier.yml, with Stamina: 10 + Grt * 2 in base.yml -->
 ```
-Unhandled exception. MyRpg.Rules.RuleFileException: homelands.yml, line 4: unknown key 'ad'; expected one of: add, at_least, at_most, if.
+base.yml, line 9: '10 + Grt * 2' reads 'Grt', which no layer defines.
 ```
 
-Put `add` back.
+That line is all `myrpg` prints: no sheet. A formula reads only values that start in a layer,
+so a typo in a name it reads shows as soon as the rules are read, with the file and the line.
+
+In the `Grit` line of `mine/couriers/homelands.yml`, write `ad` for `add`: `Grit: { ad: 1 }`.
+
+<!-- printed by: myrpg mine/couriers mine/courier.yml, with Grit: { ad: 1 } in homelands.yml -->
+```
+homelands.yml, line 4: unknown key 'ad'; expected one of: add, at_least, at_most, if.
+```
+
+A mistake in the shape of a file shows the same way, with the words that belong there.
+
+Now write `Grt` on the left of that line: `Grt: { add: 1 }`. There is no message, and the sheet starts with:
+
+<!-- printed by: myrpg mine/couriers mine/courier.yml, with Grt: { add: 1 } in homelands.yml (its first lines) -->
+```
+Values
+  Grit     3
+  Wits     2
+  Charm    4
+  Stamina  16
+  Load     5
+  Pace     4
+  Grt      1
+```
+
+The left of a line names the value it changes, and a name no other layer gives starts a new value.
+So Grit lost the +1 of the hills, and `Grt` is a new value, at the end of `Values`.
+
+```
+  the typo                    what myrpg does
+  --------------------------  ---------------------------------------------
+  right: 10 + Grt * 2         refuses the rules, with the file and the line
+  left:  Grt: { add: 1 }      prints the sheet, with one value more
+```
+
+After a change, read the names under `Values`: one you did not mean is a typo.
+The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) lists every message.
 
 ## What you wrote
 
-- A base layer, where every value starts, with a check that holds for every courier.
-- Two layers in a group, and a choice that offers the group.
-- An item, a layer that comes and goes.
-- A program that works out the sheet and shows where a number comes from.
+Three rule files, `base.yml`, `homelands.yml` and `gear.yml`, and one character file. The courier, as this page leaves it:
 
-The three files, as this page leaves them, are a rulebook of the repository:
-[rules/couriers](https://github.com/g4solio/MyRpg/tree/main/rules/couriers). The tests of the engine play this page on it,
-so every number printed above is one a test asserts.
+```yaml
+base: Base
+values:
+  Grit: 3
+  Wits: 2
+  Charm: 4
+picks:
+  Base:
+    Homeland: Hill Folk
+```
+
+It holds what the player decided, and no number the rules work out. Change a rule, and the next sheet follows it.
+
+The repository holds the same three rule files, in [rules/couriers](https://github.com/g4solio/MyRpg/tree/main/rules/couriers):
+`myrpg rules/couriers mine/courier.yml` prints the same sheet as your files.
 
 ## Where next
 
-- The [rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md) has every keyword,
-  the patterns for rules that have no keyword of their own, and every mistake the engine reports.
-  Some keywords this game did not need: [`levels`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#levels),
-  for a layer written level by level, like a class, [`with`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#parts-that-wait-for-another-layer),
-  for parts of a layer that wait for another layer, and [`brings`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#layers-that-come-with-another),
-  for layers that come with another.
-- [[How a sheet is worked out|How-a-sheet-is-worked-out]] follows the engine step by step on this game.
-- The [D&D 5e rules](https://github.com/g4solio/MyRpg/tree/main/rules/dnd5e) are a large rulebook written the same way.
+- [[Writing a class|Writing-a-class]] gives these couriers levels, the next thing most games need.
+- [[How a sheet is worked out|How-a-sheet-is-worked-out]]: why Stamina followed the hills, pass by pass, on this game.
+- Keywords this game did not need, in the [rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md):
+  - [`if`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#conditions): a line that counts only at times.
+  - [Braces in a feature](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#features): a number in the words.
+  - [`about`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#facts-about-a-layer): facts about a layer.
+  - [`stacks`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#having-the-same-layer-more-than-once):
+    a layer a character can have more than once.
+- To load the rules and read a sheet from C#: [[Using the engine from code|Using-the-engine-from-code]].

@@ -1,0 +1,120 @@
+# Writing the docs
+
+This page is for whoever changes the README, `docs/` or the wiki: the owner, a contributor, an agent.
+
+## Where each text lives
+
+| Text | What it holds | Why there |
+|---|---|---|
+| [README.md](../README.md) | The front page: what MyRpg does, one sheet, one rule changed, which page is whose. | GitHub shows it first. |
+| [docs/rule-files.md](rule-files.md) | The reference: every keyword, every mistake, the character file. | Code and tests cite it, and it changes in the same pull request as the code. |
+| `rules/<game>/README.md` | What a rulebook holds, and how its values are named. | It sits next to the rule files. |
+| [wiki/](../wiki) | Pages that teach, each on an example. | They are read in order; the reference is looked up. |
+
+The wiki leaves the details to the reference. [Writing a class](https://github.com/g4solio/MyRpg/wiki/Writing-a-class) writes:
+
+```
+[`levels`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#levels) makes a layer of each level,
+named after it: `Rider 1`, `Rider 2`, `Rider 3`.
+```
+
+A wiki page says what a keyword does in its own example, and links the reference for everything else.
+
+A test cites a heading of the reference by name: `What docs/rule-files.md says in "Parts that wait for another layer".`
+Code comments do too, and pages link to these headings. So rename a heading only together with everything that cites it.
+`git grep -n --untracked "rule-files.md"` finds all of it but the reference's own links, like `(#operations)`.
+
+## Conventions
+
+- A wiki page's file name is words joined by hyphens, in sentence case, with no punctuation:
+  `Using-the-engine-from-code.md` shows as "Using the engine from code". Hence "from code", not "from C#".
+- A wiki page starts with its first sentence, not with a `#` title: GitHub shows the page name above it. `Home.md` is the exception.
+- A link between wiki pages is `[[Your first rule file|Your-first-rule-file]]`: the words shown, then the file name without `.md`.
+  Never put one in a table: its `|` splits the cell.
+- A link to a section of another wiki page is absolute: `https://github.com/g4solio/MyRpg/wiki/Getting-started#where-to-keep-your-characters`.
+- A link from the wiki into the repository is absolute: `https://github.com/g4solio/MyRpg/blob/main/rules/couriers/base.yml`
+  for a file, `https://github.com/g4solio/MyRpg/tree/main/rules/couriers` for a folder.
+- A link from the README or `docs/` to the wiki is absolute too: `https://github.com/g4solio/MyRpg/wiki/Getting-started`.
+- Your first rule file teaches the engine, so it uses the courier game, [rules/couriers](../rules/couriers), where nothing comes from D&D.
+  Change a rule is for a D&D table, so it uses D&D. Pick the game of an example by its reader.
+  A homebrew name is invented, never taken from a book outside the SRD.
+- A word means one thing in every page, as the [Glossary](https://github.com/g4solio/MyRpg/wiki/Glossary) says.
+  A step is a line under a value, so the sections of a tutorial are numbered, `## 1. The base layer`, not called steps.
+- The voice: plain words, short sentences, an example before every rule, no filler. ASCII only, pictures too.
+  Not "This powerful feature lets you seamlessly define conditional logic", but "A line of `sheet` can have an `if`."
+
+## Printouts and pictures
+
+The pages write `myrpg` for `dotnet run --project src/MyRpg.Cli --`, run from the repository folder,
+and each page says so before it first uses it. After a build, `dotnet src/MyRpg.Cli/bin/Debug/net10.0/myrpg.dll` prints the same.
+
+A printed block, in the Markdown of a page:
+
+````
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC -->
+```
+AC 17
+  Base                               add 16  reads ArmorBase
+  Fighter 1: Defense Fighting Style  add 1   reads WearingArmor
+```
+````
+
+It is pasted from a run. The comment above it names the command, `myrpg <rulebook folder> <character file> [value ...]`,
+and any change the page made first: `<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC, with Chain Mail taken off -->`.
+A block can leave lines out: a `...` line stands for them, and the sentence before the block says so.
+
+A picture, from Your first rule file, under the printout of Pace:
+
+```
+  Pace   3 --add 1--> 4 --at most 2--> 2
+```
+
+It is not output. It draws an idea in the program's words, with arrows, and has no comment.
+
+A C# example is compiled and run before it is pasted, in a console program that references `src/MyRpg.Rules`,
+as [Using the engine from code](https://github.com/g4solio/MyRpg/wiki/Using-the-engine-from-code) sets one up.
+What it prints gets a comment too: `<!-- printed by: dotnet run, in MySheet, with the Program.cs above -->`.
+
+## Keeping it true
+
+[rules/couriers](../rules/couriers) holds the three rule files that [Your first rule file](https://github.com/g4solio/MyRpg/wiki/Your-first-rule-file) leaves.
+[CourierTests](../tests/MyRpg.Tests/CourierTests.cs) asserts the numbers that page and [How a sheet is worked out](https://github.com/g4solio/MyRpg/wiki/How-a-sheet-is-worked-out) print,
+so the rulebook, the test and the two pages change together.
+
+A block copied from a file, like the picks of the sample fighter, has `<!-- copied from: characters/dnd5e/fighter.yml -->` above it.
+A sentence that says what the shipped rules give, like "`Fighter as first class` gives the whole hit die", has a `printed by` comment too.
+
+After a change to the engine or to `rules/`, print every marked block again, and build and run every C# example again.
+These find them, in pages not yet added to git too:
+
+```
+git grep -n --untracked "printed by:"
+git grep -n --untracked "copied from:"
+git grep -n --untracked '```csharp'
+```
+
+## Line endings
+
+`git ls-files --eol wiki/Home.md` shows `i/lf`: git stores the page with LF. On Windows it may also show `w/crlf`:
+git's `core.autocrlf` writes CRLF into the checkout, and a commit stores LF again.
+After `git add`, a new page must show `i/lf` too.
+
+## Publishing the wiki
+
+The wiki is a git repository of its own, `https://github.com/g4solio/MyRpg.wiki.git`, on branch `master`.
+`wiki/` here is its source. Change a page in `wiki/`, by pull request, never on github.com: the next publish would copy over it.
+Once the change is on main, pull main into your clone of MyRpg. Then, from the folder that holds that clone:
+
+```
+git clone https://github.com/g4solio/MyRpg.wiki.git
+rm MyRpg.wiki/*.md
+cp MyRpg/wiki/*.md MyRpg.wiki/
+cd MyRpg.wiki
+git add .
+git commit -m "Publish the wiki from MyRpg main"
+git push
+```
+
+The copy is flat: `wiki/Home.md` becomes `Home.md`. Because of the `rm`, a page taken out of `wiki/` leaves the wiki too.
+If `MyRpg.wiki` is left from an earlier publish, run `git pull` in it in place of `git clone`.
+Then open https://github.com/g4solio/MyRpg/wiki and check the sidebar, the footer, the links between pages and the links into the repository.
