@@ -112,7 +112,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the defender, the flame tongue, the holy avenger and the vorpal sword.
   An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `Attunement: No more than three attuned items`.
   One that only a paladin can attune to requires `Paladin 1`. One for a spellcaster brings `Spellcasting Items`, which tells who casts,
-  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts: the item checks who can attune to it.
+  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts, and of the cantrip of a high elf: the item checks who can attune to it.
   A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
@@ -261,7 +261,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What the magic items count, read and add: `Attunements` counts the items the character is attuned to.
   `Spellcaster` is 1 for who can cast a spell with a class, from the level where that class casts, or with a race, like the high elf and the tiefling.
   `SorcererWarlockOrWizard` is 1 for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
-  `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts.
+  `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts, and of the cantrip of a high elf.
   `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. Only a character with such an item has these values.
 
 ## Not modelled yet

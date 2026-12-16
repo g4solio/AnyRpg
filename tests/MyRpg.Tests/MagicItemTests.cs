@@ -230,7 +230,8 @@ public class MagicItemTests
         var without = Plain().Sheet;
         var with = Plain().With(_rules, "Stone of Good Luck").Sheet;
 
-        foreach (var check in Skills.Concat(Saves).Append("Initiative").Append("PassivePerception"))
+        foreach (var check in Checks.Concat(Skills).Concat(Saves).Append("Initiative")
+                     .Concat(["PassivePerception", "PassiveInvestigation", "PassiveInsight"]))
             with[check].Should().Be(without[check] + 1, check);
     }
 
@@ -410,6 +411,24 @@ public class MagicItemTests
         fighter.FailedChecks().Should().Equal(failedCheck == null ? [] : [$"{item}: {failedCheck}"]);
     }
 
+    // The high elf casts its cantrip with a DC and an attack bonus of its own, and what the items add counts for them too.
+    [Test]
+    public void ItemsRaiseTheCantripOfAHighElf()
+    {
+        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        fighter.Set("Intelligence", 14);
+        fighter.With(_rules, "Elf");
+        fighter.Choose(fighter.ChoiceNamed("Subrace"), _rules.Layer("High Elf"));
+        fighter.Sheet["HighElfSpellSaveDC"].Should().Be(12, "8 + 2 proficiency + 2 Intelligence");
+        fighter.Sheet["HighElfSpellAttack"].Should().Be(4);
+
+        fighter.With(_rules, "Wand of the War Mage +2");
+
+        fighter.Sheet["HighElfSpellSaveDC"].Should().Be(12, "the wand adds to spell attacks only");
+        fighter.Sheet["HighElfSpellAttack"].Should().Be(6);
+        fighter.FailedChecks().Should().BeEmpty();
+    }
+
     // The class that casts can be a second one: a fighter who took a level of wizard can attune to the robe.
     [Test]
     public void RobeOnAFighterWhoIsAWizardToo()
@@ -464,6 +483,9 @@ public class MagicItemTests
 
     private static readonly string[] Saves =
         ["StrengthSave", "DexteritySave", "ConstitutionSave", "IntelligenceSave", "WisdomSave", "CharismaSave"];
+
+    private static readonly string[] Checks =
+        ["StrengthCheck", "DexterityCheck", "ConstitutionCheck", "IntelligenceCheck", "WisdomCheck", "CharismaCheck"];
 
     private static readonly string[] Skills =
     [

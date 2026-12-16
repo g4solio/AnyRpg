@@ -74,10 +74,12 @@ with:
       WizardSpellSaveDC: { add: SpellSaveDCBonus }
       WizardSpellAttack: { add: SpellAttackBonus }
   # A race that casts a spell makes a spellcaster too: the high elf knows a cantrip, the tiefling thaumaturgy.
-  # Neither has a spell save DC or a spell attack bonus of its own on the sheet.
+  # The high elf casts its cantrip with a spell save DC and a spell attack bonus of its own, which the items raise too.
   High Elf:
     sheet:
       Spellcaster: { at_least: 1 }
+      HighElfSpellSaveDC: { add: SpellSaveDCBonus }
+      HighElfSpellAttack: { add: SpellAttackBonus }
   Tiefling:
     sheet:
       Spellcaster: { at_least: 1 }
@@ -419,8 +421,7 @@ features:
 ---
 # A manual is a layer for good once the character has studied it: 48 hours within 6 days.
 # The book then has no magic for a century, but another copy has: it stacks.
-# Only Strength and Constitution have a highest value of their own in the base rules, so the manual and the tomes
-# for the other four scores are not here: see README.md, "Not modelled yet".
+# The manual and the tomes for the other four scores are not written yet: see README.md, "Not modelled yet".
 name: Manual of Bodily Health
 stacks: true
 about:
@@ -617,7 +618,13 @@ about:
   Attunement: Required
 brings: Attunement
 sheet:
-  # Every ability check the sheet has a line for: the skills, and initiative.
+  # Every ability check the sheet has a line for: the plain checks, the skills, and initiative.
+  StrengthCheck: { add: 1 }
+  DexterityCheck: { add: 1 }
+  ConstitutionCheck: { add: 1 }
+  IntelligenceCheck: { add: 1 }
+  WisdomCheck: { add: 1 }
+  CharismaCheck: { add: 1 }
   Acrobatics: { add: 1 }
   AnimalHandling: { add: 1 }
   Arcana: { add: 1 }
