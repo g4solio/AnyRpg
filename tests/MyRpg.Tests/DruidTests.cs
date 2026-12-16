@@ -2,29 +2,66 @@ namespace MyRpg.Tests;
 
 public class DruidTests
 {
+    // The circle spells of the SRD: each land gives two at druid levels 3, 5, 7 and 9, of spell levels 2, 3, 4 and 5.
+    // Some are on the lists of other classes only, like misty step: they are druid spells all the same.
+    private static readonly object[][] CircleSpells =
+    [
+        ["Arctic Land", 3, 2, new[] { "Hold Person", "Spike Growth" }],
+        ["Arctic Land", 5, 3, new[] { "Sleet Storm", "Slow" }],
+        ["Arctic Land", 7, 4, new[] { "Freedom of Movement", "Ice Storm" }],
+        ["Arctic Land", 9, 5, new[] { "Commune with Nature", "Cone of Cold" }],
+        ["Coast Land", 3, 2, new[] { "Mirror Image", "Misty Step" }],
+        ["Coast Land", 5, 3, new[] { "Water Breathing", "Water Walk" }],
+        ["Coast Land", 7, 4, new[] { "Control Water", "Freedom of Movement" }],
+        ["Coast Land", 9, 5, new[] { "Conjure Elemental", "Scrying" }],
+        ["Desert Land", 3, 2, new[] { "Blur", "Silence" }],
+        ["Desert Land", 5, 3, new[] { "Create Food and Water", "Protection from Energy" }],
+        ["Desert Land", 7, 4, new[] { "Blight", "Hallucinatory Terrain" }],
+        ["Desert Land", 9, 5, new[] { "Insect Plague", "Wall of Stone" }],
+        ["Forest Land", 3, 2, new[] { "Barkskin", "Spider Climb" }],
+        ["Forest Land", 5, 3, new[] { "Call Lightning", "Plant Growth" }],
+        ["Forest Land", 7, 4, new[] { "Divination", "Freedom of Movement" }],
+        ["Forest Land", 9, 5, new[] { "Commune with Nature", "Tree Stride" }],
+        ["Grassland Land", 3, 2, new[] { "Invisibility", "Pass without Trace" }],
+        ["Grassland Land", 5, 3, new[] { "Daylight", "Haste" }],
+        ["Grassland Land", 7, 4, new[] { "Divination", "Freedom of Movement" }],
+        ["Grassland Land", 9, 5, new[] { "Dream", "Insect Plague" }],
+        ["Mountain Land", 3, 2, new[] { "Spider Climb", "Spike Growth" }],
+        ["Mountain Land", 5, 3, new[] { "Lightning Bolt", "Meld into Stone" }],
+        ["Mountain Land", 7, 4, new[] { "Stone Shape", "Stoneskin" }],
+        ["Mountain Land", 9, 5, new[] { "Passwall", "Wall of Stone" }],
+        ["Swamp Land", 3, 2, new[] { "Acid Arrow", "Darkness" }],
+        ["Swamp Land", 5, 3, new[] { "Water Walk", "Stinking Cloud" }],
+        ["Swamp Land", 7, 4, new[] { "Freedom of Movement", "Locate Creature" }],
+        ["Swamp Land", 9, 5, new[] { "Insect Plague", "Scrying" }],
+    ];
+
+    private static readonly string[] Lands =
+        ["Arctic Land", "Coast Land", "Desert Land", "Forest Land", "Grassland Land", "Mountain Land", "Swamp Land"];
+
     // The Druid table of the SRD: level, proficiency bonus, cantrips known,
-    // and the highest challenge rating of a Wild Shape, which starts at level 2.
-    [TestCase(1, 2, 2, "")]
-    [TestCase(2, 2, 2, "1/4")]
-    [TestCase(3, 2, 2, "1/4")]
-    [TestCase(4, 2, 3, "1/2")]
-    [TestCase(5, 3, 3, "1/2")]
-    [TestCase(6, 3, 3, "1/2")]
-    [TestCase(7, 3, 3, "1/2")]
-    [TestCase(8, 3, 3, "1")]
-    [TestCase(9, 4, 3, "1")]
-    [TestCase(10, 4, 4, "1")]
-    [TestCase(11, 4, 4, "1")]
-    [TestCase(12, 4, 4, "1")]
-    [TestCase(13, 5, 4, "1")]
-    [TestCase(14, 5, 4, "1")]
-    [TestCase(15, 5, 4, "1")]
-    [TestCase(16, 5, 4, "1")]
-    [TestCase(17, 6, 4, "1")]
-    [TestCase(18, 6, 4, "1")]
-    [TestCase(19, 6, 4, "1")]
-    [TestCase(20, 6, 4, "1")]
-    public void Table(int level, int proficiency, int cantrips, string beastShapes)
+    // and the highest challenge rating of a Wild Shape, which starts at level 2: on the sheet, and in words.
+    [TestCase(1, 2, 2, 0, "")]
+    [TestCase(2, 2, 2, 0.25, "1/4")]
+    [TestCase(3, 2, 2, 0.25, "1/4")]
+    [TestCase(4, 2, 3, 0.5, "1/2")]
+    [TestCase(5, 3, 3, 0.5, "1/2")]
+    [TestCase(6, 3, 3, 0.5, "1/2")]
+    [TestCase(7, 3, 3, 0.5, "1/2")]
+    [TestCase(8, 3, 3, 1, "1")]
+    [TestCase(9, 4, 3, 1, "1")]
+    [TestCase(10, 4, 4, 1, "1")]
+    [TestCase(11, 4, 4, 1, "1")]
+    [TestCase(12, 4, 4, 1, "1")]
+    [TestCase(13, 5, 4, 1, "1")]
+    [TestCase(14, 5, 4, 1, "1")]
+    [TestCase(15, 5, 4, 1, "1")]
+    [TestCase(16, 5, 4, 1, "1")]
+    [TestCase(17, 6, 4, 1, "1")]
+    [TestCase(18, 6, 4, 1, "1")]
+    [TestCase(19, 6, 4, 1, "1")]
+    [TestCase(20, 6, 4, 1, "1")]
+    public void Table(int level, int proficiency, int cantrips, double beastShapes, string beastShapesInWords)
     {
         var druid = Druid(level);
         var sheet = druid.Sheet;
@@ -32,11 +69,12 @@ public class DruidTests
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
         sheet["DruidCantrips"].Should().Be(cantrips);
+        sheet.ValueOrZero("WildShapeMaxCR").Should().Be(beastShapes);
 
-        if (beastShapes == "")
+        if (beastShapesInWords == "")
             druid.FeatureNames().Should().NotContain("Beast Shapes");
         else
-            druid.DescriptionOf("Beast Shapes").Should().Contain($"challenge rating {beastShapes} or lower");
+            druid.DescriptionOf("Beast Shapes").Should().Contain($"challenge rating {beastShapesInWords} or lower");
     }
 
     [Test]
@@ -85,12 +123,32 @@ public class DruidTests
         druid.Sheet.SpellSlots().Should().Equal(4, 3, 2);
     }
 
+    // The spells of the rulebook say in their school that they are rituals, as the Spellcasting text reads it.
+    [Test]
+    public void SpellcastingSaysRitualsAndTheFocus()
+    {
+        var spellcasting = Druid(1).DescriptionOf("Spellcasting");
+
+        spellcasting.Should().Contain("A prepared spell marked ritual can also be cast as a ritual.");
+        spellcasting.Should().Contain("A druidic focus can be your spellcasting focus.");
+        TestRulebook.Dnd5e().Layer("Speak with Animals").About["School"].Should().Be("Divination (ritual)");
+    }
+
     [Test]
     public void WildShapeSaysHowLongAndHowOften()
     {
-        Druid(2).DescriptionOf("Wild Shape").Should().Contain("rounded down (1).").And.Contain("do it twice between");
-        Druid(9).DescriptionOf("Wild Shape").Should().Contain("rounded down (4).");
-        Druid(20).DescriptionOf("Wild Shape").Should().Contain("do it any number of times between");
+        Druid(1).Sheet.Defines("WildShapeUses").Should().BeFalse("Wild Shape comes at level 2");
+
+        var second = Druid(2);
+        second.Sheet["WildShapeUses"].Should().Be(2);
+        second.Sheet["WildShapeHours"].Should().Be(1, "half the druid level, rounded down");
+        second.DescriptionOf("Wild Shape").Should().Contain("rounded down (1).").And.Contain("do it 2 times between");
+
+        var ninth = Druid(9);
+        ninth.Sheet["WildShapeHours"].Should().Be(4);
+        ninth.DescriptionOf("Wild Shape").Should().Contain("rounded down (4).");
+
+        Druid(20).DescriptionOf("Wild Shape").Should().Contain("do it any number of times between", "Archdruid lifts the limit");
     }
 
     [Test]
@@ -111,6 +169,23 @@ public class DruidTests
 
         druid.Add(rules.Layer("Fighter 1"));
         druid.FailedChecks().Should().Equal("Druid 1: Druid with another class needs Wisdom 13");
+    }
+
+    // A druid taken later gives the armor of the multiclassing table, and none of the weapons of the first class.
+    [Test]
+    public void SecondClassGivesItsArmor()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Cleric")
+            .WithLevels(rules, "Cleric", 1).WithLevels(rules, "Druid", 1);
+
+        character.Sheet.Features.Where(feature => feature.Name.EndsWith("Proficiencies"))
+            .Select(feature => $"{feature.Source}: {feature.Name}: {feature.Description}")
+            .Should().Equal(
+                "Cleric as first class: Proficiencies: Simple weapons.",
+                "Cleric 1: Armor Proficiencies: Light and medium armor, and shields.",
+                "Druid 1: Armor Proficiencies: Light and medium armor, and shields, none of them made of metal.");
+        character.Sheet.ValueOrZero("ScimitarProficiency").Should().Be(0, "only a druid as first class has the scimitar");
     }
 
     [Test]
@@ -135,8 +210,81 @@ public class DruidTests
     [Test]
     public void NaturalRecoverySaysHowMuchItRecovers()
     {
-        LandDruid(2).DescriptionOf("Natural Recovery").Should().Contain("up to 1,");
+        LandDruid(2).DescriptionOf("Natural Recovery").Should().Contain("up to 1,")
+            .And.EndWith("Then you cannot do it again until you finish a long rest.");
         LandDruid(5).DescriptionOf("Natural Recovery").Should().Contain("up to 3,", "half the level, rounded up");
+    }
+
+    // The rules have the druid choose its land with the circle spells, at Druid 3.
+    [Test]
+    public void LandIsChosenAtDruid3()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var second = LandDruid(2);
+        second.PicksAsked(second.ChoiceNamed("Land")).Should().Be(0);
+        second.OpenChoices.Should().NotContain(choice => choice.Name == "Land");
+
+        var third = LandDruid(3);
+        var land = third.ChoiceNamed("Land");
+        third.PicksAsked(land).Should().Be(1);
+        third.OpenChoices.Should().Contain(choice => choice.Name == "Land");
+        rules.Options(land).Select(option => option.Name).Should().Equal(Lands);
+
+        third.Choose(land, rules.Layer("Forest Land"));
+        third.OpenChoices.Should().NotContain(choice => choice.Name == "Land");
+        third.FeatureNames().Should().Contain("Forest Land");
+    }
+
+    [TestCaseSource(nameof(CircleSpells))]
+    public void LandBringsItsCircleSpells(string land, int druidLevel, int spellLevel, string[] spells)
+    {
+        var rules = TestRulebook.Dnd5e();
+        spells.Select(spell => rules.Layer(spell).About["Level"]).Should().AllBe($"{spellLevel}");
+
+        var before = druidLevel == 3 ? LandDruid(2) : LandDruid(druidLevel - 1, land);
+        before.FeatureNames().Should().NotContain(spells);
+
+        var druid = LandDruid(druidLevel, land);
+        var withoutCircle = Druid(druidLevel);
+        druid.Sheet.SpellSlots().Should().HaveCount(spellLevel, "they come with the first slot of their level");
+        druid.FeatureNames().Where(spells.Contains).Should().Equal(spells, "each comes once, and nobody picked it");
+        druid.PicksAsked(druid.ChoiceNamed("Spells"))
+            .Should().Be(withoutCircle.PicksAsked(withoutCircle.ChoiceNamed("Spells")), "they are not counted");
+    }
+
+    // After Druid 9 a land gives no more: a druid of level 20 has its eight circle spells, and none of another land.
+    [TestCaseSource(nameof(Lands))]
+    public void LandBringsNothingAfterDruid9(string land)
+    {
+        var allCircleSpells = CircleSpells.SelectMany(row => (string[])row[3]).ToHashSet();
+        var ofTheLand = CircleSpells.Where(row => (string)row[0] == land).SelectMany(row => (string[])row[3]);
+
+        LandDruid(20, land).FeatureNames().Where(allCircleSpells.Contains).Should().Equal(ofTheLand);
+    }
+
+    [Test]
+    public void CircleSpellIsNotPickedAgain()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var druid = LandDruid(3, "Arctic Land");
+        druid.Set("Wisdom", 10);
+        var spells = druid.ChoiceNamed("Spells");
+
+        druid.Invoking(d => d.Choose(spells, rules.Layer("Hold Person"), rules.Layer("Barkskin"), rules.Layer("Entangle")))
+            .Should().Throw<ArgumentException>().WithMessage("'Hold Person' already comes with Arctic Land with Druid 3.");
+
+        druid.Choose(spells, rules.Layer("Moonbeam"), rules.Layer("Barkskin"), rules.Layer("Entangle"));
+        druid.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
+    }
+
+    [Test]
+    public void LandIsKeptInACharacterFile()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var copy = CharacterFile.Read(CharacterFile.Write(LandDruid(5, "Swamp Land")), rules);
+
+        copy.Picks(copy.ChoiceNamed("Land")).Select(land => land.Name).Should().Equal("Swamp Land");
+        copy.FeatureNames().Should().Contain(["Acid Arrow", "Darkness", "Water Walk", "Stinking Cloud"]);
     }
 
     private static Character Druid(int level)
@@ -149,6 +297,13 @@ public class DruidTests
     {
         var druid = Druid(level);
         druid.Choose(druid.ChoiceNamed("Druid Circle"), TestRulebook.Dnd5e().Layer("Circle of the Land"));
+        return druid;
+    }
+
+    private static Character LandDruid(int level, string land)
+    {
+        var druid = LandDruid(level);
+        druid.Choose(druid.ChoiceNamed("Land"), TestRulebook.Dnd5e().Layer(land));
         return druid;
     }
 }

@@ -34,6 +34,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Those of Cleric 1, 3, 5, 7 and 9 bring its domain spells, two of each spell level from 1st to 5th, which the cleric always has prepared.
 - `classes/druid.yml`: the Druid, levels 1 to 20, and `Druid as first class`. It casts like the Wizard.
 - `classes/circle-of-the-land.yml`: the Druid's circle. It is in the group `Druid Circle`, and its parts join with Druid 2, 3, 6, 10 and 14.
+  It asks for its land from Druid 3. The seven lands, `Arctic Land` to `Swamp Land`, are in the group `Land`, and each brings its circle spells
+  with Druid 3, 5, 7 and 9, two of each spell level from 2nd to 5th, which the druid always has prepared.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
 - `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
@@ -120,6 +122,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
+| Land | `Circle of the Land`, from Druid 3 | the group `Land`: `Arctic Land`, `Coast Land`, `Desert Land`, `Forest Land`, `Grassland Land`, `Mountain Land` and `Swamp Land` |
 | Hunter's Prey, Defensive Tactics, Multiattack, Superior Hunter's Defense | `Hunter with Ranger 3`, 7, 11 and 15 | the group of the same name |
 
 ## How the values are named
@@ -150,7 +153,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
   `RageUses`, `RageDamage`, `BrutalCriticalDice`, `IntimidatingPresenceDC` and `SneakAttackDice`,
   `BardicInspirationDie`, `BardicInspirationUses`, `SongOfRestDie`, `JackOfAllTrades`, `HalfProficiency` (the better of `JackOfAllTrades` and `RemarkableAthlete`),
-  `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `SorceryPoints`,
+  `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`,
+  `WildShapeUses`, `WildShapeHours`, `WildShapeMaxCR` (0.25 is the challenge rating 1/4), `SorceryPoints`,
   `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`,
   `FavoredEnemies` and `FavoredTerrains`.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
@@ -174,10 +178,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - A feat whose prerequisite is lost, like Grappler below Strength 13: the sheet lists the failed check and still lists the feat's feature,
   where the rules say the feat cannot be used until the prerequisite is back.
 - The invocations of a warlock: how many it knows is a number, and which ones is not on the sheet.
-  The same holds for the circle spells of a druid of the land, which depend on the land it chooses,
-  for the spells of any level, cantrips too, that a bard learns with Magical Secrets,
+  The same holds for the spells of any level, cantrips too, that a bard learns with Magical Secrets,
   for the spells a wizard chooses for Spell Mastery and Signature Spells,
-  and for what a ranger and a druid of the land choose in words: favored enemies, favored terrains, the land.
+  and for what a ranger chooses in words: favored enemies and favored terrains.
   The choice of spells of a bard asks for every spell it knows from the bard list, those of Magical Secrets too.
 - A warlock with another class that casts: the rules let it spend either kind of slot on the spells of both. The sheet has the two kinds apart.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
@@ -186,14 +189,17 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
   The rules let them take any skill instead.
 - A cantrip or a spell twice: a character has each once. The same one picked for a second class, for the Pact of the Tome or for Mystic Arcanum, is refused,
-  and so is thaumaturgy for a tiefling, who has it already, or a spell that a domain, an oath or the Pact of the Chain brings. The player picks another.
+  and so is thaumaturgy for a tiefling, who has it already, or a spell that a domain, a land, an oath or the Pact of the Chain brings. The player picks another.
   A spell picked before the layer that brings it came opens its choice again.
-  A spell that both the Life Domain and the Oath of Devotion bring, like lesser restoration, comes once.
+  A spell that two of them bring, like lesser restoration of the Life Domain and of the Oath of Devotion, comes once.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
+- Wild Shape: nothing on the sheet changes in the shape of a beast, where the rules give the druid the Strength, Dexterity, Constitution,
+  hit points and speeds of the beast, and no spells until level 18.
+  At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
 - What holds only in a rage, like Relentless Rage, Frenzy and Mindless Rage, is listed whether the barbarian rages or not.
   The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
 - A raging barbarian with more Dexterity than Strength: a finesse weapon, and a monk weapon with Martial Arts, use Dexterity on the sheet,
@@ -213,8 +219,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
 - Things carried but not worn or wielded: only what is worn or wielded is a layer of the character.
 - Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
+- A druid in armor or with a shield of metal: nothing checks it. The armor proficiencies of the druid say in words that it wears none.
 - Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
   Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
   the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
+  The Cleric and the Druid need nothing more: their shorter list is their armor, which their first level gives in words, first class or not.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.
