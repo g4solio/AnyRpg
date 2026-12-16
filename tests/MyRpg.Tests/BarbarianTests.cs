@@ -155,6 +155,23 @@ public class BarbarianTests
         barbarian.FailedChecks().Should().Equal("Barbarian 1: Barbarian with another class needs Strength 13");
     }
 
+    // A barbarian taken after another class gives shields and its weapons, without the armor of the first class.
+    [Test]
+    public void LaterClassGivesShieldsAndWeapons()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var wizard = new Character(rules.Layer("Base")).WithFirstClass(rules, "Wizard").WithLevels(rules, "Wizard", 1)
+            .WithLevels(rules, "Barbarian", 1);
+
+        wizard.Sheet.Features.Single(feature => feature.Name == "Proficiencies" && feature.Source == "Barbarian 1")
+            .Description.Should().Be("Shields. Simple and martial weapons.");
+        wizard.Sheet["MartialWeaponProficiency"].Should().Be(1, "Barbarian 1 brings it");
+
+        Barbarian(1).Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+            .Should().Equal(["Barbarian as first class"], "the first class says all it gives");
+    }
+
+    // Mindless Rage holds only in a rage, so the barbarian rages here: see RagingTests.
     [Test]
     public void BerserkerFeaturesComeWithTheBarbarianLevels()
     {
@@ -163,10 +180,37 @@ public class BarbarianTests
         rules.Options(barbarian.ChoiceNamed("Primal Path")).Select(option => option.Name).Should().Equal("Path of the Berserker");
         barbarian.FeatureNames().Should().NotContain("Frenzy", "no path is picked");
 
-        Berserker(3).FeatureNames().Should().Contain("Frenzy").And.NotContain("Mindless Rage");
-        Berserker(6).FeatureNames().Should().Contain("Mindless Rage").And.NotContain("Intimidating Presence");
+        Berserker(3).With(rules, "Raging").FeatureNames().Should().Contain("Frenzy").And.NotContain("Mindless Rage");
+        Berserker(6).With(rules, "Raging").FeatureNames().Should().Contain("Mindless Rage").And.NotContain("Intimidating Presence");
         Berserker(10).FeatureNames().Should().Contain("Intimidating Presence").And.NotContain("Retaliation");
         Berserker(14).FeatureNames().Should().Contain("Retaliation");
+    }
+
+    // Going into a frenzy is a choice made as the rage starts: the player adds Frenzied with Raging.
+    [Test]
+    public void FrenzyIsALayerTheBerserkerAddsWithTheRage()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var berserker = Berserker(3).With(rules, "Raging");
+        berserker.FeatureNames().Should().NotContain("Frenzy Attack", "the berserker rages without a frenzy");
+
+        berserker.Add(rules.Layer("Frenzied"));
+
+        berserker.Sheet.Features.Where(feature => feature.Source == "Frenzied").Select(feature => feature.Name)
+            .Should().Equal("Frenzy Attack", "Exhaustion");
+        berserker.FailedChecks().Should().BeEmpty();
+
+        berserker.Remove(rules.Layer("Raging"));
+        berserker.FailedChecks().Should().Equal(["Frenzied: Requires Raging"], "the frenzy ends with the rage");
+    }
+
+    [Test]
+    public void OnlyABerserkerGoesIntoAFrenzy()
+    {
+        var rules = TestRulebook.Dnd5e();
+
+        Barbarian(3).With(rules, "Raging").With(rules, "Frenzied").FailedChecks()
+            .Should().Equal("Frenzied: Requires Path of the Berserker");
     }
 
     [Test]

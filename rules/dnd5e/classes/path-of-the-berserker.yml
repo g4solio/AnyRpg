@@ -10,7 +10,9 @@ with:
 
   Barbarian 6:
     features:
-      Mindless Rage: You cannot be charmed or frightened while you rage. Such an effect on you when you start to rage is suspended until the rage ends.
+      Mindless Rage:
+        text: You cannot be charmed or frightened while you rage. Such an effect on you when you start to rage is suspended until the rage ends.
+        if: Raging == 1
 
   Barbarian 10:
     sheet:
@@ -21,3 +23,11 @@ with:
   Barbarian 14:
     features:
       Retaliation: When a creature within 5 feet of you deals you damage, you can use your reaction to make a melee weapon attack against it.
+---
+# A berserker in a frenzy. Going into one is a choice made as the rage starts:
+# the player adds this layer with Raging, and takes both off when the rage ends.
+name: Frenzied
+requires: [Raging, Path of the Berserker]
+features:
+  Frenzy Attack: On each of your turns after the one the frenzy began, you can make one melee weapon attack as a bonus action.
+  Exhaustion: When this rage ends, you suffer one level of exhaustion.

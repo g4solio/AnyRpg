@@ -118,7 +118,8 @@ public class FirstLevelSpellTests
     }
 
     // With 16 in every ability: the spells a class knows from its table, or its modifier 3 and its level (or half of it).
-    [TestCase("Bard", 1, 4, 8, 14)]
+    // The Bard knows 14 at level 10, and two of them are asked apart, by Magical Secrets.
+    [TestCase("Bard", 1, 4, 8, 12)]
     [TestCase("Cleric", 1, 4, 8, 13)]
     [TestCase("Druid", 1, 4, 8, 13)]
     [TestCase("Paladin", 2, 4, 5, 8)]
