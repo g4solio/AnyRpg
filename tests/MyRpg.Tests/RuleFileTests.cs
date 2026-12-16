@@ -357,6 +357,20 @@ public class RuleFileTests
             .WithMessage($"rules, line {line}: a '[' or '{{' above is not closed before this line.");
     }
 
+    // The YAML reader names a tab in the indentation where the mapping or the value before it starts, lines above.
+    [TestCase("name: Base\nsheet:\n  Level: 0\n  Speed: 0\n\tLuck: 1", 5, Description = "after a value")]
+    [TestCase("name: Monk\nlevels:\n  1:\n    sheet:\n      Level: 1\n  2:\n    sheet:\n\t  Level: 1", 8,
+        Description = "in a mapping")]
+    [TestCase("name: Base\n---\nname: Monk\nsheet:\n\tLevel: 1", 5, Description = "in the second layer")]
+    [TestCase("name: Base\nabout:\n  Story: |\n    Born\n    \tin the hills.\nsheet:\n\tLevel: 1", 7,
+        Description = "after a tab that a text keeps")]
+    public void TabInTheIndentationIsReportedAtItsLine(string text, int line)
+    {
+        var parsing = () => Rulebook.Parse(text);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage($"rules, line {line}: *tab*");
+    }
+
     [Test]
     public void YamlNestedMoreThanAHundredDeepIsAMistake()
     {

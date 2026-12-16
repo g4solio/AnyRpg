@@ -26,7 +26,7 @@ internal abstract class YamlFile
         }
         catch (YamlException problem)
         {
-            throw new RuleFileException(FileName, problem.Start.Line, problem.Message);
+            throw new RuleFileException(FileName, LineOf(problem, scanner), problem.Message);
         }
         // The YAML reader stops at a line indented less than a '[' or a '{' that is still open, with no word of its own.
         // ponytail: it stops the same way at YAML nested more than 100 deep, which no rule file is,
@@ -39,6 +39,13 @@ internal abstract class YamlFile
 
         return stream.Documents.Select(document => document.RootNode);
     }
+
+    // The YAML reader names a tab in the indentation where the mapping or the value before it starts, often lines above,
+    // and stops at the tab itself. Only its words tell that mistake from the others of how a text is written.
+    private static long LineOf(YamlException problem, IScanner scanner) =>
+        problem is SyntaxErrorException && problem.Message.Contains(" tab ")
+            ? scanner.CurrentPosition.Line
+            : problem.Start.Line;
 
     protected YamlMappingNode Mapping(YamlNode node, params string[] allowedKeys)
     {

@@ -1126,6 +1126,7 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | Something in a level that follows a value that is not `sheet` or `features` | `unknown key 'choose'; expected one of: sheet, features.` |
 | The same key twice in one place | `Duplicate key Strength` |
 | A `[` or `{` that is not closed before a line indented less than it, like `name: [Base` and then `sheet:` | `a '[' or '{' above is not closed before this line.` |
+| A tab in the indentation, at the line of the tab | What the YAML reader says, like `While scanning a mapping, found invalid tab as indentation.` |
 | YAML that cannot be read | What the YAML reader says. |
 
 A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
