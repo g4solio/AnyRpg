@@ -525,6 +525,20 @@ public class RuleFileTests
         }
     }
 
+    // Every file of the rulebook folder is read as rules, a character file kept there too.
+    [TestCase("base: Base\nlayers:\n  - Monk 1",
+        "rules, line 1: this is a character file, not a rule file: keep it out of the rulebook folder.")]
+    [TestCase("# Odo\nbase: Base\nabout:\n  Name: Odo\nvalues:\n  Strength: 16",
+        "rules, line 2: this is a character file, not a rule file: keep it out of the rulebook folder.")]
+    [TestCase("about:\n  Name: Odo", "rules, line 1: 'name' is missing.", Description = "a layer without its name")]
+    [TestCase("name: Monk\nbase: Base", "rules, line 2: unknown key 'base'; *", Description = "a layer with a key of a character")]
+    public void CharacterFileReadAsRulesIsRefused(string text, string problem)
+    {
+        var parsing = () => Rulebook.Parse(text);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
     // A message reads the same on every machine, so the docs can quote it.
     [Test]
     public void FileInASubfolderIsNamedWithASlash()

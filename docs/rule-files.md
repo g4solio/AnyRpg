@@ -1114,6 +1114,7 @@ races/dwarf.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_mo
 | A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
 | A file that ends with `---` | `a file must not end with ---.` |
+| A [character file](#character-files) in the rulebook folder: it writes `base`, and only the words of a character file | `this is a character file, not a rule file: keep it out of the rulebook folder.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
 | `stacks` that is not `true` or `false` | `expected true or false here.` |
 | A level that is not a whole number from 1, or is written with a point, like `2.0` | `a level must be a whole number like 2, written without a point, starting from 1.` |
