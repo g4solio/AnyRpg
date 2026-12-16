@@ -371,6 +371,17 @@ public class RuleFileTests
         parsing.Should().Throw<RuleFileException>().WithMessage($"rules, line {line}: *tab*");
     }
 
+    // YAML reads a --- that ends a file as one more layer, with nothing in it.
+    [TestCase("name: Base\n---", 3)]
+    [TestCase("name: Base\n---\n", 3)]
+    [TestCase("---", 2)]
+    public void FileThatEndsWithThreeDashesIsRejected(string text, int line)
+    {
+        var parsing = () => Rulebook.Parse(text);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage($"rules, line {line}: a file must not end with ---.");
+    }
+
     [Test]
     public void YamlNestedMoreThanAHundredDeepIsAMistake()
     {

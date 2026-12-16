@@ -232,6 +232,7 @@ public class CharacterFileTests
 
     [TestCase("", "character, line 1: expected one character.")]
     [TestCase("base: Base\n---\nbase: Base", "character, line 1: expected one character.")]
+    [TestCase("base: Base\n---", "character, line 3: a file must not end with ---.")]
     [TestCase("layers: [Priest 1]", "character, line 1: 'base' is missing.")]
     [TestCase("base: Bse", "character, line 1: 'Bse' is no layer.")]
     [TestCase("base: Base\nlayers: [Priest 1\npicks:\n  Priest 1:\n    Calling: Scout",

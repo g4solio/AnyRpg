@@ -37,6 +37,10 @@ internal abstract class YamlFile
                 FileName, scanner.CurrentPosition.Line, "a '[' or '{' above is not closed before this line.", problem);
         }
 
+        // YAML reads a --- that ends a file as the start of one more document, with nothing in it.
+        if (stream.Documents is [.., { RootNode: YamlScalarNode { Value: "" } empty }])
+            throw Problem(empty, "a file must not end with ---.");
+
         return stream.Documents.Select(document => document.RootNode);
     }
 

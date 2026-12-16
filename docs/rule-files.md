@@ -1112,6 +1112,7 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | `adds_to` a name that is no layer and no group | `Priest 1 adds 'First Prayr' to Prayer Book, which is no layer and no group.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
+| A file that ends with `---` | `a file must not end with ---.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
 | `stacks` that is not `true` or `false` | `expected true or false here.` |
 | A level that is not a whole number from 1, or is written with a point, like `2.0` | `a level must be a whole number like 2, written without a point, starting from 1.` |
@@ -1164,8 +1165,8 @@ When a character file is read, a mistake names the file, without its folder, and
 fighter.yml, line 9: 'Hil Dwarf' is no layer.
 ```
 
-The messages of a rule file for a wrong key, a missing key, a missing value and YAML that cannot be read are the same here.
-These are its own:
+The messages of a rule file for a wrong key, a missing key, a missing value, a file that ends with `---`
+and YAML that cannot be read are the same here. These are its own:
 
 | The problem | What the message says after the line |
 |---|---|
