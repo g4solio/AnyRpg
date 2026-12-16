@@ -79,6 +79,28 @@ public class ClericTests
         cleric.Sheet.SpellSlots().Should().Equal(4, 3, 2);
     }
 
+    // The spells of the rulebook say in their school that they are rituals, as the Spellcasting text reads it.
+    [Test]
+    public void SpellcastingSaysRitualsAndTheFocus()
+    {
+        var spellcasting = Cleric(1).DescriptionOf("Spellcasting");
+
+        spellcasting.Should().Contain("A prepared spell marked ritual can also be cast as a ritual.");
+        spellcasting.Should().Contain("A holy symbol can be your spellcasting focus.");
+        TestRulebook.Dnd5e().Layer("Detect Magic").About["School"].Should().Be("Divination (ritual)");
+    }
+
+    [Test]
+    public void TurnedUndeadKeepsAwayAndTakesNoReactions()
+    {
+        var cleric = Cleric(2);
+        cleric.Set("Wisdom", 16);
+
+        cleric.DescriptionOf("Turn Undead").Should().Contain("against DC 13.")
+            .And.Contain("never comes within 30 feet of you of its own will, and takes no reactions")
+            .And.Contain("only Dash or try to get free of what holds it, or Dodge if it has nowhere to move.");
+    }
+
     [Test]
     public void DestroyUndeadSaysTheChallengeRating()
     {
@@ -113,22 +135,56 @@ public class ClericTests
         cleric.FailedChecks().Should().Equal("Cleric 1: Cleric with another class needs Wisdom 13");
     }
 
+    // A cleric taken later gives the armor of the multiclassing table, and none of the weapons of the first class.
+    [Test]
+    public void SecondClassGivesItsArmor()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Druid")
+            .WithLevels(rules, "Druid", 1).WithLevels(rules, "Cleric", 1);
+
+        character.Sheet.Features.Where(feature => feature.Name.EndsWith("Proficiencies"))
+            .Select(feature => $"{feature.Source}: {feature.Name}: {feature.Description}")
+            .Should().Equal(
+                "Druid as first class: Proficiencies: Clubs, daggers, darts, javelins, maces, quarterstaffs, scimitars, sickles, slings and spears. Herbalism kit.",
+                "Druid 1: Armor Proficiencies: Light and medium armor, and shields, none of them made of metal.",
+                "Cleric 1: Armor Proficiencies: Light and medium armor, and shields.");
+        character.Sheet["SimpleWeaponProficiency"].Should().Be(0, "only a cleric as first class has the simple weapons");
+    }
+
     [Test]
     public void LifeDomainFeaturesComeWithTheClericLevels()
     {
         Cleric(1).FeatureNames().Should().NotContain("Disciple of Life", "no domain is picked");
 
-        LifeCleric(1).FeatureNames().Should().Contain(["Bonus Proficiency", "Disciple of Life"]).And.NotContain("Preserve Life");
+        LifeCleric(1).FeatureNames().Should().Contain(["Domain Spells", "Bonus Proficiency", "Disciple of Life"]).And.NotContain("Preserve Life");
         LifeCleric(2).FeatureNames().Should().Contain("Preserve Life").And.NotContain("Blessed Healer");
         LifeCleric(6).FeatureNames().Should().Contain("Blessed Healer").And.NotContain("Divine Strike");
         LifeCleric(8).FeatureNames().Should().Contain("Divine Strike").And.NotContain("Supreme Healing");
         LifeCleric(17).FeatureNames().Should().Contain("Supreme Healing");
     }
 
+    // The domain spells themselves, and when each comes, are tested with the spells of their level.
+    [Test]
+    public void DomainSpellsAreAlwaysPrepared()
+    {
+        var cleric = LifeCleric(1);
+        cleric.Set("Wisdom", 16);
+
+        cleric.DescriptionOf("Domain Spells").Should().Contain("At cleric levels 1, 3, 5, 7 and 9 your domain gives you two spells.")
+            .And.Contain("They are always prepared, and do not count against the spells you prepare.");
+        cleric.FeatureNames().Should().Contain(["Bless", "Cure Wounds"]);
+        cleric.PicksAsked(cleric.ChoiceNamed("Spells")).Should().Be(4, "3 Wisdom and 1 level, without the two of the domain");
+    }
+
     [Test]
     public void LifeDomainNumbersFollowTheClericLevel()
     {
-        LifeCleric(2).DescriptionOf("Preserve Life").Should().Contain("restore 10 hit points");
+        LifeCleric(1).Sheet.Defines("PreserveLifeHealing").Should().BeFalse("Preserve Life comes at level 2");
+        LifeCleric(2).Sheet["PreserveLifeHealing"].Should().Be(10, "five times the cleric level");
+        LifeCleric(2).DescriptionOf("Preserve Life").Should().Contain("restore 10 hit points")
+            .And.Contain("half its hit point maximum");
+        LifeCleric(20).Sheet["PreserveLifeHealing"].Should().Be(100);
         LifeCleric(8).DescriptionOf("Divine Strike").Should().Contain("deals 1d8 more");
         LifeCleric(14).DescriptionOf("Divine Strike").Should().Contain("deals 2d8 more");
     }
