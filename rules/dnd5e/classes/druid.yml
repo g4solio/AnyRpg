@@ -62,6 +62,9 @@ levels:
       Cantrips:
         pick: DruidCantrips
         from: Druid Cantrip
+      Spells:
+        pick: DruidSpellsPrepared
+        from: 1st-Level Druid Spell
     features:
       Druidic: You know the secret language of the druids, and can leave hidden messages in it. Others notice such a message with a DC 15 Wisdom (Perception) check, and need magic to read it.
       Spellcasting: You cast druid spells with Wisdom. Your spell save DC is {DruidSpellSaveDC} and your spell attack bonus is {DruidSpellAttack}. You know {DruidCantrips} cantrips and prepare {DruidSpellsPrepared} spells from the druid list after a long rest.

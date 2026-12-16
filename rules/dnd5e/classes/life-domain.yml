@@ -1,10 +1,12 @@
 # The Life Domain of the System Reference Document 5.1, a divine domain of the Cleric.
-# Feature texts are short summaries, not the original wording. Its domain spells are not here.
+# Feature texts are short summaries, not the original wording. Its domain spells from Cleric 3 are not here.
 # The Cleric picks its domain at level 1; each part below joins once the character has that Cleric level.
 name: Life Domain
 groups: Divine Domain
 with:
   Cleric 1:
+    # Domain Spells: always prepared, and not counted among the spells the cleric prepares.
+    brings: [Bless, Cure Wounds]
     features:
       Bonus Proficiency: Heavy armor.
       Disciple of Life: A spell of 1st level or higher that you cast to restore hit points restores 2 + the spell's level more.
