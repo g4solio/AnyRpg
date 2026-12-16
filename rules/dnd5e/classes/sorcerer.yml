@@ -1,5 +1,5 @@
 # The Sorcerer of the System Reference Document 5.1.
-# Feature texts are short summaries, not the original wording. The spells themselves are not here.
+# Feature texts are short summaries, not the original wording. The spells are in spells/: the levels below add them to the sorcerer spell list.
 
 # What the Sorcerer gives only as the class a character starts with. The base rules ask for it.
 name: Sorcerer as first class
@@ -65,7 +65,7 @@ levels:
         pick: SorcererSpellsKnown
         from: Sorcerer Spell List
     features:
-      Spellcasting: You cast sorcerer spells with Charisma. Your spell save DC is {SorcererSpellSaveDC} and your spell attack bonus is {SorcererSpellAttack}. You know {SorcererCantrips} cantrips and {SorcererSpellsKnown} sorcerer spells. When you gain a sorcerer level you can replace one spell you know with another.
+      Spellcasting: You cast sorcerer spells with Charisma, and can use an arcane focus for them. Your spell save DC is {SorcererSpellSaveDC} and your spell attack bonus is {SorcererSpellAttack}. You know {SorcererCantrips} cantrips and {SorcererSpellsKnown} sorcerer spells. When you gain a sorcerer level you can replace one spell you know with another.
       Sorcerous Origin: You choose the source of your magic. It grants features at levels 1, 6, 14 and 18.
 
   2:

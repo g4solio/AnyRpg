@@ -15,6 +15,8 @@ brings:
   - Shortsword Proficiency
 sheet:
   FirstClasses: 1
+  # Rogue 1 reads it: as the first class the Rogue asks for four skills here, so none there.
+  RogueIsFirstClass: 1
   # The whole d8 at first level, in place of the 5 of any other level.
   HP: 3
   DexteritySaveProficiency: { at_least: 1 }
@@ -41,8 +43,12 @@ name: Rogue
 counts: [Level, RogueLevel]
 levels:
   1:
+    # Thieves' tools, which the class gives also when it is taken later.
+    brings: Thieves' Tools Proficiency
     sheet:
       Classes: 1
+      # Where the flag starts. Rogue as first class adds 1.
+      RogueIsFirstClass: 0
       # Hit die d8: 5 (the fixed value) for each level.
       HP: 5 * RogueLevel
       # The number of d6: 1, and one more at every odd level.
@@ -50,13 +56,32 @@ levels:
     checks:
       Rogue with another class needs Dexterity 13: Classes <= 1 or Dexterity >= 13
     choose:
+      # One of the Rogue's skills, for a Rogue taken after the first class.
+      # As the first class it asks for 0: Rogue as first class asks for four instead.
+      Skill:
+        pick: 1 - RogueIsFirstClass
+        from:
+          - Acrobatics Proficiency
+          - Athletics Proficiency
+          - Deception Proficiency
+          - Insight Proficiency
+          - Intimidation Proficiency
+          - Investigation Proficiency
+          - Perception Proficiency
+          - Performance Proficiency
+          - Persuasion Proficiency
+          - Sleight of Hand Proficiency
+          - Stealth Proficiency
       Expertise:
         pick: 2
         from: [Skill Expertise, Thieves' Tools Expertise]
     features:
+      Proficiencies:
+        text: Light armor and thieves' tools, and one of the Rogue's skills. A Rogue taken after the first class gives no more.
+        if: RogueIsFirstClass == 0
       Expertise: Your proficiency bonus is doubled on checks with two skills you are proficient in, or with one of them and thieves' tools.
       Sneak Attack: Once per turn, deal {SneakAttackDice}d6 more damage to a creature you hit with a finesse or ranged weapon, if you have advantage on the attack roll. You need no advantage if another enemy of the target is within 5 feet of it and not incapacitated, and you do not have disadvantage.
-      Thieves' Cant: You know a secret mix of dialect, jargon and code that hides a message in normal talk, and the signs and symbols that convey short messages.
+      Thieves' Cant: You know a secret mix of dialect, jargon and code that hides a message in normal talk from all who do not know it. Such a message takes four times as long to say as the plain idea. You also know the secret signs and symbols that convey short, simple messages.
 
   2:
     requires: Rogue 1
@@ -85,8 +110,8 @@ levels:
 
   5:
     requires: Rogue 4
-    features:
-      Uncanny Dodge: When an attacker you can see hits you with an attack, you can use your reaction to halve its damage.
+    # The layer the Hunter can pick too, in hunter.yml: a character who is both has it once.
+    brings: Uncanny Dodge
 
   6:
     requires: Rogue 5
@@ -99,8 +124,8 @@ levels:
 
   7:
     requires: Rogue 6
-    features:
-      Evasion: When an effect lets you make a Dexterity saving throw to take half damage, you take none on a success and half on a failure.
+    # The layer the Hunter can pick too, in hunter.yml: a character who is both has it once.
+    brings: Evasion
 
   8:
     requires: Rogue 7
@@ -194,8 +219,16 @@ levels:
     features:
       Stroke of Luck: You can turn an attack that misses a target in range into a hit, or treat the d20 of an ability check you fail as a 20. Once per short or long rest.
 ---
+# Proficiency with thieves' tools, which Rogue 1 brings. Like a skill: 0 none, 1 proficient, 2 expertise.
+# ThievesTools is what a check with them adds: picking a lock and disarming a trap are Dexterity checks.
+name: Thieves' Tools Proficiency
+sheet:
+  ThievesToolsProficiency: { at_least: 1 }
+  ThievesTools: DexterityMod + ThievesToolsProficiency * Proficiency
+---
 # Expertise with thieves' tools, which the Rogue can pick in place of a skill.
-# Thieves' tools are no value of the sheet, so it is only described in words.
+# It requires the proficiency, like the expertise in a skill.
 name: Thieves' Tools Expertise
-features:
-  Thieves' Tools: Your proficiency bonus is doubled on checks with thieves' tools.
+requires: Thieves' Tools Proficiency
+sheet:
+  ThievesToolsProficiency: { at_least: 2 }

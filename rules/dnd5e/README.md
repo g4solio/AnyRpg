@@ -25,7 +25,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/barbarian.yml`: the Barbarian, levels 1 to 20, and `Barbarian as first class`.
   Also `Raging`, the layer a barbarian has while a rage lasts. It requires `Barbarian 1`: without it, the sheet lists it with the failed checks.
 - `classes/path-of-the-berserker.yml`: the Barbarian's primal path. It is in the group `Primal Path`, and its parts join with Barbarian 3, 6, 10 and 14.
-- `classes/rogue.yml`: the Rogue, levels 1 to 20, and `Rogue as first class`. Also `Thieves' Tools Expertise`, which the Rogue's Expertise offers next to the skills.
+- `classes/rogue.yml`: the Rogue, levels 1 to 20, and `Rogue as first class`. Also `Thieves' Tools Proficiency`, which the first level brings, and `Thieves' Tools Expertise`, which the Rogue's Expertise offers next to the skills.
+  Its levels 5 and 7 bring `Uncanny Dodge` and `Evasion`, the layers the Hunter can pick too.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
 - `classes/bard.yml`: the Bard, levels 1 to 20, and `Bard as first class`. It casts like the Wizard: its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
 - `classes/college-of-lore.yml`: the Bard's college. It is in the group `Bard College`, and its parts join with Bard 3, 6 and 14.
@@ -85,6 +86,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 |---|---|---|
 | First Class | `Base` | the group `First Class`: `Monk as first class`, `Fighter as first class`, and so on for each of the twelve classes |
 | Skills | each layer of the group `First Class` | two of the skills of that class; three for the Ranger, four for the Rogue, and any three for the Bard |
+| Skill | `Rogue 1`, when the Rogue is not the first class | one of the eleven skills of the Rogue |
 | Subrace | `Dwarf` | the group `Dwarf Subrace`: `Hill Dwarf` |
 | Subrace | `Elf` | the group `Elf Subrace`: `High Elf` |
 | Subrace | `Halfling` | the group `Halfling Subrace`: `Lightfoot` |
@@ -131,11 +133,14 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The saving throws `StrengthSave` to `CharismaSave`, with `StrengthSaveProficiency` to `CharismaSaveProficiency`: 0 not proficient, 1 proficient.
 - The skills `Acrobatics` to `Survival`, with `AcrobaticsProficiency` to `SurvivalProficiency`: 0 none, 1 proficient, 2 expertise.
   A skill of two words is one name: `AnimalHandling`, `SleightOfHand`. A layer of `Skill Expertise` gives the 2.
+- `ThievesTools`, what a Dexterity check with thieves' tools adds, to pick a lock or disarm a trap, with `ThievesToolsProficiency`: 0 none, 1 proficient, 2 expertise.
+  Only a character with the proficiency has them.
 - `AC`, worked out from `ArmorBase` as [Replacing a formula](../../docs/rule-files.md#replacing-a-formula) shows.
   `HP`, `Speed`, `Darkvision`, `Initiative`, `PassivePerception`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races` and `Backgrounds` count the classes, the first classes, the races and the backgrounds.
+  `RogueIsFirstClass` is 1 while the Rogue is the first class, so that `Rogue 1` asks for its one skill only as a later class.
 - `Weapons` counts the weapons wielded. `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
   like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
 - What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
@@ -200,7 +205,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
   as does the Draconic Resilience of a sorcerer, so the better one counts.
-- Proficiencies that are not numbers: armor, tools, instruments and languages are only described in words.
+- Proficiencies that are not numbers: armor, tools, instruments and languages are only described in words. Thieves' tools are on the sheet, as `ThievesTools`.
 - Great Weapon Fighting, Protection and Two-Weapon Fighting: only described in words.
 - The bonus attack with a second light weapon: the sheet lists each weapon with its ability modifier on the damage,
   which that attack adds only with Two-Weapon Fighting, or when it is negative.
@@ -212,9 +217,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
 - Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
 - Things carried but not worn or wielded: only what is worn or wielded is a layer of the character.
+- Climbing and jumping: no value says how fast a character climbs or how far it jumps, so Second-Story Work of the Thief says in words what it changes.
 - Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
 - Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
   Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
   the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
+  A Rogue taken later asks for one of its skills and brings thieves' tools, and its light armor is in words, like all armor.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.
