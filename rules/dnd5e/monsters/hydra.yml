@@ -1,0 +1,33 @@
+# The Hydra of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+name: Hydra
+# Its Perception of +6 counts the proficiency bonus twice.
+brings: [Huge, Perception Proficiency, Perception Expertise]
+about:
+  Type: Huge monstrosity
+  Alignment: unaligned
+sheet:
+  Monsters: 1
+  CR: 8
+  HitDice: 15
+  Strength: 20
+  Dexterity: 12
+  Constitution: 20
+  Intelligence: 2
+  Wisdom: 10
+  Charisma: 7
+  # Natural armor.
+  ArmorBase: { at_least: 15 }
+  Speed: 30
+  SwimSpeed: 30
+  Darkvision: 60
+  # It starts with five heads. Its character file can type in how many it grew, less those it lost:
+  # one lost and two grown back is 1.
+  HeadsGrown: 0
+  Heads: 5 + HeadsGrown
+features:
+  Hold Breath: It can hold its breath for 1 hour.
+  Multiple Heads: It starts with five heads, and has {Heads} now. While it has more than one, it has advantage on saving throws against being blinded, charmed, deafened, frightened, stunned or knocked unconscious. Each time it takes 25 damage or more in one turn, one head dies, and the hydra dies with its last head. At the end of its turn it grows two heads for each head that died since its last turn, and regains 10 hit points for each head grown, unless it took fire damage since its last turn.
+  Reactive Heads: "For each head beyond the first it has one more reaction, for opportunity attacks only: {Heads - 1} in all."
+  Wakeful: While it sleeps, at least one of its heads is awake.
+  Multiattack: "It makes as many bite attacks as it has heads: {Heads}."
+  Bite: "{signed(StrengthMod + Proficiency)} to hit, reach 10 feet, 1d10{signed(StrengthMod)} piercing damage."

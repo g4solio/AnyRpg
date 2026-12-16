@@ -1,0 +1,6 @@
+# The pit fiend of the System Reference Document 5.1, as its stat block gives it.
+# From the repository folder:
+#   dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/monsters/pit-fiend.yml
+base: Monster
+layers:
+  - Pit Fiend

@@ -1,0 +1,23 @@
+# The Kobold of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# What it wields are layers of its character file: a dagger and a sling.
+name: Kobold
+brings: Small
+about:
+  Type: Small humanoid (kobold)
+  Alignment: lawful evil
+  Languages: Common, Draconic
+sheet:
+  Monsters: 1
+  CR: 0.125
+  HitDice: 2
+  Strength: 7
+  Dexterity: 15
+  Constitution: 9
+  Intelligence: 8
+  Wisdom: 7
+  Charisma: 8
+  Speed: 30
+  Darkvision: 60
+features:
+  Sunlight Sensitivity: In sunlight it has disadvantage on attack rolls, and on Wisdom (Perception) checks that rely on sight.
+  Pack Tactics: It has advantage on an attack roll against a creature when an ally of the kobold that is not incapacitated is within 5 feet of that creature.

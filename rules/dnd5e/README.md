@@ -59,9 +59,18 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside.
 - `equipment/weapons.yml`: the 37 weapons, in the groups `Simple Weapon` and `Martial Weapon`. Each is a layer the character has while it wields it:
   it says its properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
-  Also `Weapon Attacks`, which the base rules bring: what each kind of weapon adds to its attack and damage, and the unarmed strike.
+  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage, and the unarmed strike.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
+- `monsters/monster.yml`: `Monster`, the base layer of a monster, in place of `Base`. It has the abilities, the saves, the skills and the armor class of a character,
+  with a proficiency bonus that follows the challenge rating and hit points that follow the hit dice, and it is proficient with every weapon.
+  Also the six sizes, `Tiny` to `Gargantuan`, which give the die of the hit dice, and `Experience Points`, whose levels follow the challenge rating.
+- `monsters/`: 22 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
+  the owlbear, the gelatinous cube, the mimic, the werewolf, the troll, the medusa, the hydra, the vampire, the adult and the ancient red dragon,
+  the pit fiend, the lich, the kraken and the tarrasque. A monster is a layer that gives its numbers and brings its size and its skills.
+  Its traits and actions are features, with formulas for their attacks and their DCs.
+  The mimic, the werewolf and the vampire have a layer for each of their other forms, like `Werewolf in Wolf Form`, which requires the monster.
+  `shadow.yml` also holds `Strength Drained`, what the touch of a shadow leaves on a creature it hits.
 
 ## Making a character
 - Start from the layer `Base`. The player types in the six ability scores:
@@ -73,6 +82,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
+- Add `Strength Drained` once for each point of Strength a shadow drains, and take them off when the character finishes a short or long rest.
 - Answer the choices the layers ask:
 
 | Choice | Asked by | Offers |
@@ -114,6 +124,22 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
 | Hunter's Prey, Defensive Tactics, Multiattack, Superior Hunter's Defense | `Hunter with Ranger 3`, 7, 11 and 15 | the group of the same name |
+
+## Making a monster
+- Start from the layer `Monster`, and add the layer of the monster, like `Goblin`. It gives the six scores: the player types in none.
+  `characters/dnd5e/monsters` holds a file for each monster, as its stat block gives it.
+- Add the armor and the weapons its stat block names, like `Leather Armor`, `Shield`, `Scimitar` and `Shortbow` for the goblin.
+- Add a form while the monster has it, and take it off again. A form requires its monster, and a monster has one form at a time:
+
+| Form | Of | What changes |
+|---|---|---|
+| `Mimic in Object Form` | `Mimic` | Adhesive and False Appearance |
+| `Werewolf in Hybrid Form` | `Werewolf` | AC 12, the bite and the claws; take `Spear` off |
+| `Werewolf in Wolf Form` | `Werewolf` | AC 12, speed 40, the bite; take `Spear` off |
+| `Vampire in Bat Form` | `Vampire` | speed 5 and fly 30; no multiattack and no unarmed strike |
+| `Vampire in Mist Form` | `Vampire` | speed 0 and fly 20; no action |
+
+- For the hydra, type in `HeadsGrown`: the heads it grew, less those it lost. One lost and two grown back is 1.
 
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
@@ -161,9 +187,15 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Such a value is not on the sheet before the level that gives it, and who casts no spells has none of them.
 - `CantripDice`: how many dice the damage of a cantrip rolls, and how many beams an eldritch blast has:
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
+- What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
+  of experience points, which `Experience Points` follows, and `XP`. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
+  `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other.
+  A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks. The lich's spellcaster level is its `CasterLevel` and its `Level`.
+  A form raises its flag to 1 while the monster has it: `HybridForm` and `WolfForm` of the werewolf, `BatForm` and `MistForm` of the vampire.
+  The hydra has `Heads`, five and the `HeadsGrown` typed in.
 
 ## Not modelled yet
-- The rest of the SRD: the spells of level 2 and up.
+- The rest of the SRD: the spells of level 2 and up, and the monsters other than the 22 of `monsters/`.
 - A feat whose prerequisite is lost, like Grappler below Strength 13: the sheet lists the failed check and still lists the feat's feature,
   where the rules say the feat cannot be used until the prerequisite is back.
 - The spells of level 2 and up of a class that casts. Its choice of spells offers those of level 1, and asks for as many as the class knows or prepares in all.
@@ -185,6 +217,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
+  The resistances, immunities and vulnerabilities of a monster are facts, with `about`.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
 - What holds only in a rage, like Relentless Rage, Frenzy and Mindless Rage, is listed whether the barbarian rages or not.
@@ -211,3 +244,16 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.
+- What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
+  The sheet has its full hit points. The swarm of rats says in its bite below how many hit points it bites less, and the hydra's heads are typed in.
+- The unarmed strike that `Weapon Attacks` gives every creature is on the sheet of every monster, a swarm's and an ooze's too,
+  and the vampire lists it next to its own.
+- The weapons of a Large monster roll twice their dice. The greatclub and the javelin of the ogre and the mace of the pit fiend are features of the monster,
+  not the layers of the weapon table, and so is the longbow of the medusa, whose arrows poison.
+- The spells of level 2 and up of the lich, and the innate spells of the pit fiend, are only named in their features.
+  The lich brings its cantrips and its spells of level 1 as layers, and the pit fiend detect magic.
+- The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the DCs to escape a grapple,
+  and the DCs of the kraken and the tarrasque. The lich's other DCs of 18 are written with Charisma, which gives what Constitution gives.
+- The size of a form: the vampire as a bat is Tiny, and its sheet keeps Medium.
+- The curse of lycanthropy that the bite of a werewolf gives a humanoid: only described in words.
+- `Monster` repeats the lines of `Base` for the abilities, the saves, the skills and the armor class: a change to one is made in the other too.

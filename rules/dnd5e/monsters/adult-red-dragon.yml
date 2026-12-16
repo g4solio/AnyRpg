@@ -1,0 +1,39 @@
+# The Adult Red Dragon of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+name: Adult Red Dragon
+# Its Perception of +13 counts the proficiency bonus twice.
+brings: [Huge, Perception Proficiency, Perception Expertise, Stealth Proficiency]
+about:
+  Type: Huge dragon
+  Alignment: chaotic evil
+  Damage Immunities: fire
+  Languages: Common, Draconic
+sheet:
+  Monsters: 1
+  CR: 17
+  HitDice: 19
+  Strength: 27
+  Dexterity: 10
+  Constitution: 25
+  Intelligence: 16
+  Wisdom: 13
+  Charisma: 21
+  # Natural armor.
+  ArmorBase: { at_least: 19 }
+  Speed: 40
+  ClimbSpeed: 40
+  FlySpeed: 80
+  Blindsight: 60
+  Darkvision: 120
+  DexteritySaveProficiency: { at_least: 1 }
+  ConstitutionSaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+  CharismaSaveProficiency: { at_least: 1 }
+features:
+  Legendary Resistance: Three times a day, when it fails a saving throw, it can succeed instead.
+  Multiattack: It can use its Frightful Presence, then makes three attacks, one with its bite and two with its claws.
+  Bite: "{signed(StrengthMod + Proficiency)} to hit, reach 10 feet, 2d10{signed(StrengthMod)} piercing damage plus 2d6 fire damage."
+  Claw: "{signed(StrengthMod + Proficiency)} to hit, 2d6{signed(StrengthMod)} slashing damage."
+  Tail: "{signed(StrengthMod + Proficiency)} to hit, reach 15 feet, 2d8{signed(StrengthMod)} bludgeoning damage."
+  Frightful Presence: Each creature of its choice within 120 feet that is aware of it makes a DC {8 + Proficiency + CharismaMod} Wisdom saving throw or is frightened for 1 minute. A frightened creature saves again at the end of each of its turns. Once its save succeeds or the fear ends, it is immune to this dragon's Frightful Presence for 24 hours.
+  Fire Breath: It breathes fire in a 60-foot cone. Each creature there makes a DC {8 + Proficiency + ConstitutionMod} Dexterity saving throw, and takes 18d6 fire damage on a failure, or half as much on a success. It breathes again once a d6 rolled at the start of its turn shows 5 or 6.
+  Legendary Actions: "3 a round, one at a time, at the end of another creature's turn: a Wisdom (Perception) check; a tail attack; or, for 2, a beat of its wings. Each creature within 10 feet then makes a DC {8 + Proficiency + StrengthMod} Dexterity saving throw or takes 2d6{signed(StrengthMod)} bludgeoning damage and falls prone, and the dragon can fly up to half its flying speed."

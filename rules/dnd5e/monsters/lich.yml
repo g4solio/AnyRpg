@@ -1,0 +1,53 @@
+# The Lich of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+#
+# It casts as an 18th-level spellcaster, with the same keywords as a character that casts:
+#
+#   CasterLevel 18  -->  Spell Slots   the slots of each spell level, 4 3 3 3 3 1 1 1 1
+#   Level 18        -->  Cantrip Dice  ray of frost rolls 4d8: a monster's cantrips grow with its spellcaster level
+#
+# Of its spells the rulebook has the cantrips and those of level 1, which it brings with their own texts.
+# The spells of level 2 and up are only named in its Spellcasting.
+name: Lich
+brings: [Medium, Arcana Proficiency, History Proficiency, Insight Proficiency, Perception Proficiency,
+         Spell Slots, Mage Hand, Prestidigitation, Ray of Frost,
+         Detect Magic, Magic Missile, Shield Spell, Thunderwave]
+about:
+  Type: Medium undead
+  Alignment: any evil alignment
+  Damage Resistances: cold, lightning, necrotic
+  Damage Immunities: poison; bludgeoning, piercing and slashing from nonmagical attacks
+  Condition Immunities: charmed, exhaustion, frightened, paralyzed, poisoned
+  Languages: Common and up to five other languages
+sheet:
+  Monsters: 1
+  CR: 21
+  HitDice: 18
+  Strength: 11
+  Dexterity: 16
+  Constitution: 16
+  Intelligence: 20
+  Wisdom: 14
+  Charisma: 16
+  # Natural armor.
+  ArmorBase: { at_least: 17 }
+  Speed: 30
+  Truesight: 120
+  ConstitutionSaveProficiency: { at_least: 1 }
+  IntelligenceSaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+  # The stat block gives Arcana +18, which no proficiency gives: +12 proficient, +19 with the bonus twice.
+  # So the number is written as it is.
+  Arcana: { at_least: 18 }
+  CasterLevel: 18
+  Level: 18
+  SpellSaveDC: 8 + Proficiency + IntelligenceMod
+  SpellAttack: Proficiency + IntelligenceMod
+features:
+  Legendary Resistance: Three times a day, when it fails a saving throw, it can succeed instead.
+  Rejuvenation: While its phylactery lasts, a destroyed lich gets a new body within 5 feet of it in 1d10 days, with all its hit points, and is active again.
+  Spellcasting: "It is an 18th-level spellcaster and casts with Intelligence: spell save DC {SpellSaveDC}, {signed(SpellAttack)} to hit with spell attacks. Its slots are on the sheet. It has these wizard spells prepared. Cantrips, at will: mage hand, prestidigitation, ray of frost. Level 1: detect magic, magic missile, shield, thunderwave. Level 2: acid arrow, detect thoughts, invisibility, mirror image. Level 3: animate dead, counterspell, dispel magic, fireball. Level 4: blight, dimension door. Level 5: cloudkill, scrying. Level 6: disintegrate, globe of invulnerability. Level 7: finger of death, plane shift. Level 8: dominate monster, power word stun. Level 9: power word kill."
+  Turn Resistance: It has advantage on saving throws against any effect that turns undead.
+  # Its DCs of 18 below are not the DC of its spells: 8, its proficiency bonus and its Constitution or its Charisma give them.
+  # They are written with Charisma, the ability of a monster's own magic, like the Charm of the vampire.
+  Paralyzing Touch: "{signed(SpellAttack)} to hit with a melee spell attack, 3d6 cold damage. The target makes a DC {8 + Proficiency + CharismaMod} Constitution saving throw or is paralyzed for 1 minute, and saves again at the end of each of its turns."
+  Legendary Actions: "3 a round, one at a time, at the end of another creature's turn: a cantrip; for 2, its Paralyzing Touch; for 2, its frightening gaze, which one creature it can see within 10 feet resists with a DC {8 + Proficiency + CharismaMod} Wisdom saving throw or is frightened for 1 minute, saving again at the end of each of its turns and immune to the gaze for 24 hours once free; for 3, disrupt life, which each living creature within 20 feet resists with a DC {8 + Proficiency + CharismaMod} Constitution saving throw, taking 6d6 necrotic damage on a failure, or half as much on a success."

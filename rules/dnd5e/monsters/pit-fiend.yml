@@ -1,0 +1,42 @@
+# The Pit Fiend of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# Of its innate spells the rulebook has detect magic, which it brings. The others are only named in Innate Spellcasting.
+name: Pit Fiend
+brings: [Large, Detect Magic]
+about:
+  Type: Large fiend (devil)
+  Alignment: lawful evil
+  Damage Resistances: cold; bludgeoning, piercing and slashing from nonmagical attacks not made with silvered weapons
+  Damage Immunities: fire, poison
+  Condition Immunities: poisoned
+  Languages: Infernal, telepathy 120 feet
+sheet:
+  Monsters: 1
+  CR: 20
+  HitDice: 24
+  Strength: 26
+  Dexterity: 14
+  Constitution: 24
+  Intelligence: 22
+  Wisdom: 18
+  Charisma: 24
+  # Natural armor.
+  ArmorBase: { at_least: 19 }
+  Speed: 30
+  FlySpeed: 60
+  Truesight: 120
+  DexteritySaveProficiency: { at_least: 1 }
+  ConstitutionSaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+  # It casts its innate spells with Charisma.
+  SpellSaveDC: 8 + Proficiency + CharismaMod
+features:
+  Fear Aura: Each creature hostile to it that starts its turn within 20 feet of it makes a DC {8 + Proficiency + CharismaMod} Wisdom saving throw, unless the pit fiend is incapacitated. On a failure it is frightened until the start of its next turn. On a success it is immune to this aura for 24 hours.
+  Magic Resistance: It has advantage on saving throws against spells and other magical effects.
+  Magic Weapons: Its weapon attacks are magical.
+  Innate Spellcasting: It casts with Charisma, spell save DC {SpellSaveDC}, and needs no material components. At will it casts detect magic and fireball, and three times a day each hold monster and wall of fire.
+  Multiattack: It makes four attacks, one each with its bite, its claw, its mace and its tail.
+  Bite: "{signed(StrengthMod + Proficiency)} to hit, 4d6{signed(StrengthMod)} piercing damage. The target makes a DC {8 + Proficiency + ConstitutionMod} Constitution saving throw or is poisoned. While poisoned so, it cannot regain hit points, takes 6d6 poison damage at the start of each of its turns, and saves again at the end of each of them, which ends the poison on a success."
+  Claw: "{signed(StrengthMod + Proficiency)} to hit, reach 10 feet, 2d8{signed(StrengthMod)} slashing damage."
+  # Its mace is made for its size, and rolls twice the dice of the mace of the weapon table, so it is its own.
+  Mace: "{signed(StrengthMod + Proficiency)} to hit, reach 10 feet, 2d6{signed(StrengthMod)} bludgeoning damage plus 6d6 fire damage."
+  Tail: "{signed(StrengthMod + Proficiency)} to hit, reach 10 feet, 3d10{signed(StrengthMod)} bludgeoning damage."

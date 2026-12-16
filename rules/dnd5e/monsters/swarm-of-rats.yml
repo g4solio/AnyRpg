@@ -1,0 +1,27 @@
+# The Swarm of Rats of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# A swarm takes the hit die of its own size, Medium, not that of its Tiny rats.
+name: Swarm of Rats
+brings: Medium
+about:
+  Type: Medium swarm of Tiny beasts
+  Alignment: unaligned
+  Damage Resistances: bludgeoning, piercing, slashing
+  Condition Immunities: charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned
+sheet:
+  Monsters: 1
+  CR: 0.25
+  HitDice: 7
+  Strength: 9
+  Dexterity: 11
+  Constitution: 9
+  Intelligence: 2
+  Wisdom: 10
+  Charisma: 3
+  Speed: 30
+  Darkvision: 30
+features:
+  Keen Smell: It has advantage on Wisdom (Perception) checks that rely on smell.
+  Swarm: It can share its space with another creature, and move through any opening a Tiny rat fits through. It cannot regain hit points or gain temporary hit points.
+  # The sheet has no hit points lost, so the bite tells below how many the swarm bites less.
+  # It attacks with Dexterity, +2 where Strength would give +1, and its damage adds no modifier.
+  Bite: "{signed(DexterityMod + Proficiency)} to hit, reach 0 feet, against one target in its space: 2d6 piercing damage, or 1d6 once it is down to {floor(HP / 2)} hit points or fewer."

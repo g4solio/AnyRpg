@@ -1,0 +1,41 @@
+# The Kraken of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# Its DCs of 23 and 18 come from no ability: 8, its proficiency bonus of 7 and one of its modifiers give 15, 19, 20, 21, 22 or 25.
+# So they are written as they are, and so is the DC 25 of the saving throw it makes itself.
+name: Kraken
+brings: Gargantuan
+about:
+  Type: Gargantuan monstrosity (titan)
+  Alignment: chaotic evil
+  Damage Immunities: lightning; bludgeoning, piercing and slashing from nonmagical attacks
+  Condition Immunities: frightened, paralyzed
+  Languages: understands Abyssal, Celestial, Infernal and Primordial, and cannot speak; telepathy 120 feet
+sheet:
+  Monsters: 1
+  CR: 23
+  HitDice: 27
+  Strength: 30
+  Dexterity: 11
+  Constitution: 25
+  Intelligence: 22
+  Wisdom: 18
+  Charisma: 20
+  # Natural armor.
+  ArmorBase: { at_least: 18 }
+  Speed: 20
+  SwimSpeed: 60
+  Truesight: 120
+  StrengthSaveProficiency: { at_least: 1 }
+  DexteritySaveProficiency: { at_least: 1 }
+  ConstitutionSaveProficiency: { at_least: 1 }
+  IntelligenceSaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+features:
+  Amphibious: It breathes air and water.
+  Freedom of Movement: It ignores difficult terrain, and no magic slows it or restrains it. It escapes nonmagical restraints or a grapple by spending 5 feet of movement.
+  Siege Monster: It deals double damage to objects and structures.
+  Multiattack: It makes three tentacle attacks, and can Fling in place of any of them.
+  Bite: "{signed(StrengthMod + Proficiency)} to hit, 3d8{signed(StrengthMod)} piercing damage. It swallows a Large or smaller creature it grapples, and the grapple ends. A swallowed creature is blinded and restrained, has total cover against everything outside, and takes 12d6 acid damage at the start of each of the kraken's turns. If one deals it 50 damage or more in one turn from inside, it makes a DC 25 Constitution saving throw at the end of that turn or spits out all it swallowed, prone within 10 feet. Once it is dead, a swallowed creature gets out with 15 feet of movement, prone."
+  Tentacle: "{signed(StrengthMod + Proficiency)} to hit, reach 30 feet, 3d6{signed(StrengthMod)} bludgeoning damage, and the target is grappled (escape DC 18) and restrained while it lasts. Each of its ten tentacles can grapple one target."
+  Fling: It throws a Large or smaller object it holds, or creature it grapples, up to 60 feet in a random direction, and knocks it prone. A target that hits a solid surface takes 1d6 bludgeoning damage for every 10 feet it flew. A creature it is thrown at makes a DC 18 Dexterity saving throw or takes the same damage and falls prone.
+  Lightning Storm: Three bolts of lightning, each at a target it can see within 120 feet. Each target makes a DC 23 Dexterity saving throw, and takes 4d10 lightning damage on a failure, or half as much on a success.
+  Legendary Actions: "3 a round, one at a time, at the end of another creature's turn: a tentacle attack, or Fling; for 2, Lightning Storm; for 3, under water, a cloud of ink 60 feet around it. The cloud spreads around corners and hides all in it from all but the kraken. Each other creature that ends its turn in it makes a DC 23 Constitution saving throw, and takes 3d10 poison damage on a failure, or half as much on a success. A strong current scatters it, and it is gone at the end of the kraken's next turn."
