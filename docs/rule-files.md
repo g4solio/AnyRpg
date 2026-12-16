@@ -1038,6 +1038,7 @@ picks:
       - Strength +1
   Dwarf:
     Subrace: Hill Dwarf
+    Tool Proficiency: Smith's Tools Proficiency
 ```
 
 | Keyword | What it holds |

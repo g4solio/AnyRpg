@@ -1,7 +1,7 @@
 # The courier game
 
 A tiny game made up for MyRpg. Couriers carry letters across a windy country.
-The wiki tutorial [Your first rule file](../../wiki/Your-first-rule-file.md) writes these files from nothing, step by step,
+The wiki tutorial [Your first rule file](../../wiki/Your-first-rule-file.md) writes these files from nothing, section by section,
 and [How a sheet is worked out](../../wiki/How-a-sheet-is-worked-out.md) follows the engine on them.
 
 It is no game you know, on purpose. It has no classes, no levels and no ability modifiers,
@@ -50,6 +50,6 @@ picks:
 ```
 
 ## Keeping it true
-- These files are the game as the tutorial leaves it at its last step. Change them together with the two wiki pages.
+- These files are the game as the tutorial leaves it at its end, in What you wrote. Change them together with the two wiki pages.
 - [CourierTests](../../tests/MyRpg.Tests/CourierTests.cs) plays the tutorial on these files:
   the numbers the two pages print are the numbers it asserts.

@@ -128,7 +128,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the staff of power, the wands of the war mage and of magic missiles, the ring of three wishes, the bag of holding,
   the weapons, armors and shields +1, +2 and +3, the mithral armor, the armor of vulnerability, the berserker axe,
   the defender, the flame tongue, the holy avenger and the vorpal sword.
-  An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `Attunement: No more than three attuned items`.
+  An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `No more than three attuned items (Attunement)`.
   One that only a paladin can attune to requires `Paladin 1`. One for a spellcaster brings `Spellcasting Items`, which tells who casts,
   and adds what the items give to the spell save DC and the spell attack bonus of each class that casts, and of the cantrip of a high elf: the item checks who can attune to it.
   A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
@@ -151,7 +151,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add a race, `Dwarf`, `Elf`, `Halfling`, `Human`, `Dragonborn`, `Gnome`, `Half-Elf`, `Half-Orc` or `Tiefling`,
   a background, `Acolyte`, and the levels of each class in order: `Monk 1`, `Monk 2`, and so on.
   The classes are `Barbarian`, `Bard`, `Cleric`, `Druid`, `Fighter`, `Monk`, `Paladin`, `Ranger`, `Rogue`, `Sorcerer`, `Warlock` and `Wizard`.
-  Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Fighter 3: Requires Fighter 2`.
+  Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Requires Fighter 2 (Fighter 3)`.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
 - Add the gear and the tools the character carries, like `Backpack` or `Thieves' Tools`, once for each it carries.
@@ -253,7 +253,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | `Vampire in Mist Form` | `Vampire` | speed 0 and fly 20; no action, not even a legendary one |
 
 - For the hydra, type in `HeadsGrown`: the heads it grew, less those it lost. One lost and two grown back is 1.
-  With no head left, the sheet lists `Hydra: The hydra dies with its last head` with the failed checks.
+  With no head left, the sheet lists `The hydra dies with its last head (Hydra)` with the failed checks.
 
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
@@ -346,7 +346,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The rest of the SRD, like the magic items that are not in `equipment/magic-items.yml`, and the monsters other than the 22 of `monsters/`.
 - A magic item on a character who cannot attune to it, like a holy avenger on a fighter or a fourth attuned item:
   the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
-- Use Magic Device of a thief of level 13, which ignores the class an item asks for: the sheet still lists `Holy Avenger: Requires Paladin 1`,
+- Use Magic Device of a thief of level 13, which ignores the class an item asks for: the sheet still lists `Requires Paladin 1 (Holy Avenger)`,
   and the failed check of the robe of the archmagi and the staff of power.
 - A barbarian of level 20 who reads a manual of gainful exercise or of bodily health: the highest of that score stays 24,
   so a score the manual takes above 24 fails `Strength is at most 20` or `Constitution is at most 20`.

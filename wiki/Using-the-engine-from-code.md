@@ -62,6 +62,7 @@ ArmorBase 15
   Base: AtLeast 13, reads WearingArmor, DexterityMod
   Monk 1: AtLeast 15, reads WearingArmor, WieldingShield, DexterityMod, WisdomMod
 Still to choose: Skills, for Monk as first class
+Still to choose: Tool or Instrument, for Monk as first class
 ```
 
 `../MyRpg/rules/dnd5e` starts from the folder the program runs in: `MySheet`, with `dotnet run`.
@@ -77,7 +78,7 @@ there, give the full path of `rules/dnd5e` as the first argument of the program.
 - Reading `Sheet` works the sheet out, and `Explain` gives the steps of a value.
   `Base` adds ArmorBase to AC, and raises ArmorBase to at least 13. `Monk 1` raises it to at least 15, reading `WisdomMod` too.
   The higher counts: AC is 15.
-- `Monk as first class` asks for two skills, so a choice is still open. The sheet is worked out all the same.
+- `Monk as first class` asks for two skills and a tool or instrument, so two choices are still open. The sheet is worked out all the same.
 
 ## The projects
 
@@ -261,9 +262,9 @@ var again = CharacterFile.Load("monk.yml", rules);
 ```
 
 `CharacterFile.Write` writes what the player decided, and nothing the rules work out.
-For the Monk of this page, once the loop above has picked its first class and two skills:
+For the Monk of this page, once the loop above has picked its first class, two skills and an instrument:
 
-<!-- printed by: CharacterFile.Write(monk), with the Monk of this page, once the loop picked Monk as first class, then Acrobatics Proficiency and Stealth Proficiency -->
+<!-- printed by: CharacterFile.Write(monk), with the Monk of this page, once the loop picked Monk as first class, then Acrobatics Proficiency and Stealth Proficiency, then Flute Proficiency -->
 ```yaml
 base: Base
 about:
@@ -280,6 +281,7 @@ picks:
     Skills:
       - Acrobatics Proficiency
       - Stealth Proficiency
+    Tool or Instrument: Flute Proficiency
 ```
 
 | Member | What it does |

@@ -151,6 +151,7 @@ picks:
       - Strength +1
   Dwarf:
     Subrace: Hill Dwarf
+    Tool Proficiency: Smith's Tools Proficiency
 ```
 
 The spaces at the start of a line say what it belongs to: each indent is two spaces, never a tab.
@@ -192,8 +193,11 @@ Values
 Features
   ...
   Longsword (Longsword)
+    Cost        15 gp
+    Weight      3 lb
     Properties  Versatile (1d10)
     +6 to hit, 1d8+4 slashing damage.
+  ...
 ```
 
 To take one off, delete its line. Without the shield the AC is 17 again, and the sheet adds `Longsword in two hands`, with 1d10+4 damage.
