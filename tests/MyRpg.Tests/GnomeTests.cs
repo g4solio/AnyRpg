@@ -15,7 +15,7 @@ public class GnomeTests
         gnome.Sheet["Speed"].Should().Be(25);
         gnome.Sheet["Darkvision"].Should().Be(60);
         gnome.FeatureNames().Should().Contain("Gnome Cunning");
-        gnome.DescriptionOf("Size").Should().Be("Your size is Small.");
+        gnome.Sheet.About["Gnome"]["Size"].Should().StartWith("Small");
     }
 
     [Test]
@@ -32,6 +32,7 @@ public class GnomeTests
 
         gnome.Sheet["Constitution"].Should().Be(13, "12 + 1");
         gnome.FeatureNames().Should().Contain(["Artificer's Lore", "Tinker"]);
+        gnome.Sheet["TinkersToolsProficiency"].Should().Be(1, "the Rock Gnome brings Tinker's Tools Proficiency");
         gnome.Sheet.Explain("Constitution").Last().Source.Should().Be("Gnome: Rock Gnome");
     }
 }

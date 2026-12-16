@@ -23,7 +23,7 @@ public class RagingTests
 
     // A raging barbarian of level 1 with each weapon of the table, Dexterity 16 (+3) and Strength above, equal to and below it.
     // A melee weapon adds the rage damage, 2. A finesse weapon uses the better of the two abilities for the attack
-    // and the damage alike, and adds it only where that is Strength. A ranged weapon never adds it.
+    // and the damage alike, and adds it only where that is Strength. A ranged weapon never adds it, nor a melee weapon thrown.
     [Test]
     public void EachWeapon(
         [ValueSource(typeof(WeaponTests), nameof(WeaponTests.Table))] WeaponTests.Weapon weapon,
@@ -37,6 +37,8 @@ public class RagingTests
         barbarian.DescriptionOf(weapon.Name).Should().Be(weapon.Line(ability + 2, weapon.Die, ability + rage));
         if (weapon.VersatileDie != null)
             barbarian.DescriptionOf($"{weapon.Name} in two hands").Should().Be(weapon.Line(ability + 2, weapon.VersatileDie, ability + rage));
+        if (weapon.Thrown)
+            barbarian.DescriptionOf($"{weapon.Name} thrown").Should().Be(weapon.Line(ability + 2, weapon.Die, ability));
     }
 
     // The lines checked by hand. Barbarian 1: proficiency 2, rage damage 2.
@@ -118,6 +120,27 @@ public class RagingTests
 
         barbarian.DescriptionOf("Longsword").Should().Be("+5 to hit, 1d8+5 slashing damage.", "medium armor keeps them");
         barbarian.FeatureNames().Should().Contain(["Strength Advantage", "Rage Damage", "Damage Resistance"]);
+    }
+
+    // What holds only in a rage is listed only then: Relentless Rage, and the Mindless Rage of a berserker.
+    // Heavy armor takes away the three benefits of the rage, not these.
+    [Test]
+    public void WhatHoldsOnlyInARageIsListedOnlyThen()
+    {
+        var barbarian = Barbarian(11, strength: 16, dexterity: 10);
+        barbarian.Choose(barbarian.ChoiceNamed("Primal Path"), _rules.Layer("Path of the Berserker"));
+        barbarian.Sheet["Raging"].Should().Be(0);
+        barbarian.FeatureNames().Should().NotContain(["Relentless Rage", "Mindless Rage"]);
+
+        barbarian.Add(_rules.Layer("Raging"));
+        barbarian.Sheet["Raging"].Should().Be(1);
+        barbarian.FeatureNames().Should().Contain(["Relentless Rage", "Mindless Rage"]);
+
+        barbarian.Add(_rules.Layer("Chain Mail"));
+        barbarian.FeatureNames().Should().Contain(["Relentless Rage", "Mindless Rage"]);
+
+        Barbarian(10, strength: 16, dexterity: 10).With(_rules, "Raging").FeatureNames()
+            .Should().NotContain("Relentless Rage", "it comes at level 11");
     }
 
     // Who is no barbarian can be given the layer: the sheet lists the class missing, and adds no damage.

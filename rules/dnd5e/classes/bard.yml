@@ -15,6 +15,8 @@ brings:
   - Shortsword Proficiency
 sheet:
   FirstClasses: 1
+  # Bard 1 reads it, to ask what a bard taken later gives.
+  BardIsFirstClass: { at_least: 1 }
   # The whole d8 at first level, in place of the 5 of any other level.
   HP: 3
   DexteritySaveProficiency: { at_least: 1 }
@@ -24,6 +26,9 @@ choose:
   Skills:
     pick: 3
     from: Skill Proficiency
+  Musical Instruments:
+    pick: 3
+    from: Musical Instrument Proficiency
 features:
   Proficiencies: Light armor. Simple weapons, hand crossbows, longswords, rapiers and shortswords. Three musical instruments of your choice.
 ---
@@ -32,9 +37,12 @@ name: Bard
 counts: [Level, BardLevel, CasterLevel]
 levels:
   1:
-    brings: Spell Slots
+    # Light armor, which the class gives also when it is taken later.
+    brings: [Spell Slots, Light Armor Proficiency]
     sheet:
       Classes: 1
+      # 1 when the Bard is the first class: Bard as first class raises it.
+      BardIsFirstClass: 0
       # The classes that cast with the slots of the table. A class that counts half its levels reads it.
       CasterClasses: 1
       # Hit die d8: 5 (the fixed value) for each level.
@@ -43,25 +51,43 @@ levels:
       BardSpellAttack: Proficiency + CharismaMod
       BardCantrips: { at_least: 2 }
       BardSpellsKnown: { at_least: 4 }
+      # How many of the spells known come from Magical Secrets: two at each of levels 10, 14 and 18.
+      MagicalSecrets: 0
       # The sides of the die: 6 is a d6. It grows at levels 5, 10 and 15.
       BardicInspirationDie: { at_least: 6 }
       BardicInspirationUses: max(1, CharismaMod)
     checks:
       Bard with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
-    # The bard spell list, which Spells offers: the spells of 1st level here, and those of each higher level
-    # at the bard level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
     adds_to:
+      # The bard spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+      # at the bard level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
       Bard Spell List: 1st-Level Bard Spell
+      # What Magical Secrets offers: the cantrips and the spells of every class, of a level the Bard table gives slots for.
+      # It grows at the same bard levels as the bard spell list, so the slots of another class do not count.
+      Any Class Spell: [Bard Cantrip, Cleric Cantrip, Druid Cantrip, Sorcerer Cantrip, Warlock Cantrip, Wizard Cantrip,
+                        1st-Level Bard Spell, 1st-Level Cleric Spell, 1st-Level Druid Spell, 1st-Level Paladin Spell,
+                        1st-Level Ranger Spell, 1st-Level Sorcerer Spell, 1st-Level Warlock Spell, 1st-Level Wizard Spell]
     choose:
+      # What a bard taken after another class gives: a choice of 0 is not asked, so the first class has none.
+      Skill:
+        pick: 1 - BardIsFirstClass
+        from: Skill Proficiency
+      Musical Instrument:
+        pick: 1 - BardIsFirstClass
+        from: Musical Instrument Proficiency
       Cantrips:
         pick: BardCantrips
         from: Bard Cantrip
+      # The spells of Magical Secrets are among those known, and asked apart.
       Spells:
-        pick: BardSpellsKnown
+        pick: BardSpellsKnown - MagicalSecrets
         from: Bard Spell List
     features:
-      Spellcasting: You cast bard spells with Charisma. Your spell save DC is {BardSpellSaveDC} and your spell attack bonus is {BardSpellAttack}. You know {BardCantrips} cantrips and {BardSpellsKnown} bard spells. When you gain a bard level you can replace one spell you know with another.
-      Bardic Inspiration: As a bonus action, you give a d{BardicInspirationDie} to a creature within 60 feet that can hear you. Within 10 minutes it can add the die once to an ability check, an attack roll or a saving throw. The number of uses between {if(BardLevel >= 5, 'short or long', 'long')} rests is {BardicInspirationUses}.
+      Proficiencies:
+        text: Light armor. One skill and one musical instrument of your choice.
+        if: BardIsFirstClass == 0
+      Spellcasting: You cast bard spells with Charisma. Your spell save DC is {BardSpellSaveDC} and your spell attack bonus is {BardSpellAttack}. You know {BardCantrips} cantrips and {BardSpellsKnown} bard spells. You can cast as a ritual any bard spell you know whose school says ritual, and a musical instrument can be your spellcasting focus. When you gain a bard level you can replace one bard spell you know with another of the bard list, of a level the Bard table gives you slots for.
+      Bardic Inspiration: As a bonus action, you give a d{BardicInspirationDie} to another creature within 60 feet that can hear you. Within 10 minutes it can roll the die once and add it to an ability check, an attack roll or a saving throw, after seeing its d20 but before knowing the result. A creature holds one such die at a time. The number of uses between {if(BardLevel >= 5, 'short or long', 'long')} rests is {BardicInspirationUses}.
 
   2:
     requires: Bard 1
@@ -73,6 +99,9 @@ levels:
       # Half Proficiency adds it to the Strength, Dexterity and Constitution checks, the lines below to the others.
       JackOfAllTrades: floor(Proficiency / 2)
       HalfProficiency: { at_least: JackOfAllTrades }
+      IntelligenceCheck: { add: JackOfAllTrades }
+      WisdomCheck: { add: JackOfAllTrades }
+      CharismaCheck: { add: JackOfAllTrades }
       AnimalHandling: { add: JackOfAllTrades, if: AnimalHandlingProficiency == 0 }
       Arcana: { add: JackOfAllTrades, if: ArcanaProficiency == 0 }
       Deception: { add: JackOfAllTrades, if: DeceptionProficiency == 0 }
@@ -91,7 +120,7 @@ levels:
       SongOfRestDie: { at_least: 6 }
     features:
       Jack of All Trades: You add half your proficiency bonus, rounded down, to every ability check you are not proficient in.
-      Song of Rest: Friends who hear your performance during a short rest regain 1d{SongOfRestDie} more hit points, if they spend hit dice at the end of it.
+      Song of Rest: During a short rest you can perform. You, and each friend who hears you, regain 1d{SongOfRestDie} more hit points when spending hit dice at the end of the rest.
 
   3:
     requires: Bard 2
@@ -99,6 +128,8 @@ levels:
       BardSpellsKnown: { at_least: 6 }
     adds_to:
       Bard Spell List: 2nd-Level Bard Spell
+      Any Class Spell: [2nd-Level Bard Spell, 2nd-Level Cleric Spell, 2nd-Level Druid Spell, 2nd-Level Paladin Spell,
+                        2nd-Level Ranger Spell, 2nd-Level Sorcerer Spell, 2nd-Level Warlock Spell, 2nd-Level Wizard Spell]
     choose:
       Bard College:
         pick: 1
@@ -131,6 +162,8 @@ levels:
       BardicInspirationDie: { at_least: 8 }
     adds_to:
       Bard Spell List: 3rd-Level Bard Spell
+      Any Class Spell: [3rd-Level Bard Spell, 3rd-Level Cleric Spell, 3rd-Level Druid Spell, 3rd-Level Paladin Spell,
+                        3rd-Level Ranger Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
     features:
       Font of Inspiration: You regain all uses of Bardic Inspiration after a short rest too.
 
@@ -139,7 +172,7 @@ levels:
     sheet:
       BardSpellsKnown: { at_least: 9 }
     features:
-      Countercharm: As an action, you start a performance that lasts until the end of your next turn. Meanwhile you and the friends within 30 feet who hear you have advantage on saving throws against being frightened or charmed.
+      Countercharm: As an action, you start a performance that lasts until the end of your next turn. Meanwhile you and the friends within 30 feet who hear you have advantage on saving throws against being frightened or charmed. It ends early if you are incapacitated or silenced, or when you choose.
 
   7:
     requires: Bard 6
@@ -147,6 +180,8 @@ levels:
       BardSpellsKnown: { at_least: 10 }
     adds_to:
       Bard Spell List: 4th-Level Bard Spell
+      Any Class Spell: [4th-Level Bard Spell, 4th-Level Cleric Spell, 4th-Level Druid Spell, 4th-Level Paladin Spell,
+                        4th-Level Ranger Spell, 4th-Level Sorcerer Spell, 4th-Level Warlock Spell, 4th-Level Wizard Spell]
 
   8:
     requires: Bard 7
@@ -168,20 +203,26 @@ levels:
       SongOfRestDie: { at_least: 8 }
     adds_to:
       Bard Spell List: 5th-Level Bard Spell
+      Any Class Spell: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Druid Spell, 5th-Level Paladin Spell,
+                        5th-Level Ranger Spell, 5th-Level Sorcerer Spell, 5th-Level Warlock Spell, 5th-Level Wizard Spell]
 
   10:
     requires: Bard 9
     sheet:
       BardCantrips: { at_least: 4 }
       BardSpellsKnown: { at_least: 14 }
+      MagicalSecrets: { at_least: 2 }
       BardicInspirationDie: { at_least: 10 }
     choose:
       Expertise:
         pick: 2
         from: Skill Expertise
+      Magical Secrets:
+        pick: 2
+        from: Any Class Spell
     features:
       Expertise: Your proficiency bonus is doubled on checks with two more skills you are proficient in.
-      Magical Secrets: You learn two spells from any class, cantrips or of a level you can cast. They count as bard spells, and are among the spells you know. You learn two more at levels 14 and 18.
+      Magical Secrets: At levels 10, 14 and 18 you learn two spells from the lists of any class, this one too. Each is a cantrip, or of a level the Bard table gives you slots for. You know {MagicalSecrets} of them. They count as bard spells, and are among the spells you know.
 
   11:
     requires: Bard 10
@@ -189,6 +230,9 @@ levels:
       BardSpellsKnown: { at_least: 15 }
     adds_to:
       Bard Spell List: 6th-Level Bard Spell
+      # No paladin or ranger spell is of 6th level or higher.
+      Any Class Spell: [6th-Level Bard Spell, 6th-Level Cleric Spell, 6th-Level Druid Spell,
+                        6th-Level Sorcerer Spell, 6th-Level Warlock Spell, 6th-Level Wizard Spell]
 
   12:
     requires: Bard 11
@@ -208,11 +252,18 @@ levels:
       SongOfRestDie: { at_least: 10 }
     adds_to:
       Bard Spell List: 7th-Level Bard Spell
+      Any Class Spell: [7th-Level Bard Spell, 7th-Level Cleric Spell, 7th-Level Druid Spell,
+                        7th-Level Sorcerer Spell, 7th-Level Warlock Spell, 7th-Level Wizard Spell]
 
   14:
     requires: Bard 13
     sheet:
       BardSpellsKnown: { at_least: 18 }
+      MagicalSecrets: { at_least: 4 }
+    choose:
+      Magical Secrets:
+        pick: 2
+        from: Any Class Spell
 
   15:
     requires: Bard 14
@@ -221,6 +272,8 @@ levels:
       BardicInspirationDie: { at_least: 12 }
     adds_to:
       Bard Spell List: 8th-Level Bard Spell
+      Any Class Spell: [8th-Level Bard Spell, 8th-Level Cleric Spell, 8th-Level Druid Spell,
+                        8th-Level Sorcerer Spell, 8th-Level Warlock Spell, 8th-Level Wizard Spell]
 
   16:
     requires: Bard 15
@@ -240,11 +293,18 @@ levels:
       SongOfRestDie: { at_least: 12 }
     adds_to:
       Bard Spell List: 9th-Level Bard Spell
+      Any Class Spell: [9th-Level Bard Spell, 9th-Level Cleric Spell, 9th-Level Druid Spell,
+                        9th-Level Sorcerer Spell, 9th-Level Warlock Spell, 9th-Level Wizard Spell]
 
   18:
     requires: Bard 17
     sheet:
       BardSpellsKnown: { at_least: 22 }
+      MagicalSecrets: { at_least: 6 }
+    choose:
+      Magical Secrets:
+        pick: 2
+        from: Any Class Spell
 
   19:
     requires: Bard 18

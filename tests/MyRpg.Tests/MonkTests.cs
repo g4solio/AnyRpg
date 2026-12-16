@@ -91,6 +91,24 @@ public class MonkTests
         monk.Sheet["WisdomSave"].Should().Be(5, "Diamond Soul: 0 + 5");
     }
 
+    // A monk taken as a later class has none of the saves of the first class: Diamond Soul gives all six.
+    [TestCase("Strength")]
+    [TestCase("Dexterity")]
+    [TestCase("Constitution")]
+    [TestCase("Intelligence")]
+    [TestCase("Wisdom")]
+    [TestCase("Charisma")]
+    public void DiamondSoulGivesEverySaveToAMonkTakenLater(string ability)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var monk = new Character(rules.Layer("Base")).WithLevels(rules, "Monk", 13);
+        monk.Sheet[$"{ability}SaveProficiency"].Should().Be(0);
+
+        monk.Add(rules.Layer("Monk 14"));
+
+        monk.Sheet[$"{ability}SaveProficiency"].Should().Be(1);
+    }
+
     [Test]
     public void Ki()
     {
@@ -116,8 +134,7 @@ public class MonkTests
         var monk = Monk(1);
         monk.Set("Dexterity", 16);
 
-        var skills = monk.OpenChoices.Single();
-        skills.Name.Should().Be("Skills");
+        var skills = monk.ChoiceNamed("Skills");
         rules.Options(skills).Should().HaveCount(6, "the Monk picks from six of the eighteen skills");
 
         monk.Choose(skills, rules.Layer("Acrobatics Proficiency"), rules.Layer("Stealth Proficiency"));
@@ -125,7 +142,29 @@ public class MonkTests
         monk.Sheet["Acrobatics"].Should().Be(5, "3 Dexterity + 2 proficiency");
         monk.Sheet["Stealth"].Should().Be(5, "3 Dexterity + 2 proficiency");
         monk.Sheet["SleightOfHand"].Should().Be(3, "not picked: 3 Dexterity");
-        monk.OpenChoices.Should().BeEmpty();
+        monk.OpenChoices.Select(choice => choice.Name).Should().Equal("Tool or Instrument");
+    }
+
+    [Test]
+    public void ToolOrInstrument()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var monk = Monk(1);
+        var tool = monk.ChoiceNamed("Tool or Instrument");
+        tool.Source.Should().Be("Monk as first class");
+        rules.Options(tool).Should().HaveCount(27, "one of the 17 artisan's tools or of the 10 musical instruments");
+
+        monk.Choose(tool, rules.Layer("Lute Proficiency"));
+
+        monk.Sheet["LuteProficiency"].Should().Be(1);
+        monk.With(rules, "Lute").DescriptionOf("Lute").Should().Be("You add 2 to ability checks to play it.", "the proficiency bonus");
+
+        monk.Choose(tool, rules.Layer("Smith's Tools Proficiency"));
+
+        monk.Sheet["SmithsToolsProficiency"].Should().Be(1);
+        monk.Sheet["LuteProficiency"].Should().Be(0, "the choice was answered again");
+        new Character(rules.Layer("Base")).WithLevels(rules, "Monk", 1).Choices
+            .Should().NotContain(choice => choice.Name == "Tool or Instrument", "only the first class gives it");
     }
 
     [Test]
@@ -183,8 +222,11 @@ public class MonkTests
     [Test]
     public void Features()
     {
+        var rules = TestRulebook.Dnd5e();
         Monk(1).Sheet.Features.Select(feature => feature.Name)
-            .Should().Equal("Proficiencies", "Unarmored Defense", "Martial Arts", "Unarmed Strike");
+            .Should().Equal("Hit Dice", "Proficiencies", "Unarmored Defense", "Martial Arts", "Unarmed Strike", "Monk Hit Dice");
+        new Character(rules.Layer("Base")).WithLevels(rules, "Monk", 1).DescriptionOf("Proficiencies")
+            .Should().Be("Simple weapons and shortswords.", "what the table of multiclassing gives a monk taken later too");
 
         Monk(2).Sheet.Features
             .Should().Contain(feature => feature.Name == "Flurry of Blows" && feature.Source == "Monk 2");
@@ -205,6 +247,64 @@ public class MonkTests
         monk.Remove(rules.Layer("Chain Mail"));
         monk.Add(rules.Layer("Shield"));
         monk.FeatureNames().Should().NotContain("Unarmored Defense", "a shield counts as armor does");
+
+        var runner = Monk(9);
+        runner.FeatureNames().Should().Contain("Unarmored Movement Improvement");
+        runner.Add(rules.Layer("Leather Armor"));
+        runner.FeatureNames().Should().NotContain("Unarmored Movement Improvement", "it is part of Unarmored Movement");
+    }
+
+    // Martial Arts holds while the monk wields no weapon but monk weapons: the shortsword,
+    // and the simple melee weapons that are neither two-handed nor heavy.
+    [TestCaseSource(typeof(WeaponTests), nameof(WeaponTests.Table))]
+    public void MartialArtsHoldsWithMonkWeaponsOnly(WeaponTests.Weapon weapon)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var monk = Monk(1);
+        monk.Add(rules.Layer(weapon.Name));
+
+        monk.Sheet["MonkWeaponDie"].Should().Be(weapon.MonkWeapon ? 4 : 0);
+        monk.FeatureNames().Contains("Martial Arts").Should().Be(weapon.MonkWeapon);
+        monk.Sheet.Features.Single(feature => feature.Name == "Unarmed Strike").Source
+            .Should().Be(weapon.MonkWeapon ? "Monk 1" : "Weapon Attacks");
+    }
+
+    [Test]
+    public void MartialArtsAsksThatEveryWeaponIsAMonkWeapon()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var monk = Monk(1);
+        monk.Set("Strength", 10);
+        monk.Set("Dexterity", 16);
+        monk.Add(rules.Layer("Shortsword"));
+        monk.Add(rules.Layer("Dagger"));
+
+        monk.FeatureNames().Should().Contain("Martial Arts", "two monk weapons");
+        monk.DescriptionOf("Unarmed Strike").Should().Be("+5 to hit, 1d4+3 bludgeoning damage.");
+
+        monk.Remove(rules.Layer("Dagger"));
+        monk.Add(rules.Layer("Longsword"));
+
+        monk.FeatureNames().Should().NotContain("Martial Arts", "a longsword is no monk weapon");
+        monk.DescriptionOf("Unarmed Strike").Should().Be("+2 to hit, 1 bludgeoning damage.", "Strength 10, and no die");
+        monk.DescriptionOf("Shortsword").Should().Be("+5 to hit, 1d6+3 piercing damage.", "still a finesse weapon, with its own d6");
+    }
+
+    // With a light monk weapon in each hand, the bonus attack of two-weapon fighting uses Dexterity, as Martial Arts lets it,
+    // and leaves the modifier out of its damage.
+    [Test]
+    public void BonusAttackWithTwoMonkWeapons()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var monk = Monk(1);
+        monk.Set("Strength", 10);
+        monk.Set("Dexterity", 16);
+        monk.Add(rules.Layer("Sickle"));
+        monk.Add(rules.Layer("Club"));
+
+        monk.DescriptionOf("Sickle").Should().Be("+5 to hit, 1d4+3 slashing damage.");
+        monk.DescriptionOf("Sickle as a bonus attack").Should().Be("+5 to hit, 1d4+0 slashing damage.");
+        monk.DescriptionOf("Club as a bonus attack").Should().Be("+5 to hit, 1d4+0 bludgeoning damage.");
     }
 
     [Test]
@@ -217,6 +317,56 @@ public class MonkTests
         monk.DescriptionOf("Deflect Missiles").Should().StartWith(
             "Use your reaction to reduce the damage of a ranged weapon attack that hits you by 1d10 + 7.",
             "3 of Dexterity and 4 levels");
+        monk.DescriptionOf("Deflect Missiles").Should().EndWith("at range 20/60 and +5 to hit.", "3 of Dexterity and 2 of proficiency");
+    }
+
+    [Test]
+    public void KiFeaturesSayTheirSaveDC()
+    {
+        var monk = Monk(6);
+        monk.Set("Wisdom", 16);
+
+        monk.Sheet["KiSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Wisdom");
+        monk.DescriptionOf("Ki").Should().StartWith("You have 6 ki points").And.EndWith("Your ki save DC is 14.");
+        monk.DescriptionOf("Stunning Strike").Should().Contain("a DC 14 Constitution saving throw");
+        monk.DescriptionOf("Martial Arts").Should().Contain("may deal a d6 of damage");
+        monk.DescriptionOf("Unarmored Movement").Should().StartWith("Your speed increases by 15 feet");
+    }
+
+    [Test]
+    public void EmptyBodyCastsAstralProjection()
+    {
+        Monk(17).FeatureNames().Should().NotContain("Astral Projection");
+
+        var monk = Monk(18);
+        monk.FeatureNames().Should().Contain(["Empty Body", "Astral Projection"]);
+        monk.Sheet.Features.Single(feature => feature.Name == "Astral Projection").Source.Should().Be("Astral Projection");
+        monk.DescriptionOf("Empty Body").Should().StartWith("As an action, spend 4 ki points");
+    }
+
+    [Test]
+    public void OpenHandFeaturesSayTheirNumbers()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var monk = Monk(17);
+        monk.Set("Wisdom", 16);
+        monk.Choose(monk.ChoiceNamed("Monastic Tradition"), rules.Layer("Way of the Open Hand"));
+
+        monk.Sheet["KiSaveDC"].Should().Be(17, "8 + 6 proficiency + 3 Wisdom");
+        monk.DescriptionOf("Open Hand Technique").Should().Contain("a DC 17 Dexterity saving throw").And.Contain("a DC 17 Strength saving throw");
+        monk.DescriptionOf("Tranquility").Should().Contain("a sanctuary spell with save DC 17 protects you");
+        monk.DescriptionOf("Quivering Palm").Should().Contain("which last 17 days").And.Contain("a DC 17 Constitution saving throw");
+    }
+
+    // Evasion is the layer that Rogue 7 brings and the Hunter can pick too: a monk who is a rogue has it once.
+    [Test]
+    public void EvasionIsTheLayerTheRogueBringsToo()
+    {
+        var rules = TestRulebook.Dnd5e();
+        Monk(6).FeatureNames().Should().NotContain("Evasion");
+        Monk(7).DescriptionOf("Evasion").Should().StartWith("When an effect lets you make a Dexterity saving throw to take half damage");
+
+        Monk(7).WithLevels(rules, "Rogue", 7).FeatureNames().Should().ContainSingle(name => name == "Evasion");
     }
 
     private static Character Monk(int level)

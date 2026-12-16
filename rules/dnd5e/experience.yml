@@ -1,0 +1,69 @@
+# The experience points each character level needs, from the Character Advancement table.
+# The player types in XP, the points the character has earned. The base rules bring this table,
+# and each level raises XPForLevel to what that level needs. Level 1 needs none.
+name: Experience
+follows: Level
+levels:
+  2:
+    sheet:
+      XPForLevel: { at_least: 300 }
+  3:
+    sheet:
+      XPForLevel: { at_least: 900 }
+  4:
+    sheet:
+      XPForLevel: { at_least: 2700 }
+  5:
+    sheet:
+      XPForLevel: { at_least: 6500 }
+  6:
+    sheet:
+      XPForLevel: { at_least: 14000 }
+  7:
+    sheet:
+      XPForLevel: { at_least: 23000 }
+  8:
+    sheet:
+      XPForLevel: { at_least: 34000 }
+  9:
+    sheet:
+      XPForLevel: { at_least: 48000 }
+  10:
+    sheet:
+      XPForLevel: { at_least: 64000 }
+  11:
+    sheet:
+      XPForLevel: { at_least: 85000 }
+  12:
+    sheet:
+      XPForLevel: { at_least: 100000 }
+  13:
+    sheet:
+      XPForLevel: { at_least: 120000 }
+  14:
+    sheet:
+      XPForLevel: { at_least: 140000 }
+  15:
+    sheet:
+      XPForLevel: { at_least: 165000 }
+  16:
+    sheet:
+      XPForLevel: { at_least: 195000 }
+  17:
+    sheet:
+      XPForLevel: { at_least: 225000 }
+  18:
+    sheet:
+      XPForLevel: { at_least: 265000 }
+  19:
+    sheet:
+      XPForLevel: { at_least: 305000 }
+  20:
+    sheet:
+      XPForLevel: { at_least: 355000 }
+---
+# A rule a table plays by: a table that gives levels for experience points adds this layer to its characters.
+# The base rules do not ask it, so a character whose table keeps no experience points fails no check.
+name: Levels by Experience
+checks:
+  Enough experience points for the level: XP >= XPForLevel

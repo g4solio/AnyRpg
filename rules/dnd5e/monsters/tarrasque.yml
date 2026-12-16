@@ -1,0 +1,40 @@
+# The Tarrasque of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# Its DCs of 20 come from no ability: 8, its proficiency bonus of 9 and one of its modifiers give 13, 17 or 27.
+# So they are written as they are.
+name: Tarrasque
+brings: Gargantuan
+about:
+  Type: Gargantuan monstrosity (titan)
+  Alignment: unaligned
+  Damage Immunities: fire, poison; bludgeoning, piercing and slashing from nonmagical attacks
+  Condition Immunities: charmed, frightened, paralyzed, poisoned
+sheet:
+  Monsters: 1
+  CR: 30
+  HitDice: 33
+  Strength: 30
+  Dexterity: 11
+  Constitution: 30
+  Intelligence: 3
+  Wisdom: 11
+  Charisma: 11
+  # Natural armor.
+  ArmorBase: { at_least: 25 }
+  Speed: 40
+  Blindsight: 120
+  IntelligenceSaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+  CharismaSaveProficiency: { at_least: 1 }
+features:
+  Legendary Resistance: Three times a day, when it fails a saving throw, it can succeed instead.
+  Magic Resistance: It has advantage on saving throws against spells and other magical effects.
+  Reflective Carapace: When a magic missile, a spell in a line or a spell with a ranged attack roll targets it, roll a d6. On 1 to 5 it is unaffected. On a 6 it is unaffected and the spell turns back on its caster, as if the tarrasque had cast it.
+  Siege Monster: It deals double damage to objects and structures.
+  Multiattack: It can use its Frightful Presence, then makes five attacks, one with its bite, two with its claws, one with its horns and one with its tail. It can Swallow in place of its bite.
+  Bite: "{signed(StrengthMod + Proficiency)} to hit, reach 10 feet, 4d12{signed(StrengthMod)} piercing damage. A creature it hits is grappled (escape DC 20) and restrained while it lasts, and the tarrasque bites no other target."
+  Claw: "{signed(StrengthMod + Proficiency)} to hit, reach 15 feet, 4d8{signed(StrengthMod)} slashing damage."
+  Horns: "{signed(StrengthMod + Proficiency)} to hit, reach 10 feet, 4d10{signed(StrengthMod)} piercing damage."
+  Tail: "{signed(StrengthMod + Proficiency)} to hit, reach 20 feet, 4d6{signed(StrengthMod)} bludgeoning damage. A creature it hits makes a DC 20 Strength saving throw or falls prone."
+  Frightful Presence: Each creature of its choice within 120 feet that is aware of it makes a DC {8 + Proficiency + CharismaMod} Wisdom saving throw or is frightened for 1 minute. A frightened creature saves again at the end of each of its turns, with disadvantage while it can see the tarrasque. Once its save succeeds or the fear ends, it is immune to the tarrasque's Frightful Presence for 24 hours.
+  Swallow: It bites a Large or smaller creature it grapples. On a hit the target takes the damage of the bite, is swallowed, and the grapple ends. A swallowed creature is blinded and restrained, has total cover against everything outside, and takes 16d6 acid damage at the start of each of the tarrasque's turns. If one deals it 60 damage or more in one turn from inside, it makes a DC 20 Constitution saving throw at the end of that turn or spits out all it swallowed, prone within 10 feet. Once it is dead, a swallowed creature gets out with 30 feet of movement, prone.
+  Legendary Actions: "3 a round, one at a time, at the end of another creature's turn: a claw or a tail attack; a move of up to half its speed; or, for 2, a bite or Swallow."

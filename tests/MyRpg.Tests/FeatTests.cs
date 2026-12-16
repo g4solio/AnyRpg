@@ -33,6 +33,7 @@ public class FeatTests
             .WithMessage($"For Ability Score Improvement, Fighter 4 asks for 2 of Ability Increase or 1 of Feat, {given}");
     }
 
+    // A feat whose prerequisite is lost stays on the character, and cannot be used until the prerequisite is back.
     [Test]
     public void GrapplerNeedsStrength13()
     {
@@ -41,9 +42,25 @@ public class FeatTests
         fighter.Choose(fighter.ChoiceNamed("Ability Score Improvement"), _rules.Layer("Grappler"));
 
         fighter.FailedChecks().Should().Equal("Grappler: Grappler needs Strength 13 or higher");
+        fighter.FeatureNames().Should().NotContain("Grappler");
 
         fighter.Set("Strength", 13);
         fighter.FailedChecks().Should().BeEmpty();
+        fighter.FeatureNames().Should().Contain("Grappler");
+    }
+
+    // Feats are an optional rule. A table that plays without them adds No Feats, and a feat taken all the same fails its check.
+    [Test]
+    public void TableCanPlayWithoutFeats()
+    {
+        var fighter = Fighter(4).With(_rules, "No Feats");
+        fighter.Set("Strength", 13);
+        fighter.FailedChecks().Should().BeEmpty();
+
+        fighter.Choose(fighter.ChoiceNamed("Ability Score Improvement"), _rules.Layer("Grappler"));
+
+        fighter.Sheet["Feats"].Should().Be(1);
+        fighter.FailedChecks().Should().Equal("No Feats: This table plays without feats");
     }
 
     [Test]

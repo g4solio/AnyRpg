@@ -48,6 +48,8 @@ levels:
       WizardSpellAttack: Proficiency + IntelligenceMod
       WizardSpellsPrepared: max(1, IntelligenceMod + WizardLevel)
       WizardCantrips: { at_least: 3 }
+      # Arcane Recovery: the combined level of the slots it gets back, half the wizard level rounded up.
+      ArcaneRecoveryLevels: ceiling(WizardLevel / 2)
     checks:
       Wizard with another class needs Intelligence 13: Classes <= 1 or Intelligence >= 13
     # The wizard spell list, which Spells offers: the spells of 1st level here, and those of each higher level
@@ -63,8 +65,9 @@ levels:
         pick: WizardSpellsPrepared
         from: Wizard Spell List
     features:
-      Spellcasting: You cast wizard spells with Intelligence. Your spell save DC is {WizardSpellSaveDC} and your spell attack bonus is {WizardSpellAttack}. You know {WizardCantrips} cantrips and prepare {WizardSpellsPrepared} spells from your spellbook after a long rest. The spellbook holds {4 + 2 * WizardLevel} wizard spells, and more if you copy others into it.
-      Arcane Recovery: Once a day after a short rest, recover spell slots with a combined level of up to {ceiling(WizardLevel / 2)}, none of them of 6th level or higher.
+      Spellcasting: You cast wizard spells with Intelligence. Your spell save DC is {WizardSpellSaveDC} and your spell attack bonus is {WizardSpellAttack}. You know {WizardCantrips} cantrips and prepare {WizardSpellsPrepared} spells from your spellbook after a long rest. The spellbook holds {4 + 2 * WizardLevel} wizard spells, and more if you copy others into it, for 2 hours and 50 gp for each level of the spell. You can use an arcane focus for your wizard spells.
+      Ritual Casting: You can cast the ritual spells of your spellbook as rituals, even when they are not prepared.
+      Arcane Recovery: Once a day after a short rest, recover spell slots with a combined level of up to {ArcaneRecoveryLevels}, none of them of 6th level or higher.
 
   2:
     requires: Wizard 1
@@ -190,5 +193,10 @@ levels:
 
   20:
     requires: Wizard 19
+    # Picked apart from Spells, so that they do not count against the spells prepared.
+    choose:
+      Signature Spells:
+        pick: 2
+        from: 3rd-Level Wizard Spell
     features:
-      Signature Spells: Choose two 3rd-level wizard spells from your spellbook. They are always prepared and do not count against your prepared spells, and you cast each once at 3rd level without spending a slot. They come back after a short or long rest.
+      Signature Spells: Two 3rd-level wizard spells from your spellbook are your signature spells. They are always prepared and do not count against your prepared spells, and you cast each once at 3rd level without spending a slot. They come back after a short or long rest.

@@ -33,8 +33,25 @@ public class ElfTests
         elf.Choose(subrace, rules.Layer("High Elf"));
 
         elf.Sheet["Intelligence"].Should().Be(16, "15 + 1");
-        elf.FeatureNames().Should().Contain(["Elf Weapon Training", "Cantrip", "Extra Language"]);
+        elf.FeatureNames().Should().Contain(["Elf Weapon Training", "Cantrip"]);
+        elf.OpenChoices.Select(choice => choice.Name).Should().Contain("Extra Language", "the picked language says itself what the elf speaks");
         elf.Sheet.Explain("Intelligence").Last().Source.Should().Be("Elf: High Elf");
+    }
+
+    // The cantrip is cast with Intelligence, whatever the class casts with: a fighter has no spell save DC of its own.
+    [Test]
+    public void HighElfCastsItsCantripWithIntelligence()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var elf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
+        elf.Set("Intelligence", 15);
+        elf.Add(rules.Layer("Elf"));
+
+        elf.Choose(elf.ChoiceNamed("Subrace"), rules.Layer("High Elf"));
+
+        elf.Sheet["HighElfSpellSaveDC"].Should().Be(13, "8 + 2 proficiency + 3 Intelligence");
+        elf.Sheet["HighElfSpellAttack"].Should().Be(5, "2 proficiency + 3 Intelligence");
+        elf.DescriptionOf("Cantrip").Should().EndWith("Its spell save DC is 13 and its spell attack bonus is 5.");
     }
 
     [Test]

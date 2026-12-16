@@ -1,0 +1,22 @@
+# The Orc of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# What it wears and wields are layers of its character file: hide armor, a greataxe and a javelin.
+name: Orc
+brings: [Medium, Intimidation Proficiency]
+about:
+  Type: Medium humanoid (orc)
+  Alignment: chaotic evil
+  Languages: Common, Orc
+sheet:
+  Monsters: 1
+  CR: 0.5
+  HitDice: 2
+  Strength: 16
+  Dexterity: 12
+  Constitution: 16
+  Intelligence: 7
+  Wisdom: 11
+  Charisma: 10
+  Speed: 30
+  Darkvision: 60
+features:
+  Aggressive: As a bonus action it moves up to its speed toward a hostile creature it can see.

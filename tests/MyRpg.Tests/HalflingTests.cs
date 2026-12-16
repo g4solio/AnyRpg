@@ -15,7 +15,7 @@ public class HalflingTests
         halfling.Sheet["Speed"].Should().Be(25);
         halfling.Sheet["Darkvision"].Should().Be(0, "a halfling does not see in the dark");
         halfling.FeatureNames().Should().Contain(["Lucky", "Brave", "Halfling Nimbleness"]);
-        halfling.DescriptionOf("Size").Should().Be("Your size is Small.");
+        halfling.Sheet.About["Halfling"]["Size"].Should().StartWith("Small");
     }
 
     [Test]

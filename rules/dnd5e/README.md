@@ -9,23 +9,41 @@ The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International
 available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## What is here
-- `base.yml`: the values every character has (abilities, saves, skills, AC, HP), and the checks every character has to keep: no ability score above 20 (24 for the Strength and Constitution of a Barbarian 20), no more than one first class, one race and one background. It asks the player for the first class of the character.
+- `base.yml`: the values every character has (abilities, saves, plain ability checks, skills, passive scores, AC, HP, what it can carry, experience points),
+  and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (24 for the Strength and Constitution of a Barbarian 20),
+  no more than one first class, one race and one background, and no more than six levels of exhaustion.
+  It asks the player for the first class of the character, and brings `Weapon Attacks`, `Equipment`, `Hit Dice`, `Experience` and `Exhaustion`.
 - `skills.yml`: proficiency in each skill, as layers a choice can offer. They share the group `Skill Proficiency`.
   Then expertise in each skill, in the group `Skill Expertise`. An expertise requires the proficiency in its skill: without it, the sheet lists it with the failed checks.
-  Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency.
+  Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency,
+  plain or with a skill.
 - `abilities.yml`: one point more in each ability score, as layers a choice can take more than once. They share the group `Ability Increase`.
 - `feats.yml`: Grappler, the one feat of the SRD, in the group `Feat`. A class offers it in place of an Ability Score Improvement.
-  It needs Strength 13 or higher: without it, the sheet lists it with the failed checks.
+  It needs Strength 13 or higher: without it, the sheet lists it with the failed checks, and leaves out its feature until the Strength is back.
+  Feats are an optional rule: a table that plays without them adds `No Feats`, which checks that `Feats` is 0. Each feat adds 1 to it.
+- `conditions.yml`: the fourteen conditions, `Blinded` to `Unconscious`, in the group `Condition`. Each is a layer the character has while it lasts, like `Raging`.
+  Those that hold the character in place put `Speed` at 0, and `Paralyzed`, `Petrified`, `Stunned` and `Unconscious` bring `Incapacitated`.
+  `Unconscious` does not bring `Prone`, which lasts after the character wakes up: the player adds `Prone` with it.
+  Also `Exhaustion`, whose six levels follow `ExhaustionLevel`, and `Inspiration`, which a character has or not.
+- `hit-dice.yml`: the hit dice, one for each level, and what a short and a long rest do with them. The base rules bring it, and each of its parts joins with the first level of a class, with the size of its dice.
+- `experience.yml`: the experience points each character level needs, in `XPForLevel`. Its levels follow `Level`, and the base rules bring it.
+  Also `Levels by Experience`, for a table that gives levels for experience points: it checks that `XP` reaches `XPForLevel`.
+- `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`, but Deep Speech, which is not written.
+  Each is named with `Language`, like `Halfling Language`, since `Halfling` is a race.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
+  Its level 7 brings `Evasion`, the layer the Rogue brings and the Hunter can pick too, and its level 18 astral projection, which Empty Body casts with ki.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
 - `classes/fighter.yml`: the Fighter, levels 1 to 20, and `Fighter as first class`.
 - `classes/champion.yml`: the Fighter's martial archetype. It is in the group `Martial Archetype`, and its parts join with Fighter 3, 7, 10, 15 and 18.
-- `classes/wizard.yml`: the Wizard, levels 1 to 20, and `Wizard as first class`. Its spellcasting is numbers: cantrips known, spells prepared, save DC and attack bonus. Its levels count in `CasterLevel`, and its first level brings `Spell Slots` and asks for the cantrips and the spells prepared.
+- `classes/wizard.yml`: the Wizard, levels 1 to 20, and `Wizard as first class`. Its spellcasting is numbers: cantrips known, spells prepared, save DC and attack bonus, and the levels of the slots Arcane Recovery gets back. Its levels count in `CasterLevel`, and its first level brings `Spell Slots` and asks for the cantrips and the spells prepared. Its level 20 asks for the two signature spells.
 - `classes/school-of-evocation.yml`: the Wizard's arcane tradition. It is in the group `Arcane Tradition`, and its parts join with Wizard 2, 6, 10 and 14.
 - `classes/barbarian.yml`: the Barbarian, levels 1 to 20, and `Barbarian as first class`.
   Also `Raging`, the layer a barbarian has while a rage lasts. It requires `Barbarian 1`: without it, the sheet lists it with the failed checks.
 - `classes/path-of-the-berserker.yml`: the Barbarian's primal path. It is in the group `Primal Path`, and its parts join with Barbarian 3, 6, 10 and 14.
+  Also `Frenzied`, the layer a berserker has while a frenzy lasts. It requires `Raging` and `Path of the Berserker`.
 - `classes/rogue.yml`: the Rogue, levels 1 to 20, and `Rogue as first class`. Also `Thieves' Tools Expertise`, which the Rogue's Expertise offers next to the skills.
+  Like the expertise in a skill, it requires the proficiency, `Thieves' Tools Proficiency`, which `Rogue 1` brings.
+  Its levels 5 and 7 bring `Uncanny Dodge` and `Evasion`, the layers the Hunter can pick too.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
 - `classes/bard.yml`: the Bard, levels 1 to 20, and `Bard as first class`. It casts like the Wizard: its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
 - `classes/college-of-lore.yml`: the Bard's college. It is in the group `Bard College`, and its parts join with Bard 3, 6 and 14.
@@ -33,18 +51,32 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/life-domain.yml`: the Cleric's divine domain. It is in the group `Divine Domain`, and its parts join with Cleric 1, 2, 3, 5, 6, 7, 8, 9, 14 and 17.
   Those of Cleric 1, 3, 5, 7 and 9 bring its domain spells, two of each spell level from 1st to 5th, which the cleric always has prepared.
 - `classes/druid.yml`: the Druid, levels 1 to 20, and `Druid as first class`. It casts like the Wizard.
-- `classes/circle-of-the-land.yml`: the Druid's circle. It is in the group `Druid Circle`, and its parts join with Druid 2, 3, 6, 10 and 14.
+- `classes/circle-of-the-land.yml`: the Druid's circle. It is in the group `Druid Circle`, and its parts join with Druid 2, 6, 10 and 14.
+  It asks for its land as soon as it is picked, at Druid 2. The seven lands, `Arctic Land` to `Swamp Land`, are in the group `Land`, and each brings its circle spells
+  with Druid 3, 5, 7 and 9, two of each spell level from 2nd to 5th, which the druid always has prepared.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
 - `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
+  Its proficiencies are those of Paladin 1, which a paladin taken as a later class has too; only the first class adds heavy armor.
 - `classes/oath-of-devotion.yml`: the Paladin's sacred oath. It is in the group `Sacred Oath`, and its parts join with Paladin 3, 5, 7, 9, 13, 15, 17 and 20.
   Those of Paladin 3, 5, 9, 13 and 17 bring its oath spells, two of each spell level from 1st to 5th, which the paladin always has prepared.
+  Its five tenets are facts about it, with `about`.
+  Also `Sacred Weapon`, the layer a paladin of devotion has while its weapon is sacred. It requires `Oath of Devotion`: without it, the sheet lists it with the failed checks.
 - `classes/ranger.yml`: the Ranger, levels 1 to 20, and `Ranger as first class`. It casts from level 2, like the Paladin.
+  Ranger 1 asks a ranger taken as a later class for one skill of its list.
+  Also the fourteen favored enemies and the seven favored terrains, in the groups `Favored Enemy` and `Favored Terrain`,
+  and `Camouflaged`, the layer a ranger has while it hides in plain sight. It requires `Ranger 10`.
 - `classes/hunter.yml`: the Ranger's archetype. It is in the group `Ranger Archetype`, and its parts join with Ranger 3, 7, 11 and 15. Each part asks for one of the options in the file, which are in the groups `Hunter's Prey`, `Defensive Tactics`, `Multiattack` and `Superior Hunter's Defense`.
-- `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`. Its levels 11, 13, 15 and 17 each ask for the spell of an arcanum.
+- `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`.
+  Its level 2 asks for the eldritch invocations, and its levels 11, 13, 15 and 17 each ask for the spell of an arcanum.
+  Its first level brings `Pact Magic`, whose part joins once another class brings `Spell Slots`: either kind of slot then casts the spells of both.
   Also the three pact boons, in the group `Pact Boon`. The Pact of the Chain brings find familiar.
+  Also `Pact Weapon`, the layer a warlock of the Pact of the Blade has while its pact weapon is in hand. It requires `Pact of the Blade`.
+  Also the 32 eldritch invocations, in the group `Eldritch Invocation`. One with a prerequisite requires it: a warlock level, like `Warlock 5`,
+  a pact boon, or `Eldritch Blast`. Without it, the sheet lists it with the failed checks.
 - `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 3, 5, 6, 7, 9, 10 and 14.
   Those of Warlock 1, 3, 5, 7 and 9 add its expanded spells to `Warlock Spell List`, two of each spell level from 1st to 5th.
+  That of Warlock 10 asks for the type of damage Fiendish Resilience resists: one of the thirteen in the group `Fiendish Resilience`.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
 - `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
@@ -52,22 +84,66 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `spells/2nd-level.yml` to `spells/9th-level.yml`: the 246 spells of levels 2 to 9, one file a level, of 54, 42, 31, 37, 31, 20, 16 and 15 spells.
   Each is in the groups of the class lists it is on, `2nd-Level Bard Spell` to `9th-Level Wizard Spell`, and says the same facts as a spell of level 1.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
-- `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other; it asks for its subrace with a choice.
-- `races/elf.yml`: the Elf and its subrace, the High Elf.
+- `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other: it brings its languages,
+  says its age, alignment and size with `about`, and asks for its subrace with a choice.
+  A subrace requires its race: without it, the sheet lists it with the failed checks. The Dwarf also asks for its tool.
+- `races/elf.yml`: the Elf and its subrace, the High Elf. The High Elf casts its cantrip with Intelligence, and picks one more language.
 - `races/halfling.yml`: the Halfling and its subrace, the Lightfoot.
-- `races/human.yml`: the Human, with no subrace.
-- `races/dragonborn.yml`: the Dragonborn, and the ten draconic ancestries it picks from in place of a subrace. They share the group `Draconic Ancestry`.
-- `races/gnome.yml`: the Gnome and its subrace, the Rock Gnome.
-- `races/half-elf.yml`: the Half-Elf, with no subrace, and the five abilities it picks two of for one point more. They share the group `Half-Elf Ability Increase`.
+- `races/human.yml`: the Human, with no subrace. It picks one more language.
+- `races/dragonborn.yml`: the Dragonborn, and the ten draconic ancestries it picks from in place of a subrace. They share the group `Draconic Ancestry`, and each requires the Dragonborn.
+- `races/gnome.yml`: the Gnome and its subrace, the Rock Gnome. Its tinker's tools come with it.
+- `races/half-elf.yml`: the Half-Elf, with no subrace, and the five abilities it picks two of for one point more. They share the group `Half-Elf Ability Increase`,
+  and each requires the Half-Elf. It picks one more language.
 - `races/half-orc.yml`: the Half-Orc, with no subrace. Its Intimidation comes with it, like the Perception of the Elf.
 - `races/tiefling.yml`: the Tiefling, with no subrace. Its thaumaturgy comes with it.
 - `backgrounds/acolyte.yml`: the Acolyte, the one background of the SRD. A background is a layer like a race, and its two skills come with it.
-- `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside.
-- `equipment/weapons.yml`: the 37 weapons, in the groups `Simple Weapon` and `Martial Weapon`. Each is a layer the character has while it wields it:
-  it says its properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
-  Also `Weapon Attacks`, which the base rules bring: what each kind of weapon adds to its attack and damage, and the unarmed strike.
+  It asks for two languages, and says its equipment and the ideals the rules suggest with `about`.
+- `equipment/equipment.yml`: `Equipment`, which the base rules bring: the proficiency with each kind of armor, the coins,
+  and the checks every character has to keep: no more than one suit of armor, two hands in use, one mount and one lifestyle.
+- `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside,
+  and the groups `Light Armor`, `Medium Armor` and `Heavy Armor`. Each says with `about` what it costs and weighs, and how long it takes to put on and take off.
+  Worn without proficiency, it says what that costs. Also the layers `Light Armor Proficiency` to `Shield Proficiency`, which the classes bring.
+- `equipment/weapons.yml`: the 37 weapons, in the groups `Simple Weapon` and `Martial Weapon`, and `Simple Melee Weapon` to `Martial Ranged Weapon`. Each is a layer the character has while it wields it:
+  it says its cost, weight and properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
+  A melee weapon that can be thrown has a line for that, a light melee weapon one for the bonus attack while another is held,
+  and a heavy weapon says it is too heavy for a Small creature.
+  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage, and the unarmed strike.
+  And `Improvised Weapon`, for anything else wielded, and `Silvered Weapon`, added next to the weapon that is silvered.
+- `equipment/adventuring-gear.yml`: the adventuring gear, with the spellcasting focuses, the component pouch and the spellbook: 94 layers in the group `Adventuring Gear`.
+  Of its table, only the ammunition and the potion of healing, a magic item, are not here.
+  Each is a layer the character has while it carries it, and stacks. Each says what it costs and weighs with `about`, and what the character does with it in a feature.
+  The focuses are in the groups `Arcane Focus`, `Druidic Focus` and `Holy Symbol` too.
+- `equipment/tools.yml`: the 35 tools, in the group `Tool`, and `Artisan's Tools`, `Gaming Set` or `Musical Instrument`. Each stacks, and says what proficiency adds with it.
+  A musical instrument says too that a bard casts through it, as through a spellcasting focus.
+  Also the proficiency with each tool and with the vehicles of land and of water, in the group `Tool Proficiency`: `Thieves' Tools Proficiency`, `Land Vehicles Proficiency`, and so on.
+  The classes and the races bring them, and the Dwarf's choice of a tool offers three of them.
+  The Bard's choices offer the group `Musical Instrument Proficiency`, and the Monk's that group and `Artisan's Tools Proficiency`.
+- `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
+  The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency adds to control them.
+- `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
+- `equipment/magic-items.yml`: 30 magic items, those that do the most to a sheet or do it in an odd way:
+  the belts and the potions of giant strength, the amulet of health, the gauntlets of ogre power and the headband of intellect,
+  the manuals of bodily health and of gainful exercise, the ring and the cloak of protection, the bracers of defense, the stone of good luck,
+  the ioun stones of mastery and of protection, the boots of striding and springing, the goggles of night, the robe of the archmagi,
+  the staff of power, the wands of the war mage and of magic missiles, the ring of three wishes, the bag of holding,
+  the weapons, armors and shields +1, +2 and +3, the mithral armor, the armor of vulnerability, the berserker axe,
+  the defender, the flame tongue, the holy avenger and the vorpal sword.
+  An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `Attunement: No more than three attuned items`.
+  One that only a paladin can attune to requires `Paladin 1`. One for a spellcaster brings `Spellcasting Items`, which tells who casts,
+  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts, and of the cantrip of a high elf: the item checks who can attune to it.
+  A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
+- `monsters/monster.yml`: `Monster`, the base layer of a monster, in place of `Base`. It has the abilities, the saves, the skills and the armor class of a character,
+  with a proficiency bonus that follows the challenge rating and hit points that follow the hit dice, and it is proficient with every weapon and armor, and the shield.
+  It does not bring `Equipment`: a stat block lists all its weapons at once, so no check holds its hands to two, and it has no coins.
+  Also the six sizes, `Tiny` to `Gargantuan`, which give the die of the hit dice, and `Experience Points`, whose levels follow the challenge rating.
+- `monsters/`: 22 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
+  the owlbear, the gelatinous cube, the mimic, the werewolf, the troll, the medusa, the hydra, the vampire, the adult and the ancient red dragon,
+  the pit fiend, the lich, the kraken and the tarrasque. A monster is a layer that gives its numbers and brings its size and its skills.
+  Its traits and actions are features, with formulas for their attacks and their DCs.
+  The mimic, the werewolf and the vampire have a layer for each of their other forms, like `Werewolf in Wolf Form`, which requires the monster.
+  `shadow.yml` also holds `Strength Drained`, what the touch of a shadow leaves on a creature it hits.
 
 ## Making a character
 - Start from the layer `Base`. The player types in the six ability scores:
@@ -78,13 +154,34 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Fighter 3: Requires Fighter 2`.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
+- Add the gear and the tools the character carries, like `Backpack` or `Thieves' Tools`, once for each it carries.
+  Add a mount while the character rides it, a vehicle while it drives or steers it, and the lifestyle it lives.
+- The player types in the coins too: `CP`, `SP`, `EP`, `GP` and `PP`.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
+  A berserker who goes into a frenzy as the rage starts adds `Frenzied` too, and takes it off with `Raging`: then it has one more level of exhaustion to type in.
+- Add `Sacred Weapon` when a paladin of devotion makes the weapon it holds sacred, and take it off when that ends.
+- Add `Camouflaged` while a ranger of level 10 stays still in its camouflage, and take it off when it moves or acts.
+- Add `Pact Weapon` next to the weapon when a warlock of the Pact of the Blade makes its pact weapon appear, and take both off when it is gone.
+- Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
+  Add `Inspiration` when the GM gives it, and take it off when it is spent.
+- Add `Strength Drained` once for each point of Strength a shadow drains, and take them off when the character finishes a short or long rest.
+- Add a magic item while it does its work: worn, held or carried, as its text says, and attuned to, if it needs that.
+  A potion is on the character for the hour it lasts, and a manual for good once it is read. A second manual of one kind adds again.
+- Add `Flame Tongue Ablaze` while the flames of a flame tongue burn, and take it off when they go out.
+  Type in `DefenderToAC`, how much of the +3 of a defender goes to AC this turn.
+- Type in `XP`, the experience points the character has, and `ExhaustionLevel` while it is exhausted.
+- Write what the rules leave to the player under `about` in the character file: the alignment, the personality traits, the ideal, the bond and the flaw.
+- A table that plays without feats adds `No Feats` to its characters, and one that gives levels for experience points adds `Levels by Experience`.
 - Answer the choices the layers ask:
 
 | Choice | Asked by | Offers |
 |---|---|---|
 | First Class | `Base` | the group `First Class`: `Monk as first class`, `Fighter as first class`, and so on for each of the twelve classes |
 | Skills | each layer of the group `First Class` | two of the skills of that class; three for the Ranger, four for the Rogue, and any three for the Bard |
+| Musical Instruments | `Bard as first class` | three of the group `Musical Instrument Proficiency` |
+| Skill, Musical Instrument | `Bard 1`, when the Bard is not the first class | one of the group `Skill Proficiency`, and one of the group `Musical Instrument Proficiency` |
+| Tool or Instrument | `Monk as first class` | one of the groups `Artisan's Tools Proficiency` and `Musical Instrument Proficiency` |
+| Skill | `Ranger 1` and `Rogue 1`, when that class is not the first class | one of the skills of that class |
 | Subrace | `Dwarf` | the group `Dwarf Subrace`: `Hill Dwarf` |
 | Subrace | `Elf` | the group `Elf Subrace`: `High Elf` |
 | Subrace | `Halfling` | the group `Halfling Subrace`: `Lightfoot` |
@@ -93,13 +190,18 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Ability Score Increase | `Half-Elf` | two of the group `Half-Elf Ability Increase`, each once |
 | Skill Versatility | `Half-Elf` | two of the group `Skill Proficiency` |
 | Cantrip | `High Elf` | one of the group `Wizard Cantrip` |
+| Extra Language | `Human`, `Half-Elf` and `High Elf` | one of the group `Language` |
+| Tool Proficiency | `Dwarf` | `Smith's Tools Proficiency`, `Brewer's Supplies Proficiency` or `Mason's Tools Proficiency` |
+| Languages | `Acolyte` | two of the group `Language` |
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
 | Fighting Style | `Paladin 2` | `Defense`, `Dueling`, `Great Weapon Fighting` and `Protection`, each followed by `Fighting Style` |
 | Fighting Style | `Ranger 2` | `Archery`, `Defense`, `Dueling` and `Two-Weapon`, each followed by `Fighting Style` |
+| Favored Enemy | `Ranger 1`, 6 and 14 | one of the group `Favored Enemy`: `Aberration Favored Enemy` to `Undead Favored Enemy`. `Humanoid Favored Enemy`, two races of humanoid, can be picked at each of the three |
+| Favored Terrain | `Ranger 1`, 6 and 10 | one of the group `Favored Terrain`: `Arctic Favored Terrain` to `Swamp Favored Terrain` |
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
 | Expertise | `Bard 3` and 10 | two of the group `Skill Expertise` |
 | Cantrips | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1` and `Wizard 1` | as many as the class knows, like `WizardCantrips`, of the group of the class, like `Wizard Cantrip` |
-| Spells | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1`, `Wizard 1`, `Paladin 2` and `Ranger 2` | as many as the class knows or prepares, like `BardSpellsKnown` and `WizardSpellsPrepared`, of the spell list of the class, like `Wizard Spell List`. The level that asks adds the group `1st-Level Wizard Spell` to it, and the level that gives the first slot of each higher spell level adds the group of that level: `Wizard 3` adds `2nd-Level Wizard Spell`, and so on up to `Wizard 17` and `9th-Level Wizard Spell`. The Paladin and the Ranger add 2nd to 5th level at levels 5, 9, 13 and 17, and the Warlock, by its pact slots, at levels 3, 5, 7 and 9. The Fiend adds its expanded spells to the warlock list. A wizard picks the spells it prepares, not its spellbook |
+| Spells | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1`, `Wizard 1`, `Paladin 2` and `Ranger 2` | as many as the class knows or prepares, like `BardSpellsKnown` and `WizardSpellsPrepared`, of the spell list of the class, like `Wizard Spell List`. The level that asks adds the group `1st-Level Wizard Spell` to it, and the level that gives the first slot of each higher spell level adds the group of that level: `Wizard 3` adds `2nd-Level Wizard Spell`, and so on up to `Wizard 17` and `9th-Level Wizard Spell`. The Paladin and the Ranger add 2nd to 5th level at levels 5, 9, 13 and 17, and the Warlock, by its pact slots, at levels 3, 5, 7 and 9. The Fiend adds its expanded spells to the warlock list. A wizard picks the spells it prepares, not its spellbook. A bard picks those it knows less those of Magical Secrets, `MagicalSecrets`, which are asked apart |
 | Monastic Tradition | `Monk 3` | the group `Monastic Tradition` |
 | Martial Archetype | `Fighter 3` | the group `Martial Archetype` |
 | Arcane Tradition | `Wizard 2` | the group `Arcane Tradition` |
@@ -113,49 +215,109 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Ranger Archetype | `Ranger 3` | the group `Ranger Archetype` |
 | Otherworldly Patron | `Warlock 1` | the group `Otherworldly Patron` |
 | Metamagic | `Sorcerer 3`, 10 and 17 | two of the group `Metamagic` at level 3, one more at each of the other two |
+| Eldritch Invocations | `Warlock 2` | as many as `WarlockInvocations` of the group `Eldritch Invocation` |
 | Pact Boon | `Warlock 3` | the group `Pact Boon` |
 | Mystic Arcanum | `Warlock 11`, 13, 15 and 17 | one of the group `6th-Level Warlock Spell` at level 11, `7th-Level Warlock Spell` at 13, `8th-Level Warlock Spell` at 15 and `9th-Level Warlock Spell` at 17 |
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
+| Rituals | `Book of Ancient Secrets` | two of the eleven spells of level 1 that are rituals, of any class |
+| Signature Spells | `Wizard 20` | two of the group `3rd-Level Wizard Spell`, which do not count against the spells prepared |
+| Magical Secrets | `Bard 10`, 14 and 18 | two of the group `Any Class Spell`: the cantrips, and the spells of every class list of a level the Bard table gives slots for, whatever another class casts. `Bard 1` adds the cantrips and the groups of level 1 of every class to it, and each bard level that adds to `Bard Spell List` adds the groups of its spell level |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
+| Weapon | `Weapon +1`, `Weapon +2` and `Weapon +3` | the groups `Simple Weapon` and `Martial Weapon` |
+| Armor | `Armor +1`, `Armor +2` and `Armor +3` | the group `Armor` |
+| Armor | `Mithral Armor` | the medium and heavy armors but `Hide Armor`: `Chain Shirt` to `Plate Armor` |
+| Sword | `Defender`, `Flame Tongue` and `Holy Avenger` | `Greatsword`, `Longsword`, `Rapier`, `Scimitar` and `Shortsword` |
+| Sword | `Vorpal Sword` | the swords that slash: `Greatsword`, `Longsword` and `Scimitar` |
+| Axe | `Berserker Axe` | `Battleaxe`, `Greataxe` and `Handaxe` |
+| Resisted Damage | `Armor of Vulnerability` | `Armor of Vulnerability against Bludgeoning`, `against Piercing` and `against Slashing` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
+| Additional Magical Secrets | `College of Lore with Bard 6` | two of the group `Any Class Spell`, on top of the spells the bard knows |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
+| Land | `Circle of the Land` | the group `Land`: `Arctic Land`, `Coast Land`, `Desert Land`, `Forest Land`, `Grassland Land`, `Mountain Land` and `Swamp Land` |
+| Fiendish Resilience | `The Fiend with Warlock 10` | the group `Fiendish Resilience`: `Fiendish Resilience to Acid` to `Fiendish Resilience to Thunder`. The player answers again after a rest to change the type |
 | Hunter's Prey, Defensive Tactics, Multiattack, Superior Hunter's Defense | `Hunter with Ranger 3`, 7, 11 and 15 | the group of the same name |
+
+## Making a monster
+- Start from the layer `Monster`, and add the layer of the monster, like `Goblin`. It gives the six scores: the player types in none.
+  `characters/dnd5e/monsters` holds a file for each monster, as its stat block gives it.
+- Add the armor and the weapons its stat block names, like `Leather Armor`, `Shield`, `Scimitar` and `Shortbow` for the goblin.
+- Add a form while the monster has it, and take it off again. A form requires its monster, and a monster has one form at a time:
+
+| Form | Of | What changes |
+|---|---|---|
+| `Mimic in Object Form` | `Mimic` | Adhesive and False Appearance |
+| `Werewolf in Hybrid Form` | `Werewolf` | AC 12, the bite and the claws; take `Spear` off |
+| `Werewolf in Wolf Form` | `Werewolf` | AC 12, speed 40, the bite; take `Spear` off |
+| `Vampire in Bat Form` | `Vampire` | speed 5 and fly 30; no multiattack and no unarmed strike |
+| `Vampire in Mist Form` | `Vampire` | speed 0 and fly 20; no action, not even a legendary one |
+
+- For the hydra, type in `HeadsGrown`: the heads it grew, less those it lost. One lost and two grown back is 1.
+  With no head left, the sheet lists `Hydra: The hydra dies with its last head` with the failed checks.
 
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
-  `StrengthMaximum` and `ConstitutionMaximum`: the highest those two can go, 20 until the Barbarian's Primal Champion raises them to 24.
-  The checks keep their names, `Strength is at most 20` and `Constitution is at most 20`, whatever the maximum.
+  `StrengthMaximum` to `CharismaMaximum`: the highest each score can go, 20 until something raises it.
+  The Barbarian's Primal Champion raises those of Strength and Constitution to 24. An item that sets a score above 20 raises the maximum of that score too:
+  a belt or a potion of giant strength raises the highest Strength to its score, and a manual raises the highest of its score by 2.
+  The checks keep their names, like `Strength is at most 20`, whatever the maximum.
+- The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
 - `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
   `Proficiency` follows `Level`.
 - The saving throws `StrengthSave` to `CharismaSave`, with `StrengthSaveProficiency` to `CharismaSaveProficiency`: 0 not proficient, 1 proficient.
 - The skills `Acrobatics` to `Survival`, with `AcrobaticsProficiency` to `SurvivalProficiency`: 0 none, 1 proficient, 2 expertise.
   A skill of two words is one name: `AnimalHandling`, `SleightOfHand`. A layer of `Skill Expertise` gives the 2.
 - `AC`, worked out from `ArmorBase` as [Replacing a formula](../../docs/rule-files.md#replacing-a-formula) shows.
-  `HP`, `Speed`, `Darkvision`, `Initiative`, `PassivePerception`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit.
+  `HP`, `Speed`, `Darkvision`, `Initiative`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit.
+- The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill.
+- `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
+- `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
+  `ExhaustionLevel`, typed in too: 0 for a character who is not exhausted, up to 6.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
-  `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races` and `Backgrounds` count the classes, the first classes, the races and the backgrounds.
-- `Weapons` counts the weapons wielded. `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
+  `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
+  `Small` is 1 for a Small creature. `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
+  and `Hands` the hands the weapons and the shield take.
+- `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
+  `BarbarianIsFirstClass`, `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
+  These start at 0 with the first level of their class.
+- `LightArmorProficiency`, `MediumArmorProficiency`, `HeavyArmorProficiency` and `ShieldProficiency`: 0 not proficient, 1 proficient.
+- For each tool its name and `Proficiency`, without spaces or apostrophes, like `ThievesToolsProficiency` and `PanFluteProficiency`: 0 none, 1 proficient, 2 expertise.
+  `LandVehiclesProficiency` and `WaterVehiclesProficiency` the same.
+- `CP`, `SP`, `EP`, `GP` and `PP`: the coins, as typed in.
+- `Weapons` counts the weapons wielded, `MonkWeapons` the monk weapons among them, and `LightMeleeWeapons` the light melee weapons.
+  `MeleeWeaponInTwoHands` is 1 while a melee weapon can be held in two hands: a two-handed one, or a versatile one held alone, without a shield.
+  `SimpleWeaponProficiency`, `MartialWeaponProficiency`, `MartialMeleeProficiency`, and for each weapon its name and `Proficiency`,
   like `LongswordProficiency` and `HandCrossbowProficiency`: 0 not proficient, 1 proficient. A weapon's own starts at that of its kind.
 - What a weapon adds to its attack and its damage before the proficiency bonus, by kind: `MeleeAttack` and `MeleeDamage`,
   `FinesseAttack` and `FinesseDamage`, `RangedAttack` and `RangedDamage`, and `MonkWeaponAttack` and `MonkWeaponDamage`, which the unarmed strike uses too.
   A finesse weapon takes those of a melee weapon where Strength is the better ability, else the Dexterity modifier,
   and a monk weapon those of a finesse weapon with Martial Arts, else those of a melee weapon: the attack and the damage use one ability.
-  `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee weapon or an unarmed strike whose attack uses Strength.
-  `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield, else 0.
+  The layer `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee attack, with a weapon or unarmed, that uses Strength.
+  `Sacred Weapon` adds `SacredWeaponBonus` to the attack of every kind while one weapon is wielded, so it is on the line of that weapon.
+  The unarmed strike of anybody without Martial Arts is no weapon: it attacks with `StrengthMod` alone.
+  `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield,
+  and with monk weapons only, else 0.
   `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
+  A melee weapon thrown reads `ThrownAttack` and `ThrownDamage`, `ThrownFinesseAttack` and `ThrownFinesseDamage`, or `ThrownMonkWeaponAttack` and `ThrownMonkWeaponDamage`:
+  the ability of its melee kind, without the rage, and its line adds `OneHandedDamage` as in melee.
+  The bonus attack with a second light weapon reads `BonusAttackFinesseDamage` or `BonusAttackMonkWeaponDamage`: the damage of its kind
+  without a positive ability modifier, unless `TwoWeaponFighting` is 1, which the Two-Weapon Fighting style gives.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
   `RageUses`, `RageDamage`, `BrutalCriticalDice`, `IntimidatingPresenceDC` and `SneakAttackDice`,
   `BardicInspirationDie`, `BardicInspirationUses`, `SongOfRestDie`, `JackOfAllTrades`, `HalfProficiency` (the better of `JackOfAllTrades` and `RemarkableAthlete`),
-  `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `SorceryPoints`,
-  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`,
-  `FavoredEnemies` and `FavoredTerrains`.
+  `MagicalSecrets` (how many of the spells a bard knows come from Magical Secrets),
+  `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `PreserveLifeHealing`,
+  `WildShapeUses`, `WildShapeHours`, `WildShapeMaxCR` (0.25 is the challenge rating 1/4), `NaturalRecoveryLevels`, `SorceryPoints`,
+  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses` and `SacredWeaponBonus`.
+  Also `ArcaneRecoveryLevels`, the combined level of the slots Arcane Recovery gets back,
+  and `PactWeaponAttacks`, the attacks of the Attack action with the pact weapon: `Pact Weapon` raises `Attacks` to it.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
   A value named `Die` is the sides of one die: `BardicInspirationDie` 8 is a d8, like `MartialArtsDie`.
-- What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon.
+- What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon,
+  and `HighElfSpellSaveDC` and `HighElfSpellAttack`, for the cantrip of the High Elf.
 - What a character casts with: `CasterLevel`, its levels in the classes that cast, and `SpellSlots1` to `SpellSlots9`,
   the slots of each spell level, which follow it. They belong to no class by name.
   The Bard, the Cleric, the Druid, the Sorcerer and the Wizard count every level in `CasterLevel`.
@@ -168,53 +330,116 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Such a value is not on the sheet before the level that gives it, and who casts no spells has none of them.
 - `CantripDice`: how many dice the damage of a cantrip rolls, and how many beams an eldritch blast has:
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
+- What the magic items count, read and add: `Attunements` counts the items the character is attuned to.
+  `Spellcaster` is 1 for who can cast a spell with a class, from the level where that class casts, or with a race, like the high elf and the tiefling.
+  `SorcererWarlockOrWizard` is 1 for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
+  `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts, and of the cantrip of a high elf.
+  `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. Only a character with such an item has these values.
+- What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
+  of experience points, which `Experience Points` follows, and `XP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
+  `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other.
+  A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks. The lich's spellcaster level is its `CasterLevel` and its `Level`.
+  A form raises its flag to 1 while the monster has it: `HybridForm` and `WolfForm` of the werewolf, `BatForm` and `MistForm` of the vampire.
+  The hydra has `Heads`, five and the `HeadsGrown` typed in.
 
 ## Not modelled yet
-- The rest of the SRD, like adventuring gear, tools and the other equipment that is neither armor nor a weapon, and the magic items.
-- A feat whose prerequisite is lost, like Grappler below Strength 13: the sheet lists the failed check and still lists the feat's feature,
-  where the rules say the feat cannot be used until the prerequisite is back.
-- The invocations of a warlock: how many it knows is a number, and which ones is not on the sheet.
-  The same holds for the circle spells of a druid of the land, which depend on the land it chooses,
-  for the spells of any level, cantrips too, that a bard learns with Magical Secrets,
-  for the spells a wizard chooses for Spell Mastery and Signature Spells,
-  and for what a ranger and a druid of the land choose in words: favored enemies, favored terrains, the land.
-  The choice of spells of a bard asks for every spell it knows from the bard list, those of Magical Secrets too.
-- A warlock with another class that casts: the rules let it spend either kind of slot on the spells of both. The sheet has the two kinds apart.
+- The rest of the SRD, like the magic items that are not in `equipment/magic-items.yml`, and the monsters other than the 22 of `monsters/`.
+- A magic item on a character who cannot attune to it, like a holy avenger on a fighter or a fourth attuned item:
+  the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
+- Use Magic Device of a thief of level 13, which ignores the class an item asks for: the sheet still lists `Holy Avenger: Requires Paladin 1`,
+  and the failed check of the robe of the archmagi and the staff of power.
+- A barbarian of level 20 who reads a manual of gainful exercise or of bodily health: the highest of that score stays 24,
+  so a score the manual takes above 24 fails `Strength is at most 20` or `Constitution is at most 20`.
+  The rules raise the highest to 26 when the manual is read after level 20.
+- The two spells a wizard masters with Spell Mastery: which ones is not on the sheet.
+- The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
+  as if every one were in the book.
+- An eldritch invocation without its prerequisite: the choice of `Warlock 2` offers all 32, where the rules let a warlock learn only those whose prerequisites it meets.
+  One picked without them still gives what it gives, like the second attack of Thirsting Blade, and the sheet lists the failed check.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
 - Channel Divinity of a cleric who is a paladin too: the uses do not add up, as the rules say, and the sheet lists the feature once for each class.
-- Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc and the two skills of an acolyte come with them,
+- Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc, the two skills of an acolyte
+  and the Deception and Persuasion of the invocation Beguiling Influence come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
   The rules let them take any skill instead.
-- A cantrip or a spell twice: a character has each once. The same one picked for a second class, for the Pact of the Tome or for Mystic Arcanum, is refused,
-  and so is thaumaturgy for a tiefling, who has it already, or a spell that a domain, an oath or the Pact of the Chain brings. The player picks another.
+- A cantrip or a spell twice: a character has each once. The same one picked for a second class, for the Pact of the Tome, the Book of Ancient Secrets, Mystic Arcanum or Magical Secrets, is refused,
+  and so is thaumaturgy for a tiefling, who has it already, or a spell that a domain, a land, an oath or the Pact of the Chain brings. The player picks another.
   A spell picked before the layer that brings it came opens its choice again.
-  A spell that both the Life Domain and the Oath of Devotion bring, like lesser restoration, comes once.
+  A spell that two of them bring, like lesser restoration of the Life Domain and of the Oath of Devotion, comes once.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
+- Magical Secrets and Additional Magical Secrets offer what the bard can cast now: answered again at a higher bard level,
+  they can take a spell of a higher level, from any class. The rules keep a spell of a level the bard could cast when it learned it,
+  and let a bard swap a spell it knows only for one of the bard list.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
-- Advantage and disadvantage on rolls, resistance to damage, and the Small size of the Halfling and the Gnome: only described in words.
+- Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0,
+  and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
+  An armor worn without proficiency does not stop the spells of the sheet either.
+  The resistances, immunities and vulnerabilities of a monster are facts, with `about`.
+- Size: it is a fact of the race, under `about`, and a layer of a monster, `Tiny` to `Gargantuan`, which gives the die of its hit dice.
+  The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
+- Halving a value: exhaustion of level 2 halves the speed, and of level 4 the hit point maximum. No operation halves a value,
+  so the sheet keeps the whole numbers and the features say to halve them. Level 5 does put the speed at 0.
+- What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
+  The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
-- What holds only in a rage, like Relentless Rage, Frenzy and Mindless Rage, is listed whether the barbarian rages or not.
-  The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
+- The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
 - A raging barbarian with more Dexterity than Strength: a finesse weapon, and a monk weapon with Martial Arts, use Dexterity on the sheet,
   without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
+- Wild Shape: nothing on the sheet changes in the shape of a beast, where the rules give the druid the Strength, Dexterity, Constitution,
+  hit points and speeds of the beast, and no spells until level 18.
+  At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
-  as does the Draconic Resilience of a sorcerer, so the better one counts.
-- Proficiencies that are not numbers: armor, tools, instruments and languages are only described in words.
-- Great Weapon Fighting, Protection and Two-Weapon Fighting: only described in words.
-- The bonus attack with a second light weapon: the sheet lists each weapon with its ability modifier on the damage,
-  which that attack adds only with Two-Weapon Fighting, or when it is negative.
-- Hands: nothing checks how many weapons and shields a character holds, or that a two-handed weapon leaves no hand for a shield.
-  The lance counts as held in one hand, as it is when mounted.
-- The properties of a weapon other than the ability it uses and the hands it takes, like range, reach and ammunition: only described in words, with `about`.
-- A thrown weapon has one line, its melee one, which adds the damage of a rage. Thrown, it makes a ranged attack, which a rage adds nothing to.
-- A monk who wields a weapon that is no monk weapon: the rules take Martial Arts away, and the sheet does not. Armor or a shield does take it away.
-- Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
-- Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.
-- Things carried but not worn or wielded: only what is worn or wielded is a layer of the character.
-- Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.
-- Multiclassing: what a class gives only when it is not the first one, like the armor, the skill or the tools of its shorter list of proficiencies.
-  Its weapons follow the rules: the Barbarian, the Fighter, the Monk, the Paladin, the Ranger and the Warlock bring theirs with their first level,
-  the other classes only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
+  so the better one counts.
+- Languages are layers, and what a language lets the character do is only described in words.
+- The permission of the GM for an exotic language: a choice of a language offers all sixteen alike.
+  The groups `Standard Language` and `Exotic Language` tell them apart.
+- A custom background, with another feature, any two skills and any two tools or languages: only the Acolyte is here, as the SRD gives it.
+- Great Weapon Fighting and Protection: only described in words. Each is listed while its weapon or its shield is held.
+- The bonus attack with a second light weapon that is thrown: the sheet has the bonus attack in melee only.
+- Gear, a tool or a focus held in a hand takes none on the sheet: only the weapons and the shield count in `Hands`.
+- The properties of a weapon other than the ability it uses, the hands it takes, light, thrown and heavy, like range, reach, loading and ammunition: only described in words, with `about`.
+  So is what an improvised weapon is like: the player adds the weapon of the table it is like instead, if the DM says so.
+- Which weapon is the pact weapon of a warlock with the Pact of the Blade: while `Pact Weapon` is on, every melee weapon the character wields counts as proficient,
+  and Thirsting Blade raises `Attacks`, which counts for any weapon.
+- Sacred Weapon with a weapon in each hand: the sheet cannot tell which one is sacred, so neither line adds the bonus, and the feature says it.
+  A monk who holds the sacred weapon gets the bonus on the unarmed strike of Martial Arts too.
+- Improved Divine Smite: its 1d8 radiant damage is only described in words, not on the lines of the melee weapons.
+- Which two races of humanoid a ranger chooses as a favored enemy, and the language each favored enemy teaches it: only in words.
+- Climbing and jumping: no value says how fast a character climbs or how far it jumps, so Second-Story Work of the Thief says in words what it changes.
+- An armor or a weapon carried but not worn or wielded: it is a layer only while it is in use, so the sheet does not have the one in the pack.
+- Many copies of one item: the player adds an item once for each, so ammunition, and the equipment packs that hold many items, are not there.
+- The weight carried: each item says its weight with `about`, and nothing adds them up or weighs them against `CarryingCapacity`.
+- The starting equipment of the classes and of the Acolyte: the player adds what the character takes. The Acolyte says its equipment with `about`.
+- A mount's own sheet, its armor class, hit points and attacks, and the barding it wears. The rider's sheet has what the mount costs and carries, and its speed, in words.
+- Trade goods, food, drink, lodging and services: the player pays for them, and they leave nothing on the sheet. A lifestyle is a layer.
+- The bonus of a magic weapon, like that of a weapon +1 or a holy avenger, and the damage it deals more, like the fire of a flame tongue:
+  only described in words, in a feature of the item. The line of the weapon does not add it.
+- Mithral armor: the armor picked still lists its Stealth Disadvantage, next to the feature of the mithral, which says that it does not hold.
+- The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
+  The rules keep it after the armor comes off, until remove curse or similar magic ends it.
+- The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
+- Magic items that the rule files cannot say yet:
+  the ioun stones of agility, fortitude, insight, intellect, leadership and strength, and the belt of dwarvenkind, which raise a score by 2 to a maximum of 20;
+  the boots and the potion of speed, which double the speed; and the deck of many things,
+  whose cards can destroy the magic items the character wears or carries, give or take experience, or raise a score past 20.
+- The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
+  they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
+- A druid in armor or with a shield of metal: nothing checks it. The `Proficiencies` of Druid 1 say in words that it wears none.
+- Multiclassing: the first class is the one the player picks. It requires the first level of its class, and nothing asks that the level came first.
+  The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.
+  The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
-- Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.
+- What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
+  The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
+- The unarmed strike that `Weapon Attacks` gives every creature is on the sheet of every monster, a swarm's and an ooze's too,
+  and the vampire lists it next to its own.
+- A weapon of a monster that does more than the one of the weapon table: the greatclub and the javelin of the ogre and the mace of the pit fiend roll twice the dice of the table,
+  and the arrows of the medusa's longbow poison. They are features of the monster, not the layers of the weapon table.
+- The spells of level 2 and up of the lich, and the innate spells of the pit fiend other than detect magic, are only named in their features:
+  the rulebook has them as layers, and the two monsters do not bring them yet. The lich brings its cantrips and its spells of level 1, and the pit fiend detect magic.
+- The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the DCs to escape a grapple,
+  and the DCs of the kraken and the tarrasque. The lich's other DCs of 18 are written with Charisma, which gives what Dexterity and Constitution give.
+- The size of a form: the vampire as a bat is Tiny, and its sheet keeps Medium.
+- The curse of lycanthropy that the bite of a werewolf gives a humanoid: only described in words.
+- `Monster` repeats the lines of `Base` for the abilities, the saves, the skills and the armor class: a change to one is made in the other too.

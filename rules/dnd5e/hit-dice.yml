@@ -1,0 +1,46 @@
+# The hit dice of a character: one for each class level, of the size the class gives.
+# The base rules bring this layer. Each part waits for the first level of its class,
+# so a character with two classes sees the dice of both, each counted by the levels of its class.
+# Which dice are spent is not on the sheet: the player keeps count.
+name: Hit Dice
+features:
+  Hit Dice:
+    text: "You have {Level}, one for each level. On a short rest you can spend any you have left: roll each one and add {signed(ConstitutionMod)}, and regain that many hit points. A long rest gives back spent ones, up to {max(1, floor(Level / 2))}."
+    if: Level >= 1
+with:
+  Barbarian 1:
+    features:
+      Barbarian Hit Dice: "{BarbarianLevel}d12, one for each barbarian level."
+  Bard 1:
+    features:
+      Bard Hit Dice: "{BardLevel}d8, one for each bard level."
+  Cleric 1:
+    features:
+      Cleric Hit Dice: "{ClericLevel}d8, one for each cleric level."
+  Druid 1:
+    features:
+      Druid Hit Dice: "{DruidLevel}d8, one for each druid level."
+  Fighter 1:
+    features:
+      Fighter Hit Dice: "{FighterLevel}d10, one for each fighter level."
+  Monk 1:
+    features:
+      Monk Hit Dice: "{MonkLevel}d8, one for each monk level."
+  Paladin 1:
+    features:
+      Paladin Hit Dice: "{PaladinLevel}d10, one for each paladin level."
+  Ranger 1:
+    features:
+      Ranger Hit Dice: "{RangerLevel}d10, one for each ranger level."
+  Rogue 1:
+    features:
+      Rogue Hit Dice: "{RogueLevel}d8, one for each rogue level."
+  Sorcerer 1:
+    features:
+      Sorcerer Hit Dice: "{SorcererLevel}d6, one for each sorcerer level."
+  Warlock 1:
+    features:
+      Warlock Hit Dice: "{WarlockLevel}d8, one for each warlock level."
+  Wizard 1:
+    features:
+      Wizard Hit Dice: "{WizardLevel}d6, one for each wizard level."

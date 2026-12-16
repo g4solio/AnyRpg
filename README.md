@@ -138,7 +138,7 @@ The [wiki home](https://github.com/g4solio/MyRpg/wiki) leads to every page.
 | [src/MyRpg.Cli](src/MyRpg.Cli) | The console program `myrpg`: it prints the sheet of a character kept in a file. |
 | [rules/dnd5e](rules/dnd5e) | The D&D 5e rulebook, from the SRD 5.1. Its [README](rules/dnd5e/README.md) says what it holds. |
 | [rules/couriers](rules/couriers) | The courier game: a tiny rulebook made up for the wiki tutorials, with nothing of D&D in it. |
-| [characters/dnd5e](characters/dnd5e) | Character files for the D&D rules, like Borin, the fighter above. |
+| [characters/dnd5e](characters/dnd5e) | Character files for the D&D rules, like Borin, the fighter above, and in [monsters](characters/dnd5e/monsters) a file for each monster of the rules. |
 | [tests/MyRpg.Tests](tests/MyRpg.Tests) | The tests of the engine, of the console program, and of both rulebooks as they ship. |
 | [docs](docs) | The [rule file reference](docs/rule-files.md), and [how the docs are written](docs/writing-the-docs.md). |
 | [wiki](wiki) | The pages of the [wiki](https://github.com/g4solio/MyRpg/wiki), written here and published from here. |

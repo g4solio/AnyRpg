@@ -6,7 +6,7 @@ groups: Arcane Tradition
 with:
   Wizard 2:
     features:
-      Evocation Savant: Copying an evocation spell into your spellbook costs half the gold and half the time.
+      Evocation Savant: Copying an evocation spell into your spellbook takes half the gold and the time, 25 gp and 1 hour for each level of the spell.
       Sculpt Spells: When you cast an evocation spell, pick up to 1 + the spell's level creatures you can see. They succeed on their saving throws against it, and take no damage where they would take half.
 
   Wizard 6:
@@ -19,4 +19,4 @@ with:
 
   Wizard 14:
     features:
-      Overchannel: When you cast a wizard spell of 1st to 5th level that deals damage, you can deal its maximum damage. After the first use, each use before a long rest deals you 2d12 necrotic damage for each level of the spell, and 1d12 more for each use after that.
+      Overchannel: When you cast a wizard spell of 1st to 5th level that deals damage, you can deal its maximum damage. The first time costs nothing. Each later use before a long rest deals you necrotic damage right after the spell, 2d12 for each level of the spell the second time, 3d12 the third, and so on. Resistance and immunity do not reduce it.

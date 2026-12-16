@@ -1,0 +1,114 @@
+# The languages of the System Reference Document 5.1, as layers a race brings and a choice offers.
+# Each one is named with "Language", since "Halfling" is the name of a race.
+# They are all in the group Language, which the choices offer. The rules let a player pick an exotic one
+# only with the GM's permission, which no rule can ask: the groups Standard Language and Exotic Language tell them apart.
+name: Common Language
+groups: [Language, Standard Language]
+about:
+  Script: Common
+features:
+  Common: You speak, read and write Common.
+---
+name: Dwarvish Language
+groups: [Language, Standard Language]
+about:
+  Script: Dwarvish
+features:
+  Dwarvish: You speak, read and write Dwarvish.
+---
+name: Elvish Language
+groups: [Language, Standard Language]
+about:
+  Script: Elvish
+features:
+  Elvish: You speak, read and write Elvish.
+---
+name: Giant Language
+groups: [Language, Standard Language]
+about:
+  Script: Dwarvish
+features:
+  Giant: You speak, read and write Giant.
+---
+name: Gnomish Language
+groups: [Language, Standard Language]
+about:
+  Script: Dwarvish
+features:
+  Gnomish: You speak, read and write Gnomish.
+---
+name: Goblin Language
+groups: [Language, Standard Language]
+about:
+  Script: Dwarvish
+features:
+  Goblin: You speak, read and write Goblin.
+---
+name: Halfling Language
+groups: [Language, Standard Language]
+about:
+  Script: Common
+features:
+  Halfling: You speak, read and write Halfling.
+---
+name: Orc Language
+groups: [Language, Standard Language]
+about:
+  Script: Dwarvish
+features:
+  Orc: You speak, read and write Orc.
+---
+name: Abyssal Language
+groups: [Language, Exotic Language]
+about:
+  Script: Infernal
+features:
+  Abyssal: You speak, read and write Abyssal.
+---
+name: Celestial Language
+groups: [Language, Exotic Language]
+about:
+  Script: Celestial
+features:
+  Celestial: You speak, read and write Celestial.
+---
+name: Draconic Language
+groups: [Language, Exotic Language]
+about:
+  Script: Draconic
+features:
+  Draconic: You speak, read and write Draconic.
+---
+# It has no script.
+name: Deep Speech Language
+groups: [Language, Exotic Language]
+features:
+  Deep Speech: You speak Deep Speech. It is not written.
+---
+name: Infernal Language
+groups: [Language, Exotic Language]
+about:
+  Script: Infernal
+features:
+  Infernal: You speak, read and write Infernal.
+---
+name: Primordial Language
+groups: [Language, Exotic Language]
+about:
+  Script: Dwarvish
+features:
+  Primordial: You speak, read and write Primordial.
+---
+name: Sylvan Language
+groups: [Language, Exotic Language]
+about:
+  Script: Elvish
+features:
+  Sylvan: You speak, read and write Sylvan.
+---
+name: Undercommon Language
+groups: [Language, Exotic Language]
+about:
+  Script: Elvish
+features:
+  Undercommon: You speak, read and write Undercommon.

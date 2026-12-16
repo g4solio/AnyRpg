@@ -24,14 +24,16 @@ choose:
       - Persuasion Proficiency
       - Religion Proficiency
 features:
-  Proficiencies: Light and medium armor, and shields. Simple weapons.
+  # What every cleric is proficient with comes with Cleric 1.
+  Simple Weapons: You are proficient with simple weapons.
 ---
 name: Cleric
 # Its levels count for the spell slots too: every class that casts reads them from one table.
 counts: [Level, ClericLevel, CasterLevel]
 levels:
   1:
-    brings: Spell Slots
+    # The light and medium armor and the shield, which the class gives also when it is taken later.
+    brings: [Spell Slots, Light Armor Proficiency, Medium Armor Proficiency, Shield Proficiency]
     sheet:
       Classes: 1
       # The classes that cast with the slots of the table. A class that counts half its levels reads it.
@@ -59,7 +61,9 @@ levels:
         pick: ClericSpellsPrepared
         from: Cleric Spell List
     features:
-      Spellcasting: You cast cleric spells with Wisdom. Your spell save DC is {ClericSpellSaveDC} and your spell attack bonus is {ClericSpellAttack}. You know {ClericCantrips} cantrips and prepare {ClericSpellsPrepared} spells from the cleric list after a long rest.
+      # What the class gives also when it is taken later: the first class adds the simple weapons.
+      Proficiencies: Light and medium armor, and shields.
+      Spellcasting: You cast cleric spells with Wisdom. Your spell save DC is {ClericSpellSaveDC} and your spell attack bonus is {ClericSpellAttack}. You know {ClericCantrips} cantrips and prepare {ClericSpellsPrepared} spells from the cleric list after a long rest. A prepared spell marked ritual can also be cast as a ritual. A holy symbol can be your spellcasting focus.
       Divine Domain: You choose a domain of your deity. It grants features at levels 1, 2, 6, 8 and 17.
 
   2:
@@ -69,7 +73,7 @@ levels:
       ChannelDivinityUses: { at_least: 1 }
     features:
       Channel Divinity: You channel divine energy into an effect that your class or your domain gives. The number of uses between short or long rests is {ChannelDivinityUses}.
-      Turn Undead: As an action with Channel Divinity, each undead within 30 feet that sees or hears you makes a Wisdom saving throw against DC {ClericSpellSaveDC}. On a failure it is turned for 1 minute, or until it takes damage. A turned undead moves away from you and can only Dash, or Dodge if it cannot move.
+      Turn Undead: As an action with Channel Divinity, each undead within 30 feet that sees or hears you makes a Wisdom saving throw against DC {ClericSpellSaveDC}. On a failure it is turned for 1 minute, or until it takes damage. A turned undead moves as far away from you as it can, never comes within 30 feet of you of its own will, and takes no reactions. As its action it can only Dash or try to get free of what holds it, or Dodge if it has nowhere to move.
 
   3:
     requires: Cleric 2

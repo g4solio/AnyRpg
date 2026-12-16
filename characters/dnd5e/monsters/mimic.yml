@@ -1,0 +1,7 @@
+# The mimic of the System Reference Document 5.1, as its stat block gives it.
+# In its true form. Add Mimic in Object Form while it looks like an object.
+# From the repository folder:
+#   dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/monsters/mimic.yml
+base: Monster
+layers:
+  - Mimic

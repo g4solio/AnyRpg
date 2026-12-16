@@ -40,8 +40,21 @@ public class MulticlassTests
         var character = MonkThenFighter();
 
         character.ChoiceNamed("Skills").Source.Should().Be("Monk as first class");
-        character.FeatureNames().Count(name => name == "Proficiencies").Should().Be(1);
+        character.ChoiceNamed("Tool or Instrument").Source.Should().Be("Monk as first class");
         character.Choices.Should().Contain(choice => choice.Name == "Fighting Style", "any Fighter has a style");
+    }
+
+    // The table of multiclassing: each class gives its shorter list of proficiencies, the first class the rest.
+    [Test]
+    public void EachClassSaysItsProficiencies()
+    {
+        MonkThenFighter().Sheet.Features.Where(feature => feature.Name == "Proficiencies")
+            .Select(feature => $"{feature.Source}: {feature.Description}")
+            .Should().Equal(
+                "Monk 1: Simple weapons and shortswords.",
+                "Fighter 1: Light and medium armor, and shields. Simple and martial weapons.");
+        MonkThenFighter().FeatureNames().Should().NotContain("Heavy Armor", "only a fighter as the first class has it");
+        FighterThenMonk().FeatureNames().Should().Contain("Heavy Armor");
     }
 
     [Test]
@@ -83,11 +96,14 @@ public class MulticlassTests
 
         character.Sheet["Proficiency"].Should().Be(proficiency);
         character.Sheet["Initiative"].Should().Be(2 + half, "a Dexterity check: 2 Dexterity and the better half");
+        character.Sheet["DexterityCheck"].Should().Be(2 + half);
         character.Sheet["Acrobatics"].Should().Be(2 + half);
         character.Sheet["SleightOfHand"].Should().Be(2 + half);
         character.Sheet["Stealth"].Should().Be(2 + half);
         character.Sheet["Athletics"].Should().Be(3 + proficiency, "proficient: 3 Strength and the whole bonus, no half on top");
         character.Sheet["Arcana"].Should().Be(proficiency / 2, "an Intelligence check: Jack of All Trades alone, rounded down");
+        character.Sheet["DexterityCheck"].Should().Be(2 + half, "a plain check takes the better half too");
+        character.Sheet["IntelligenceCheck"].Should().Be(proficiency / 2);
     }
 
     private static Character MonkThenFighter()

@@ -3,13 +3,23 @@
 # The Paladin picks its oath at level 3; each part below joins once the character has that Paladin level.
 name: Oath of Devotion
 groups: Sacred Oath
+# The tenets every paladin of this oath keeps.
+about:
+  Honesty: Never lie or cheat, and keep your word.
+  Courage: Act without fear, though with care.
+  Compassion: Help others, shield the weak and punish who threatens them. Show your foes a wise mercy.
+  Honor: Be fair, set a good example, and do the most good for the least harm.
+  Duty: Answer for your deeds, guard those in your care, and obey just authority.
 with:
   Paladin 3:
     # Oath Spells: always prepared, and not counted among the spells the paladin prepares.
     brings: [Protection from Evil and Good, Sanctuary]
+    sheet:
+      # What Sacred Weapon adds to the attack rolls of the weapon, at least 1.
+      SacredWeaponBonus: max(1, CharismaMod)
     features:
-      Sacred Weapon: As an action with Channel Divinity, for 1 minute you add {max(1, CharismaMod)} to attack rolls with one weapon you hold. It sheds bright light for 20 feet and dim light for 20 more, and counts as magical. It ends early if you let go of the weapon or fall unconscious.
-      Turn the Unholy: As an action with Channel Divinity, each fiend and undead within 30 feet that sees or hears you makes a Wisdom saving throw against DC {PaladinSpellSaveDC}. On a failure it is turned for 1 minute, or until it takes damage. A turned creature moves away from you and can only Dash, or Dodge if it cannot move.
+      Sacred Weapon: As an action with Channel Divinity, you make a weapon you hold sacred for 1 minute. You add {SacredWeaponBonus} to its attack rolls, it sheds bright light for 20 feet and dim light for 20 more, and it counts as magical. It ends early if you neither hold nor carry the weapon any more, or fall unconscious, and you can end it on your turn as part of another action.
+      Turn the Unholy: As an action with Channel Divinity, you present your holy symbol and pray. Each fiend and undead within 30 feet that can see or hear you makes a Wisdom saving throw against DC {PaladinSpellSaveDC}. On a failure it is turned for 1 minute, or until it takes damage. A turned creature uses its turns to get as far from you as it can, never comes within 30 feet of you of its own will, and takes no reactions. Its action can only be the Dash action or an attempt to escape what holds it in place, or the Dodge action if it has nowhere to go.
 
   # The oath spells of 2nd to 5th level: two of each, at paladin levels 5, 9, 13 and 17.
   Paladin 5:
@@ -35,3 +45,24 @@ with:
   Paladin 20:
     features:
       Holy Nimbus: As an action, for 1 minute you shed bright light for 30 feet and dim light for 30 more. An enemy that starts its turn in the bright light takes 10 radiant damage, and you have advantage on saving throws against the spells of fiends and undead. Once per long rest.
+---
+# A weapon a paladin of devotion has made sacred: the player adds it when the paladin uses Sacred Weapon,
+# and takes it off when it ends.
+name: Sacred Weapon
+requires: Oath of Devotion
+sheet:
+  # Who has it without the oath adds nothing, and the sheet lists the oath missing.
+  SacredWeaponBonus: 0
+  # The attack of each kind of weapon, which the line of the weapon held reads: see Weapon Attacks.
+  # With a weapon in each hand the sheet cannot tell which one is sacred, so neither line adds it.
+  # The unarmed strike of Martial Arts reads them too, so a monk who holds the weapon adds it there as well.
+  MeleeAttack: { add: SacredWeaponBonus, if: Weapons == 1 }
+  RangedAttack: { add: SacredWeaponBonus, if: Weapons == 1 }
+  # A finesse weapon reads MeleeAttack where Strength is the better ability, and Dexterity alone where it is not.
+  FinesseAttack: { add: SacredWeaponBonus, if: Weapons == 1 and DexterityMod > StrengthMod }
+  # The line of a melee weapon thrown reads its own values, in the same way.
+  ThrownAttack: { add: SacredWeaponBonus, if: Weapons == 1 }
+  ThrownFinesseAttack: { add: SacredWeaponBonus, if: Weapons == 1 and DexterityMod > StrengthMod }
+features:
+  Sacred Attack: You add {SacredWeaponBonus} to the attack rolls of the sacred weapon. Its line adds it while it is the only weapon you wield.
+  Sacred Light: The weapon sheds bright light for 20 feet and dim light for 20 feet more, and counts as magical.

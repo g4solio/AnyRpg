@@ -6,8 +6,12 @@ name: Barbarian as first class
 groups: First Class
 # The class a character starts with is one it has the first level of.
 requires: Barbarian 1
+# The light and medium armor. A class taken later gives the shield only.
+brings: [Light Armor Proficiency, Medium Armor Proficiency]
 sheet:
   FirstClasses: 1
+  # Barbarian 1 reads it, to say what a barbarian taken later gives.
+  BarbarianIsFirstClass: { at_least: 1 }
   # The whole d12 at first level, in place of the 7 of any other level.
   HP: 5
   StrengthSaveProficiency: { at_least: 1 }
@@ -29,10 +33,14 @@ name: Barbarian
 counts: [Level, BarbarianLevel]
 levels:
   1:
-    # The weapon proficiencies, which the class gives also when it is taken later.
-    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency]
+    # The weapons and the shield, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency, Shield Proficiency]
     sheet:
       Classes: 1
+      # 1 when the Barbarian is the first class: Barbarian as first class raises it.
+      BarbarianIsFirstClass: 0
+      # 1 while the barbarian rages: the layer Raging raises it. What holds only in a rage reads it.
+      Raging: 0
       # Hit die d12: 7 (the fixed value) for each level.
       HP: 7 * BarbarianLevel
       # Rages between long rests. They are unlimited at level 20, which the text of Rage says.
@@ -45,7 +53,12 @@ levels:
     checks:
       Barbarian with another class needs Strength 13: Classes <= 1 or Strength >= 13
     features:
-      Rage: As a bonus action you rage for 1 minute. Unless you wear heavy armor, you then have advantage on Strength checks and saving throws, add {RageDamage} to the damage of melee weapon attacks with Strength, and resist bludgeoning, piercing and slashing damage. You cannot cast spells or concentrate on them. The rage ends early if you are knocked unconscious, or if your turn ends and you have neither attacked a hostile creature nor taken damage since your last turn. Between long rests you can rage {if(BarbarianLevel >= 20, 'any number of', RageUses)} times.
+      # A barbarian taken after another class gives a shorter list than the first class.
+      # The weapons come with this level either way.
+      Proficiencies:
+        text: Shields. Simple and martial weapons.
+        if: BarbarianIsFirstClass == 0
+      Rage: As a bonus action you rage for 1 minute. Unless you wear heavy armor, you then have advantage on Strength checks and saving throws, add {RageDamage} to the damage of melee weapon attacks with Strength, and resist bludgeoning, piercing and slashing damage. You cannot cast spells or concentrate on them. The rage ends early if you are knocked unconscious, or if your turn ends and you have neither attacked a hostile creature nor taken damage since your last turn. You can also end it on your turn as a bonus action. Between long rests you can rage {if(BarbarianLevel >= 20, 'any number of', RageUses)} times.
       Unarmored Defense:
         text: Without armor, your AC is 10 + your Dexterity modifier + your Constitution modifier. A shield adds to it.
         if: WearingArmor == 0
@@ -117,7 +130,7 @@ levels:
       RageDamage: { add: 1 }
       BrutalCriticalDice: 1
     features:
-      Brutal Critical: When you score a critical hit with a melee weapon attack, roll {BrutalCriticalDice} more of the weapon's damage dice and add them to the extra damage.
+      Brutal Critical: When you score a critical hit with a melee attack, roll {BrutalCriticalDice} more of the weapon's damage dice and add them to the extra damage.
 
   10:
     requires: Barbarian 9
@@ -125,7 +138,9 @@ levels:
   11:
     requires: Barbarian 10
     features:
-      Relentless Rage: If you drop to 0 hit points while raging and do not die outright, you can make a DC 10 Constitution saving throw to drop to 1 hit point instead. The DC rises by 5 with each use, and goes back to 10 after a short or long rest.
+      Relentless Rage:
+        text: If you drop to 0 hit points while raging and do not die outright, you can make a DC 10 Constitution saving throw to drop to 1 hit point instead. The DC rises by 5 with each use, and goes back to 10 after a short or long rest.
+        if: Raging == 1
 
   12:
     requires: Barbarian 11
@@ -200,9 +215,12 @@ levels:
 ---
 # A barbarian in a rage: the player adds it when the rage starts, and takes it off when it ends.
 # Heavy armor takes its benefits away, not the ban on spells.
+# A berserker who goes into a frenzy adds Frenzied too: see path-of-the-berserker.yml.
 name: Raging
 requires: Barbarian 1
 sheet:
+  # What holds only in a rage reads it, like Relentless Rage. That holds in heavy armor too.
+  Raging: { at_least: 1 }
   # Who rages without being a barbarian adds nothing, and the sheet lists the level missing.
   RageDamage: 0
   # The damage of a melee weapon attack with Strength. A finesse weapon, a monk weapon and the unarmed strike

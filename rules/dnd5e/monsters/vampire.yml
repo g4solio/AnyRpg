@@ -1,0 +1,76 @@
+# The Vampire of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# Add Vampire in Bat Form or Vampire in Mist Form while it has that form, and take it off again.
+name: Vampire
+brings: [Medium, Perception Proficiency, Stealth Proficiency]
+about:
+  Type: Medium undead (shapechanger)
+  Alignment: lawful evil
+  Damage Resistances: necrotic; bludgeoning, piercing and slashing from nonmagical attacks
+  Languages: the languages it knew in life
+sheet:
+  Monsters: 1
+  CR: 13
+  HitDice: 17
+  Strength: 18
+  Dexterity: 18
+  Constitution: 18
+  Intelligence: 17
+  Wisdom: 15
+  Charisma: 18
+  # Natural armor.
+  ArmorBase: { at_least: 16 }
+  Speed: 30
+  Darkvision: 120
+  DexteritySaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+  CharismaSaveProficiency: { at_least: 1 }
+  # Its forms raise these to 1 while it has them: 0 and 0 is its true form, the vampire form.
+  BatForm: 0
+  MistForm: 0
+checks:
+  One form at a time: BatForm + MistForm <= 1
+features:
+  Shapechanger: Unless it is in sunlight or running water, it can use its action to turn into a Tiny bat or a Medium cloud of mist, or back into its true form. It takes its true form again when it dies. What it wears changes with it, what it carries does not.
+  Legendary Resistance: Three times a day, when it fails a saving throw, it can succeed instead.
+  Misty Escape: At 0 hit points outside its resting place it turns to mist instead of falling unconscious, unless it is in sunlight or running water, and is destroyed if it cannot. At 0 hit points in mist form it cannot change back, and must reach its resting place within 2 hours or be destroyed. There it takes its vampire form, paralyzed until it has a hit point again, which it regains after 1 hour.
+  Regeneration: It regains 20 hit points at the start of its turn while it has at least 1 hit point and is out of sunlight and running water. Radiant damage or holy water stops it at the start of its next turn.
+  Spider Climb: It climbs difficult surfaces, upside down on ceilings too, without an ability check.
+  Vampire Weaknesses: It cannot enter a home uninvited by someone who lives there. It takes 20 acid damage when it ends its turn in running water. A wooden piercing weapon driven into its heart while it is incapacitated in its resting place paralyzes it until removed. It takes 20 radiant damage when it starts its turn in sunlight, and there has disadvantage on attack rolls and ability checks.
+  Multiattack:
+    text: It makes two attacks, no more than one of them a bite.
+    if: BatForm == 0 and MistForm == 0
+  # The unarmed strike of the vampire, not the one of Weapon Attacks that any creature has.
+  Unarmed Strike:
+    text: "{signed(StrengthMod + Proficiency)} to hit, 1d8{signed(StrengthMod)} bludgeoning damage, or it grapples the target instead (escape DC 18)."
+    if: BatForm == 0 and MistForm == 0
+  Bite:
+    text: "{signed(StrengthMod + Proficiency)} to hit, against a willing creature, or one it grapples or that is incapacitated or restrained: 1d6{signed(StrengthMod)} piercing damage plus 3d6 necrotic damage. The hit point maximum of the target drops by the necrotic damage until it finishes a long rest, and the vampire regains as many hit points. A target whose maximum drops to 0 dies. A humanoid killed this way and buried rises the next night as a vampire spawn under its control."
+    if: MistForm == 0
+  # The mist takes no actions, so no legendary actions either.
+  Charm:
+    text: A humanoid within 30 feet that it can see, and that can see it, makes a DC {8 + Proficiency + CharismaMod} Wisdom saving throw or is charmed for 24 hours. It takes the vampire for a trusted friend, though not under its control, and is a willing target of its bite. It saves again each time the vampire or its companions harm it, and the charm also ends when the vampire is destroyed or on another plane, or ends it as a bonus action.
+    if: MistForm == 0
+  Children of the Night:
+    text: Once a day, while the sun is down, it calls 2d4 swarms of bats or rats, or 3d6 wolves outdoors. They come in 1d4 rounds, obey its spoken commands, and stay for 1 hour, until it dies, or until it sends them away as a bonus action.
+    if: MistForm == 0
+  Legendary Actions:
+    text: "3 a round, one at a time, at the end of another creature's turn: move up to its speed without provoking opportunity attacks; an unarmed strike; or a bite, which costs 2."
+    if: MistForm == 0
+---
+# The vampire as a Tiny bat. Only its size and its speeds change, and it cannot speak.
+name: Vampire in Bat Form
+requires: Vampire
+sheet:
+  BatForm: { at_least: 1 }
+  Speed: { at_most: 5 }
+  FlySpeed: { at_least: 30 }
+---
+# The vampire as a cloud of mist.
+name: Vampire in Mist Form
+requires: Vampire
+sheet:
+  MistForm: { at_least: 1 }
+  Speed: { at_most: 0 }
+  FlySpeed: { at_least: 20 }
+features:
+  Mist: It takes no actions, cannot speak or handle objects, weighs nothing, hovers, and can enter and stay in the space of a hostile creature. It passes where air passes, but not through water. It has advantage on Strength, Dexterity and Constitution saving throws, and only sunlight and magic damage it.
