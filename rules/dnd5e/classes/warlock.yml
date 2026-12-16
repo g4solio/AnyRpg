@@ -54,6 +54,9 @@ levels:
       Cantrips:
         pick: WarlockCantrips
         from: Warlock Cantrip
+      Spells:
+        pick: WarlockSpellsKnown
+        from: 1st-Level Warlock Spell
     features:
       Otherworldly Patron: You have made a pact with a being of another plane. It grants features at levels 1, 6, 10 and 14.
       Pact Magic: You cast warlock spells with Charisma. Your spell save DC is {WarlockSpellSaveDC} and your spell attack bonus is {WarlockSpellAttack}. You know {WarlockCantrips} cantrips and {WarlockSpellsKnown} warlock spells. The number of your spell slots is {PactSlots}. All of them are of spell level {PactSlotLevel}, and they come back after a short or long rest. When you gain a warlock level you can replace one spell you know with another.
@@ -215,6 +218,8 @@ levels:
 # The three pact boons, as layers the Warlock's choice offers.
 name: Pact of the Chain
 groups: Pact Boon
+# Not counted among the spells the warlock knows.
+brings: Find Familiar
 features:
   Pact of the Chain: You learn the spell find familiar and cast it as a ritual, without counting it among the spells you know. Your familiar can also be an imp, a pseudodragon, a quasit or a sprite. When you take the Attack action you can give up one attack to let it make one of its own with its reaction.
 ---

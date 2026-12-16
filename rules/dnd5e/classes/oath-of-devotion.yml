@@ -1,10 +1,12 @@
 # The Oath of Devotion of the System Reference Document 5.1, a sacred oath of the Paladin.
-# Feature texts are short summaries, not the original wording. Its oath spells are not here.
+# Feature texts are short summaries, not the original wording. Its oath spells from Paladin 5 are not here.
 # The Paladin picks its oath at level 3; each part below joins once the character has that Paladin level.
 name: Oath of Devotion
 groups: Sacred Oath
 with:
   Paladin 3:
+    # Oath Spells: always prepared, and not counted among the spells the paladin prepares.
+    brings: [Protection from Evil and Good, Sanctuary]
     features:
       Sacred Weapon: As an action with Channel Divinity, for 1 minute you add {max(1, CharismaMod)} to attack rolls with one weapon you hold. It sheds bright light for 20 feet and dim light for 20 more, and counts as magical. It ends early if you let go of the weapon or fall unconscious.
       Turn the Unholy: As an action with Channel Divinity, each fiend and undead within 30 feet that sees or hears you makes a Wisdom saving throw against DC {PaladinSpellSaveDC}. On a failure it is turned for 1 minute, or until it takes damage. A turned creature moves away from you and can only Dash, or Dodge if it cannot move.

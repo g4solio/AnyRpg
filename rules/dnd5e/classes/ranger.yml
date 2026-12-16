@@ -68,6 +68,9 @@ levels:
           - Defense Fighting Style
           - Dueling Fighting Style
           - Two-Weapon Fighting Style
+      Spells:
+        pick: RangerSpellsKnown
+        from: 1st-Level Ranger Spell
     features:
       Fighting Style: You adopt one style of fighting as your specialty.
       Spellcasting: You cast ranger spells with Wisdom. Your spell save DC is {RangerSpellSaveDC} and your spell attack bonus is {RangerSpellAttack}. You know {RangerSpellsKnown} ranger spells. When you gain a ranger level you can replace one spell you know with another.

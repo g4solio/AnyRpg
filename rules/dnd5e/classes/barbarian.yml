@@ -197,3 +197,25 @@ levels:
       ConstitutionMaximum: { at_least: 24 }
     features:
       Primal Champion: Your Strength and Constitution increase by 4, and the maximum of each is now 24.
+---
+# A barbarian in a rage: the player adds it when the rage starts, and takes it off when it ends.
+# Heavy armor takes its benefits away, not the ban on spells.
+name: Raging
+requires: Barbarian 1
+sheet:
+  # Who rages without being a barbarian adds nothing, and the sheet lists the level missing.
+  RageDamage: 0
+  # The damage of a melee weapon attack with Strength. A finesse weapon, a monk weapon and the unarmed strike
+  # take it where their attack uses Strength: see Weapon Attacks.
+  MeleeDamage: { add: RageDamage, if: WearingHeavyArmor == 0 }
+features:
+  Strength Advantage:
+    text: You have advantage on Strength checks and Strength saving throws.
+    if: WearingHeavyArmor == 0
+  Rage Damage:
+    text: Your melee weapon attacks that use Strength deal {RageDamage} more damage. The lines of your weapons add it.
+    if: WearingHeavyArmor == 0
+  Damage Resistance:
+    text: You have resistance to bludgeoning, piercing and slashing damage.
+    if: WearingHeavyArmor == 0
+  No Spellcasting: You cannot cast spells, or concentrate on them.

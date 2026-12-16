@@ -54,6 +54,10 @@ levels:
       Cantrips:
         pick: WizardCantrips
         from: Wizard Cantrip
+      # The spells prepared for the day, not those of the spellbook.
+      Spells:
+        pick: WizardSpellsPrepared
+        from: 1st-Level Wizard Spell
     features:
       Spellcasting: You cast wizard spells with Intelligence. Your spell save DC is {WizardSpellSaveDC} and your spell attack bonus is {WizardSpellAttack}. You know {WizardCantrips} cantrips and prepare {WizardSpellsPrepared} spells from your spellbook after a long rest. The spellbook holds {4 + 2 * WizardLevel} wizard spells, and more if you copy others into it.
       Arcane Recovery: Once a day after a short rest, recover spell slots with a combined level of up to {ceiling(WizardLevel / 2)}, none of them of 6th level or higher.

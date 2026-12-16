@@ -30,7 +30,7 @@ public class AcolyteTests
             .Should().Throw<ArgumentException>().WithMessage("'Insight Proficiency' already comes with Acolyte.");
 
         wizard.Choose(skills, _rules.Layer("Arcana Proficiency"), _rules.Layer("History Proficiency"));
-        wizard.OpenChoices.Select(choice => choice.Name).Should().Equal(["Cantrips"], "the skills are answered");
+        wizard.OpenChoices.Select(choice => choice.Name).Should().Equal(["Cantrips", "Spells"], "the skills are answered");
     }
 
     [Test]
@@ -42,8 +42,8 @@ public class AcolyteTests
         wizard.Add(_rules.Layer("Acolyte"));
 
         wizard.OpenChoices.Select(choice => $"{choice.Name} of {choice.Source}").Should().Equal(
-            ["Skills of Wizard as first class", "Cantrips of Wizard 1"],
-            "the acolyte has Insight already, and the wizard can take another skill; no cantrip is picked yet");
+            ["Skills of Wizard as first class", "Cantrips of Wizard 1", "Spells of Wizard 1"],
+            "the acolyte has Insight already, and the wizard can take another skill; no cantrip or spell is picked yet");
         wizard.Sheet["InsightProficiency"].Should().Be(1, "proficient once in the meantime");
     }
 }

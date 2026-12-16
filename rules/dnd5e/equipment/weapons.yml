@@ -20,18 +20,19 @@ sheet:
   MartialMeleeProficiency: MartialWeaponProficiency
 
   # What a weapon adds to its attack and its damage, by kind, before the proficiency bonus.
-  # A melee weapon: Strength. A thrown melee weapon adds what it adds in melee.
+  # A melee weapon: Strength. A thrown melee weapon adds what it adds in melee. A rage raises the damage.
   MeleeAttack: StrengthMod
   MeleeDamage: StrengthMod
-  # A finesse weapon: the better of Strength and Dexterity.
-  FinesseAttack: max(StrengthMod, DexterityMod)
-  FinesseDamage: max(StrengthMod, DexterityMod)
+  # A finesse weapon: as a melee weapon where Strength is the better ability, else Dexterity.
+  # The attack and the damage use the same one, so a rage adds to the damage only with Strength.
+  FinesseAttack: if(StrengthMod >= DexterityMod, MeleeAttack, DexterityMod)
+  FinesseDamage: if(StrengthMod >= DexterityMod, MeleeDamage, DexterityMod)
   # A ranged weapon: Dexterity. Archery raises the attack.
   RangedAttack: DexterityMod
   RangedDamage: DexterityMod
-  # A monk weapon, and an unarmed strike: as a melee weapon. Martial Arts raises them: see Monk 1.
-  MonkWeaponAttack: MeleeAttack
-  MonkWeaponDamage: MeleeDamage
+  # A monk weapon, and an unarmed strike: as a melee weapon, but as a finesse weapon with Martial Arts: see Monk 1.
+  MonkWeaponAttack: if(MonkWeaponDie > 0, FinesseAttack, MeleeAttack)
+  MonkWeaponDamage: if(MonkWeaponDie > 0, FinesseDamage, MeleeDamage)
   # The sides of the die a monk weapon rolls where it is bigger than its own: 0 without Martial Arts.
   MonkWeaponDie: 0
   # What a melee weapon held in one hand adds to its damage while it is the only weapon. Dueling raises it.

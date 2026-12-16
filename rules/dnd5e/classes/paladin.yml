@@ -65,6 +65,9 @@ levels:
           - Dueling Fighting Style
           - Great Weapon Fighting Style
           - Protection Fighting Style
+      Spells:
+        pick: PaladinSpellsPrepared
+        from: 1st-Level Paladin Spell
     features:
       Fighting Style: You adopt one style of fighting as your specialty.
       Spellcasting: You cast paladin spells with Charisma. Your spell save DC is {PaladinSpellSaveDC} and your spell attack bonus is {PaladinSpellAttack}. You prepare {PaladinSpellsPrepared} spells from the paladin list after a long rest.
