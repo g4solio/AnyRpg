@@ -95,15 +95,19 @@ public class BardTests
         var rules = TestRulebook.Dnd5e();
         var bard = Bard(5);
         var instruments = bard.ChoiceNamed("Musical Instruments");
+        // In the order of the SRD's table of tools, which equipment/tools.yml follows.
         rules.Options(instruments).Select(option => option.Name).Should().Equal(
-            "Bagpipes Proficiency", "Drum Proficiency", "Dulcimer Proficiency", "Flute Proficiency", "Horn Proficiency",
-            "Lute Proficiency", "Lyre Proficiency", "Pan Flute Proficiency", "Shawm Proficiency", "Viol Proficiency");
+            "Bagpipes Proficiency", "Drum Proficiency", "Dulcimer Proficiency", "Flute Proficiency", "Lute Proficiency",
+            "Lyre Proficiency", "Horn Proficiency", "Pan Flute Proficiency", "Shawm Proficiency", "Viol Proficiency");
 
         bard.Choose(instruments, rules.Layer("Drum Proficiency"), rules.Layer("Lute Proficiency"), rules.Layer("Viol Proficiency"));
 
         bard.OpenChoices.Should().NotContain(instruments);
-        bard.DescriptionOf("Lute").Should().Be("You add your proficiency bonus, 3, to ability checks to play music on a lute.");
-        bard.FeatureNames().Should().Contain(["Drum", "Viol"]);
+        bard.Sheet["DrumProficiency"].Should().Be(1);
+        bard.Sheet["LuteProficiency"].Should().Be(1);
+        bard.Sheet["ViolProficiency"].Should().Be(1);
+        bard.With(rules, "Lute");
+        bard.DescriptionOf("Lute").Should().Be("You add 3 to ability checks to play it.", "the proficiency bonus");
     }
 
     // A bard taken after another class gives light armor, and one skill and one musical instrument of the player's choice.
@@ -127,7 +131,7 @@ public class BardTests
         character.Choose(instrument, rules.Layer("Flute Proficiency"));
 
         character.Sheet["PerformanceProficiency"].Should().Be(1);
-        character.FeatureNames().Should().Contain("Flute");
+        character.Sheet["FluteProficiency"].Should().Be(1);
         character.OpenChoices.Should().NotContain([skill, instrument]);
     }
 

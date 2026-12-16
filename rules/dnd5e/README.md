@@ -100,7 +100,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/tools.yml`: the 35 tools, in the group `Tool`, and `Artisan's Tools`, `Gaming Set` or `Musical Instrument`. Each stacks, and says what proficiency adds with it.
   A musical instrument says too that a bard casts through it, as through a spellcasting focus.
   Also the proficiency with each tool and with the vehicles of land and of water, in the group `Tool Proficiency`: `Thieves' Tools Proficiency`, `Land Vehicles Proficiency`, and so on.
-  The classes and the races bring them, and the Dwarf's choice of a tool offers three of them.
+  The classes and the races bring them, the Dwarf's choice of a tool offers three of them, and the Bard's choices offer the group `Musical Instrument Proficiency`.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
   The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency adds to control them.
 - `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
@@ -141,7 +141,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Add a mount while the character rides it, a vehicle while it drives or steers it, and the lifestyle it lives.
 - The player types in the coins too: `CP`, `SP`, `EP`, `GP` and `PP`.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
-  A berserker who goes into a frenzy as the rage starts adds `Frenzied` too, and takes it off with `Raging`.
+  A berserker who goes into a frenzy as the rage starts adds `Frenzied` too, and takes it off with `Raging`: then it has one more level of exhaustion to type in.
 - Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
   Add `Inspiration` when the GM gives it, and take it off when it is spent.
 - Add `Strength Drained` once for each point of Strength a shadow drains, and take them off when the character finishes a short or long rest.
@@ -348,14 +348,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
-  The level of exhaustion a frenzy leaves when it ends is only described in words.
 - The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
 - A raging barbarian with more Dexterity than Strength: a finesse weapon, and a monk weapon with Martial Arts, use Dexterity on the sheet,
   without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
 - Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
   as does the Draconic Resilience of a sorcerer, so the better one counts.
-- The tools a class lets the player pick: the three musical instruments of the bard and the tool or instrument of the monk are only described in words.
-  Their layers are in `equipment/tools.yml`, but no choice offers them.
+- The tool or instrument a monk picks as the first class: only described in words. Its layers are in `equipment/tools.yml`, but no choice offers them.
 - Languages are layers, and what a language lets the character do is only described in words.
 - The permission of the GM for an exotic language: a choice of a language offers all sixteen alike.
   The groups `Standard Language` and `Exotic Language` tell them apart.
