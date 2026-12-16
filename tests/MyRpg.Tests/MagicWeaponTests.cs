@@ -74,6 +74,21 @@ public class MagicWeaponTests
         character.Sheet.Explain("Weapons").Select(step => step.Source).Should().Equal("Base: Weapon Attacks", "Weapon +2: Rapier");
     }
 
+    // The bonus each magic weapon gives to attack and damage rolls. It is in words: the line of the weapon does not add it.
+    [TestCase("Weapon +1", "+1 to attack and damage rolls with this weapon.")]
+    [TestCase("Weapon +2", "+2 to attack and damage rolls with this weapon.")]
+    [TestCase("Weapon +3", "+3 to attack and damage rolls with this weapon.")]
+    [TestCase("Berserker Axe", "+1 to attack and damage rolls with this axe.")]
+    [TestCase("Holy Avenger", "+3 to attack and damage rolls with this sword.")]
+    [TestCase("Vorpal Sword", "+3 to attack and damage rolls with this sword,")]
+    [TestCase("Staff of Power", "+2 to attack and damage rolls with the staff")]
+    public void BonusOfAMagicWeapon(string item, string bonus)
+    {
+        var fighter = Fighter(strength: 16).With(_rules, item);
+
+        fighter.DescriptionOf(item).Should().StartWith(bonus);
+    }
+
     // A weapon held in one hand stacks: a plain longsword in one hand, a magic one in the other.
     [Test]
     public void PlainAndMagicLongsword()

@@ -69,7 +69,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the defender, the flame tongue, the holy avenger and the vorpal sword.
   An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `Attunement: No more than three attuned items`.
   One that only a paladin can attune to requires `Paladin 1`. One for a spellcaster brings `Spellcasting Items`, which tells who casts,
-  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts: the item checks the class.
+  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts: the item checks who can attune to it.
   A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
@@ -185,8 +185,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `CantripDice`: how many dice the damage of a cantrip rolls, and how many beams an eldritch blast has:
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
 - What the magic items count, read and add: `Attunements` counts the items the character is attuned to.
-  `Spellcaster` is 1 for who casts spells with a class, from the level where that class casts, and `SorcererWarlockOrWizard` is 1
-  for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
+  `Spellcaster` is 1 for who can cast a spell with a class, from the level where that class casts, or with a race, like the high elf and the tiefling.
+  `SorcererWarlockOrWizard` is 1 for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
   `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts.
   `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. Only a character with such an item has these values.
 
@@ -196,8 +196,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   where the rules say the feat cannot be used until the prerequisite is back.
 - A magic item on a character who cannot attune to it, like a holy avenger on a fighter or a fourth attuned item:
   the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
-- Who counts as a spellcaster for an item: the sheet counts a class that casts, from the level where it casts,
-  and not a race that casts a spell, like the high elf with its cantrip or the tiefling.
+- Use Magic Device of a thief of level 13, which ignores the class an item asks for: the sheet still lists `Holy Avenger: Requires Paladin 1`,
+  and the failed check of the robe of the archmagi and the staff of power.
+- A barbarian of level 20 who reads a manual of gainful exercise or of bodily health: the highest of that score stays 24,
+  so a score the manual takes above 24 fails `Strength is at most 20` or `Constitution is at most 20`.
+  The rules raise the highest to 26 when the manual is read after level 20.
 - The spells of level 2 and up of a class that casts. Its choice of spells offers those of level 1, and asks for as many as the class knows or prepares in all.
   Where that is more than the list of level 1 holds, the choice stays open: a warlock of level 7 knows 8 spells, and the list has 7.
   The engine refuses an answer with fewer, a saved character that holds them loads, and the console lists the choice as still to choose, with what it holds.
@@ -246,7 +249,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the ioun stones of agility, fortitude, insight, intellect, leadership and strength, and the belt of dwarvenkind, which raise a score by 2 to a maximum of 20;
   the manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence,
   which raise the highest Dexterity, Intelligence, Wisdom or Charisma, and the base rules have no such values;
-  the boots and the potion of speed, which double the speed; and the deck of many things.
+  the boots and the potion of speed, which double the speed; and the deck of many things,
+  whose cards can destroy the magic items the character wears or carries, give or take experience, or raise a score past 20.
 - Things carried but not worn or wielded: only what is worn or wielded is a layer of the character,
   and a magic item that works while it is carried, like the bag of holding and the stone of good luck.
 - Armor without proficiency: nothing happens to who wears it. The disadvantage on Stealth of some armors is only described in words.

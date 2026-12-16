@@ -41,8 +41,7 @@ public class MagicItemTests
         new("Potion of Storm Giant Strength", "Potion", "Legendary", "-"),
         new("Ring of Protection", "Ring", "Rare", "Required"),
         new("Ring of Three Wishes", "Ring", "Legendary", "-"),
-        new("Robe of the Archmagi", "Wondrous item", "Legendary",
-            "By a sorcerer, a warlock or a wizard who shares the alignment of its color"),
+        new("Robe of the Archmagi", "Wondrous item", "Legendary", "By a sorcerer, a warlock or a wizard"),
         new("Shield +1", "Armor (shield)", "Uncommon", "-"),
         new("Shield +2", "Armor (shield)", "Rare", "-"),
         new("Shield +3", "Armor (shield)", "Very rare", "-"),
@@ -391,6 +390,24 @@ public class MagicItemTests
         character.With(_rules, item);
 
         character.FailedChecks().Should().Equal(failedCheck == null ? [] : [$"{item}: {failedCheck}"]);
+    }
+
+    // The SRD counts whoever can cast a spell with its traits: a high elf with its cantrip, a tiefling with thaumaturgy.
+    // A race makes no sorcerer, warlock or wizard.
+    [TestCase("Elf", "High Elf", "Wand of the War Mage +1", null)]
+    [TestCase("Tiefling", null, "Wand of the War Mage +1", null)]
+    [TestCase("Dwarf", "Hill Dwarf", "Wand of the War Mage +1", "Attuned by a spellcaster")]
+    [TestCase("Elf", "High Elf", "Robe of the Archmagi", "Attuned by a sorcerer, a warlock or a wizard")]
+    public void AttunementByASpellcasterOfARace(string race, string? subrace, string item, string? failedCheck)
+    {
+        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        fighter.With(_rules, race);
+        if (subrace != null)
+            fighter.Choose(fighter.ChoiceNamed("Subrace"), _rules.Layer(subrace));
+
+        fighter.With(_rules, item);
+
+        fighter.FailedChecks().Should().Equal(failedCheck == null ? [] : [$"{item}: {failedCheck}"]);
     }
 
     // The class that casts can be a second one: a fighter who took a level of wizard can attune to the robe.

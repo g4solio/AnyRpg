@@ -22,7 +22,7 @@ checks:
 # on the sheet of a character who does not cast with it.
 name: Spellcasting Items
 sheet:
-  # 1 for who casts spells with a class: what an item to be attuned by a spellcaster asks for.
+  # 1 for who can cast a spell with a class or a race: what an item to be attuned by a spellcaster asks for.
   Spellcaster: 0
   # 1 for a sorcerer, a warlock or a wizard: what the robe of the archmagi and the staff of power ask for.
   SorcererWarlockOrWizard: 0
@@ -73,6 +73,14 @@ with:
       SorcererWarlockOrWizard: { at_least: 1 }
       WizardSpellSaveDC: { add: SpellSaveDCBonus }
       WizardSpellAttack: { add: SpellAttackBonus }
+  # A race that casts a spell makes a spellcaster too: the high elf knows a cantrip, the tiefling thaumaturgy.
+  # Neither has a spell save DC or a spell attack bonus of its own on the sheet.
+  High Elf:
+    sheet:
+      Spellcaster: { at_least: 1 }
+  Tiefling:
+    sheet:
+      Spellcaster: { at_least: 1 }
 ---
 # The amulet, the gauntlets and the headband set a score to 19, unless it is higher already.
 name: Amulet of Health
@@ -539,7 +547,7 @@ name: Robe of the Archmagi
 about:
   Type: Wondrous item
   Rarity: Legendary
-  Attunement: By a sorcerer, a warlock or a wizard who shares the alignment of its color
+  Attunement: By a sorcerer, a warlock or a wizard
 brings: [Attunement, Spellcasting Items]
 sheet:
   # A base AC of its own without armor. The best way that applies wins.
@@ -549,7 +557,7 @@ sheet:
 checks:
   Attuned by a sorcerer, a warlock or a wizard: SorcererWarlockOrWizard == 1
 features:
-  Robe of the Archmagi: You have advantage on saving throws against spells and other magical effects. A white robe is made for good, a gray one for neutrality and a black one for evil.
+  Robe of the Archmagi: You have advantage on saving throws against spells and other magical effects. A white robe is made for good, a gray one for neutrality and a black one for evil, and only who shares its alignment can attune to it.
 ---
 # The shield comes with the magic one, and the bonus adds to its 2.
 name: Shield +1
