@@ -170,6 +170,23 @@ public class FirstLevelSpellTests
         caster.PicksAsked(caster.ChoiceNamed("Spells")).Should().Be(asked, "they are not counted");
     }
 
+    // The Fiend adds two spells to the warlock spell list, for its warlock only.
+    [Test]
+    public void FiendAddsToTheWarlockSpellList()
+    {
+        var warlock = Caster("Warlock", 1);
+        _rules.Options(warlock.ChoiceNamed("Spells")).Should().HaveCount(7);
+        warlock.Invoking(w => w.Choose(w.ChoiceNamed("Spells"), Layers("Burning Hands", "Command")))
+            .Should().Throw<ArgumentException>().WithMessage("Warlock 1 does not offer 'Burning Hands' for Spells.");
+
+        warlock.Choose(warlock.ChoiceNamed("Otherworldly Patron"), _rules.Layer("The Fiend"));
+
+        _rules.Options(warlock.ChoiceNamed("Spells")).Select(spell => spell.Name)
+            .Should().HaveCount(9).And.Contain(["Burning Hands", "Command"]);
+        warlock.Choose(warlock.ChoiceNamed("Spells"), Layers("Burning Hands", "Command"));
+        warlock.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
+    }
+
     [Test]
     public void SpellOfTheDomainIsNotPickedAgain()
     {

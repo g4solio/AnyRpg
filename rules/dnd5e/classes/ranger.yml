@@ -60,6 +60,9 @@ levels:
       RangerSpellSaveDC: 8 + Proficiency + WisdomMod
       RangerSpellAttack: Proficiency + WisdomMod
       RangerSpellsKnown: { at_least: 2 }
+    # The ranger spell list, which Spells offers.
+    adds_to:
+      Ranger Spell List: 1st-Level Ranger Spell
     choose:
       Fighting Style:
         pick: 1
@@ -70,7 +73,7 @@ levels:
           - Two-Weapon Fighting Style
       Spells:
         pick: RangerSpellsKnown
-        from: 1st-Level Ranger Spell
+        from: Ranger Spell List
     features:
       Fighting Style: You adopt one style of fighting as your specialty.
       Spellcasting: You cast ranger spells with Wisdom. Your spell save DC is {RangerSpellSaveDC} and your spell attack bonus is {RangerSpellAttack}. You know {RangerSpellsKnown} ranger spells. When you gain a ranger level you can replace one spell you know with another.

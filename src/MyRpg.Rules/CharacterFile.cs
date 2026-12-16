@@ -165,9 +165,15 @@ public static class CharacterFile
             }
         }
 
+        // A pick the choice does not offer now is kept, since a layer read later can add it, as a picked patron can.
+        // One that no layer of the rules can add is a mistake.
         private void Restore(Character character, Choice choice, YamlNode picks)
         {
             var layers = Items(picks).Select(Layer).ToArray();
+
+            var notOffered = layers.FirstOrDefault(layer => !_rules.CanOffer(choice, layer));
+            if (notOffered != null)
+                throw Problem(picks, $"{choice.Source} does not offer '{notOffered.Name}' for {choice.Name}.");
 
             try
             {

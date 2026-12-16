@@ -17,4 +17,38 @@ namespace MyRpg.Core;
 public record Way(Func<SheetReader, double> Pick, IReadOnlyList<string> From)
 {
     public bool Allows(Layer layer) => From.Contains(layer.Name) || layer.Groups.Any(From.Contains);
+
+    /// <summary>
+    /// The way as the layers of a character make it: a group in <see cref="From"/> holds too
+    /// what those layers add to it, and what they add to that in turn.
+    /// <code>
+    ///   from: Cleric Spell List
+    ///           |
+    ///           +-- Cleric 1 adds 1st-Level Cleric Spell
+    ///           +-- Cleric 3 adds 2nd-Level Cleric Spell
+    /// </code>
+    /// See docs/rule-files.md, "A group a layer adds to".
+    /// </summary>
+    public Way Widened(IEnumerable<Layer> layers)
+    {
+        var added = layers.SelectMany(layer => layer.AddsTo)
+            .SelectMany(group => group.Value, (group, name) => (Group: group.Key, Name: name))
+            .ToLookup(addition => addition.Group, addition => addition.Name);
+
+        var from = new List<string>();
+        var waiting = new Queue<string>(From);
+
+        // A name already in is not followed again, so two groups that add each other end too.
+        while (waiting.TryDequeue(out var name))
+        {
+            if (from.Contains(name))
+                continue;
+
+            from.Add(name);
+            foreach (var more in added[name])
+                waiting.Enqueue(more);
+        }
+
+        return this with { From = from };
+    }
 }

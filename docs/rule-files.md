@@ -17,6 +17,7 @@ The rules of a game are plain YAML files. This page holds the ideas behind them 
 | [`choose`](#choices) | a layer, a level, a part | What the player picks. |
 | [`pick`, `from`](#choices) | a choice, or each of its [ways](#more-than-one-way-to-answer) | How many layers, as a number or a [formula](#how-many-to-pick), and out of which. |
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
+| [`adds_to`](#a-group-a-layer-adds-to) | a layer, a level, a part | What the layer adds to a group, for the character that has it. |
 | [`stacks`](#having-the-same-layer-more-than-once) | a layer | A character can have the layer more than once: added again, or picked more than once. |
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
 | [`levels`](#levels) | a layer | The layer is written level by level, like a class. |
@@ -453,7 +454,8 @@ In the steps of a value a picked layer is shown with the layer that asked for it
 - A picked layer can ask a choice of its own, like a feat that grants a skill.
 - A pick may not lead back to the layer that asked for it, directly or through the layers it picked.
 - A choice left open stops nothing: the sheet is worked out without it.
-- A name in `from` that is no layer and no group is an error when the rules are read.
+- A name in `from` that is no layer, no group and no group a layer [adds to](#a-group-a-layer-adds-to)
+  is an error when the rules are read.
 
 ### Groups
 
@@ -473,6 +475,51 @@ groups: [Wizard Spell, Sorcerer Spell]
 
 So `from: Skill Proficiency` offers every skill without listing them, and a new layer joins every choice
 that names its group, without touching the layers that ask.
+
+### A group a layer adds to
+
+A group can also grow with the character. `adds_to` names a group, and what the layer puts in it:
+one layer or group, or a list. A choice that offers the group then offers that too, to a character that has the layer.
+
+```yaml
+name: Cleric
+levels:
+  1:
+    adds_to:
+      Cleric Spell List: 1st-Level Cleric Spell
+    choose:
+      Spells:
+        pick: ClericSpellsPrepared
+        from: Cleric Spell List
+  3:
+    adds_to:
+      Cleric Spell List: 2nd-Level Cleric Spell
+```
+
+```
+  Spells, from Cleric Spell List
+    |
+    +-- Cleric 1 adds 1st-Level Cleric Spell     a cleric 1 picks from these
+    +-- Cleric 3 adds 2nd-Level Cleric Spell     a cleric 3 from these too
+```
+
+- A group that only `adds_to` fills is a group all the same: `from` can name it.
+- Any layer can add: a level, a picked layer, a part. The patron a warlock picks adds its spells to the warlock spell list:
+
+  ```yaml
+  name: The Fiend
+  groups: Otherworldly Patron
+  with:
+    Warlock 1:
+      adds_to:
+        Warlock Spell List: [Burning Hands, Command]
+  ```
+
+- What a layer adds can be a group that another layer adds to in turn.
+- When the layer that added it goes, a pick that only it offered no longer fits: the choice is open again,
+  and the pick stays on the character until the player answers again, as with any [answer that no longer fits](#how-many-to-pick).
+- A group that no choice offers, and that is not added to another group, is an error when the rules are read:
+  most likely a typo in its name. So is a name added that is no layer and no group.
 
 ### How many to pick
 
@@ -1002,10 +1049,11 @@ change a rule, and every saved character follows.
 - The answers can come in any order. The answer to a choice of a picked layer waits for the pick that brings the choice.
 - An answer that no longer fits is read as it is, and its choice is open.
   So a character saved right after a new level, before the player answered again, still loads.
+  So does a pick its choice does not offer now, since the layer that [adds it](#a-group-a-layer-adds-to) is gone.
   An answer that picks a layer the file also has under `layers` is read the same way, unless the layer stacks.
   So is one that picks a layer another layer brings.
 - A name the rulebook does not have, a value no layer gives, an answer to a choice no layer of the character asks,
-  and a pick its choice can never take are mistakes: see [Mistakes](#mistakes).
+  and a pick its choice can never take, whatever the layers of the rules add to its groups, are mistakes: see [Mistakes](#mistakes).
 - An answer kept for a layer that was taken off is not written.
 - A character file is not a rule file. Keep it out of the rulebook folder, where every `.yml` and `.yaml` file is read as rules.
 
@@ -1038,6 +1086,8 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 | A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |
 | A layer that brings itself, directly or through the layers it brings | `Knight brings 'Squire', which leads back to Knight.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
+| `adds_to` a group that no choice offers, and that is not added to another group | `Priest 1 adds to 'Prayer Bok', which no choice offers.` |
+| `adds_to` a name that is no layer and no group | `Priest 1 adds 'First Prayr' to Prayer Book, which is no layer and no group.` |
 | A description with a `{` that is not closed, a `}` that was not opened, or a brace inside a formula | `'{' and '}' go in pairs around a formula.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
@@ -1057,7 +1107,7 @@ base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.
 A formula is looked at whole, also a branch of an `if(...)` it never takes, and wherever a file holds one:
 an amount, an `if`, a check, a `pick`, a description. What it reads is checked once every file is read,
 since a formula can read a value another file gives.
-So are the names a part waits for, a layer requires or brings and a choice offers, and the value that levels follow.
+So are the names a part waits for, a layer requires, brings or adds to a group and a choice offers, and the value that levels follow.
 
 When two layers have one name, the message names both places: the line of each layer's `name`.
 A level is at the line of the name of its layer, so `Monk 1` of `name: Monk` with `levels` is at the line of `name: Monk`.
@@ -1099,6 +1149,6 @@ The messages of a rule file for a wrong key, a missing key and a missing value a
 | A value that is not a number | `expected a number here.` |
 | A layer that does not stack, twice under `layers` | `'Chain Mail' is already on the character, and it does not stack.` |
 | An answer to a choice no layer of the character asks | `no layer of the character asks for Fighting Style of Fighter 3.` |
-| A pick the choice does not offer | `Fighter 1 does not offer 'Chain Mail' for Fighting Style.` |
+| A pick the choice can never offer, whatever the layers of the rules add to its groups | `Fighter 1 does not offer 'Chain Mail' for Fighting Style.` |
 | A layer that does not stack, twice in one answer | `'Defense Fighting Style' can be picked only once for Fighting Style of Fighter 1.` |
 | A pick that leads back to the layer that asked | `Mirror cannot pick 'Mirror' for Reflection: it leads back to Mirror.` |

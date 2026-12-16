@@ -44,6 +44,9 @@ levels:
       ClericCantrips: { at_least: 3 }
     checks:
       Cleric with another class needs Wisdom 13: Classes <= 1 or Wisdom >= 13
+    # The cleric spell list, which Spells offers.
+    adds_to:
+      Cleric Spell List: 1st-Level Cleric Spell
     choose:
       Cantrips:
         pick: ClericCantrips
@@ -53,7 +56,7 @@ levels:
         from: Divine Domain
       Spells:
         pick: ClericSpellsPrepared
-        from: 1st-Level Cleric Spell
+        from: Cleric Spell List
     features:
       Spellcasting: You cast cleric spells with Wisdom. Your spell save DC is {ClericSpellSaveDC} and your spell attack bonus is {ClericSpellAttack}. You know {ClericCantrips} cantrips and prepare {ClericSpellsPrepared} spells from the cleric list after a long rest.
       Divine Domain: You choose a domain of your deity. It grants features at levels 1, 2, 6, 8 and 17.

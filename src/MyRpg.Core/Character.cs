@@ -41,8 +41,18 @@ public class Character
 
     public Sheet Sheet => _sheet ??= SheetEngine.Settle(Stack());
 
-    /// <summary>Every choice the layers ask for, made or not.</summary>
-    public IEnumerable<Choice> Choices => Stack().SelectMany(layer => layer.Choices);
+    /// <summary>
+    /// Every choice the layers ask for, made or not. A group a choice offers holds too
+    /// what the layers of the character add to it.
+    /// </summary>
+    public IEnumerable<Choice> Choices
+    {
+        get
+        {
+            var stack = Stack();
+            return stack.SelectMany(layer => layer.Choices).Select(choice => choice.Widened(stack));
+        }
+    }
 
     /// <summary>
     /// The choices the player has to answer: those not made yet, and those whose answer no longer fits,
@@ -144,6 +154,7 @@ public class Character
     public void Choose(Choice choice, params Layer[] picks)
     {
         var asked = Asked(choice);
+        RefuseLayerNotOffered(asked, picks);
         RefuseAnswerItCanNeverTake(asked, picks);
         RefuseAnswerThatDoesNotFit(asked, picks);
         Keep(asked, picks);
@@ -152,7 +163,8 @@ public class Character
     /// <summary>
     /// Puts back an answer the player gave before, as a saved character holds it.
     /// Unlike <see cref="Choose"/>, it takes an answer that no longer fits the character as it is now,
-    /// with another number of picks, picks of two ways, or a layer the character has already:
+    /// with another number of picks, picks of two ways, a layer the character has already,
+    /// or a layer the choice does not offer now, since the layer that added it is gone or not back yet:
     /// <see cref="OpenChoices"/> says so.
     /// </summary>
     public void Restore(Choice choice, params Layer[] picks)
@@ -228,14 +240,18 @@ public class Character
             throw new ArgumentException($"'{layer.Name}' already comes with {bringer.Name}.");
     }
 
-    // What Choose and Restore both refuse: an answer the choice can never take. See docs/rule-files.md, "Choices".
-    // It comes first, so what does not fit a way is only ever a count or a mix.
-    private void RefuseAnswerItCanNeverTake(Choice asked, Layer[] picks)
+    // What Choose refuses first, so what does not fit a way is only ever a count or a mix.
+    // Restore takes it: what a choice offers can grow with the layers of the character. See docs/rule-files.md, "Choices".
+    private static void RefuseLayerNotOffered(Choice asked, Layer[] picks)
     {
         var notOffered = picks.FirstOrDefault(pick => !asked.Allows(pick));
         if (notOffered != null)
             throw new ArgumentException($"{asked.Source} does not offer '{notOffered.Name}' for {asked.Name}.");
+    }
 
+    // What Choose and Restore both refuse: an answer the choice can never take. See docs/rule-files.md, "Choices".
+    private void RefuseAnswerItCanNeverTake(Choice asked, Layer[] picks)
+    {
         // A layer that stacks can be picked as many times as the choice has picks; any other only once.
         var moreThanOnce = picks.Where(pick => !pick.Stacks).GroupBy(pick => pick.Name)
             .FirstOrDefault(same => same.Count() > 1);
