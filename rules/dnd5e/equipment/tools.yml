@@ -4,6 +4,7 @@
 # A tool is used with whatever ability the DM asks for, so its line gives what proficiency adds to the check:
 # the proficiency bonus, or twice that with expertise. The line is there only with proficiency.
 # Thieves' tools pick a lock with Dexterity, so their line gives the whole bonus.
+# A musical instrument has a second line, always there: a bard casts through it.
 #
 #   ThievesToolsProficiency   0 none, 1 proficient, 2 expertise
 #                             each tool starts its own at 0, and the layers of proficiency below raise it
@@ -19,7 +20,7 @@ sheet:
   AlchemistsSuppliesProficiency: 0
 features:
   Alchemist's Supplies:
-    text: You add {AlchemistsSuppliesProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {AlchemistsSuppliesProficiency * Proficiency} to ability checks to work at your craft with them.
     if: AlchemistsSuppliesProficiency >= 1
 ---
 name: Brewer's Supplies
@@ -32,7 +33,7 @@ sheet:
   BrewersSuppliesProficiency: 0
 features:
   Brewer's Supplies:
-    text: You add {BrewersSuppliesProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {BrewersSuppliesProficiency * Proficiency} to ability checks to work at your craft with them.
     if: BrewersSuppliesProficiency >= 1
 ---
 name: Calligrapher's Supplies
@@ -45,7 +46,7 @@ sheet:
   CalligraphersSuppliesProficiency: 0
 features:
   Calligrapher's Supplies:
-    text: You add {CalligraphersSuppliesProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {CalligraphersSuppliesProficiency * Proficiency} to ability checks to work at your craft with them.
     if: CalligraphersSuppliesProficiency >= 1
 ---
 name: Carpenter's Tools
@@ -58,7 +59,7 @@ sheet:
   CarpentersToolsProficiency: 0
 features:
   Carpenter's Tools:
-    text: You add {CarpentersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {CarpentersToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: CarpentersToolsProficiency >= 1
 ---
 name: Cartographer's Tools
@@ -71,7 +72,7 @@ sheet:
   CartographersToolsProficiency: 0
 features:
   Cartographer's Tools:
-    text: You add {CartographersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {CartographersToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: CartographersToolsProficiency >= 1
 ---
 name: Cobbler's Tools
@@ -84,7 +85,7 @@ sheet:
   CobblersToolsProficiency: 0
 features:
   Cobbler's Tools:
-    text: You add {CobblersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {CobblersToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: CobblersToolsProficiency >= 1
 ---
 name: Cook's Utensils
@@ -97,7 +98,7 @@ sheet:
   CooksUtensilsProficiency: 0
 features:
   Cook's Utensils:
-    text: You add {CooksUtensilsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {CooksUtensilsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: CooksUtensilsProficiency >= 1
 ---
 name: Glassblower's Tools
@@ -110,7 +111,7 @@ sheet:
   GlassblowersToolsProficiency: 0
 features:
   Glassblower's Tools:
-    text: You add {GlassblowersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {GlassblowersToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: GlassblowersToolsProficiency >= 1
 ---
 name: Jeweler's Tools
@@ -123,7 +124,7 @@ sheet:
   JewelersToolsProficiency: 0
 features:
   Jeweler's Tools:
-    text: You add {JewelersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {JewelersToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: JewelersToolsProficiency >= 1
 ---
 name: Leatherworker's Tools
@@ -136,7 +137,7 @@ sheet:
   LeatherworkersToolsProficiency: 0
 features:
   Leatherworker's Tools:
-    text: You add {LeatherworkersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {LeatherworkersToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: LeatherworkersToolsProficiency >= 1
 ---
 name: Mason's Tools
@@ -149,7 +150,7 @@ sheet:
   MasonsToolsProficiency: 0
 features:
   Mason's Tools:
-    text: You add {MasonsToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {MasonsToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: MasonsToolsProficiency >= 1
 ---
 name: Painter's Supplies
@@ -162,7 +163,7 @@ sheet:
   PaintersSuppliesProficiency: 0
 features:
   Painter's Supplies:
-    text: You add {PaintersSuppliesProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {PaintersSuppliesProficiency * Proficiency} to ability checks to work at your craft with them.
     if: PaintersSuppliesProficiency >= 1
 ---
 name: Potter's Tools
@@ -175,7 +176,7 @@ sheet:
   PottersToolsProficiency: 0
 features:
   Potter's Tools:
-    text: You add {PottersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {PottersToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: PottersToolsProficiency >= 1
 ---
 name: Smith's Tools
@@ -188,7 +189,7 @@ sheet:
   SmithsToolsProficiency: 0
 features:
   Smith's Tools:
-    text: You add {SmithsToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {SmithsToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: SmithsToolsProficiency >= 1
 ---
 name: Tinker's Tools
@@ -201,7 +202,7 @@ sheet:
   TinkersToolsProficiency: 0
 features:
   Tinker's Tools:
-    text: You add {TinkersToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {TinkersToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: TinkersToolsProficiency >= 1
 ---
 name: Weaver's Tools
@@ -214,7 +215,7 @@ sheet:
   WeaversToolsProficiency: 0
 features:
   Weaver's Tools:
-    text: You add {WeaversToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {WeaversToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: WeaversToolsProficiency >= 1
 ---
 name: Woodcarver's Tools
@@ -227,7 +228,7 @@ sheet:
   WoodcarversToolsProficiency: 0
 features:
   Woodcarver's Tools:
-    text: You add {WoodcarversToolsProficiency * Proficiency} to ability checks you make with them in your craft.
+    text: You add {WoodcarversToolsProficiency * Proficiency} to ability checks to work at your craft with them.
     if: WoodcarversToolsProficiency >= 1
 ---
 # Gaming sets.
@@ -240,7 +241,7 @@ sheet:
   DiceSetProficiency: 0
 features:
   Dice Set:
-    text: You add {DiceSetProficiency * Proficiency} to ability checks you make to play a game with it.
+    text: You add {DiceSetProficiency * Proficiency} to ability checks to play a game with it.
     if: DiceSetProficiency >= 1
 ---
 name: Playing Card Set
@@ -252,10 +253,10 @@ sheet:
   PlayingCardSetProficiency: 0
 features:
   Playing Card Set:
-    text: You add {PlayingCardSetProficiency * Proficiency} to ability checks you make to play a game with it.
+    text: You add {PlayingCardSetProficiency * Proficiency} to ability checks to play a game with it.
     if: PlayingCardSetProficiency >= 1
 ---
-# Musical instruments. A bard can use one as a spellcasting focus.
+# Musical instruments. A bard can cast through one, as through a spellcasting focus.
 name: Bagpipes
 groups: [Tool, Musical Instrument]
 stacks: true
@@ -266,8 +267,9 @@ sheet:
   BagpipesProficiency: 0
 features:
   Bagpipes:
-    text: You add {BagpipesProficiency * Proficiency} to ability checks you make to play music with it.
+    text: You add {BagpipesProficiency * Proficiency} to ability checks to play it.
     if: BagpipesProficiency >= 1
+  Spellcasting Focus: A bard can cast through it in place of the material components that have no cost.
 ---
 name: Drum
 groups: [Tool, Musical Instrument]
@@ -279,8 +281,9 @@ sheet:
   DrumProficiency: 0
 features:
   Drum:
-    text: You add {DrumProficiency * Proficiency} to ability checks you make to play music with it.
+    text: You add {DrumProficiency * Proficiency} to ability checks to play it.
     if: DrumProficiency >= 1
+  Spellcasting Focus: A bard can cast through it in place of the material components that have no cost.
 ---
 name: Dulcimer
 groups: [Tool, Musical Instrument]
@@ -292,8 +295,9 @@ sheet:
   DulcimerProficiency: 0
 features:
   Dulcimer:
-    text: You add {DulcimerProficiency * Proficiency} to ability checks you make to play music with it.
+    text: You add {DulcimerProficiency * Proficiency} to ability checks to play it.
     if: DulcimerProficiency >= 1
+  Spellcasting Focus: A bard can cast through it in place of the material components that have no cost.
 ---
 name: Flute
 groups: [Tool, Musical Instrument]
@@ -305,8 +309,9 @@ sheet:
   FluteProficiency: 0
 features:
   Flute:
-    text: You add {FluteProficiency * Proficiency} to ability checks you make to play music with it.
+    text: You add {FluteProficiency * Proficiency} to ability checks to play it.
     if: FluteProficiency >= 1
+  Spellcasting Focus: A bard can cast through it in place of the material components that have no cost.
 ---
 name: Lute
 groups: [Tool, Musical Instrument]
@@ -318,8 +323,9 @@ sheet:
   LuteProficiency: 0
 features:
   Lute:
-    text: You add {LuteProficiency * Proficiency} to ability checks you make to play music with it.
+    text: You add {LuteProficiency * Proficiency} to ability checks to play it.
     if: LuteProficiency >= 1
+  Spellcasting Focus: A bard can cast through it in place of the material components that have no cost.
 ---
 name: Lyre
 groups: [Tool, Musical Instrument]
@@ -331,8 +337,9 @@ sheet:
   LyreProficiency: 0
 features:
   Lyre:
-    text: You add {LyreProficiency * Proficiency} to ability checks you make to play music with it.
+    text: You add {LyreProficiency * Proficiency} to ability checks to play it.
     if: LyreProficiency >= 1
+  Spellcasting Focus: A bard can cast through it in place of the material components that have no cost.
 ---
 name: Horn
 groups: [Tool, Musical Instrument]
@@ -344,8 +351,9 @@ sheet:
   HornProficiency: 0
 features:
   Horn:
-    text: You add {HornProficiency * Proficiency} to ability checks you make to play music with it.
+    text: You add {HornProficiency * Proficiency} to ability checks to play it.
     if: HornProficiency >= 1
+  Spellcasting Focus: A bard can cast through it in place of the material components that have no cost.
 ---
 name: Pan Flute
 groups: [Tool, Musical Instrument]
@@ -357,8 +365,9 @@ sheet:
   PanFluteProficiency: 0
 features:
   Pan Flute:
-    text: You add {PanFluteProficiency * Proficiency} to ability checks you make to play music with it.
+    text: You add {PanFluteProficiency * Proficiency} to ability checks to play it.
     if: PanFluteProficiency >= 1
+  Spellcasting Focus: A bard can cast through it in place of the material components that have no cost.
 ---
 name: Shawm
 groups: [Tool, Musical Instrument]
@@ -370,8 +379,9 @@ sheet:
   ShawmProficiency: 0
 features:
   Shawm:
-    text: You add {ShawmProficiency * Proficiency} to ability checks you make to play music with it.
+    text: You add {ShawmProficiency * Proficiency} to ability checks to play it.
     if: ShawmProficiency >= 1
+  Spellcasting Focus: A bard can cast through it in place of the material components that have no cost.
 ---
 name: Viol
 groups: [Tool, Musical Instrument]
@@ -383,8 +393,9 @@ sheet:
   ViolProficiency: 0
 features:
   Viol:
-    text: You add {ViolProficiency * Proficiency} to ability checks you make to play music with it.
+    text: You add {ViolProficiency * Proficiency} to ability checks to play it.
     if: ViolProficiency >= 1
+  Spellcasting Focus: A bard can cast through it in place of the material components that have no cost.
 ---
 # The other tools.
 name: Disguise Kit
@@ -397,7 +408,7 @@ sheet:
   DisguiseKitProficiency: 0
 features:
   Disguise Kit:
-    text: You add {DisguiseKitProficiency * Proficiency} to ability checks you make to disguise how you look.
+    text: You add {DisguiseKitProficiency * Proficiency} to ability checks to disguise how you look.
     if: DisguiseKitProficiency >= 1
 ---
 name: Forgery Kit
@@ -410,7 +421,7 @@ sheet:
   ForgeryKitProficiency: 0
 features:
   Forgery Kit:
-    text: You add {ForgeryKitProficiency * Proficiency} to ability checks you make to forge a document.
+    text: You add {ForgeryKitProficiency * Proficiency} to ability checks to forge a document.
     if: ForgeryKitProficiency >= 1
 ---
 name: Herbalism Kit
@@ -423,7 +434,7 @@ sheet:
   HerbalismKitProficiency: 0
 features:
   Herbalism Kit:
-    text: You add {HerbalismKitProficiency * Proficiency} to ability checks you make to find or use herbs. With it you can make antitoxin and potions of healing.
+    text: You add {HerbalismKitProficiency * Proficiency} to ability checks to tell herbs apart or to put them to use. With it you can make antitoxin and potions of healing.
     if: HerbalismKitProficiency >= 1
 ---
 name: Navigator's Tools
@@ -436,7 +447,7 @@ sheet:
   NavigatorsToolsProficiency: 0
 features:
   Navigator's Tools:
-    text: You add {NavigatorsToolsProficiency * Proficiency} to ability checks you make to chart a course at sea, or not to get lost there.
+    text: You can plot the course of a ship and read sea charts, and add {NavigatorsToolsProficiency * Proficiency} to ability checks not to get lost at sea.
     if: NavigatorsToolsProficiency >= 1
 ---
 name: Poisoner's Kit
@@ -449,7 +460,7 @@ sheet:
   PoisonersKitProficiency: 0
 features:
   Poisoner's Kit:
-    text: You add {PoisonersKitProficiency * Proficiency} to ability checks you make to make or use poisons.
+    text: You add {PoisonersKitProficiency * Proficiency} to ability checks to make or use poisons.
     if: PoisonersKitProficiency >= 1
 ---
 name: Thieves' Tools

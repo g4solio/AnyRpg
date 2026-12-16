@@ -6,6 +6,9 @@
 # What the character can do with it is a feature. An item the table gives no weight has none here.
 #
 # An item thrown is used as an improvised weapon: Dexterity, and no proficiency.
+#
+# Left out of the table: the ammunition, which comes by the score and is used up, and the potion of healing,
+# a magic item.
 
 name: Abacus
 groups: Adventuring Gear
@@ -21,7 +24,7 @@ about:
   Cost: 25 gp a vial
   Weight: 1 lb
 features:
-  Acid: "{signed(DexterityMod)} to hit, 2d6 acid damage. As an action, splash it on a creature within 5 feet or throw it up to 20 feet."
+  Acid: "{signed(DexterityMod)} to hit, 2d6 acid damage. As an action, splash it on a creature within 5 feet, or throw it as far as 20 feet."
 ---
 name: Alchemist's Fire
 groups: Adventuring Gear
@@ -30,7 +33,7 @@ about:
   Cost: 50 gp a flask
   Weight: 1 lb
 features:
-  Alchemist's Fire: "{signed(DexterityMod)} to hit, thrown up to 20 feet. The target takes 1d4 fire damage at the start of each of its turns, until it uses an action and a DC 10 Dexterity check to put the fire out."
+  Alchemist's Fire: "{signed(DexterityMod)} to hit. As an action, throw it as far as 20 feet: a target it hits burns for 1d4 fire damage when each of its turns starts, until a creature spends its action on a DC 10 Dexterity check to put the fire out."
 ---
 name: Antitoxin
 groups: Adventuring Gear
@@ -132,7 +135,7 @@ about:
   Cost: 1 gp a bag of 20
   Weight: 2 lb
 features:
-  Caltrops: As an action, spread them over a 5-foot square. A creature that enters it makes a DC 15 Dexterity saving throw or stops, takes 1 piercing damage, and moves 10 feet slower until it regains a hit point. Moving at half speed avoids them.
+  Caltrops: As an action, spread them over a 5-foot square. A creature that enters it makes a DC 15 Dexterity saving throw or stops moving this turn, takes 1 piercing damage, and moves 10 feet slower until it regains a hit point. Moving at half speed avoids them.
 ---
 name: Candle
 groups: Adventuring Gear
@@ -287,7 +290,7 @@ about:
   Weight: 1 lb
   Made: by a cleric or a paladin, in a ritual of 1 hour, with 25 gp of powdered silver and a spell slot of level 1
 features:
-  Holy Water: "{signed(DexterityMod)} to hit, 2d6 radiant damage to a fiend or an undead. As an action, splash it on a creature within 5 feet or throw it up to 20 feet."
+  Holy Water: "{signed(DexterityMod)} to hit, 2d6 radiant damage to a fiend or an undead. As an action, splash it on a creature within 5 feet, or throw it as far as 20 feet."
 ---
 name: Hourglass
 groups: Adventuring Gear
@@ -303,7 +306,7 @@ about:
   Cost: 5 gp
   Weight: 25 lb
 features:
-  Hunting Trap: As an action, set it. A creature that steps on it makes a DC 13 Dexterity saving throw or takes 1d4 piercing damage and is held by its chain. A DC 13 Strength check frees it, and each one failed deals it 1 more piercing damage.
+  Hunting Trap: As an action, set it. A creature that steps on it makes a DC 13 Dexterity saving throw or takes 1d4 piercing damage and is held by its chain. A creature within reach can spend its action on a DC 13 Strength check to free it, and each one failed deals it 1 more piercing damage.
 ---
 name: Ink
 groups: Adventuring Gear
@@ -365,7 +368,7 @@ stacks: true
 about:
   Cost: 10 gp
   Weight: 1 lb
-  Opens: with its key, or with thieves' tools and a DC 15 Dexterity check
+  Opens: with its key, or by someone proficient with thieves' tools, with a DC 15 Dexterity check
 ---
 name: Magnifying Glass
 groups: Adventuring Gear
@@ -382,7 +385,7 @@ about:
   Cost: 2 gp
   Weight: 6 lb
   Binds: a Small or Medium creature, who escapes with a DC 20 Dexterity check or breaks them with a DC 20 Strength check
-  Opens: with its key, or with thieves' tools and a DC 15 Dexterity check
+  Opens: with its key, or by someone proficient with thieves' tools, with a DC 15 Dexterity check
   Breaks: with 15 hit points of damage
 ---
 name: Mess Kit
@@ -407,7 +410,7 @@ about:
   Weight: 1 lb
   Burns: 6 hours in a lamp or a lantern
 features:
-  Oil: "{signed(DexterityMod)} to hit, thrown up to 20 feet or splashed within 5: the target takes 5 more fire damage from the next fire that hurts it within a minute. Poured on a 5-foot square of level ground and lit, it burns for 2 rounds, and deals 5 fire damage to a creature that enters it or ends its turn there."
+  Oil: "{signed(DexterityMod)} to hit. As an action, splash it on a creature within 5 feet, or throw it as far as 20 feet: the target takes 5 more fire damage from the next fire that hurts it within a minute. Poured on a 5-foot square of level ground and lit, it burns for 2 rounds: a creature that enters it or ends its turn there takes 5 fire damage."
 ---
 name: Paper
 groups: Adventuring Gear
@@ -447,7 +450,7 @@ stacks: true
 about:
   Cost: 100 gp a vial
 features:
-  Basic Poison: As an action, coat a slashing or piercing weapon, or up to three pieces of ammunition. For 1 minute, a creature it hits makes a DC 10 Constitution saving throw or takes 1d4 poison damage.
+  Basic Poison: As an action, coat a weapon that slashes or pierces, or three pieces of ammunition at most. For 1 minute, a creature it hits makes a DC 10 Constitution saving throw or takes 1d4 poison damage.
 ---
 name: 10-Foot Pole
 groups: Adventuring Gear

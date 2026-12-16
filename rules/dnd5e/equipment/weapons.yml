@@ -51,7 +51,8 @@ sheet:
   OneHandedDamage: 0
 
   # A melee weapon thrown makes a ranged attack, with the ability it uses in melee, by the same three kinds.
-  # A rage and Dueling add nothing to it, and Archery nothing either: it is no ranged weapon.
+  # A rage adds nothing to it, since it is no melee attack, and Archery nothing either, since it is no ranged weapon.
+  # Dueling still counts: the weapon is a melee weapon, thrown from one hand.
   ThrownAttack: StrengthMod
   ThrownDamage: StrengthMod
   ThrownFinesseAttack: if(StrengthMod >= DexterityMod, ThrownAttack, DexterityMod)
@@ -106,7 +107,7 @@ sheet:
   DaggerProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Dagger: "{signed(FinesseAttack + DaggerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(FinesseDamage + OneHandedDamage)} piercing damage."
-  Dagger thrown: "{signed(ThrownFinesseAttack + DaggerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(ThrownFinesseDamage)} piercing damage."
+  Dagger thrown: "{signed(ThrownFinesseAttack + DaggerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(ThrownFinesseDamage + OneHandedDamage)} piercing damage."
   Dagger as a bonus attack:
     text: "{signed(FinesseAttack + DaggerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(BonusAttackFinesseDamage)} piercing damage."
     if: LightMeleeWeapons >= 2
@@ -139,7 +140,7 @@ sheet:
   HandaxeProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Handaxe: "{signed(MonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} slashing damage."
-  Handaxe thrown: "{signed(ThrownMonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(ThrownMonkWeaponDamage)} slashing damage."
+  Handaxe thrown: "{signed(ThrownMonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(ThrownMonkWeaponDamage + OneHandedDamage)} slashing damage."
   Handaxe as a bonus attack:
     text: "{signed(MonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} slashing damage."
     if: LightMeleeWeapons >= 2
@@ -158,7 +159,7 @@ sheet:
   JavelinProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Javelin: "{signed(MonkWeaponAttack + JavelinProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} piercing damage."
-  Javelin thrown: "{signed(ThrownMonkWeaponAttack + JavelinProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(ThrownMonkWeaponDamage)} piercing damage."
+  Javelin thrown: "{signed(ThrownMonkWeaponAttack + JavelinProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(ThrownMonkWeaponDamage + OneHandedDamage)} piercing damage."
 ---
 name: Light Hammer
 groups: [Simple Weapon, Simple Melee Weapon]
@@ -175,7 +176,7 @@ sheet:
   LightHammerProficiency: { at_least: SimpleWeaponProficiency }
 features:
   Light Hammer: "{signed(MonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} bludgeoning damage."
-  Light Hammer thrown: "{signed(ThrownMonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(ThrownMonkWeaponDamage)} bludgeoning damage."
+  Light Hammer thrown: "{signed(ThrownMonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(ThrownMonkWeaponDamage + OneHandedDamage)} bludgeoning damage."
   Light Hammer as a bonus attack:
     text: "{signed(MonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} bludgeoning damage."
     if: LightMeleeWeapons >= 2
@@ -248,7 +249,7 @@ features:
   Spear in two hands:
     text: "{signed(MonkWeaponAttack + SpearProficiency * Proficiency)} to hit, 1d{max(8, MonkWeaponDie)}{signed(MonkWeaponDamage)} piercing damage."
     if: Weapons == 1 and WieldingShield == 0
-  Spear thrown: "{signed(ThrownMonkWeaponAttack + SpearProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(ThrownMonkWeaponDamage)} piercing damage."
+  Spear thrown: "{signed(ThrownMonkWeaponAttack + SpearProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(ThrownMonkWeaponDamage + OneHandedDamage)} piercing damage."
 ---
 # Simple ranged weapons.
 name: Light Crossbow
@@ -544,7 +545,7 @@ features:
   Trident in two hands:
     text: "{signed(MeleeAttack + TridentProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage)} piercing damage."
     if: Weapons == 1 and WieldingShield == 0
-  Trident thrown: "{signed(ThrownAttack + TridentProficiency * Proficiency)} to hit, 1d6{signed(ThrownDamage)} piercing damage."
+  Trident thrown: "{signed(ThrownAttack + TridentProficiency * Proficiency)} to hit, 1d6{signed(ThrownDamage + OneHandedDamage)} piercing damage."
 ---
 name: War Pick
 groups: [Martial Weapon, Martial Melee Weapon]

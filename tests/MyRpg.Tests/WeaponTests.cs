@@ -81,7 +81,7 @@ public class WeaponTests
 
     // A fighter stronger than nimble, with the Dueling style and that weapon only: Strength, but for a ranged weapon
     // without finesse, tells the kind the weapon reads, and Dueling counts for a melee weapon in one hand.
-    // Thrown, a melee weapon keeps its ability but loses Dueling: it is no longer held.
+    // Thrown, a melee weapon keeps its ability, and Dueling: it is still a melee weapon in one hand.
     [TestCaseSource(nameof(Table))]
     public void StrongFighterWithDueling(Weapon weapon)
     {
@@ -97,7 +97,7 @@ public class WeaponTests
 
         fighter.FeatureNames().Contains($"{weapon.Name} thrown").Should().Be(weapon.Thrown);
         if (weapon.Thrown)
-            fighter.DescriptionOf($"{weapon.Name} thrown").Should().Be(weapon.Line(4 + 2, weapon.Die, 4));
+            fighter.DescriptionOf($"{weapon.Name} thrown").Should().Be(weapon.Line(4 + 2, weapon.Die, 4 + dueling));
     }
 
     // A fighter with the Archery style, more nimble than strong: Archery counts for a ranged weapon only,
@@ -127,8 +127,8 @@ public class WeaponTests
         cleric.DescriptionOf(weapon.Name).Should().Be(weapon.Line(ability + (weapon.Simple ? 2 : 0), weapon.Die, ability));
     }
 
-    // A monk of level 11, without armor: a monk weapon uses Dexterity, and rolls the d8 of Martial Arts where it is bigger.
-    // The monk is proficient with the simple weapons and the shortsword.
+    // A monk of level 11, without armor: a monk weapon uses Dexterity, and rolls the d8 of Martial Arts where it is bigger,
+    // thrown too. Any other weapon takes Martial Arts away. The monk is proficient with the simple weapons and the shortsword.
     [TestCaseSource(nameof(Table))]
     public void MonkWithoutArmor(Weapon weapon)
     {
@@ -139,10 +139,13 @@ public class WeaponTests
         var ability = weapon.MonkWeapon || weapon.Finesse || weapon.Ranged ? 4 : 2;
         var proficiency = weapon.Simple || weapon.Name == "Shortsword" ? 4 : 0;
 
+        monk.FeatureNames().Contains("Martial Arts").Should().Be(weapon.MonkWeapon);
         monk.DescriptionOf(weapon.Name).Should().Be(weapon.Line(ability + proficiency, MonkDie(weapon, weapon.Die), ability));
         if (weapon.VersatileDie != null)
             monk.DescriptionOf($"{weapon.Name} in two hands")
                 .Should().Be(weapon.Line(ability + proficiency, MonkDie(weapon, weapon.VersatileDie), ability));
+        if (weapon.Thrown)
+            monk.DescriptionOf($"{weapon.Name} thrown").Should().Be(weapon.Line(ability + proficiency, MonkDie(weapon, weapon.Die), ability));
     }
 
     // The weapon proficiencies of each class of the SRD 5.1: as the class a character starts with,
@@ -340,6 +343,19 @@ public class WeaponTests
 
         fighter.DescriptionOf("Improvised Weapon").Should().Be("+4 to hit, 1d4+6 damage.");
         fighter.DescriptionOf("Improvised Weapon thrown").Should().Be("+2 to hit, 1d4+2 damage.");
+    }
+
+    // Silvering a weapon costs 100 gp. It is noted next to the weapon, and is no second weapon:
+    // the longsword is still the only one, for Dueling and for its second hand.
+    [Test]
+    public void SilveredWeaponIsNoSecondWeapon()
+    {
+        var fighter = Fighter("Dueling", strength: 18, dexterity: 14).With(_rules, "Longsword").With(_rules, "Silvered Weapon");
+
+        _rules.Layer("Silvered Weapon").About["Cost"].Should().Be("100 gp");
+        fighter.FeatureNames().Should().Contain(["Silvered", "Longsword in two hands"]);
+        fighter.DescriptionOf("Longsword").Should().Be("+6 to hit, 1d8+6 slashing damage.");
+        fighter.Sheet["Hands"].Should().Be(1);
     }
 
     // Martial Arts asks for no armor, no shield, and monk weapons only: a dart is a simple ranged weapon, so no monk weapon.

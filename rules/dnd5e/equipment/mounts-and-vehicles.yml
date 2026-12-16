@@ -7,7 +7,7 @@
 # What riding asks and gives, whatever the mount. Each mount brings it.
 name: Riding
 features:
-  Riding: Getting on or off a mount within 5 feet costs half your speed. A mount trained to carry a rider moves as you direct it, on your initiative, and can only Dash, Disengage or Dodge.
+  Riding: Once in your move, getting on a mount within 5 feet of you, or off it, costs half your speed. A mount trained to carry a rider moves as you direct it, on your initiative, and can only Dash, Disengage or Dodge.
   Staying On: "When your mount is moved against its will, or you are knocked prone, you fall off unless you succeed on a DC 10 Dexterity saving throw: {signed(DexteritySave)}."
 ---
 # The mounts. Each adds 1 to Mounts, so a lance takes one hand: see weapons.yml.
@@ -136,7 +136,7 @@ about:
   Cost: 20 gp
   Weight: 30 lb
 features:
-  Military Saddle: You have advantage on any check you make to stay on your mount.
+  Military Saddle: You have advantage on checks to stay in the saddle.
 ---
 name: Pack Saddle
 groups: Tack
@@ -169,7 +169,7 @@ sheet:
   LandVehiclesProficiency: 0
 features:
   Carriage:
-    text: You add {LandVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {LandVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: LandVehiclesProficiency >= 1
 ---
 name: Cart
@@ -181,7 +181,7 @@ sheet:
   LandVehiclesProficiency: 0
 features:
   Cart:
-    text: You add {LandVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {LandVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: LandVehiclesProficiency >= 1
 ---
 name: Chariot
@@ -193,7 +193,7 @@ sheet:
   LandVehiclesProficiency: 0
 features:
   Chariot:
-    text: You add {LandVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {LandVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: LandVehiclesProficiency >= 1
 ---
 name: Sled
@@ -205,7 +205,7 @@ sheet:
   LandVehiclesProficiency: 0
 features:
   Sled:
-    text: You add {LandVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {LandVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: LandVehiclesProficiency >= 1
 ---
 name: Wagon
@@ -217,7 +217,7 @@ sheet:
   LandVehiclesProficiency: 0
 features:
   Wagon:
-    text: You add {LandVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {LandVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: LandVehiclesProficiency >= 1
 ---
 # Vehicles of water.
@@ -230,20 +230,20 @@ sheet:
   WaterVehiclesProficiency: 0
 features:
   Galley:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1
 ---
 name: Keelboat
 groups: Water Vehicle
 about:
   Cost: 3,000 gp
-  Speed: 1 miles an hour
-  Waters: rivers and lakes, against no strong current; going downstream, add the speed of the current, about 3 miles an hour
+  Speed: 1 mile an hour
+  Waters: rivers and lakes, never rowed against a strong current; downstream, the current adds its speed, about 3 miles an hour
 sheet:
   WaterVehiclesProficiency: 0
 features:
   Keelboat:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1
 ---
 name: Longship
@@ -255,7 +255,7 @@ sheet:
   WaterVehiclesProficiency: 0
 features:
   Longship:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1
 ---
 name: Rowboat
@@ -263,13 +263,13 @@ groups: Water Vehicle
 about:
   Cost: 50 gp
   Speed: 1 1/2 miles an hour
-  Waters: rivers and lakes, against no strong current; going downstream, add the speed of the current, about 3 miles an hour
+  Waters: rivers and lakes, never rowed against a strong current; downstream, the current adds its speed, about 3 miles an hour
   Weight: 100 lb, to carry it over land
 sheet:
   WaterVehiclesProficiency: 0
 features:
   Rowboat:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1
 ---
 name: Sailing Ship
@@ -281,7 +281,7 @@ sheet:
   WaterVehiclesProficiency: 0
 features:
   Sailing Ship:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1
 ---
 name: Warship
@@ -293,5 +293,5 @@ sheet:
   WaterVehiclesProficiency: 0
 features:
   Warship:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks you make to control it in difficult circumstances.
+    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1

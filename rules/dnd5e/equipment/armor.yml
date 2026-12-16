@@ -23,7 +23,7 @@ sheet:
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: LightArmorProficiency == 0
 ---
 name: Leather Armor
@@ -39,7 +39,7 @@ sheet:
   ArmorBase: { at_least: 11 + DexterityMod }
 features:
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: LightArmorProficiency == 0
 ---
 name: Studded Leather Armor
@@ -55,7 +55,7 @@ sheet:
   ArmorBase: { at_least: 12 + DexterityMod }
 features:
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: LightArmorProficiency == 0
 ---
 # Medium armor: the Dexterity modifier, up to 2.
@@ -74,7 +74,7 @@ sheet:
     at_least: 12 + min(DexterityMod, 2)
 features:
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: MediumArmorProficiency == 0
 ---
 name: Chain Shirt
@@ -91,7 +91,7 @@ sheet:
     at_least: 13 + min(DexterityMod, 2)
 features:
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: MediumArmorProficiency == 0
 ---
 name: Scale Mail
@@ -109,7 +109,7 @@ sheet:
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: MediumArmorProficiency == 0
 ---
 name: Breastplate
@@ -126,7 +126,7 @@ sheet:
     at_least: 14 + min(DexterityMod, 2)
 features:
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: MediumArmorProficiency == 0
 ---
 name: Half Plate Armor
@@ -144,7 +144,7 @@ sheet:
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: MediumArmorProficiency == 0
 ---
 # Heavy armor: no Dexterity. Some slow a wearer who is not strong enough by 10 feet.
@@ -163,7 +163,7 @@ sheet:
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: HeavyArmorProficiency == 0
 ---
 name: Chain Mail
@@ -182,7 +182,7 @@ sheet:
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: HeavyArmorProficiency == 0
 ---
 name: Splint Armor
@@ -201,7 +201,7 @@ sheet:
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: HeavyArmorProficiency == 0
 ---
 name: Plate Armor
@@ -220,7 +220,7 @@ sheet:
 features:
   Stealth Disadvantage: You have disadvantage on Dexterity (Stealth) checks while you wear it.
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: HeavyArmorProficiency == 0
 ---
 # A shield adds to whatever gives the armor class, and takes a hand. It does not stack: a character holds one.
@@ -236,7 +236,7 @@ sheet:
   AC: { add: 2 }
 features:
   Without Proficiency:
-    text: You have disadvantage on ability checks, saving throws and attack rolls that use Strength or Dexterity, and you cannot cast spells.
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
     if: ShieldProficiency == 0
 ---
 # Proficiency with each kind of armor, and with the shield, as layers a class brings:

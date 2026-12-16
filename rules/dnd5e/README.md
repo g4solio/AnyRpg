@@ -69,9 +69,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Also `Weapon Attacks`, which the base rules bring: what each kind of weapon adds to its attack and damage, and the unarmed strike.
   And `Improvised Weapon`, for anything else wielded, and `Silvered Weapon`, added next to the weapon that is silvered.
 - `equipment/adventuring-gear.yml`: the adventuring gear, with the spellcasting focuses, the component pouch and the spellbook: 94 layers in the group `Adventuring Gear`.
+  Of its table, only the ammunition and the potion of healing, a magic item, are not here.
   Each is a layer the character has while it carries it, and stacks. Each says what it costs and weighs with `about`, and what the character does with it in a feature.
   The focuses are in the groups `Arcane Focus`, `Druidic Focus` and `Holy Symbol` too.
 - `equipment/tools.yml`: the 35 tools, in the group `Tool`, and `Artisan's Tools`, `Gaming Set` or `Musical Instrument`. Each stacks, and says what proficiency adds with it.
+  A musical instrument says too that a bard casts through it, as through a spellcasting focus.
   Also the proficiency with each tool and with the vehicles of land and of water, in the group `Tool Proficiency`: `Thieves' Tools Proficiency`, `Land Vehicles Proficiency`, and so on.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
   The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency adds to control them.
@@ -161,12 +163,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `FinesseAttack` and `FinesseDamage`, `RangedAttack` and `RangedDamage`, and `MonkWeaponAttack` and `MonkWeaponDamage`, which the unarmed strike uses too.
   A finesse weapon takes those of a melee weapon where Strength is the better ability, else the Dexterity modifier,
   and a monk weapon those of a finesse weapon with Martial Arts, else those of a melee weapon: the attack and the damage use one ability.
-  `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee weapon or an unarmed strike whose attack uses Strength.
+  `Raging` adds `RageDamage` to `MeleeDamage` unless heavy armor is worn, so it is on every line of a melee attack, with a weapon or unarmed, that uses Strength.
   `MonkWeaponDie` is the die a monk weapon rolls where it is bigger than its own: the `MartialArtsDie` of a monk without armor or a shield,
   and with monk weapons only, else 0.
   `OneHandedDamage` is what a melee weapon held in one hand adds to its damage while it is the only weapon: 2 with Dueling.
   A melee weapon thrown reads `ThrownAttack` and `ThrownDamage`, `ThrownFinesseAttack` and `ThrownFinesseDamage`, or `ThrownMonkWeaponAttack` and `ThrownMonkWeaponDamage`:
-  the ability of its melee kind, without the rage or Dueling.
+  the ability of its melee kind, without the rage, and its line adds `OneHandedDamage` as in melee.
   The bonus attack with a second light weapon reads `BonusAttackFinesseDamage` or `BonusAttackMonkWeaponDamage`: the damage of its kind
   without a positive ability modifier, unless `TwoWeaponFighting` is 1, which the Two-Weapon Fighting style gives.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
@@ -232,7 +234,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Great Weapon Fighting and Protection: only described in words.
 - The bonus attack with a second light weapon that is thrown: the sheet has the bonus attack in melee only.
 - Gear, a tool or a focus held in a hand takes none on the sheet: only the weapons and the shield count in `Hands`.
-- The properties of a weapon other than the ability it uses, the hands it takes and heavy, like range, reach, loading and ammunition: only described in words, with `about`.
+- The properties of a weapon other than the ability it uses, the hands it takes, light, thrown and heavy, like range, reach, loading and ammunition: only described in words, with `about`.
   So is what an improvised weapon is like: the player adds the weapon of the table it is like instead, if the DM says so.
 - Which weapon is the pact weapon of a warlock with the Pact of the Blade: every melee weapon the character wields counts as proficient.
 - Sacred Weapon of the Oath of Devotion: its bonus to attack rolls is only described in words, not on the weapons' lines.

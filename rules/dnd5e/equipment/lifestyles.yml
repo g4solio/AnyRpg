@@ -38,7 +38,7 @@ about:
 sheet:
   Lifestyles: 1
 features:
-  Modest Lifestyle: A clean and simple room in an older part of town. You do not go hungry, and you keep your equipment in repair.
+  Modest Lifestyle: A clean, plain room in an old quarter of town. You do not go hungry, and you keep your equipment in repair.
 ---
 name: Comfortable Lifestyle
 groups: Lifestyle
@@ -47,7 +47,7 @@ about:
 sheet:
   Lifestyles: 1
 features:
-  Comfortable Lifestyle: A small cottage or a private room at a fine inn, and better clothes. You mix with merchants, crafters and officers.
+  Comfortable Lifestyle: A small cottage, or a room of your own at a good inn, and nicer clothes. You mix with merchants, crafters and officers.
 ---
 name: Wealthy Lifestyle
 groups: Lifestyle
@@ -56,7 +56,7 @@ about:
 sheet:
   Lifestyles: 1
 features:
-  Wealthy Lifestyle: A spacious home in a good part of town, or a suite at a fine inn, with a few servants. You live like a rich merchant.
+  Wealthy Lifestyle: A large house in a good quarter, or rooms at a fine inn, with a few servants. You live like a rich merchant.
 ---
 name: Aristocratic Lifestyle
 groups: Lifestyle

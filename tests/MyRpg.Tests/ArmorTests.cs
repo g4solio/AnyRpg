@@ -51,6 +51,19 @@ public class ArmorTests
         });
     }
 
+    // The shield is in no group of armor, and goes on and off with an action.
+    [Test]
+    public void ShieldIsWrittenAsTheTableSays()
+    {
+        var shield = TestRulebook.Dnd5e().Layer("Shield");
+
+        shield.Groups.Should().BeEmpty();
+        shield.About.Should().Equal(new Dictionary<string, string>
+        {
+            ["Cost"] = "10 gp", ["Weight"] = "6 lb", ["Don"] = "1 action", ["Doff"] = "1 action",
+        });
+    }
+
     [Test]
     public void ArmorReplacesTheFormulaWithoutArmor()
     {
