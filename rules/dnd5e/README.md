@@ -103,6 +103,17 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
   The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency adds to control them.
 - `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
+- `equipment/magic-items.yml`: 30 magic items, those that do the most to a sheet or do it in an odd way:
+  the belts and the potions of giant strength, the amulet of health, the gauntlets of ogre power and the headband of intellect,
+  the manuals of bodily health and of gainful exercise, the ring and the cloak of protection, the bracers of defense, the stone of good luck,
+  the ioun stones of mastery and of protection, the boots of striding and springing, the goggles of night, the robe of the archmagi,
+  the staff of power, the wands of the war mage and of magic missiles, the ring of three wishes, the bag of holding,
+  the weapons, armors and shields +1, +2 and +3, the mithral armor, the armor of vulnerability, the berserker axe,
+  the defender, the flame tongue, the holy avenger and the vorpal sword.
+  An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `Attunement: No more than three attuned items`.
+  One that only a paladin can attune to requires `Paladin 1`. One for a spellcaster brings `Spellcasting Items`, which tells who casts,
+  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts: the item checks who can attune to it.
+  A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
 
@@ -121,6 +132,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add `Raging` when a barbarian starts to rage, and take it off when the rage ends.
 - Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
   Add `Inspiration` when the GM gives it, and take it off when it is spent.
+- Add a magic item while it does its work: worn, held or carried, as its text says, and attuned to, if it needs that.
+  A potion is on the character for the hour it lasts, and a manual for good once it is read. A second manual of one kind adds again.
+- Add `Flame Tongue Ablaze` while the flames of a flame tongue burn, and take it off when they go out.
+  Type in `DefenderToAC`, how much of the +3 of a defender goes to AC this turn.
 - Type in `XP`, the experience points the character has, and `ExhaustionLevel` while it is exhausted.
 - Write what the rules leave to the player under `about` in the character file: the alignment, the personality traits, the ideal, the bond and the flaw.
 - A table that plays without feats adds `No Feats` to its characters, and one that gives levels for experience points adds `Levels by Experience`.
@@ -165,6 +180,13 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Mystic Arcanum | `Warlock 11`, 13, 15 and 17 | one of the group `6th-Level Warlock Spell` at level 11, `7th-Level Warlock Spell` at 13, `8th-Level Warlock Spell` at 15 and `9th-Level Warlock Spell` at 17 |
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
+| Weapon | `Weapon +1`, `Weapon +2` and `Weapon +3` | the groups `Simple Weapon` and `Martial Weapon` |
+| Armor | `Armor +1`, `Armor +2` and `Armor +3` | the group `Armor` |
+| Armor | `Mithral Armor` | the medium and heavy armors but `Hide Armor`: `Chain Shirt` to `Plate Armor` |
+| Sword | `Defender`, `Flame Tongue` and `Holy Avenger` | `Greatsword`, `Longsword`, `Rapier`, `Scimitar` and `Shortsword` |
+| Sword | `Vorpal Sword` | the swords that slash: `Greatsword`, `Longsword` and `Scimitar` |
+| Axe | `Berserker Axe` | `Battleaxe`, `Greataxe` and `Handaxe` |
+| Resisted Damage | `Armor of Vulnerability` | `Armor of Vulnerability against Bludgeoning`, `against Piercing` and `against Slashing` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
@@ -173,7 +195,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
   `StrengthMaximum` to `CharismaMaximum`: the highest each score can go, 20 until something raises it.
-  The Barbarian's Primal Champion raises those of Strength and Constitution to 24. An item that sets a score above 20 has to raise the maximum of that score too.
+  The Barbarian's Primal Champion raises those of Strength and Constitution to 24. An item that sets a score above 20 raises the maximum of that score too:
+  a belt or a potion of giant strength raises the highest Strength to its score, and a manual raises the highest of its score by 2.
   The checks keep their names, like `Strength is at most 20`, whatever the maximum.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
 - `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
@@ -235,9 +258,21 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Such a value is not on the sheet before the level that gives it, and who casts no spells has none of them.
 - `CantripDice`: how many dice the damage of a cantrip rolls, and how many beams an eldritch blast has:
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
+- What the magic items count, read and add: `Attunements` counts the items the character is attuned to.
+  `Spellcaster` is 1 for who can cast a spell with a class, from the level where that class casts, or with a race, like the high elf and the tiefling.
+  `SorcererWarlockOrWizard` is 1 for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
+  `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts.
+  `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. Only a character with such an item has these values.
 
 ## Not modelled yet
-- The rest of the SRD, like the magic items.
+- The rest of the SRD, like the magic items that are not in `equipment/magic-items.yml`.
+- A magic item on a character who cannot attune to it, like a holy avenger on a fighter or a fourth attuned item:
+  the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
+- Use Magic Device of a thief of level 13, which ignores the class an item asks for: the sheet still lists `Holy Avenger: Requires Paladin 1`,
+  and the failed check of the robe of the archmagi and the staff of power.
+- A barbarian of level 20 who reads a manual of gainful exercise or of bodily health: the highest of that score stays 24,
+  so a score the manual takes above 24 fails `Strength is at most 20` or `Constitution is at most 20`.
+  The rules raise the highest to 26 when the manual is read after level 20.
 - The invocations of a warlock: how many it knows is a number, and which ones is not on the sheet.
   The same holds for the circle spells of a druid of the land, which depend on the land it chooses,
   for the spells of any level, cantrips too, that a bard learns with Magical Secrets,
@@ -291,6 +326,18 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The starting equipment of the classes and of the Acolyte: the player adds what the character takes. The Acolyte says its equipment with `about`.
 - A mount's own sheet, its armor class, hit points and attacks, and the barding it wears. The rider's sheet has what the mount costs and carries, and its speed, in words.
 - Trade goods, food, drink, lodging and services: the player pays for them, and they leave nothing on the sheet. A lifestyle is a layer.
+- The bonus of a magic weapon, like that of a weapon +1 or a holy avenger, and the damage it deals more, like the fire of a flame tongue:
+  only described in words, in a feature of the item. The line of the weapon does not add it.
+- Mithral armor: the armor picked still lists its Stealth Disadvantage, next to the feature of the mithral, which says that it does not hold.
+- The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
+  The rules keep it after the armor comes off, until remove curse or similar magic ends it.
+- The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
+- Magic items that the rule files cannot say yet:
+  the ioun stones of agility, fortitude, insight, intellect, leadership and strength, and the belt of dwarvenkind, which raise a score by 2 to a maximum of 20;
+  the boots and the potion of speed, which double the speed; and the deck of many things,
+  whose cards can destroy the magic items the character wears or carries, give or take experience, or raise a score past 20.
+- The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
+  they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
 - Multiclassing: what a class gives only when it is not the first one, like the skill of a bard, a ranger or a rogue taken later, or the musical instrument of a bard.
   Its weapons and its armor follow the rules: each class brings with its first level what it gives also when it is taken later,
   and the rest only as the first class. The first class is the one the player picks: it requires the first level of its class, and nothing asks that the level came first.
