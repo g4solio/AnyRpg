@@ -33,8 +33,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/life-domain.yml`: the Cleric's divine domain. It is in the group `Divine Domain`, and its parts join with Cleric 1, 2, 3, 5, 6, 7, 8, 9, 14 and 17.
   Those of Cleric 1, 3, 5, 7 and 9 bring its domain spells, two of each spell level from 1st to 5th, which the cleric always has prepared.
 - `classes/druid.yml`: the Druid, levels 1 to 20, and `Druid as first class`. It casts like the Wizard.
-- `classes/circle-of-the-land.yml`: the Druid's circle. It is in the group `Druid Circle`, and its parts join with Druid 2, 3, 6, 10 and 14.
-  It asks for its land from Druid 3. The seven lands, `Arctic Land` to `Swamp Land`, are in the group `Land`, and each brings its circle spells
+- `classes/circle-of-the-land.yml`: the Druid's circle. It is in the group `Druid Circle`, and its parts join with Druid 2, 6, 10 and 14.
+  It asks for its land as soon as it is picked, at Druid 2. The seven lands, `Arctic Land` to `Swamp Land`, are in the group `Land`, and each brings its circle spells
   with Druid 3, 5, 7 and 9, two of each spell level from 2nd to 5th, which the druid always has prepared.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
@@ -122,7 +122,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
 | Dragon Ancestor | `Draconic Bloodline with Sorcerer 1` | the group `Dragon Ancestor`: `Black Dragon Ancestor` to `White Dragon Ancestor` |
-| Land | `Circle of the Land`, from Druid 3 | the group `Land`: `Arctic Land`, `Coast Land`, `Desert Land`, `Forest Land`, `Grassland Land`, `Mountain Land` and `Swamp Land` |
+| Land | `Circle of the Land` | the group `Land`: `Arctic Land`, `Coast Land`, `Desert Land`, `Forest Land`, `Grassland Land`, `Mountain Land` and `Swamp Land` |
 | Hunter's Prey, Defensive Tactics, Multiattack, Superior Hunter's Defense | `Hunter with Ranger 3`, 7, 11 and 15 | the group of the same name |
 
 ## How the values are named
@@ -153,8 +153,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
   `RageUses`, `RageDamage`, `BrutalCriticalDice`, `IntimidatingPresenceDC` and `SneakAttackDice`,
   `BardicInspirationDie`, `BardicInspirationUses`, `SongOfRestDie`, `JackOfAllTrades`, `HalfProficiency` (the better of `JackOfAllTrades` and `RemarkableAthlete`),
-  `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`,
-  `WildShapeUses`, `WildShapeHours`, `WildShapeMaxCR` (0.25 is the challenge rating 1/4), `SorceryPoints`,
+  `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `PreserveLifeHealing`,
+  `WildShapeUses`, `WildShapeHours`, `WildShapeMaxCR` (0.25 is the challenge rating 1/4), `NaturalRecoveryLevels`, `SorceryPoints`,
   `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`,
   `FavoredEnemies` and `FavoredTerrains`.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.

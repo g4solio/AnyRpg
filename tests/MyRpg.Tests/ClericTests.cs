@@ -180,7 +180,11 @@ public class ClericTests
     [Test]
     public void LifeDomainNumbersFollowTheClericLevel()
     {
-        LifeCleric(2).DescriptionOf("Preserve Life").Should().Contain("restore 10 hit points");
+        LifeCleric(1).Sheet.Defines("PreserveLifeHealing").Should().BeFalse("Preserve Life comes at level 2");
+        LifeCleric(2).Sheet["PreserveLifeHealing"].Should().Be(10, "five times the cleric level");
+        LifeCleric(2).DescriptionOf("Preserve Life").Should().Contain("restore 10 hit points")
+            .And.Contain("half its hit point maximum");
+        LifeCleric(20).Sheet["PreserveLifeHealing"].Should().Be(100);
         LifeCleric(8).DescriptionOf("Divine Strike").Should().Contain("deals 1d8 more");
         LifeCleric(14).DescriptionOf("Divine Strike").Should().Contain("deals 2d8 more");
     }

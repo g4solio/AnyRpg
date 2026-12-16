@@ -193,8 +193,7 @@ public class DruidTests
     {
         Druid(2).FeatureNames().Should().NotContain("Natural Recovery", "no circle is picked");
 
-        LandDruid(2).FeatureNames().Should().Contain(["Bonus Cantrip", "Natural Recovery"]).And.NotContain("Circle Spells");
-        LandDruid(3).FeatureNames().Should().Contain("Circle Spells").And.NotContain("Land's Stride");
+        LandDruid(2).FeatureNames().Should().Contain(["Bonus Cantrip", "Natural Recovery", "Circle Spells"]).And.NotContain("Land's Stride");
         LandDruid(6).FeatureNames().Should().Contain("Land's Stride").And.NotContain("Nature's Ward");
         LandDruid(10).FeatureNames().Should().Contain("Nature's Ward").And.NotContain("Nature's Sanctuary");
         LandDruid(14).FeatureNames().Should().Contain("Nature's Sanctuary");
@@ -210,29 +209,34 @@ public class DruidTests
     [Test]
     public void NaturalRecoverySaysHowMuchItRecovers()
     {
-        LandDruid(2).DescriptionOf("Natural Recovery").Should().Contain("up to 1,")
+        var second = LandDruid(2);
+        second.Sheet["NaturalRecoveryLevels"].Should().Be(1);
+        second.DescriptionOf("Natural Recovery").Should().Contain("up to 1,")
             .And.EndWith("Then you cannot do it again until you finish a long rest.");
-        LandDruid(5).DescriptionOf("Natural Recovery").Should().Contain("up to 3,", "half the level, rounded up");
+
+        var fifth = LandDruid(5);
+        fifth.Sheet["NaturalRecoveryLevels"].Should().Be(3, "half the level, rounded up");
+        fifth.DescriptionOf("Natural Recovery").Should().Contain("up to 3,");
+
+        Druid(5).Sheet.Defines("NaturalRecoveryLevels").Should().BeFalse("it belongs to the circle");
     }
 
-    // The rules have the druid choose its land with the circle spells, at Druid 3.
+    // Circle Spells, where the druid chooses its land, has no level of its own in the rules: it comes with the circle, at Druid 2.
     [Test]
-    public void LandIsChosenAtDruid3()
+    public void LandIsChosenWithTheCircle()
     {
         var rules = TestRulebook.Dnd5e();
-        var second = LandDruid(2);
-        second.PicksAsked(second.ChoiceNamed("Land")).Should().Be(0);
-        second.OpenChoices.Should().NotContain(choice => choice.Name == "Land");
+        Druid(2).Choices.Should().NotContain(choice => choice.Name == "Land", "no circle is picked");
 
-        var third = LandDruid(3);
-        var land = third.ChoiceNamed("Land");
-        third.PicksAsked(land).Should().Be(1);
-        third.OpenChoices.Should().Contain(choice => choice.Name == "Land");
+        var druid = LandDruid(2);
+        var land = druid.ChoiceNamed("Land");
+        druid.PicksAsked(land).Should().Be(1);
+        druid.OpenChoices.Should().Contain(choice => choice.Name == "Land");
         rules.Options(land).Select(option => option.Name).Should().Equal(Lands);
 
-        third.Choose(land, rules.Layer("Forest Land"));
-        third.OpenChoices.Should().NotContain(choice => choice.Name == "Land");
-        third.FeatureNames().Should().Contain("Forest Land");
+        druid.Choose(land, rules.Layer("Forest Land"));
+        druid.OpenChoices.Should().NotContain(choice => choice.Name == "Land");
+        druid.FeatureNames().Should().Contain("Forest Land").And.NotContain(["Barkskin", "Spider Climb"], "the spells wait for Druid 3");
     }
 
     [TestCaseSource(nameof(CircleSpells))]
@@ -241,8 +245,7 @@ public class DruidTests
         var rules = TestRulebook.Dnd5e();
         spells.Select(spell => rules.Layer(spell).About["Level"]).Should().AllBe($"{spellLevel}");
 
-        var before = druidLevel == 3 ? LandDruid(2) : LandDruid(druidLevel - 1, land);
-        before.FeatureNames().Should().NotContain(spells);
+        LandDruid(druidLevel - 1, land).FeatureNames().Should().NotContain(spells);
 
         var druid = LandDruid(druidLevel, land);
         var withoutCircle = Druid(druidLevel);
