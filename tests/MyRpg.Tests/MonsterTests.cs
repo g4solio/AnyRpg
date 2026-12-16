@@ -368,9 +368,10 @@ public class MonsterTests
         werewolf.DescriptionOf("Claws").Should().Be("+4 to hit, 2d4+2 slashing damage.");
     }
 
-    // The vampire in each of its forms: the bat walks 5 feet and flies, the mist only flies, and takes no actions.
-    [TestCase(null, 30, 0, new[] { "Multiattack", "Unarmed Strike", "Bite", "Charm", "Children of the Night" })]
-    [TestCase("Vampire in Bat Form", 5, 30, new[] { "Bite", "Charm", "Children of the Night" })]
+    // The vampire in each of its forms: the bat walks 5 feet and flies, the mist only flies, and takes no actions,
+    // legendary ones neither.
+    [TestCase(null, 30, 0, new[] { "Multiattack", "Unarmed Strike", "Bite", "Charm", "Children of the Night", "Legendary Actions" })]
+    [TestCase("Vampire in Bat Form", 5, 30, new[] { "Bite", "Charm", "Children of the Night", "Legendary Actions" })]
     [TestCase("Vampire in Mist Form", 0, 20, new[] { "Mist" })]
     public void VampireInEachForm(string? form, int speed, int flySpeed, string[] actions)
     {
@@ -380,7 +381,8 @@ public class MonsterTests
 
         vampire.Sheet["Speed"].Should().Be(speed);
         vampire.Sheet.ValueOrZero("FlySpeed").Should().Be(flySpeed);
-        OwnFeatures(vampire).Keys.Intersect(["Multiattack", "Unarmed Strike", "Bite", "Charm", "Children of the Night", "Mist"])
+        OwnFeatures(vampire).Keys
+            .Intersect(["Multiattack", "Unarmed Strike", "Bite", "Charm", "Children of the Night", "Legendary Actions", "Mist"])
             .Should().BeEquivalentTo(actions);
         vampire.FailedChecks().Should().BeEmpty();
     }
@@ -423,6 +425,37 @@ public class MonsterTests
         hydra.DescriptionOf("Multiattack").Should().Be($"It makes as many bite attacks as it has heads: {heads}.");
         hydra.DescriptionOf("Reactive Heads").Should().EndWith($"{heads - 1} in all.");
         hydra.DescriptionOf("Multiple Heads").Should().StartWith($"It starts with five heads, and has {heads} now.");
+        hydra.FailedChecks().Should().BeEmpty();
+    }
+
+    // The hydra dies with its last head: five lost and none grown back.
+    [Test]
+    public void HydraDiesWithItsLastHead()
+    {
+        var hydra = Load("hydra");
+
+        hydra.Set("HeadsGrown", -5);
+
+        hydra.FailedChecks().Should().Equal("Hydra: The hydra dies with its last head");
+    }
+
+    // The skeleton wears its scraps of armor: AC 13, whatever its Dexterity. Without them, Dexterity 18 would give 14.
+    [Test]
+    public void SkeletonWearsItsArmorScraps()
+    {
+        var skeleton = Load("skeleton");
+
+        skeleton.Set("Dexterity", 4);
+
+        skeleton.Sheet["Dexterity"].Should().Be(18);
+        skeleton.Sheet["AC"].Should().Be(13);
+    }
+
+    // Of its innate spells the pit fiend brings detect magic, the one the rulebook has.
+    [Test]
+    public void PitFiendBringsDetectMagic()
+    {
+        Load("pit-fiend").FeatureNames().Should().Contain("Detect Magic");
     }
 
     // The lich casts as an 18th-level spellcaster: the slots of the table, and cantrips of that level.

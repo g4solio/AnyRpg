@@ -24,6 +24,9 @@ sheet:
   # one lost and two grown back is 1.
   HeadsGrown: 0
   Heads: 5 + HeadsGrown
+checks:
+  # HeadsGrown can take the last head away: the sheet then says the hydra is dead.
+  The hydra dies with its last head: Heads >= 1
 features:
   Hold Breath: It can hold its breath for 1 hour.
   Multiple Heads: It starts with five heads, and has {Heads} now. While it has more than one, it has advantage on saving throws against being blinded, charmed, deafened, frightened, stunned or knocked unconscious. Each time it takes 25 damage or more in one turn, one head dies, and the hydra dies with its last head. At the end of its turn it grows two heads for each head that died since its last turn, and regains 10 hit points for each head grown, unless it took fire damage since its last turn.

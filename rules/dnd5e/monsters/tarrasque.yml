@@ -1,5 +1,6 @@
 # The Tarrasque of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
-# Its DCs of 20 come from no ability: 8, its proficiency bonus of 9 and its Strength give 27. So they are written as they are.
+# Its DCs of 20 come from no ability: 8, its proficiency bonus of 9 and one of its modifiers give 13, 17 or 27.
+# So they are written as they are.
 name: Tarrasque
 brings: Gargantuan
 about:

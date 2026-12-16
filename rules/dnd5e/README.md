@@ -137,9 +137,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | `Werewolf in Hybrid Form` | `Werewolf` | AC 12, the bite and the claws; take `Spear` off |
 | `Werewolf in Wolf Form` | `Werewolf` | AC 12, speed 40, the bite; take `Spear` off |
 | `Vampire in Bat Form` | `Vampire` | speed 5 and fly 30; no multiattack and no unarmed strike |
-| `Vampire in Mist Form` | `Vampire` | speed 0 and fly 20; no action |
+| `Vampire in Mist Form` | `Vampire` | speed 0 and fly 20; no action, not even a legendary one |
 
 - For the hydra, type in `HeadsGrown`: the heads it grew, less those it lost. One lost and two grown back is 1.
+  With no head left, the sheet lists `Hydra: The hydra dies with its last head` with the failed checks.
 
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
@@ -245,15 +246,15 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - Jack of All Trades and Remarkable Athlete on plain ability checks: the sheet has the skills and initiative, not the bare ability checks.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
-  The sheet has its full hit points. The swarm of rats says in its bite below how many hit points it bites less, and the hydra's heads are typed in.
+  The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
 - The unarmed strike that `Weapon Attacks` gives every creature is on the sheet of every monster, a swarm's and an ooze's too,
   and the vampire lists it next to its own.
-- The weapons of a Large monster roll twice their dice. The greatclub and the javelin of the ogre and the mace of the pit fiend are features of the monster,
-  not the layers of the weapon table, and so is the longbow of the medusa, whose arrows poison.
-- The spells of level 2 and up of the lich, and the innate spells of the pit fiend, are only named in their features.
+- A weapon of a monster that does more than the one of the weapon table: the greatclub and the javelin of the ogre and the mace of the pit fiend roll twice the dice of the table,
+  and the arrows of the medusa's longbow poison. They are features of the monster, not the layers of the weapon table.
+- The spells of level 2 and up of the lich, and the innate spells of the pit fiend other than detect magic, are only named in their features.
   The lich brings its cantrips and its spells of level 1 as layers, and the pit fiend detect magic.
 - The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the DCs to escape a grapple,
-  and the DCs of the kraken and the tarrasque. The lich's other DCs of 18 are written with Charisma, which gives what Constitution gives.
+  and the DCs of the kraken and the tarrasque. The lich's other DCs of 18 are written with Charisma, which gives what Dexterity and Constitution give.
 - The size of a form: the vampire as a bat is Tiny, and its sheet keeps Medium.
 - The curse of lycanthropy that the bite of a werewolf gives a humanoid: only described in words.
 - `Monster` repeats the lines of `Base` for the abilities, the saves, the skills and the armor class: a change to one is made in the other too.

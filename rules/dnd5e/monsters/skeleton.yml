@@ -19,7 +19,8 @@ sheet:
   Intelligence: 6
   Wisdom: 8
   Charisma: 5
-  # Scraps of armor, which are no armor of the table: 13 whatever its Dexterity.
+  # It wears scraps of armor, which are no armor of the table: 13 whatever its Dexterity.
+  WearingArmor: { at_least: 1 }
   ArmorBase: { at_least: 13 }
   Speed: 30
   Darkvision: 60

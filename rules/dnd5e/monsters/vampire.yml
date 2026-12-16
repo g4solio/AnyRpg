@@ -46,14 +46,16 @@ features:
   Bite:
     text: "{signed(StrengthMod + Proficiency)} to hit, against a willing creature, or one it grapples or that is incapacitated or restrained: 1d6{signed(StrengthMod)} piercing damage plus 3d6 necrotic damage. The hit point maximum of the target drops by the necrotic damage until it finishes a long rest, and the vampire regains as many hit points. A target whose maximum drops to 0 dies. A humanoid killed this way and buried rises the next night as a vampire spawn under its control."
     if: MistForm == 0
-  # The mist takes no actions.
+  # The mist takes no actions, so no legendary actions either.
   Charm:
     text: A humanoid within 30 feet that it can see, and that can see it, makes a DC {8 + Proficiency + CharismaMod} Wisdom saving throw or is charmed for 24 hours. It takes the vampire for a trusted friend, though not under its control, and is a willing target of its bite. It saves again each time the vampire or its companions harm it, and the charm also ends when the vampire is destroyed or on another plane, or ends it as a bonus action.
     if: MistForm == 0
   Children of the Night:
     text: Once a day, while the sun is down, it calls 2d4 swarms of bats or rats, or 3d6 wolves outdoors. They come in 1d4 rounds, obey its spoken commands, and stay for 1 hour, until it dies, or until it sends them away as a bonus action.
     if: MistForm == 0
-  Legendary Actions: "3 a round, one at a time, at the end of another creature's turn: move up to its speed without provoking opportunity attacks; an unarmed strike; or a bite, which costs 2."
+  Legendary Actions:
+    text: "3 a round, one at a time, at the end of another creature's turn: move up to its speed without provoking opportunity attacks; an unarmed strike; or a bite, which costs 2."
+    if: MistForm == 0
 ---
 # The vampire as a Tiny bat. Only its size and its speeds change, and it cannot speak.
 name: Vampire in Bat Form

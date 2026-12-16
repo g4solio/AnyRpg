@@ -19,7 +19,7 @@ sheet:
   Speed: 40
   Darkvision: 60
 features:
-  # Its weapons are made for its size, and roll twice the dice of those of the weapon table:
-  # the layers of equipment/weapons.yml would say 1d8 and 1d6, so these two are its own.
+  # Its weapons roll twice the dice of those of the weapon table: the layers of equipment/weapons.yml
+  # would say 1d8 and 1d6, so these two are its own.
   Greatclub: "{signed(StrengthMod + Proficiency)} to hit, 2d8{signed(StrengthMod)} bludgeoning damage."
   Javelin: "{signed(StrengthMod + Proficiency)} to hit, reach 5 feet or range 30/120 feet, 2d6{signed(StrengthMod)} piercing damage."
