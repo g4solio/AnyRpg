@@ -127,8 +127,63 @@ public class ConditionTests
         dwarf.FeatureNames().Should().NotContain("Grappled");
     }
 
+    // Purity of Body makes a monk of level 10 immune to poison: one who is poisoned all the same fails a check,
+    // which names the condition the player takes off.
+    [Test]
+    public void MonkOfLevel10CannotBePoisoned()
+    {
+        var monk = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Monk").WithLevels(_rules, "Monk", 9).With(_rules, "Poisoned");
+        monk.FailedChecks().Should().BeEmpty("Purity of Body comes at level 10");
+
+        monk.Add(_rules.Layer("Monk 10"));
+        monk.FailedChecks().Should().Equal("Poisoned: Immune to being poisoned");
+
+        monk.Remove(_rules.Layer("Poisoned"));
+        monk.FailedChecks().Should().BeEmpty();
+    }
+
+    // A passive score is 5 lower with disadvantage on the check. Exhaustion from level 1 and poison both give it,
+    // and two disadvantages are one: the scores drop by 5 once.
+    // Wisdom 12 (+1) and Intelligence 10 (+0), with no skill.
+    [TestCase(0, false, 0)]
+    [TestCase(1, false, -5)]
+    [TestCase(3, false, -5)]
+    [TestCase(0, true, -5)]
+    [TestCase(1, true, -5)]
+    [TestCase(3, true, -5)]
+    public void DisadvantageOnChecksLowersThePassiveScoresBy5(int exhaustion, bool poisoned, int change)
+    {
+        var dwarf = Dwarf();
+        dwarf.Set("Wisdom", 12);
+        dwarf.Set("Intelligence", 10);
+        dwarf.Set("ExhaustionLevel", exhaustion);
+        if (poisoned)
+            dwarf.Add(_rules.Layer("Poisoned"));
+
+        dwarf.Sheet["PassivePerception"].Should().Be(11 + change);
+        dwarf.Sheet["PassiveInsight"].Should().Be(11 + change);
+        dwarf.Sheet["PassiveInvestigation"].Should().Be(10 + change);
+    }
+
+    // No operation halves a value, so the sheet keeps the whole speed and hit point maximum,
+    // and the texts of levels 2 and 4 show the halves, rounded down.
+    // Constitution 15, 17 with the dwarf's 2 (+3): 10 + 3 hit points at Fighter 1.
+    [Test]
+    public void ExhaustionTextsShowTheHalves()
+    {
+        var dwarf = Dwarf();
+        dwarf.Set("Constitution", 15);
+
+        dwarf.Set("ExhaustionLevel", 4);
+
+        dwarf.Sheet["Speed"].Should().Be(25);
+        dwarf.Sheet["HP"].Should().Be(13);
+        dwarf.DescriptionOf("Speed Halved").Should().Be("Your speed is 12 feet, half of what the sheet says.");
+        dwarf.DescriptionOf("Hit Point Maximum Halved").Should().Be("Your hit point maximum is 6, half of what the sheet says.");
+    }
+
     // The player types in the level of exhaustion, and the character has that level and all below it.
-    // Levels 2 and 4 halve the speed and the hit point maximum only in words.
+    // Levels 2 and 4 halve the speed and the hit point maximum only in their texts.
     [TestCase(0, new string[0], 25)]
     [TestCase(1, new[] { "Disadvantage on Checks" }, 25)]
     [TestCase(2, new[] { "Disadvantage on Checks", "Speed Halved" }, 25)]

@@ -106,6 +106,49 @@ public class MulticlassTests
         character.Sheet["IntelligenceCheck"].Should().Be(proficiency / 2);
     }
 
+    // Unarmored Defense from two classes: the rules keep the one gained first, even where the other gives more.
+    // Which came first is the player's answer, not the order of the levels.
+    // Dexterity 14 (+2), Constitution 18 (+4) and Wisdom 14 (+2): the Barbarian's gives 16, the Monk's 14.
+    [TestCase("Barbarian", "Monk", "Barbarian Unarmored Defense First", 16, "Barbarian 1")]
+    [TestCase("Barbarian", "Monk", "Monk Unarmored Defense First", 14, "Monk 1")]
+    [TestCase("Monk", "Barbarian", "Barbarian Unarmored Defense First", 16, "Barbarian 1")]
+    [TestCase("Monk", "Barbarian", "Monk Unarmored Defense First", 14, "Monk 1")]
+    public void UnarmoredDefenseOfTwoClassesIsTheOneGainedFirst(string firstClass, string secondClass, string answer, int ac, string kept)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = NewCharacter(rules).WithFirstClass(rules, firstClass)
+            .WithLevels(rules, firstClass, 1).WithLevels(rules, secondClass, 1);
+        character.Set("Strength", 13);
+        character.Set("Dexterity", 14);
+        character.Set("Constitution", 18);
+        character.Set("Wisdom", 14);
+        var first = character.ChoiceNamed("First Unarmored Defense");
+
+        character.PicksAsked(first).Should().Be(1);
+        character.OpenChoices.Should().Contain(choice => choice.Name == "First Unarmored Defense");
+        character.Sheet["AC"].Should().Be(16, "until the player answers, the better one counts");
+
+        character.Choose(first, rules.Layer(answer));
+
+        character.Sheet["AC"].Should().Be(ac);
+        character.Sheet.Features.Where(feature => feature.Name == "Unarmored Defense").Select(feature => feature.Source)
+            .Should().Equal(kept);
+        character.FailedChecks().Should().BeEmpty();
+    }
+
+    // With one class that gives it, Unarmored Defense asks nothing.
+    [TestCase("Barbarian")]
+    [TestCase("Monk")]
+    public void UnarmoredDefenseOfOneClassAsksNothing(string className)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = NewCharacter(rules).WithFirstClass(rules, className).WithLevels(rules, className, 1);
+
+        character.PicksAsked(character.ChoiceNamed("First Unarmored Defense")).Should().Be(0);
+        character.OpenChoices.Should().NotContain(choice => choice.Name == "First Unarmored Defense");
+        character.FeatureNames().Should().Contain("Unarmored Defense");
+    }
+
     private static Character MonkThenFighter()
     {
         var rules = TestRulebook.Dnd5e();

@@ -199,6 +199,20 @@ public class DruidTests
         LandDruid(14).FeatureNames().Should().Contain("Nature's Sanctuary");
     }
 
+    // Nature's Ward makes a druid of the land of level 10 immune to poison: one who is poisoned all the same fails a check.
+    // Its ward against the charm and fear of elementals and fey holds against them only, so it stays in words.
+    [Test]
+    public void NaturesWardMakesThePoisonedFailACheck()
+    {
+        var rules = TestRulebook.Dnd5e();
+        LandDruid(9).With(rules, "Poisoned").FailedChecks().Should().BeEmpty("the ward comes at level 10");
+        Druid(10).With(rules, "Poisoned").FailedChecks().Should().BeEmpty("the ward belongs to the circle");
+
+        LandDruid(10).With(rules, "Poisoned").FailedChecks().Should().Equal("Poisoned: Immune to being poisoned");
+        LandDruid(10).With(rules, "Charmed").FailedChecks().Should().BeEmpty();
+        LandDruid(10).With(rules, "Frightened").FailedChecks().Should().BeEmpty();
+    }
+
     [Test]
     public void CircleOfTheLandAddsACantrip()
     {

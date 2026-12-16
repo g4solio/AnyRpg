@@ -1,0 +1,5 @@
+# Channel Divinity of a cleric or a paladin. Cleric 2 and Paladin 3 bring it, so a character of both classes has it once;
+# each class raises ChannelDivinityUses with at_least, so the uses do not add up, as the SRD's multiclassing rules say.
+name: Channel Divinity
+features:
+  Channel Divinity: You channel divine energy into an effect that your class, your domain or your oath gives. The number of uses between short or long rests is {ChannelDivinityUses}.
