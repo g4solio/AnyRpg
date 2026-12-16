@@ -24,6 +24,16 @@ public class CombatAndTravelTests
         dwarf.FailedChecks().Should().BeEmpty();
     }
 
+    // The SRD tells the degrees apart by how much of the target the obstacle blocks: at least half, about three quarters, or all of it.
+    // A cover counts only against what comes from the other side.
+    [TestCase("Half Cover", "at least half of your body")]
+    [TestCase("Three-Quarters Cover", "about three quarters of your body")]
+    [TestCase("Total Cover", "hides all of you")]
+    public void CoverSaysHowMuchItHides(string cover, string text)
+    {
+        Dwarf().With(_rules, cover).DescriptionOf(cover).Should().Contain(text).And.Contain("the other side");
+    }
+
     // Behind two covers only the best counts. They would add up on the sheet, so two at once fail a check.
     [Test]
     public void TwoCoversFailTheCheck()
@@ -66,6 +76,7 @@ public class CombatAndTravelTests
         dwarf.FailedChecks().Should().BeEmpty();
     }
 
+    // The Travel Pace table of the SRD: how far the party goes in a minute, an hour and a day.
     [Test]
     public void ThePaceSaysHowFarThePartyGoes()
     {

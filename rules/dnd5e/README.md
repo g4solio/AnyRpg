@@ -26,9 +26,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Unconscious` does not bring `Prone`, which lasts after the character wakes up: the player adds `Prone` with it.
   Also `Exhaustion`, whose six levels follow `ExhaustionLevel`, and `Inspiration`, which a character has or not.
 - `combat.yml`: the three degrees of cover, `Half Cover`, `Three-Quarters Cover` and `Total Cover`. Each is a layer the character has while it is behind it, like a condition.
-  Only the best cover counts: each brings `Cover`, which counts them, and two at once fail `Cover: Only the best cover counts`.
+  Only the best cover counts: each brings `Cover`, which counts them, and two at once fail `Only the best cover counts (Cover)`.
 - `travel.yml`: the travel paces `Fast Pace` and `Slow Pace`, each a layer the character has while the party travels at it. The normal pace changes nothing, and has no layer.
-  Each brings `Travel Pace`, and two at once fail `Travel Pace: Only one pace at a time`.
+  Each brings `Travel Pace`, and two at once fail `Only one pace at a time (Travel Pace)`.
 - `hit-dice.yml`: the hit dice, one for each level, and what a short and a long rest do with them. The base rules bring it, and each of its parts joins with the first level of a class, with the size of its dice.
 - `experience.yml`: the experience points each character level needs, in `XPForLevel`. Its levels follow `Level`, and the base rules bring it.
   Also `Levels by Experience`, for a table that gives levels for experience points: it checks that `XP` reaches `XPForLevel`.
@@ -225,7 +225,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
 | Rituals | `Book of Ancient Secrets` | two of the eleven spells of level 1 that are rituals, of any class |
 | Signature Spells | `Wizard 20` | two of the group `3rd-Level Wizard Spell`, which do not count against the spells prepared |
-| Magical Secrets | `Bard 10`, 14 and 18 | two of the cantrips and the spells of every class list, up to the spell level the Bard table gives slots for at that bard level: 5th at level 10, 7th at 14 and 9th at 18. Answered again at a higher bard level, each offers no more. They are in the groups `Any Cantrip` and `Any 1st-Level Spell` to `Any 9th-Level Spell`, which only the bard levels fill: `Bard 1` adds the cantrips and the groups of level 1 of every class, and each bard level that adds to `Bard Spell List` adds the groups of its spell level. So a bard who casts with another class too reaches only the spell levels of its bard levels |
+| Magical Secrets | `Bard 10`, 14 and 18 | two of the groups `Any Cantrip` to `Any 5th-Level Spell` at level 10, to `Any 7th-Level Spell` at 14 and to `Any 9th-Level Spell` at 18: the cantrips, and the spells of every class list of a level the Bard table gives slots for at that bard level. Answered again at a higher bard level, each offers no more. Only the bard levels fill these groups: `Bard 1` adds the cantrips and the groups of level 1 of every class, and each bard level that adds to `Bard Spell List` adds the groups of its spell level. So a bard who casts with another class too reaches only the spell levels of its bard levels |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
 | Weapon | `Weapon +1`, `Weapon +2` and `Weapon +3` | the groups `Simple Weapon` and `Martial Weapon` |
 | Armor | `Armor +1`, `Armor +2` and `Armor +3` | the group `Armor` |
@@ -372,8 +372,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A spell picked before the layer that brings it came opens its choice again.
   A spell that two of them bring, like lesser restoration of the Life Domain and of the Oath of Devotion, comes once.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
-- Magical Secrets and Additional Magical Secrets answered again can take other spells, from any class.
-  The rules let a bard swap a spell it knows only for one of the bard list.
+- Magical Secrets and Additional Magical Secrets answered again can take other spells of any class, up to the levels they offer, as often as the player likes.
+  The rules let a bard swap one spell it knows when it gains a bard level, and only for one of the bard list.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
