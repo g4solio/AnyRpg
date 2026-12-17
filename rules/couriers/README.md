@@ -1,8 +1,8 @@
 # The courier game
 
 A tiny game made up for MyRpg. Couriers carry letters across a windy country.
-The wiki tutorial [Your first rule file](../../wiki/Your-first-rule-file.md) writes these files from nothing, section by section,
-and [How a sheet is worked out](../../wiki/How-a-sheet-is-worked-out.md) follows the engine on them.
+The wiki tutorial [Your first rule file](https://github.com/g4solio/MyRpg/wiki/Your-first-rule-file) writes these files from nothing, section by section,
+and [How a sheet is worked out](https://github.com/g4solio/MyRpg/wiki/How-a-sheet-is-worked-out) follows the engine on them.
 
 It is no game you know, on purpose. It has no classes, no levels and no ability modifiers,
 so what works here the engine does on its own, with nothing of D&D in it.

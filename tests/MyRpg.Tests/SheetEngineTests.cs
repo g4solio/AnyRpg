@@ -408,6 +408,22 @@ public class SheetEngineTests
         character.Sheet["Share"].Should().Be(25, "the first pass still reads Level as 0, and that is no mistake");
     }
 
+    // Whole numbers written in a formula are worked out as whole numbers, which must not wrap around past two billion.
+    [TestCase("50000 * 50000 * Level", 2_500_000_000)]
+    [TestCase("Level * 50000 * 50000", 2_500_000_000)]
+    [TestCase("(2147483647 + 1) * Level", 2_147_483_648)]
+    public void LargeNumbersWrittenInAFormulaDoNotWrapAround(string formula, double result)
+    {
+        var rules = Rulebook.Parse($"""
+            name: Base
+            sheet:
+              Level: 1
+              Big: {formula}
+            """);
+
+        new Character(rules.Layer("Base")).Sheet["Big"].Should().Be(result);
+    }
+
     // A program that reads what a person wrote catches the one kind, and answers every mistake with its message.
     [TestCase(typeof(RuleFileException))]
     [TestCase(typeof(UndefinedValueException))]

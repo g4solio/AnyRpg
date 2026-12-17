@@ -50,10 +50,14 @@ public class Rulebook
         RefuseUnknownValues(files);
     }
 
-    /// <summary>Reads every .yml and .yaml file of the folder and of its subfolders.</summary>
+    /// <summary>
+    /// Reads every .yml and .yaml file of the folder and of its subfolders, in the order of their paths from the folder,
+    /// so a choice offers its layers in the same order on every machine.
+    /// </summary>
     public static Rulebook Load(string folder) =>
         new(Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
             .Where(IsRuleFile)
+            .OrderBy(file => NameOf(file, folder), StringComparer.Ordinal)
             .Select(file => new RuleFile(File.ReadAllText(file), NameOf(file, folder)))
             .ToList());
 

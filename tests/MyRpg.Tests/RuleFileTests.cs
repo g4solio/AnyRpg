@@ -529,12 +529,11 @@ public class RuleFileTests
                 """);
             File.WriteAllText(Path.Combine(folder, "monk.yml"), "name: Monk 1");
 
-            // The files are read in the order the folder gives them, so either one can be the other.
+            // The files are read in the order of their names, so the one read later says where the first one is.
             var loading = () => Rulebook.Load(folder);
 
             loading.Should().Throw<RuleFileException>()
-                .WithMessage("*two layers are named 'Monk 1'; the other is at *")
-                .Which.Message.Should().Contain("base.yml, line 3").And.Contain("monk.yml, line 1");
+                .WithMessage("monk.yml, line 1: two layers are named 'Monk 1'; the other is at base.yml, line 3.");
         }
         finally
         {
@@ -576,6 +575,36 @@ public class RuleFileTests
 
             loading.Should().Throw<RuleFileException>()
                 .WithMessage("races/dwarf.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    // A machine hands out the files of a folder in an order of its own, so they are read by their path from the folder.
+    [Test]
+    public void OptionsComeInTheOrderOfTheFilesByName()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "base.yml"), """
+                name: Base
+                choose:
+                  Pet:
+                    pick: 1
+                    from: Animal
+                """);
+            File.WriteAllText(Path.Combine(folder, "zz.yml"), "name: Zebra\ngroups: Animal");
+            Directory.CreateDirectory(Path.Combine(folder, "aa"));
+            File.WriteAllText(Path.Combine(folder, "aa", "x.yml"), "name: Aardvark\ngroups: Animal");
+
+            var rules = Rulebook.Load(folder);
+
+            rules.Options(rules.Layer("Base").Choices.Single()).Select(layer => layer.Name)
+                .Should().Equal("Aardvark", "Zebra");
         }
         finally
         {

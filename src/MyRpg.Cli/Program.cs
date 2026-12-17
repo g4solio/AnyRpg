@@ -25,7 +25,9 @@ public static class Program
     public static int Run(string[] args, TextWriter output, TextWriter errors)
     {
         // An empty path is no path: .NET refuses it as a fault of the caller, and here the caller is a person.
-        if (args.Length < 2 || args.Take(2).Any(string.IsNullOrWhiteSpace))
+        // A file where the folder goes, or a folder where the file goes, gets a message of .NET that says neither.
+        if (args.Length < 2 || args.Take(2).Any(string.IsNullOrWhiteSpace)
+            || File.Exists(args[0]) || Directory.Exists(args[1]))
         {
             errors.WriteLine(Usage);
             return 1;
@@ -137,8 +139,8 @@ public static class Program
         _ => operation.ToString(),
     };
 
-    // A number is printed the same on every machine: 1.5, with a point.
-    private static string Text(double number) => number.ToString(CultureInfo.InvariantCulture);
+    // A number is printed the same on every machine: 1.5, with a point. -0 is printed 0.
+    private static string Text(double number) => (number == 0 ? 0 : number).ToString(CultureInfo.InvariantCulture);
 
     // Lines up the rows of a table: every cell is as wide as the widest of its column.
     private static List<string> Columns(IEnumerable<string[]> rows)

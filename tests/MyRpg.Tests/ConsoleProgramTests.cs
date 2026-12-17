@@ -348,6 +348,38 @@ public class ConsoleProgramTests
         }
     }
 
+    // -5 * 0 is -0 for a computer, and 0 for whoever reads the sheet.
+    [Test]
+    public void NegativeZeroIsPrintedAsZero()
+    {
+        File.WriteAllText(Path.Combine(_rules, "mud.yml"), """
+            name: Mud
+            sheet:
+              Sink: -5 * Strength
+              Speed: { at_most: -5 * Strength }
+            features:
+              Stuck: "Your speed drops by {-5 * Strength} feet ({signed(-5 * Strength)})."
+            """);
+        var character = CharacterFileWith("""
+            base: Base
+            layers:
+              - Mud
+            """);
+
+        var sheet = Run(_rules, character);
+        var steps = Run(_rules, character, "Sink", "Speed");
+
+        sheet.Output.Lines().Should().Contain(["  Speed        0", "    Your speed drops by 0 feet (+0)."]);
+        steps.Output.Lines().Should().Equal("""
+            Sink 0
+              Mud  add 0  reads Strength
+
+            Speed 0
+              Base  add 30
+              Mud   at most 0  reads Strength
+            """.Lines());
+    }
+
     [Test]
     public void ValueTheSheetDoesNotHaveIsAMistake()
     {
@@ -480,6 +512,21 @@ public class ConsoleProgramTests
         noRulebook.ExitCode.Should().Be(1);
         noRulebook.Errors.Lines().Should().Equal("Usage: myrpg <rulebook folder> <character file> [value ...]");
         noCharacter.Errors.Lines().Should().Equal(noRulebook.Errors.Lines());
+    }
+
+    [Test]
+    public void PathsInTheWrongPlacesPrintHowToCallIt()
+    {
+        var character = CharacterFileWith(Guard);
+
+        var swapped = Run(character, _rules);
+        var twoFolders = Run(_rules, _rules);
+        var twoFiles = Run(character, character);
+
+        swapped.ExitCode.Should().Be(1);
+        swapped.Errors.Lines().Should().Equal("Usage: myrpg <rulebook folder> <character file> [value ...]");
+        twoFolders.Errors.Lines().Should().Equal(swapped.Errors.Lines(), "a folder is no character file");
+        twoFiles.Errors.Lines().Should().Equal(swapped.Errors.Lines(), "a file is no rulebook folder");
     }
 
     [Test]

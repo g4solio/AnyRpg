@@ -34,7 +34,8 @@ levels:
 ```
 
 - [`levels`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#levels) makes a layer of each level,
-  named after it: `Rider 1`, `Rider 2`, `Rider 3`. Under each level go `sheet`, `features`, and the keys of the next sections.
+  named after it: `Rider 1`, `Rider 2`, `Rider 3`. Under each level go `sheet`, `features`, and the `requires` and `choose`
+  of sections 2 and 4. The `with` of section 5 goes on a layer, not in a level.
 - `counts` names the value that every level adds 1 to. `RiderLevel` is your name for it: the engine has no level of its own.
 - A level can be empty, like `3:` for now.
 

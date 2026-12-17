@@ -121,6 +121,9 @@ public class CharacterFileTests
     [TestCase("  kept with its spaces  ")]
     [TestCase("Born in the hills.\nLeft at sixteen.")]
     [TestCase("ends with a line\n")]
+    [TestCase("ends with an empty line\n\n")]
+    [TestCase(" starts with a space\nand goes on")]
+    [TestCase("a line that ends with a space \nand goes on")]
     public void TextAboutTheCharacterIsReadBackAsItWasWritten(string text)
     {
         _priest.Describe("Story", text);
@@ -128,6 +131,22 @@ public class CharacterFileTests
         var copy = CharacterFile.Read(CharacterFile.Write(_priest), _rules);
 
         copy.About["Story"].Should().Be(text);
+    }
+
+    // A line added under the last one of a text written after a > would join the line above.
+    [Test]
+    public void TextOfSeveralLinesIsWrittenAfterABar()
+    {
+        var character = new Character(_rules.Layer("Base"));
+        character.Describe("Story", "Born in the hills.\nLeft at sixteen.\n");
+
+        CharacterFile.Write(character).Lines().Should().Equal("""
+            base: Base
+            about:
+              Story: |
+                Born in the hills.
+                Left at sixteen.
+            """.Lines(), "a person writes a text of several lines after a |, as docs/rule-files.md says");
     }
 
     [Test]

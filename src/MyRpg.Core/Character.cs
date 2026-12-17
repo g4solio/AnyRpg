@@ -45,14 +45,16 @@ public class Character
     /// <summary>
     /// Every choice the layers ask for, made or not. A group a choice offers holds too
     /// what the layers of the character add to it, but for the layers its own answer brought in:
-    /// a pick cannot put itself on offer.
+    /// a pick cannot put itself on offer. They are worked out when this is read, so a later answer does not change them.
     /// </summary>
     public IEnumerable<Choice> Choices
     {
         get
         {
             var stack = Stack();
-            return stack.SelectMany(layer => layer.Choices).Select(choice => choice.Widened(StackWithout(choice, stack)));
+            return stack.SelectMany(layer => layer.Choices)
+                .Select(choice => choice.Widened(StackWithout(choice, stack)))
+                .ToList();
         }
     }
 
@@ -145,7 +147,7 @@ public class Character
     {
         var last = _layers.FindLastIndex(added => added.Name == layer.Name);
         if (last < 0)
-            throw new ArgumentException($"The character has no '{layer.Name}' to take off.");
+            throw new ArgumentException($"'{layer.Name}' was not added to the character, so it cannot be taken off.");
 
         _layers.RemoveAt(last);
         _sheet = null;
@@ -210,7 +212,7 @@ public class Character
     private bool FitsAWay(Choice choice, IReadOnlyCollection<Layer> picks) =>
         choice.Ways.Where(way => PicksAsked(choice, way) == picks.Count).ToList().Any(way => picks.All(way.Allows));
 
-    // With one way the message gives the number, as it always has: every pick is on offer by then.
+    // With one way the message gives the number: every pick is on offer by then.
     // With more it names the ways as the rule file writes them, and what was picked.
     private string DoesNotFit(Choice asked, Layer[] picks)
     {

@@ -8,6 +8,7 @@ The rules are plain YAML files. The engine is written in C#, and knows no game o
 A race, a class level, a feat or an item is a **layer**. This is part of the Dwarf,
 from [rules/dnd5e/races/dwarf.yml](rules/dnd5e/races/dwarf.yml):
 
+<!-- copied from: rules/dnd5e/races/dwarf.yml, some lines of the Dwarf -->
 ```yaml
 name: Dwarf
 sheet:
@@ -20,6 +21,7 @@ Each line under `sheet` names a value and says what to do to it.
 A character is a stack of layers, and the base layer comes first: it says where each value starts, itself or with the layers it brings.
 The D&D base layer brings `Creature`, what a character and a monster both have. This is part of it, from [rules/dnd5e/creature.yml](rules/dnd5e/creature.yml):
 
+<!-- copied from: rules/dnd5e/creature.yml, some lines of Creature -->
 ```yaml
 name: Creature
 sheet:
@@ -91,6 +93,7 @@ The program never changes a file. To change a rule, edit its file and run the pr
 Say the dwarves at your table are quick on their feet.
 In [rules/dnd5e/races/dwarf.yml](rules/dnd5e/races/dwarf.yml), add one line to the Dwarf, under `Speed`. This part of the Dwarf then reads:
 
+<!-- copied from: rules/dnd5e/races/dwarf.yml, some lines of the Dwarf, with the new line -->
 ```yaml
 name: Dwarf
 sheet:

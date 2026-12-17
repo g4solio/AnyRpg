@@ -447,6 +447,7 @@ The picked layers join the character right after the layer that asked.
 In the steps of a value a picked layer is shown with the layer that asked for it: `Fighter 4: Strength +1`.
 
 A choice left open stops nothing: the sheet is worked out without it, and the console program lists it under `Still to choose`.
+It lists the options in the order of the files, by their path from the rulebook folder, and then as each file writes them.
 
 **Fine print**
 - The player must pick exactly as many layers as the choice asks now, all on offer, and each only once unless it stacks (see below).
@@ -1049,8 +1050,8 @@ picks:
 | `layers` | The layers the character got, in the order it got them. A layer that stacks is written once for each time the character has it. A layer picked for a choice is not here: it is under `picks`. A layer that another brings is not in the file at all. |
 | `picks` | The answers to choices: the layer that asks, then the name of the choice, then the layer picked or a list of them. |
 
-The sheet is not in the file. Reading the file works the sheet out again, with the rules as they are then:
-change a rule, and every saved character follows.
+The sheet is not in the file: it is worked out from the file with the rules the file is read with,
+so change a rule, and every saved character follows.
 
 Keep the file outside the rulebook folder, as [Files](#files) says. The repository keeps its sample in [characters/dnd5e](../characters/dnd5e), next to [rules/dnd5e](../rules/dnd5e).
 
@@ -1095,7 +1096,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
 | A formula outside a description that calls `signed` | `'signed(StrengthMod)' calls 'signed', which writes a text: it goes only in a description.` |
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
-| Two layers with one name | `two layers are named 'Monk 1'; the other is at monk.yml, line 1.` |
+| Two layers with one name | `two layers are named 'Monk 1'; the other is at base.yml, line 3.` |
 | A layer named like a part of another | `two layers are named 'Oath with Knight'; the other is at oath.yml, line 1.` |
 | A layer named `Player` | `'Player' is the name of what the player types in, so no layer can have it.` |
 | A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
@@ -1115,6 +1116,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A value that `counts` names twice | `Monk counts 'Level' twice.` |
 | A `pick` written as a number that is not whole, or is written with a point, like `2.0`, or is below 1 | `'pick' must be a whole number like 2, written without a point, starting from 1.` |
 | A choice written as an empty list of ways | `Mule asks for Load with no way to answer it.` |
+| A choice, or one of its ways, whose `from` is an empty list | `Mule asks for Load from an empty list.` |
 | Something next to `levels` that is not `name`, `counts` or `follows` | `next to 'levels' go only 'name', 'counts' and 'follows'; everything else goes inside a level.` |
 | `counts` or `follows` in a layer that has no `levels` | `'counts' goes only next to 'levels'.` or `'follows' goes only next to 'levels'.` |
 | `follows` and `counts` in one layer | `levels that follow a value count nothing: 'follows' and 'counts' do not go together.` |
@@ -1180,10 +1182,10 @@ a file that ends with `---` and YAML that cannot be read. These are its own:
 The console program prints a mistake as its message alone, with no sheet, and ends with exit code 1.
 It has messages of its own. A path is named whole, as the machine writes it:
 
-<!-- printed by: myrpg; myrpg rules/couriers courier.yml Nope; myrpg rules/courier courier.yml; myrpg rules/couriers curier.yml; all from C:\Code\MyRpg -->
+<!-- printed by: myrpg; myrpg courier.yml rules/couriers; myrpg rules/couriers courier.yml Nope; myrpg rules/courier courier.yml; myrpg rules/couriers curier.yml; all from C:\Code\MyRpg -->
 | The problem | What it prints |
 |---|---|
-| A rulebook folder or a character file left out | `Usage: myrpg <rulebook folder> <character file> [value ...]` |
+| A rulebook folder or a character file left out, or given in the other's place | `Usage: myrpg <rulebook folder> <character file> [value ...]` |
 | A value named after the file that the sheet does not have | `The sheet has no value named 'Nope'.` |
 | A rulebook folder that cannot be opened | `Could not find a part of the path 'C:\Code\MyRpg\rules\courier'.` |
 | A character file that cannot be opened | `Could not find file 'C:\Code\MyRpg\curier.yml'.` |
