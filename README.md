@@ -17,11 +17,11 @@ sheet:
 
 Each line under `sheet` names a value and says what to do to it.
 
-A character is a stack of layers, and the base layer comes first: it says where each value starts.
-This is part of it, from [rules/dnd5e/base.yml](rules/dnd5e/base.yml):
+A character is a stack of layers, and the base layer comes first: it says where each value starts, itself or with the layers it brings.
+The D&D base layer brings `Creature`, what a character and a monster both have. This is part of it, from [rules/dnd5e/creature.yml](rules/dnd5e/creature.yml):
 
 ```yaml
-name: Base
+name: Creature
 sheet:
   Constitution: 0
   ConstitutionMod: floor((Constitution - 10) / 2)
@@ -52,13 +52,15 @@ About
 
 Values
   ...
-  Speed                        25
-  Darkvision                   60
-  AC                           17
+  Speed                              25
+  Darkvision                         60
+  ...
+  AC                                 17
   ...
 
 Features
-  Unarmed Strike (Weapon Attacks)
+  ...
+  Unarmed Strike (Unarmed Strike)
     +6 to hit, 5 bludgeoning damage.
   ...
 
@@ -73,7 +75,7 @@ Add value names at the end of the command to see where they come from, like `myr
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase -->
 ```
 AC 17
-  Base                               add 16  reads ArmorBase
+  Base: Creature                     add 16  reads ArmorBase
   Fighter 1: Defense Fighting Style  add 1   reads WearingArmor
 
 ArmorBase 16
@@ -81,6 +83,7 @@ ArmorBase 16
 ```
 
 So AC is 16 from the chain mail, and 1 more from the Defense fighting style.
+`Base: Creature` is the layer `Creature`, which `Base` brings.
 
 ## Change a rule
 
@@ -101,7 +104,7 @@ Before, `myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative` printed:
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative -->
 ```
 Initiative 1
-  Base  add 1  reads DexterityMod
+  Base: Creature  add 1  reads DexterityMod
 ```
 
 Now it prints:
@@ -109,8 +112,8 @@ Now it prints:
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, after adding "Initiative: { add: 1 }" under "Speed: { add: 25 }" in rules/dnd5e/races/dwarf.yml -->
 ```
 Initiative 2
-  Base   add 1  reads DexterityMod
-  Dwarf  add 1
+  Base: Creature  add 1  reads DexterityMod
+  Dwarf           add 1
 ```
 
 Take the line out again: [Change a rule](https://github.com/g4solio/MyRpg/wiki/Change-a-rule) starts from the Dwarf as it ships,

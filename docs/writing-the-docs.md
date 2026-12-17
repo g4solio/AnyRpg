@@ -54,7 +54,7 @@ A printed block, in the Markdown of a page:
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC -->
 ```
 AC 17
-  Base                               add 16  reads ArmorBase
+  Base: Creature                     add 16  reads ArmorBase
   Fighter 1: Defense Fighting Style  add 1   reads WearingArmor
 ```
 ````

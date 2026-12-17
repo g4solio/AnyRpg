@@ -38,9 +38,9 @@ About
 
 Values
   ...
-  WearingArmor                 1
+  WearingArmor                       1
   ...
-  AC                           17
+  AC                                 17
   ...
 
 Features
@@ -82,7 +82,7 @@ dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/fighter.yml A
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase -->
 ```
 AC 17
-  Base                               add 16  reads ArmorBase
+  Base: Creature                     add 16  reads ArmorBase
   Fighter 1: Defense Fighting Style  add 1   reads WearingArmor
 
 ArmorBase 16
@@ -90,7 +90,8 @@ ArmorBase 16
 ```
 
 Each line under a value is a step: the layer, the operation, the amount, and the values its rule reads.
-`Base` adds `ArmorBase`, which `Chain Mail` raises to at least 16.
+`Base: Creature` is the layer `Creature`, which `Base` brings: what a character and a monster both have.
+It adds `ArmorBase`, which `Chain Mail` raises to at least 16.
 `Fighter 1: Defense Fighting Style` is the layer `Defense Fighting Style`, picked for a choice of `Fighter 1`: it adds 1 while `WearingArmor` is 1.
 Write a name as `Values` prints it: `ac` gets `The sheet has no value named 'ac'.`
 
@@ -187,7 +188,7 @@ The sheet shows the attack, and the AC goes from 17 to 19:
 ```
 Values
   ...
-  AC                           19
+  AC                                 19
   ...
 
 Features

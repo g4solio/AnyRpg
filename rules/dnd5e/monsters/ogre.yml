@@ -1,5 +1,5 @@
 # The Ogre of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
-# Its hide armor is a layer of its character file.
+# Its hide armor, its greatclub and its javelin are layers of its character file.
 name: Ogre
 brings: Large
 about:
@@ -18,8 +18,5 @@ sheet:
   Charisma: 7
   Speed: 40
   Darkvision: 60
-features:
-  # Its weapons roll twice the dice of those of the weapon table: the layers of equipment/weapons.yml
-  # would say 1d8 and 1d6, so these two are its own.
-  Greatclub: "{signed(StrengthMod + Proficiency)} to hit, 2d8{signed(StrengthMod)} bludgeoning damage."
-  Javelin: "{signed(StrengthMod + Proficiency)} to hit, reach 5 feet or range 30/120 feet, 2d6{signed(StrengthMod)} piercing damage."
+  # Its weapons roll twice the dice of the weapon table: 2d8 for the greatclub, 2d6 for the javelin.
+  WeaponDice: { at_least: 2 }

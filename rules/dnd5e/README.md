@@ -9,10 +9,13 @@ The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International
 available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## What is here
-- `base.yml`: the values every character has (abilities, saves, plain ability checks, skills, passive scores, AC, HP, what it can carry, experience points),
+- `base.yml`: the values of a character (plain ability checks, HP, what it can carry, experience points), with those of `Creature` (abilities, saves, skills, passive scores, AC),
   and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (24 for the Strength and Constitution of a Barbarian 20),
   no more than one first class, one race and one background, and no more than six levels of exhaustion.
-  It asks the player for the first class of the character, and brings `Weapon Attacks`, `Equipment`, `Hit Dice`, `Experience` and `Exhaustion`.
+  It asks the player for the first class of the character, and brings `Creature`, `Weapon Attacks`, `Unarmed Strike`, `Equipment`, `Hit Dice`, `Experience` and `Exhaustion`.
+  It also says how far a character jumps and how fast it climbs, how long it holds its breath and lasts without food, and that it has no more than 20 levels.
+- `creature.yml`: `Creature`, what a character and a monster both have: the six scores and their modifiers, the flags of the armor and the shield worn,
+  the initiative, the armor class, the saves, the skills and the passive scores. `Base` and `Monster` bring it.
 - `skills.yml`: proficiency in each skill, as layers a choice can offer. They share the group `Skill Proficiency`.
   Then expertise in each skill, in the group `Skill Expertise`. An expertise requires the proficiency in its skill: without it, the sheet lists it with the failed checks.
   Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency,
@@ -107,7 +110,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   it says its cost, weight and properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
   A melee weapon that can be thrown has a line for that, a light melee weapon one for the bonus attack while another is held,
   and a heavy weapon says it is too heavy for a Small creature.
-  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage, and the unarmed strike.
+  A light weapon that can be thrown has a line for the bonus attack thrown, and a finesse or monk weapon that uses Dexterity one with Strength, while Strength deals more damage, as in a rage.
+  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage.
+  And `Unarmed Strike`, the unarmed strike of a character, which only the base rules bring.
   And `Improvised Weapon`, for anything else wielded, and `Silvered Weapon`, added next to the weapon that is silvered.
 - `equipment/adventuring-gear.yml`: the adventuring gear, with the spellcasting focuses, the component pouch and the spellbook: 94 layers in the group `Adventuring Gear`.
   Of its table, only the ammunition and the potion of healing, a magic item, are not here.
@@ -268,7 +273,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The skills `Acrobatics` to `Survival`, with `AcrobaticsProficiency` to `SurvivalProficiency`: 0 none, 1 proficient, 2 expertise.
   A skill of two words is one name: `AnimalHandling`, `SleightOfHand`. A layer of `Skill Expertise` gives the 2.
 - `AC`, worked out from `ArmorBase` as [Replacing a formula](../../docs/rule-files.md#replacing-a-formula) shows.
-  `HP`, `Speed`, `Darkvision`, `Initiative`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit.
+  `HP`, `Speed`, `Darkvision`, `Initiative`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit with a weapon attack.
+- `LongJump` and `HighJump`, in feet: how far a character jumps after a run of 10 feet, as far as its Strength score and as high as 3 and its Strength modifier.
+  `ClimbSpeed`, half the speed, which Second-Story Work raises to the whole. Step of the Wind and the boots of striding and springing say in words that they double or triple a jump.
 - The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill.
 - `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
 - `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
@@ -303,6 +310,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the ability of its melee kind, without the rage, and its line adds `OneHandedDamage` as in melee.
   The bonus attack with a second light weapon reads `BonusAttackFinesseDamage` or `BonusAttackMonkWeaponDamage`: the damage of its kind
   without a positive ability modifier, unless `TwoWeaponFighting` is 1, which the Two-Weapon Fighting style gives.
+  Thrown, it reads `BonusAttackThrownFinesseDamage` or `BonusAttackThrownMonkWeaponDamage`, the same from the thrown values.
+  The line with Strength of a finesse or monk weapon reads `MeleeAttack` and `MeleeDamage`, while `MeleeDamage` is more than the damage of its line with Dexterity, as in a rage.
+  `WeaponDice` is how many times a weapon rolls the dice of the table: 1, and 2 for a Large monster whose stat block doubles them.
+  `RadiantSmiteDice` is 1 from Paladin 11, whose Improved Divine Smite adds 1d8 radiant damage to every line of a melee weapon, and of an improvised weapon in melee.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
   `ActionSurgeUses`, `IndomitableUses`, `RemarkableAthlete`, `SurvivorHealing`,
@@ -336,8 +347,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts, and of the cantrip of a high elf.
   `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. Only a character with such an item has these values.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
-  of experience points, which `Experience Points` follows, and `XP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
-  `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other.
+  of experience points, which `Experience Points` follows, and `ChallengeXP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
+  `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other monster.
+  Every character has a `ClimbSpeed` and a `Darkvision` too.
   A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks. The lich's spellcaster level is its `CasterLevel` and its `Level`.
   A form raises its flag to 1 while the monster has it: `HybridForm` and `WolfForm` of the werewolf, `BatForm` and `MistForm` of the vampire.
   The hydra has `Heads`, five and the `HeadsGrown` typed in.
@@ -384,7 +396,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - How long a rage lasts, and what ends it: the player takes `Raging` off.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
 - The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
-- A raging barbarian with more Dexterity than Strength: a finesse weapon, and a monk weapon with Martial Arts, use Dexterity on the sheet,
+- A raging barbarian with more Dexterity than Strength: only a finesse or monk weapon in one hand has a line with Strength and the rage.
+  A versatile one in two hands, the bonus attack with a second weapon and the unarmed strike of Martial Arts use Dexterity on the sheet,
   without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
 - Wild Shape: nothing on the sheet changes in the shape of a beast, where the rules give the druid the Strength, Dexterity, Constitution,
   hit points and speeds of the beast, and no spells until level 18.
@@ -396,7 +409,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The groups `Standard Language` and `Exotic Language` tell them apart.
 - A custom background, with another feature, any two skills and any two tools or languages: only the Acolyte is here, as the SRD gives it.
 - Great Weapon Fighting and Protection: only described in words. Each is listed while its weapon or its shield is held.
-- The bonus attack with a second light weapon that is thrown: the sheet has the bonus attack in melee only.
 - Gear, a tool or a focus held in a hand takes none on the sheet: only the weapons and the shield count in `Hands`.
 - The properties of a weapon other than the ability it uses, the hands it takes, light, thrown and heavy, like range, reach, loading and ammunition: only described in words, with `about`.
   So is what an improvised weapon is like: the player adds the weapon of the table it is like instead, if the DM says so.
@@ -404,9 +416,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   and Thirsting Blade raises `Attacks`, which counts for any weapon.
 - Sacred Weapon with a weapon in each hand: the sheet cannot tell which one is sacred, so neither line adds the bonus, and the feature says it.
   A monk who holds the sacred weapon gets the bonus on the unarmed strike of Martial Arts too.
-- Improved Divine Smite: its 1d8 radiant damage is only described in words, not on the lines of the melee weapons.
 - Which two races of humanoid a ranger chooses as a favored enemy, and the language each favored enemy teaches it: only in words.
-- Climbing and jumping: no value says how fast a character climbs or how far it jumps, so Second-Story Work of the Thief says in words what it changes.
 - An armor or a weapon carried but not worn or wielded: it is a layer only while it is in use, so the sheet does not have the one in the pack.
 - Many copies of one item: the player adds an item once for each, so ammunition, and the equipment packs that hold many items, are not there.
 - The weight carried: each item says its weight with `about`, and nothing adds them up or weighs them against `CarryingCapacity`.
@@ -432,14 +442,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Rolled hit points: every level after the first uses the fixed value of the hit die.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
-- The unarmed strike that `Weapon Attacks` gives every creature is on the sheet of every monster, a swarm's and an ooze's too,
-  and the vampire lists it next to its own.
-- A weapon of a monster that does more than the one of the weapon table: the greatclub and the javelin of the ogre and the mace of the pit fiend roll twice the dice of the table,
-  and the arrows of the medusa's longbow poison. They are features of the monster, not the layers of the weapon table.
+- A weapon of a monster that does more than the one of the weapon table: the arrows of the medusa's longbow poison.
+  Its longbow is a feature of the medusa, not the layer of the weapon table.
 - The spells of level 2 and up of the lich, and the innate spells of the pit fiend other than detect magic, are only named in their features:
   the rulebook has them as layers, and the two monsters do not bring them yet. The lich brings its cantrips and its spells of level 1, and the pit fiend detect magic.
 - The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the DCs to escape a grapple,
   and the DCs of the kraken and the tarrasque. The lich's other DCs of 18 are written with Charisma, which gives what Dexterity and Constitution give.
 - The size of a form: the vampire as a bat is Tiny, and its sheet keeps Medium.
 - The curse of lycanthropy that the bite of a werewolf gives a humanoid: only described in words.
-- `Monster` repeats the lines of `Base` for the abilities, the saves, the skills and the armor class: a change to one is made in the other too.

@@ -21,8 +21,10 @@ with:
       # Half Proficiency adds it.
       RemarkableAthlete: ceiling(Proficiency / 2)
       HalfProficiency: { at_least: RemarkableAthlete }
+      # The running long jump goes as many feet farther as the Strength modifier.
+      LongJump: StrengthMod
     features:
-      Remarkable Athlete: You add {RemarkableAthlete}, half your proficiency bonus rounded up, to each Strength, Dexterity and Constitution check that would not add your proficiency bonus. Your running long jump covers {StrengthMod} more feet.
+      Remarkable Athlete: You add {RemarkableAthlete}, half your proficiency bonus rounded up, to each Strength, Dexterity and Constitution check that would not add your proficiency bonus. Your running long jump covers {LongJump} feet.
 
   Fighter 10:
     choose:

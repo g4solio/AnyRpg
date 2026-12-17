@@ -229,10 +229,13 @@ public class FighterTests
         champion.Sheet["Acrobatics"].Should().Be(4, "not proficient: 2 Dexterity + 2");
         champion.Sheet["Athletics"].Should().Be(6, "proficient, so nothing more: 3 Strength + 3 proficiency");
         champion.Sheet["StrengthCheck"].Should().Be(5, "a check without a skill: 3 Strength + 2");
+        champion.Sheet["LongJump"].Should().Be(19, "16 Strength, and 3 more for the Strength modifier");
+        champion.Sheet["HighJump"].Should().Be(6, "3 + 3 Strength: only the long jump goes farther");
         champion.DescriptionOf("Remarkable Athlete").Should().StartWith("You add 2, half your proficiency bonus rounded up,")
-            .And.EndWith("Your running long jump covers 3 more feet.");
+            .And.EndWith("Your running long jump covers 19 feet.");
 
         Champion(6).Sheet.Defines("RemarkableAthlete").Should().BeFalse("it waits for Fighter 7");
+        Champion(6).Sheet["LongJump"].Should().Be(0, "Strength 0, and nothing on top");
         Champion(6).Sheet["StrengthCheck"].Should().Be(-5, "Strength 0, and nothing on top");
     }
 
