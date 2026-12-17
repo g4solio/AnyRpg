@@ -1,5 +1,6 @@
 namespace MyRpg.Tests;
 
+/// <summary>The backgrounds, in backgrounds/: the Acolyte, and one the player makes up from the SRD's Customizing a Background.</summary>
 public class AcolyteTests
 {
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
@@ -19,10 +20,11 @@ public class AcolyteTests
         acolyte.OpenChoices.Select(choice => choice.Name).Should().Equal(["First Class", "Languages"], "the skills are not asked for");
     }
 
+    // Celestial is exotic: the GM allows it, with the table rule.
     [Test]
     public void TwoLanguagesOfAnyKind()
     {
-        var acolyte = new Character(_rules.Layer("Base")).With(_rules, "Acolyte");
+        var acolyte = new Character(_rules.Layer("Base")).With(_rules, "Acolyte").With(_rules, "Exotic Languages Allowed");
         var languages = acolyte.ChoiceNamed("Languages");
         acolyte.PicksAsked(languages).Should().Be(2);
 
@@ -68,5 +70,61 @@ public class AcolyteTests
             ["Skills of Wizard as first class", "Cantrips of Wizard 1", "Spells of Wizard 1", "Languages of Acolyte"],
             "the acolyte has Insight already, and the wizard can take another skill; no cantrip, spell or language is picked yet");
         wizard.Sheet["InsightProficiency"].Should().Be(1, "proficient once in the meantime");
+    }
+
+    // The feature is a layer of its own, so that a custom background can take it too.
+    [Test]
+    public void ShelterOfTheFaithfulComesWithTheAcolyte()
+    {
+        var acolyte = new Character(_rules.Layer("Base")).With(_rules, "Acolyte");
+
+        _rules.Layer("Acolyte").Brings.Select(brought => brought.Name).Should().Contain("Shelter of the Faithful");
+        _rules.Layer("Acolyte").Features.Should().BeEmpty("its feature comes with the layer it brings");
+        _rules.Layer("Shelter of the Faithful").Groups.Should().Equal("Background Feature");
+        acolyte.Sheet.Features.Single(feature => feature.Name == "Shelter of the Faithful").Source
+            .Should().Be("Shelter of the Faithful");
+    }
+
+    // Customizing a Background: any two skills, two tools or languages in all, and the feature of a background.
+    [Test]
+    public void CustomBackgroundAsksForSkillsToolsOrLanguagesAndAFeature()
+    {
+        var custom = new Character(_rules.Layer("Base")).With(_rules, "Custom Background");
+
+        custom.OpenChoices.Select(choice => choice.Name).Should().Equal("First Class", "Skills", "Tools or Languages", "Feature");
+        custom.PicksAsked(custom.ChoiceNamed("Skills")).Should().Be(2);
+        custom.PicksAsked(custom.ChoiceNamed("Tools or Languages")).Should().Be(2);
+        custom.PicksAsked(custom.ChoiceNamed("Feature")).Should().Be(1);
+        _rules.Options(custom.ChoiceNamed("Skills")).Should().HaveCount(18, "any skill");
+        _rules.Options(custom.ChoiceNamed("Tools or Languages")).Select(option => option.Name)
+            .Should().Contain(["Thieves' Tools Proficiency", "Lute Proficiency", "Water Vehicles Proficiency", "Dwarvish Language"]);
+        _rules.Options(custom.ChoiceNamed("Feature")).Select(option => option.Name).Should().Equal("Shelter of the Faithful");
+    }
+
+    [Test]
+    public void CustomBackgroundGivesWhatThePlayerPicks()
+    {
+        var custom = new Character(_rules.Layer("Base")).With(_rules, "Custom Background");
+
+        custom.Choose(custom.ChoiceNamed("Skills"), _rules.Layer("Stealth Proficiency"), _rules.Layer("Survival Proficiency"));
+        custom.Choose(custom.ChoiceNamed("Tools or Languages"), _rules.Layer("Thieves' Tools Proficiency"), _rules.Layer("Goblin Language"));
+        custom.Choose(custom.ChoiceNamed("Feature"), _rules.Layer("Shelter of the Faithful"));
+
+        custom.Sheet["StealthProficiency"].Should().Be(1);
+        custom.Sheet["SurvivalProficiency"].Should().Be(1);
+        custom.Sheet["ThievesToolsProficiency"].Should().Be(1);
+        custom.FeatureNames().Should().Contain(["Goblin", "Shelter of the Faithful"]);
+        custom.OpenChoices.Select(choice => choice.Name).Should().Equal("First Class");
+    }
+
+    [Test]
+    public void CustomBackgroundIsTheOneBackground()
+    {
+        var character = new Character(_rules.Layer("Base")).With(_rules, "Custom Background");
+        character.Sheet["Backgrounds"].Should().Be(1);
+
+        character.Add(_rules.Layer("Acolyte"));
+
+        character.FailedChecks().Should().Equal("Base: No more than one background");
     }
 }

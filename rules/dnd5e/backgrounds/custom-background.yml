@@ -1,0 +1,17 @@
+# A background of the player's own, as the SRD's Customizing a Background allows: the feature of a background,
+# any two skills, and two tools or languages in all. The equipment and the traits are the player's,
+# under about in the character file.
+name: Custom Background
+sheet:
+  Backgrounds: 1
+choose:
+  Skills:
+    pick: 2
+    from: Skill Proficiency
+  Tools or Languages:
+    pick: 2
+    # An exotic language only with the GM's permission, as for the Acolyte.
+    from: [Tool Proficiency, Standard Language, Allowed Exotic Language]
+  Feature:
+    pick: 1
+    from: Background Feature

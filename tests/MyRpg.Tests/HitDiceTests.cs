@@ -1,6 +1,9 @@
 namespace MyRpg.Tests;
 
-/// <summary>The hit dice, in hit-dice.yml: one for each class level, of the size the class gives.</summary>
+/// <summary>
+/// The hit dice, in hit-dice.yml: one for each class level, of the size the class gives.
+/// Also the table rule for hit points rolled on them.
+/// </summary>
 public class HitDiceTests
 {
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
@@ -58,6 +61,82 @@ public class HitDiceTests
     public void CharacterWithoutALevelHasNoHitDice()
     {
         new Character(_rules.Layer("Base")).FeatureNames().Should().NotContain("Hit Dice");
+    }
+
+    // A table that rolls hit points: the first level gives the whole die, and each level after it what its die rolled.
+    // With Constitution 10, which adds nothing, two levels that both rolled the highest give three whole dice,
+    // and one point more is more than the two dice can roll.
+    [TestCase("Barbarian", 12)]
+    [TestCase("Bard", 8)]
+    [TestCase("Cleric", 8)]
+    [TestCase("Druid", 8)]
+    [TestCase("Fighter", 10)]
+    [TestCase("Monk", 8)]
+    [TestCase("Paladin", 10)]
+    [TestCase("Ranger", 10)]
+    [TestCase("Rogue", 8)]
+    [TestCase("Sorcerer", 6)]
+    [TestCase("Warlock", 8)]
+    [TestCase("Wizard", 6)]
+    public void RolledHitPointsTakeThePlaceOfTheFixedValues(string className, int die)
+    {
+        var character = Character((className, 3)).With(_rules, "Rolled Hit Points");
+        character.Set("Constitution", 10);
+
+        character.Set("HitPointRolls", 2 * die);
+        character.Sheet["HP"].Should().Be(3 * die);
+        character.FailedChecks().Should().BeEmpty();
+
+        character.Set("HitPointRolls", 2 * die + 1);
+        character.FailedChecks().Should().Equal("Rolled Hit Points: No more than the dice can roll");
+
+        character.Set("HitPointRolls", 2);
+        character.Sheet["HP"].Should().Be(die + 2, "two rolls of 1");
+        character.FailedChecks().Should().BeEmpty();
+    }
+
+    // Constitution 14: +2. The fixed values would give 10 + 4 * 6 + 5 * 2 = 44.
+    [Test]
+    public void RolledHitPointsOfOneClass()
+    {
+        var fighter = Character(("Fighter", 5)).With(_rules, "Rolled Hit Points");
+        fighter.Set("Constitution", 14);
+
+        fighter.Set("HitPointRolls", 3 + 7 + 10 + 1);
+        fighter.Sheet["HP"].Should().Be(41, "10 at first level + 21 rolled + 5 levels * 2 Constitution");
+        fighter.FailedChecks().Should().BeEmpty();
+
+        fighter.Set("HitPointRolls", 3);
+        fighter.FailedChecks().Should().Equal("Rolled Hit Points: At least 1 for each level after the first");
+
+        fighter.Set("HitPointRolls", 41);
+        fighter.FailedChecks().Should().Equal("Rolled Hit Points: No more than the dice can roll");
+
+        fighter.Set("HitPointRolls", 40);
+        fighter.FailedChecks().Should().BeEmpty("four d10 roll 40 at most");
+    }
+
+    // A fighter first: the whole d10 at first level, then three wizard levels rolled on a d6. Constitution 14: +2.
+    [Test]
+    public void RolledHitPointsOfTwoClasses()
+    {
+        var character = Character(("Fighter", 1), ("Wizard", 3)).With(_rules, "Rolled Hit Points");
+        character.Set("Constitution", 14);
+        // What the two classes ask of a character who has both.
+        character.Set("Strength", 13);
+        character.Set("Intelligence", 13);
+        character.Set("HitPointRolls", 3 + 5 + 2);
+
+        character.Sheet["FixedHitPoints"].Should().Be(12, "the three wizard levels at 4 each");
+        character.Sheet["HighestRolls"].Should().Be(18, "three d6");
+        character.Sheet["HP"].Should().Be(28, "10 at first level + 10 rolled + 4 levels * 2 Constitution");
+        character.FailedChecks().Should().BeEmpty();
+
+        character.Set("HitPointRolls", 2);
+        character.FailedChecks().Should().Equal("Rolled Hit Points: At least 1 for each level after the first");
+
+        character.Set("HitPointRolls", 19);
+        character.FailedChecks().Should().Equal("Rolled Hit Points: No more than the dice can roll");
     }
 
     private Character Character(params (string Name, int Levels)[] classes)

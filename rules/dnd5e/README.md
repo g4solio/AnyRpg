@@ -29,10 +29,14 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Unconscious` does not bring `Prone`, which lasts after the character wakes up: the player adds `Prone` with it.
   Also `Exhaustion`, whose six levels follow `ExhaustionLevel`, and `Inspiration`, which a character has or not.
 - `hit-dice.yml`: the hit dice, one for each level, and what a short and a long rest do with them. The base rules bring it, and each of its parts joins with the first level of a class, with the size of its dice.
+  Also `Rolled Hit Points`, for a table that rolls hit points: the dice rolled for the levels after the first, which the player types in, take the place of the fixed values.
+  It checks that the dice could roll them: at least 1 for each of those levels, and no more than the highest roll of each.
 - `experience.yml`: the experience points each character level needs, in `XPForLevel`. Its levels follow `Level`, and the base rules bring it.
   Also `Levels by Experience`, for a table that gives levels for experience points: it checks that `XP` reaches `XPForLevel`.
 - `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`, but Deep Speech, which is not written.
   Each is named with `Language`, like `Halfling Language`, since `Halfling` is a race.
+  Also `Exotic Languages Allowed`, for a table whose GM lets the characters pick exotic languages: it adds them to `Allowed Exotic Language`,
+  which the choices of a background offer next to `Standard Language`.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
   Its level 7 brings `Evasion`, the layer the Rogue brings and the Hunter can pick too, and its level 18 astral projection, which Empty Body casts with ki.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
@@ -69,6 +73,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Ranger 1 asks a ranger taken as a later class for one skill of its list.
   Also the fourteen favored enemies and the seven favored terrains, in the groups `Favored Enemy` and `Favored Terrain`,
   and `Camouflaged`, the layer a ranger has while it hides in plain sight. It requires `Ranger 10`.
+  Each favored enemy that speaks one of the sixteen languages adds 1 to `FavoredEnemyLanguages`, and Ranger 1 asks for that many languages.
+  No beast, construct or ooze of the SRD speaks one, so those three add nothing.
 - `classes/hunter.yml`: the Ranger's archetype. It is in the group `Ranger Archetype`, and its parts join with Ranger 3, 7, 11 and 15. Each part asks for one of the options in the file, which are in the groups `Hunter's Prey`, `Defensive Tactics`, `Multiattack` and `Superior Hunter's Defense`.
 - `classes/warlock.yml`: the Warlock, levels 1 to 20, and `Warlock as first class`. Its Pact Magic has slots of its own, `PactSlots`, and takes no part in `CasterLevel`.
   Its level 2 asks for the eldritch invocations, and its levels 11, 13, 15 and 17 each ask for the spell of an arcanum.
@@ -84,6 +90,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   so it asks which with `First Unarmored Defense`, and the other class's no longer counts. With one class it asks nothing.
 - `classes/channel-divinity.yml`: `Channel Divinity`, which `Cleric 2` and `Paladin 3` bring. A character of both classes has the feature once, with the uses of the class that gives more.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
+  Where the SRD adds half the paladin and ranger levels, rounded down, this rulebook halves each of the two classes on its own:
+  a paladin 3 who is a ranger 3 casts at level 2, where the half of their 6 levels together would give 3.
 - `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
   The spell shield is the layer `Shield Spell`, since `Shield` is the shield a character holds. Its feature is named `Shield`.
@@ -104,6 +112,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `races/tiefling.yml`: the Tiefling, with no subrace. Its thaumaturgy comes with it.
 - `backgrounds/acolyte.yml`: the Acolyte, the one background of the SRD. A background is a layer like a race, and its two skills come with it.
   It asks for two languages, and says its equipment and the ideals the rules suggest with `about`.
+  Its feature is a layer it brings, `Shelter of the Faithful`, in the group `Background Feature`.
+- `backgrounds/custom-background.yml`: `Custom Background`, a background of the player's own, as the SRD's Customizing a Background allows.
+  It asks for two skills, two tools or languages in all, and the feature of a background. The player writes its equipment and its traits under `about`, in the character file.
 - `equipment/equipment.yml`: `Equipment`, which the base rules bring: the proficiency with each kind of armor, the coins,
   and the checks every character has to keep: no more than one suit of armor, two hands in use, one mount and one lifestyle.
 - `equipment/armor.yml`: the twelve armors and the shield. Each is a layer the character has while it is worn; they share the group `Armor`, the shield aside,
@@ -157,7 +168,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Start from the layer `Base`. The player types in the six ability scores:
   `Strength`, `Dexterity`, `Constitution`, `Intelligence`, `Wisdom` and `Charisma`.
 - Add a race, `Dwarf`, `Elf`, `Halfling`, `Human`, `Dragonborn`, `Gnome`, `Half-Elf`, `Half-Orc` or `Tiefling`,
-  a background, `Acolyte`, and the levels of each class in order: `Monk 1`, `Monk 2`, and so on.
+  a background, `Acolyte` or `Custom Background`, and the levels of each class in order: `Monk 1`, `Monk 2`, and so on.
   The classes are `Barbarian`, `Bard`, `Cleric`, `Druid`, `Fighter`, `Monk`, `Paladin`, `Ranger`, `Rogue`, `Sorcerer`, `Warlock` and `Wizard`.
   Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Requires Fighter 2 (Fighter 3)`.
 - Add an armor or a shield while it is worn, and take it off again.
@@ -180,6 +191,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Type in `XP`, the experience points the character has, and `ExhaustionLevel` while it is exhausted.
 - Write what the rules leave to the player under `about` in the character file: the alignment, the personality traits, the ideal, the bond and the flaw.
 - A table that plays without feats adds `No Feats` to its characters, and one that gives levels for experience points adds `Levels by Experience`.
+- A table that rolls hit points adds `Rolled Hit Points`, and the player types in `HitPointRolls`: the sum of the dice rolled for every level after the first.
+  A table whose GM lets the characters pick exotic languages adds `Exotic Languages Allowed`.
 - Answer the choices the layers ask:
 
 | Choice | Asked by | Offers |
@@ -200,11 +213,15 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Cantrip | `High Elf` | one of the group `Wizard Cantrip` |
 | Extra Language | `Human`, `Half-Elf` and `High Elf` | one of the group `Language` |
 | Tool Proficiency | `Dwarf` | `Smith's Tools Proficiency`, `Brewer's Supplies Proficiency` or `Mason's Tools Proficiency` |
-| Languages | `Acolyte` | two of the group `Language` |
+| Languages | `Acolyte` | two of the groups `Standard Language` and `Allowed Exotic Language`, which `Exotic Languages Allowed` fills with the exotic ones |
+| Skills | `Custom Background` | two of the group `Skill Proficiency` |
+| Tools or Languages | `Custom Background` | two of the groups `Tool Proficiency`, `Standard Language` and `Allowed Exotic Language` |
+| Feature | `Custom Background` | the group `Background Feature`: `Shelter of the Faithful` |
 | Fighting Style | `Fighter 1` | the group `Fighting Style` |
 | Fighting Style | `Paladin 2` | `Defense`, `Dueling`, `Great Weapon Fighting` and `Protection`, each followed by `Fighting Style` |
 | Fighting Style | `Ranger 2` | `Archery`, `Defense`, `Dueling` and `Two-Weapon`, each followed by `Fighting Style` |
 | Favored Enemy | `Ranger 1`, 6 and 14 | one of the group `Favored Enemy`: `Aberration Favored Enemy` to `Undead Favored Enemy`. `Humanoid Favored Enemy`, two races of humanoid, can be picked at each of the three |
+| Favored Enemy Language | `Ranger 1` | as many as `FavoredEnemyLanguages` of the group `Language`, exotic ones too: one for each favored enemy that speaks one |
 | Favored Terrain | `Ranger 1`, 6 and 10 | one of the group `Favored Terrain`: `Arctic Favored Terrain` to `Swamp Favored Terrain` |
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
 | Expertise | `Bard 3` and 10 | two of the group `Skill Expertise` |
@@ -283,6 +300,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
 - `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
   `ExhaustionLevel`, typed in too: 0 for a character who is not exhausted, up to 6.
+- `HitPointRolls`, typed in with `Rolled Hit Points`: the sum of the hit dice rolled for every level after the first.
+  `FixedHitPoints` and `HighestRolls`: what those levels give at the fixed value of their dice, and at their highest roll. Only a character with the table rule has these values.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
@@ -338,6 +357,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   and `PactWeaponAttacks`, the attacks of the Attack action with the pact weapon: `Pact Weapon` raises `Attacks` to it.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
   A value named `Die` is the sides of one die: `BardicInspirationDie` 8 is a d8, like `MartialArtsDie`.
+- `FavoredEnemyLanguages`: how many languages a ranger learns from its favored enemies, one for each that speaks one. It starts at 0 with `Ranger 1`.
 - What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon,
   and `HighElfSpellSaveDC` and `HighElfSpellAttack`, for the cantrip of the High Elf.
   `TieflingSpellSaveDC` is the Tiefling's, for its hellish rebuke, and what the items add to a spell save DC counts for it too.
@@ -381,7 +401,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   as if every one were in the book.
 - An eldritch invocation without its prerequisite: the choice of `Warlock 2` offers all 32, where the rules let a warlock learn only those whose prerequisites it meets.
   One picked without them still gives what it gives, like the second attack of Thirsting Blade, and the sheet lists the failed check.
-- Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc, the two skills of an acolyte
   and the Deception and Persuasion of the invocation Beguiling Influence come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
@@ -418,9 +437,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   hit points and speeds of the beast, and no spells until level 18.
   At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
 - Languages are layers, and what a language lets the character do is only described in words.
-- The permission of the GM for an exotic language: a choice of a language offers all sixteen alike.
-  The groups `Standard Language` and `Exotic Language` tell them apart.
-- A custom background, with another feature, any two skills and any two tools or languages: only the Acolyte is here, as the SRD gives it.
+- The permission of the GM for the extra language of a human, a half-elf or a high elf: their choice offers all sixteen alike, where a background
+  offers the exotic ones only with `Exotic Languages Allowed`.
 - Great Weapon Fighting and Protection: only described in words. Each is listed while its weapon or its shield is held.
 - Gear, a tool or a focus held in a hand takes none on the sheet: only the weapons and the shield count in `Hands`.
 - The properties of a weapon other than the ability it uses, the hands it takes, light, thrown and heavy, like range, reach, loading and ammunition: only described in words, with `about`.
@@ -429,7 +447,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   and Thirsting Blade raises `Attacks`, which counts for any weapon.
 - Sacred Weapon with a weapon in each hand: the sheet cannot tell which one is sacred, so neither line adds the bonus, and the feature says it.
   A monk who holds the sacred weapon gets the bonus on the unarmed strike of Martial Arts too.
-- Which two races of humanoid a ranger chooses as a favored enemy, and the language each favored enemy teaches it: only in words.
+- Which two races of humanoid a ranger chooses as a favored enemy: only in words.
+- The language a favored enemy teaches: `Favored Enemy Language` offers all sixteen, and nothing checks that a favored enemy speaks the one picked.
+  A beast that speaks, like the giant eagle, speaks a language of its own kind, which is not here: a ranger whose favored enemies are beasts learns none.
 - An armor or a weapon carried but not worn or wielded: it is a layer only while it is in use, so the sheet does not have the one in the pack.
 - Many copies of one item: the player adds an item once for each, so ammunition, and the equipment packs that hold many items, are not there.
 - The weight carried: each item says its weight with `about`, and nothing adds them up or weighs them against `CarryingCapacity`.
@@ -451,7 +471,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Multiclassing: the first class is the one the player picks. It requires the first level of its class, and nothing asks that the level came first.
   The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
-- Rolled hit points: every level after the first uses the fixed value of the hit die.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
 - A weapon of a monster that does more than the one of the weapon table: the arrows of the medusa's longbow poison.

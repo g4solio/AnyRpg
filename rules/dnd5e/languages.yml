@@ -1,7 +1,9 @@
 # The languages of the System Reference Document 5.1, as layers a race brings and a choice offers.
 # Each one is named with "Language", since "Halfling" is the name of a race.
-# They are all in the group Language, which the choices offer. The rules let a player pick an exotic one
-# only with the GM's permission, which no rule can ask: the groups Standard Language and Exotic Language tell them apart.
+# They are all in the group Language, and in Standard Language or Exotic Language. The rules let a player pick
+# an exotic one only with the GM's permission: a background offers the standard ones, and the exotic ones too
+# once the player adds Exotic Languages Allowed, the table rule at the end of this file.
+# The extra language of a human, a half-elf or a high elf still offers all sixteen, without the table rule.
 name: Common Language
 groups: [Language, Standard Language]
 about:
@@ -112,3 +114,8 @@ about:
   Script: Elvish
 features:
   Undercommon: You speak, read and write Undercommon.
+---
+# A table rule: the player adds it when the GM lets the characters pick exotic languages.
+name: Exotic Languages Allowed
+adds_to:
+  Allowed Exotic Language: Exotic Language

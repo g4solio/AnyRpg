@@ -44,3 +44,115 @@ with:
   Wizard 1:
     features:
       Wizard Hit Dice: "{WizardLevel}d6, one for each wizard level."
+---
+# A table rule: the player adds it when the table rolls hit points, and types in HitPointRolls, the sum of the
+# hit dice rolled for every level after the first. The fixed values the classes give for those levels are taken off.
+# The Constitution modifier of each level stays where it is, in the base rules.
+name: Rolled Hit Points
+sheet:
+  HitPointRolls: 0
+  FixedHitPoints: 0
+  HighestRolls: 0
+  HP: HitPointRolls - FixedHitPoints
+checks:
+  At least 1 for each level after the first: HitPointRolls >= Level - 1
+  No more than the dice can roll: HitPointRolls <= HighestRolls
+with:
+  # Each class counts its fixed value and its highest roll for every level, and the first class takes off
+  # those of the first level, which gives the whole die and is not rolled.
+  Barbarian 1:
+    sheet:
+      FixedHitPoints: 7 * BarbarianLevel
+      HighestRolls: 12 * BarbarianLevel
+  Barbarian as first class:
+    sheet:
+      FixedHitPoints: -7
+      HighestRolls: -12
+  Bard 1:
+    sheet:
+      FixedHitPoints: 5 * BardLevel
+      HighestRolls: 8 * BardLevel
+  Bard as first class:
+    sheet:
+      FixedHitPoints: -5
+      HighestRolls: -8
+  Cleric 1:
+    sheet:
+      FixedHitPoints: 5 * ClericLevel
+      HighestRolls: 8 * ClericLevel
+  Cleric as first class:
+    sheet:
+      FixedHitPoints: -5
+      HighestRolls: -8
+  Druid 1:
+    sheet:
+      FixedHitPoints: 5 * DruidLevel
+      HighestRolls: 8 * DruidLevel
+  Druid as first class:
+    sheet:
+      FixedHitPoints: -5
+      HighestRolls: -8
+  Fighter 1:
+    sheet:
+      FixedHitPoints: 6 * FighterLevel
+      HighestRolls: 10 * FighterLevel
+  Fighter as first class:
+    sheet:
+      FixedHitPoints: -6
+      HighestRolls: -10
+  Monk 1:
+    sheet:
+      FixedHitPoints: 5 * MonkLevel
+      HighestRolls: 8 * MonkLevel
+  Monk as first class:
+    sheet:
+      FixedHitPoints: -5
+      HighestRolls: -8
+  Paladin 1:
+    sheet:
+      FixedHitPoints: 6 * PaladinLevel
+      HighestRolls: 10 * PaladinLevel
+  Paladin as first class:
+    sheet:
+      FixedHitPoints: -6
+      HighestRolls: -10
+  Ranger 1:
+    sheet:
+      FixedHitPoints: 6 * RangerLevel
+      HighestRolls: 10 * RangerLevel
+  Ranger as first class:
+    sheet:
+      FixedHitPoints: -6
+      HighestRolls: -10
+  Rogue 1:
+    sheet:
+      FixedHitPoints: 5 * RogueLevel
+      HighestRolls: 8 * RogueLevel
+  Rogue as first class:
+    sheet:
+      FixedHitPoints: -5
+      HighestRolls: -8
+  Sorcerer 1:
+    sheet:
+      FixedHitPoints: 4 * SorcererLevel
+      HighestRolls: 6 * SorcererLevel
+  Sorcerer as first class:
+    sheet:
+      FixedHitPoints: -4
+      HighestRolls: -6
+  Warlock 1:
+    sheet:
+      FixedHitPoints: 5 * WarlockLevel
+      HighestRolls: 8 * WarlockLevel
+  Warlock as first class:
+    sheet:
+      FixedHitPoints: -5
+      HighestRolls: -8
+  Wizard 1:
+    sheet:
+      FixedHitPoints: 4 * WizardLevel
+      HighestRolls: 6 * WizardLevel
+  Wizard as first class:
+    sheet:
+      FixedHitPoints: -4
+      HighestRolls: -6

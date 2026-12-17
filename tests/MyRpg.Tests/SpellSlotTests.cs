@@ -53,13 +53,17 @@ public class SpellSlotTests
         sheet["CasterLevel"].Should().Be(1);
     }
 
-    [Test]
-    public void TwoClassesThatCountHalfTheirLevels()
+    // The SRD adds half the paladin and ranger levels, rounded down. This rulebook reads it class by class:
+    // each half is rounded down on its own, where half of the two together would give 4 and 3.
+    [TestCase(5, 3, 3, new[] { 4, 2 })]
+    [TestCase(3, 3, 2, new[] { 3 })]
+    public void TwoClassesThatCountHalfTheirLevels(int paladinLevels, int rangerLevels, int casterLevel, int[] spellSlots)
     {
-        var sheet = Character(("Paladin", 5), ("Ranger", 3)).Sheet;
+        var sheet = Character(("Paladin", paladinLevels), ("Ranger", rangerLevels)).Sheet;
 
-        sheet["CasterLevel"].Should().Be(3, "half of 5 and half of 3, each rounded down");
-        sheet.SpellSlots().Should().Equal(4, 2);
+        sheet["CasterClasses"].Should().Be(2);
+        sheet["CasterLevel"].Should().Be(casterLevel, "half of each class, rounded down");
+        sheet.SpellSlots().Should().Equal(spellSlots);
     }
 
     [Test]
