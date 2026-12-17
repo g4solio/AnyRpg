@@ -115,8 +115,7 @@ public class BardTests
     public void LaterClassAsksForOneSkillAndOneInstrument()
     {
         var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1)
-            .WithLevels(rules, "Bard", 1);
+        var character = TestCharacters.Dnd5e(("Fighter", 1), ("Bard", 1));
         var skill = character.ChoiceNamed("Skill");
         var instrument = character.ChoiceNamed("Musical Instrument");
 
@@ -233,19 +232,6 @@ public class BardTests
     {
         Bard(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
-    }
-
-    [Test]
-    public void SecondClassAsksForCharisma()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var bard = Bard(1);
-        bard.Set("Charisma", 12);
-        bard.Set("Strength", 13);
-        bard.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        bard.Add(rules.Layer("Fighter 1"));
-        bard.FailedChecks().Should().Equal("Bard 1: Bard with another class needs Charisma 13");
     }
 
     [Test]

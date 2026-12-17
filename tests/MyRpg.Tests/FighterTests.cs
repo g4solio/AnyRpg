@@ -105,6 +105,20 @@ public class FighterTests
         fighter.Sheet["AC"].Should().Be(17, "16 chain mail + 1 Defense");
     }
 
+    // Protection holds while a shield is held, against an attacker the fighter can see.
+    [Test]
+    public void ProtectionNeedsAShieldAndAnAttackerYouCanSee()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var fighter = Fighter(1);
+        fighter.Choose(fighter.ChoiceNamed("Fighting Style"), rules.Layer("Protection Fighting Style"));
+
+        fighter.FeatureNames().Should().NotContain("Protection", "it holds only with a shield");
+
+        fighter.Add(rules.Layer("Shield"));
+        fighter.DescriptionOf("Protection").Should().Contain("when a creature you can see attacks a target other than you within 5 feet of you");
+    }
+
     // Great Weapon Fighting holds with a two-handed or versatile melee weapon held in two hands.
     [TestCase(true, "Greatsword")]
     [TestCase(true, "Longsword")]
@@ -135,33 +149,6 @@ public class FighterTests
 
         fighter.FeatureNames().Contains("Great Weapon Fighting")
             .Should().Be(!weapon.Ranged && (weapon.TwoHanded || weapon.VersatileDie != null));
-    }
-
-    // The bonus attack with the second light melee weapon adds no ability modifier above 0 to its damage,
-    // unless the fighter has the Two-Weapon Fighting style.
-    [TestCase(null, 16, "+5 to hit, 1d6+3 slashing damage.", "+5 to hit, 1d6+0 slashing damage.")]
-    [TestCase("Two-Weapon", 16, "+5 to hit, 1d6+3 slashing damage.", "+5 to hit, 1d6+3 slashing damage.")]
-    [TestCase(null, 8, "+1 to hit, 1d6-1 slashing damage.", "+1 to hit, 1d6-1 slashing damage.")]
-    public void BonusAttackWithTheSecondWeapon(string? style, int strength, string handaxe, string bonusAttack)
-    {
-        var rules = TestRulebook.Dnd5e();
-        var fighter = Fighter(1);
-        fighter.Set("Strength", strength);
-        if (style != null)
-            fighter.Choose(fighter.ChoiceNamed("Fighting Style"), rules.Layer($"{style} Fighting Style"));
-        fighter.Add(rules.Layer("Handaxe"));
-        fighter.Add(rules.Layer("Dagger"));
-
-        fighter.DescriptionOf("Handaxe").Should().Be(handaxe);
-        fighter.DescriptionOf("Handaxe as a bonus attack").Should().Be(bonusAttack);
-        fighter.FeatureNames().Should().Contain("Dagger as a bonus attack", "either weapon can make it");
-        fighter.FeatureNames().Contains("Two-Weapon Fighting").Should().Be(style != null);
-
-        fighter.Remove(rules.Layer("Dagger"));
-        fighter.Add(rules.Layer("Longsword"));
-
-        fighter.FeatureNames().Should().NotContain("Handaxe as a bonus attack", "a longsword is no light weapon");
-        fighter.FeatureNames().Should().NotContain("Two-Weapon Fighting");
     }
 
     // The weapon table of the SRD: the bonus attack needs a light melee weapon in each hand, here one of them a dagger.

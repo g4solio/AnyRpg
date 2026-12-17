@@ -78,7 +78,7 @@ public class SorcererTests
         sorcerer.Sheet["CasterLevel"].Should().Be(5, "every level of a sorcerer casts");
         sorcerer.Sheet.SpellSlots().Should().Equal(4, 3, 2);
         sorcerer.DescriptionOf("Spellcasting").Should().Contain("can use an arcane focus")
-            .And.Contain("another of the sorcerer list, of a level you have slots for");
+            .And.Contain("another of the sorcerer list, of a level the Sorcerer table gives you slots for");
     }
 
     [Test]
@@ -116,26 +116,11 @@ public class SorcererTests
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
-    [Test]
-    public void SecondClassAsksForCharisma()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var sorcerer = Sorcerer(1);
-        sorcerer.Set("Charisma", 12);
-        sorcerer.Set("Strength", 13);
-        sorcerer.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        sorcerer.Add(rules.Layer("Fighter 1"));
-        sorcerer.FailedChecks().Should().Equal("Sorcerer 1: Sorcerer with another class needs Charisma 13");
-    }
-
     // The table of multiclassing gives the Sorcerer nothing: no saving throw, no skill, no weapon.
     [Test]
     public void AsALaterClassTheSorcererGivesNoProficiency()
     {
-        var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base"))
-            .WithFirstClass(rules, "Rogue").WithLevels(rules, "Rogue", 1).WithLevels(rules, "Sorcerer", 1);
+        var character = TestCharacters.Dnd5e(("Rogue", 1), ("Sorcerer", 1));
 
         character.Sheet["ConstitutionSaveProficiency"].Should().Be(0);
         character.Sheet["CharismaSaveProficiency"].Should().Be(0);

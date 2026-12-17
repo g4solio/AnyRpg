@@ -149,7 +149,7 @@ public class MagicItemTests
     [Test]
     public void GiantStrengthDoesNothingToWhoIsStronger()
     {
-        var barbarian = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Barbarian").WithLevels(_rules, "Barbarian", 20);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 20);
         barbarian.Set("Strength", 20);
 
         barbarian.With(_rules, "Belt of Hill Giant Strength");
@@ -195,7 +195,7 @@ public class MagicItemTests
     [Test]
     public void RingAndCloakOfProtectionAddUp()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Choose(fighter.ChoiceNamed("Fighting Style"), _rules.Layer("Defense Fighting Style"));
         fighter.With(_rules, "Chain Mail");
         var before = fighter.Sheet;
@@ -253,7 +253,7 @@ public class MagicItemTests
     [Test]
     public void IounStoneOfMastery()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Set("Strength", 16);
         fighter.With(_rules, "Longsword").With(_rules, "Ioun Stone of Mastery");
 
@@ -286,7 +286,7 @@ public class MagicItemTests
     [Test]
     public void BootsOfStridingLeaveAFasterMonkAsItIs()
     {
-        var monk = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Monk").WithLevels(_rules, "Monk", 2).With(_rules, "Human");
+        var monk = TestCharacters.Dnd5e("Monk", 2).With(_rules, "Human");
 
         monk.With(_rules, "Boots of Striding and Springing").Sheet["Speed"].Should().Be(40, "30, and 10 from Unarmored Movement");
     }
@@ -331,7 +331,7 @@ public class MagicItemTests
     [TestCase("Wizard", 1)]
     public void RobeOfTheArchmagiAndWandOfTheWarMage(string className, int castingLevel)
     {
-        var caster = new Character(_rules.Layer("Base")).WithFirstClass(_rules, className).WithLevels(_rules, className, castingLevel);
+        var caster = TestCharacters.Dnd5e(className, castingLevel);
         var saveDC = caster.Sheet[$"{className}SpellSaveDC"];
         var attack = caster.Sheet[$"{className}SpellAttack"];
 
@@ -377,7 +377,7 @@ public class MagicItemTests
     [Test]
     public void RobeOnAFighterAddsToNoSpell()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.With(_rules, "Robe of the Archmagi");
 
         fighter.Sheet.Values.Where(value => value.EndsWith("SpellSaveDC") || value.EndsWith("SpellAttack")).Should().BeEmpty();
@@ -400,7 +400,7 @@ public class MagicItemTests
     [TestCase("Wand of the War Mage +3", "Rogue", 1, "Attuned by a spellcaster")]
     public void AttunementByASpellcaster(string item, string className, int level, string? failedCheck)
     {
-        var character = new Character(_rules.Layer("Base")).WithFirstClass(_rules, className).WithLevels(_rules, className, level);
+        var character = TestCharacters.Dnd5e(className, level);
 
         character.With(_rules, item);
 
@@ -415,7 +415,7 @@ public class MagicItemTests
     [TestCase("Elf", "High Elf", "Robe of the Archmagi", "Attuned by a sorcerer, a warlock or a wizard")]
     public void AttunementByASpellcasterOfARace(string race, string? subrace, string item, string? failedCheck)
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.With(_rules, race);
         if (subrace != null)
             fighter.Choose(fighter.ChoiceNamed("Subrace"), _rules.Layer(subrace));
@@ -429,7 +429,7 @@ public class MagicItemTests
     [Test]
     public void ItemsRaiseTheCantripOfAHighElf()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Set("Intelligence", 14);
         fighter.With(_rules, "Elf");
         fighter.Choose(fighter.ChoiceNamed("Subrace"), _rules.Layer("High Elf"));
@@ -447,7 +447,7 @@ public class MagicItemTests
     [Test]
     public void ItemsRaiseTheHellishRebukeOfATiefling()
     {
-        var wizard = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Wizard").WithLevels(_rules, "Wizard", 3);
+        var wizard = TestCharacters.Dnd5e("Wizard", 3);
         wizard.Set("Charisma", 12);
         wizard.With(_rules, "Tiefling");
         wizard.Sheet["TieflingSpellSaveDC"].Should().Be(12, "8 + 2 proficiency + 2 Charisma");
@@ -463,7 +463,7 @@ public class MagicItemTests
     [Test]
     public void RobeOnAFighterWhoIsAWizardToo()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Set("Strength", 13);
         fighter.Set("Intelligence", 13);
         fighter.With(_rules, "Wizard 1").With(_rules, "Robe of the Archmagi");

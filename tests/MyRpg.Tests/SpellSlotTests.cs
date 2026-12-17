@@ -27,11 +27,11 @@ public class SpellSlotTests
     public void HalfTheLevelsAreRoundedDownNextToAnotherClassThatCasts(
         [Values("Paladin", "Ranger")] string className)
     {
-        var sheet = TestCharacters.Dnd5e((className, 3), ("Wizard", 1)).Sheet;
+        var sheet = TestCharacters.Dnd5e((className, 5), ("Wizard", 1)).Sheet;
 
         sheet["CasterClasses"].Should().Be(2);
-        sheet["CasterLevel"].Should().Be(2, "1 of the Wizard, and half of 3 rounded down");
-        sheet.SpellSlots().Should().Equal(3);
+        sheet["CasterLevel"].Should().Be(3, "1 of the Wizard, and half of 5 rounded down");
+        sheet.SpellSlots().Should().Equal(4, 2);
     }
 
     [Test]

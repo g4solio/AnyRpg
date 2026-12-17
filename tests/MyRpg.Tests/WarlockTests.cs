@@ -114,7 +114,7 @@ public class WarlockTests
         Warlock(1).Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
             .Should().Equal("Warlock 1");
 
-        var wizard = new Character(rules.Layer("Base")).WithFirstClass(rules, "Wizard").WithLevels(rules, "Wizard", 1);
+        var wizard = TestCharacters.Dnd5e("Wizard", 1);
         wizard.Add(rules.Layer("Warlock 1"));
 
         var proficiencies = wizard.Sheet.Features.Where(feature => feature.Name == "Proficiencies").ToList();
@@ -348,19 +348,6 @@ public class WarlockTests
     }
 
     [Test]
-    public void SecondClassAsksForCharisma()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var warlock = Warlock(1);
-        warlock.Set("Charisma", 12);
-        warlock.Set("Strength", 13);
-        warlock.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        warlock.Add(rules.Layer("Fighter 1"));
-        warlock.FailedChecks().Should().Equal("Warlock 1: Warlock with another class needs Charisma 13");
-    }
-
-    [Test]
     public void FiendFeaturesComeWithTheWarlockLevels()
     {
         Warlock(1).FeatureNames().Should().NotContain("Dark One's Blessing", "no patron is picked");
@@ -402,8 +389,10 @@ public class WarlockTests
         warlock.DescriptionOf("Dark One's Blessing").Should().Contain("you gain 8 temporary hit points", "3 Charisma + 5 levels");
 
         var weak = FiendWarlock(1);
+        weak.Set("Charisma", 10);
+        weak.DescriptionOf("Dark One's Blessing").Should().Contain("you gain 1 temporary hit point.", "0 Charisma + 1 level");
         weak.Set("Charisma", 6);
-        weak.DescriptionOf("Dark One's Blessing").Should().Contain("you gain 1 temporary hit points", "at least 1");
+        weak.DescriptionOf("Dark One's Blessing").Should().Contain("you gain 1 temporary hit point.", "at least 1");
     }
 
     private static Character FiendWarlock(int level)

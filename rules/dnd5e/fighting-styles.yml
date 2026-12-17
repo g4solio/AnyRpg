@@ -34,7 +34,7 @@ name: Protection Fighting Style
 groups: Fighting Style
 features:
   Protection:
-    text: While you wield a shield you can use your reaction to give disadvantage to an attack against a creature within 5 feet of you, other than you.
+    text: While you wield a shield, when a creature you can see attacks a target other than you within 5 feet of you, you can use your reaction to give that attack disadvantage.
     if: WieldingShield >= 1
 ---
 name: Two-Weapon Fighting Style

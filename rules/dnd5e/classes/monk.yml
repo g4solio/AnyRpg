@@ -107,11 +107,11 @@ levels:
 
   5:
     requires: Monk 4
+    # The layer the Barbarian, the Fighter, the Paladin and the Ranger bring too, in extra-attack.yml.
+    brings: Extra Attack
     sheet:
       MartialArtsDie: { add: 2 }
-      Attacks: { at_least: 2 }
     features:
-      Extra Attack: You can attack twice when you take the Attack action.
       Stunning Strike: When you hit with a melee weapon attack, you can spend 1 ki point to stun the target until the end of your next turn, unless it makes a DC {KiSaveDC} Constitution saving throw.
 
   6:
@@ -193,8 +193,11 @@ levels:
 
   15:
     requires: Monk 14
+    sheet:
+      # Timeless Body: the base rules no longer list Food and Water.
+      NeedsNoFoodOrWater: { at_least: 1 }
     features:
-      Timeless Body: You no longer suffer the frailty of old age and cannot be aged magically. You no longer need food or water.
+      Timeless Body: You no longer suffer the frailty of old age and cannot be aged magically. You can still die of old age. You no longer need food or water.
 
   16:
     requires: Monk 15

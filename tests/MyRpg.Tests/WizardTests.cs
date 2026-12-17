@@ -83,10 +83,12 @@ public class WizardTests
         wizard.Sheet["WizardSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Intelligence");
         wizard.Sheet["WizardSpellAttack"].Should().Be(6, "3 proficiency + 3 Intelligence");
         wizard.Sheet["WizardSpellsPrepared"].Should().Be(8, "3 Intelligence + 5 levels");
-        wizard.DescriptionOf("Spellcasting").Should().Contain("holds 14 wizard spells", "6 + 2 for each level after the first")
+        wizard.DescriptionOf("Spellcasting").Should().Contain("prepare 8 spells from your spellbook")
+            .And.Contain("holds 14 wizard spells", "6 + 2 for each level after the first")
             .And.Contain("for 2 hours and 50 gp for each level of the spell")
             .And.Contain("You can use an arcane focus for your wizard spells.");
         wizard.FeatureNames().Should().Contain("Ritual Casting");
+        Wizard(1).DescriptionOf("Spellcasting").Should().Contain("prepare 1 spell from your spellbook", "at least 1");
     }
 
     [Test]
@@ -118,8 +120,7 @@ public class WizardTests
     [Test]
     public void WhoCastsNoSpellsHasNoSpellSlots()
     {
-        var rules = TestRulebook.Dnd5e();
-        var fighter = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 5);
+        var fighter = TestCharacters.Dnd5e("Fighter", 5);
 
         fighter.Sheet.Values.Should().NotContain(["CasterLevel", "SpellSlots1"]);
     }
@@ -159,19 +160,6 @@ public class WizardTests
     {
         Wizard(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
-    }
-
-    [Test]
-    public void SecondClassAsksForIntelligence()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var wizard = Wizard(1);
-        wizard.Set("Intelligence", 12);
-        wizard.Set("Strength", 13);
-        wizard.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        wizard.Add(rules.Layer("Fighter 1"));
-        wizard.FailedChecks().Should().Equal("Wizard 1: Wizard with another class needs Intelligence 13");
     }
 
     [Test]

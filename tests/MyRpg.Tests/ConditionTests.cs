@@ -49,7 +49,7 @@ public class ConditionTests
     [TestCase("Restrained")]
     public void NoBonusRaisesASpeedOf0(string condition)
     {
-        var monk = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Monk").WithLevels(_rules, "Monk", 2).With(_rules, "Dwarf");
+        var monk = TestCharacters.Dnd5e("Monk", 2).With(_rules, "Dwarf");
         monk.Sheet["Speed"].Should().Be(35, "25 and 10 of unarmored movement");
 
         monk.Add(_rules.Layer(condition));
@@ -132,7 +132,7 @@ public class ConditionTests
     [Test]
     public void MonkOfLevel10CannotBePoisoned()
     {
-        var monk = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Monk").WithLevels(_rules, "Monk", 9).With(_rules, "Poisoned");
+        var monk = TestCharacters.Dnd5e("Monk", 9).With(_rules, "Poisoned");
         monk.FailedChecks().Should().BeEmpty("Purity of Body comes at level 10");
 
         monk.Add(_rules.Layer("Monk 10"));

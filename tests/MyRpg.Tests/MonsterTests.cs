@@ -161,6 +161,7 @@ public class MonsterTests
     // What the attacks and the saving throws of a stat block say, with the numbers the sheet works them out to.
     // An attack reads the modifier of the ability it uses and the proficiency bonus; a DC reads 8, the proficiency bonus
     // and the modifier of the ability it comes from. A number no formula gives, like the DC to escape a grapple, is written.
+    // The weapons of the ogre and the pit fiend's mace are in LargeMonsterRollsTwiceTheDiceOfItsWeapon.
     [TestCase("goblin", "Scimitar", "+4 to hit, 1d6+2 slashing damage.")]
     [TestCase("goblin", "Shortbow", "+4 to hit, 1d6+2 piercing damage.")]
     [TestCase("kobold", "Dagger", "+4 to hit, 1d4+2 piercing damage.")]
@@ -174,9 +175,6 @@ public class MonsterTests
     [TestCase("shadow", "Shadow Stealth", "its Stealth is +6")]
     [TestCase("swarm-of-rats", "Bite", "+2 to hit, reach 0 feet")]
     [TestCase("swarm-of-rats", "Bite", "2d6 piercing damage, or 1d6 once it is down to 12 hit points or fewer.")]
-    [TestCase("ogre", "Greatclub", "+6 to hit, 2d8+4 bludgeoning damage.")]
-    [TestCase("ogre", "Javelin", "+6 to hit, 2d6+4 piercing damage.")]
-    [TestCase("ogre", "Javelin thrown", "+6 to hit, 2d6+4 piercing damage.")]
     [TestCase("owlbear", "Beak", "+7 to hit, 1d10+5 piercing damage.")]
     [TestCase("owlbear", "Claws", "+7 to hit, 2d8+5 slashing damage.")]
     [TestCase("gelatinous-cube", "Pseudopod", "+4 to hit, 3d6 acid damage.")]
@@ -211,7 +209,6 @@ public class MonsterTests
     [TestCase("pit-fiend", "Innate Spellcasting", "spell save DC 21")]
     [TestCase("pit-fiend", "Bite", "+14 to hit, 4d6+8 piercing damage. The target makes a DC 21 Constitution saving throw")]
     [TestCase("pit-fiend", "Claw", "+14 to hit, reach 10 feet, 2d8+8 slashing damage.")]
-    [TestCase("pit-fiend", "Mace", "+14 to hit, 2d6+8 bludgeoning damage.")]
     [TestCase("pit-fiend", "Pit Fiend's Mace", "a reach of 10 feet, and a hit with it deals 6d6 fire damage more.")]
     [TestCase("pit-fiend", "Tail", "+14 to hit, reach 10 feet, 3d10+8 bludgeoning damage.")]
     [TestCase("lich", "Spellcasting", "spell save DC 20, +12 to hit with spell attacks")]
@@ -452,6 +449,17 @@ public class MonsterTests
         vampire.FailedChecks().Should().BeEmpty();
     }
 
+    // The unarmed strike is of the vampire form only, so the bat's legendary actions leave it out; the bite they keep.
+    [Test]
+    public void VampireAsABatHasNoLegendaryUnarmedStrike()
+    {
+        var vampire = Load("vampire");
+        vampire.DescriptionOf("Legendary Actions").Should().EndWith("opportunity attacks; an unarmed strike; or a bite, which costs 2.");
+
+        vampire.Add(_rules.Layer("Vampire in Bat Form"));
+        vampire.DescriptionOf("Legendary Actions").Should().EndWith("opportunity attacks; or a bite, which costs 2.");
+    }
+
     // A monster that changes form has one form at a time, and a form needs its monster.
     [TestCase("werewolf", "Werewolf in Hybrid Form", "Werewolf in Wolf Form", new[] { "Werewolf: One form at a time" })]
     [TestCase("vampire", "Vampire in Bat Form", "Vampire in Mist Form", new[] { "Vampire: One form at a time" })]
@@ -541,7 +549,7 @@ public class MonsterTests
     [Test]
     public void ShadowDrainsStrength()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Set("Strength", 16);
         fighter.With(_rules, "Longsword");
 
@@ -551,7 +559,12 @@ public class MonsterTests
         fighter.DescriptionOf("Longsword").Should().Be("+3 to hit, 1d8+1 slashing damage.");
         fighter.FailedChecks().Should().BeEmpty();
 
-        Drain(fighter, 13);
+        Drain(fighter, 12);
+
+        fighter.Sheet["Strength"].Should().Be(1);
+        fighter.FailedChecks().Should().BeEmpty("a creature at Strength 1 lives");
+
+        Drain(fighter, 1);
 
         fighter.FailedChecks().Should().Equal("Strength Drained: A creature at Strength 0 dies");
     }

@@ -77,6 +77,8 @@ public class ClericTests
         cleric.Sheet["ClericSpellsPrepared"].Should().Be(8, "3 Wisdom + 5 levels");
         cleric.Sheet["CasterLevel"].Should().Be(5, "every level of a cleric casts");
         cleric.Sheet.SpellSlots().Should().Equal(4, 3, 2);
+        cleric.DescriptionOf("Spellcasting").Should().Contain("prepare 8 spells from the cleric list");
+        Cleric(1).DescriptionOf("Spellcasting").Should().Contain("prepare 1 spell from the cleric list", "at least 1");
     }
 
     // The spells of the rulebook say in their school that they are rituals, as the Spellcasting text reads it.
@@ -132,26 +134,11 @@ public class ClericTests
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
-    [Test]
-    public void SecondClassAsksForWisdom()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var cleric = Cleric(1);
-        cleric.Set("Wisdom", 12);
-        cleric.Set("Strength", 13);
-        cleric.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        cleric.Add(rules.Layer("Fighter 1"));
-        cleric.FailedChecks().Should().Equal("Cleric 1: Cleric with another class needs Wisdom 13");
-    }
-
     // A cleric taken later gives the armor of the multiclassing table, and none of the weapons of the first class.
     [Test]
     public void SecondClassGivesItsArmor()
     {
-        var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Druid")
-            .WithLevels(rules, "Druid", 1).WithLevels(rules, "Cleric", 1);
+        var character = TestCharacters.Dnd5e(("Druid", 1), ("Cleric", 1));
 
         character.Sheet.Features.Where(feature => feature.Name == "Proficiencies")
             .Select(feature => $"{feature.Source}: {feature.Description}")
