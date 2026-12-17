@@ -132,13 +132,12 @@ levels:
 
   5:
     requires: Ranger 4
+    # The layer the Barbarian, the Fighter, the Monk and the Paladin bring too, in extra-attack.yml.
+    brings: Extra Attack
     sheet:
       RangerSpellsKnown: { at_least: 4 }
-      Attacks: { at_least: 2 }
     adds_to:
       Ranger Spell List: 2nd-Level Ranger Spell
-    features:
-      Extra Attack: You can attack twice when you take the Attack action.
 
   6:
     requires: Ranger 5

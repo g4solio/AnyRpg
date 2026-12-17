@@ -15,6 +15,17 @@ public class MulticlassTests
         character.Sheet["Attacks"].Should().Be(2, "the Extra Attack of two classes does not add up");
     }
 
+    // Extra Attack is one layer that five classes bring: a character of two of them has it once, with the attacks of the better.
+    [Test]
+    public void ExtraAttackOfTwoClassesIsListedOnce()
+    {
+        var character = TestCharacters.Dnd5e(("Fighter", 11), ("Paladin", 5));
+
+        character.Sheet["Attacks"].Should().Be(3);
+        character.FeatureNames().Should().ContainSingle(name => name == "Extra Attack");
+        character.DescriptionOf("Extra Attack").Should().Be("The Attack action on your turn gives you 3 attacks, not one.");
+    }
+
     [Test]
     public void OnlyTheFirstClassGivesItsWholeHitDie()
     {

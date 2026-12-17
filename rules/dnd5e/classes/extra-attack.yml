@@ -1,0 +1,9 @@
+# Extra Attack of the System Reference Document 5.1, which the Barbarian, the Fighter, the Monk, the Paladin and the Ranger give.
+# Feature texts are short summaries, not the original wording.
+# Barbarian 5, Fighter 5, Monk 5, Paladin 5 and Ranger 5 bring it, so a character of two such classes has it once,
+# and the attacks do not add up, as the SRD's multiclassing rules say. Fighter 11 and Fighter 20 raise Attacks further.
+name: Extra Attack
+sheet:
+  Attacks: { at_least: 2 }
+features:
+  Extra Attack: The Attack action on your turn gives you {Attacks} attacks, not one.

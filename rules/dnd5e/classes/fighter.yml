@@ -83,11 +83,9 @@ levels:
 
   5:
     requires: Fighter 4
-    sheet:
-      # Three from Fighter 11, and four at Fighter 20.
-      Attacks: { at_least: 2 }
-    features:
-      Extra Attack: The Attack action on your turn gives you {Attacks} attacks, not one.
+    # The layer the Barbarian, the Monk, the Paladin and the Ranger bring too, in extra-attack.yml.
+    # It gives two attacks: three from Fighter 11, and four at Fighter 20.
+    brings: Extra Attack
 
   6:
     requires: Fighter 5

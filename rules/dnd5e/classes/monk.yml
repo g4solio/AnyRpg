@@ -107,11 +107,11 @@ levels:
 
   5:
     requires: Monk 4
+    # The layer the Barbarian, the Fighter, the Paladin and the Ranger bring too, in extra-attack.yml.
+    brings: Extra Attack
     sheet:
       MartialArtsDie: { add: 2 }
-      Attacks: { at_least: 2 }
     features:
-      Extra Attack: You can attack twice when you take the Attack action.
       Stunning Strike: When you hit with a melee weapon attack, you can spend 1 ki point to stun the target until the end of your next turn, unless it makes a DC {KiSaveDC} Constitution saving throw.
 
   6:

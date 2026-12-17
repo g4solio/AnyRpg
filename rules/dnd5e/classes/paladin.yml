@@ -111,12 +111,10 @@ levels:
 
   5:
     requires: Paladin 4
-    sheet:
-      Attacks: { at_least: 2 }
+    # The layer the Barbarian, the Fighter, the Monk and the Ranger bring too, in extra-attack.yml.
+    brings: Extra Attack
     adds_to:
       Paladin Spell List: 2nd-Level Paladin Spell
-    features:
-      Extra Attack: You can attack twice when you take the Attack action.
 
   6:
     requires: Paladin 5
