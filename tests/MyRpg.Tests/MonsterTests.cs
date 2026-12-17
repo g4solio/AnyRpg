@@ -452,6 +452,17 @@ public class MonsterTests
         vampire.FailedChecks().Should().BeEmpty();
     }
 
+    // The unarmed strike is of the vampire form only, so the bat's legendary actions leave it out; the bite they keep.
+    [Test]
+    public void VampireAsABatHasNoLegendaryUnarmedStrike()
+    {
+        var vampire = Load("vampire");
+        vampire.DescriptionOf("Legendary Actions").Should().EndWith("opportunity attacks; an unarmed strike; or a bite, which costs 2.");
+
+        vampire.Add(_rules.Layer("Vampire in Bat Form"));
+        vampire.DescriptionOf("Legendary Actions").Should().EndWith("opportunity attacks; or a bite, which costs 2.");
+    }
+
     // A monster that changes form has one form at a time, and a form needs its monster.
     [TestCase("werewolf", "Werewolf in Hybrid Form", "Werewolf in Wolf Form", new[] { "Werewolf: One form at a time" })]
     [TestCase("vampire", "Vampire in Bat Form", "Vampire in Mist Form", new[] { "Vampire: One form at a time" })]
