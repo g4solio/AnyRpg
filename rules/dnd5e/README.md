@@ -312,7 +312,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
-  `Small` is 1 for a Small creature. `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
+  `Small` is 1 for a Small creature. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
+  `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: an armor that slows or hinders Stealth reads it, and starts it at 0.
 - `Covers` counts the covers the character is behind, and `Paces` the travel paces it travels at. Only a character with a cover or a pace has them.

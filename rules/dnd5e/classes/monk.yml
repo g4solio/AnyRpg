@@ -193,8 +193,11 @@ levels:
 
   15:
     requires: Monk 14
+    sheet:
+      # Timeless Body: the base rules no longer list Food and Water.
+      NeedsNoFoodOrWater: { at_least: 1 }
     features:
-      Timeless Body: You no longer suffer the frailty of old age and cannot be aged magically. You no longer need food or water.
+      Timeless Body: You no longer suffer the frailty of old age and cannot be aged magically. You can still die of old age. You no longer need food or water.
 
   16:
     requires: Monk 15
