@@ -34,7 +34,8 @@ Code comments do too, and pages link to these headings. So rename a heading only
 - A link to a section of another wiki page is absolute: `https://github.com/g4solio/MyRpg/wiki/Getting-started#where-to-keep-your-characters`.
 - A link from the wiki into the repository is absolute: `https://github.com/g4solio/MyRpg/blob/main/rules/couriers/base.yml`
   for a file, `https://github.com/g4solio/MyRpg/tree/main/rules/couriers` for a folder.
-- A link from the README or `docs/` to the wiki is absolute too: `https://github.com/g4solio/MyRpg/wiki/Getting-started`.
+- A link to a wiki page from any file of the repository, a rulebook README too, is absolute:
+  `https://github.com/g4solio/MyRpg/wiki/Getting-started`. A relative one opens the source of the page, where its links to other pages do not work.
 - Your first rule file teaches the engine, so it uses the courier game, [rules/couriers](../rules/couriers), where nothing comes from D&D.
   Change a rule is for a D&D table, so it uses D&D. Pick the game of an example by its reader.
   A homebrew name is invented, never taken from a book outside the SRD.
