@@ -160,7 +160,7 @@ public static class CharacterFile
         {
             while (waiting.Count > 0)
             {
-                var questions = character.Choices.ToList();
+                var questions = character.Choices;
                 var ready = waiting.Where(answer => questions.Any(answer.Answers)).ToList();
 
                 if (ready.Count == 0)

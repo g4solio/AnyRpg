@@ -175,7 +175,7 @@ rules.Options(fromLayer).Count();      // 0
 
 | Member | What it does |
 |---|---|
-| `Choices` | Every choice the layers of the character ask, answered or not. |
+| `Choices` | Every choice the layers of the character ask, answered or not, as a list made when it is read. |
 | `OpenChoices` | The choices to answer: those not answered yet, and those whose answer no longer fits. |
 | `PicksAsked(choice, way)` | How many layers a way asks for now. It can follow the sheet, like one more for each level. |
 | `Choose(choice, picks)` | Answers the choice with the layers picked. Choosing again replaces the answer. |

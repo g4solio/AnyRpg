@@ -139,6 +139,20 @@ public class AddsToTests
         rules.Options(priest.ChoiceNamed("Prayers")).Select(option => option.Name).Should().Equal("Blessing", "Ward", "Vigil");
     }
 
+    // A program can walk the choices and answer them on the way: what it walks stays as it was read.
+    [Test]
+    public void ChoicesAreWorkedOutWhenTheyAreRead()
+    {
+        var priest = Priest(1);
+        var choices = priest.Choices;
+
+        priest.Choose(priest.ChoiceNamed("Order"), _rules.Layer("Hermit"));
+        priest.Choose(priest.ChoiceNamed("Prayers"), _rules.Layer("Blessing"), _rules.Layer("Vigil"));
+
+        _rules.Options(choices.Single(choice => choice.Name == "Prayers")).Select(option => option.Name)
+            .Should().Equal(["Blessing", "Ward"], "Hermit was not picked yet when the choices were read");
+    }
+
     // Choose sees the choice before its answer, so what the answer adds is not on offer for it.
     [Test]
     public void PickDoesNotPutItselfOnOfferForItsOwnChoice()

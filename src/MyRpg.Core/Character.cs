@@ -45,14 +45,16 @@ public class Character
     /// <summary>
     /// Every choice the layers ask for, made or not. A group a choice offers holds too
     /// what the layers of the character add to it, but for the layers its own answer brought in:
-    /// a pick cannot put itself on offer.
+    /// a pick cannot put itself on offer. They are worked out when this is read, so a later answer does not change them.
     /// </summary>
     public IEnumerable<Choice> Choices
     {
         get
         {
             var stack = Stack();
-            return stack.SelectMany(layer => layer.Choices).Select(choice => choice.Widened(StackWithout(choice, stack)));
+            return stack.SelectMany(layer => layer.Choices)
+                .Select(choice => choice.Widened(StackWithout(choice, stack)))
+                .ToList();
         }
     }
 
