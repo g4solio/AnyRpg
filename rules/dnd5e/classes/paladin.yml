@@ -79,7 +79,7 @@ levels:
         from: Paladin Spell List
     features:
       Fighting Style: You adopt one style of fighting as your specialty.
-      Spellcasting: You cast paladin spells with Charisma, and a holy symbol can be your spellcasting focus. Your spell save DC is {PaladinSpellSaveDC} and your spell attack bonus is {PaladinSpellAttack}. After a long rest you prepare {PaladinSpellsPrepared} spells from the paladin list, of levels the Paladin table gives you slots for.
+      Spellcasting: You cast paladin spells with Charisma, and a holy symbol can be your spellcasting focus. Your spell save DC is {PaladinSpellSaveDC} and your spell attack bonus is {PaladinSpellAttack}. After a long rest you prepare {PaladinSpellsPrepared} {if(PaladinSpellsPrepared == 1, 'spell', 'spells')} from the paladin list, of levels the Paladin table gives you slots for.
       Divine Smite: When you hit with a melee weapon attack, you can spend a spell slot to deal 2d8 more radiant damage, and 1d8 more for each level of the slot above the 1st, up to 5d8. An undead or a fiend takes 1d8 more.
 
   3:

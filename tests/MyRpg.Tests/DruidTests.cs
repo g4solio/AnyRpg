@@ -121,6 +121,8 @@ public class DruidTests
         druid.Sheet["DruidSpellsPrepared"].Should().Be(8, "3 Wisdom + 5 levels");
         druid.Sheet["CasterLevel"].Should().Be(5, "every level of a druid casts");
         druid.Sheet.SpellSlots().Should().Equal(4, 3, 2);
+        druid.DescriptionOf("Spellcasting").Should().Contain("prepare 8 spells from the druid list");
+        Druid(1).DescriptionOf("Spellcasting").Should().Contain("prepare 1 spell from the druid list", "at least 1");
     }
 
     // The spells of the rulebook say in their school that they are rituals, as the Spellcasting text reads it.

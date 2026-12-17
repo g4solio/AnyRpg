@@ -103,7 +103,8 @@ public class PaladinTests
         paladin.Sheet["PaladinSpellsPrepared"].Should().Be(5, "3 Charisma + half of 5 levels, rounded down");
         paladin.Sheet["CasterLevel"].Should().Be(3, "half of 5 levels, rounded up for a paladin alone");
         paladin.DescriptionOf("Spellcasting").Should().Contain("a holy symbol can be your spellcasting focus")
-            .And.Contain("of levels the Paladin table gives you slots for");
+            .And.Contain("you prepare 5 spells from the paladin list, of levels the Paladin table gives you slots for");
+        Paladin(2).DescriptionOf("Spellcasting").Should().Contain("you prepare 1 spell from the paladin list", "at least 1");
     }
 
     // The oath spells come on top of those the paladin prepares, whichever oath it swore.

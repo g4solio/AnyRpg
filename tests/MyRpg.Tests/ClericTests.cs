@@ -77,6 +77,8 @@ public class ClericTests
         cleric.Sheet["ClericSpellsPrepared"].Should().Be(8, "3 Wisdom + 5 levels");
         cleric.Sheet["CasterLevel"].Should().Be(5, "every level of a cleric casts");
         cleric.Sheet.SpellSlots().Should().Equal(4, 3, 2);
+        cleric.DescriptionOf("Spellcasting").Should().Contain("prepare 8 spells from the cleric list");
+        Cleric(1).DescriptionOf("Spellcasting").Should().Contain("prepare 1 spell from the cleric list", "at least 1");
     }
 
     // The spells of the rulebook say in their school that they are rituals, as the Spellcasting text reads it.

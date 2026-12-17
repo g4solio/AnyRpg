@@ -78,7 +78,7 @@ levels:
       # What the class gives also when it is taken later: the first class adds the weapons and the herbalism kit.
       Proficiencies: Light and medium armor, and shields, none of them made of metal.
       Druidic: You know the secret language of the druids, and can leave hidden messages in it. Others notice such a message with a DC 15 Wisdom (Perception) check, and need magic to read it.
-      Spellcasting: You cast druid spells with Wisdom. Your spell save DC is {DruidSpellSaveDC} and your spell attack bonus is {DruidSpellAttack}. You know {DruidCantrips} cantrips and prepare {DruidSpellsPrepared} spells from the druid list after a long rest. A prepared spell marked ritual can also be cast as a ritual. A druidic focus can be your spellcasting focus.
+      Spellcasting: You cast druid spells with Wisdom. Your spell save DC is {DruidSpellSaveDC} and your spell attack bonus is {DruidSpellAttack}. You know {DruidCantrips} cantrips and prepare {DruidSpellsPrepared} {if(DruidSpellsPrepared == 1, 'spell', 'spells')} from the druid list after a long rest. A prepared spell marked ritual can also be cast as a ritual. A druidic focus can be your spellcasting focus.
 
   2:
     requires: Druid 1

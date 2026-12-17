@@ -10,7 +10,7 @@ with:
     adds_to:
       Warlock Spell List: [Burning Hands, Command]
     features:
-      Dark One's Blessing: When you reduce a hostile creature to 0 hit points, you gain {max(1, CharismaMod + WarlockLevel)} temporary hit points.
+      Dark One's Blessing: When you reduce a hostile creature to 0 hit points, you gain {max(1, CharismaMod + WarlockLevel)} temporary hit {if(CharismaMod + WarlockLevel <= 1, 'point', 'points')}.
 
   Warlock 3:
     adds_to:

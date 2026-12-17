@@ -65,7 +65,7 @@ levels:
         pick: WizardSpellsPrepared
         from: Wizard Spell List
     features:
-      Spellcasting: You cast wizard spells with Intelligence. Your spell save DC is {WizardSpellSaveDC} and your spell attack bonus is {WizardSpellAttack}. You know {WizardCantrips} cantrips and prepare {WizardSpellsPrepared} spells from your spellbook after a long rest. The spellbook holds {4 + 2 * WizardLevel} wizard spells, and more if you copy others into it, for 2 hours and 50 gp for each level of the spell. You can use an arcane focus for your wizard spells.
+      Spellcasting: You cast wizard spells with Intelligence. Your spell save DC is {WizardSpellSaveDC} and your spell attack bonus is {WizardSpellAttack}. You know {WizardCantrips} cantrips and prepare {WizardSpellsPrepared} {if(WizardSpellsPrepared == 1, 'spell', 'spells')} from your spellbook after a long rest. The spellbook holds {4 + 2 * WizardLevel} wizard spells, and more if you copy others into it, for 2 hours and 50 gp for each level of the spell. You can use an arcane focus for your wizard spells.
       Ritual Casting: You can cast the ritual spells of your spellbook as rituals, even when they are not prepared.
       Arcane Recovery: Once a day after a short rest, recover spell slots with a combined level of up to {ArcaneRecoveryLevels}, none of them of 6th level or higher.
 

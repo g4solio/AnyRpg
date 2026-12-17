@@ -83,10 +83,12 @@ public class WizardTests
         wizard.Sheet["WizardSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Intelligence");
         wizard.Sheet["WizardSpellAttack"].Should().Be(6, "3 proficiency + 3 Intelligence");
         wizard.Sheet["WizardSpellsPrepared"].Should().Be(8, "3 Intelligence + 5 levels");
-        wizard.DescriptionOf("Spellcasting").Should().Contain("holds 14 wizard spells", "6 + 2 for each level after the first")
+        wizard.DescriptionOf("Spellcasting").Should().Contain("prepare 8 spells from your spellbook")
+            .And.Contain("holds 14 wizard spells", "6 + 2 for each level after the first")
             .And.Contain("for 2 hours and 50 gp for each level of the spell")
             .And.Contain("You can use an arcane focus for your wizard spells.");
         wizard.FeatureNames().Should().Contain("Ritual Casting");
+        Wizard(1).DescriptionOf("Spellcasting").Should().Contain("prepare 1 spell from your spellbook", "at least 1");
     }
 
     [Test]

@@ -93,9 +93,9 @@ public class AbilityTests
     // Then as many rounds as its modifier, at least 1. It lasts 3 + its modifier days without food, at least 1.
     // A Constitution of 14 holds 3 minutes and lasts 2 rounds, as the SRD says.
     [TestCase(14, "3 minutes", "2 rounds", "5 days")]
-    [TestCase(10, "1 minutes", "1 rounds", "3 days")]
-    [TestCase(8, "0.5 minutes", "1 rounds", "2 days")]
-    [TestCase(1, "0.5 minutes", "1 rounds", "1 days")]
+    [TestCase(10, "1 minute", "1 round", "3 days")]
+    [TestCase(8, "0.5 minutes", "1 round", "2 days")]
+    [TestCase(1, "0.5 minutes", "1 round", "1 day")]
     public void BreathFoodAndWaterFollowConstitution(int constitution, string breath, string outOfBreath, string withoutFood)
     {
         var character = new Character(_rules.Layer("Base"));

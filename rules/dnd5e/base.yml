@@ -86,9 +86,9 @@ brings: [Creature, Weapon Attacks, Unarmed Strike, Equipment, Hit Dice, Experien
 
 # What every character needs to live: air, food and water. A monster has none of them on its sheet.
 features:
-  Holding Breath: "You can hold your breath for {max(0.5, 1 + ConstitutionMod)} minutes. Out of breath, you last {max(1, ConstitutionMod)} rounds, then drop to 0 hit points and are dying."
+  Holding Breath: "You can hold your breath for {max(0.5, 1 + ConstitutionMod)} {if(ConstitutionMod == 0, 'minute', 'minutes')}. Out of breath, you last {max(1, ConstitutionMod)} {if(ConstitutionMod <= 1, 'round', 'rounds')}, then drop to 0 hit points and are dying."
   Food and Water:
-    text: "You need a pound of food and a gallon of water a day, two in hot weather. You last {max(1, 3 + ConstitutionMod)} days without food; each day past that costs a level of exhaustion."
+    text: "You need a pound of food and a gallon of water a day, two in hot weather. You last {max(1, 3 + ConstitutionMod)} {if(ConstitutionMod <= -2, 'day', 'days')} without food; each day past that costs a level of exhaustion."
     if: NeedsNoFoodOrWater == 0
 
 # The class a character starts with gives more than a class it takes later:
