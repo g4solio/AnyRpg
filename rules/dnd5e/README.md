@@ -40,7 +40,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`, but Deep Speech, which is not written.
   Each is named with `Language`, like `Halfling Language`, since `Halfling` is a race.
   Also `Exotic Languages Allowed`, for a table whose GM lets the characters pick exotic languages: it adds them to `Allowed Exotic Language`,
-  which the choices of a background offer next to `Standard Language`.
+  which the language choices of a race and of a background offer next to `Standard Language`.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
   Its level 7 brings `Evasion`, the layer the Rogue brings and the Hunter can pick too, and its level 18 astral projection, which Empty Body casts with ki.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
@@ -216,7 +216,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Ability Score Increase | `Half-Elf` | two of the group `Half-Elf Ability Increase`, each once |
 | Skill Versatility | `Half-Elf` | two of the group `Skill Proficiency` |
 | Cantrip | `High Elf` | one of the group `Wizard Cantrip` |
-| Extra Language | `Human`, `Half-Elf` and `High Elf` | one of the group `Language` |
+| Extra Language | `Human`, `Half-Elf` and `High Elf` | one of the groups `Standard Language` and `Allowed Exotic Language`, which `Exotic Languages Allowed` fills with the exotic ones |
 | Tool Proficiency | `Dwarf` | `Smith's Tools Proficiency`, `Brewer's Supplies Proficiency` or `Mason's Tools Proficiency` |
 | Languages | `Acolyte` | two of the groups `Standard Language` and `Allowed Exotic Language`, which `Exotic Languages Allowed` fills with the exotic ones |
 | Skills | `Custom Background` | two of the group `Skill Proficiency` |
@@ -444,8 +444,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   hit points and speeds of the beast, and no spells until level 18.
   At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
 - Languages are layers, and what a language lets the character do is only described in words.
-- The permission of the GM for the extra language of a human, a half-elf or a high elf: their choice offers all sixteen alike, where a background
-  offers the exotic ones only with `Exotic Languages Allowed`.
 - Great Weapon Fighting and Protection: only described in words. Each is listed while its weapon or its shield is held.
 - Gear, a tool or a focus held in a hand takes none on the sheet: only the weapons and the shield count in `Hands`.
 - The properties of a weapon other than the ability it uses, the hands it takes, light, thrown and heavy, like range, reach, loading and ammunition: only described in words, with `about`.

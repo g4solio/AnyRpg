@@ -18,6 +18,7 @@ sheet:
 choose:
   Extra Language:
     pick: 1
-    from: Language
+    # An exotic language only with the GM's permission: see Exotic Languages Allowed in languages.yml.
+    from: [Standard Language, Allowed Exotic Language]
 features:
   Speed: Your base walking speed is 30 feet.
