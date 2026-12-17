@@ -104,6 +104,8 @@ After `git add`, a new page must show `i/lf` too.
 
 The wiki is a git repository of its own, `https://github.com/g4solio/MyRpg.wiki.git`, on branch `master`.
 `wiki/` here is its source. Change a page in `wiki/`, by pull request, never on github.com: the next publish would copy over it.
+Publish right after a pull request that changes `wiki/` is merged: until then, the README and `docs/` send readers
+to the pages as they were, with printouts the program no longer gives.
 Once the change is on main, pull main into your clone of MyRpg. Then, from the folder that holds that clone:
 
 ```
