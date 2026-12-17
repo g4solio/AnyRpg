@@ -108,9 +108,10 @@ public class Formula
     }
 
     // Invariant culture, so a rule file means the same on every machine.
+    // Whole numbers as long integers, so 50000 * 50000 does not wrap around past two billion.
     private static Expression Parse(string text)
     {
-        var expression = new Expression(text, ExpressionOptions.IgnoreCaseAtBuiltInFunctions)
+        var expression = new Expression(text, ExpressionOptions.IgnoreCaseAtBuiltInFunctions | ExpressionOptions.LongAsDefault)
         {
             CultureInfo = CultureInfo.InvariantCulture,
         };
