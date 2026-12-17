@@ -63,7 +63,7 @@ public class DruidTests
     [TestCase(20, 6, 4, 1, "1")]
     public void Table(int level, int proficiency, int cantrips, double beastShapes, string beastShapesInWords)
     {
-        var druid = TestCharacters.Dnd5e("Druid", level);
+        var druid = Druid(level);
         var sheet = druid.Sheet;
 
         sheet["Level"].Should().Be(level);
@@ -80,12 +80,12 @@ public class DruidTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = TestCharacters.Dnd5e("Druid", 1);
+        var firstLevel = Druid(1);
         firstLevel.Set("Constitution", 14);
 
         firstLevel.Sheet["HP"].Should().Be(10, "8 + 2 Constitution");
 
-        var fifthLevel = TestCharacters.Dnd5e("Druid", 5);
+        var fifthLevel = Druid(5);
         fifthLevel.Set("Constitution", 14);
 
         fifthLevel.Sheet["HP"].Should().Be(38, "8 + 4 levels * 5 + 5 levels * 2 Constitution");
@@ -95,7 +95,7 @@ public class DruidTests
     public void SavingThrowsAndSkills()
     {
         var rules = TestRulebook.Dnd5e();
-        var druid = TestCharacters.Dnd5e("Druid", 1);
+        var druid = Druid(1);
         druid.Set("Wisdom", 16);
         druid.Set("Intelligence", 12);
         druid.Set("Charisma", 14);
@@ -113,7 +113,7 @@ public class DruidTests
     [Test]
     public void Spellcasting()
     {
-        var druid = TestCharacters.Dnd5e("Druid", 5);
+        var druid = Druid(5);
         druid.Set("Wisdom", 16);
 
         druid.Sheet["DruidSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Wisdom");
@@ -127,7 +127,7 @@ public class DruidTests
     [Test]
     public void SpellcastingSaysRitualsAndTheFocus()
     {
-        var spellcasting = TestCharacters.Dnd5e("Druid", 1).DescriptionOf("Spellcasting");
+        var spellcasting = Druid(1).DescriptionOf("Spellcasting");
 
         spellcasting.Should().Contain("A prepared spell marked ritual can also be cast as a ritual.");
         spellcasting.Should().Contain("A druidic focus can be your spellcasting focus.");
@@ -137,25 +137,25 @@ public class DruidTests
     [Test]
     public void WildShapeSaysHowLongAndHowOften()
     {
-        TestCharacters.Dnd5e("Druid", 1).Sheet.Defines("WildShapeUses").Should().BeFalse("Wild Shape comes at level 2");
+        Druid(1).Sheet.Defines("WildShapeUses").Should().BeFalse("Wild Shape comes at level 2");
 
-        var second = TestCharacters.Dnd5e("Druid", 2);
+        var second = Druid(2);
         second.Sheet["WildShapeUses"].Should().Be(2);
         second.Sheet["WildShapeHours"].Should().Be(1, "half the druid level, rounded down");
         second.DescriptionOf("Wild Shape").Should().Contain("rounded down (1).").And.Contain("do it 2 times between");
 
-        var ninth = TestCharacters.Dnd5e("Druid", 9);
+        var ninth = Druid(9);
         ninth.Sheet["WildShapeHours"].Should().Be(4);
         ninth.DescriptionOf("Wild Shape").Should().Contain("rounded down (4).");
 
-        TestCharacters.Dnd5e("Druid", 20).DescriptionOf("Wild Shape")
+        Druid(20).DescriptionOf("Wild Shape")
             .Should().Contain("do it any number of times between", "Archdruid lifts the limit");
     }
 
     [Test]
     public void AbilityScoreImprovements()
     {
-        TestCharacters.Dnd5e("Druid", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        Druid(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
@@ -163,7 +163,7 @@ public class DruidTests
     public void SecondClassAsksForWisdom()
     {
         var rules = TestRulebook.Dnd5e();
-        var druid = TestCharacters.Dnd5e("Druid", 1);
+        var druid = Druid(1);
         druid.Set("Wisdom", 12);
         druid.Set("Strength", 13);
         druid.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
@@ -192,7 +192,7 @@ public class DruidTests
     [Test]
     public void CircleOfTheLandFeaturesComeWithTheDruidLevels()
     {
-        TestCharacters.Dnd5e("Druid", 2).FeatureNames().Should().NotContain("Natural Recovery", "no circle is picked");
+        Druid(2).FeatureNames().Should().NotContain("Natural Recovery", "no circle is picked");
 
         LandDruid(2).FeatureNames().Should().Contain(["Bonus Cantrip", "Natural Recovery", "Circle Spells"]).And.NotContain("Land's Stride");
         LandDruid(6).FeatureNames().Should().Contain("Land's Stride").And.NotContain("Nature's Ward");
@@ -207,7 +207,7 @@ public class DruidTests
     {
         var rules = TestRulebook.Dnd5e();
         LandDruid(9).With(rules, "Poisoned").FailedChecks().Should().BeEmpty("the ward comes at level 10");
-        TestCharacters.Dnd5e("Druid", 10).With(rules, "Poisoned").FailedChecks().Should().BeEmpty("the ward belongs to the circle");
+        Druid(10).With(rules, "Poisoned").FailedChecks().Should().BeEmpty("the ward belongs to the circle");
 
         LandDruid(10).With(rules, "Poisoned").FailedChecks().Should().Equal("Poisoned: Immune to being poisoned");
         LandDruid(10).With(rules, "Charmed").FailedChecks().Should().BeEmpty();
@@ -233,7 +233,7 @@ public class DruidTests
         fifth.Sheet["NaturalRecoveryLevels"].Should().Be(3, "half the level, rounded up");
         fifth.DescriptionOf("Natural Recovery").Should().Contain("up to 3,");
 
-        TestCharacters.Dnd5e("Druid", 5).Sheet.Defines("NaturalRecoveryLevels").Should().BeFalse("it belongs to the circle");
+        Druid(5).Sheet.Defines("NaturalRecoveryLevels").Should().BeFalse("it belongs to the circle");
     }
 
     // Circle Spells, where the druid chooses its land, has no level of its own in the rules: it comes with the circle, at Druid 2.
@@ -241,7 +241,7 @@ public class DruidTests
     public void LandIsChosenWithTheCircle()
     {
         var rules = TestRulebook.Dnd5e();
-        TestCharacters.Dnd5e("Druid", 2).Choices.Should().NotContain(choice => choice.Name == "Land", "no circle is picked");
+        Druid(2).Choices.Should().NotContain(choice => choice.Name == "Land", "no circle is picked");
 
         var druid = LandDruid(2);
         var land = druid.ChoiceNamed("Land");
@@ -263,7 +263,7 @@ public class DruidTests
         LandDruid(druidLevel - 1, land).FeatureNames().Should().NotContain(spells);
 
         var druid = LandDruid(druidLevel, land);
-        var withoutCircle = TestCharacters.Dnd5e("Druid", druidLevel);
+        var withoutCircle = Druid(druidLevel);
         druid.Sheet.SpellSlots().Should().HaveCount(spellLevel, "they come with the first slot of their level");
         druid.FeatureNames().Where(spells.Contains).Should().Equal(spells, "each comes once, and nobody picked it");
         druid.PicksAsked(druid.ChoiceNamed("Spells"))
@@ -307,7 +307,7 @@ public class DruidTests
 
     private static Character LandDruid(int level)
     {
-        var druid = TestCharacters.Dnd5e("Druid", level);
+        var druid = Druid(level);
         druid.Choose(druid.ChoiceNamed("Druid Circle"), TestRulebook.Dnd5e().Layer("Circle of the Land"));
         return druid;
     }
@@ -318,4 +318,6 @@ public class DruidTests
         druid.Choose(druid.ChoiceNamed("Land"), TestRulebook.Dnd5e().Layer(land));
         return druid;
     }
+
+    private static Character Druid(int level) => TestCharacters.Dnd5e("Druid", level);
 }

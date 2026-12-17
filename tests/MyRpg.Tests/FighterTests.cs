@@ -25,7 +25,7 @@ public class FighterTests
     [TestCase(20, 6, 4, 2, 3)]
     public void Table(int level, int proficiency, int attacks, int actionSurgeUses, int indomitableUses)
     {
-        var sheet = TestCharacters.Dnd5e("Fighter", level).Sheet;
+        var sheet = Fighter(level).Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
@@ -37,12 +37,12 @@ public class FighterTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = TestCharacters.Dnd5e("Fighter", 1);
+        var firstLevel = Fighter(1);
         firstLevel.Set("Constitution", 14);
 
         firstLevel.Sheet["HP"].Should().Be(12, "10 + 2 Constitution");
 
-        var fifthLevel = TestCharacters.Dnd5e("Fighter", 5);
+        var fifthLevel = Fighter(5);
         fifthLevel.Set("Constitution", 14);
 
         fifthLevel.Sheet["HP"].Should().Be(44, "10 + 4 levels * 6 + 5 levels * 2 Constitution");
@@ -51,7 +51,7 @@ public class FighterTests
     [Test]
     public void SavingThrows()
     {
-        var fighter = TestCharacters.Dnd5e("Fighter", 5);
+        var fighter = Fighter(5);
         fighter.Set("Strength", 16);
         fighter.Set("Dexterity", 16);
 
@@ -63,7 +63,7 @@ public class FighterTests
     public void Skills()
     {
         var rules = TestRulebook.Dnd5e();
-        var fighter = TestCharacters.Dnd5e("Fighter", 1);
+        var fighter = Fighter(1);
         fighter.Set("Strength", 16);
         var skills = fighter.ChoiceNamed("Skills");
         rules.Options(skills).Should().HaveCount(8, "the Fighter picks from eight of the eighteen skills");
@@ -78,7 +78,7 @@ public class FighterTests
     public void ProficienciesAsTheFirstClassAndAsALaterOne()
     {
         var rules = TestRulebook.Dnd5e();
-        var first = TestCharacters.Dnd5e("Fighter", 1);
+        var first = Fighter(1);
         var later = new Character(rules.Layer("Base")).WithLevels(rules, "Fighter", 1);
 
         first.DescriptionOf("Heavy Armor").Should().Be("You are proficient with heavy armor.");
@@ -90,7 +90,7 @@ public class FighterTests
     public void FightingStyle()
     {
         var rules = TestRulebook.Dnd5e();
-        var fighter = TestCharacters.Dnd5e("Fighter", 1);
+        var fighter = Fighter(1);
         fighter.Set("Dexterity", 14);
         var style = fighter.ChoiceNamed("Fighting Style");
         rules.Options(style).Should().HaveCount(6);
@@ -116,7 +116,7 @@ public class FighterTests
     public void GreatWeaponFightingNeedsAWeaponInTwoHands(bool holds, params string[] held)
     {
         var rules = TestRulebook.Dnd5e();
-        var fighter = TestCharacters.Dnd5e("Fighter", 1);
+        var fighter = Fighter(1);
         fighter.Choose(fighter.ChoiceNamed("Fighting Style"), rules.Layer("Great Weapon Fighting Style"));
         foreach (var layer in held)
             fighter.Add(rules.Layer(layer));
@@ -129,7 +129,7 @@ public class FighterTests
     public void GreatWeaponFightingWithEachWeapon(WeaponTests.Weapon weapon)
     {
         var rules = TestRulebook.Dnd5e();
-        var fighter = TestCharacters.Dnd5e("Fighter", 1);
+        var fighter = Fighter(1);
         fighter.Choose(fighter.ChoiceNamed("Fighting Style"), rules.Layer("Great Weapon Fighting Style"));
         fighter.Add(rules.Layer(weapon.Name));
 
@@ -145,7 +145,7 @@ public class FighterTests
     public void BonusAttackWithTheSecondWeapon(string? style, int strength, string handaxe, string bonusAttack)
     {
         var rules = TestRulebook.Dnd5e();
-        var fighter = TestCharacters.Dnd5e("Fighter", 1);
+        var fighter = Fighter(1);
         fighter.Set("Strength", strength);
         if (style != null)
             fighter.Choose(fighter.ChoiceNamed("Fighting Style"), rules.Layer($"{style} Fighting Style"));
@@ -169,7 +169,7 @@ public class FighterTests
     public void BonusAttackWithEachWeaponAndADagger(WeaponTests.Weapon weapon)
     {
         var rules = TestRulebook.Dnd5e();
-        var fighter = TestCharacters.Dnd5e("Fighter", 1);
+        var fighter = Fighter(1);
         fighter.Add(rules.Layer(weapon.Name));
         fighter.Add(rules.Layer("Dagger"));
         var lightMelee = !weapon.Ranged && weapon.Has("light");
@@ -183,7 +183,7 @@ public class FighterTests
     public void BonusAttackKeepsTheDamageOfARage()
     {
         var rules = TestRulebook.Dnd5e();
-        var fighter = TestCharacters.Dnd5e("Fighter", 1).WithLevels(rules, "Barbarian", 1);
+        var fighter = Fighter(1).WithLevels(rules, "Barbarian", 1);
         fighter.Set("Strength", 16);
         fighter.Add(rules.Layer("Handaxe"));
         fighter.Add(rules.Layer("Light Hammer"));
@@ -196,14 +196,14 @@ public class FighterTests
     [Test]
     public void AbilityScoreImprovements()
     {
-        TestCharacters.Dnd5e("Fighter", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        Fighter(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(7, "levels 4, 6, 8, 12, 14, 16 and 19");
     }
 
     [Test]
     public void ChampionCriticalHits()
     {
-        TestCharacters.Dnd5e("Fighter", 3).Sheet["CriticalOn"].Should().Be(20, "no archetype is picked");
+        Fighter(3).Sheet["CriticalOn"].Should().Be(20, "no archetype is picked");
 
         Champion(3).Sheet["CriticalOn"].Should().Be(19, "Improved Critical");
         Champion(14).Sheet["CriticalOn"].Should().Be(19);
@@ -305,8 +305,8 @@ public class FighterTests
     [Test]
     public void SecondWindSaysHowMuchItHeals()
     {
-        TestCharacters.Dnd5e("Fighter", 1).DescriptionOf("Second Wind").Should().StartWith("As a bonus action, regain 1d10 + 1 hit points.");
-        TestCharacters.Dnd5e("Fighter", 4).DescriptionOf("Second Wind").Should().StartWith("As a bonus action, regain 1d10 + 4 hit points.");
+        Fighter(1).DescriptionOf("Second Wind").Should().StartWith("As a bonus action, regain 1d10 + 1 hit points.");
+        Fighter(4).DescriptionOf("Second Wind").Should().StartWith("As a bonus action, regain 1d10 + 4 hit points.");
     }
 
     // The texts say what the table of the Fighter gives at each level, as the values do.
@@ -320,13 +320,15 @@ public class FighterTests
     [TestCase(17, "Indomitable", "The number of uses between long rests is 3.")]
     public void FeaturesSayTheirNumbers(int level, string feature, string text)
     {
-        TestCharacters.Dnd5e("Fighter", level).DescriptionOf(feature).Should().EndWith(text);
+        Fighter(level).DescriptionOf(feature).Should().EndWith(text);
     }
 
     private static Character Champion(int level)
     {
-        var fighter = TestCharacters.Dnd5e("Fighter", level);
+        var fighter = Fighter(level);
         fighter.Choose(fighter.ChoiceNamed("Martial Archetype"), TestRulebook.Dnd5e().Layer("Champion"));
         return fighter;
     }
+
+    private static Character Fighter(int level) => TestCharacters.Dnd5e("Fighter", level);
 }

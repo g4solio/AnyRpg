@@ -29,7 +29,7 @@ public class BardTests
     public void Table(int level, int proficiency, int cantrips, int spellsKnown, int inspirationDie, int songOfRestDie,
         int magicalSecrets)
     {
-        var bard = TestCharacters.Dnd5e("Bard", level);
+        var bard = Bard(level);
         var sheet = bard.Sheet;
 
         sheet["Level"].Should().Be(level);
@@ -45,12 +45,12 @@ public class BardTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = TestCharacters.Dnd5e("Bard", 1);
+        var firstLevel = Bard(1);
         firstLevel.Set("Constitution", 14);
 
         firstLevel.Sheet["HP"].Should().Be(10, "8 + 2 Constitution");
 
-        var fifthLevel = TestCharacters.Dnd5e("Bard", 5);
+        var fifthLevel = Bard(5);
         fifthLevel.Set("Constitution", 14);
 
         fifthLevel.Sheet["HP"].Should().Be(38, "8 + 4 levels * 5 + 5 levels * 2 Constitution");
@@ -60,7 +60,7 @@ public class BardTests
     public void SavingThrowsAndSkills()
     {
         var rules = TestRulebook.Dnd5e();
-        var bard = TestCharacters.Dnd5e("Bard", 1);
+        var bard = Bard(1);
         bard.Set("Charisma", 16);
         bard.Set("Dexterity", 14);
         bard.Set("Wisdom", 12);
@@ -79,7 +79,7 @@ public class BardTests
     [Test]
     public void Spellcasting()
     {
-        var bard = TestCharacters.Dnd5e("Bard", 5);
+        var bard = Bard(5);
         bard.Set("Charisma", 16);
 
         bard.Sheet["BardSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Charisma");
@@ -93,7 +93,7 @@ public class BardTests
     public void ThreeMusicalInstruments()
     {
         var rules = TestRulebook.Dnd5e();
-        var bard = TestCharacters.Dnd5e("Bard", 5);
+        var bard = Bard(5);
         var instruments = bard.ChoiceNamed("Musical Instruments");
         // In the order of the SRD's table of tools, which equipment/tools.yml follows.
         rules.Options(instruments).Select(option => option.Name).Should().Equal(
@@ -138,7 +138,7 @@ public class BardTests
     [Test]
     public void FirstClassIsNotAskedWhatALaterClassGives()
     {
-        var bard = TestCharacters.Dnd5e("Bard", 1);
+        var bard = Bard(1);
 
         bard.PicksAsked(bard.ChoiceNamed("Skill")).Should().Be(0);
         bard.PicksAsked(bard.ChoiceNamed("Musical Instrument")).Should().Be(0);
@@ -150,7 +150,7 @@ public class BardTests
     [Test]
     public void BardicInspirationFollowsCharisma()
     {
-        var bard = TestCharacters.Dnd5e("Bard", 1);
+        var bard = Bard(1);
         bard.Set("Charisma", 16);
         bard.Sheet["BardicInspirationUses"].Should().Be(3);
 
@@ -161,15 +161,15 @@ public class BardTests
     [Test]
     public void BardicInspirationComesBackAfterAShortRestFromLevel5()
     {
-        TestCharacters.Dnd5e("Bard", 4).DescriptionOf("Bardic Inspiration").Should().Contain("a d6 to").And.Contain("between long rests is");
-        TestCharacters.Dnd5e("Bard", 5).DescriptionOf("Bardic Inspiration").Should().Contain("a d8 to").And.Contain("between short or long rests is");
+        Bard(4).DescriptionOf("Bardic Inspiration").Should().Contain("a d6 to").And.Contain("between long rests is");
+        Bard(5).DescriptionOf("Bardic Inspiration").Should().Contain("a d8 to").And.Contain("between short or long rests is");
     }
 
     [Test]
     public void JackOfAllTradesAddsHalfTheProficiencyBonusWithoutProficiency()
     {
         var rules = TestRulebook.Dnd5e();
-        var bard = TestCharacters.Dnd5e("Bard", 2);
+        var bard = Bard(2);
         bard.Set("Dexterity", 14);
         bard.Choose(bard.ChoiceNamed("Skills"),
             rules.Layer("Acrobatics Proficiency"), rules.Layer("Persuasion Proficiency"), rules.Layer("Arcana Proficiency"));
@@ -178,7 +178,7 @@ public class BardTests
         bard.Sheet["Acrobatics"].Should().Be(4, "2 Dexterity + 2 proficiency, and no half on top");
         bard.Sheet["Initiative"].Should().Be(3, "it is a Dexterity check");
 
-        var ninthLevel = TestCharacters.Dnd5e("Bard", 9);
+        var ninthLevel = Bard(9);
         ninthLevel.Set("Dexterity", 14);
         ninthLevel.Sheet["Stealth"].Should().Be(4, "2 Dexterity + half of 4");
     }
@@ -191,7 +191,7 @@ public class BardTests
     [TestCase(17, 3)]
     public void JackOfAllTradesAtEveryProficiencyBonus(int level, int half)
     {
-        var bard = TestCharacters.Dnd5e("Bard", level);
+        var bard = Bard(level);
         bard.Set("Strength", 14);
         bard.Set("Dexterity", 14);
 
@@ -205,7 +205,7 @@ public class BardTests
     [Test]
     public void JackOfAllTradesStartsAtLevel2()
     {
-        var bard = TestCharacters.Dnd5e("Bard", 1);
+        var bard = Bard(1);
         bard.Set("Dexterity", 14);
 
         bard.Sheet["Stealth"].Should().Be(2);
@@ -215,7 +215,7 @@ public class BardTests
     public void ExpertiseAtLevels3And10()
     {
         var rules = TestRulebook.Dnd5e();
-        var bard = TestCharacters.Dnd5e("Bard", 10);
+        var bard = Bard(10);
         bard.Set("Charisma", 16);
         bard.Choices.Where(choice => choice.Name == "Expertise").Select(choice => choice.Source)
             .Should().Equal("Bard 3", "Bard 10");
@@ -231,7 +231,7 @@ public class BardTests
     [Test]
     public void AbilityScoreImprovements()
     {
-        TestCharacters.Dnd5e("Bard", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        Bard(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
@@ -239,7 +239,7 @@ public class BardTests
     public void SecondClassAsksForCharisma()
     {
         var rules = TestRulebook.Dnd5e();
-        var bard = TestCharacters.Dnd5e("Bard", 1);
+        var bard = Bard(1);
         bard.Set("Charisma", 12);
         bard.Set("Strength", 13);
         bard.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
@@ -251,7 +251,7 @@ public class BardTests
     [Test]
     public void CollegeOfLoreFeaturesComeWithTheBardLevels()
     {
-        TestCharacters.Dnd5e("Bard", 3).FeatureNames().Should().NotContain("Cutting Words", "no college is picked");
+        Bard(3).FeatureNames().Should().NotContain("Cutting Words", "no college is picked");
 
         LoreBard(3).FeatureNames().Should().Contain(["Bonus Proficiencies", "Cutting Words"])
             .And.NotContain("Additional Magical Secrets");
@@ -291,7 +291,7 @@ public class BardTests
     public void MagicalSecretsOffersTheSpellsOfEveryClass(int level, string[] levels, int[] offered)
     {
         var rules = TestRulebook.Dnd5e();
-        var bard = TestCharacters.Dnd5e("Bard", level);
+        var bard = Bard(level);
         var secrets = bard.Choices.Where(choice => choice.Name == "Magical Secrets").ToList();
 
         secrets.Select(choice => choice.Source).Should().Equal(levels);
@@ -305,7 +305,7 @@ public class BardTests
     public void MagicalSecretsKeepTheLevelTheyWereLearnedAt()
     {
         var rules = TestRulebook.Dnd5e();
-        var bard = TestCharacters.Dnd5e("Bard", 17);
+        var bard = Bard(17);
         var secrets = bard.ChoiceNamed("Magical Secrets", "Bard 10");
 
         bard.Invoking(b => b.Choose(secrets, rules.Layer("Fire Bolt"), rules.Layer("Disintegrate")))
@@ -323,7 +323,7 @@ public class BardTests
     public void MagicalSecretsOfBard18TakeSpellsOf9thLevel()
     {
         var rules = TestRulebook.Dnd5e();
-        var bard = TestCharacters.Dnd5e("Bard", 18);
+        var bard = Bard(18);
 
         bard.Invoking(b => b.Choose(b.ChoiceNamed("Magical Secrets", "Bard 14"), rules.Layer("Wish"), rules.Layer("Disintegrate")))
             .Should().Throw<ArgumentException>().WithMessage("Bard 14 does not offer 'Wish' for Magical Secrets.");
@@ -337,7 +337,7 @@ public class BardTests
     public void MagicalSecretsAreAmongTheSpellsKnown()
     {
         var rules = TestRulebook.Dnd5e();
-        var bard = TestCharacters.Dnd5e("Bard", 10);
+        var bard = Bard(10);
         var secrets = bard.ChoiceNamed("Magical Secrets");
 
         bard.Invoking(b => b.Choose(secrets, rules.Layer("Fire Bolt"), rules.Layer("Disintegrate")))
@@ -348,7 +348,7 @@ public class BardTests
         bard.FeatureNames().Should().Contain(["Fire Bolt", "Fireball"]);
         bard.PicksAsked(bard.ChoiceNamed("Spells")).Should().Be(12);
         bard.DescriptionOf("Magical Secrets").Should().Contain("You know 2 of them.");
-        TestCharacters.Dnd5e("Bard", 9).Choices.Should().NotContain(choice => choice.Name == "Magical Secrets");
+        Bard(9).Choices.Should().NotContain(choice => choice.Name == "Magical Secrets");
     }
 
     // The level comes from the Bard table, not from the slots: a Bard 10 who is a Wizard 3 too
@@ -357,7 +357,7 @@ public class BardTests
     public void MagicalSecretsFollowTheBardTable()
     {
         var rules = TestRulebook.Dnd5e();
-        var bard = TestCharacters.Dnd5e("Bard", 10).WithLevels(rules, "Wizard", 3);
+        var bard = Bard(10).WithLevels(rules, "Wizard", 3);
         bard.Sheet["SpellSlots7"].Should().Be(1, "caster level 13");
 
         var offered = rules.Options(bard.ChoiceNamed("Magical Secrets")).ToList();
@@ -400,8 +400,10 @@ public class BardTests
 
     private static Character LoreBard(int level)
     {
-        var bard = TestCharacters.Dnd5e("Bard", level);
+        var bard = Bard(level);
         bard.Choose(bard.ChoiceNamed("Bard College"), TestRulebook.Dnd5e().Layer("College of Lore"));
         return bard;
     }
+
+    private static Character Bard(int level) => TestCharacters.Dnd5e("Bard", level);
 }

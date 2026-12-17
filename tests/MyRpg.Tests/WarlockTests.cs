@@ -26,7 +26,7 @@ public class WarlockTests
     [TestCase(20, 6, 4, 15, 4, 5, 8)]
     public void Table(int level, int proficiency, int cantrips, int spellsKnown, int slots, int slotLevel, int invocations)
     {
-        var sheet = TestCharacters.Dnd5e("Warlock", level).Sheet;
+        var sheet = Warlock(level).Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
@@ -40,12 +40,12 @@ public class WarlockTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = TestCharacters.Dnd5e("Warlock", 1);
+        var firstLevel = Warlock(1);
         firstLevel.Set("Constitution", 14);
 
         firstLevel.Sheet["HP"].Should().Be(10, "8 + 2 Constitution");
 
-        var fifthLevel = TestCharacters.Dnd5e("Warlock", 5);
+        var fifthLevel = Warlock(5);
         fifthLevel.Set("Constitution", 14);
 
         fifthLevel.Sheet["HP"].Should().Be(38, "8 + 4 levels * 5 + 5 levels * 2 Constitution");
@@ -55,7 +55,7 @@ public class WarlockTests
     public void SavingThrowsAndSkills()
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = TestCharacters.Dnd5e("Warlock", 1);
+        var warlock = Warlock(1);
         warlock.Set("Charisma", 16);
         warlock.Set("Wisdom", 12);
         warlock.Set("Dexterity", 14);
@@ -73,7 +73,7 @@ public class WarlockTests
     [Test]
     public void PactMagic()
     {
-        var warlock = TestCharacters.Dnd5e("Warlock", 5);
+        var warlock = Warlock(5);
         warlock.Set("Charisma", 16);
 
         warlock.Sheet["WarlockSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Charisma");
@@ -86,7 +86,7 @@ public class WarlockTests
     [Test]
     public void PactSlotsAreNotThoseOfTheTable()
     {
-        TestCharacters.Dnd5e("Warlock", 20).Sheet.Values.Should().NotContain(["CasterLevel", "CasterClasses", "SpellSlots1"]);
+        Warlock(20).Sheet.Values.Should().NotContain(["CasterLevel", "CasterClasses", "SpellSlots1"]);
     }
 
     // With the Spellcasting of another class, either kind of slot casts the spells of both. The two stay apart.
@@ -94,7 +94,7 @@ public class WarlockTests
     public void PactSlotsAndSpellSlotsCastTheSpellsOfBoth()
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = TestCharacters.Dnd5e("Warlock", 1);
+        var warlock = Warlock(1);
         warlock.FeatureNames().Should().NotContain("Pact Magic and Spellcasting", "no other class casts");
 
         warlock.Add(rules.Layer("Paladin 1"));
@@ -111,7 +111,7 @@ public class WarlockTests
     public void ProficienciesComeAlsoAsALaterClass()
     {
         var rules = TestRulebook.Dnd5e();
-        TestCharacters.Dnd5e("Warlock", 1).Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+        Warlock(1).Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
             .Should().Equal("Warlock 1");
 
         var wizard = new Character(rules.Layer("Base")).WithFirstClass(rules, "Wizard").WithLevels(rules, "Wizard", 1);
@@ -127,8 +127,8 @@ public class WarlockTests
     public void PactBoonIsOneOfThree()
     {
         var rules = TestRulebook.Dnd5e();
-        TestCharacters.Dnd5e("Warlock", 2).Choices.Should().NotContain(choice => choice.Name == "Pact Boon", "it comes at level 3");
-        var warlock = TestCharacters.Dnd5e("Warlock", 3);
+        Warlock(2).Choices.Should().NotContain(choice => choice.Name == "Pact Boon", "it comes at level 3");
+        var warlock = Warlock(3);
         var boon = warlock.ChoiceNamed("Pact Boon");
         rules.Options(boon).Select(option => option.Name)
             .Should().BeEquivalentTo("Pact of the Chain", "Pact of the Blade", "Pact of the Tome");
@@ -149,7 +149,7 @@ public class WarlockTests
     public void EldritchInvocationsFollowTheTable(int level, int invocations)
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = TestCharacters.Dnd5e("Warlock", level);
+        var warlock = Warlock(level);
         var asked = warlock.ChoiceNamed("Eldritch Invocations");
 
         rules.Options(asked).Should().HaveCount(32, "the SRD has 32 invocations");
@@ -159,8 +159,8 @@ public class WarlockTests
     [Test]
     public void EldritchInvocationsComeAtLevel2()
     {
-        TestCharacters.Dnd5e("Warlock", 1).Choices.Should().NotContain(choice => choice.Name == "Eldritch Invocations");
-        TestCharacters.Dnd5e("Warlock", 2).Choices.Should().Contain(choice => choice.Name == "Eldritch Invocations");
+        Warlock(1).Choices.Should().NotContain(choice => choice.Name == "Eldritch Invocations");
+        Warlock(2).Choices.Should().Contain(choice => choice.Name == "Eldritch Invocations");
     }
 
     // The prerequisites of the SRD: a warlock level, a pact boon or the cantrip eldritch blast.
@@ -200,7 +200,7 @@ public class WarlockTests
     public void InvocationNeedsItsPrerequisites(string invocation, params string[] prerequisites)
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = TestCharacters.Dnd5e("Warlock", 2);
+        var warlock = Warlock(2);
         // A warlock of level 2 knows two: the other one has no prerequisite.
         var other = invocation == "Beast Speech" ? "Eyes of the Rune Keeper" : "Beast Speech";
 
@@ -213,7 +213,7 @@ public class WarlockTests
     public void InvocationsWithTheirPrerequisitesPass()
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = TestCharacters.Dnd5e("Warlock", 15);
+        var warlock = Warlock(15);
         warlock.Choose(warlock.ChoiceNamed("Cantrips"), rules.Layers("Eldritch Blast", "Mage Hand", "Minor Illusion", "True Strike"));
         warlock.Choose(warlock.ChoiceNamed("Pact Boon"), rules.Layer("Pact of the Chain"));
 
@@ -227,7 +227,7 @@ public class WarlockTests
     public void AgonizingBlastAddsCharismaToEachBeam()
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = TestCharacters.Dnd5e("Warlock", 2);
+        var warlock = Warlock(2);
         warlock.Set("Charisma", 16);
         warlock.Choose(warlock.ChoiceNamed("Cantrips"), rules.Layers("Eldritch Blast", "Mage Hand"));
 
@@ -241,7 +241,7 @@ public class WarlockTests
     public void BeguilingInfluenceBringsDeceptionAndPersuasion()
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = TestCharacters.Dnd5e("Warlock", 2);
+        var warlock = Warlock(2);
         warlock.Choose(warlock.ChoiceNamed("Skills"), rules.Layers("Deception Proficiency", "Arcana Proficiency"));
 
         warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layers("Beguiling Influence", "Devil's Sight"));
@@ -256,7 +256,7 @@ public class WarlockTests
     public void BookOfAncientSecretsPicksTwoRitualsOfLevel1()
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = TestCharacters.Dnd5e("Warlock", 3);
+        var warlock = Warlock(3);
         warlock.Choose(warlock.ChoiceNamed("Pact Boon"), rules.Layer("Pact of the Tome"));
         warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layers("Book of Ancient Secrets", "Eldritch Sight"));
         var rituals = warlock.ChoiceNamed("Rituals");
@@ -309,7 +309,7 @@ public class WarlockTests
     public void PactWeaponNeedsThePactOfTheBlade()
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = TestCharacters.Dnd5e("Warlock", 3);
+        var warlock = Warlock(3);
         warlock.Choose(warlock.ChoiceNamed("Pact Boon"), rules.Layer("Pact of the Tome"));
 
         warlock.Add(rules.Layer("Pact Weapon"));
@@ -336,14 +336,14 @@ public class WarlockTests
     [Test]
     public void MysticArcanumComesAtLevel11()
     {
-        TestCharacters.Dnd5e("Warlock", 10).FeatureNames().Should().NotContain("Mystic Arcanum");
-        TestCharacters.Dnd5e("Warlock", 11).FeatureNames().Should().Contain("Mystic Arcanum");
+        Warlock(10).FeatureNames().Should().NotContain("Mystic Arcanum");
+        Warlock(11).FeatureNames().Should().Contain("Mystic Arcanum");
     }
 
     [Test]
     public void AbilityScoreImprovements()
     {
-        TestCharacters.Dnd5e("Warlock", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        Warlock(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
@@ -351,7 +351,7 @@ public class WarlockTests
     public void SecondClassAsksForCharisma()
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = TestCharacters.Dnd5e("Warlock", 1);
+        var warlock = Warlock(1);
         warlock.Set("Charisma", 12);
         warlock.Set("Strength", 13);
         warlock.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
@@ -363,7 +363,7 @@ public class WarlockTests
     [Test]
     public void FiendFeaturesComeWithTheWarlockLevels()
     {
-        TestCharacters.Dnd5e("Warlock", 1).FeatureNames().Should().NotContain("Dark One's Blessing", "no patron is picked");
+        Warlock(1).FeatureNames().Should().NotContain("Dark One's Blessing", "no patron is picked");
 
         FiendWarlock(1).FeatureNames().Should().Contain("Dark One's Blessing").And.NotContain("Dark One's Own Luck");
         FiendWarlock(6).FeatureNames().Should().Contain("Dark One's Own Luck").And.NotContain("Fiendish Resilience");
@@ -408,15 +408,17 @@ public class WarlockTests
 
     private static Character FiendWarlock(int level)
     {
-        var warlock = TestCharacters.Dnd5e("Warlock", level);
+        var warlock = Warlock(level);
         warlock.Choose(warlock.ChoiceNamed("Otherworldly Patron"), TestRulebook.Dnd5e().Layer("The Fiend"));
         return warlock;
     }
 
     private static Character BladeWarlock(int level)
     {
-        var warlock = TestCharacters.Dnd5e("Warlock", level);
+        var warlock = Warlock(level);
         warlock.Choose(warlock.ChoiceNamed("Pact Boon"), TestRulebook.Dnd5e().Layer("Pact of the Blade"));
         return warlock;
     }
+
+    private static Character Warlock(int level) => TestCharacters.Dnd5e("Warlock", level);
 }

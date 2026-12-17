@@ -26,7 +26,7 @@ public class RangerTests
     [TestCase(20, 6, 11, new[] { 4, 3, 3, 3, 2 })]
     public void Table(int level, int proficiency, int spellsKnown, int[] spellSlots)
     {
-        var sheet = TestCharacters.Dnd5e("Ranger", level).Sheet;
+        var sheet = Ranger(level).Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
@@ -43,7 +43,7 @@ public class RangerTests
     [TestCase(20, 3, 3)]
     public void FavoredEnemiesAndTerrains(int level, int enemies, int terrains)
     {
-        var ranger = TestCharacters.Dnd5e("Ranger", level);
+        var ranger = Ranger(level);
 
         ranger.Choices.Count(choice => choice.Name == "Favored Enemy").Should().Be(enemies);
         ranger.Choices.Count(choice => choice.Name == "Favored Terrain").Should().Be(terrains);
@@ -53,7 +53,7 @@ public class RangerTests
     public void FavoredEnemyIsAKindOfCreatureOrTwoRacesOfHumanoid()
     {
         var rules = TestRulebook.Dnd5e();
-        var ranger = TestCharacters.Dnd5e("Ranger", 6);
+        var ranger = Ranger(6);
         var first = ranger.ChoiceNamed("Favored Enemy", "Ranger 1");
         rules.Options(first).Select(enemy => enemy.Name).Should().BeEquivalentTo(
             new[] { "Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemental", "Fey", "Fiend", "Giant",
@@ -71,7 +71,7 @@ public class RangerTests
     public void HumanoidsCanBeChosenMoreThanOnce()
     {
         var rules = TestRulebook.Dnd5e();
-        var ranger = TestCharacters.Dnd5e("Ranger", 6);
+        var ranger = Ranger(6);
 
         ranger.Choose(ranger.ChoiceNamed("Favored Enemy", "Ranger 1"), rules.Layer("Humanoid Favored Enemy"));
         ranger.Choose(ranger.ChoiceNamed("Favored Enemy", "Ranger 6"), rules.Layer("Humanoid Favored Enemy"));
@@ -99,7 +99,7 @@ public class RangerTests
     public void FavoredEnemyTeachesALanguageIfItSpeaksOne(string kind, int languages)
     {
         var rules = TestRulebook.Dnd5e();
-        var ranger = TestCharacters.Dnd5e("Ranger", 1);
+        var ranger = Ranger(1);
 
         ranger.Choose(ranger.ChoiceNamed("Favored Enemy"), rules.Layer($"{kind} Favored Enemy"));
 
@@ -112,7 +112,7 @@ public class RangerTests
     public void FavoredEnemyLanguageIsAnyOfTheSixteen()
     {
         var rules = TestRulebook.Dnd5e();
-        var ranger = TestCharacters.Dnd5e("Ranger", 1);
+        var ranger = Ranger(1);
         ranger.Choose(ranger.ChoiceNamed("Favored Enemy"), rules.Layer("Fiend Favored Enemy"));
         var language = ranger.ChoiceNamed("Favored Enemy Language");
         rules.Options(language).Should().HaveCount(16);
@@ -128,7 +128,7 @@ public class RangerTests
     public void EachFavoredEnemyAsksForOneMoreLanguage()
     {
         var rules = TestRulebook.Dnd5e();
-        var ranger = TestCharacters.Dnd5e("Ranger", 14);
+        var ranger = Ranger(14);
 
         ranger.Choose(ranger.ChoiceNamed("Favored Enemy", "Ranger 1"), rules.Layer("Humanoid Favored Enemy"));
         ranger.Choose(ranger.ChoiceNamed("Favored Enemy", "Ranger 6"), rules.Layer("Humanoid Favored Enemy"));
@@ -141,7 +141,7 @@ public class RangerTests
     [Test]
     public void FavoredEnemySaysThePlayerPicksTheLanguage()
     {
-        TestCharacters.Dnd5e("Ranger", 1).DescriptionOf("Favored Enemy")
+        Ranger(1).DescriptionOf("Favored Enemy")
             .Should().EndWith("For each one that speaks a language, you pick one it speaks and learn it.");
     }
 
@@ -149,7 +149,7 @@ public class RangerTests
     public void FavoredTerrainIsOneOfSeven()
     {
         var rules = TestRulebook.Dnd5e();
-        var ranger = TestCharacters.Dnd5e("Ranger", 1);
+        var ranger = Ranger(1);
         var terrain = ranger.ChoiceNamed("Favored Terrain");
         rules.Options(terrain).Select(option => option.Name).Should().BeEquivalentTo(
             new[] { "Arctic", "Coast", "Desert", "Forest", "Grassland", "Mountain", "Swamp" }.Select(name => $"{name} Favored Terrain"));
@@ -162,12 +162,12 @@ public class RangerTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = TestCharacters.Dnd5e("Ranger", 1);
+        var firstLevel = Ranger(1);
         firstLevel.Set("Constitution", 14);
 
         firstLevel.Sheet["HP"].Should().Be(12, "10 + 2 Constitution");
 
-        var fifthLevel = TestCharacters.Dnd5e("Ranger", 5);
+        var fifthLevel = Ranger(5);
         fifthLevel.Set("Constitution", 14);
 
         fifthLevel.Sheet["HP"].Should().Be(44, "10 + 4 levels * 6 + 5 levels * 2 Constitution");
@@ -177,7 +177,7 @@ public class RangerTests
     public void SavingThrowsAndSkills()
     {
         var rules = TestRulebook.Dnd5e();
-        var ranger = TestCharacters.Dnd5e("Ranger", 1);
+        var ranger = Ranger(1);
         ranger.Set("Dexterity", 16);
         ranger.Set("Strength", 12);
         ranger.Set("Wisdom", 14);
@@ -215,7 +215,7 @@ public class RangerTests
     [Test]
     public void FirstRangerPicksItsSkillsOnlyOnce()
     {
-        var ranger = TestCharacters.Dnd5e("Ranger", 1);
+        var ranger = Ranger(1);
 
         ranger.PicksAsked(ranger.ChoiceNamed("Skill")).Should().Be(0, "the three of Ranger as first class are its skills");
         ranger.OpenChoices.Select(choice => choice.Name).Should().Contain("Skills").And.NotContain("Skill");
@@ -226,7 +226,7 @@ public class RangerTests
     [Test]
     public void CastsNoSpellsAtLevel1()
     {
-        var ranger = TestCharacters.Dnd5e("Ranger", 1);
+        var ranger = Ranger(1);
 
         ranger.Sheet.Values.Should().NotContain(["CasterLevel", "CasterClasses", "SpellSlots1", "RangerSpellSaveDC"]);
         ranger.FeatureNames().Should().NotContain("Spellcasting");
@@ -235,7 +235,7 @@ public class RangerTests
     [Test]
     public void Spellcasting()
     {
-        var ranger = TestCharacters.Dnd5e("Ranger", 5);
+        var ranger = Ranger(5);
         ranger.Set("Wisdom", 16);
 
         ranger.Sheet["RangerSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Wisdom");
@@ -248,15 +248,15 @@ public class RangerTests
     {
         var rules = TestRulebook.Dnd5e();
 
-        rules.Options(TestCharacters.Dnd5e("Ranger", 2).ChoiceNamed("Fighting Style")).Select(style => style.Name).Should().BeEquivalentTo(
+        rules.Options(Ranger(2).ChoiceNamed("Fighting Style")).Select(style => style.Name).Should().BeEquivalentTo(
             "Archery Fighting Style", "Defense Fighting Style", "Dueling Fighting Style", "Two-Weapon Fighting Style");
     }
 
     [Test]
     public void ExtraAttack()
     {
-        TestCharacters.Dnd5e("Ranger", 4).Sheet["Attacks"].Should().Be(1);
-        TestCharacters.Dnd5e("Ranger", 5).Sheet["Attacks"].Should().Be(2);
+        Ranger(4).Sheet["Attacks"].Should().Be(1);
+        Ranger(5).Sheet["Attacks"].Should().Be(2);
     }
 
     // Hide in Plain Sight: the player adds the layer while the ranger stays still in its camouflage.
@@ -264,7 +264,7 @@ public class RangerTests
     public void CamouflageAddsTenToStealth()
     {
         var rules = TestRulebook.Dnd5e();
-        var ranger = TestCharacters.Dnd5e("Ranger", 10);
+        var ranger = Ranger(10);
         ranger.Set("Dexterity", 16);
         ranger.Sheet["Stealth"].Should().Be(3);
 
@@ -278,7 +278,7 @@ public class RangerTests
     [Test]
     public void CamouflageComesAtLevel10()
     {
-        var ranger = TestCharacters.Dnd5e("Ranger", 9);
+        var ranger = Ranger(9);
 
         ranger.Add(TestRulebook.Dnd5e().Layer("Camouflaged"));
 
@@ -288,7 +288,7 @@ public class RangerTests
     [Test]
     public void FoeSlayerAddsWisdom()
     {
-        var ranger = TestCharacters.Dnd5e("Ranger", 20);
+        var ranger = Ranger(20);
         ranger.Set("Wisdom", 18);
 
         ranger.DescriptionOf("Foe Slayer").Should().Contain("you add 4 to");
@@ -297,7 +297,7 @@ public class RangerTests
     [Test]
     public void AbilityScoreImprovements()
     {
-        TestCharacters.Dnd5e("Ranger", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        Ranger(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
@@ -305,7 +305,7 @@ public class RangerTests
     public void SecondClassAsksForDexterityAndWisdom()
     {
         var rules = TestRulebook.Dnd5e();
-        var ranger = TestCharacters.Dnd5e("Ranger", 1);
+        var ranger = Ranger(1);
         ranger.Set("Dexterity", 13);
         ranger.Set("Wisdom", 12);
         ranger.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
@@ -344,13 +344,15 @@ public class RangerTests
     [Test]
     public void RangerWithoutArchetypeIsNotAskedForHuntersPrey()
     {
-        TestCharacters.Dnd5e("Ranger", 3).Choices.Should().NotContain(choice => choice.Name == "Hunter's Prey");
+        Ranger(3).Choices.Should().NotContain(choice => choice.Name == "Hunter's Prey");
     }
 
     private static Character Hunter(int level)
     {
-        var ranger = TestCharacters.Dnd5e("Ranger", level);
+        var ranger = Ranger(level);
         ranger.Choose(ranger.ChoiceNamed("Ranger Archetype"), TestRulebook.Dnd5e().Layer("Hunter"));
         return ranger;
     }
+
+    private static Character Ranger(int level) => TestCharacters.Dnd5e("Ranger", level);
 }

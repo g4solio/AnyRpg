@@ -25,7 +25,7 @@ public class RogueTests
     [TestCase(20, 6, 10)]
     public void Table(int level, int proficiency, int sneakAttackDice)
     {
-        var rogue = TestCharacters.Dnd5e("Rogue", level);
+        var rogue = Rogue(level);
 
         rogue.Sheet["Level"].Should().Be(level);
         rogue.Sheet["Proficiency"].Should().Be(proficiency);
@@ -36,12 +36,12 @@ public class RogueTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = TestCharacters.Dnd5e("Rogue", 1);
+        var firstLevel = Rogue(1);
         firstLevel.Set("Constitution", 12);
 
         firstLevel.Sheet["HP"].Should().Be(9, "8 + 1 Constitution");
 
-        var fifthLevel = TestCharacters.Dnd5e("Rogue", 5);
+        var fifthLevel = Rogue(5);
         fifthLevel.Set("Constitution", 12);
 
         fifthLevel.Sheet["HP"].Should().Be(33, "8 + 4 levels * 5 + 5 levels * 1 Constitution");
@@ -50,7 +50,7 @@ public class RogueTests
     [Test]
     public void SavingThrows()
     {
-        var rogue = TestCharacters.Dnd5e("Rogue", 14);
+        var rogue = Rogue(14);
         rogue.Set("Dexterity", 16);
         rogue.Set("Wisdom", 10);
 
@@ -66,7 +66,7 @@ public class RogueTests
     public void FourSkills()
     {
         var rules = TestRulebook.Dnd5e();
-        var rogue = TestCharacters.Dnd5e("Rogue", 1);
+        var rogue = Rogue(1);
         var skills = rogue.ChoiceNamed("Skills");
         rules.Options(skills).Should().HaveCount(11, "the Rogue picks from eleven of the eighteen skills");
 
@@ -83,7 +83,7 @@ public class RogueTests
     public void ExpertiseDoublesTheProficiencyBonus()
     {
         var rules = TestRulebook.Dnd5e();
-        var rogue = TestCharacters.Dnd5e("Rogue", 1);
+        var rogue = Rogue(1);
         rogue.Set("Dexterity", 16);
         rogue.Choose(rogue.ChoiceNamed("Skills"),
             rules.Layer("Stealth Proficiency"), rules.Layer("Acrobatics Proficiency"),
@@ -104,7 +104,7 @@ public class RogueTests
     [Test]
     public void ThievesToolsAddTheProficiencyBonusToDexterity()
     {
-        var rogue = TestCharacters.Dnd5e("Rogue", 1);
+        var rogue = Rogue(1);
         rogue.Set("Dexterity", 16);
 
         rogue.Sheet["ThievesToolsProficiency"].Should().Be(1, "every rogue is proficient with thieves' tools");
@@ -127,7 +127,7 @@ public class RogueTests
     public void ExpertiseIsForASkillTheRogueIsProficientIn()
     {
         var rules = TestRulebook.Dnd5e();
-        var rogue = TestCharacters.Dnd5e("Rogue", 1);
+        var rogue = Rogue(1);
 
         rogue.Choose(rogue.ChoiceNamed("Expertise"), rules.Layer("Arcana Expertise"), rules.Layer("Stealth Expertise"));
 
@@ -148,7 +148,7 @@ public class RogueTests
     public void TwoMoreExpertisesAtLevel6()
     {
         var rules = TestRulebook.Dnd5e();
-        var rogue = TestCharacters.Dnd5e("Rogue", 6);
+        var rogue = Rogue(6);
         rogue.Choices.Count(choice => choice.Name == "Expertise").Should().Be(2, "levels 1 and 6");
         rogue.Choose(rogue.Choices.First(choice => choice.Source == "Rogue 1" && choice.Name == "Expertise"),
             rules.Layer("Stealth Expertise"), rules.Layer("Thieves' Tools Expertise"));
@@ -163,7 +163,7 @@ public class RogueTests
     [Test]
     public void AbilityScoreImprovements()
     {
-        TestCharacters.Dnd5e("Rogue", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        Rogue(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(6, "levels 4, 8, 10, 12, 16 and 19");
     }
 
@@ -171,7 +171,7 @@ public class RogueTests
     public void SecondClassAsksForDexterity()
     {
         var rules = TestRulebook.Dnd5e();
-        var rogue = TestCharacters.Dnd5e("Rogue", 1);
+        var rogue = Rogue(1);
         rogue.Set("Dexterity", 12);
         rogue.Set("Strength", 13);
         rogue.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
@@ -183,7 +183,7 @@ public class RogueTests
     [Test]
     public void AsTheFirstClassTheRogueAsksForNoSkillAtLevel1()
     {
-        var rogue = TestCharacters.Dnd5e("Rogue", 1);
+        var rogue = Rogue(1);
 
         rogue.PicksAsked(rogue.ChoiceNamed("Skill")).Should().Be(0, "Rogue as first class asks for four skills instead");
         rogue.OpenChoices.Should().NotContain(choice => choice.Name == "Skill");
@@ -217,10 +217,10 @@ public class RogueTests
     public void UncannyDodgeAndEvasionAreTheLayersTheHunterOffersToo()
     {
         var rules = TestRulebook.Dnd5e();
-        TestCharacters.Dnd5e("Rogue", 4).FeatureNames().Should().NotContain("Uncanny Dodge");
-        TestCharacters.Dnd5e("Rogue", 6).FeatureNames().Should().Contain("Uncanny Dodge").And.NotContain("Evasion");
+        Rogue(4).FeatureNames().Should().NotContain("Uncanny Dodge");
+        Rogue(6).FeatureNames().Should().Contain("Uncanny Dodge").And.NotContain("Evasion");
 
-        var rogue = TestCharacters.Dnd5e("Rogue", 7).WithLevels(rules, "Ranger", 15);
+        var rogue = Rogue(7).WithLevels(rules, "Ranger", 15);
         rogue.Choose(rogue.ChoiceNamed("Ranger Archetype"), rules.Layer("Hunter"));
 
         rogue.FeatureNames().Should().ContainSingle(name => name == "Evasion");
@@ -232,7 +232,7 @@ public class RogueTests
     public void ThiefFeaturesComeWithTheRogueLevels()
     {
         var rules = TestRulebook.Dnd5e();
-        var rogue = TestCharacters.Dnd5e("Rogue", 3);
+        var rogue = Rogue(3);
         rules.Options(rogue.ChoiceNamed("Roguish Archetype")).Select(option => option.Name).Should().Equal("Thief");
         rogue.FeatureNames().Should().NotContain("Fast Hands", "no archetype is picked");
 
@@ -247,7 +247,7 @@ public class RogueTests
     [Test]
     public void SecondStoryWorkClimbsAtFullSpeedAndJumpsFarther()
     {
-        var rogue = TestCharacters.Dnd5e("Rogue", 3).With(TestRulebook.Dnd5e(), "Human");
+        var rogue = Rogue(3).With(TestRulebook.Dnd5e(), "Human");
         rogue.Set("Strength", 11);
         rogue.Set("Dexterity", 15);
         rogue.Sheet["ClimbSpeed"].Should().Be(15, "half the speed, as anybody climbs");
@@ -265,8 +265,10 @@ public class RogueTests
 
     private static Character Thief(int level)
     {
-        var rogue = TestCharacters.Dnd5e("Rogue", level);
+        var rogue = Rogue(level);
         rogue.Choose(rogue.ChoiceNamed("Roguish Archetype"), TestRulebook.Dnd5e().Layer("Thief"));
         return rogue;
     }
+
+    private static Character Rogue(int level) => TestCharacters.Dnd5e("Rogue", level);
 }
