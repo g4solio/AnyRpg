@@ -447,6 +447,7 @@ The picked layers join the character right after the layer that asked.
 In the steps of a value a picked layer is shown with the layer that asked for it: `Fighter 4: Strength +1`.
 
 A choice left open stops nothing: the sheet is worked out without it, and the console program lists it under `Still to choose`.
+It lists the options in the order of the files, by their path from the rulebook folder, and then as each file writes them.
 
 **Fine print**
 - The player must pick exactly as many layers as the choice asks now, all on offer, and each only once unless it stacks (see below).
