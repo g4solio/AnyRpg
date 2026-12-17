@@ -1,7 +1,9 @@
 using System.Globalization;
 using MyRpg.Core;
+using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 using YamlDotNet.Serialization;
+using YamlDotNet.Serialization.EventEmitters;
 
 namespace MyRpg.Rules;
 
@@ -57,7 +59,24 @@ public static class CharacterFile
         if (picks.Count > 0)
             file[Picks] = picks;
 
-        return new SerializerBuilder().WithIndentedSequences().Build().Serialize(file);
+        return new SerializerBuilder()
+            .WithIndentedSequences()
+            .WithEventEmitter(next => new LiteralTexts(next))
+            .Build()
+            .Serialize(file);
+    }
+
+    // A text of several lines is written after a |, as people write it. Left to itself, the YAML writer puts it
+    // after a >, with an empty line between its lines, and a line a person adds under the last would join it.
+    private sealed class LiteralTexts(IEventEmitter next) : ChainedEventEmitter(next)
+    {
+        public override void Emit(ScalarEventInfo info, IEmitter emitter)
+        {
+            if (info.Source.Value is string text && text.Contains('\n'))
+                info.Style = ScalarStyle.Literal;
+
+            base.Emit(info, emitter);
+        }
     }
 
     /// <summary>
