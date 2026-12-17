@@ -151,33 +151,6 @@ public class FighterTests
             .Should().Be(!weapon.Ranged && (weapon.TwoHanded || weapon.VersatileDie != null));
     }
 
-    // The bonus attack with the second light melee weapon adds no ability modifier above 0 to its damage,
-    // unless the fighter has the Two-Weapon Fighting style.
-    [TestCase(null, 16, "+5 to hit, 1d6+3 slashing damage.", "+5 to hit, 1d6+0 slashing damage.")]
-    [TestCase("Two-Weapon", 16, "+5 to hit, 1d6+3 slashing damage.", "+5 to hit, 1d6+3 slashing damage.")]
-    [TestCase(null, 8, "+1 to hit, 1d6-1 slashing damage.", "+1 to hit, 1d6-1 slashing damage.")]
-    public void BonusAttackWithTheSecondWeapon(string? style, int strength, string handaxe, string bonusAttack)
-    {
-        var rules = TestRulebook.Dnd5e();
-        var fighter = Fighter(1);
-        fighter.Set("Strength", strength);
-        if (style != null)
-            fighter.Choose(fighter.ChoiceNamed("Fighting Style"), rules.Layer($"{style} Fighting Style"));
-        fighter.Add(rules.Layer("Handaxe"));
-        fighter.Add(rules.Layer("Dagger"));
-
-        fighter.DescriptionOf("Handaxe").Should().Be(handaxe);
-        fighter.DescriptionOf("Handaxe as a bonus attack").Should().Be(bonusAttack);
-        fighter.FeatureNames().Should().Contain("Dagger as a bonus attack", "either weapon can make it");
-        fighter.FeatureNames().Contains("Two-Weapon Fighting").Should().Be(style != null);
-
-        fighter.Remove(rules.Layer("Dagger"));
-        fighter.Add(rules.Layer("Longsword"));
-
-        fighter.FeatureNames().Should().NotContain("Handaxe as a bonus attack", "a longsword is no light weapon");
-        fighter.FeatureNames().Should().NotContain("Two-Weapon Fighting");
-    }
-
     // The weapon table of the SRD: the bonus attack needs a light melee weapon in each hand, here one of them a dagger.
     [TestCaseSource(typeof(WeaponTests), nameof(WeaponTests.Table))]
     public void BonusAttackWithEachWeaponAndADagger(WeaponTests.Weapon weapon)

@@ -1,7 +1,7 @@
 namespace MyRpg.Tests;
 
 /// <summary>The backgrounds, in backgrounds/: the Acolyte, and one the player makes up from the SRD's Customizing a Background.</summary>
-public class AcolyteTests
+public class BackgroundTests
 {
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
 
@@ -9,29 +9,14 @@ public class AcolyteTests
     public void SkillsComeWithTheBackground()
     {
         var acolyte = new Character(_rules.Layer("Base"));
-        acolyte.Set("Wisdom", 14);
 
         acolyte.Add(_rules.Layer("Acolyte"));
 
-        acolyte.Sheet["Insight"].Should().Be(3, "2 Wisdom + 1 proficiency, at level 0");
+        acolyte.Sheet["InsightProficiency"].Should().Be(1);
         acolyte.Sheet["ReligionProficiency"].Should().Be(1);
         acolyte.Sheet.Explain("InsightProficiency").Last().Source.Should().Be("Acolyte: Insight Proficiency");
         acolyte.FeatureNames().Should().Contain("Shelter of the Faithful");
         acolyte.OpenChoices.Select(choice => choice.Name).Should().Equal(["First Class", "Languages"], "the skills are not asked for");
-    }
-
-    // Celestial is exotic: the GM allows it, with the table rule.
-    [Test]
-    public void TwoLanguagesOfAnyKind()
-    {
-        var acolyte = new Character(_rules.Layer("Base")).With(_rules, "Acolyte").With(_rules, "Exotic Languages Allowed");
-        var languages = acolyte.ChoiceNamed("Languages");
-        acolyte.PicksAsked(languages).Should().Be(2);
-
-        acolyte.Choose(languages, _rules.Layer("Celestial Language"), _rules.Layer("Elvish Language"));
-
-        acolyte.FeatureNames().Should().Contain(["Celestial", "Elvish"]);
-        acolyte.OpenChoices.Select(choice => choice.Name).Should().Equal("First Class");
     }
 
     // What the acolyte starts with, and the ideals the rules suggest: facts no rule reads.

@@ -262,7 +262,8 @@ public class WeaponTests
         swordsman.DescriptionOf("Longsword").Should().Be(longsword);
     }
 
-    // A light melee weapon in each hand: each says its bonus attack, which adds no positive ability modifier to the damage.
+    // A light melee weapon in each hand: each says its bonus attack, which adds no positive ability modifier to the damage,
+    // unless with the Two-Weapon Fighting style, which is then listed.
     // Strength 16 (+3), Dexterity 14 (+2): the shortsword is a finesse weapon, and uses the better one.
     [TestCase(null, "+5 to hit, 1d6+0 piercing damage.", "+5 to hit, 1d6+0 slashing damage.")]
     [TestCase("Two-Weapon", "+5 to hit, 1d6+3 piercing damage.", "+5 to hit, 1d6+3 slashing damage.")]
@@ -273,6 +274,7 @@ public class WeaponTests
         fighter.DescriptionOf("Shortsword").Should().Be("+5 to hit, 1d6+3 piercing damage.");
         fighter.DescriptionOf("Shortsword as a bonus attack").Should().Be(shortsword);
         fighter.DescriptionOf("Handaxe as a bonus attack").Should().Be(handaxe);
+        fighter.FeatureNames().Contains("Two-Weapon Fighting").Should().Be(style != null);
     }
 
     // A negative modifier counts all the same.
@@ -441,16 +443,18 @@ public class WeaponTests
     }
 
     // The bonus attack asks for two light melee weapons: a light weapon and a longsword, or a hand crossbow, are not.
+    // Without it, the Two-Weapon Fighting style is not listed either.
     [TestCase("Dagger", "Longsword")]
     [TestCase("Dagger", "Hand Crossbow")]
     [TestCase("Dagger", null)]
     public void NoBonusAttackWithoutTwoLightMeleeWeapons(string first, string? second)
     {
-        var fighter = Fighter(null, strength: 16, dexterity: 14).With(_rules, first);
+        var fighter = Fighter("Two-Weapon", strength: 16, dexterity: 14).With(_rules, first);
         if (second != null)
             fighter.With(_rules, second);
 
         fighter.FeatureNames().Should().NotContain(name => name.EndsWith(" as a bonus attack"));
+        fighter.FeatureNames().Should().NotContain("Two-Weapon Fighting");
     }
 
     // A lance takes two hands unless its wielder is mounted, and Dueling counts for it only in one hand.
