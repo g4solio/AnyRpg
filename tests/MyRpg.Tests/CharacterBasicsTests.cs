@@ -202,6 +202,29 @@ public class CharacterBasicsTests
     {
         var takingOff = () => _character.Remove(_rules.Layer("Dwarf"));
 
-        takingOff.Should().Throw<ArgumentException>().WithMessage("The character has no 'Dwarf' to take off.");
+        takingOff.Should().Throw<ArgumentException>()
+            .WithMessage("'Dwarf' was not added to the character, so it cannot be taken off.");
+    }
+
+    // The character has the layer, but only as an answer: the message does not say it has none.
+    [Test]
+    public void PickedLayerCannotBeTakenOff()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            choose:
+              Homeland:
+                pick: 1
+                from: Hill Folk
+            ---
+            name: Hill Folk
+            """);
+        var character = new Character(rules.Layer("Base"));
+        character.Choose(character.Choices.Single(), rules.Layer("Hill Folk"));
+
+        var takingOff = () => character.Remove(rules.Layer("Hill Folk"));
+
+        takingOff.Should().Throw<ArgumentException>()
+            .WithMessage("'Hill Folk' was not added to the character, so it cannot be taken off.");
     }
 }

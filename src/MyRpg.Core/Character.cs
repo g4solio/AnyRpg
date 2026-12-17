@@ -145,7 +145,7 @@ public class Character
     {
         var last = _layers.FindLastIndex(added => added.Name == layer.Name);
         if (last < 0)
-            throw new ArgumentException($"The character has no '{layer.Name}' to take off.");
+            throw new ArgumentException($"'{layer.Name}' was not added to the character, so it cannot be taken off.");
 
         _layers.RemoveAt(last);
         _sheet = null;
