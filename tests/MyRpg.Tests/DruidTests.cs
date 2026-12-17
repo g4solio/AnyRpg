@@ -161,19 +161,6 @@ public class DruidTests
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
-    [Test]
-    public void SecondClassAsksForWisdom()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var druid = Druid(1);
-        druid.Set("Wisdom", 12);
-        druid.Set("Strength", 13);
-        druid.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        druid.Add(rules.Layer("Fighter 1"));
-        druid.FailedChecks().Should().Equal("Druid 1: Druid with another class needs Wisdom 13");
-    }
-
     // A druid taken later gives the armor of the multiclassing table, and none of the weapons of the first class.
     [Test]
     public void SecondClassGivesItsArmor()

@@ -35,24 +35,57 @@ public class CheckTests
         character.FailedChecks().Should().Equal($"Base: {ability} is at most 20");
     }
 
-    [Test]
-    public void SecondClassAsksForItsAbilityScores()
+    // A class next to another asks for 13 in each ability the SRD's multiclassing table names for it.
+    // Every score is 13 but one of those, which is 12. The second class is the Fighter, which Strength 13 or Dexterity 13 is enough for.
+    [TestCase("Barbarian", "Strength")]
+    [TestCase("Bard", "Charisma")]
+    [TestCase("Cleric", "Wisdom")]
+    [TestCase("Druid", "Wisdom")]
+    [TestCase("Monk", "Dexterity", "Wisdom")]
+    [TestCase("Paladin", "Strength", "Charisma")]
+    [TestCase("Ranger", "Dexterity", "Wisdom")]
+    [TestCase("Rogue", "Dexterity")]
+    [TestCase("Sorcerer", "Charisma")]
+    [TestCase("Warlock", "Charisma")]
+    [TestCase("Wizard", "Intelligence")]
+    public void SecondClassAsksFor13InItsAbilities(string className, params string[] abilities)
     {
         var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base"));
-        character.Set("Dexterity", 13);
-        character.Set("Wisdom", 12);
+        var check = $"{className} 1: {className} with another class needs {string.Join(" and ", abilities.Select(ability => $"{ability} 13"))}";
 
-        character.Add(rules.Layer("Monk 1"));
-        character.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
+        foreach (var lowered in abilities)
+        {
+            var character = TestCharacters.Dnd5e(className, 1);
+            foreach (var ability in TestCharacters.Abilities)
+                character.Set(ability, 13);
+            character.Set(lowered, 12);
 
-        character.Add(rules.Layer("Fighter 1"));
-        character.FailedChecks().Should().Equal(
-            ["Monk 1: Monk with another class needs Dexterity 13 and Wisdom 13"],
-            "Wisdom is 12; the Fighter is fine with Dexterity 13");
+            character.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
 
-        character.Set("Wisdom", 13);
-        character.FailedChecks().Should().BeEmpty();
+            character.With(rules, "Fighter 1");
+            character.FailedChecks().Should().Equal([check], $"{lowered} is 12");
+
+            character.Set(lowered, 13);
+            character.FailedChecks().Should().BeEmpty();
+        }
+    }
+
+    // The Fighter asks for Strength 13 or Dexterity 13: either is enough. The second class is the Wizard, which asks for Intelligence 13.
+    [TestCase(12, 12, false)]
+    [TestCase(13, 12, true)]
+    [TestCase(12, 13, true)]
+    public void SecondClassAsksTheFighterForStrengthOrDexterity(int strength, int dexterity, bool passes)
+    {
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
+        foreach (var ability in TestCharacters.Abilities)
+            fighter.Set(ability, 13);
+        fighter.Set("Strength", strength);
+        fighter.Set("Dexterity", dexterity);
+
+        fighter.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
+
+        fighter.With(TestRulebook.Dnd5e(), "Wizard 1");
+        fighter.FailedChecks().Should().Equal(passes ? [] : ["Fighter 1: Fighter with another class needs Strength 13 or Dexterity 13"]);
     }
 
     [Test]

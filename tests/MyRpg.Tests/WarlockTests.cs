@@ -348,19 +348,6 @@ public class WarlockTests
     }
 
     [Test]
-    public void SecondClassAsksForCharisma()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var warlock = Warlock(1);
-        warlock.Set("Charisma", 12);
-        warlock.Set("Strength", 13);
-        warlock.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        warlock.Add(rules.Layer("Fighter 1"));
-        warlock.FailedChecks().Should().Equal("Warlock 1: Warlock with another class needs Charisma 13");
-    }
-
-    [Test]
     public void FiendFeaturesComeWithTheWarlockLevels()
     {
         Warlock(1).FeatureNames().Should().NotContain("Dark One's Blessing", "no patron is picked");

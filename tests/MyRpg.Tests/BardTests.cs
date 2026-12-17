@@ -236,19 +236,6 @@ public class BardTests
     }
 
     [Test]
-    public void SecondClassAsksForCharisma()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var bard = Bard(1);
-        bard.Set("Charisma", 12);
-        bard.Set("Strength", 13);
-        bard.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        bard.Add(rules.Layer("Fighter 1"));
-        bard.FailedChecks().Should().Equal("Bard 1: Bard with another class needs Charisma 13");
-    }
-
-    [Test]
     public void CollegeOfLoreFeaturesComeWithTheBardLevels()
     {
         Bard(3).FeatureNames().Should().NotContain("Cutting Words", "no college is picked");

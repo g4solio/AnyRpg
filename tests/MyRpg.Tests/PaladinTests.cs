@@ -261,22 +261,6 @@ public class PaladinTests
     }
 
     [Test]
-    public void SecondClassAsksForStrengthAndCharisma()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var paladin = Paladin(1);
-        paladin.Set("Strength", 13);
-        paladin.Set("Charisma", 12);
-        paladin.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        paladin.Add(rules.Layer("Fighter 1"));
-        paladin.FailedChecks().Should().Equal("Paladin 1: Paladin with another class needs Strength 13 and Charisma 13");
-
-        paladin.Set("Charisma", 13);
-        paladin.FailedChecks().Should().BeEmpty();
-    }
-
-    [Test]
     public void OathOfDevotionFeaturesComeWithThePaladinLevels()
     {
         Paladin(3).FeatureNames().Should().NotContain("Sacred Weapon", "no oath is picked");

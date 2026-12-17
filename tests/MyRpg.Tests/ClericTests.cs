@@ -134,19 +134,6 @@ public class ClericTests
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
-    [Test]
-    public void SecondClassAsksForWisdom()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var cleric = Cleric(1);
-        cleric.Set("Wisdom", 12);
-        cleric.Set("Strength", 13);
-        cleric.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        cleric.Add(rules.Layer("Fighter 1"));
-        cleric.FailedChecks().Should().Equal("Cleric 1: Cleric with another class needs Wisdom 13");
-    }
-
     // A cleric taken later gives the armor of the multiclassing table, and none of the weapons of the first class.
     [Test]
     public void SecondClassGivesItsArmor()

@@ -142,19 +142,6 @@ public class BarbarianTests
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
-    [Test]
-    public void SecondClassAsksForStrength()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var barbarian = Barbarian(1);
-        barbarian.Set("Strength", 12);
-        barbarian.Set("Dexterity", 13);
-        barbarian.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        barbarian.Add(rules.Layer("Fighter 1"));
-        barbarian.FailedChecks().Should().Equal("Barbarian 1: Barbarian with another class needs Strength 13");
-    }
-
     // A barbarian taken after another class gives shields and its weapons, without the armor of the first class.
     [Test]
     public void LaterClassGivesShieldsAndWeapons()

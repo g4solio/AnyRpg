@@ -164,19 +164,6 @@ public class WizardTests
     }
 
     [Test]
-    public void SecondClassAsksForIntelligence()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var wizard = Wizard(1);
-        wizard.Set("Intelligence", 12);
-        wizard.Set("Strength", 13);
-        wizard.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        wizard.Add(rules.Layer("Fighter 1"));
-        wizard.FailedChecks().Should().Equal("Wizard 1: Wizard with another class needs Intelligence 13");
-    }
-
-    [Test]
     public void EvocationFeaturesComeWithTheWizardLevels()
     {
         Wizard(2).FeatureNames().Should().NotContain("Sculpt Spells", "no tradition is picked");

@@ -552,7 +552,7 @@ public class MonsterTests
     [Test]
     public void ShadowDrainsStrength()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Set("Strength", 16);
         fighter.With(_rules, "Longsword");
 
@@ -562,7 +562,12 @@ public class MonsterTests
         fighter.DescriptionOf("Longsword").Should().Be("+3 to hit, 1d8+1 slashing damage.");
         fighter.FailedChecks().Should().BeEmpty();
 
-        Drain(fighter, 13);
+        Drain(fighter, 12);
+
+        fighter.Sheet["Strength"].Should().Be(1);
+        fighter.FailedChecks().Should().BeEmpty("a creature at Strength 1 lives");
+
+        Drain(fighter, 1);
 
         fighter.FailedChecks().Should().Equal("Strength Drained: A creature at Strength 0 dies");
     }

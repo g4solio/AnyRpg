@@ -302,22 +302,6 @@ public class RangerTests
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
-    [Test]
-    public void SecondClassAsksForDexterityAndWisdom()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var ranger = Ranger(1);
-        ranger.Set("Dexterity", 13);
-        ranger.Set("Wisdom", 12);
-        ranger.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        ranger.Add(rules.Layer("Fighter 1"));
-        ranger.FailedChecks().Should().Equal("Ranger 1: Ranger with another class needs Dexterity 13 and Wisdom 13");
-
-        ranger.Set("Wisdom", 13);
-        ranger.FailedChecks().Should().BeEmpty();
-    }
-
     // The Hunter asks for one option at each of its four levels.
     [TestCase(3, "Hunter's Prey", 3, "Colossus Slayer")]
     [TestCase(7, "Defensive Tactics", 3, "Steel Will")]
