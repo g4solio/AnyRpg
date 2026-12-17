@@ -241,6 +241,7 @@ public class RangerTests
         ranger.Sheet["RangerSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Wisdom");
         ranger.Sheet["RangerSpellAttack"].Should().Be(6, "3 proficiency + 3 Wisdom");
         ranger.Sheet["CasterLevel"].Should().Be(3, "half of 5 levels, rounded up for a ranger alone");
+        ranger.DescriptionOf("Spellcasting").Should().Contain("You know 4 ranger spells, of levels the Ranger table gives you slots for");
     }
 
     [Test]

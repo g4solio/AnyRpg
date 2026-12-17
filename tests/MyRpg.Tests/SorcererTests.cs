@@ -78,7 +78,7 @@ public class SorcererTests
         sorcerer.Sheet["CasterLevel"].Should().Be(5, "every level of a sorcerer casts");
         sorcerer.Sheet.SpellSlots().Should().Equal(4, 3, 2);
         sorcerer.DescriptionOf("Spellcasting").Should().Contain("can use an arcane focus")
-            .And.Contain("another of the sorcerer list, of a level you have slots for");
+            .And.Contain("another of the sorcerer list, of a level the Sorcerer table gives you slots for");
     }
 
     [Test]

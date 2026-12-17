@@ -105,7 +105,7 @@ levels:
         from: Ranger Spell List
     features:
       Fighting Style: You adopt one style of fighting as your specialty.
-      Spellcasting: You cast ranger spells with Wisdom. Your spell save DC is {RangerSpellSaveDC} and your spell attack bonus is {RangerSpellAttack}. You know {RangerSpellsKnown} ranger spells, of levels you have spell slots for. When you gain a ranger level you can replace one spell you know with another of such a level.
+      Spellcasting: You cast ranger spells with Wisdom. Your spell save DC is {RangerSpellSaveDC} and your spell attack bonus is {RangerSpellAttack}. You know {RangerSpellsKnown} ranger spells, of levels the Ranger table gives you slots for. When you gain a ranger level you can replace one spell you know with another of such a level.
 
   3:
     requires: Ranger 2
