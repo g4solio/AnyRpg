@@ -389,6 +389,8 @@ public class WarlockTests
         warlock.DescriptionOf("Dark One's Blessing").Should().Contain("you gain 8 temporary hit points", "3 Charisma + 5 levels");
 
         var weak = FiendWarlock(1);
+        weak.Set("Charisma", 10);
+        weak.DescriptionOf("Dark One's Blessing").Should().Contain("you gain 1 temporary hit point.", "0 Charisma + 1 level");
         weak.Set("Charisma", 6);
         weak.DescriptionOf("Dark One's Blessing").Should().Contain("you gain 1 temporary hit point.", "at least 1");
     }
