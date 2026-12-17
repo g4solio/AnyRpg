@@ -225,8 +225,8 @@ public class MonkTests
         var rules = TestRulebook.Dnd5e();
         Monk(1).Sheet.Features.Select(feature => feature.Name)
             .Should().Equal(
-                "Holding Breath", "Food and Water", "Hit Dice", "Proficiencies", "Unarmored Defense", "Martial Arts", "Unarmed Strike",
-                "Monk Hit Dice");
+                "Holding Breath", "Food and Water", "Hit Dice", "Long Rest", "Proficiencies", "Unarmored Defense", "Martial Arts",
+                "Unarmed Strike", "Monk Hit Dice");
         new Character(rules.Layer("Base")).WithLevels(rules, "Monk", 1).DescriptionOf("Proficiencies")
             .Should().Be("Simple weapons and shortswords.", "what the table of multiclassing gives a monk taken later too");
 

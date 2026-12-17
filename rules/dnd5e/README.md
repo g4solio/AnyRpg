@@ -33,6 +33,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `travel.yml`: the travel paces `Fast Pace` and `Slow Pace`, each a layer the character has while the party travels at it. The normal pace changes nothing, and has no layer.
   Each brings `Travel Pace`, and two at once fail `Only one pace at a time (Travel Pace)`.
 - `hit-dice.yml`: the hit dice, one for each level, and what a short and a long rest do with them. The base rules bring it, and each of its parts joins with the first level of a class, with the size of its dice.
+  Its feature `Long Rest` says what a long rest gives back: the hit points, up to `HP`, half the hit dice, and a level of exhaustion with food and drink.
   Also `Rolled Hit Points`, for a table that rolls hit points: the dice rolled for the levels after the first, which the player types in, take the place of the fixed values.
   It checks that the dice could roll them: at least 1 for each of those levels, and no more than the highest roll of each.
 - `experience.yml`: the experience points each character level needs, in `XPForLevel`. Its levels follow `Level`, and the base rules bring it.
@@ -40,7 +41,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `languages.yml`: the sixteen languages, in the group `Language`, and in `Standard Language` or `Exotic Language`. Each says its script with `about`, but Deep Speech, which is not written.
   Each is named with `Language`, like `Halfling Language`, since `Halfling` is a race.
   Also `Exotic Languages Allowed`, for a table whose GM lets the characters pick exotic languages: it adds them to `Allowed Exotic Language`,
-  which the choices of a background offer next to `Standard Language`.
+  which the language choices of a race and of a background offer next to `Standard Language`.
 - `classes/monk.yml`: the Monk, levels 1 to 20, and `Monk as first class`: what it gives only as the class a character starts with.
   Its level 7 brings `Evasion`, the layer the Rogue brings and the Hunter can pick too, and its level 18 astral projection, which Empty Body casts with ki.
 - `classes/way-of-the-open-hand.yml`: the Monk's monastic tradition. It is in the group `Monastic Tradition`, and its parts join with Monk 3, 6, 11 and 17.
@@ -216,7 +217,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Ability Score Increase | `Half-Elf` | two of the group `Half-Elf Ability Increase`, each once |
 | Skill Versatility | `Half-Elf` | two of the group `Skill Proficiency` |
 | Cantrip | `High Elf` | one of the group `Wizard Cantrip` |
-| Extra Language | `Human`, `Half-Elf` and `High Elf` | one of the group `Language` |
+| Extra Language | `Human`, `Half-Elf` and `High Elf` | one of the groups `Standard Language` and `Allowed Exotic Language`, which `Exotic Languages Allowed` fills with the exotic ones |
 | Tool Proficiency | `Dwarf` | `Smith's Tools Proficiency`, `Brewer's Supplies Proficiency` or `Mason's Tools Proficiency` |
 | Languages | `Acolyte` | two of the groups `Standard Language` and `Allowed Exotic Language`, which `Exotic Languages Allowed` fills with the exotic ones |
 | Skills | `Custom Background` | two of the group `Skill Proficiency` |
@@ -430,7 +431,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
 - Halving a value: exhaustion of level 2 halves the speed, and of level 4 the hit point maximum. No operation halves a value,
   so the sheet keeps the whole numbers, and the features of those two levels show the halves, rounded down. Level 5 does put the speed at 0.
-  What else reads the speed or the hit points reads the whole numbers too, like `ClimbSpeed` and the texts of mislead and arcane hand.
+  What else reads the speed or the hit points reads the whole numbers too, like `ClimbSpeed`, the text of `Long Rest` and those of mislead and arcane hand.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
@@ -444,8 +445,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   hit points and speeds of the beast, and no spells until level 18.
   At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
 - Languages are layers, and what a language lets the character do is only described in words.
-- The permission of the GM for the extra language of a human, a half-elf or a high elf: their choice offers all sixteen alike, where a background
-  offers the exotic ones only with `Exotic Languages Allowed`.
 - Great Weapon Fighting and Protection: only described in words. Each is listed while its weapon or its shield is held.
 - Gear, a tool or a focus held in a hand takes none on the sheet: only the weapons and the shield count in `Hands`.
 - The properties of a weapon other than the ability it uses, the hands it takes, light, thrown and heavy, like range, reach, loading and ammunition: only described in words, with `about`.

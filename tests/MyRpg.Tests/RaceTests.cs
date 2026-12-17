@@ -67,21 +67,26 @@ public class RaceTests
         character.FailedChecks().Should().BeEmpty();
     }
 
-    // The human, the half-elf and the high elf learn one more language, standard or exotic: the rules leave the exotic
-    // ones to the GM, which no rule can ask. One the race has already is refused, and the player picks another.
+    // The human, the half-elf and the high elf learn one more language, a standard one. An exotic one needs the GM's
+    // permission: the table rule gives it. One the race has already is refused, and the player picks another.
     [TestCase("Human", "Human")]
     [TestCase("Half-Elf", "Half-Elf")]
     [TestCase("High Elf", "Elf")]
-    public void ExtraLanguageIsAnyOther(string race, string bringsCommon)
+    public void ExtraLanguageIsStandardOrExoticWithTheTableRule(string race, string bringsCommon)
     {
         var character = WithRace(race);
         var extra = character.ChoiceNamed("Extra Language");
         var languages = _rules.Options(extra).ToList();
-        languages.Should().HaveCount(16);
-        languages.Where(language => language.Groups.Contains("Exotic Language")).Should().HaveCount(8);
+        languages.Should().HaveCount(8).And.OnlyContain(language => language.Groups.Contains("Standard Language"));
 
         character.Invoking(c => c.Choose(extra, _rules.Layer("Common Language")))
             .Should().Throw<ArgumentException>().WithMessage($"'Common Language' already comes with {bringsCommon}.");
+        character.Invoking(c => c.Choose(extra, _rules.Layer("Sylvan Language")))
+            .Should().Throw<ArgumentException>().WithMessage($"{race} does not offer 'Sylvan Language' for Extra Language.");
+
+        character.Add(_rules.Layer("Exotic Languages Allowed"));
+        extra = character.ChoiceNamed("Extra Language");
+        _rules.Options(extra).Should().HaveCount(16, "the eight exotic languages too");
 
         character.Choose(extra, _rules.Layer("Sylvan Language"));
         character.DescriptionOf("Sylvan").Should().Be("You speak, read and write Sylvan.");

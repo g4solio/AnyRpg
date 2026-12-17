@@ -39,7 +39,8 @@ choose:
     from: Wizard Cantrip
   Extra Language:
     pick: 1
-    from: Language
+    # An exotic language only with the GM's permission: see Exotic Languages Allowed in languages.yml.
+    from: [Standard Language, Allowed Exotic Language]
 features:
   Elf Weapon Training: You are proficient with the longsword, shortsword, shortbow and longbow.
   Cantrip: You know one cantrip of your choice from the wizard spell list, and cast it with Intelligence. Its spell save DC is {HighElfSpellSaveDC} and its spell attack bonus is {HighElfSpellAttack}.
