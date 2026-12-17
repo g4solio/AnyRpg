@@ -198,6 +198,8 @@ public class DruidTests
         LandDruid(6).FeatureNames().Should().Contain("Land's Stride").And.NotContain("Nature's Ward");
         LandDruid(10).FeatureNames().Should().Contain("Nature's Ward").And.NotContain("Nature's Sanctuary");
         LandDruid(14).FeatureNames().Should().Contain("Nature's Sanctuary");
+        LandDruid(14).DescriptionOf("Nature's Sanctuary").Should().StartWith(
+            "When a beast or a plant creature attacks you, it first makes a Wisdom saving throw", "every one that attacks, not only the first");
     }
 
     // Land's Stride is the layer that Ranger 8 brings too: a druid of the land who is a ranger has it once.

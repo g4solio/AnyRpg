@@ -36,7 +36,7 @@ with:
 
   Druid 14:
     features:
-      Nature's Sanctuary: A beast or a plant creature that attacks you first makes a Wisdom saving throw against DC {DruidSpellSaveDC}. On a failure it picks another target, or the attack misses. On a success it is immune to this for 24 hours. It knows of the effect before it attacks.
+      Nature's Sanctuary: When a beast or a plant creature attacks you, it first makes a Wisdom saving throw against DC {DruidSpellSaveDC}. On a failure it picks another target, or the attack misses. On a success it is immune to this for 24 hours. It knows of the effect before it attacks.
 ---
 # The seven lands, as layers the choice of the circle offers. Each brings its circle spells,
 # two of each spell level from 2nd to 5th, at the druid level that gives the first slot of that spell level.

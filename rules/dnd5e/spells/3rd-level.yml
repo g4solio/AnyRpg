@@ -86,7 +86,7 @@ about:
   Components: V, S
   Duration: Concentration, up to 1 hour
 features:
-  Conjure Animals: Fey spirits in the shape of beasts appear in free spaces you can see in range, as you choose one beast of challenge rating 2 or lower, two of 1 or lower, four of 1/2 or lower or eight of 1/4 or lower. They count as fey, are friendly to you and your companions, take their turns together on their own initiative and obey your spoken orders at no cost to you, and without orders they only defend themselves. Each vanishes at 0 hit points or when the spell ends. A slot of 5th level or higher doubles their number, and one of 7th level or higher triples it.
+  Conjure Animals: Fey spirits in the shape of beasts appear in free spaces you can see in range, as you choose one beast of challenge rating 2 or lower, two of 1 or lower, four of 1/2 or lower or eight of 1/4 or lower. They count as fey, are friendly to you and your companions, take their turns together on their own initiative and obey your spoken orders at no cost to you, and without orders they only defend themselves. Each vanishes at 0 hit points or when the spell ends. A slot of 5th or 6th level doubles their number, one of 7th or 8th triples it, and one of 9th quadruples it.
 ---
 name: Counterspell
 groups: [3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]

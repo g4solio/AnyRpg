@@ -105,6 +105,20 @@ public class FighterTests
         fighter.Sheet["AC"].Should().Be(17, "16 chain mail + 1 Defense");
     }
 
+    // Protection holds while a shield is held, against an attacker the fighter can see.
+    [Test]
+    public void ProtectionNeedsAShieldAndAnAttackerYouCanSee()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var fighter = Fighter(1);
+        fighter.Choose(fighter.ChoiceNamed("Fighting Style"), rules.Layer("Protection Fighting Style"));
+
+        fighter.FeatureNames().Should().NotContain("Protection", "it holds only with a shield");
+
+        fighter.Add(rules.Layer("Shield"));
+        fighter.DescriptionOf("Protection").Should().Contain("when a creature you can see attacks a target other than you within 5 feet of you");
+    }
+
     // Great Weapon Fighting holds with a two-handed or versatile melee weapon held in two hands.
     [TestCase(true, "Greatsword")]
     [TestCase(true, "Longsword")]
