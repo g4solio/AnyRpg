@@ -82,7 +82,7 @@ public static class TestCharacters
         return character;
     }
 
-    /// <summary>Adds a weapon, or anything else held, to the character.</summary>
+    /// <summary>Adds the layer of this name to the character: a weapon, a race, a condition.</summary>
     public static Character With(this Character character, Rulebook rules, string layer)
     {
         character.Add(rules.Layer(layer));
