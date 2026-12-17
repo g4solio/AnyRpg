@@ -331,7 +331,7 @@ public class WeaponTests
     [TestCase("Improvised Weapon", "Improvised Weapon thrown", "+2 to hit, 1d4+2 damage.")]
     public void ImprovedDivineSmite(string weapon, string feature, string line)
     {
-        var paladin = Paladin(10).With(_rules, weapon);
+        var paladin = TestCharacters.Dnd5e("Paladin", 10, strength: 16, dexterity: 14).With(_rules, weapon);
         paladin.DescriptionOf(feature).Should().Be(line.Replace(" plus 1d8 radiant damage", ""), "it waits for Paladin 11");
 
         paladin.Add(_rules.Layer("Paladin 11"));
@@ -343,7 +343,7 @@ public class WeaponTests
     [TestCaseSource(nameof(Table))]
     public void ImprovedDivineSmiteOnEveryMeleeWeapon(Weapon weapon)
     {
-        var paladin = Paladin(11).With(_rules, weapon.Name);
+        var paladin = TestCharacters.Dnd5e("Paladin", 11, strength: 16, dexterity: 14).With(_rules, weapon.Name);
 
         paladin.Sheet.Features.Where(feature => feature.Source == weapon.Name && feature.Name.StartsWith(weapon.Name))
             .Should().NotBeEmpty()
@@ -354,7 +354,7 @@ public class WeaponTests
     [Test]
     public void ImprovedDivineSmiteOnTheBonusAttack()
     {
-        var paladin = Paladin(11).With(_rules, "Dagger").With(_rules, "Handaxe");
+        var paladin = TestCharacters.Dnd5e("Paladin", 11, strength: 16, dexterity: 14).With(_rules, "Dagger").With(_rules, "Handaxe");
 
         paladin.DescriptionOf("Handaxe as a bonus attack").Should().Be("+7 to hit, 1d6+0 slashing damage plus 1d8 radiant damage.");
         paladin.DescriptionOf("Handaxe thrown as a bonus attack").Should().Be("+7 to hit, 1d6+0 slashing damage plus 1d8 radiant damage.");
@@ -371,7 +371,7 @@ public class WeaponTests
     [TestCase(18, 14, true, "+6 to hit, 1d8+6 piercing damage.", null)]
     public void RagingWithAFinesseWeaponSaysWhatStrengthDoes(int strength, int dexterity, bool raging, string rapier, string? withStrength)
     {
-        var barbarian = Barbarian(strength, dexterity).With(_rules, "Rapier");
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 1, strength, dexterity).With(_rules, "Rapier");
         if (raging)
             barbarian.With(_rules, "Raging");
 
@@ -387,7 +387,8 @@ public class WeaponTests
     [TestCaseSource(nameof(Table))]
     public void RagingMonkSaysWhatEachWeaponDoesWithStrength(Weapon weapon)
     {
-        var monk = Barbarian(strength: 14, dexterity: 16).With(_rules, "Monk 1").With(_rules, weapon.Name).With(_rules, "Raging");
+        var monk = TestCharacters.Dnd5e("Barbarian", 1, strength: 14, dexterity: 16)
+            .With(_rules, "Monk 1").With(_rules, weapon.Name).With(_rules, "Raging");
         monk.Set("Wisdom", 13);
         var withStrength = !weapon.Ranged && (weapon.Finesse || weapon.MonkWeapon);
 
@@ -401,7 +402,8 @@ public class WeaponTests
     [Test]
     public void RagingMonkInArmorNeedsNoLineWithStrength()
     {
-        var monk = Barbarian(strength: 14, dexterity: 16).With(_rules, "Monk 1").With(_rules, "Quarterstaff").With(_rules, "Raging");
+        var monk = TestCharacters.Dnd5e("Barbarian", 1, strength: 14, dexterity: 16)
+            .With(_rules, "Monk 1").With(_rules, "Quarterstaff").With(_rules, "Raging");
         monk.Set("Wisdom", 13);
 
         monk.With(_rules, "Hide Armor");
@@ -415,7 +417,8 @@ public class WeaponTests
     [Test]
     public void RagingMonkFarMoreNimbleNeedsNoLineWithStrength()
     {
-        var monk = Barbarian(strength: 13, dexterity: 18).With(_rules, "Monk 1").With(_rules, "Quarterstaff").With(_rules, "Raging");
+        var monk = TestCharacters.Dnd5e("Barbarian", 1, strength: 13, dexterity: 18)
+            .With(_rules, "Monk 1").With(_rules, "Quarterstaff").With(_rules, "Raging");
         monk.Set("Wisdom", 13);
 
         monk.DescriptionOf("Quarterstaff").Should().Be("+6 to hit, 1d6+4 bludgeoning damage.");
@@ -558,24 +561,6 @@ public class WeaponTests
     private static string Twice(string die) =>
         die.Split('d') is [var count, var sides] ? $"{2 * int.Parse(count)}d{sides}" : die;
 
-    // A paladin of this level, Strength 16 (+3) and Dexterity 14 (+2).
-    private Character Paladin(int level)
-    {
-        var paladin = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Paladin").WithLevels(_rules, "Paladin", level);
-        paladin.Set("Strength", 16);
-        paladin.Set("Dexterity", 14);
-        return paladin;
-    }
-
-    // A barbarian of level 1.
-    private Character Barbarian(int strength, int dexterity)
-    {
-        var barbarian = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Barbarian").WithLevels(_rules, "Barbarian", 1);
-        barbarian.Set("Strength", strength);
-        barbarian.Set("Dexterity", dexterity);
-        return barbarian;
-    }
-
     // A human fighter of level 1 with this fighting style, or none.
     private Character Fighter(string? style, int strength, int dexterity)
     {
@@ -682,15 +667,5 @@ public class WeaponTests
         public override string ToString() => Name;
 
         private static string Signed(int number) => number < 0 ? $"{number}" : $"+{number}";
-    }
-}
-
-internal static class Wielding
-{
-    /// <summary>Adds a weapon, or anything else held, to the character.</summary>
-    public static Character With(this Character character, Rulebook rules, string layer)
-    {
-        character.Add(rules.Layer(layer));
-        return character;
     }
 }

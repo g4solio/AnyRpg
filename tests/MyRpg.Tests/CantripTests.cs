@@ -30,7 +30,7 @@ public class CantripTests
         "True Strike" })]
     public void ClassList(string className, string[] cantrips)
     {
-        var caster = Caster(className, 1);
+        var caster = TestCharacters.Dnd5e(className, 1);
 
         _rules.Options(caster.ChoiceNamed("Cantrips")).Select(option => option.Name).Should().BeEquivalentTo(cantrips);
     }
@@ -99,8 +99,8 @@ public class CantripTests
     [Test]
     public void PickedCantripsStayWhileALevelAsksForOneMore()
     {
-        var wizard = Caster("Wizard", 3);
-        wizard.Choose(wizard.ChoiceNamed("Cantrips"), Layers("Fire Bolt", "Light", "Mage Hand"));
+        var wizard = TestCharacters.Dnd5e("Wizard", 3);
+        wizard.Choose(wizard.ChoiceNamed("Cantrips"), _rules.Layers("Fire Bolt", "Light", "Mage Hand"));
         wizard.OpenChoices.Should().NotContain(choice => choice.Name == "Cantrips");
 
         wizard.Add(_rules.Layer("Wizard 4"));
@@ -108,14 +108,14 @@ public class CantripTests
         wizard.OpenChoices.Should().Contain(choice => choice.Name == "Cantrips", "a wizard of level 4 knows four");
         wizard.FeatureNames().Should().Contain(["Fire Bolt", "Light", "Mage Hand"], "the three stay until the next answer");
 
-        wizard.Choose(wizard.ChoiceNamed("Cantrips"), Layers("Fire Bolt", "Light", "Mage Hand", "Ray of Frost"));
+        wizard.Choose(wizard.ChoiceNamed("Cantrips"), _rules.Layers("Fire Bolt", "Light", "Mage Hand", "Ray of Frost"));
         wizard.OpenChoices.Should().NotContain(choice => choice.Name == "Cantrips");
     }
 
     [Test]
     public void CircleOfTheLandAsksForOneMore()
     {
-        var druid = Caster("Druid", 2);
+        var druid = TestCharacters.Dnd5e("Druid", 2);
 
         druid.Choose(druid.ChoiceNamed("Druid Circle"), _rules.Layer("Circle of the Land"));
 
@@ -170,11 +170,11 @@ public class CantripTests
             .Should().Equal("Acid Splash", "Chill Touch", "Eldritch Blast", "Fire Bolt", "Poison Spray", "Produce Flame",
                 "Ray of Frost", "Sacred Flame", "Shocking Grasp", "Vicious Mockery");
 
-        var wizard = Caster("Wizard", 1);
-        wizard.Choose(wizard.ChoiceNamed("Cantrips"), Layers("Light", "Mage Hand", "Message"));
+        var wizard = TestCharacters.Dnd5e("Wizard", 1);
+        wizard.Choose(wizard.ChoiceNamed("Cantrips"), _rules.Layers("Light", "Mage Hand", "Message"));
         wizard.Sheet.Defines("CantripDice").Should().BeFalse("none of the three deals damage");
 
-        wizard.Choose(wizard.ChoiceNamed("Cantrips"), Layers("Light", "Mage Hand", "Fire Bolt"));
+        wizard.Choose(wizard.ChoiceNamed("Cantrips"), _rules.Layers("Light", "Mage Hand", "Fire Bolt"));
         wizard.Sheet.Explain("CantripDice").Single().Source.Should().Be("Wizard 1: Fire Bolt: Cantrip Dice");
     }
 
@@ -211,21 +211,21 @@ public class CantripTests
     [Test]
     public void TieflingClericPicksAnotherCantripThanThaumaturgy()
     {
-        var cleric = Caster("Cleric", 1);
+        var cleric = TestCharacters.Dnd5e("Cleric", 1);
         cleric.Add(_rules.Layer("Tiefling"));
         var cantrips = cleric.ChoiceNamed("Cantrips");
 
-        cleric.Invoking(c => c.Choose(cantrips, Layers("Thaumaturgy", "Light", "Guidance")))
+        cleric.Invoking(c => c.Choose(cantrips, _rules.Layers("Thaumaturgy", "Light", "Guidance")))
             .Should().Throw<ArgumentException>().WithMessage("'Thaumaturgy' already comes with Tiefling.");
 
-        cleric.Choose(cantrips, Layers("Sacred Flame", "Light", "Guidance"));
+        cleric.Choose(cantrips, _rules.Layers("Sacred Flame", "Light", "Guidance"));
         cleric.OpenChoices.Should().NotContain(choice => choice.Name == "Cantrips");
     }
 
     [Test]
     public void PactOfTheTomeOffersEveryCantripOnce()
     {
-        var warlock = Caster("Warlock", 3);
+        var warlock = TestCharacters.Dnd5e("Warlock", 3);
         warlock.Choose(warlock.ChoiceNamed("Pact Boon"), _rules.Layer("Pact of the Tome"));
         var book = warlock.Choices.Single(choice => choice.Source == "Pact of the Tome");
 
@@ -235,47 +235,39 @@ public class CantripTests
             .OnlyHaveUniqueItems("Mending is on five lists, and is still one cantrip")
             .And.BeEquivalentTo(AllCantrips, "the lists of all the classes hold every cantrip");
 
-        warlock.Choose(book, Layers("Sacred Flame", "Druidcraft", "Vicious Mockery"));
+        warlock.Choose(book, _rules.Layers("Sacred Flame", "Druidcraft", "Vicious Mockery"));
         warlock.FeatureNames().Should().Contain(["Sacred Flame", "Druidcraft", "Vicious Mockery"]);
     }
 
     [Test]
     public void PactOfTheTomeCannotTakeACantripTheWarlockKnows()
     {
-        var warlock = Caster("Warlock", 3);
-        warlock.Choose(warlock.ChoiceNamed("Cantrips"), Layers("Eldritch Blast", "Mage Hand"));
+        var warlock = TestCharacters.Dnd5e("Warlock", 3);
+        warlock.Choose(warlock.ChoiceNamed("Cantrips"), _rules.Layers("Eldritch Blast", "Mage Hand"));
         warlock.Choose(warlock.ChoiceNamed("Pact Boon"), _rules.Layer("Pact of the Tome"));
         var book = warlock.Choices.Single(choice => choice.Source == "Pact of the Tome");
 
-        warlock.Invoking(w => w.Choose(book, Layers("Mage Hand", "Guidance", "Light")))
+        warlock.Invoking(w => w.Choose(book, _rules.Layers("Mage Hand", "Guidance", "Light")))
             .Should().Throw<ArgumentException>().WithMessage("'Mage Hand' is already picked for Cantrips of Warlock 1.");
     }
 
     [Test]
     public void CantripTakenForOneClassIsRefusedForAnother()
     {
-        var character = Caster("Wizard", 1).WithLevels(_rules, "Sorcerer", 1);
-        character.Choose(CantripsOf(character, "Wizard 1"), Layers("Fire Bolt", "Light", "Mage Hand"));
-        var sorcerer = CantripsOf(character, "Sorcerer 1");
+        var character = TestCharacters.Dnd5e("Wizard", 1).WithLevels(_rules, "Sorcerer", 1);
+        character.Choose(character.ChoiceNamed("Cantrips", "Wizard 1"), _rules.Layers("Fire Bolt", "Light", "Mage Hand"));
+        var sorcerer = character.ChoiceNamed("Cantrips", "Sorcerer 1");
 
-        character.Invoking(c => c.Choose(sorcerer, Layers("Fire Bolt", "Ray of Frost", "Shocking Grasp", "Acid Splash")))
+        character.Invoking(c => c.Choose(sorcerer, _rules.Layers("Fire Bolt", "Ray of Frost", "Shocking Grasp", "Acid Splash")))
             .Should().Throw<ArgumentException>().WithMessage("'Fire Bolt' is already picked for Cantrips of Wizard 1.");
 
-        character.Choose(sorcerer, Layers("Chill Touch", "Ray of Frost", "Shocking Grasp", "Acid Splash"));
+        character.Choose(sorcerer, _rules.Layers("Chill Touch", "Ray of Frost", "Shocking Grasp", "Acid Splash"));
         character.OpenChoices.Should().NotContain(choice => choice.Name == "Cantrips");
     }
 
-    private Character Caster(string className, int level) =>
-        new Character(_rules.Layer("Base")).WithFirstClass(_rules, className).WithLevels(_rules, className, level);
-
     private int CantripsAsked(string className, int level)
     {
-        var caster = Caster(className, level);
+        var caster = TestCharacters.Dnd5e(className, level);
         return caster.PicksAsked(caster.ChoiceNamed("Cantrips"));
     }
-
-    private static Choice CantripsOf(Character character, string level) =>
-        character.Choices.Single(choice => choice.Name == "Cantrips" && choice.Source == level);
-
-    private Layer[] Layers(params string[] names) => names.Select(_rules.Layer).ToArray();
 }

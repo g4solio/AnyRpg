@@ -8,7 +8,7 @@ public class FeatTests
     [Test]
     public void FeatTakesThePlaceOfTheWholeImprovement()
     {
-        var fighter = Fighter(4);
+        var fighter = TestCharacters.Dnd5e("Fighter", 4);
         fighter.Set("Strength", 13);
         var improvement = fighter.ChoiceNamed("Ability Score Improvement");
         _rules.Options(improvement).Select(option => option.Name)
@@ -26,7 +26,7 @@ public class FeatTests
     [TestCase(new[] { "Strength +1" }, "not Strength +1.")]
     public void AnswerThatIsNeitherTwoIncreasesNorOneFeatIsRefused(string[] picks, string given)
     {
-        var fighter = Fighter(4);
+        var fighter = TestCharacters.Dnd5e("Fighter", 4);
 
         fighter.Invoking(f => f.Choose(f.ChoiceNamed("Ability Score Improvement"), [.. picks.Select(_rules.Layer)]))
             .Should().Throw<ArgumentException>()
@@ -37,7 +37,7 @@ public class FeatTests
     [Test]
     public void GrapplerNeedsStrength13()
     {
-        var fighter = Fighter(4);
+        var fighter = TestCharacters.Dnd5e("Fighter", 4);
         fighter.Set("Strength", 12);
         fighter.Choose(fighter.ChoiceNamed("Ability Score Improvement"), _rules.Layer("Grappler"));
 
@@ -53,7 +53,7 @@ public class FeatTests
     [Test]
     public void TableCanPlayWithoutFeats()
     {
-        var fighter = Fighter(4).With(_rules, "No Feats");
+        var fighter = TestCharacters.Dnd5e("Fighter", 4).With(_rules, "No Feats");
         fighter.Set("Strength", 13);
         fighter.FailedChecks().Should().BeEmpty();
 
@@ -66,10 +66,10 @@ public class FeatTests
     [Test]
     public void FeatIsTakenOnce()
     {
-        var fighter = Fighter(6);
-        fighter.Choose(Improvement(fighter, "Fighter 4"), _rules.Layer("Grappler"));
+        var fighter = TestCharacters.Dnd5e("Fighter", 6);
+        fighter.Choose(fighter.ChoiceNamed("Ability Score Improvement", "Fighter 4"), _rules.Layer("Grappler"));
 
-        fighter.Invoking(f => f.Choose(Improvement(f, "Fighter 6"), _rules.Layer("Grappler")))
+        fighter.Invoking(f => f.Choose(f.ChoiceNamed("Ability Score Improvement", "Fighter 6"), _rules.Layer("Grappler")))
             .Should().Throw<ArgumentException>()
             .WithMessage("'Grappler' is already picked for Ability Score Improvement of Fighter 4.");
     }
@@ -77,7 +77,7 @@ public class FeatTests
     [Test]
     public void FighterWithAFeatIsReadBackTheSame()
     {
-        var fighter = Fighter(4);
+        var fighter = TestCharacters.Dnd5e("Fighter", 4);
         fighter.Set("Strength", 15);
         fighter.Choose(fighter.ChoiceNamed("Ability Score Improvement"), _rules.Layer("Grappler"));
 
@@ -114,10 +114,4 @@ public class FeatTests
         character.Sheet.Features.Where(feature => feature.Name == "Ability Score Improvement")
             .Should().OnlyContain(feature => feature.Description.Contains("take a feat instead"));
     }
-
-    private Character Fighter(int level) =>
-        new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", level);
-
-    private static Choice Improvement(Character character, string level) =>
-        character.Choices.Single(choice => choice.Name == "Ability Score Improvement" && choice.Source == level);
 }

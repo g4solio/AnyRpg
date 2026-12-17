@@ -54,7 +54,7 @@ public class RangerTests
     {
         var rules = TestRulebook.Dnd5e();
         var ranger = Ranger(6);
-        var first = FavoredEnemyOf(ranger, "Ranger 1");
+        var first = ranger.ChoiceNamed("Favored Enemy", "Ranger 1");
         rules.Options(first).Select(enemy => enemy.Name).Should().BeEquivalentTo(
             new[] { "Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemental", "Fey", "Fiend", "Giant",
                 "Humanoid", "Monstrosity", "Ooze", "Plant", "Undead" }.Select(kind => $"{kind} Favored Enemy"));
@@ -62,7 +62,7 @@ public class RangerTests
         ranger.Choose(first, rules.Layer("Undead Favored Enemy"));
 
         ranger.DescriptionOf("Undead").Should().StartWith("Your favored enemies include the undead");
-        ranger.Invoking(r => r.Choose(FavoredEnemyOf(r, "Ranger 6"), rules.Layer("Undead Favored Enemy")))
+        ranger.Invoking(r => r.Choose(r.ChoiceNamed("Favored Enemy", "Ranger 6"), rules.Layer("Undead Favored Enemy")))
             .Should().Throw<ArgumentException>().WithMessage("'Undead Favored Enemy' is already picked for Favored Enemy of Ranger 1.");
     }
 
@@ -73,8 +73,8 @@ public class RangerTests
         var rules = TestRulebook.Dnd5e();
         var ranger = Ranger(6);
 
-        ranger.Choose(FavoredEnemyOf(ranger, "Ranger 1"), rules.Layer("Humanoid Favored Enemy"));
-        ranger.Choose(FavoredEnemyOf(ranger, "Ranger 6"), rules.Layer("Humanoid Favored Enemy"));
+        ranger.Choose(ranger.ChoiceNamed("Favored Enemy", "Ranger 1"), rules.Layer("Humanoid Favored Enemy"));
+        ranger.Choose(ranger.ChoiceNamed("Favored Enemy", "Ranger 6"), rules.Layer("Humanoid Favored Enemy"));
 
         ranger.FeatureNames().Count(name => name == "Humanoids").Should().Be(2);
         ranger.OpenChoices.Should().NotContain(choice => choice.Name == "Favored Enemy");
@@ -130,9 +130,9 @@ public class RangerTests
         var rules = TestRulebook.Dnd5e();
         var ranger = Ranger(14);
 
-        ranger.Choose(FavoredEnemyOf(ranger, "Ranger 1"), rules.Layer("Humanoid Favored Enemy"));
-        ranger.Choose(FavoredEnemyOf(ranger, "Ranger 6"), rules.Layer("Humanoid Favored Enemy"));
-        ranger.Choose(FavoredEnemyOf(ranger, "Ranger 14"), rules.Layer("Ooze Favored Enemy"));
+        ranger.Choose(ranger.ChoiceNamed("Favored Enemy", "Ranger 1"), rules.Layer("Humanoid Favored Enemy"));
+        ranger.Choose(ranger.ChoiceNamed("Favored Enemy", "Ranger 6"), rules.Layer("Humanoid Favored Enemy"));
+        ranger.Choose(ranger.ChoiceNamed("Favored Enemy", "Ranger 14"), rules.Layer("Ooze Favored Enemy"));
 
         ranger.Choices.Where(choice => choice.Name == "Favored Enemy Language").Select(choice => choice.Source).Should().Equal("Ranger 1");
         ranger.PicksAsked(ranger.ChoiceNamed("Favored Enemy Language")).Should().Be(2);
@@ -347,20 +347,12 @@ public class RangerTests
         Ranger(3).Choices.Should().NotContain(choice => choice.Name == "Hunter's Prey");
     }
 
-    private static Character Ranger(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Ranger").WithLevels(rules, "Ranger", level);
-    }
-
-    // The choice of a favored enemy that this level of the Ranger asks.
-    private static Choice FavoredEnemyOf(Character ranger, string level) =>
-        ranger.Choices.Single(choice => choice.Name == "Favored Enemy" && choice.Source == level);
-
     private static Character Hunter(int level)
     {
         var ranger = Ranger(level);
         ranger.Choose(ranger.ChoiceNamed("Ranger Archetype"), TestRulebook.Dnd5e().Layer("Hunter"));
         return ranger;
     }
+
+    private static Character Ranger(int level) => TestCharacters.Dnd5e("Ranger", level);
 }

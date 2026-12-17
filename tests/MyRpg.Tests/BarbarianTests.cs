@@ -225,16 +225,12 @@ public class BarbarianTests
         Berserker(9).Sheet.Defines("IntimidatingPresenceDC").Should().BeFalse("it waits for Barbarian 10");
     }
 
-    private static Character Barbarian(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Barbarian").WithLevels(rules, "Barbarian", level);
-    }
-
     private static Character Berserker(int level)
     {
         var barbarian = Barbarian(level);
         barbarian.Choose(barbarian.ChoiceNamed("Primal Path"), TestRulebook.Dnd5e().Layer("Path of the Berserker"));
         return barbarian;
     }
+
+    private static Character Barbarian(int level) => TestCharacters.Dnd5e("Barbarian", level);
 }

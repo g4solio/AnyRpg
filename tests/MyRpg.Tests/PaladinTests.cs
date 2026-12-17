@@ -315,16 +315,12 @@ public class PaladinTests
         DevotionPaladin(3).Sheet.About["Oath of Devotion"].Keys.Should().Equal("Honesty", "Courage", "Compassion", "Honor", "Duty");
     }
 
-    private static Character Paladin(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Paladin").WithLevels(rules, "Paladin", level);
-    }
-
     private static Character DevotionPaladin(int level)
     {
         var paladin = Paladin(level);
         paladin.Choose(paladin.ChoiceNamed("Sacred Oath"), TestRulebook.Dnd5e().Layer("Oath of Devotion"));
         return paladin;
     }
+
+    private static Character Paladin(int level) => TestCharacters.Dnd5e("Paladin", level);
 }

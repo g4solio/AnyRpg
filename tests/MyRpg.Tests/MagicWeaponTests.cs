@@ -271,8 +271,8 @@ public class MagicWeaponTests
         paladin.Set("Strength", 16);
         paladin.Set("DefenderToAC", 1);
         paladin.With(_rules, "Holy Avenger").With(_rules, "Defender");
-        paladin.Choose(SwordOf(paladin, "Holy Avenger"), _rules.Layer("Longsword"));
-        paladin.Choose(SwordOf(paladin, "Defender"), _rules.Layer("Shortsword"));
+        paladin.Choose(paladin.ChoiceNamed("Sword", "Holy Avenger"), _rules.Layer("Longsword"));
+        paladin.Choose(paladin.ChoiceNamed("Sword", "Defender"), _rules.Layer("Shortsword"));
 
         var text = CharacterFile.Write(paladin);
         var copy = CharacterFile.Read(text, _rules);
@@ -283,16 +283,13 @@ public class MagicWeaponTests
             .Should().Equal(paladin.Sheet.Features.Select(feature => $"{feature.Name}: {feature.Description}"));
     }
 
-    private static Choice SwordOf(Character character, string item) =>
-        character.Choices.Single(choice => choice.Name == "Sword" && choice.Source == item);
-
     // What the choice of the item offers.
     private IEnumerable<string> Offered(string item, string choice) =>
         _rules.Options(_rules.Layer(item).Choices.Single(asked => asked.Name == choice)).Select(layer => layer.Name);
 
     private Character Fighter(int strength)
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Set("Strength", strength);
         return fighter;
     }

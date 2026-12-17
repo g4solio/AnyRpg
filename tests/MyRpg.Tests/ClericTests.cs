@@ -199,16 +199,12 @@ public class ClericTests
         LifeCleric(14).DescriptionOf("Divine Strike").Should().Contain("deals 2d8 more");
     }
 
-    private static Character Cleric(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Cleric").WithLevels(rules, "Cleric", level);
-    }
-
     private static Character LifeCleric(int level)
     {
         var cleric = Cleric(level);
         cleric.Choose(cleric.ChoiceNamed("Divine Domain"), TestRulebook.Dnd5e().Layer("Life Domain"));
         return cleric;
     }
+
+    private static Character Cleric(int level) => TestCharacters.Dnd5e("Cleric", level);
 }

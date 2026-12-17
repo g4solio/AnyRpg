@@ -4,15 +4,13 @@ namespace MyRpg.Tests;
 /// the passive scores, what Strength carries, how far a character jumps and climbs, and how long it lasts without air or food.</summary>
 public class AbilityTests
 {
-    private static readonly string[] Abilities = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"];
-
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
 
     // A check that uses no skill is the modifier alone: it never adds the proficiency bonus.
     [Test]
-    public void PlainCheckIsTheModifier([ValueSource(nameof(Abilities))] string ability)
+    public void PlainCheckIsTheModifier([ValueSource(typeof(TestCharacters), nameof(TestCharacters.Abilities))] string ability)
     {
-        var fighter = Character("Fighter", 5);
+        var fighter = TestCharacters.Dnd5e("Fighter", 5);
 
         fighter.Set(ability, 15);
 
@@ -22,9 +20,9 @@ public class AbilityTests
     // Jack of All Trades adds half the proficiency bonus, rounded down, to every plain check.
     // Bard 5: proficiency 3, half 1.
     [Test]
-    public void JackOfAllTradesAddsToEveryPlainCheck([ValueSource(nameof(Abilities))] string ability)
+    public void JackOfAllTradesAddsToEveryPlainCheck([ValueSource(typeof(TestCharacters), nameof(TestCharacters.Abilities))] string ability)
     {
-        var bard = Character("Bard", 5);
+        var bard = TestCharacters.Dnd5e("Bard", 5);
 
         bard.Set(ability, 15);
 
@@ -41,7 +39,7 @@ public class AbilityTests
     [TestCase("Charisma", 2)]
     public void RemarkableAthleteAddsToStrengthDexterityAndConstitution(string ability, int check)
     {
-        var champion = Character("Fighter", 7);
+        var champion = TestCharacters.Dnd5e("Fighter", 7);
         champion.Choose(champion.ChoiceNamed("Martial Archetype"), _rules.Layer("Champion"));
 
         champion.Set(ability, 15);
@@ -53,7 +51,7 @@ public class AbilityTests
     [Test]
     public void PassiveScores()
     {
-        var fighter = Character("Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Set("Wisdom", 12);
         fighter.Set("Intelligence", 14);
 
@@ -120,7 +118,4 @@ public class AbilityTests
         monster.FeatureNames().Should().NotContain(["Holding Breath", "Food and Water"]);
         monster.Sheet.Defines("LongJump").Should().BeFalse();
     }
-
-    private Character Character(string className, int level) =>
-        new Character(_rules.Layer("Base")).WithFirstClass(_rules, className).WithLevels(_rules, className, level);
 }

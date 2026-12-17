@@ -15,7 +15,7 @@ public class ConditionTests
     [Test]
     public void EachConditionSaysWhatItDoes([ValueSource(nameof(Conditions))] string condition)
     {
-        var dwarf = Dwarf().With(_rules, condition);
+        var dwarf = TestCharacters.DwarfFighter().With(_rules, condition);
 
         dwarf.FeatureNames().Should().Contain(condition);
         dwarf.FailedChecks().Should().BeEmpty();
@@ -40,7 +40,7 @@ public class ConditionTests
     [TestCase("Unconscious", 0)]
     public void SomeConditionsLeaveNoSpeed(string condition, int speed)
     {
-        Dwarf().With(_rules, condition).Sheet["Speed"].Should().Be(speed);
+        TestCharacters.DwarfFighter().With(_rules, condition).Sheet["Speed"].Should().Be(speed);
     }
 
     // A grappled or restrained creature cannot benefit from any bonus to its speed.
@@ -61,7 +61,7 @@ public class ConditionTests
     [Test]
     public void ConditionDoesNotStack([ValueSource(nameof(Conditions))] string condition)
     {
-        var dwarf = Dwarf().With(_rules, condition);
+        var dwarf = TestCharacters.DwarfFighter().With(_rules, condition);
 
         dwarf.Invoking(d => d.Add(_rules.Layer(condition))).Should().Throw<ArgumentException>()
             .WithMessage($"'{condition}' is already on the character, and it does not stack.");
@@ -83,14 +83,14 @@ public class ConditionTests
     [TestCase("Unconscious", true)]
     public void SomeConditionsBringIncapacitated(string condition, bool incapacitated)
     {
-        Dwarf().With(_rules, condition).FeatureNames().Contains("Incapacitated").Should().Be(incapacitated);
+        TestCharacters.DwarfFighter().With(_rules, condition).FeatureNames().Contains("Incapacitated").Should().Be(incapacitated);
     }
 
     // With two conditions that bring it, the character is incapacitated once, and stays so until both are gone.
     [Test]
     public void IncapacitatedUntilTheLastConditionThatBringsItEnds()
     {
-        var dwarf = Dwarf().With(_rules, "Stunned").With(_rules, "Paralyzed");
+        var dwarf = TestCharacters.DwarfFighter().With(_rules, "Stunned").With(_rules, "Paralyzed");
 
         dwarf.FeatureNames().Where(name => name == "Incapacitated").Should().ContainSingle();
 
@@ -105,7 +105,7 @@ public class ConditionTests
     [Test]
     public void ProneOutlastsUnconscious()
     {
-        var dwarf = Dwarf().With(_rules, "Unconscious").With(_rules, "Prone");
+        var dwarf = TestCharacters.DwarfFighter().With(_rules, "Unconscious").With(_rules, "Prone");
 
         dwarf.Remove(_rules.Layer("Unconscious"));
 
@@ -117,7 +117,7 @@ public class ConditionTests
     [Test]
     public void TheConditionEnds()
     {
-        var dwarf = Dwarf();
+        var dwarf = TestCharacters.DwarfFighter();
         var speed = dwarf.Sheet["Speed"];
 
         dwarf.Add(_rules.Layer("Grappled"));
@@ -153,7 +153,7 @@ public class ConditionTests
     [TestCase(3, true, -5)]
     public void DisadvantageOnChecksLowersThePassiveScoresBy5(int exhaustion, bool poisoned, int change)
     {
-        var dwarf = Dwarf();
+        var dwarf = TestCharacters.DwarfFighter();
         dwarf.Set("Wisdom", 12);
         dwarf.Set("Intelligence", 10);
         dwarf.Set("ExhaustionLevel", exhaustion);
@@ -200,7 +200,7 @@ public class ConditionTests
     [Test]
     public void ExhaustionTextsShowTheHalves()
     {
-        var dwarf = Dwarf();
+        var dwarf = TestCharacters.DwarfFighter();
         dwarf.Set("Constitution", 15);
 
         dwarf.Set("ExhaustionLevel", 4);
@@ -225,7 +225,7 @@ public class ConditionTests
                          "Hit Point Maximum Halved", "Speed 0", "Death" }, 0)]
     public void ExhaustionCountsEveryLevelUpToItsOwn(int level, string[] features, int speed)
     {
-        var dwarf = Dwarf();
+        var dwarf = TestCharacters.DwarfFighter();
 
         dwarf.Set("ExhaustionLevel", level);
 
@@ -237,7 +237,7 @@ public class ConditionTests
     [Test]
     public void ExhaustionHasSixLevels()
     {
-        var dwarf = Dwarf();
+        var dwarf = TestCharacters.DwarfFighter();
 
         dwarf.Set("ExhaustionLevel", 6);
         dwarf.FeatureNames().Should().Contain("Death");
@@ -251,18 +251,10 @@ public class ConditionTests
     [Test]
     public void InspirationDoesNotStack()
     {
-        var dwarf = Dwarf().With(_rules, "Inspiration");
+        var dwarf = TestCharacters.DwarfFighter().With(_rules, "Inspiration");
 
         dwarf.FeatureNames().Should().Contain("Inspiration");
         dwarf.Invoking(d => d.Add(_rules.Layer("Inspiration"))).Should().Throw<ArgumentException>()
             .WithMessage("'Inspiration' is already on the character, and it does not stack.");
-    }
-
-    // A dwarf fighter of level 1, at speed 25.
-    private Character Dwarf()
-    {
-        var dwarf = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
-        dwarf.Add(_rules.Layer("Dwarf"));
-        return dwarf;
     }
 }

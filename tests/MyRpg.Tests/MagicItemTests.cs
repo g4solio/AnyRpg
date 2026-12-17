@@ -230,7 +230,7 @@ public class MagicItemTests
         var without = Plain().Sheet;
         var with = Plain().With(_rules, "Stone of Good Luck").Sheet;
 
-        foreach (var check in Checks.Concat(Skills).Concat(Saves).Append("Initiative")
+        foreach (var check in Checks.Concat(TestCharacters.Skills).Concat(Saves).Append("Initiative")
                      .Concat(["PassivePerception", "PassiveInvestigation", "PassiveInsight"]))
             with[check].Should().Be(without[check] + 1, check);
     }
@@ -517,31 +517,22 @@ public class MagicItemTests
     private static readonly string[] Checks =
         ["StrengthCheck", "DexterityCheck", "ConstitutionCheck", "IntelligenceCheck", "WisdomCheck", "CharismaCheck"];
 
-    private static readonly string[] Skills =
-    [
-        "Acrobatics", "AnimalHandling", "Arcana", "Athletics", "Deception", "History", "Insight", "Intimidation",
-        "Investigation", "Medicine", "Nature", "Perception", "Performance", "Persuasion", "Religion", "SleightOfHand",
-        "Stealth", "Survival",
-    ];
-
     // A character of no class, every score 10.
     private Character Plain()
     {
         var character = new Character(_rules.Layer("Base"));
-        foreach (var score in Scores)
+        foreach (var score in TestCharacters.Abilities)
             character.Set(score, 10);
         return character;
     }
 
     private Character Wizard()
     {
-        var wizard = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Wizard").WithLevels(_rules, "Wizard", 1);
-        foreach (var score in Scores)
+        var wizard = TestCharacters.Dnd5e("Wizard", 1);
+        foreach (var score in TestCharacters.Abilities)
             wizard.Set(score, 10);
         return wizard;
     }
-
-    private static readonly string[] Scores = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"];
 
     public record Item(string Name, string Type, string Rarity, string Attunement)
     {

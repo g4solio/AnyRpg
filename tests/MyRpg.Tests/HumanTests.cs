@@ -2,19 +2,17 @@ namespace MyRpg.Tests;
 
 public class HumanTests
 {
-    private static readonly string[] Abilities = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"];
-
     [Test]
     public void Traits()
     {
         var rules = TestRulebook.Dnd5e();
         var human = new Character(rules.Layer("Base"));
-        foreach (var ability in Abilities)
+        foreach (var ability in TestCharacters.Abilities)
             human.Set(ability, 10);
 
         human.Add(rules.Layer("Human"));
 
-        Abilities.Select(ability => human.Sheet[ability]).Should().AllBeEquivalentTo(11, "10 + 1 to every ability");
+        TestCharacters.Abilities.Select(ability => human.Sheet[ability]).Should().AllBeEquivalentTo(11, "10 + 1 to every ability");
         human.Sheet["Speed"].Should().Be(30);
         human.Sheet["Darkvision"].Should().Be(0);
         human.OpenChoices.Select(choice => choice.Name)

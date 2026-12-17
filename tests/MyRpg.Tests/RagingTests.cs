@@ -12,7 +12,7 @@ public class RagingTests
     [TestCase(16, 5, 4)]
     public void RageAddsItsDamageToMeleeAttacksWithStrength(int level, int proficiency, int rageDamage)
     {
-        var barbarian = Barbarian(level, strength: 16, dexterity: 10).With(_rules, "Longsword").With(_rules, "Raging");
+        var barbarian = TestCharacters.Dnd5e("Barbarian", level, strength: 16, dexterity: 10).With(_rules, "Longsword").With(_rules, "Raging");
         var toHit = $"+{3 + proficiency} to hit";
 
         barbarian.DescriptionOf("Longsword").Should().Be($"{toHit}, 1d8+{3 + rageDamage} slashing damage.");
@@ -29,7 +29,7 @@ public class RagingTests
         [ValueSource(typeof(WeaponTests), nameof(WeaponTests.Table))] WeaponTests.Weapon weapon,
         [Values(18, 16, 14)] int strength)
     {
-        var barbarian = Barbarian(1, strength, dexterity: 16).With(_rules, weapon.Name).With(_rules, "Raging");
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 1, strength, dexterity: 16).With(_rules, weapon.Name).With(_rules, "Raging");
         var strengthMod = (strength - 10) / 2;
         var ability = weapon.Finesse ? Math.Max(strengthMod, 3) : weapon.Ranged ? 3 : strengthMod;
         var rage = !weapon.Ranged && (!weapon.Finesse || strengthMod >= 3) ? 2 : 0;
@@ -51,7 +51,7 @@ public class RagingTests
     [TestCase(18, 14, "Dart", "+6 to hit, 1d4+4 piercing damage.")]
     public void CheckedByHand(int strength, int dexterity, string weapon, string line)
     {
-        Barbarian(1, strength, dexterity).With(_rules, weapon).With(_rules, "Raging").DescriptionOf(weapon).Should().Be(line);
+        TestCharacters.Dnd5e("Barbarian", 1, strength, dexterity).With(_rules, weapon).With(_rules, "Raging").DescriptionOf(weapon).Should().Be(line);
     }
 
     // A barbarian who is a monk too: level 2, proficiency 2. With Martial Arts a monk weapon and the unarmed strike
@@ -66,7 +66,8 @@ public class RagingTests
     [TestCase(14, 16, "Hide Armor", "Unarmed Strike", "+4 to hit, 5 bludgeoning damage.")]
     public void MonkBarbarian(int strength, int dexterity, string? armor, string feature, string line)
     {
-        var monk = Barbarian(1, strength, dexterity).With(_rules, "Monk 1").With(_rules, "Quarterstaff").With(_rules, "Raging");
+        var monk = TestCharacters.Dnd5e("Barbarian", 1, strength, dexterity)
+            .With(_rules, "Monk 1").With(_rules, "Quarterstaff").With(_rules, "Raging");
         monk.Set("Wisdom", 13);
         if (armor != null)
             monk.Add(_rules.Layer(armor));
@@ -79,7 +80,7 @@ public class RagingTests
     [Test]
     public void DuelingAddsToo()
     {
-        var barbarian = Barbarian(1, strength: 16, dexterity: 10).With(_rules, "Fighter 1");
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 1, strength: 16, dexterity: 10).With(_rules, "Fighter 1");
         barbarian.Choose(barbarian.ChoiceNamed("Fighting Style"), _rules.Layer("Dueling Fighting Style"));
         barbarian.With(_rules, "Longsword").With(_rules, "Raging");
 
@@ -91,7 +92,7 @@ public class RagingTests
     [Test]
     public void SheetSaysWhatHoldsNow()
     {
-        var barbarian = Barbarian(9, strength: 16, dexterity: 10);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 9, strength: 16, dexterity: 10);
         barbarian.FeatureNames().Should().NotContain("Rage Damage", "the barbarian does not rage");
 
         barbarian.With(_rules, "Raging");
@@ -106,7 +107,7 @@ public class RagingTests
     [Test]
     public void HeavyArmorTakesTheBenefitsAway()
     {
-        var barbarian = Barbarian(1, strength: 16, dexterity: 10).With(_rules, "Longsword").With(_rules, "Raging");
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 1, strength: 16, dexterity: 10).With(_rules, "Longsword").With(_rules, "Raging");
 
         barbarian.Add(_rules.Layer("Chain Mail"));
 
@@ -127,7 +128,7 @@ public class RagingTests
     [Test]
     public void WhatHoldsOnlyInARageIsListedOnlyThen()
     {
-        var barbarian = Barbarian(11, strength: 16, dexterity: 10);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 11, strength: 16, dexterity: 10);
         barbarian.Choose(barbarian.ChoiceNamed("Primal Path"), _rules.Layer("Path of the Berserker"));
         barbarian.Sheet["Raging"].Should().Be(0);
         barbarian.FeatureNames().Should().NotContain(["Relentless Rage", "Mindless Rage"]);
@@ -139,7 +140,7 @@ public class RagingTests
         barbarian.Add(_rules.Layer("Chain Mail"));
         barbarian.FeatureNames().Should().Contain(["Relentless Rage", "Mindless Rage"]);
 
-        Barbarian(10, strength: 16, dexterity: 10).With(_rules, "Raging").FeatureNames()
+        TestCharacters.Dnd5e("Barbarian", 10, strength: 16, dexterity: 10).With(_rules, "Raging").FeatureNames()
             .Should().NotContain("Relentless Rage", "it comes at level 11");
     }
 
@@ -149,7 +150,7 @@ public class RagingTests
     [TestCase("Frightened", "Fear Suspended")]
     public void MindlessRageSuspendsCharmAndFear(string condition, string suspended)
     {
-        var berserker = Barbarian(6, strength: 16, dexterity: 10);
+        var berserker = TestCharacters.Dnd5e("Barbarian", 6, strength: 16, dexterity: 10);
         berserker.Choose(berserker.ChoiceNamed("Primal Path"), _rules.Layer("Path of the Berserker"));
         berserker.Add(_rules.Layer(condition));
         berserker.FeatureNames().Should().Contain(condition).And.NotContain(suspended);
@@ -167,7 +168,7 @@ public class RagingTests
     [Test]
     public void MindlessRageComesAtLevel6()
     {
-        var berserker = Barbarian(5, strength: 16, dexterity: 10);
+        var berserker = TestCharacters.Dnd5e("Barbarian", 5, strength: 16, dexterity: 10);
         berserker.Choose(berserker.ChoiceNamed("Primal Path"), _rules.Layer("Path of the Berserker"));
 
         berserker.With(_rules, "Charmed").With(_rules, "Raging").FeatureNames()
@@ -178,7 +179,7 @@ public class RagingTests
     [Test]
     public void FallingUnconsciousEndsTheRage()
     {
-        var barbarian = Barbarian(1, strength: 16, dexterity: 10).With(_rules, "Raging");
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 1, strength: 16, dexterity: 10).With(_rules, "Raging");
 
         barbarian.Add(_rules.Layer("Unconscious"));
         barbarian.Sheet["Unconscious"].Should().Be(1);
@@ -204,7 +205,7 @@ public class RagingTests
     [Test]
     public void TheRageEnds()
     {
-        var barbarian = Barbarian(1, strength: 16, dexterity: 14).With(_rules, "Rapier").With(_rules, "Greataxe");
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 1, strength: 16, dexterity: 14).With(_rules, "Rapier").With(_rules, "Greataxe");
         var before = Everything(barbarian.Sheet);
 
         barbarian.Add(_rules.Layer("Raging"));
@@ -217,15 +218,7 @@ public class RagingTests
     // Every value with its number, and every feature with its text.
     private static string[] Everything(Sheet sheet) =>
     [
-        .. sheet.Values.Select(value => $"{value} {sheet[value]}"),
+        .. sheet.Numbers(),
         .. sheet.Features.Select(feature => $"{feature.Name} ({feature.Source}): {feature.Description}"),
     ];
-
-    private Character Barbarian(int level, int strength, int dexterity)
-    {
-        var barbarian = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Barbarian").WithLevels(_rules, "Barbarian", level);
-        barbarian.Set("Strength", strength);
-        barbarian.Set("Dexterity", dexterity);
-        return barbarian;
-    }
 }

@@ -3,8 +3,6 @@ namespace MyRpg.Tests;
 /// <summary>What the D&amp;D 5e rules ask of a character.</summary>
 public class CheckTests
 {
-    private static readonly string[] Abilities = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"];
-
     private static readonly string[] Classes =
     [
         "Barbarian", "Bard", "Cleric", "Druid", "Fighter", "Monk",
@@ -27,7 +25,7 @@ public class CheckTests
 
     // Each score has a maximum of its own, 20 for every character until something raises it.
     [Test]
-    public void EveryAbilityScoreHasAMaximum([ValueSource(nameof(Abilities))] string ability)
+    public void EveryAbilityScoreHasAMaximum([ValueSource(typeof(TestCharacters), nameof(TestCharacters.Abilities))] string ability)
     {
         var rules = TestRulebook.Dnd5e();
         var character = new Character(rules.Layer("Base"));

@@ -214,10 +214,10 @@ public class WarlockTests
     {
         var rules = TestRulebook.Dnd5e();
         var warlock = Warlock(15);
-        warlock.Choose(warlock.ChoiceNamed("Cantrips"), Layers("Eldritch Blast", "Mage Hand", "Minor Illusion", "True Strike"));
+        warlock.Choose(warlock.ChoiceNamed("Cantrips"), rules.Layers("Eldritch Blast", "Mage Hand", "Minor Illusion", "True Strike"));
         warlock.Choose(warlock.ChoiceNamed("Pact Boon"), rules.Layer("Pact of the Chain"));
 
-        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), Layers("Agonizing Blast", "Chains of Carceri",
+        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layers("Agonizing Blast", "Chains of Carceri",
             "Voice of the Chain Master", "Witch Sight", "Minions of Chaos", "Dreadful Word", "Sign of Ill Omen"));
 
         warlock.FailedChecks().Should().BeEmpty();
@@ -226,11 +226,12 @@ public class WarlockTests
     [Test]
     public void AgonizingBlastAddsCharismaToEachBeam()
     {
+        var rules = TestRulebook.Dnd5e();
         var warlock = Warlock(2);
         warlock.Set("Charisma", 16);
-        warlock.Choose(warlock.ChoiceNamed("Cantrips"), Layers("Eldritch Blast", "Mage Hand"));
+        warlock.Choose(warlock.ChoiceNamed("Cantrips"), rules.Layers("Eldritch Blast", "Mage Hand"));
 
-        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), Layers("Agonizing Blast", "Repelling Blast"));
+        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layers("Agonizing Blast", "Repelling Blast"));
 
         warlock.DescriptionOf("Agonizing Blast").Should().Contain("deals 1d10+3 force damage", "3 Charisma");
         warlock.FailedChecks().Should().BeEmpty();
@@ -239,10 +240,11 @@ public class WarlockTests
     [Test]
     public void BeguilingInfluenceBringsDeceptionAndPersuasion()
     {
+        var rules = TestRulebook.Dnd5e();
         var warlock = Warlock(2);
-        warlock.Choose(warlock.ChoiceNamed("Skills"), Layers("Deception Proficiency", "Arcana Proficiency"));
+        warlock.Choose(warlock.ChoiceNamed("Skills"), rules.Layers("Deception Proficiency", "Arcana Proficiency"));
 
-        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), Layers("Beguiling Influence", "Devil's Sight"));
+        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layers("Beguiling Influence", "Devil's Sight"));
 
         warlock.Sheet["DeceptionProficiency"].Should().Be(1);
         warlock.Sheet["PersuasionProficiency"].Should().Be(1);
@@ -256,7 +258,7 @@ public class WarlockTests
         var rules = TestRulebook.Dnd5e();
         var warlock = Warlock(3);
         warlock.Choose(warlock.ChoiceNamed("Pact Boon"), rules.Layer("Pact of the Tome"));
-        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), Layers("Book of Ancient Secrets", "Eldritch Sight"));
+        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layers("Book of Ancient Secrets", "Eldritch Sight"));
         var rituals = warlock.ChoiceNamed("Rituals");
 
         rules.Options(rituals).Select(spell => spell.Name).Should().BeEquivalentTo(
@@ -264,7 +266,7 @@ public class WarlockTests
             "Identify", "Illusory Script", "Purify Food and Drink", "Speak with Animals", "Unseen Servant");
         rules.Options(rituals).Should().OnlyContain(spell => spell.About["Level"] == "1" && spell.About["School"].EndsWith("(ritual)"));
 
-        warlock.Choose(rituals, Layers("Find Familiar", "Identify"));
+        warlock.Choose(rituals, rules.Layers("Find Familiar", "Identify"));
 
         warlock.FeatureNames().Should().Contain(["Find Familiar", "Identify"]);
         warlock.PicksAsked(warlock.ChoiceNamed("Spells")).Should().Be(4, "the rituals are not among the spells the warlock knows");
@@ -274,9 +276,10 @@ public class WarlockTests
     [Test]
     public void LifedrinkerFollowsCharismaAndIsAtLeast1()
     {
+        var rules = TestRulebook.Dnd5e();
         var warlock = BladeWarlock(12);
         warlock.Set("Charisma", 18);
-        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), Layers("Lifedrinker", "Thirsting Blade",
+        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layers("Lifedrinker", "Thirsting Blade",
             "Devil's Sight", "Eldritch Sight", "Beast Speech", "Misty Visions"));
 
         warlock.DescriptionOf("Lifedrinker").Should().Contain("takes 4 more necrotic damage");
@@ -319,7 +322,7 @@ public class WarlockTests
     {
         var rules = TestRulebook.Dnd5e();
         var warlock = BladeWarlock(5);
-        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), Layers("Thirsting Blade", "Devil's Sight", "Eldritch Sight"));
+        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layers("Thirsting Blade", "Devil's Sight", "Eldritch Sight"));
 
         warlock.Sheet["Attacks"].Should().Be(1, "the pact weapon is not in hand");
 
@@ -403,12 +406,6 @@ public class WarlockTests
         weak.DescriptionOf("Dark One's Blessing").Should().Contain("you gain 1 temporary hit points", "at least 1");
     }
 
-    private static Character Warlock(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Warlock").WithLevels(rules, "Warlock", level);
-    }
-
     private static Character FiendWarlock(int level)
     {
         var warlock = Warlock(level);
@@ -423,5 +420,5 @@ public class WarlockTests
         return warlock;
     }
 
-    private static Layer[] Layers(params string[] names) => names.Select(TestRulebook.Dnd5e().Layer).ToArray();
+    private static Character Warlock(int level) => TestCharacters.Dnd5e("Warlock", level);
 }

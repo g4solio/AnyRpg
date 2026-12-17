@@ -39,7 +39,7 @@ public class AboutTests
     [Test]
     public void SheetGivesTheFactsOfALayerInTheOrderTheyAreWritten()
     {
-        var sheet = CharacterWith("Rope").Sheet;
+        var sheet = Book.CharacterWith("Rope").Sheet;
 
         sheet.About.Keys.Should().Equal("Rope");
         sheet.About["Rope"].Should().Equal(new Dictionary<string, string>
@@ -54,19 +54,19 @@ public class AboutTests
     [Test]
     public void FactNamedLikeAValueChangesNoNumber()
     {
-        CharacterWith("Rope").Sheet["Weight"].Should().Be(0);
+        Book.CharacterWith("Rope").Sheet["Weight"].Should().Be(0);
     }
 
     [Test]
     public void FactIsShownAsWrittenWithNoFormulaWorkedOut()
     {
-        CharacterWith("Coin").Sheet.About["Coin"]["Made of"].Should().Be("{Weight} grams of gold");
+        Book.CharacterWith("Coin").Sheet.About["Coin"]["Made of"].Should().Be("{Weight} grams of gold");
     }
 
     [Test]
     public void FactsLeaveTheSheetWithTheirLayer()
     {
-        var character = CharacterWith("Rope");
+        var character = Book.CharacterWith("Rope");
 
         character.Remove(Book.Layer("Rope"));
 
@@ -76,13 +76,13 @@ public class AboutTests
     [Test]
     public void LayerOnTheCharacterTwiceGivesItsFactsOnce()
     {
-        CharacterWith("Coin", "Rope", "Coin").Sheet.About.Keys.Should().Equal("Coin", "Rope");
+        Book.CharacterWith("Coin", "Rope", "Coin").Sheet.About.Keys.Should().Equal("Coin", "Rope");
     }
 
     [Test]
     public void LevelAndAPartHaveFactsToo()
     {
-        var about = CharacterWith("Smith 1", "Sailor", "Rope").Sheet.About;
+        var about = Book.CharacterWith("Smith 1", "Sailor", "Rope").Sheet.About;
 
         about["Smith 1"]["Guild"].Should().Be("The Anvil");
         about["Sailor with Rope"]["Knots"].Should().Be("Twelve");
@@ -96,14 +96,5 @@ public class AboutTests
         var reading = () => Rulebook.Parse($"name: Rope\n{about}");
 
         reading.Should().Throw<RuleFileException>().WithMessage(problem);
-    }
-
-    private static Character CharacterWith(params string[] layers)
-    {
-        var character = new Character(Book.Layer("Base"));
-        foreach (var layer in layers)
-            character.Add(Book.Layer(layer));
-
-        return character;
     }
 }

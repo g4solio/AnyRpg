@@ -73,7 +73,7 @@ public class ConsoleProgramTests
 
         run.ExitCode.Should().Be(0);
         run.Errors.Should().BeEmpty();
-        Lines(run.Output).Should().Equal(Lines("""
+        run.Output.Lines().Should().Equal("""
             About
               Name  Odo
               Post  The north gate
@@ -96,7 +96,7 @@ public class ConsoleProgramTests
 
             Checks that fail
               Strength is at most 20 (Base)
-            """));
+            """.Lines());
     }
 
     [Test]
@@ -113,13 +113,13 @@ public class ConsoleProgramTests
                   - Smith
             """));
 
-        Lines(run.Output).Should().Equal(Lines("""
+        run.Output.Lines().Should().Equal("""
             Values
               Strength     14
               StrengthMod  2
               Armor        12
               Speed        30
-            """));
+            """.Lines());
     }
 
     [Test]
@@ -135,13 +135,13 @@ public class ConsoleProgramTests
               Post: The north gate
             """));
 
-        Lines(run.Output).Should().StartWith(Lines("""
+        run.Output.Lines().Should().StartWith("""
             About
               Name   Odo
               Story  Born in the hills.
                      Left at sixteen.
               Post   The north gate
-            """), "the line end a text written with | ends with prints no empty line");
+            """.Lines(), "the line end a text written with | ends with prints no empty line");
     }
 
     [Test]
@@ -162,14 +162,14 @@ public class ConsoleProgramTests
               - Horn
             """));
 
-        Lines(run.Output).Should().ContainInConsecutiveOrder(Lines("""
+        run.Output.Lines().Should().ContainInConsecutiveOrder("""
             Features
               Call (Horn)
                 Blow it, and the guards come.
                 Once a day.
               Rally (Horn)
                 Friends near you stand fast.
-            """), "the line end a text written with | ends with prints no empty line");
+            """.Lines(), "the line end a text written with | ends with prints no empty line");
     }
 
     [Test]
@@ -198,7 +198,7 @@ public class ConsoleProgramTests
               - Horn
             """));
 
-        Lines(run.Output).Should().ContainInConsecutiveOrder(Lines("""
+        run.Output.Lines().Should().ContainInConsecutiveOrder("""
             Features
               Call (Horn)
                 Made of  Bone
@@ -210,7 +210,7 @@ public class ConsoleProgramTests
               Rope
                 Weight  10 lb
 
-            """), "a layer with facts and no feature comes after the features");
+            """.Lines(), "a layer with facts and no feature comes after the features");
     }
 
     [Test]
@@ -225,12 +225,12 @@ public class ConsoleProgramTests
                 Left at sixteen.
             """));
 
-        Lines(run.Output).Should().StartWith(Lines("""
+        run.Output.Lines().Should().StartWith("""
             About
               Story  Born in the hills.
 
                      Left at sixteen.
-            """), "no line is printed with spaces at its end");
+            """.Lines(), "no line is printed with spaces at its end");
     }
 
     [Test]
@@ -263,7 +263,7 @@ public class ConsoleProgramTests
                 Callings: Scout
             """));
 
-        Lines(run.Output).Should().Contain("  Callings, for Base (now: Scout): pick 2 of");
+        run.Output.Lines().Should().Contain("  Callings, for Base (now: Scout): pick 2 of");
     }
 
     [Test]
@@ -275,14 +275,14 @@ public class ConsoleProgramTests
               - Squire
             """));
 
-        Lines(run.Output).Should().ContainInConsecutiveOrder(Lines("""
+        run.Output.Lines().Should().ContainInConsecutiveOrder("""
               Training, for Squire: pick 2 of
                 Scout
                 Smith
                 Rider
               or pick 1 of
                 Knight
-            """));
+            """.Lines());
     }
 
     [Test]
@@ -297,14 +297,14 @@ public class ConsoleProgramTests
                 Training: [Knight, Scout]
             """));
 
-        Lines(run.Output).Should().ContainInConsecutiveOrder(Lines("""
+        run.Output.Lines().Should().ContainInConsecutiveOrder("""
               Training, for Squire (now: Knight, Scout): pick 2 of
                 Scout
                 Smith
                 Rider
               or pick 1 of
                 Knight
-            """), "the picks are said once, on the first line");
+            """.Lines(), "the picks are said once, on the first line");
     }
 
     [Test]
@@ -313,7 +313,7 @@ public class ConsoleProgramTests
         var run = Run(_rules, CharacterFileWith(Guard), "Armor", "Speed");
 
         run.ExitCode.Should().Be(0);
-        Lines(run.Output).Should().Equal(Lines("""
+        run.Output.Lines().Should().Equal("""
             Armor 18
               Base    add 16  reads StrengthMod
               Shield  add 2
@@ -321,7 +321,7 @@ public class ConsoleProgramTests
             Speed 40
               Base   add 30
               Boots  at least 40
-            """));
+            """.Lines());
     }
 
     [Test]
@@ -340,7 +340,7 @@ public class ConsoleProgramTests
                   Strength: 15.5
                 """), "Strength");
 
-            Lines(run.Output).Should().StartWith("Strength 15.5", "a machine that writes 15,5 prints a point too");
+            run.Output.Lines().Should().StartWith("Strength 15.5", "a machine that writes 15,5 prints a point too");
         }
         finally
         {
@@ -355,7 +355,7 @@ public class ConsoleProgramTests
 
         run.ExitCode.Should().Be(1);
         run.Output.Should().BeEmpty("nothing is printed of a run that fails");
-        Lines(run.Errors).Should().Equal("The sheet has no value named 'Luck'.");
+        run.Errors.Lines().Should().Equal("The sheet has no value named 'Luck'.");
     }
 
     [Test]
@@ -369,7 +369,7 @@ public class ConsoleProgramTests
 
         run.ExitCode.Should().Be(1);
         run.Output.Should().BeEmpty();
-        Lines(run.Errors).Should().Equal("character.yml, line 3: 'Sheild' is no layer.");
+        run.Errors.Lines().Should().Equal("character.yml, line 3: 'Sheild' is no layer.");
     }
 
     [Test]
@@ -385,7 +385,7 @@ public class ConsoleProgramTests
 
         run.ExitCode.Should().Be(1);
         run.Output.Should().BeEmpty();
-        Lines(run.Errors).Should().Equal(
+        run.Errors.Lines().Should().Equal(
             "helmet.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.");
     }
 
@@ -409,7 +409,7 @@ public class ConsoleProgramTests
             """));
 
         run.ExitCode.Should().Be(1);
-        Lines(run.Errors).Should().Equal("Helmet (Armor: add Padding) reads 'Padding', which nothing defines.");
+        run.Errors.Lines().Should().Equal("Helmet (Armor: add Padding) reads 'Padding', which nothing defines.");
     }
 
     [Test]
@@ -428,7 +428,7 @@ public class ConsoleProgramTests
             """));
 
         run.ExitCode.Should().Be(1);
-        Lines(run.Errors).Should().ContainSingle("a mistake is never a stack trace").Which.Should().Contain("harden");
+        run.Errors.Lines().Should().ContainSingle("a mistake is never a stack trace").Which.Should().Contain("harden");
     }
 
     [Test]
@@ -437,7 +437,7 @@ public class ConsoleProgramTests
         var run = Run(_rules, Path.Combine(_folder.FullName, "nobody.yml"));
 
         run.ExitCode.Should().Be(1);
-        Lines(run.Errors).Should().ContainSingle().Which.Should().Contain("nobody.yml");
+        run.Errors.Lines().Should().ContainSingle().Which.Should().Contain("nobody.yml");
     }
 
     [Test]
@@ -446,7 +446,7 @@ public class ConsoleProgramTests
         var run = Run(Path.Combine(_folder.FullName, "nowhere"), CharacterFileWith(Guard));
 
         run.ExitCode.Should().Be(1);
-        Lines(run.Errors).Should().ContainSingle().Which.Should().Contain("nowhere");
+        run.Errors.Lines().Should().ContainSingle().Which.Should().Contain("nowhere");
     }
 
     [Test]
@@ -467,7 +467,7 @@ public class ConsoleProgramTests
         var run = Run(_rules);
 
         run.ExitCode.Should().Be(1);
-        Lines(run.Errors).Should().Equal("Usage: myrpg <rulebook folder> <character file> [value ...]");
+        run.Errors.Lines().Should().Equal("Usage: myrpg <rulebook folder> <character file> [value ...]");
     }
 
     [TestCase("")]
@@ -478,8 +478,8 @@ public class ConsoleProgramTests
         var noCharacter = Run(_rules, empty);
 
         noRulebook.ExitCode.Should().Be(1);
-        Lines(noRulebook.Errors).Should().Equal("Usage: myrpg <rulebook folder> <character file> [value ...]");
-        Lines(noCharacter.Errors).Should().Equal(Lines(noRulebook.Errors));
+        noRulebook.Errors.Lines().Should().Equal("Usage: myrpg <rulebook folder> <character file> [value ...]");
+        noCharacter.Errors.Lines().Should().Equal(noRulebook.Errors.Lines());
     }
 
     [Test]
@@ -492,10 +492,10 @@ public class ConsoleProgramTests
         var steps = Run(rules, fighter, "HP", "AC");
 
         sheet.Errors.Should().BeEmpty();
-        Lines(sheet.Output).Should().StartWith(["About", "  Name  Borin Flintbeard"])
+        sheet.Output.Lines().Should().StartWith(["About", "  Name  Borin Flintbeard"])
             .And.Contain("  Skills, for Fighter as first class: pick 2 of")
             .And.NotContain("Checks that fail");
-        Lines(steps.Output).Should().Contain(["HP 44", "AC 17"]);
+        steps.Output.Lines().Should().Contain(["HP 44", "AC 17"]);
     }
 
     private static (int ExitCode, string Output, string Errors) Run(params string[] args)
@@ -532,6 +532,4 @@ public class ConsoleProgramTests
         File.WriteAllText(file, yaml);
         return file;
     }
-
-    private static string[] Lines(string text) => text.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
 }

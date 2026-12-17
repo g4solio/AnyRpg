@@ -306,7 +306,7 @@ public class BardTests
     {
         var rules = TestRulebook.Dnd5e();
         var bard = Bard(17);
-        var secrets = MagicalSecretsOf(bard, 10);
+        var secrets = bard.ChoiceNamed("Magical Secrets", "Bard 10");
 
         bard.Invoking(b => b.Choose(secrets, rules.Layer("Fire Bolt"), rules.Layer("Disintegrate")))
             .Should().Throw<ArgumentException>().WithMessage("Bard 10 does not offer 'Disintegrate' for Magical Secrets.",
@@ -325,9 +325,9 @@ public class BardTests
         var rules = TestRulebook.Dnd5e();
         var bard = Bard(18);
 
-        bard.Invoking(b => b.Choose(MagicalSecretsOf(b, 14), rules.Layer("Wish"), rules.Layer("Disintegrate")))
+        bard.Invoking(b => b.Choose(b.ChoiceNamed("Magical Secrets", "Bard 14"), rules.Layer("Wish"), rules.Layer("Disintegrate")))
             .Should().Throw<ArgumentException>().WithMessage("Bard 14 does not offer 'Wish' for Magical Secrets.");
-        bard.Choose(MagicalSecretsOf(bard, 18), rules.Layer("Wish"), rules.Layer("Meteor Swarm"));
+        bard.Choose(bard.ChoiceNamed("Magical Secrets", "Bard 18"), rules.Layer("Wish"), rules.Layer("Meteor Swarm"));
 
         bard.FeatureNames().Should().Contain(["Wish", "Meteor Swarm"]);
     }
@@ -398,12 +398,6 @@ public class BardTests
         bard.DescriptionOf("Additional Magical Secrets").Should().Contain("of a level the Bard table gives you slots for when you learn it");
     }
 
-    private static Character Bard(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Bard").WithLevels(rules, "Bard", level);
-    }
-
     private static Character LoreBard(int level)
     {
         var bard = Bard(level);
@@ -411,6 +405,5 @@ public class BardTests
         return bard;
     }
 
-    private static Choice MagicalSecretsOf(Character bard, int level) =>
-        bard.Choices.Single(choice => choice.Name == "Magical Secrets" && choice.Source == $"Bard {level}");
+    private static Character Bard(int level) => TestCharacters.Dnd5e("Bard", level);
 }

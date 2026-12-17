@@ -209,16 +209,12 @@ public class WizardTests
         evoker.DescriptionOf("Empowered Evocation").Should().Contain("add 4 to");
     }
 
-    private static Character Wizard(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Wizard").WithLevels(rules, "Wizard", level);
-    }
-
     private static Character Evoker(int level)
     {
         var wizard = Wizard(level);
         wizard.Choose(wizard.ChoiceNamed("Arcane Tradition"), TestRulebook.Dnd5e().Layer("School of Evocation"));
         return wizard;
     }
+
+    private static Character Wizard(int level) => TestCharacters.Dnd5e("Wizard", level);
 }

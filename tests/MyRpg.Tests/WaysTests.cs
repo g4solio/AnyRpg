@@ -59,8 +59,8 @@ public class WaysTests
     [Test]
     public void EachWayAloneFits()
     {
-        var drilled = Character("Squire");
-        var gifted = Character("Squire");
+        var drilled = _rules.CharacterWith("Squire");
+        var gifted = _rules.CharacterWith("Squire");
 
         drilled.Choose(drilled.ChoiceNamed("Training"), Layer("Strength Drill"), Layer("Wits Drill"));
         gifted.Choose(gifted.ChoiceNamed("Training"), Layer("Tough"));
@@ -83,7 +83,7 @@ public class WaysTests
         "For Training, Squire asks for 2 of Drill or 1 of Talent, not an empty answer.")]
     public void AnswerThatFitsNoWayIsRefused(string[] picks, string problem)
     {
-        var squire = Character("Squire");
+        var squire = _rules.CharacterWith("Squire");
 
         squire.Invoking(s => s.Choose(s.ChoiceNamed("Training"), [.. picks.Select(Layer)]))
             .Should().Throw<ArgumentException>().WithMessage(problem);
@@ -124,7 +124,7 @@ public class WaysTests
     [Test]
     public void ChoiceOfOneWayKeepsItsMessage()
     {
-        var elf = Character("Elf");
+        var elf = _rules.CharacterWith("Elf");
 
         elf.Invoking(e => e.Choose(e.ChoiceNamed("Gift"), Layer("Tough"), Layer("Quick")))
             .Should().Throw<ArgumentException>().WithMessage("Elf asks for 1 Gift, not 2.");
@@ -133,7 +133,7 @@ public class WaysTests
     [Test]
     public void ChoiceOfOneWayTakesATalentAlone()
     {
-        var elf = Character("Elf");
+        var elf = _rules.CharacterWith("Elf");
 
         elf.Choose(elf.ChoiceNamed("Gift"), Layer("Tough"));
 
@@ -143,7 +143,7 @@ public class WaysTests
     [Test]
     public void AnswerCanChangeFromOneWayToTheOther()
     {
-        var squire = Character("Squire");
+        var squire = _rules.CharacterWith("Squire");
         var training = squire.ChoiceNamed("Training");
 
         squire.Choose(training, Layer("Strength Drill"), Layer("Strength Drill"));
@@ -177,8 +177,8 @@ public class WaysTests
     [Test]
     public void EveryWayFollowsTheSheetOnItsOwn()
     {
-        var drilled = Character("Squire");
-        var gifted = Character("Squire");
+        var drilled = _rules.CharacterWith("Squire");
+        var gifted = _rules.CharacterWith("Squire");
         drilled.Choose(drilled.ChoiceNamed("Training"), Layer("Strength Drill"), Layer("Wits Drill"));
         gifted.Choose(gifted.ChoiceNamed("Training"), Layer("Quick"));
 
@@ -236,13 +236,6 @@ public class WaysTests
             """);
 
         parsing.Should().Throw<RuleFileException>().WithMessage(problem);
-    }
-
-    private Character Character(string layer)
-    {
-        var character = new Character(_rules.Layer("Base"));
-        character.Add(_rules.Layer(layer));
-        return character;
     }
 
     private Layer Layer(string name) => _rules.Layer(name);

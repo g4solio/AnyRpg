@@ -366,14 +366,11 @@ public class MonkTests
     {
         var rules = TestRulebook.Dnd5e();
         Monk(6).FeatureNames().Should().NotContain("Evasion");
-        Monk(7).DescriptionOf("Evasion").Should().StartWith("When an effect lets you make a Dexterity saving throw to take half damage");
+        Monk(7).DescriptionOf("Evasion")
+            .Should().StartWith("When an effect lets you make a Dexterity saving throw to take half damage");
 
         Monk(7).WithLevels(rules, "Rogue", 7).FeatureNames().Should().ContainSingle(name => name == "Evasion");
     }
 
-    private static Character Monk(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Monk").WithLevels(rules, "Monk", level);
-    }
+    private static Character Monk(int level) => TestCharacters.Dnd5e("Monk", level);
 }

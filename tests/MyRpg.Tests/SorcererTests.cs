@@ -217,16 +217,12 @@ public class SorcererTests
             .And.NotContain("DC");
     }
 
-    private static Character Sorcerer(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Sorcerer").WithLevels(rules, "Sorcerer", level);
-    }
-
     private static Character DraconicSorcerer(int level)
     {
         var sorcerer = Sorcerer(level);
         sorcerer.Choose(sorcerer.ChoiceNamed("Sorcerous Origin"), TestRulebook.Dnd5e().Layer("Draconic Bloodline"));
         return sorcerer;
     }
+
+    private static Character Sorcerer(int level) => TestCharacters.Dnd5e("Sorcerer", level);
 }

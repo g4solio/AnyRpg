@@ -67,7 +67,7 @@ public class CharacterFileTests
         _priest.Add(_rules.Layer("Lantern"));
         _priest.Add(_rules.Layer("Lantern"));
 
-        Lines(CharacterFile.Write(_priest)).Should().Equal(Lines("""
+        CharacterFile.Write(_priest).Lines().Should().Equal("""
             base: Base
             about:
               Name: Brena
@@ -85,7 +85,7 @@ public class CharacterFileTests
                 Calling: Scout
               Scout:
                 Training: Stealth Training
-            """));
+            """.Lines());
     }
 
     [Test]
@@ -93,7 +93,7 @@ public class CharacterFileTests
     {
         var text = CharacterFile.Write(new Character(_rules.Layer("Base")));
 
-        Lines(text).Should().Equal("base: Base");
+        text.Lines().Should().Equal("base: Base");
         CharacterFile.Read(text, _rules).Sheet["Wisdom"].Should().Be(0);
     }
 
@@ -149,7 +149,7 @@ public class CharacterFileTests
 
         var copy = CharacterFile.Read(CharacterFile.Write(champion), rules);
 
-        Numbers(copy).Should().Equal(Numbers(champion));
+        copy.Sheet.Numbers().Should().Equal(champion.Sheet.Numbers());
         copy.FeatureNames().Should().Equal(champion.FeatureNames());
         Open(copy).Should().Equal(Open(champion)).And.Contain("Fighter 6: Ability Score Improvement");
     }
@@ -313,11 +313,6 @@ public class CharacterFileTests
         reading.Should().Throw<RuleFileException>()
             .WithMessage("character, line 6: Mirror cannot pick 'Mirror' for Reflection: it leads back to Mirror.");
     }
-
-    private static string[] Lines(string text) => text.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
-
-    private static Dictionary<string, double> Numbers(Character character) =>
-        character.Sheet.Values.ToDictionary(value => value, value => character.Sheet[value]);
 
     private static IEnumerable<string> Open(Character character) =>
         character.OpenChoices.Select(choice => $"{choice.Source}: {choice.Name}");

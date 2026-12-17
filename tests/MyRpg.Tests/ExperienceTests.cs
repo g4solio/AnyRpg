@@ -27,14 +27,14 @@ public class ExperienceTests
     [TestCase(20, 355000)]
     public void EachLevelNeedsItsExperience(int level, int experience)
     {
-        Fighter(level).Sheet["XPForLevel"].Should().Be(experience);
+        TestCharacters.Dnd5e("Fighter", level).Sheet["XPForLevel"].Should().Be(experience);
     }
 
     // The levels of two classes count together.
     [Test]
     public void TheLevelOfTheCharacterCounts()
     {
-        var character = Fighter(3).WithLevels(_rules, "Wizard", 2);
+        var character = TestCharacters.Dnd5e("Fighter", 3).WithLevels(_rules, "Wizard", 2);
 
         character.Sheet["XPForLevel"].Should().Be(6500, "level 5");
     }
@@ -43,7 +43,7 @@ public class ExperienceTests
     [Test]
     public void ExperienceIsCheckedOnlyWhereTheTablePlaysByIt()
     {
-        var fighter = Fighter(4);
+        var fighter = TestCharacters.Dnd5e("Fighter", 4);
         fighter.FailedChecks().Should().BeEmpty();
 
         fighter.Add(_rules.Layer("Levels by Experience"));
@@ -57,7 +57,7 @@ public class ExperienceTests
     [Test]
     public void TwentyLevelsAtMost()
     {
-        var character = Fighter(20);
+        var character = TestCharacters.Dnd5e("Fighter", 20);
         character.Set("Strength", 13);
         character.Set("Intelligence", 13);
         character.FailedChecks().Should().BeEmpty();
@@ -67,7 +67,4 @@ public class ExperienceTests
         character.Sheet["Level"].Should().Be(21);
         character.FailedChecks().Should().Equal("Base: A character has at most 20 levels");
     }
-
-    private Character Fighter(int level) =>
-        new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", level);
 }

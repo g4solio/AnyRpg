@@ -323,16 +323,12 @@ public class FighterTests
         Fighter(level).DescriptionOf(feature).Should().EndWith(text);
     }
 
-    private static Character Fighter(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", level);
-    }
-
     private static Character Champion(int level)
     {
         var fighter = Fighter(level);
         fighter.Choose(fighter.ChoiceNamed("Martial Archetype"), TestRulebook.Dnd5e().Layer("Champion"));
         return fighter;
     }
+
+    private static Character Fighter(int level) => TestCharacters.Dnd5e("Fighter", level);
 }

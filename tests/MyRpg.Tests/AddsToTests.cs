@@ -187,14 +187,7 @@ public class AddsToTests
         reading.Should().Throw<RuleFileException>().WithMessage(problem);
     }
 
-    private Character Priest(int level)
-    {
-        var priest = new Character(_rules.Layer("Base"));
-        for (var next = 1; next <= level; next++)
-            priest.Add(_rules.Layer($"Priest {next}"));
-
-        return priest;
-    }
+    private Character Priest(int level) => new Character(_rules.Layer("Base")).WithLevels(_rules, "Priest", level);
 
     private IEnumerable<string> Offered(Character priest) =>
         _rules.Options(priest.ChoiceNamed("Prayers")).Select(option => option.Name);

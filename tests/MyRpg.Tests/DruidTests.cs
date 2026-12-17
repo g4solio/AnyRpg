@@ -148,7 +148,8 @@ public class DruidTests
         ninth.Sheet["WildShapeHours"].Should().Be(4);
         ninth.DescriptionOf("Wild Shape").Should().Contain("rounded down (4).");
 
-        Druid(20).DescriptionOf("Wild Shape").Should().Contain("do it any number of times between", "Archdruid lifts the limit");
+        Druid(20).DescriptionOf("Wild Shape")
+            .Should().Contain("do it any number of times between", "Archdruid lifts the limit");
     }
 
     [Test]
@@ -304,12 +305,6 @@ public class DruidTests
         copy.FeatureNames().Should().Contain(["Acid Arrow", "Darkness", "Water Walk", "Stinking Cloud"]);
     }
 
-    private static Character Druid(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Druid").WithLevels(rules, "Druid", level);
-    }
-
     private static Character LandDruid(int level)
     {
         var druid = Druid(level);
@@ -323,4 +318,6 @@ public class DruidTests
         druid.Choose(druid.ChoiceNamed("Land"), TestRulebook.Dnd5e().Layer(land));
         return druid;
     }
+
+    private static Character Druid(int level) => TestCharacters.Dnd5e("Druid", level);
 }

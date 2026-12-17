@@ -27,7 +27,7 @@ public class CourierTests
     [Test]
     public void BaseLayerWorksOutTheSheet()
     {
-        Numbers(_courier).Should().Equal("Grit 3", "Wits 2", "Charm 4", "Stamina 16", "Load 5", "Pace 3");
+        _courier.Sheet.Numbers().Should().Equal("Grit 3", "Wits 2", "Charm 4", "Stamina 16", "Load 5", "Pace 3");
         Features(_courier).Should().BeEmpty();
         _courier.FailedChecks().Should().BeEmpty();
     }
@@ -38,7 +38,7 @@ public class CourierTests
     {
         _courier.Add(_rules.Layer("Hill Folk"));
 
-        Numbers(_courier).Should().Equal("Grit 4", "Wits 2", "Charm 4", "Stamina 18", "Load 6", "Pace 4");
+        _courier.Sheet.Numbers().Should().Equal("Grit 4", "Wits 2", "Charm 4", "Stamina 18", "Load 6", "Pace 4");
         Features(_courier).Should().Equal("Sure-Footed, from Hill Folk");
         Steps(_courier, "Grit").Should().Equal("Base: Add 0", "Player: Add 3", "Hill Folk: Add 1");
     }
@@ -56,7 +56,7 @@ public class CourierTests
         _courier.Choose(homeland, _rules.Layer("Hill Folk"));
 
         _courier.OpenChoices.Should().BeEmpty();
-        Numbers(_courier).Should().Equal("Grit 4", "Wits 2", "Charm 4", "Stamina 18", "Load 6", "Pace 4");
+        _courier.Sheet.Numbers().Should().Equal("Grit 4", "Wits 2", "Charm 4", "Stamina 18", "Load 6", "Pace 4");
         Features(_courier).Should().Equal("Sure-Footed, from Hill Folk");
         Steps(_courier, "Grit").Should().Equal(
             ["Base: Add 0", "Base: Hill Folk: Add 1", "Player: Add 3"],
@@ -68,7 +68,7 @@ public class CourierTests
     {
         _courier.Choose(_courier.ChoiceNamed("Homeland"), _rules.Layer("River Folk"));
 
-        Numbers(_courier).Should().Equal("Grit 3", "Wits 2", "Charm 5", "Stamina 16", "Load 5", "Pace 3");
+        _courier.Sheet.Numbers().Should().Equal("Grit 3", "Wits 2", "Charm 5", "Stamina 16", "Load 5", "Pace 3");
         Features(_courier).Should().Equal("Boatwise, from River Folk");
     }
 
@@ -79,7 +79,7 @@ public class CourierTests
         _courier.Choose(_courier.ChoiceNamed("Homeland"), _rules.Layer("Hill Folk"));
         _courier.Set("Grit", 5);
 
-        Numbers(_courier).Should().Equal(
+        _courier.Sheet.Numbers().Should().Equal(
             ["Grit 6", "Wits 2", "Charm 4", "Stamina 22", "Load 8", "Pace 4"],
             "the hills add 1 to the 5 typed in, and the sheet is worked out all the same");
         _courier.FailedChecks().Should().Equal("Base: Scores are at most 5");
@@ -94,13 +94,13 @@ public class CourierTests
 
         _courier.Add(_rules.Layer("Pack Mule"));
 
-        Numbers(_courier).Should().Equal("Grit 4", "Wits 2", "Charm 4", "Stamina 18", "Load 10", "Pace 2");
+        _courier.Sheet.Numbers().Should().Equal("Grit 4", "Wits 2", "Charm 4", "Stamina 18", "Load 10", "Pace 2");
         Features(_courier).Should().Equal("Sure-Footed, from Hill Folk", "Stubborn, from Pack Mule");
         Steps(_courier, "Pace").Should().Equal("Base: Add 3", "Base: Hill Folk: Add 1", "Pack Mule: AtMost 2");
 
         _courier.Remove(_rules.Layer("Pack Mule"));
 
-        Numbers(_courier).Should().Equal("Grit 4", "Wits 2", "Charm 4", "Stamina 18", "Load 6", "Pace 4");
+        _courier.Sheet.Numbers().Should().Equal("Grit 4", "Wits 2", "Charm 4", "Stamina 18", "Load 6", "Pace 4");
         Features(_courier).Should().Equal("Sure-Footed, from Hill Folk");
     }
 
@@ -156,7 +156,7 @@ public class CourierTests
         var text = CharacterFile.Write(_courier);
         var copy = CharacterFile.Read(text, _rules);
 
-        Lines(text).Should().Equal(Lines("""
+        text.Lines().Should().Equal("""
             base: Base
             values:
               Grit: 3
@@ -167,16 +167,12 @@ public class CourierTests
             picks:
               Base:
                 Homeland: Hill Folk
-            """));
-        Numbers(copy).Should().Equal("Grit 4", "Wits 2", "Charm 4", "Stamina 18", "Load 10", "Pace 2");
+            """.Lines());
+        copy.Sheet.Numbers().Should().Equal("Grit 4", "Wits 2", "Charm 4", "Stamina 18", "Load 10", "Pace 2");
         Features(copy).Should().Equal("Sure-Footed, from Hill Folk", "Stubborn, from Pack Mule");
         copy.OpenChoices.Should().BeEmpty();
         CharacterFile.Write(copy).Should().Be(text);
     }
-
-    // Each value of the sheet with its number, as myrpg lists it under Values: "Grit 3".
-    private static IEnumerable<string> Numbers(Character character) =>
-        character.Sheet.Values.Select(value => $"{value} {character.Sheet[value]}");
 
     private static IEnumerable<string> Features(Character character) =>
         character.Sheet.Features.Select(feature => $"{feature.Name}, from {feature.Source}");
@@ -184,8 +180,6 @@ public class CourierTests
     // Each step of a value, from Sheet.Explain: "Hill Folk: Add 1", which myrpg prints as "Hill Folk  add 1".
     private static IEnumerable<string> Steps(Character character, string value) =>
         character.Sheet.Explain(value).Select(step => $"{step.Source}: {step.Operation} {step.Amount}");
-
-    private static string[] Lines(string text) => text.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
 
     // The rules of a copy of the folder, with one line of one file written wrong.
     private static Rulebook CouriersWith(string file, string line, string mistake)
