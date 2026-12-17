@@ -139,8 +139,8 @@ public static class Program
         _ => operation.ToString(),
     };
 
-    // A number is printed the same on every machine: 1.5, with a point.
-    private static string Text(double number) => number.ToString(CultureInfo.InvariantCulture);
+    // A number is printed the same on every machine: 1.5, with a point. -0 is printed 0.
+    private static string Text(double number) => (number == 0 ? 0 : number).ToString(CultureInfo.InvariantCulture);
 
     // Lines up the rows of a table: every cell is as wide as the widest of its column.
     private static List<string> Columns(IEnumerable<string[]> rows)

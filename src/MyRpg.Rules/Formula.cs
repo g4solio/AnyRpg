@@ -58,8 +58,9 @@ public class Formula
 
     public bool IsTrue(SheetReader sheet) => WorkOut(sheet, Convert.ToBoolean);
 
-    /// <summary>What the formula gives, as a text shows it: a number, or a word the formula chose.</summary>
-    public string Text(SheetReader sheet) => WorkOut(sheet, (result, culture) => Convert.ToString(result, culture) ?? "");
+    /// <summary>What the formula gives, as a text shows it: a number, or a word the formula chose. -0 is written 0.</summary>
+    public string Text(SheetReader sheet) =>
+        WorkOut(sheet, (result, culture) => result is double number && number == 0 ? "0" : Convert.ToString(result, culture) ?? "");
 
     public override string ToString() => _text;
 
