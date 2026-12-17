@@ -1,10 +1,23 @@
 namespace MyRpg.Tests;
 
 /// <summary>What base.yml works out from the ability scores beyond their modifiers: the plain ability checks,
-/// the passive scores, what Strength carries, how far a character jumps and climbs, and how long it lasts without air or food.</summary>
+/// the passive scores, what Strength carries, how far a character jumps and climbs, and how long it lasts without air or food.
+/// Also the layers of abilities.yml, which raise a score by one.</summary>
 public class AbilityTests
 {
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
+
+    // What an ability score improvement offers: one point more in a score.
+    [Test]
+    public void AbilityIncreaseAddsOne([ValueSource(typeof(TestCharacters), nameof(TestCharacters.Abilities))] string ability)
+    {
+        var character = new Character(_rules.Layer("Base"));
+        character.Set(ability, 10);
+
+        character.Add(_rules.Layer($"{ability} +1"));
+
+        character.Sheet[ability].Should().Be(11);
+    }
 
     // A check that uses no skill is the modifier alone: it never adds the proficiency bonus.
     [Test]
@@ -92,10 +105,13 @@ public class AbilityTests
     // How long a character holds its breath: 1 + its Constitution modifier minutes, at least half a minute.
     // Then as many rounds as its modifier, at least 1. It lasts 3 + its modifier days without food, at least 1.
     // A Constitution of 14 holds 3 minutes and lasts 2 rounds, as the SRD says.
+    // 13 is the highest Constitution that lasts 1 round, and 7 the highest that lasts 1 day.
     [TestCase(14, "3 minutes", "2 rounds", "5 days")]
-    [TestCase(10, "1 minutes", "1 rounds", "3 days")]
-    [TestCase(8, "0.5 minutes", "1 rounds", "2 days")]
-    [TestCase(1, "0.5 minutes", "1 rounds", "1 days")]
+    [TestCase(13, "2 minutes", "1 round", "4 days")]
+    [TestCase(10, "1 minute", "1 round", "3 days")]
+    [TestCase(8, "0.5 minutes", "1 round", "2 days")]
+    [TestCase(7, "0.5 minutes", "1 round", "1 day")]
+    [TestCase(1, "0.5 minutes", "1 round", "1 day")]
     public void BreathFoodAndWaterFollowConstitution(int constitution, string breath, string outOfBreath, string withoutFood)
     {
         var character = new Character(_rules.Layer("Base"));

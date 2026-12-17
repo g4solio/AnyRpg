@@ -23,7 +23,7 @@ public class HumanTests
     public void OnePointCanReachTheNextModifier()
     {
         var rules = TestRulebook.Dnd5e();
-        var human = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
+        var human = TestCharacters.Dnd5e("Fighter", 1);
         human.Set("Constitution", 13);
 
         human.Sheet["HP"].Should().Be(11, "10 + 1 Constitution");

@@ -169,7 +169,7 @@ sheet:
   LandVehiclesProficiency: 0
 features:
   Carriage:
-    text: You add {LandVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {LandVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: LandVehiclesProficiency >= 1
 ---
 name: Cart
@@ -181,7 +181,7 @@ sheet:
   LandVehiclesProficiency: 0
 features:
   Cart:
-    text: You add {LandVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {LandVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: LandVehiclesProficiency >= 1
 ---
 name: Chariot
@@ -193,7 +193,7 @@ sheet:
   LandVehiclesProficiency: 0
 features:
   Chariot:
-    text: You add {LandVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {LandVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: LandVehiclesProficiency >= 1
 ---
 name: Sled
@@ -205,7 +205,7 @@ sheet:
   LandVehiclesProficiency: 0
 features:
   Sled:
-    text: You add {LandVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {LandVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: LandVehiclesProficiency >= 1
 ---
 name: Wagon
@@ -217,7 +217,7 @@ sheet:
   LandVehiclesProficiency: 0
 features:
   Wagon:
-    text: You add {LandVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {LandVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: LandVehiclesProficiency >= 1
 ---
 # Vehicles of water.
@@ -230,7 +230,7 @@ sheet:
   WaterVehiclesProficiency: 0
 features:
   Galley:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {WaterVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1
 ---
 name: Keelboat
@@ -243,7 +243,7 @@ sheet:
   WaterVehiclesProficiency: 0
 features:
   Keelboat:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {WaterVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1
 ---
 name: Longship
@@ -255,7 +255,7 @@ sheet:
   WaterVehiclesProficiency: 0
 features:
   Longship:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {WaterVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1
 ---
 name: Rowboat
@@ -269,7 +269,7 @@ sheet:
   WaterVehiclesProficiency: 0
 features:
   Rowboat:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {WaterVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1
 ---
 name: Sailing Ship
@@ -281,7 +281,7 @@ sheet:
   WaterVehiclesProficiency: 0
 features:
   Sailing Ship:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {WaterVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1
 ---
 name: Warship
@@ -293,5 +293,5 @@ sheet:
   WaterVehiclesProficiency: 0
 features:
   Warship:
-    text: You add {WaterVehiclesProficiency * Proficiency} to checks to handle it in rough conditions.
+    text: You add {WaterVehiclesProficiency * Proficiency + AbilityCheckBonus} to checks to handle it in rough conditions.
     if: WaterVehiclesProficiency >= 1

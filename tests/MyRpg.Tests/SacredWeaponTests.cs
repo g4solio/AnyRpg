@@ -99,7 +99,7 @@ public class SacredWeaponTests
     [Test]
     public void WhoHasNotSwornTheOathFailsACheck()
     {
-        var paladin = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Paladin").WithLevels(_rules, "Paladin", 3);
+        var paladin = TestCharacters.Dnd5e("Paladin", 3);
         paladin.Set("Strength", 16);
         paladin.Set("Charisma", 16);
         paladin.With(_rules, "Longsword").With(_rules, "Sacred Weapon");

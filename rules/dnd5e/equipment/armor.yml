@@ -5,7 +5,7 @@
 # so the best way that applies wins, and two armors worn by mistake count as the better one.
 # Each armor adds 1 to Armors, so the sheet lists such a mistake with the checks that fail: see equipment.yml.
 # An armor of metal raises WearingMetal, which a druid checks.
-# An armor that slows or hinders Stealth does neither while WearingMithral is 1: Mithral Armor raises it, in magic-items.yml.
+# A medium or heavy armor that slows or hinders Stealth does neither while WearingMithral is 1: Mithral Armor raises it, in magic-items.yml.
 # Such an armor starts it at 0 itself, since a monster wears armor and has no Equipment.
 #
 # Each says what it costs, what it weighs, and how long it takes to put on (don) and to take off (doff).

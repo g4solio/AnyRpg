@@ -53,8 +53,9 @@ features:
   Children of the Night:
     text: Once a day, while the sun is down, it calls 2d4 swarms of bats or rats, or 3d6 wolves outdoors. They come in 1d4 rounds, obey its spoken commands, and stay for 1 hour, until it dies, or until it sends them away as a bonus action.
     if: MistForm == 0
+  # The bat has no unarmed strike, legendary or not.
   Legendary Actions:
-    text: "3 a round, one at a time, at the end of another creature's turn: move up to its speed without provoking opportunity attacks; an unarmed strike; or a bite, which costs 2."
+    text: "3 a round, one at a time, at the end of another creature's turn: move up to its speed without provoking opportunity attacks; {if(BatForm == 0, 'an unarmed strike; ', '')}or a bite, which costs 2."
     if: MistForm == 0
 ---
 # The vampire as a Tiny bat. Only its size and its speeds change, and it cannot speak.

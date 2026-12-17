@@ -22,7 +22,7 @@ public class HitDiceTests
     [TestCase("Wizard", "3d6, one for each wizard level.")]
     public void EachClassHasDiceOfItsOwnSize(string className, string dice)
     {
-        var character = new Character(_rules.Layer("Base")).WithFirstClass(_rules, className).WithLevels(_rules, className, 3);
+        var character = TestCharacters.Dnd5e(className, 3);
 
         character.DescriptionOf($"{className} Hit Dice").Should().Be(dice);
         character.FailedChecks().Should().BeEmpty();

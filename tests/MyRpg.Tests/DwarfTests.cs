@@ -21,7 +21,7 @@ public class DwarfTests
     public void HillDwarf()
     {
         var rules = TestRulebook.Dnd5e();
-        var dwarf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 3);
+        var dwarf = TestCharacters.Dnd5e("Fighter", 3);
         dwarf.Set("Constitution", 14);
         dwarf.Set("Wisdom", 12);
         dwarf.Add(rules.Layer("Dwarf"));
@@ -41,7 +41,7 @@ public class DwarfTests
     public void ToolProficiencyIsOneOfThree()
     {
         var rules = TestRulebook.Dnd5e();
-        var dwarf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
+        var dwarf = TestCharacters.Dnd5e("Fighter", 1);
         dwarf.Add(rules.Layer("Dwarf"));
         var tool = dwarf.ChoiceNamed("Tool Proficiency");
         rules.Options(tool).Select(option => option.Name)
@@ -61,7 +61,7 @@ public class DwarfTests
     public void Stonecunning()
     {
         var rules = TestRulebook.Dnd5e();
-        var dwarf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
+        var dwarf = TestCharacters.Dnd5e("Fighter", 1);
         dwarf.Set("Intelligence", 12);
         dwarf.Add(rules.Layer("Dwarf"));
 
@@ -78,7 +78,7 @@ public class DwarfTests
     public void StonecunningTakesNoJackOfAllTrades()
     {
         var rules = TestRulebook.Dnd5e();
-        var dwarf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Bard").WithLevels(rules, "Bard", 2);
+        var dwarf = TestCharacters.Dnd5e("Bard", 2);
         dwarf.Set("Intelligence", 12);
         dwarf.Add(rules.Layer("Dwarf"));
 

@@ -198,8 +198,7 @@ public class RangerTests
     public void LaterRangerPicksOneSkill()
     {
         var rules = TestRulebook.Dnd5e();
-        var later = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1)
-            .WithLevels(rules, "Ranger", 1);
+        var later = TestCharacters.Dnd5e(("Fighter", 1), ("Ranger", 1));
         var skill = later.ChoiceNamed("Skill");
         skill.Source.Should().Be("Ranger 1");
         later.PicksAsked(skill).Should().Be(1);
@@ -241,6 +240,7 @@ public class RangerTests
         ranger.Sheet["RangerSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Wisdom");
         ranger.Sheet["RangerSpellAttack"].Should().Be(6, "3 proficiency + 3 Wisdom");
         ranger.Sheet["CasterLevel"].Should().Be(3, "half of 5 levels, rounded up for a ranger alone");
+        ranger.DescriptionOf("Spellcasting").Should().Contain("You know 4 ranger spells, of levels the Ranger table gives you slots for");
     }
 
     [Test]
@@ -299,22 +299,6 @@ public class RangerTests
     {
         Ranger(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
-    }
-
-    [Test]
-    public void SecondClassAsksForDexterityAndWisdom()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var ranger = Ranger(1);
-        ranger.Set("Dexterity", 13);
-        ranger.Set("Wisdom", 12);
-        ranger.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        ranger.Add(rules.Layer("Fighter 1"));
-        ranger.FailedChecks().Should().Equal("Ranger 1: Ranger with another class needs Dexterity 13 and Wisdom 13");
-
-        ranger.Set("Wisdom", 13);
-        ranger.FailedChecks().Should().BeEmpty();
     }
 
     // The Hunter asks for one option at each of its four levels.

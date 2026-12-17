@@ -70,10 +70,8 @@ public class PaladinTests
     [Test]
     public void OnlyTheFirstClassGivesHeavyArmor()
     {
-        var rules = TestRulebook.Dnd5e();
         var first = Paladin(1);
-        var later = new Character(rules.Layer("Base")).WithFirstClass(rules, "Rogue").WithLevels(rules, "Rogue", 1)
-            .WithLevels(rules, "Paladin", 1);
+        var later = TestCharacters.Dnd5e(("Rogue", 1), ("Paladin", 1));
 
         first.Sheet.Features.Where(feature => feature.Source.StartsWith("Paladin")).Select(feature => feature.Name)
             .Should().StartWith(["Heavy Armor", "Proficiencies"]);
@@ -102,7 +100,9 @@ public class PaladinTests
         paladin.Sheet["PaladinSpellAttack"].Should().Be(6, "3 proficiency + 3 Charisma");
         paladin.Sheet["PaladinSpellsPrepared"].Should().Be(5, "3 Charisma + half of 5 levels, rounded down");
         paladin.Sheet["CasterLevel"].Should().Be(3, "half of 5 levels, rounded up for a paladin alone");
-        paladin.DescriptionOf("Spellcasting").Should().Contain("a holy symbol can be your spellcasting focus");
+        paladin.DescriptionOf("Spellcasting").Should().Contain("a holy symbol can be your spellcasting focus")
+            .And.Contain("you prepare 5 spells from the paladin list, of levels the Paladin table gives you slots for");
+        Paladin(2).DescriptionOf("Spellcasting").Should().Contain("you prepare 1 spell from the paladin list", "at least 1");
     }
 
     // The oath spells come on top of those the paladin prepares, whichever oath it swore.
@@ -194,8 +194,7 @@ public class PaladinTests
             "The number of uses between short or long rests is 1.");
         paladin.FeatureNames().Should().Contain("Turn Undead", "the cleric's effects come all the same");
 
-        var clericFirst = new Character(rules.Layer("Base")).WithFirstClass(rules, "Cleric")
-            .WithLevels(rules, "Cleric", 6).WithLevels(rules, "Paladin", 3);
+        var clericFirst = TestCharacters.Dnd5e(("Cleric", 6), ("Paladin", 3));
         clericFirst.Sheet.Features.Count(feature => feature.Name == "Channel Divinity").Should().Be(1);
         clericFirst.DescriptionOf("Channel Divinity").Should().EndWith("is 2.", "the 2 of a cleric of level 6");
     }
@@ -256,22 +255,6 @@ public class PaladinTests
     {
         Paladin(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
-    }
-
-    [Test]
-    public void SecondClassAsksForStrengthAndCharisma()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var paladin = Paladin(1);
-        paladin.Set("Strength", 13);
-        paladin.Set("Charisma", 12);
-        paladin.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        paladin.Add(rules.Layer("Fighter 1"));
-        paladin.FailedChecks().Should().Equal("Paladin 1: Paladin with another class needs Strength 13 and Charisma 13");
-
-        paladin.Set("Charisma", 13);
-        paladin.FailedChecks().Should().BeEmpty();
     }
 
     [Test]

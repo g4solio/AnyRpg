@@ -96,12 +96,12 @@ levels:
 
   5:
     requires: Barbarian 4
+    # The layer the Fighter, the Monk, the Paladin and the Ranger bring too, in extra-attack.yml.
+    brings: Extra Attack
     sheet:
-      Attacks: { at_least: 2 }
       # Fast Movement.
       Speed: { add: 10, if: WearingHeavyArmor == 0 }
     features:
-      Extra Attack: You can attack twice when you take the Attack action.
       Fast Movement:
         text: Your speed increases by 10 feet while you are not wearing heavy armor.
         if: WearingHeavyArmor == 0

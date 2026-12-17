@@ -360,6 +360,17 @@ public class MonkTests
         monk.DescriptionOf("Quivering Palm").Should().Contain("which last 17 days").And.Contain("a DC 17 Constitution saving throw");
     }
 
+    // Timeless Body: from level 15 a monk needs neither food nor water, so the sheet no longer says what the base rules say of them.
+    [Test]
+    public void TimelessBodyTakesFoodAndWaterOffTheSheet()
+    {
+        Monk(14).FeatureNames().Should().Contain("Food and Water");
+
+        var monk = Monk(15);
+        monk.FeatureNames().Should().NotContain("Food and Water");
+        monk.DescriptionOf("Timeless Body").Should().Contain("You can still die of old age.");
+    }
+
     // Evasion is the layer that Rogue 7 brings and the Hunter can pick too: a monk who is a rogue has it once.
     [Test]
     public void EvasionIsTheLayerTheRogueBringsToo()

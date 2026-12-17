@@ -103,8 +103,7 @@ public class FeatTests
     [TestCase("Wizard")]
     public void EveryAbilityScoreImprovementOffersTwoIncreasesOrOneFeat(string className)
     {
-        var character = new Character(_rules.Layer("Base")).WithFirstClass(_rules, className)
-            .WithLevels(_rules, className, 20);
+        var character = TestCharacters.Dnd5e(className, 20);
         var improvements = character.Choices.Where(choice => choice.Name == "Ability Score Improvement").ToList();
 
         improvements.Should().NotBeEmpty();

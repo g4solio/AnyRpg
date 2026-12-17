@@ -26,7 +26,7 @@ public class HalfOrcTests
     public void SkillOfMenacingIsNotPickedAgainForAClass()
     {
         var rules = TestRulebook.Dnd5e();
-        var halfOrc = new Character(rules.Layer("Base")).WithFirstClass(rules, "Barbarian").WithLevels(rules, "Barbarian", 1);
+        var halfOrc = TestCharacters.Dnd5e("Barbarian", 1);
         halfOrc.Add(rules.Layer("Half-Orc"));
         var skills = halfOrc.ChoiceNamed("Skills");
 

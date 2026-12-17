@@ -1,0 +1,6 @@
+# Land's Stride of the System Reference Document 5.1, which the Ranger and the Circle of the Land both give.
+# Feature texts are short summaries, not the original wording.
+# Ranger 8 and the Circle of the Land with Druid 6 bring it, so a character who is both has it once.
+name: Land's Stride
+features:
+  Land's Stride: Nonmagical difficult terrain costs you no extra movement, and nonmagical plants neither slow nor hurt you. You have advantage on saving throws against plants that magic made or moves to hinder you.

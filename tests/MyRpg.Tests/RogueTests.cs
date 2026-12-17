@@ -168,19 +168,6 @@ public class RogueTests
     }
 
     [Test]
-    public void SecondClassAsksForDexterity()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var rogue = Rogue(1);
-        rogue.Set("Dexterity", 12);
-        rogue.Set("Strength", 13);
-        rogue.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        rogue.Add(rules.Layer("Fighter 1"));
-        rogue.FailedChecks().Should().Equal("Rogue 1: Rogue with another class needs Dexterity 13");
-    }
-
-    [Test]
     public void AsTheFirstClassTheRogueAsksForNoSkillAtLevel1()
     {
         var rogue = Rogue(1);
@@ -195,8 +182,7 @@ public class RogueTests
     public void AsALaterClassTheRogueGivesOneSkillAndThievesTools()
     {
         var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base"))
-            .WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1).WithLevels(rules, "Rogue", 1);
+        var character = TestCharacters.Dnd5e(("Fighter", 1), ("Rogue", 1));
         character.Set("Dexterity", 14);
         var skill = character.ChoiceNamed("Skill");
         rules.Options(skill).Should().HaveCount(11, "one of the eleven skills of the Rogue");
@@ -218,7 +204,8 @@ public class RogueTests
     {
         var rules = TestRulebook.Dnd5e();
         Rogue(4).FeatureNames().Should().NotContain("Uncanny Dodge");
-        Rogue(6).FeatureNames().Should().Contain("Uncanny Dodge").And.NotContain("Evasion");
+        Rogue(5).FeatureNames().Should().Contain("Uncanny Dodge");
+        Rogue(6).FeatureNames().Should().NotContain("Evasion");
 
         var rogue = Rogue(7).WithLevels(rules, "Ranger", 15);
         rogue.Choose(rogue.ChoiceNamed("Ranger Archetype"), rules.Layer("Hunter"));

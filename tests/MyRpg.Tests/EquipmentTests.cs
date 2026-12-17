@@ -219,7 +219,7 @@ public class EquipmentTests
         _rules.Layer(item).About["Cost"].Should().Be(cost);
     }
 
-    // The mounts table of the SRD 5.1: what each costs, its speed and its carrying capacity.
+    // The mounts table of the SRD 5.1: what each costs, its speed and its carrying capacity. Each counts as one mount.
     [TestCase("Camel", "50 gp", "50 feet", "480 lb")]
     [TestCase("Donkey", "8 gp", "40 feet", "420 lb")]
     [TestCase("Mule", "8 gp", "40 feet", "420 lb")]
@@ -235,6 +235,7 @@ public class EquipmentTests
         {
             ["Cost"] = cost, ["Speed"] = speed, ["Carrying Capacity"] = carryingCapacity,
         });
+        _rules.CharacterWith(mount).Sheet["Mounts"].Should().Be(1);
     }
 
     // The waterborne vehicles table of the SRD 5.1: what each costs, and its speed.
@@ -252,7 +253,7 @@ public class EquipmentTests
         about["Speed"].Should().Be(speed);
     }
 
-    // The lifestyle expenses table of the SRD 5.1: the price of a day.
+    // The lifestyle expenses table of the SRD 5.1: the price of a day. Each counts as one lifestyle.
     [TestCase("Wretched Lifestyle", "nothing")]
     [TestCase("Squalid Lifestyle", "1 sp a day")]
     [TestCase("Poor Lifestyle", "2 sp a day")]
@@ -263,6 +264,7 @@ public class EquipmentTests
     public void LifestyleCostsWhatTheTableSays(string lifestyle, string cost)
     {
         _rules.Layer(lifestyle).About["Cost"].Should().Be(cost);
+        _rules.CharacterWith(lifestyle).Sheet["Lifestyles"].Should().Be(1);
     }
 
     // Gear that attacks, lifts or breaks a door reads the sheet: Dexterity 16 (+3) and Strength 14 (+2).
@@ -367,7 +369,7 @@ public class EquipmentTests
     [Test]
     public void FighterOnAWarhorse()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Set("Dexterity", 14);
 
         fighter.With(_rules, "Warhorse");
@@ -391,18 +393,33 @@ public class EquipmentTests
         rider.FailedChecks().Should().Equal(failedChecks);
     }
 
-    // Proficiency with a kind of vehicle adds the proficiency bonus to control it.
-    [Test]
-    public void VehicleProficiency()
+    // Proficiency with a kind of vehicle adds the proficiency bonus to control each vehicle of that kind.
+    // Such a check is an ability check, so the stone of good luck adds its 1 too.
+    [TestCase("Carriage", "Land", "Water")]
+    [TestCase("Cart", "Land", "Water")]
+    [TestCase("Chariot", "Land", "Water")]
+    [TestCase("Sled", "Land", "Water")]
+    [TestCase("Wagon", "Land", "Water")]
+    [TestCase("Galley", "Water", "Land")]
+    [TestCase("Keelboat", "Water", "Land")]
+    [TestCase("Longship", "Water", "Land")]
+    [TestCase("Rowboat", "Water", "Land")]
+    [TestCase("Sailing Ship", "Water", "Land")]
+    [TestCase("Warship", "Water", "Land")]
+    public void VehicleProficiency(string vehicle, string kind, string otherKind)
     {
-        var driver = new Character(_rules.Layer("Base")).WithLevels(_rules, "Fighter", 1).With(_rules, "Cart").With(_rules, "Rowboat");
+        var driver = new Character(_rules.Layer("Base")).WithLevels(_rules, "Fighter", 1).With(_rules, vehicle);
 
-        driver.FeatureNames().Should().NotContain(["Cart", "Rowboat"]);
+        driver.FeatureNames().Should().NotContain(vehicle);
 
-        driver.With(_rules, "Land Vehicles Proficiency");
+        driver.With(_rules, $"{otherKind} Vehicles Proficiency");
+        driver.FeatureNames().Should().NotContain(vehicle);
 
-        driver.DescriptionOf("Cart").Should().StartWith("You add 2 to checks");
-        driver.FeatureNames().Should().NotContain("Rowboat");
+        driver.With(_rules, $"{kind} Vehicles Proficiency");
+        driver.DescriptionOf(vehicle).Should().StartWith("You add 2 to checks");
+
+        driver.With(_rules, "Stone of Good Luck");
+        driver.DescriptionOf(vehicle).Should().StartWith("You add 3 to checks");
     }
 
     [Test]

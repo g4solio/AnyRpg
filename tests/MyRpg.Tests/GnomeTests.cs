@@ -42,7 +42,7 @@ public class GnomeTests
     public void ArtificersLore()
     {
         var rules = TestRulebook.Dnd5e();
-        var gnome = new Character(rules.Layer("Base")).WithFirstClass(rules, "Wizard").WithLevels(rules, "Wizard", 1);
+        var gnome = TestCharacters.Dnd5e("Wizard", 1);
         gnome.Set("Intelligence", 14);
         gnome.Add(rules.Layer("Gnome"));
         gnome.Choose(gnome.ChoiceNamed("Subrace"), rules.Layer("Rock Gnome"));
@@ -60,7 +60,7 @@ public class GnomeTests
     public void ArtificersLoreTakesNoJackOfAllTrades()
     {
         var rules = TestRulebook.Dnd5e();
-        var gnome = new Character(rules.Layer("Base")).WithFirstClass(rules, "Bard").WithLevels(rules, "Bard", 2);
+        var gnome = TestCharacters.Dnd5e("Bard", 2);
         gnome.Set("Intelligence", 14);
         gnome.Add(rules.Layer("Gnome"));
         gnome.Choose(gnome.ChoiceNamed("Subrace"), rules.Layer("Rock Gnome"));

@@ -105,7 +105,7 @@ levels:
         from: Ranger Spell List
     features:
       Fighting Style: You adopt one style of fighting as your specialty.
-      Spellcasting: You cast ranger spells with Wisdom. Your spell save DC is {RangerSpellSaveDC} and your spell attack bonus is {RangerSpellAttack}. You know {RangerSpellsKnown} ranger spells, of levels you have spell slots for. When you gain a ranger level you can replace one spell you know with another of such a level.
+      Spellcasting: You cast ranger spells with Wisdom. Your spell save DC is {RangerSpellSaveDC} and your spell attack bonus is {RangerSpellAttack}. You know {RangerSpellsKnown} ranger spells, of levels the Ranger table gives you slots for. When you gain a ranger level you can replace one spell you know with another of such a level.
 
   3:
     requires: Ranger 2
@@ -132,13 +132,12 @@ levels:
 
   5:
     requires: Ranger 4
+    # The layer the Barbarian, the Fighter, the Monk and the Paladin bring too, in extra-attack.yml.
+    brings: Extra Attack
     sheet:
       RangerSpellsKnown: { at_least: 4 }
-      Attacks: { at_least: 2 }
     adds_to:
       Ranger Spell List: 2nd-Level Ranger Spell
-    features:
-      Extra Attack: You can attack twice when you take the Attack action.
 
   6:
     requires: Ranger 5
@@ -157,6 +156,8 @@ levels:
 
   8:
     requires: Ranger 7
+    # The layer the Circle of the Land brings too, in lands-stride.yml.
+    brings: Land's Stride
     choose:
       Ability Score Improvement:
         - pick: 2
@@ -165,7 +166,6 @@ levels:
           from: Feat
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
-      Land's Stride: Nonmagical difficult terrain costs you no extra movement, and nonmagical plants neither slow nor hurt you. You have advantage on saving throws against plants that magic made or moves to hinder you.
 
   9:
     requires: Ranger 8

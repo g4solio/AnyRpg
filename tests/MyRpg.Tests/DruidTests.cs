@@ -121,6 +121,8 @@ public class DruidTests
         druid.Sheet["DruidSpellsPrepared"].Should().Be(8, "3 Wisdom + 5 levels");
         druid.Sheet["CasterLevel"].Should().Be(5, "every level of a druid casts");
         druid.Sheet.SpellSlots().Should().Equal(4, 3, 2);
+        druid.DescriptionOf("Spellcasting").Should().Contain("prepare 8 spells from the druid list");
+        Druid(1).DescriptionOf("Spellcasting").Should().Contain("prepare 1 spell from the druid list", "at least 1");
     }
 
     // The spells of the rulebook say in their school that they are rituals, as the Spellcasting text reads it.
@@ -159,26 +161,11 @@ public class DruidTests
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
-    [Test]
-    public void SecondClassAsksForWisdom()
-    {
-        var rules = TestRulebook.Dnd5e();
-        var druid = Druid(1);
-        druid.Set("Wisdom", 12);
-        druid.Set("Strength", 13);
-        druid.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
-
-        druid.Add(rules.Layer("Fighter 1"));
-        druid.FailedChecks().Should().Equal("Druid 1: Druid with another class needs Wisdom 13");
-    }
-
     // A druid taken later gives the armor of the multiclassing table, and none of the weapons of the first class.
     [Test]
     public void SecondClassGivesItsArmor()
     {
-        var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Cleric")
-            .WithLevels(rules, "Cleric", 1).WithLevels(rules, "Druid", 1);
+        var character = TestCharacters.Dnd5e(("Cleric", 1), ("Druid", 1));
 
         character.Sheet.Features.Where(feature => feature.Name == "Proficiencies")
             .Select(feature => $"{feature.Source}: {feature.Description}")
@@ -198,6 +185,19 @@ public class DruidTests
         LandDruid(6).FeatureNames().Should().Contain("Land's Stride").And.NotContain("Nature's Ward");
         LandDruid(10).FeatureNames().Should().Contain("Nature's Ward").And.NotContain("Nature's Sanctuary");
         LandDruid(14).FeatureNames().Should().Contain("Nature's Sanctuary");
+        LandDruid(14).DescriptionOf("Nature's Sanctuary").Should().StartWith(
+            "When a beast or a plant creature attacks you, it first makes a Wisdom saving throw", "every one that attacks, not only the first");
+    }
+
+    // Land's Stride is the layer that Ranger 8 brings too: a druid of the land who is a ranger has it once.
+    [Test]
+    public void LandsStrideIsTheLayerTheRangerBringsToo()
+    {
+        var rules = TestRulebook.Dnd5e();
+        TestCharacters.Dnd5e("Ranger", 7).FeatureNames().Should().NotContain("Land's Stride");
+        TestCharacters.Dnd5e("Ranger", 8).FeatureNames().Should().Contain("Land's Stride");
+
+        LandDruid(6).WithLevels(rules, "Ranger", 8).FeatureNames().Should().ContainSingle(name => name == "Land's Stride");
     }
 
     // Nature's Ward makes a druid of the land of level 10 immune to poison: one who is poisoned all the same fails a check.

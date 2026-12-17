@@ -361,6 +361,14 @@ public class HigherLevelSpellTests
         wizard.DescriptionOf(spell).Should().Contain(text);
     }
 
+    // The SRD's Conjure Animals gives twice as many beasts with a slot of 5th level, three times with one of 7th, four times with one of 9th.
+    [Test]
+    public void ConjureAnimalsGivesFourTimesAsManyWithASlotOf9thLevel()
+    {
+        _rules.CharacterWith("Conjure Animals").DescriptionOf("Conjure Animals")
+            .Should().EndWith("A slot of 5th or 6th level doubles their number, one of 7th or 8th triples it, and one of 9th quadruples it.");
+    }
+
     [TestCase(2, 54)]
     [TestCase(3, 42)]
     [TestCase(4, 31)]
