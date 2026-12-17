@@ -1116,6 +1116,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A value that `counts` names twice | `Monk counts 'Level' twice.` |
 | A `pick` written as a number that is not whole, or is written with a point, like `2.0`, or is below 1 | `'pick' must be a whole number like 2, written without a point, starting from 1.` |
 | A choice written as an empty list of ways | `Mule asks for Load with no way to answer it.` |
+| A choice, or one of its ways, whose `from` is an empty list | `Mule asks for Load from an empty list.` |
 | Something next to `levels` that is not `name`, `counts` or `follows` | `next to 'levels' go only 'name', 'counts' and 'follows'; everything else goes inside a level.` |
 | `counts` or `follows` in a layer that has no `levels` | `'counts' goes only next to 'levels'.` or `'follows' goes only next to 'levels'.` |
 | `follows` and `counts` in one layer | `levels that follow a value count nothing: 'follows' and 'counts' do not go together.` |

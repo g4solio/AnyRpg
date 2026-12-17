@@ -213,6 +213,32 @@ public class WaysTests
             .WithMessage("rules, line 3: Squire asks for Training with no way to answer it.");
     }
 
+    // Nobody could ever answer it: the choice would stay open for good.
+    [TestCase("""
+        name: Squire
+        choose:
+          Training:
+            pick: 1
+            from: []
+        """, "rules, line 5: Squire asks for Training from an empty list.")]
+    [TestCase("""
+        name: Squire
+        choose:
+          Training:
+            - pick: 1
+              from: Knight
+            - pick: 1
+              from: []
+        ---
+        name: Knight
+        """, "rules, line 7: Squire asks for Training from an empty list.", Description = "in the second way")]
+    public void WayThatOffersAnEmptyListIsRefused(string rules, string problem)
+    {
+        var parsing = () => Rulebook.Parse(rules);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
     [TestCase("    - pick: 1\n      form: Talent", "rules, line 7: unknown key 'form'; expected one of: pick, from.")]
     [TestCase("    - from: Talent", "rules, line 6: 'pick' is missing.")]
     [TestCase("    - pick: 1\n      from: Talnet",

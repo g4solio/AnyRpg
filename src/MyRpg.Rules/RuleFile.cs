@@ -370,7 +370,11 @@ internal class RuleFile : YamlFile
     {
         var way = Mapping(node, Keywords.Pick, Keywords.From);
         var pick = Pick(Required(way, Keywords.Pick));
-        var from = Items(Required(way, Keywords.From)).ToList();
+        var offered = Required(way, Keywords.From);
+        var from = Items(offered).ToList();
+        if (from.Count == 0)
+            throw Problem(offered, $"{source} asks for {choice} from an empty list.");
+
         _options.AddRange(from.Select(option => (source, choice, option)));
 
         return new Way(pick, from.Select(Text).ToList());
