@@ -178,7 +178,7 @@ public class ArmorTests
     public void DruidWearsNoMetal(string armor, bool fails)
     {
         var rules = TestRulebook.Dnd5e();
-        var druid = new Character(rules.Layer("Base")).WithFirstClass(rules, "Druid").WithLevels(rules, "Druid", 1);
+        var druid = TestCharacters.Dnd5e("Druid", 1);
 
         druid.With(rules, armor);
 
@@ -190,7 +190,7 @@ public class ArmorTests
     public void DruidWearsNoMithral()
     {
         var rules = TestRulebook.Dnd5e();
-        var druid = new Character(rules.Layer("Base")).WithFirstClass(rules, "Druid").WithLevels(rules, "Druid", 1);
+        var druid = TestCharacters.Dnd5e("Druid", 1);
 
         druid.With(rules, "Mithral Armor");
         druid.Choose(druid.ChoiceNamed("Armor"), rules.Layer("Chain Shirt"));
@@ -280,8 +280,8 @@ public class ArmorTests
     public void WithoutProficiency(string armor)
     {
         var rules = TestRulebook.Dnd5e();
-        var wizard = new Character(rules.Layer("Base")).WithFirstClass(rules, "Wizard").WithLevels(rules, "Wizard", 1);
-        var fighter = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
+        var wizard = TestCharacters.Dnd5e("Wizard", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
 
         wizard.With(rules, armor).FeatureNames().Should().Contain("Without Proficiency");
         fighter.With(rules, armor).FeatureNames().Should().NotContain("Without Proficiency");

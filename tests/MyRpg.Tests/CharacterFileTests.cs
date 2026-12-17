@@ -134,7 +134,7 @@ public class CharacterFileTests
     public void ChampionReadBackHasTheSameSheet()
     {
         var rules = TestRulebook.Dnd5e();
-        var champion = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 10);
+        var champion = TestCharacters.Dnd5e("Fighter", 10);
         champion.Set("Strength", 16);
         champion.Set("Dexterity", 12);
         champion.Add(rules.Layer("Dwarf"));

@@ -70,10 +70,8 @@ public class PaladinTests
     [Test]
     public void OnlyTheFirstClassGivesHeavyArmor()
     {
-        var rules = TestRulebook.Dnd5e();
         var first = Paladin(1);
-        var later = new Character(rules.Layer("Base")).WithFirstClass(rules, "Rogue").WithLevels(rules, "Rogue", 1)
-            .WithLevels(rules, "Paladin", 1);
+        var later = TestCharacters.Dnd5e(("Rogue", 1), ("Paladin", 1));
 
         first.Sheet.Features.Where(feature => feature.Source.StartsWith("Paladin")).Select(feature => feature.Name)
             .Should().StartWith(["Heavy Armor", "Proficiencies"]);
@@ -196,8 +194,7 @@ public class PaladinTests
             "The number of uses between short or long rests is 1.");
         paladin.FeatureNames().Should().Contain("Turn Undead", "the cleric's effects come all the same");
 
-        var clericFirst = new Character(rules.Layer("Base")).WithFirstClass(rules, "Cleric")
-            .WithLevels(rules, "Cleric", 6).WithLevels(rules, "Paladin", 3);
+        var clericFirst = TestCharacters.Dnd5e(("Cleric", 6), ("Paladin", 3));
         clericFirst.Sheet.Features.Count(feature => feature.Name == "Channel Divinity").Should().Be(1);
         clericFirst.DescriptionOf("Channel Divinity").Should().EndWith("is 2.", "the 2 of a cleric of level 6");
     }

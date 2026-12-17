@@ -198,8 +198,7 @@ public class RangerTests
     public void LaterRangerPicksOneSkill()
     {
         var rules = TestRulebook.Dnd5e();
-        var later = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1)
-            .WithLevels(rules, "Ranger", 1);
+        var later = TestCharacters.Dnd5e(("Fighter", 1), ("Ranger", 1));
         var skill = later.ChoiceNamed("Skill");
         skill.Source.Should().Be("Ranger 1");
         later.PicksAsked(skill).Should().Be(1);

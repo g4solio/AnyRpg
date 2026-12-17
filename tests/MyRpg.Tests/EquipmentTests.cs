@@ -369,7 +369,7 @@ public class EquipmentTests
     [Test]
     public void FighterOnAWarhorse()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Set("Dexterity", 14);
 
         fighter.With(_rules, "Warhorse");

@@ -60,7 +60,7 @@ public class HalfElfTests
     public void SkillVersatility()
     {
         var rules = TestRulebook.Dnd5e();
-        var halfElf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
+        var halfElf = TestCharacters.Dnd5e("Fighter", 1);
         halfElf.Set("Charisma", 14);
         halfElf.Add(rules.Layer("Half-Elf"));
         var versatility = halfElf.ChoiceNamed("Skill Versatility");

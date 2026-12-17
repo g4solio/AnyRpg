@@ -114,7 +114,7 @@ public class WarlockTests
         Warlock(1).Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
             .Should().Equal("Warlock 1");
 
-        var wizard = new Character(rules.Layer("Base")).WithFirstClass(rules, "Wizard").WithLevels(rules, "Wizard", 1);
+        var wizard = TestCharacters.Dnd5e("Wizard", 1);
         wizard.Add(rules.Layer("Warlock 1"));
 
         var proficiencies = wizard.Sheet.Features.Where(feature => feature.Name == "Proficiencies").ToList();

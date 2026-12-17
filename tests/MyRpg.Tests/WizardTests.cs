@@ -120,8 +120,7 @@ public class WizardTests
     [Test]
     public void WhoCastsNoSpellsHasNoSpellSlots()
     {
-        var rules = TestRulebook.Dnd5e();
-        var fighter = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 5);
+        var fighter = TestCharacters.Dnd5e("Fighter", 5);
 
         fighter.Sheet.Values.Should().NotContain(["CasterLevel", "SpellSlots1"]);
     }

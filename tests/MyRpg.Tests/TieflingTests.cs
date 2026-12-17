@@ -29,7 +29,7 @@ public class TieflingTests
     public void InfernalLegacy(int level, int saveDC, string[] spells)
     {
         var rules = TestRulebook.Dnd5e();
-        var tiefling = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", level);
+        var tiefling = TestCharacters.Dnd5e("Fighter", level);
         tiefling.Set("Charisma", 14);
 
         tiefling.Add(rules.Layer("Tiefling"));
@@ -44,7 +44,7 @@ public class TieflingTests
     public void HellishRebukeSaysItsDamageAndDC()
     {
         var rules = TestRulebook.Dnd5e();
-        var tiefling = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 3);
+        var tiefling = TestCharacters.Dnd5e("Fighter", 3);
         tiefling.Set("Charisma", 14);
 
         tiefling.Add(rules.Layer("Tiefling"));
@@ -60,7 +60,7 @@ public class TieflingTests
     public void SpellsOfTheLegacyAndOfAClassAreListedApart()
     {
         var rules = TestRulebook.Dnd5e();
-        var tiefling = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 5);
+        var tiefling = TestCharacters.Dnd5e("Fighter", 5);
 
         tiefling.Add(rules.Layer("Tiefling"));
         tiefling.Add(rules.Layer("Hellish Rebuke"));

@@ -138,9 +138,7 @@ public class ClericTests
     [Test]
     public void SecondClassGivesItsArmor()
     {
-        var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Druid")
-            .WithLevels(rules, "Druid", 1).WithLevels(rules, "Cleric", 1);
+        var character = TestCharacters.Dnd5e(("Druid", 1), ("Cleric", 1));
 
         character.Sheet.Features.Where(feature => feature.Name == "Proficiencies")
             .Select(feature => $"{feature.Source}: {feature.Description}")

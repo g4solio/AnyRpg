@@ -92,11 +92,9 @@ public class CheckTests
     public void NoMoreThanOneFirstClass()
     {
         var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Monk");
+        var character = TestCharacters.Dnd5e(("Monk", 1), ("Fighter", 1));
         character.Set("Dexterity", 13);
         character.Set("Wisdom", 13);
-        character.Add(rules.Layer("Monk 1"));
-        character.Add(rules.Layer("Fighter 1"));
 
         character.FailedChecks().Should().BeEmpty("the choice of the base rules picks one first class");
 

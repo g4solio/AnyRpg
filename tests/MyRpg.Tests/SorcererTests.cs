@@ -120,9 +120,7 @@ public class SorcererTests
     [Test]
     public void AsALaterClassTheSorcererGivesNoProficiency()
     {
-        var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base"))
-            .WithFirstClass(rules, "Rogue").WithLevels(rules, "Rogue", 1).WithLevels(rules, "Sorcerer", 1);
+        var character = TestCharacters.Dnd5e(("Rogue", 1), ("Sorcerer", 1));
 
         character.Sheet["ConstitutionSaveProficiency"].Should().Be(0);
         character.Sheet["CharismaSaveProficiency"].Should().Be(0);

@@ -118,7 +118,7 @@ public class MagicWeaponTests
     [TestCase(17, 30)]
     public void HolyAvengerAura(int level, int feet)
     {
-        var paladin = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Paladin").WithLevels(_rules, "Paladin", level);
+        var paladin = TestCharacters.Dnd5e("Paladin", level);
         paladin.With(_rules, "Holy Avenger");
         paladin.Choose(paladin.ChoiceNamed("Sword"), _rules.Layer("Longsword"));
 
@@ -190,7 +190,7 @@ public class MagicWeaponTests
     [Test]
     public void BerserkerAxe()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 5);
+        var fighter = TestCharacters.Dnd5e("Fighter", 5);
         fighter.Set("Constitution", 10);
         var hitPoints = fighter.Sheet["HP"];
 
@@ -267,7 +267,7 @@ public class MagicWeaponTests
     [Test]
     public void MagicWeaponsAreReadBackTheSame()
     {
-        var paladin = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Paladin").WithLevels(_rules, "Paladin", 2);
+        var paladin = TestCharacters.Dnd5e("Paladin", 2);
         paladin.Set("Strength", 16);
         paladin.Set("DefenderToAC", 1);
         paladin.With(_rules, "Holy Avenger").With(_rules, "Defender");

@@ -165,9 +165,7 @@ public class DruidTests
     [Test]
     public void SecondClassGivesItsArmor()
     {
-        var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Cleric")
-            .WithLevels(rules, "Cleric", 1).WithLevels(rules, "Druid", 1);
+        var character = TestCharacters.Dnd5e(("Cleric", 1), ("Druid", 1));
 
         character.Sheet.Features.Where(feature => feature.Name == "Proficiencies")
             .Select(feature => $"{feature.Source}: {feature.Description}")

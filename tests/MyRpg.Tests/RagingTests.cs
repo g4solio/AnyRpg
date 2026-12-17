@@ -193,7 +193,7 @@ public class RagingTests
     [Test]
     public void WhoIsNoBarbarianFailsACheck()
     {
-        var fighter = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
         fighter.Set("Strength", 16);
         fighter.With(_rules, "Longsword").With(_rules, "Raging");
 

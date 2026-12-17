@@ -182,8 +182,7 @@ public class RogueTests
     public void AsALaterClassTheRogueGivesOneSkillAndThievesTools()
     {
         var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base"))
-            .WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1).WithLevels(rules, "Rogue", 1);
+        var character = TestCharacters.Dnd5e(("Fighter", 1), ("Rogue", 1));
         character.Set("Dexterity", 14);
         var skill = character.ChoiceNamed("Skill");
         rules.Options(skill).Should().HaveCount(11, "one of the eleven skills of the Rogue");

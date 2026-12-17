@@ -115,8 +115,7 @@ public class BardTests
     public void LaterClassAsksForOneSkillAndOneInstrument()
     {
         var rules = TestRulebook.Dnd5e();
-        var character = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1)
-            .WithLevels(rules, "Bard", 1);
+        var character = TestCharacters.Dnd5e(("Fighter", 1), ("Bard", 1));
         var skill = character.ChoiceNamed("Skill");
         var instrument = character.ChoiceNamed("Musical Instrument");
 

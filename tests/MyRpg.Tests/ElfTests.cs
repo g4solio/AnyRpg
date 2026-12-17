@@ -43,7 +43,7 @@ public class ElfTests
     public void HighElfCastsItsCantripWithIntelligence()
     {
         var rules = TestRulebook.Dnd5e();
-        var elf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
+        var elf = TestCharacters.Dnd5e("Fighter", 1);
         elf.Set("Intelligence", 15);
         elf.Add(rules.Layer("Elf"));
 
@@ -58,7 +58,7 @@ public class ElfTests
     public void SkillOfKeenSensesIsNotPickedAgainForAClass()
     {
         var rules = TestRulebook.Dnd5e();
-        var elf = new Character(rules.Layer("Base")).WithFirstClass(rules, "Fighter").WithLevels(rules, "Fighter", 1);
+        var elf = TestCharacters.Dnd5e("Fighter", 1);
         elf.Add(rules.Layer("Elf"));
         var skills = elf.ChoiceNamed("Skills");
 

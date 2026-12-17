@@ -118,7 +118,7 @@ public class WeaponTests
     [TestCaseSource(nameof(Table))]
     public void ClericIsProficientWithSimpleWeapons(Weapon weapon)
     {
-        var cleric = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Cleric").WithLevels(_rules, "Cleric", 1);
+        var cleric = TestCharacters.Dnd5e("Cleric", 1);
         cleric.Set("Strength", 18);
         cleric.Set("Dexterity", 14);
         cleric.With(_rules, weapon.Name);
@@ -309,7 +309,7 @@ public class WeaponTests
     [TestCase("Monk", "Handaxe", "+5 to hit, 1d6+3 slashing damage.", "+5 to hit, 1d6+0 slashing damage.")]
     public void BonusAttackThrownWithDexterity(string className, string weapon, string thrown, string bonusAttack)
     {
-        var character = new Character(_rules.Layer("Base")).WithFirstClass(_rules, className).WithLevels(_rules, className, 1);
+        var character = TestCharacters.Dnd5e(className, 1);
         character.Set("Strength", 10);
         character.Set("Dexterity", 16);
         character.With(_rules, weapon).With(_rules, weapon);

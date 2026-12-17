@@ -146,9 +146,7 @@ public class BarbarianTests
     [Test]
     public void LaterClassGivesShieldsAndWeapons()
     {
-        var rules = TestRulebook.Dnd5e();
-        var wizard = new Character(rules.Layer("Base")).WithFirstClass(rules, "Wizard").WithLevels(rules, "Wizard", 1)
-            .WithLevels(rules, "Barbarian", 1);
+        var wizard = TestCharacters.Dnd5e(("Wizard", 1), ("Barbarian", 1));
 
         wizard.Sheet.Features.Single(feature => feature.Name == "Proficiencies" && feature.Source == "Barbarian 1")
             .Description.Should().Be("Shields. Simple and martial weapons.");

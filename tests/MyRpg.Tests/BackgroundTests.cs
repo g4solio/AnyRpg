@@ -32,7 +32,7 @@ public class BackgroundTests
     [Test]
     public void SkillOfTheBackgroundIsNotPickedAgainForTheClass()
     {
-        var wizard = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Wizard").WithLevels(_rules, "Wizard", 1);
+        var wizard = TestCharacters.Dnd5e("Wizard", 1);
         wizard.Add(_rules.Layer("Acolyte"));
         var skills = wizard.ChoiceNamed("Skills");
 
@@ -46,7 +46,7 @@ public class BackgroundTests
     [Test]
     public void SkillPickedBeforeTheBackgroundCameIsAskedAgain()
     {
-        var wizard = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Wizard").WithLevels(_rules, "Wizard", 1);
+        var wizard = TestCharacters.Dnd5e("Wizard", 1);
         wizard.Choose(wizard.ChoiceNamed("Skills"), _rules.Layer("Arcana Proficiency"), _rules.Layer("Insight Proficiency"));
 
         wizard.Add(_rules.Layer("Acolyte"));
