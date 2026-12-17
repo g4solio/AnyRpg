@@ -25,7 +25,7 @@ public class BarbarianTests
     [TestCase(20, 6, "any number of", 4, 3)]
     public void Table(int level, int proficiency, string rages, int rageDamage, int brutalCriticalDice)
     {
-        var barbarian = Barbarian(level);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", level);
         var sheet = barbarian.Sheet;
 
         sheet["Level"].Should().Be(level);
@@ -38,12 +38,12 @@ public class BarbarianTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = Barbarian(1);
+        var firstLevel = TestCharacters.Dnd5e("Barbarian", 1);
         firstLevel.Set("Constitution", 14);
 
         firstLevel.Sheet["HP"].Should().Be(14, "12 + 2 Constitution");
 
-        var fifthLevel = Barbarian(5);
+        var fifthLevel = TestCharacters.Dnd5e("Barbarian", 5);
         fifthLevel.Set("Constitution", 14);
 
         fifthLevel.Sheet["HP"].Should().Be(50, "12 + 4 levels * 7 + 5 levels * 2 Constitution");
@@ -53,7 +53,7 @@ public class BarbarianTests
     public void SavingThrowsAndSkills()
     {
         var rules = TestRulebook.Dnd5e();
-        var barbarian = Barbarian(1);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 1);
         barbarian.Set("Strength", 16);
         barbarian.Set("Dexterity", 14);
         var skills = barbarian.ChoiceNamed("Skills");
@@ -70,7 +70,7 @@ public class BarbarianTests
     public void UnarmoredDefenseHoldsWithAShield()
     {
         var rules = TestRulebook.Dnd5e();
-        var barbarian = Barbarian(1);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 1);
         barbarian.Set("Dexterity", 14);
         barbarian.Set("Constitution", 16);
 
@@ -89,7 +89,7 @@ public class BarbarianTests
     public void FastMovementIsLostInHeavyArmor()
     {
         var rules = TestRulebook.Dnd5e();
-        var barbarian = Barbarian(5);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 5);
         barbarian.Set("Strength", 15);
         barbarian.Add(rules.Layer("Human"));
 
@@ -102,20 +102,20 @@ public class BarbarianTests
         barbarian.Add(rules.Layer("Chain Mail"));
         barbarian.Sheet["Speed"].Should().Be(30, "heavy armor takes it away");
         barbarian.FeatureNames().Should().NotContain("Fast Movement");
-        Barbarian(4).Sheet["Speed"].Should().Be(0, "it comes at level 5");
+        TestCharacters.Dnd5e("Barbarian", 4).Sheet["Speed"].Should().Be(0, "it comes at level 5");
     }
 
     [Test]
     public void ExtraAttack()
     {
-        Barbarian(4).Sheet["Attacks"].Should().Be(1);
-        Barbarian(5).Sheet["Attacks"].Should().Be(2);
+        TestCharacters.Dnd5e("Barbarian", 4).Sheet["Attacks"].Should().Be(1);
+        TestCharacters.Dnd5e("Barbarian", 5).Sheet["Attacks"].Should().Be(2);
     }
 
     [Test]
     public void PrimalChampionRaisesStrengthAndConstitutionAbove20()
     {
-        var barbarian = Barbarian(19);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 19);
         barbarian.Set("Strength", 20);
         barbarian.Set("Constitution", 20);
         barbarian.Set("Dexterity", 20);
@@ -138,7 +138,7 @@ public class BarbarianTests
     [Test]
     public void AbilityScoreImprovements()
     {
-        Barbarian(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        TestCharacters.Dnd5e("Barbarian", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
@@ -146,7 +146,7 @@ public class BarbarianTests
     public void SecondClassAsksForStrength()
     {
         var rules = TestRulebook.Dnd5e();
-        var barbarian = Barbarian(1);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 1);
         barbarian.Set("Strength", 12);
         barbarian.Set("Dexterity", 13);
         barbarian.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
@@ -167,7 +167,7 @@ public class BarbarianTests
             .Description.Should().Be("Shields. Simple and martial weapons.");
         wizard.Sheet["MartialWeaponProficiency"].Should().Be(1, "Barbarian 1 brings it");
 
-        Barbarian(1).Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+        TestCharacters.Dnd5e("Barbarian", 1).Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
             .Should().Equal(["Barbarian as first class"], "the first class says all it gives");
     }
 
@@ -176,7 +176,7 @@ public class BarbarianTests
     public void BerserkerFeaturesComeWithTheBarbarianLevels()
     {
         var rules = TestRulebook.Dnd5e();
-        var barbarian = Barbarian(3);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 3);
         rules.Options(barbarian.ChoiceNamed("Primal Path")).Select(option => option.Name).Should().Equal("Path of the Berserker");
         barbarian.FeatureNames().Should().NotContain("Frenzy", "no path is picked");
 
@@ -209,7 +209,7 @@ public class BarbarianTests
     {
         var rules = TestRulebook.Dnd5e();
 
-        Barbarian(3).With(rules, "Raging").With(rules, "Frenzied").FailedChecks()
+        TestCharacters.Dnd5e("Barbarian", 3).With(rules, "Raging").With(rules, "Frenzied").FailedChecks()
             .Should().Equal("Frenzied: Requires Path of the Berserker");
     }
 
@@ -225,15 +225,9 @@ public class BarbarianTests
         Berserker(9).Sheet.Defines("IntimidatingPresenceDC").Should().BeFalse("it waits for Barbarian 10");
     }
 
-    private static Character Barbarian(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Barbarian").WithLevels(rules, "Barbarian", level);
-    }
-
     private static Character Berserker(int level)
     {
-        var barbarian = Barbarian(level);
+        var barbarian = TestCharacters.Dnd5e("Barbarian", level);
         barbarian.Choose(barbarian.ChoiceNamed("Primal Path"), TestRulebook.Dnd5e().Layer("Path of the Berserker"));
         return barbarian;
     }

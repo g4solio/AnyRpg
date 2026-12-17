@@ -25,7 +25,7 @@ public class SorcererTests
     [TestCase(20, 6, 6, 15, 20)]
     public void Table(int level, int proficiency, int cantrips, int spellsKnown, int sorceryPoints)
     {
-        var sheet = Sorcerer(level).Sheet;
+        var sheet = TestCharacters.Dnd5e("Sorcerer", level).Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
@@ -37,12 +37,12 @@ public class SorcererTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = Sorcerer(1);
+        var firstLevel = TestCharacters.Dnd5e("Sorcerer", 1);
         firstLevel.Set("Constitution", 14);
 
         firstLevel.Sheet["HP"].Should().Be(8, "6 + 2 Constitution");
 
-        var fifthLevel = Sorcerer(5);
+        var fifthLevel = TestCharacters.Dnd5e("Sorcerer", 5);
         fifthLevel.Set("Constitution", 14);
 
         fifthLevel.Sheet["HP"].Should().Be(32, "6 + 4 levels * 4 + 5 levels * 2 Constitution");
@@ -52,7 +52,7 @@ public class SorcererTests
     public void SavingThrowsAndSkills()
     {
         var rules = TestRulebook.Dnd5e();
-        var sorcerer = Sorcerer(1);
+        var sorcerer = TestCharacters.Dnd5e("Sorcerer", 1);
         sorcerer.Set("Charisma", 16);
         sorcerer.Set("Constitution", 14);
         sorcerer.Set("Wisdom", 12);
@@ -70,7 +70,7 @@ public class SorcererTests
     [Test]
     public void Spellcasting()
     {
-        var sorcerer = Sorcerer(5);
+        var sorcerer = TestCharacters.Dnd5e("Sorcerer", 5);
         sorcerer.Set("Charisma", 16);
 
         sorcerer.Sheet["SorcererSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Charisma");
@@ -85,7 +85,7 @@ public class SorcererTests
     public void MetamagicOffersEightOptionsAndTakesFourInAll()
     {
         var rules = TestRulebook.Dnd5e();
-        var sorcerer = Sorcerer(20);
+        var sorcerer = TestCharacters.Dnd5e("Sorcerer", 20);
         var metamagic = sorcerer.Choices.Where(choice => choice.Name == "Metamagic").ToList();
 
         metamagic.Select(choice => choice.Source).Should().Equal("Sorcerer 3", "Sorcerer 10", "Sorcerer 17");
@@ -102,7 +102,7 @@ public class SorcererTests
     public void CarefulSpellFollowsCharisma()
     {
         var rules = TestRulebook.Dnd5e();
-        var sorcerer = Sorcerer(3);
+        var sorcerer = TestCharacters.Dnd5e("Sorcerer", 3);
         sorcerer.Set("Charisma", 18);
         sorcerer.Choose(sorcerer.ChoiceNamed("Metamagic"), rules.Layer("Careful Spell"), rules.Layer("Distant Spell"));
 
@@ -112,7 +112,7 @@ public class SorcererTests
     [Test]
     public void AbilityScoreImprovements()
     {
-        Sorcerer(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        TestCharacters.Dnd5e("Sorcerer", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
@@ -120,7 +120,7 @@ public class SorcererTests
     public void SecondClassAsksForCharisma()
     {
         var rules = TestRulebook.Dnd5e();
-        var sorcerer = Sorcerer(1);
+        var sorcerer = TestCharacters.Dnd5e("Sorcerer", 1);
         sorcerer.Set("Charisma", 12);
         sorcerer.Set("Strength", 13);
         sorcerer.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
@@ -148,7 +148,7 @@ public class SorcererTests
     [Test]
     public void DraconicBloodlineFeaturesComeWithTheSorcererLevels()
     {
-        Sorcerer(1).FeatureNames().Should().NotContain("Draconic Resilience", "no origin is picked");
+        TestCharacters.Dnd5e("Sorcerer", 1).FeatureNames().Should().NotContain("Draconic Resilience", "no origin is picked");
 
         DraconicSorcerer(1).FeatureNames().Should().Contain(["Dragon Ancestor", "Draconic Resilience"])
             .And.NotContain("Elemental Affinity");
@@ -217,15 +217,9 @@ public class SorcererTests
             .And.NotContain("DC");
     }
 
-    private static Character Sorcerer(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Sorcerer").WithLevels(rules, "Sorcerer", level);
-    }
-
     private static Character DraconicSorcerer(int level)
     {
-        var sorcerer = Sorcerer(level);
+        var sorcerer = TestCharacters.Dnd5e("Sorcerer", level);
         sorcerer.Choose(sorcerer.ChoiceNamed("Sorcerous Origin"), TestRulebook.Dnd5e().Layer("Draconic Bloodline"));
         return sorcerer;
     }

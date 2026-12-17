@@ -63,8 +63,6 @@ public class FirstLevelSpellTests
         ["Unseen Servant", "Conjuration (ritual)", "1 action", "60 feet", "V, S, M", "1 hour", "Bard, Warlock, Wizard"],
     ];
 
-    private static readonly string[] Abilities = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"];
-
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
 
     [TestCaseSource(nameof(Spells))]
@@ -111,7 +109,7 @@ public class FirstLevelSpellTests
         var listed = Spells.Where(row => ((string)row[6]).Split(", ").Contains(className))
             .Select(row => LayerOf((string)row[0])).ToList();
 
-        var offered = _rules.Options(Caster(className, level).ChoiceNamed("Spells")).Select(spell => spell.Name);
+        var offered = _rules.Options(TestCharacters.Caster(className, level).ChoiceNamed("Spells")).Select(spell => spell.Name);
 
         offered.Should().BeEquivalentTo(listed);
         listed.Should().HaveCount(count, "the SRD lists that many of level 1 for the class");
@@ -129,25 +127,25 @@ public class FirstLevelSpellTests
     [TestCase("Wizard", 1, 4, 8, 13)]
     public void HowManyToPick(string className, int firstLevel, int first, int fifth, int tenth)
     {
-        SpellsAsked(className, firstLevel).Should().Be(first);
-        SpellsAsked(className, 5).Should().Be(fifth);
-        SpellsAsked(className, 10).Should().Be(tenth);
+        TestCharacters.SpellsAsked(className, firstLevel).Should().Be(first);
+        TestCharacters.SpellsAsked(className, 5).Should().Be(fifth);
+        TestCharacters.SpellsAsked(className, 10).Should().Be(tenth);
     }
 
     [TestCase("Paladin")]
     [TestCase("Ranger")]
     public void HalfCastersPickFromLevelTwo(string className)
     {
-        Caster(className, 1).Choices.Should().NotContain(choice => choice.Name == "Spells", "it casts from level 2");
+        TestCharacters.Caster(className, 1).Choices.Should().NotContain(choice => choice.Name == "Spells", "it casts from level 2");
 
-        Caster(className, 2).ChoiceNamed("Spells").Source.Should().Be($"{className} 2");
+        TestCharacters.Caster(className, 2).ChoiceNamed("Spells").Source.Should().Be($"{className} 2");
     }
 
     [Test]
     public void ShieldSpellIsNotTheShieldYouHold()
     {
-        var wizard = Caster("Wizard", 1);
-        wizard.Choose(wizard.ChoiceNamed("Spells"), Layers("Shield Spell", "Mage Armor", "Magic Missile", "Sleep"));
+        var wizard = TestCharacters.Caster("Wizard", 1);
+        wizard.Choose(wizard.ChoiceNamed("Spells"), _rules.Layers("Shield Spell", "Mage Armor", "Magic Missile", "Sleep"));
         wizard.Add(_rules.Layer("Shield"));
 
         wizard.Sheet["WieldingShield"].Should().Be(1, "the layer Shield is still the shield in your hand");
@@ -161,8 +159,8 @@ public class FirstLevelSpellTests
     [TestCase("Warlock", 3, "Pact Boon", "Pact of the Chain", new[] { "Find Familiar" })]
     public void SpellsComeWith(string className, int level, string choice, string pick, string[] spells)
     {
-        var caster = Caster(className, level);
-        var asked = SpellsAsked(className, level);
+        var caster = TestCharacters.Caster(className, level);
+        var asked = TestCharacters.SpellsAsked(className, level);
 
         caster.Choose(caster.ChoiceNamed(choice), _rules.Layer(pick));
 
@@ -175,38 +173,38 @@ public class FirstLevelSpellTests
     [Test]
     public void FiendAddsToTheWarlockSpellList()
     {
-        var warlock = Caster("Warlock", 1);
+        var warlock = TestCharacters.Caster("Warlock", 1);
         _rules.Options(warlock.ChoiceNamed("Spells")).Should().HaveCount(7);
-        warlock.Invoking(w => w.Choose(w.ChoiceNamed("Spells"), Layers("Burning Hands", "Command")))
+        warlock.Invoking(w => w.Choose(w.ChoiceNamed("Spells"), _rules.Layers("Burning Hands", "Command")))
             .Should().Throw<ArgumentException>().WithMessage("Warlock 1 does not offer 'Burning Hands' for Spells.");
 
         warlock.Choose(warlock.ChoiceNamed("Otherworldly Patron"), _rules.Layer("The Fiend"));
 
         _rules.Options(warlock.ChoiceNamed("Spells")).Select(spell => spell.Name)
             .Should().HaveCount(9).And.Contain(["Burning Hands", "Command"]);
-        warlock.Choose(warlock.ChoiceNamed("Spells"), Layers("Burning Hands", "Command"));
+        warlock.Choose(warlock.ChoiceNamed("Spells"), _rules.Layers("Burning Hands", "Command"));
         warlock.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
     }
 
     [Test]
     public void SpellOfTheDomainIsNotPickedAgain()
     {
-        var cleric = Caster("Cleric", 1);
+        var cleric = TestCharacters.Caster("Cleric", 1);
         cleric.Choose(cleric.ChoiceNamed("Divine Domain"), _rules.Layer("Life Domain"));
         var spells = cleric.ChoiceNamed("Spells");
 
-        cleric.Invoking(c => c.Choose(spells, Layers("Bless", "Guiding Bolt", "Healing Word", "Sanctuary")))
+        cleric.Invoking(c => c.Choose(spells, _rules.Layers("Bless", "Guiding Bolt", "Healing Word", "Sanctuary")))
             .Should().Throw<ArgumentException>().WithMessage("'Bless' already comes with Life Domain with Cleric 1.");
 
-        cleric.Choose(spells, Layers("Bane", "Guiding Bolt", "Healing Word", "Sanctuary"));
+        cleric.Choose(spells, _rules.Layers("Bane", "Guiding Bolt", "Healing Word", "Sanctuary"));
         cleric.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
     }
 
     [Test]
     public void SpellPickedBeforeTheDomainIsAskedAgain()
     {
-        var cleric = Caster("Cleric", 1);
-        cleric.Choose(cleric.ChoiceNamed("Spells"), Layers("Bless", "Guiding Bolt", "Healing Word", "Sanctuary"));
+        var cleric = TestCharacters.Caster("Cleric", 1);
+        cleric.Choose(cleric.ChoiceNamed("Spells"), _rules.Layers("Bless", "Guiding Bolt", "Healing Word", "Sanctuary"));
 
         cleric.Choose(cleric.ChoiceNamed("Divine Domain"), _rules.Layer("Life Domain"));
 
@@ -222,8 +220,8 @@ public class FirstLevelSpellTests
     [Test]
     public void SpellPickedBeforeTheOathIsAskedAgain()
     {
-        var paladin = Caster("Paladin", 2);
-        paladin.Choose(paladin.ChoiceNamed("Spells"), Layers("Protection from Evil and Good", "Bless", "Command", "Heroism"));
+        var paladin = TestCharacters.Caster("Paladin", 2);
+        paladin.Choose(paladin.ChoiceNamed("Spells"), _rules.Layers("Protection from Evil and Good", "Bless", "Command", "Heroism"));
         paladin.Add(_rules.Layer("Paladin 3"));
 
         paladin.Choose(paladin.ChoiceNamed("Sacred Oath"), _rules.Layer("Oath of Devotion"));
@@ -234,23 +232,23 @@ public class FirstLevelSpellTests
     [Test]
     public void SpellTakenForOneClassIsRefusedForAnother()
     {
-        var character = Caster("Wizard", 1).WithLevels(_rules, "Sorcerer", 1);
-        character.Choose(SpellsOf(character, "Wizard 1"), Layers("Magic Missile", "Shield Spell", "Sleep", "Detect Magic"));
-        var sorcerer = SpellsOf(character, "Sorcerer 1");
+        var character = TestCharacters.Caster("Wizard", 1).WithLevels(_rules, "Sorcerer", 1);
+        character.Choose(character.ChoiceNamed("Spells", "Wizard 1"), _rules.Layers("Magic Missile", "Shield Spell", "Sleep", "Detect Magic"));
+        var sorcerer = character.ChoiceNamed("Spells", "Sorcerer 1");
 
-        character.Invoking(c => c.Choose(sorcerer, Layers("Magic Missile", "Burning Hands")))
+        character.Invoking(c => c.Choose(sorcerer, _rules.Layers("Magic Missile", "Burning Hands")))
             .Should().Throw<ArgumentException>().WithMessage("'Magic Missile' is already picked for Spells of Wizard 1.");
 
-        character.Choose(sorcerer, Layers("Burning Hands", "Thunderwave"));
+        character.Choose(sorcerer, _rules.Layers("Burning Hands", "Thunderwave"));
         character.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
     }
 
     [Test]
     public void SavedCasterIsReadBackWithItsSpells()
     {
-        var wizard = Caster("Wizard", 5);
-        wizard.Choose(wizard.ChoiceNamed("Cantrips"), Layers("Fire Bolt", "Light", "Mage Hand", "Message"));
-        var prepared = Layers("Alarm", "Detect Magic", "Find Familiar", "Identify", "Mage Armor", "Magic Missile",
+        var wizard = TestCharacters.Caster("Wizard", 5);
+        wizard.Choose(wizard.ChoiceNamed("Cantrips"), _rules.Layers("Fire Bolt", "Light", "Mage Hand", "Message"));
+        var prepared = _rules.Layers("Alarm", "Detect Magic", "Find Familiar", "Identify", "Mage Armor", "Magic Missile",
             "Shield Spell", "Sleep");
         wizard.Choose(wizard.ChoiceNamed("Spells"), prepared);
 
@@ -264,24 +262,4 @@ public class FirstLevelSpellTests
 
     // The shield a character holds is the layer Shield, so the spell's layer has another name.
     internal static string LayerOf(string spell) => spell == "Shield" ? "Shield Spell" : spell;
-
-    private Character Caster(string className, int level)
-    {
-        var caster = new Character(_rules.Layer("Base")).WithFirstClass(_rules, className).WithLevels(_rules, className, level);
-        foreach (var ability in Abilities)
-            caster.Set(ability, 16);
-
-        return caster;
-    }
-
-    private int SpellsAsked(string className, int level)
-    {
-        var caster = Caster(className, level);
-        return caster.PicksAsked(caster.ChoiceNamed("Spells"));
-    }
-
-    private static Choice SpellsOf(Character character, string level) =>
-        character.Choices.Single(choice => choice.Name == "Spells" && choice.Source == level);
-
-    private Layer[] Layers(params string[] names) => names.Select(_rules.Layer).ToArray();
 }

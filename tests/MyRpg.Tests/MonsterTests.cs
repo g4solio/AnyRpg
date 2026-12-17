@@ -62,15 +62,6 @@ public class MonsterTests
             "blindsight 120 ft., passive Perception 10"),
     ];
 
-    private static readonly string[] Abilities = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"];
-
-    private static readonly string[] SkillNames =
-    [
-        "Acrobatics", "AnimalHandling", "Arcana", "Athletics", "Deception", "History", "Insight", "Intimidation",
-        "Investigation", "Medicine", "Nature", "Perception", "Performance", "Persuasion", "Religion", "SleightOfHand",
-        "Stealth", "Survival",
-    ];
-
     // The speeds a stat block can list after the walking one, and the ways to see it can list before the passive Perception.
     private static readonly string[] OtherSpeeds = ["climb", "fly", "swim"];
     private static readonly string[] Sights = ["blindsight", "darkvision", "truesight"];
@@ -95,7 +86,7 @@ public class MonsterTests
 
         sheet["AC"].Should().Be(block.AC);
         sheet["HP"].Should().Be(block.HP);
-        Abilities.Select(ability => (int)sheet[ability]).Should().Equal(block.Scores);
+        TestCharacters.Abilities.Select(ability => (int)sheet[ability]).Should().Equal(block.Scores);
     }
 
     // The walking speed, and only the other speeds the stat block lists.
@@ -116,7 +107,7 @@ public class MonsterTests
         var sheet = Load(block.File).Sheet;
         var saves = Listed(block.Saves);
 
-        foreach (var ability in Abilities)
+        foreach (var ability in TestCharacters.Abilities)
         {
             var listed = saves.TryGetValue(ability[..3], out var bonus);
 
@@ -131,7 +122,7 @@ public class MonsterTests
         var sheet = Load(block.File).Sheet;
         var skills = Listed(block.Skills);
 
-        foreach (var skill in SkillNames)
+        foreach (var skill in TestCharacters.Skills)
         {
             if (skills.TryGetValue(skill, out var bonus))
                 sheet[skill].Should().Be(bonus, skill);
@@ -476,12 +467,12 @@ public class MonsterTests
     public void MimicLooksLikeAnObject()
     {
         var mimic = Load("mimic");
-        var trueForm = Numbers(mimic.Sheet);
+        var trueForm = mimic.Sheet.Numbers();
         mimic.FeatureNames().Should().NotContain(["Adhesive", "False Appearance"]);
 
         mimic.Add(_rules.Layer("Mimic in Object Form"));
 
-        Numbers(mimic.Sheet).Should().Equal(trueForm);
+        mimic.Sheet.Numbers().Should().Equal(trueForm);
         mimic.FeatureNames().Should().Contain(["Adhesive", "False Appearance"]);
         mimic.DescriptionOf("Adhesive").Should().Contain("escape DC 13");
     }
@@ -581,9 +572,6 @@ public class MonsterTests
     // The features of the monster itself, its forms and what it wields, by name.
     private static Dictionary<string, string> OwnFeatures(Character monster) =>
         monster.Sheet.Features.ToDictionary(feature => feature.Name, feature => feature.Description);
-
-    // Every value with its number.
-    private static string[] Numbers(Sheet sheet) => [.. sheet.Values.Select(value => $"{value} {sheet[value]}")];
 
     // "Dex +9, Wis +7" by name, "30 ft., fly 60 ft." by kind, the walking speed under "",
     // and "darkvision 60 ft., passive Perception 9" by sense, the passive Perception as one word.

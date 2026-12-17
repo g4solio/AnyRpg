@@ -114,8 +114,7 @@ public class CombatAndTravelTests
     // A dwarf fighter of level 1, with Dexterity 14 and Wisdom 12, and no armor.
     private Character Dwarf()
     {
-        var dwarf = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Fighter").WithLevels(_rules, "Fighter", 1);
-        dwarf.Add(_rules.Layer("Dwarf"));
+        var dwarf = TestCharacters.DwarfFighter();
         dwarf.Set("Dexterity", 14);
         dwarf.Set("Wisdom", 12);
         return dwarf;

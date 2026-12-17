@@ -25,7 +25,7 @@ public class MonkTests
     [TestCase(20, 6, 10, 20, 30)]
     public void Table(int level, int proficiency, int martialArtsDie, int kiPoints, int unarmoredMovement)
     {
-        var sheet = Monk(level).Sheet;
+        var sheet = TestCharacters.Dnd5e("Monk", level).Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
@@ -38,7 +38,7 @@ public class MonkTests
     public void UnarmoredDefense()
     {
         var rules = TestRulebook.Dnd5e();
-        var monk = Monk(1);
+        var monk = TestCharacters.Dnd5e("Monk", 1);
         monk.Set("Dexterity", 16);
         monk.Set("Wisdom", 14);
 
@@ -55,7 +55,7 @@ public class MonkTests
     [Test]
     public void UnarmoredMovement()
     {
-        var monk = Monk(6);
+        var monk = TestCharacters.Dnd5e("Monk", 6);
 
         monk.Sheet["Speed"].Should().Be(15, "no race, so 0 + 15");
 
@@ -66,12 +66,12 @@ public class MonkTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = Monk(1);
+        var firstLevel = TestCharacters.Dnd5e("Monk", 1);
         firstLevel.Set("Constitution", 14);
 
         firstLevel.Sheet["HP"].Should().Be(10, "8 + 2 Constitution");
 
-        var fifthLevel = Monk(5);
+        var fifthLevel = TestCharacters.Dnd5e("Monk", 5);
         fifthLevel.Set("Constitution", 14);
 
         fifthLevel.Sheet["HP"].Should().Be(38, "8 + 4 levels * 5 + 5 levels * 2 Constitution");
@@ -80,7 +80,7 @@ public class MonkTests
     [Test]
     public void SavingThrows()
     {
-        var monk = Monk(13);
+        var monk = TestCharacters.Dnd5e("Monk", 13);
         monk.Set("Strength", 10);
         monk.Set("Wisdom", 10);
 
@@ -112,26 +112,26 @@ public class MonkTests
     [Test]
     public void Ki()
     {
-        var monk = Monk(5);
+        var monk = TestCharacters.Dnd5e("Monk", 5);
         monk.Set("Wisdom", 16);
 
         monk.Sheet["KiSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Wisdom");
         monk.Sheet["SlowFallReduction"].Should().Be(25, "5 * 5 levels");
-        Monk(1).Sheet.Defines("KiPoints").Should().BeFalse("ki comes at level 2");
+        TestCharacters.Dnd5e("Monk", 1).Sheet.Defines("KiPoints").Should().BeFalse("ki comes at level 2");
     }
 
     [Test]
     public void ExtraAttack()
     {
-        Monk(4).Sheet["Attacks"].Should().Be(1);
-        Monk(5).Sheet["Attacks"].Should().Be(2);
+        TestCharacters.Dnd5e("Monk", 4).Sheet["Attacks"].Should().Be(1);
+        TestCharacters.Dnd5e("Monk", 5).Sheet["Attacks"].Should().Be(2);
     }
 
     [Test]
     public void Skills()
     {
         var rules = TestRulebook.Dnd5e();
-        var monk = Monk(1);
+        var monk = TestCharacters.Dnd5e("Monk", 1);
         monk.Set("Dexterity", 16);
 
         var skills = monk.ChoiceNamed("Skills");
@@ -149,7 +149,7 @@ public class MonkTests
     public void ToolOrInstrument()
     {
         var rules = TestRulebook.Dnd5e();
-        var monk = Monk(1);
+        var monk = TestCharacters.Dnd5e("Monk", 1);
         var tool = monk.ChoiceNamed("Tool or Instrument");
         tool.Source.Should().Be("Monk as first class");
         rules.Options(tool).Should().HaveCount(27, "one of the 17 artisan's tools or of the 10 musical instruments");
@@ -171,7 +171,7 @@ public class MonkTests
     public void AbilityScoreImprovement()
     {
         var rules = TestRulebook.Dnd5e();
-        var monk = Monk(4);
+        var monk = TestCharacters.Dnd5e("Monk", 4);
         monk.Set("Dexterity", 15);
         var improvement = monk.ChoiceNamed("Ability Score Improvement");
 
@@ -187,7 +187,7 @@ public class MonkTests
         monk.Sheet["Dexterity"].Should().Be(16, "15 + 1");
         monk.Sheet["Wisdom"].Should().Be(1, "0 + 1");
 
-        Monk(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        TestCharacters.Dnd5e("Monk", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
@@ -195,7 +195,7 @@ public class MonkTests
     public void MonasticTradition()
     {
         var rules = TestRulebook.Dnd5e();
-        var monk = Monk(5);
+        var monk = TestCharacters.Dnd5e("Monk", 5);
         var tradition = monk.ChoiceNamed("Monastic Tradition");
         rules.Options(tradition).Select(option => option.Name).Should().Equal("Way of the Open Hand");
 
@@ -212,7 +212,7 @@ public class MonkTests
         monk.Sheet.Explain("WholenessOfBodyHealing").Single().Source.Should().Be("Way of the Open Hand with Monk 6");
         monk.DescriptionOf("Wholeness of Body").Should().StartWith("As an action, regain 18 hit points.");
 
-        var master = Monk(17);
+        var master = TestCharacters.Dnd5e("Monk", 17);
         master.Choose(tradition, rules.Layer("Way of the Open Hand"));
 
         master.FeatureNames().Should().ContainInOrder(
@@ -223,14 +223,14 @@ public class MonkTests
     public void Features()
     {
         var rules = TestRulebook.Dnd5e();
-        Monk(1).Sheet.Features.Select(feature => feature.Name)
+        TestCharacters.Dnd5e("Monk", 1).Sheet.Features.Select(feature => feature.Name)
             .Should().Equal(
                 "Holding Breath", "Food and Water", "Hit Dice", "Long Rest", "Proficiencies", "Unarmored Defense", "Martial Arts",
                 "Unarmed Strike", "Monk Hit Dice");
         new Character(rules.Layer("Base")).WithLevels(rules, "Monk", 1).DescriptionOf("Proficiencies")
             .Should().Be("Simple weapons and shortswords.", "what the table of multiclassing gives a monk taken later too");
 
-        Monk(2).Sheet.Features
+        TestCharacters.Dnd5e("Monk", 2).Sheet.Features
             .Should().Contain(feature => feature.Name == "Flurry of Blows" && feature.Source == "Monk 2");
     }
 
@@ -238,7 +238,7 @@ public class MonkTests
     public void FeaturesOfAMonkWithoutArmorLeaveTheSheetInArmor()
     {
         var rules = TestRulebook.Dnd5e();
-        var monk = Monk(2);
+        var monk = TestCharacters.Dnd5e("Monk", 2);
         monk.FeatureNames().Should().Contain("Unarmored Defense").And.Contain("Unarmored Movement");
 
         monk.Add(rules.Layer("Chain Mail"));
@@ -250,7 +250,7 @@ public class MonkTests
         monk.Add(rules.Layer("Shield"));
         monk.FeatureNames().Should().NotContain("Unarmored Defense", "a shield counts as armor does");
 
-        var runner = Monk(9);
+        var runner = TestCharacters.Dnd5e("Monk", 9);
         runner.FeatureNames().Should().Contain("Unarmored Movement Improvement");
         runner.Add(rules.Layer("Leather Armor"));
         runner.FeatureNames().Should().NotContain("Unarmored Movement Improvement", "it is part of Unarmored Movement");
@@ -262,7 +262,7 @@ public class MonkTests
     public void MartialArtsHoldsWithMonkWeaponsOnly(WeaponTests.Weapon weapon)
     {
         var rules = TestRulebook.Dnd5e();
-        var monk = Monk(1);
+        var monk = TestCharacters.Dnd5e("Monk", 1);
         monk.Add(rules.Layer(weapon.Name));
 
         monk.Sheet["MonkWeaponDie"].Should().Be(weapon.MonkWeapon ? 4 : 0);
@@ -275,7 +275,7 @@ public class MonkTests
     public void MartialArtsAsksThatEveryWeaponIsAMonkWeapon()
     {
         var rules = TestRulebook.Dnd5e();
-        var monk = Monk(1);
+        var monk = TestCharacters.Dnd5e("Monk", 1);
         monk.Set("Strength", 10);
         monk.Set("Dexterity", 16);
         monk.Add(rules.Layer("Shortsword"));
@@ -298,7 +298,7 @@ public class MonkTests
     public void BonusAttackWithTwoMonkWeapons()
     {
         var rules = TestRulebook.Dnd5e();
-        var monk = Monk(1);
+        var monk = TestCharacters.Dnd5e("Monk", 1);
         monk.Set("Strength", 10);
         monk.Set("Dexterity", 16);
         monk.Add(rules.Layer("Sickle"));
@@ -312,7 +312,7 @@ public class MonkTests
     [Test]
     public void FeaturesSayTheirNumbers()
     {
-        var monk = Monk(4);
+        var monk = TestCharacters.Dnd5e("Monk", 4);
         monk.Set("Dexterity", 16);
 
         monk.DescriptionOf("Slow Fall").Should().Be("Use your reaction to reduce falling damage by 20.");
@@ -325,7 +325,7 @@ public class MonkTests
     [Test]
     public void KiFeaturesSayTheirSaveDC()
     {
-        var monk = Monk(6);
+        var monk = TestCharacters.Dnd5e("Monk", 6);
         monk.Set("Wisdom", 16);
 
         monk.Sheet["KiSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Wisdom");
@@ -338,9 +338,9 @@ public class MonkTests
     [Test]
     public void EmptyBodyCastsAstralProjection()
     {
-        Monk(17).FeatureNames().Should().NotContain("Astral Projection");
+        TestCharacters.Dnd5e("Monk", 17).FeatureNames().Should().NotContain("Astral Projection");
 
-        var monk = Monk(18);
+        var monk = TestCharacters.Dnd5e("Monk", 18);
         monk.FeatureNames().Should().Contain(["Empty Body", "Astral Projection"]);
         monk.Sheet.Features.Single(feature => feature.Name == "Astral Projection").Source.Should().Be("Astral Projection");
         monk.DescriptionOf("Empty Body").Should().StartWith("As an action, spend 4 ki points");
@@ -350,7 +350,7 @@ public class MonkTests
     public void OpenHandFeaturesSayTheirNumbers()
     {
         var rules = TestRulebook.Dnd5e();
-        var monk = Monk(17);
+        var monk = TestCharacters.Dnd5e("Monk", 17);
         monk.Set("Wisdom", 16);
         monk.Choose(monk.ChoiceNamed("Monastic Tradition"), rules.Layer("Way of the Open Hand"));
 
@@ -365,15 +365,10 @@ public class MonkTests
     public void EvasionIsTheLayerTheRogueBringsToo()
     {
         var rules = TestRulebook.Dnd5e();
-        Monk(6).FeatureNames().Should().NotContain("Evasion");
-        Monk(7).DescriptionOf("Evasion").Should().StartWith("When an effect lets you make a Dexterity saving throw to take half damage");
+        TestCharacters.Dnd5e("Monk", 6).FeatureNames().Should().NotContain("Evasion");
+        TestCharacters.Dnd5e("Monk", 7).DescriptionOf("Evasion")
+            .Should().StartWith("When an effect lets you make a Dexterity saving throw to take half damage");
 
-        Monk(7).WithLevels(rules, "Rogue", 7).FeatureNames().Should().ContainSingle(name => name == "Evasion");
-    }
-
-    private static Character Monk(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Monk").WithLevels(rules, "Monk", level);
+        TestCharacters.Dnd5e("Monk", 7).WithLevels(rules, "Rogue", 7).FeatureNames().Should().ContainSingle(name => name == "Evasion");
     }
 }

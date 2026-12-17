@@ -34,7 +34,7 @@ public class HitDiceTests
     [Test]
     public void ShortRestAndLongRest()
     {
-        var fighter = Character(("Fighter", 5));
+        var fighter = TestCharacters.Dnd5e("Fighter", 5);
         fighter.Set("Constitution", 14);
 
         fighter.DescriptionOf("Hit Dice").Should().Be(
@@ -51,7 +51,7 @@ public class HitDiceTests
     [Test]
     public void LongRestGivesBackAtLeastOne()
     {
-        var fighter = Character(("Fighter", 1));
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
 
         fighter.DescriptionOf("Hit Dice").Should().EndWith("A long rest gives back spent ones, up to 1.");
         fighter.DescriptionOf("Long Rest").Should().Contain("you regain spent hit dice up to 1.");
@@ -61,7 +61,7 @@ public class HitDiceTests
     [Test]
     public void TwoClassesHaveTheDiceOfBoth()
     {
-        var character = Character(("Fighter", 3), ("Wizard", 2));
+        var character = TestCharacters.Dnd5e(("Fighter", 3), ("Wizard", 2));
 
         character.DescriptionOf("Fighter Hit Dice").Should().StartWith("3d10");
         character.DescriptionOf("Wizard Hit Dice").Should().StartWith("2d6");
@@ -91,7 +91,7 @@ public class HitDiceTests
     [TestCase("Wizard", 6)]
     public void RolledHitPointsTakeThePlaceOfTheFixedValues(string className, int die)
     {
-        var character = Character((className, 3)).With(_rules, "Rolled Hit Points");
+        var character = TestCharacters.Dnd5e(className, 3).With(_rules, "Rolled Hit Points");
         character.Set("Constitution", 10);
 
         character.Set("HitPointRolls", 2 * die);
@@ -110,7 +110,7 @@ public class HitDiceTests
     [Test]
     public void RolledHitPointsOfOneClass()
     {
-        var fighter = Character(("Fighter", 5)).With(_rules, "Rolled Hit Points");
+        var fighter = TestCharacters.Dnd5e("Fighter", 5).With(_rules, "Rolled Hit Points");
         fighter.Set("Constitution", 14);
 
         fighter.Set("HitPointRolls", 3 + 7 + 10 + 1);
@@ -131,7 +131,7 @@ public class HitDiceTests
     [Test]
     public void RolledHitPointsOfTwoClasses()
     {
-        var character = Character(("Fighter", 1), ("Wizard", 3)).With(_rules, "Rolled Hit Points");
+        var character = TestCharacters.Dnd5e(("Fighter", 1), ("Wizard", 3)).With(_rules, "Rolled Hit Points");
         character.Set("Constitution", 14);
         // What the two classes ask of a character who has both.
         character.Set("Strength", 13);
@@ -148,13 +148,5 @@ public class HitDiceTests
 
         character.Set("HitPointRolls", 19);
         character.FailedChecks().Should().Equal("Rolled Hit Points: No more than the dice can roll");
-    }
-
-    private Character Character(params (string Name, int Levels)[] classes)
-    {
-        var character = new Character(_rules.Layer("Base")).WithFirstClass(_rules, classes[0].Name);
-        foreach (var (name, levels) in classes)
-            character.WithLevels(_rules, name, levels);
-        return character;
     }
 }

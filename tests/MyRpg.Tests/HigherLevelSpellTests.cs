@@ -323,8 +323,6 @@ public class HigherLevelSpellTests
         [5] = ["Flame Strike", "Hallow"],
     };
 
-    private static readonly string[] Abilities = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"];
-
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
 
     [TestCaseSource(nameof(Spells))]
@@ -355,7 +353,7 @@ public class HigherLevelSpellTests
     [TestCase("Shapechange", "a challenge rating of 17 or lower,")]
     public void TextHoldsTheNumbersOfTheCaster(string spell, string text)
     {
-        var wizard = Caster("Wizard", 17);
+        var wizard = TestCharacters.Caster("Wizard", 17);
         wizard.Add(_rules.Layer("Human"));
 
         wizard.Add(_rules.Layer(spell));
@@ -441,11 +439,11 @@ public class HigherLevelSpellTests
         Listed(className, spellLevel).Should().HaveCount(CountsFromLevel2[className][spellLevel - 2],
             "the SRD lists that many of the level for the class");
 
-        var caster = Caster(className, classLevel);
+        var caster = TestCharacters.Caster(className, classLevel);
         HighestSlotLevel(caster, className).Should().Be(spellLevel, "the class table gives the first slot of that level here");
         Offered(caster).Should().BeEquivalentTo(ListedUpTo(className, spellLevel));
 
-        var before = Caster(className, classLevel - 1);
+        var before = TestCharacters.Caster(className, classLevel - 1);
         HighestSlotLevel(before, className).Should().Be(spellLevel - 1);
         Offered(before).Should().BeEquivalentTo(ListedUpTo(className, spellLevel - 1), "nothing of the next level one class level before");
     }
@@ -461,17 +459,17 @@ public class HigherLevelSpellTests
     [TestCase("Warlock", 5)]
     public void ClassListAtLevel20(string className, int highestLevel)
     {
-        Offered(Caster(className, 20)).Should().BeEquivalentTo(ListedUpTo(className, highestLevel));
+        Offered(TestCharacters.Caster(className, 20)).Should().BeEquivalentTo(ListedUpTo(className, highestLevel));
     }
 
     // A cleric of level 20 with Wisdom 20 prepares 25 spells, of any level it has slots of.
     [Test]
     public void ClericOfLevel20PreparesFromEveryLevel()
     {
-        var cleric = Caster("Cleric", 20);
+        var cleric = TestCharacters.Caster("Cleric", 20);
         cleric.Set("Wisdom", 20);
         var spells = cleric.ChoiceNamed("Spells");
-        var prepared = Layers("Bless", "Cure Wounds", "Guiding Bolt", "Healing Word", "Sanctuary",
+        var prepared = _rules.Layers("Bless", "Cure Wounds", "Guiding Bolt", "Healing Word", "Sanctuary",
             "Aid", "Lesser Restoration", "Spiritual Weapon", "Dispel Magic", "Revivify", "Spirit Guardians",
             "Banishment", "Death Ward", "Guardian of Faith", "Flame Strike", "Greater Restoration", "Raise Dead",
             "Heal", "Heroes' Feast", "Regenerate", "Resurrection", "Earthquake", "Holy Aura", "Mass Heal", "True Resurrection");
@@ -492,14 +490,14 @@ public class HigherLevelSpellTests
     [Test]
     public void SpellOfAHigherLevelIsNotOfferedBeforeItsSlots()
     {
-        var wizard = Caster("Wizard", 2);
+        var wizard = TestCharacters.Caster("Wizard", 2);
         var spells = wizard.ChoiceNamed("Spells");
 
-        wizard.Invoking(w => w.Choose(spells, Layers("Magic Missile", "Shield Spell", "Sleep", "Detect Magic", "Misty Step")))
+        wizard.Invoking(w => w.Choose(spells, _rules.Layers("Magic Missile", "Shield Spell", "Sleep", "Detect Magic", "Misty Step")))
             .Should().Throw<ArgumentException>().WithMessage("Wizard 1 does not offer 'Misty Step' for Spells.");
 
         wizard.Add(_rules.Layer("Wizard 3"));
-        wizard.Choose(wizard.ChoiceNamed("Spells"), Layers("Magic Missile", "Shield Spell", "Sleep", "Detect Magic", "Misty Step", "Web"));
+        wizard.Choose(wizard.ChoiceNamed("Spells"), _rules.Layers("Magic Missile", "Shield Spell", "Sleep", "Detect Magic", "Misty Step", "Web"));
         wizard.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
     }
 
@@ -509,9 +507,9 @@ public class HigherLevelSpellTests
     [TestCase(17, 9, 5)]
     public void MysticArcanumAsksForOneWarlockSpellOfItsLevel(int warlockLevel, int spellLevel, int count)
     {
-        ArcanumOf(Caster("Warlock", warlockLevel - 1), warlockLevel).Should().BeNull($"it comes with Warlock {warlockLevel}");
+        ArcanumOf(TestCharacters.Caster("Warlock", warlockLevel - 1), warlockLevel).Should().BeNull($"it comes with Warlock {warlockLevel}");
 
-        var warlock = Caster("Warlock", warlockLevel);
+        var warlock = TestCharacters.Caster("Warlock", warlockLevel);
         var arcanum = ArcanumOf(warlock, warlockLevel)!;
 
         warlock.PicksAsked(arcanum).Should().Be(1);
@@ -524,7 +522,7 @@ public class HigherLevelSpellTests
     [Test]
     public void ArcanumIsNoSpellKnown()
     {
-        var warlock = Caster("Warlock", 17);
+        var warlock = TestCharacters.Caster("Warlock", 17);
         var spells = warlock.ChoiceNamed("Spells");
         var known = warlock.PicksAsked(spells);
 
@@ -562,7 +560,7 @@ public class HigherLevelSpellTests
         var caster = WithSubclass(className, classLevel, choice, pick);
         caster.FeatureNames().Where(spells.Contains).Should().Equal(spells, "each comes once, and nobody picked it");
         caster.Choices.SelectMany(caster.Picks).Select(picked => picked.Name).Should().NotContain(spells);
-        caster.PicksAsked(caster.ChoiceNamed("Spells")).Should().Be(SpellsAsked(className, classLevel), "they are not counted");
+        caster.PicksAsked(caster.ChoiceNamed("Spells")).Should().Be(TestCharacters.SpellsAsked(className, classLevel), "they are not counted");
     }
 
     [Test]
@@ -571,10 +569,10 @@ public class HigherLevelSpellTests
         var cleric = WithSubclass("Cleric", 3, "Divine Domain", "Life Domain");
         var spells = cleric.ChoiceNamed("Spells");
 
-        cleric.Invoking(c => c.Choose(spells, Layers("Lesser Restoration", "Aid", "Bane", "Command", "Guiding Bolt", "Healing Word")))
+        cleric.Invoking(c => c.Choose(spells, _rules.Layers("Lesser Restoration", "Aid", "Bane", "Command", "Guiding Bolt", "Healing Word")))
             .Should().Throw<ArgumentException>().WithMessage("'Lesser Restoration' already comes with Life Domain with Cleric 3.");
 
-        cleric.Choose(spells, Layers("Prayer of Healing", "Aid", "Bane", "Command", "Guiding Bolt", "Healing Word"));
+        cleric.Choose(spells, _rules.Layers("Prayer of Healing", "Aid", "Bane", "Command", "Guiding Bolt", "Healing Word"));
         cleric.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
     }
 
@@ -588,7 +586,7 @@ public class HigherLevelSpellTests
 
         character.FeatureNames().Where(name => name == "Lesser Restoration").Should().ContainSingle();
         character.FailedChecks().Should().BeEmpty();
-        character.Invoking(c => c.Choose(paladinSpells, Layers("Lesser Restoration", "Aid", "Bless", "Command", "Heroism")))
+        character.Invoking(c => c.Choose(paladinSpells, _rules.Layers("Lesser Restoration", "Aid", "Bless", "Command", "Heroism")))
             .Should().Throw<ArgumentException>().WithMessage("'Lesser Restoration' already comes with *");
     }
 
@@ -608,7 +606,7 @@ public class HigherLevelSpellTests
         var withFiend = Offered(Fiend(warlockLevel));
         withFiend.Should().BeEquivalentTo(
             ListedUpTo("Warlock", spellLevel).Concat(Enumerable.Range(1, spellLevel).SelectMany(level => FiendSpells[level])));
-        Offered(Caster("Warlock", warlockLevel)).Should().NotContain(added, "only the Fiend adds them");
+        Offered(TestCharacters.Caster("Warlock", warlockLevel)).Should().NotContain(added, "only the Fiend adds them");
     }
 
     [Test]
@@ -648,35 +646,18 @@ public class HigherLevelSpellTests
         ? (int)caster.Sheet["PactSlotLevel"]
         : caster.Sheet.SpellSlots().Count();
 
-    private Character Caster(string className, int level)
-    {
-        var caster = new Character(_rules.Layer("Base")).WithFirstClass(_rules, className).WithLevels(_rules, className, level);
-        foreach (var ability in Abilities)
-            caster.Set(ability, 16);
-
-        return caster;
-    }
-
     private Character WithSubclass(string className, int level, string choice, string pick)
     {
-        var caster = Caster(className, level);
+        var caster = TestCharacters.Caster(className, level);
         caster.Choose(caster.ChoiceNamed(choice), _rules.Layer(pick));
         return caster;
     }
 
     private Character Fiend(int level) => WithSubclass("Warlock", level, "Otherworldly Patron", "The Fiend");
 
-    private int SpellsAsked(string className, int level)
-    {
-        var caster = Caster(className, level);
-        return caster.PicksAsked(caster.ChoiceNamed("Spells"));
-    }
-
     private List<string> Offered(Character caster) =>
         _rules.Options(caster.ChoiceNamed("Spells")).Select(spell => spell.Name).ToList();
 
     private static Choice? ArcanumOf(Character warlock, int level) =>
         warlock.Choices.SingleOrDefault(choice => choice.Name == "Mystic Arcanum" && choice.Source == $"Warlock {level}");
-
-    private Layer[] Layers(params string[] names) => names.Select(_rules.Layer).ToArray();
 }

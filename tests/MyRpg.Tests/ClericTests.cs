@@ -26,7 +26,7 @@ public class ClericTests
     [TestCase(20, 6, 5, 3, 4)]
     public void Table(int level, int proficiency, int cantrips, int channelDivinity, double destroyUndead)
     {
-        var sheet = Cleric(level).Sheet;
+        var sheet = TestCharacters.Dnd5e("Cleric", level).Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
@@ -38,12 +38,12 @@ public class ClericTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = Cleric(1);
+        var firstLevel = TestCharacters.Dnd5e("Cleric", 1);
         firstLevel.Set("Constitution", 14);
 
         firstLevel.Sheet["HP"].Should().Be(10, "8 + 2 Constitution");
 
-        var fifthLevel = Cleric(5);
+        var fifthLevel = TestCharacters.Dnd5e("Cleric", 5);
         fifthLevel.Set("Constitution", 14);
 
         fifthLevel.Sheet["HP"].Should().Be(38, "8 + 4 levels * 5 + 5 levels * 2 Constitution");
@@ -53,7 +53,7 @@ public class ClericTests
     public void SavingThrowsAndSkills()
     {
         var rules = TestRulebook.Dnd5e();
-        var cleric = Cleric(1);
+        var cleric = TestCharacters.Dnd5e("Cleric", 1);
         cleric.Set("Wisdom", 16);
         cleric.Set("Strength", 14);
         var skills = cleric.ChoiceNamed("Skills");
@@ -69,7 +69,7 @@ public class ClericTests
     [Test]
     public void Spellcasting()
     {
-        var cleric = Cleric(5);
+        var cleric = TestCharacters.Dnd5e("Cleric", 5);
         cleric.Set("Wisdom", 16);
 
         cleric.Sheet["ClericSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Wisdom");
@@ -83,7 +83,7 @@ public class ClericTests
     [Test]
     public void SpellcastingSaysRitualsAndTheFocus()
     {
-        var spellcasting = Cleric(1).DescriptionOf("Spellcasting");
+        var spellcasting = TestCharacters.Dnd5e("Cleric", 1).DescriptionOf("Spellcasting");
 
         spellcasting.Should().Contain("A prepared spell marked ritual can also be cast as a ritual.");
         spellcasting.Should().Contain("A holy symbol can be your spellcasting focus.");
@@ -94,16 +94,16 @@ public class ClericTests
     [Test]
     public void ChannelDivinitySaysItsUses()
     {
-        Cleric(1).FeatureNames().Should().NotContain("Channel Divinity", "it comes at level 2");
-        Cleric(2).Sheet.Features.Single(feature => feature.Name == "Channel Divinity").Source.Should().Be("Channel Divinity");
-        Cleric(2).DescriptionOf("Channel Divinity").Should().EndWith("The number of uses between short or long rests is 1.");
-        Cleric(18).DescriptionOf("Channel Divinity").Should().EndWith("The number of uses between short or long rests is 3.");
+        TestCharacters.Dnd5e("Cleric", 1).FeatureNames().Should().NotContain("Channel Divinity", "it comes at level 2");
+        TestCharacters.Dnd5e("Cleric", 2).Sheet.Features.Single(feature => feature.Name == "Channel Divinity").Source.Should().Be("Channel Divinity");
+        TestCharacters.Dnd5e("Cleric", 2).DescriptionOf("Channel Divinity").Should().EndWith("The number of uses between short or long rests is 1.");
+        TestCharacters.Dnd5e("Cleric", 18).DescriptionOf("Channel Divinity").Should().EndWith("The number of uses between short or long rests is 3.");
     }
 
     [Test]
     public void TurnedUndeadKeepsAwayAndTakesNoReactions()
     {
-        var cleric = Cleric(2);
+        var cleric = TestCharacters.Dnd5e("Cleric", 2);
         cleric.Set("Wisdom", 16);
 
         cleric.DescriptionOf("Turn Undead").Should().Contain("against DC 13.")
@@ -114,21 +114,21 @@ public class ClericTests
     [Test]
     public void DestroyUndeadSaysTheChallengeRating()
     {
-        Cleric(5).DescriptionOf("Destroy Undead").Should().EndWith("its challenge rating is 1/2 or lower.");
-        Cleric(11).DescriptionOf("Destroy Undead").Should().EndWith("its challenge rating is 2 or lower.");
+        TestCharacters.Dnd5e("Cleric", 5).DescriptionOf("Destroy Undead").Should().EndWith("its challenge rating is 1/2 or lower.");
+        TestCharacters.Dnd5e("Cleric", 11).DescriptionOf("Destroy Undead").Should().EndWith("its challenge rating is 2 or lower.");
     }
 
     [Test]
     public void DivineInterventionNeedsNoRollAtLevel20()
     {
-        Cleric(10).DescriptionOf("Divine Intervention").Should().Contain("if you roll 10 or lower");
-        Cleric(20).DescriptionOf("Divine Intervention").Should().Contain("without a roll");
+        TestCharacters.Dnd5e("Cleric", 10).DescriptionOf("Divine Intervention").Should().Contain("if you roll 10 or lower");
+        TestCharacters.Dnd5e("Cleric", 20).DescriptionOf("Divine Intervention").Should().Contain("without a roll");
     }
 
     [Test]
     public void AbilityScoreImprovements()
     {
-        Cleric(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        TestCharacters.Dnd5e("Cleric", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
@@ -136,7 +136,7 @@ public class ClericTests
     public void SecondClassAsksForWisdom()
     {
         var rules = TestRulebook.Dnd5e();
-        var cleric = Cleric(1);
+        var cleric = TestCharacters.Dnd5e("Cleric", 1);
         cleric.Set("Wisdom", 12);
         cleric.Set("Strength", 13);
         cleric.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
@@ -165,7 +165,7 @@ public class ClericTests
     [Test]
     public void LifeDomainFeaturesComeWithTheClericLevels()
     {
-        Cleric(1).FeatureNames().Should().NotContain("Disciple of Life", "no domain is picked");
+        TestCharacters.Dnd5e("Cleric", 1).FeatureNames().Should().NotContain("Disciple of Life", "no domain is picked");
 
         LifeCleric(1).FeatureNames().Should().Contain(["Domain Spells", "Bonus Proficiency", "Disciple of Life"]).And.NotContain("Preserve Life");
         LifeCleric(2).FeatureNames().Should().Contain("Preserve Life").And.NotContain("Blessed Healer");
@@ -199,15 +199,9 @@ public class ClericTests
         LifeCleric(14).DescriptionOf("Divine Strike").Should().Contain("deals 2d8 more");
     }
 
-    private static Character Cleric(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Cleric").WithLevels(rules, "Cleric", level);
-    }
-
     private static Character LifeCleric(int level)
     {
-        var cleric = Cleric(level);
+        var cleric = TestCharacters.Dnd5e("Cleric", level);
         cleric.Choose(cleric.ChoiceNamed("Divine Domain"), TestRulebook.Dnd5e().Layer("Life Domain"));
         return cleric;
     }

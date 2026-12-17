@@ -19,4 +19,7 @@ public static class TestRulebook
     /// <summary>Where the rule files of the courier game are.</summary>
     public static string CouriersFolder =>
         Path.Combine(TestContext.CurrentContext.TestDirectory, "rules", "couriers");
+
+    /// <summary>The layers of these names, to pick several at once.</summary>
+    public static Layer[] Layers(this Rulebook rules, params string[] names) => names.Select(rules.Layer).ToArray();
 }

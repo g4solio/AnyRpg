@@ -25,7 +25,7 @@ public class WizardTests
     [TestCase(20, 6, 5, new[] { 4, 3, 3, 3, 3, 2, 2, 1, 1 })]
     public void Table(int level, int proficiency, int cantrips, int[] spellSlots)
     {
-        var sheet = Wizard(level).Sheet;
+        var sheet = TestCharacters.Dnd5e("Wizard", level).Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
@@ -36,12 +36,12 @@ public class WizardTests
     [Test]
     public void HitPoints()
     {
-        var firstLevel = Wizard(1);
+        var firstLevel = TestCharacters.Dnd5e("Wizard", 1);
         firstLevel.Set("Constitution", 14);
 
         firstLevel.Sheet["HP"].Should().Be(8, "6 + 2 Constitution");
 
-        var fifthLevel = Wizard(5);
+        var fifthLevel = TestCharacters.Dnd5e("Wizard", 5);
         fifthLevel.Set("Constitution", 14);
 
         fifthLevel.Sheet["HP"].Should().Be(32, "6 + 4 levels * 4 + 5 levels * 2 Constitution");
@@ -50,7 +50,7 @@ public class WizardTests
     [Test]
     public void SavingThrows()
     {
-        var wizard = Wizard(5);
+        var wizard = TestCharacters.Dnd5e("Wizard", 5);
         wizard.Set("Intelligence", 16);
         wizard.Set("Wisdom", 14);
         wizard.Set("Strength", 16);
@@ -64,7 +64,7 @@ public class WizardTests
     public void Skills()
     {
         var rules = TestRulebook.Dnd5e();
-        var wizard = Wizard(1);
+        var wizard = TestCharacters.Dnd5e("Wizard", 1);
         wizard.Set("Intelligence", 16);
         var skills = wizard.ChoiceNamed("Skills");
         rules.Options(skills).Should().HaveCount(6, "the Wizard picks from six of the eighteen skills");
@@ -77,7 +77,7 @@ public class WizardTests
     [Test]
     public void Spellcasting()
     {
-        var wizard = Wizard(5);
+        var wizard = TestCharacters.Dnd5e("Wizard", 5);
         wizard.Set("Intelligence", 16);
 
         wizard.Sheet["WizardSpellSaveDC"].Should().Be(14, "8 + 3 proficiency + 3 Intelligence");
@@ -92,7 +92,7 @@ public class WizardTests
     [Test]
     public void AtLeastOneSpellIsPrepared()
     {
-        var wizard = Wizard(1);
+        var wizard = TestCharacters.Dnd5e("Wizard", 1);
         wizard.Set("Intelligence", 8);
 
         wizard.Sheet["WizardSpellsPrepared"].Should().Be(1, "-1 Intelligence + 1 level would be 0");
@@ -102,7 +102,7 @@ public class WizardTests
     public void SpellSlotsFollowTheLevelsThatCast()
     {
         var rules = TestRulebook.Dnd5e();
-        var wizard = Wizard(3);
+        var wizard = TestCharacters.Dnd5e("Wizard", 3);
         wizard.Set("Intelligence", 13);
         wizard.Set("Strength", 13);
         wizard.Add(rules.Layer("Fighter 1"));
@@ -131,7 +131,7 @@ public class WizardTests
     [TestCase(20, 10)]
     public void ArcaneRecoveryLevels(int level, int recovered)
     {
-        var wizard = Wizard(level);
+        var wizard = TestCharacters.Dnd5e("Wizard", level);
 
         wizard.Sheet["ArcaneRecoveryLevels"].Should().Be(recovered);
         wizard.DescriptionOf("Arcane Recovery").Should().Contain($"up to {recovered},");
@@ -141,8 +141,8 @@ public class WizardTests
     public void SignatureSpellsAreTwo3rdLevelSpellsThatAreNotCounted()
     {
         var rules = TestRulebook.Dnd5e();
-        Wizard(19).Choices.Should().NotContain(choice => choice.Name == "Signature Spells");
-        var wizard = Wizard(20);
+        TestCharacters.Dnd5e("Wizard", 19).Choices.Should().NotContain(choice => choice.Name == "Signature Spells");
+        var wizard = TestCharacters.Dnd5e("Wizard", 20);
         wizard.Set("Intelligence", 16);
         var signature = wizard.ChoiceNamed("Signature Spells");
         rules.Options(signature).Should().HaveCount(28, "the 3rd-level spells of the wizard list")
@@ -157,7 +157,7 @@ public class WizardTests
     [Test]
     public void AbilityScoreImprovements()
     {
-        Wizard(20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
+        TestCharacters.Dnd5e("Wizard", 20).Choices.Count(choice => choice.Name == "Ability Score Improvement")
             .Should().Be(5, "levels 4, 8, 12, 16 and 19");
     }
 
@@ -165,7 +165,7 @@ public class WizardTests
     public void SecondClassAsksForIntelligence()
     {
         var rules = TestRulebook.Dnd5e();
-        var wizard = Wizard(1);
+        var wizard = TestCharacters.Dnd5e("Wizard", 1);
         wizard.Set("Intelligence", 12);
         wizard.Set("Strength", 13);
         wizard.FailedChecks().Should().BeEmpty("a class alone asks for no ability score");
@@ -177,7 +177,7 @@ public class WizardTests
     [Test]
     public void EvocationFeaturesComeWithTheWizardLevels()
     {
-        Wizard(2).FeatureNames().Should().NotContain("Sculpt Spells", "no tradition is picked");
+        TestCharacters.Dnd5e("Wizard", 2).FeatureNames().Should().NotContain("Sculpt Spells", "no tradition is picked");
 
         Evoker(2).FeatureNames().Should().Contain(["Evocation Savant", "Sculpt Spells"]).And.NotContain("Potent Cantrip");
         Evoker(6).FeatureNames().Should().Contain("Potent Cantrip").And.NotContain("Empowered Evocation");
@@ -209,15 +209,9 @@ public class WizardTests
         evoker.DescriptionOf("Empowered Evocation").Should().Contain("add 4 to");
     }
 
-    private static Character Wizard(int level)
-    {
-        var rules = TestRulebook.Dnd5e();
-        return new Character(rules.Layer("Base")).WithFirstClass(rules, "Wizard").WithLevels(rules, "Wizard", level);
-    }
-
     private static Character Evoker(int level)
     {
-        var wizard = Wizard(level);
+        var wizard = TestCharacters.Dnd5e("Wizard", level);
         wizard.Choose(wizard.ChoiceNamed("Arcane Tradition"), TestRulebook.Dnd5e().Layer("School of Evocation"));
         return wizard;
     }

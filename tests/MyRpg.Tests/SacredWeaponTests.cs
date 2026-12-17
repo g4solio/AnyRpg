@@ -124,10 +124,8 @@ public class SacredWeaponTests
 
     private Character Paladin(int level, int strength, int dexterity)
     {
-        var paladin = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Paladin").WithLevels(_rules, "Paladin", level);
+        var paladin = TestCharacters.Dnd5e("Paladin", level, strength, dexterity);
         paladin.Choose(paladin.ChoiceNamed("Sacred Oath"), _rules.Layer("Oath of Devotion"));
-        paladin.Set("Strength", strength);
-        paladin.Set("Dexterity", dexterity);
         paladin.Set("Charisma", 16);
         return paladin;
     }
