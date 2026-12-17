@@ -74,7 +74,8 @@ with:
       WizardSpellSaveDC: { add: SpellSaveDCBonus }
       WizardSpellAttack: { add: SpellAttackBonus }
   # A race that casts a spell makes a spellcaster too: the high elf knows a cantrip, the tiefling thaumaturgy.
-  # The high elf casts its cantrip with a spell save DC and a spell attack bonus of its own, which the items raise too.
+  # The high elf casts its cantrip with a spell save DC and a spell attack bonus of its own, which the items raise too,
+  # and the tiefling its hellish rebuke with a spell save DC of its own.
   High Elf:
     sheet:
       Spellcaster: { at_least: 1 }
@@ -83,6 +84,7 @@ with:
   Tiefling:
     sheet:
       Spellcaster: { at_least: 1 }
+      TieflingSpellSaveDC: { add: SpellSaveDCBonus }
 ---
 # The amulet, the gauntlets and the headband set a score to 19, unless it is higher already.
 name: Amulet of Health
@@ -440,8 +442,8 @@ sheet:
   Strength: { add: 2 }
   StrengthMaximum: { add: 2 }
 ---
-# A layer cannot take a feature of another away: the armor picked still lists its Stealth Disadvantage,
-# and the mithral says that it does not hold.
+# The armor picked reads WearingMithral: while it is 1, the armor neither slows a wearer who is not strong enough
+# nor lists its Stealth Disadvantage.
 name: Mithral Armor
 about:
   Type: Armor (medium or heavy, but not hide)
@@ -459,10 +461,9 @@ choose:
       - Splint Armor
       - Plate Armor
 sheet:
-  # No Strength requirement: the armor slows nobody.
-  SlowedByHeavyArmor: { at_most: 0 }
+  WearingMithral: { at_least: 1 }
 features:
-  Mithral: The armor has no Strength requirement, and gives no disadvantage on Dexterity (Stealth) checks, whatever its Stealth Disadvantage says. A mithral chain shirt or breastplate can be worn under normal clothes.
+  Mithral: The armor has no Strength requirement, and gives no disadvantage on Dexterity (Stealth) checks. A mithral chain shirt or breastplate can be worn under normal clothes.
 ---
 # A potion is a layer for the hour it lasts.
 name: Potion of Hill Giant Strength
@@ -651,6 +652,8 @@ sheet:
   IntelligenceSave: { add: 1 }
   WisdomSave: { add: 1 }
   CharismaSave: { add: 1 }
+  # Every other ability check that shows a number: those with a tool, and those of a race, like Stonecunning.
+  AbilityCheckBonus: { add: 1 }
 features:
   Good Luck: +1 to every ability check and saving throw, also those the sheet has no line for.
 ---

@@ -25,7 +25,8 @@ features:
   Darkvision: Within 60 feet you see in dim light as if it were bright light, and in darkness as if it were dim light, in shades of gray.
   Dwarven Resilience: You have advantage on saving throws against poison, and resistance to poison damage.
   Dwarven Combat Training: You are proficient with the battleaxe, handaxe, light hammer and warhammer.
-  Stonecunning: On Intelligence (History) checks about the origin of stonework you count as proficient and add double your proficiency bonus.
+  # The modifier and twice the bonus, not IntelligenceCheck: that adds Jack of All Trades, which a proficient check does not take.
+  Stonecunning: "{signed(IntelligenceMod + 2 * Proficiency + AbilityCheckBonus)} on Intelligence (History) checks about the origin of stonework: you count as proficient, and add double your proficiency bonus."
   Speed: Your base walking speed is 25 feet. It is not reduced by wearing heavy armor.
 ---
 name: Hill Dwarf

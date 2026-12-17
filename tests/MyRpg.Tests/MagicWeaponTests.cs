@@ -233,7 +233,7 @@ public class MagicWeaponTests
         character.Sheet["AC"].Should().Be(ac);
     }
 
-    // No Strength requirement. A layer cannot take the armor's own feature away: the mithral says it does not hold.
+    // No Strength requirement, and no disadvantage on Stealth: the armor reads WearingMithral.
     [Test]
     public void MithralArmor()
     {
@@ -243,7 +243,7 @@ public class MagicWeaponTests
 
         human.Sheet["AC"].Should().Be(18);
         human.Sheet["Speed"].Should().Be(30, "plate armor asks for Strength 15, and mithral asks for none");
-        human.FeatureNames().Should().Contain(["Mithral", "Stealth Disadvantage"]);
+        human.FeatureNames().Should().Contain("Mithral").And.NotContain("Stealth Disadvantage");
     }
 
     [Test]

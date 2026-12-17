@@ -29,5 +29,6 @@ brings: Tinker's Tools Proficiency
 sheet:
   Constitution: { add: 1 }
 features:
-  Artificer's Lore: On Intelligence (History) checks about magic items, alchemical objects or technological devices you add double your proficiency bonus, in place of any proficiency bonus you would add.
+  # The modifier and twice the bonus, not IntelligenceCheck: that adds Jack of All Trades, which a proficient check does not take.
+  Artificer's Lore: "{signed(IntelligenceMod + 2 * Proficiency + AbilityCheckBonus)} on Intelligence (History) checks about magic items, alchemical objects or technological devices: you add double your proficiency bonus, in place of any you would add."
   Tinker: With tinker's tools you can spend 1 hour and 10 gp of materials to build a Tiny clockwork device with AC 5 and 1 hit point, either a toy, a fire starter or a music box. It stops working after 24 hours unless you spend 1 hour repairing it, and you can have up to three at a time.

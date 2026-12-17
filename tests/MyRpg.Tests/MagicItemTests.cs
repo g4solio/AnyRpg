@@ -235,6 +235,20 @@ public class MagicItemTests
             with[check].Should().Be(without[check] + 1, check);
     }
 
+    // A check with a tool is an ability check too: Dexterity 10 (+0) and a proficiency bonus of 2, and 1 from the stone.
+    [Test]
+    public void StoneOfGoodLuckOnThievesTools()
+    {
+        var rogue = new Character(_rules.Layer("Base")).WithLevels(_rules, "Rogue", 1).With(_rules, "Thieves' Tools");
+        rogue.Set("Dexterity", 10);
+        rogue.DescriptionOf("Thieves' Tools").Should().Be("+2 to pick a lock or disarm a trap.");
+
+        rogue.With(_rules, "Stone of Good Luck");
+
+        rogue.Sheet["AbilityCheckBonus"].Should().Be(1);
+        rogue.DescriptionOf("Thieves' Tools").Should().Be("+3 to pick a lock or disarm a trap.");
+    }
+
     // The proficiency bonus takes 1, and so does everything that reads it.
     [Test]
     public void IounStoneOfMastery()
@@ -427,6 +441,22 @@ public class MagicItemTests
         fighter.Sheet["HighElfSpellSaveDC"].Should().Be(12, "the wand adds to spell attacks only");
         fighter.Sheet["HighElfSpellAttack"].Should().Be(6);
         fighter.FailedChecks().Should().BeEmpty();
+    }
+
+    // The tiefling casts hellish rebuke with a DC of its own, and what the items add to a spell save DC counts for it too.
+    [Test]
+    public void ItemsRaiseTheHellishRebukeOfATiefling()
+    {
+        var wizard = new Character(_rules.Layer("Base")).WithFirstClass(_rules, "Wizard").WithLevels(_rules, "Wizard", 3);
+        wizard.Set("Charisma", 12);
+        wizard.With(_rules, "Tiefling");
+        wizard.Sheet["TieflingSpellSaveDC"].Should().Be(12, "8 + 2 proficiency + 2 Charisma");
+
+        wizard.With(_rules, "Robe of the Archmagi");
+
+        wizard.Sheet["TieflingSpellSaveDC"].Should().Be(14);
+        wizard.DescriptionOf("Tiefling Hellish Rebuke").Should().Contain("saving throw against DC 14,");
+        wizard.FailedChecks().Should().BeEmpty();
     }
 
     // The class that casts can be a second one: a fighter who took a level of wizard can attune to the robe.
