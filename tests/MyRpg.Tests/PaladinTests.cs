@@ -180,6 +180,77 @@ public class PaladinTests
         paladin.Sheet["ChannelDivinityUses"].Should().Be(2, "the 2 of a cleric of level 6, not 1 more");
     }
 
+    // A paladin who is a cleric too has Channel Divinity once, with the uses of the class that gives more.
+    [Test]
+    public void ChannelDivinityOfTwoClassesIsListedOnce()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var paladin = Paladin(3).WithLevels(rules, "Cleric", 2);
+
+        paladin.Sheet.Features.Where(feature => feature.Name == "Channel Divinity").Select(feature => feature.Source)
+            .Should().Equal("Channel Divinity");
+        paladin.DescriptionOf("Channel Divinity").Should().Be(
+            "You channel divine energy into an effect that your class, your domain or your oath gives. " +
+            "The number of uses between short or long rests is 1.");
+        paladin.FeatureNames().Should().Contain("Turn Undead", "the cleric's effects come all the same");
+
+        var clericFirst = new Character(rules.Layer("Base")).WithFirstClass(rules, "Cleric")
+            .WithLevels(rules, "Cleric", 6).WithLevels(rules, "Paladin", 3);
+        clericFirst.Sheet.Features.Count(feature => feature.Name == "Channel Divinity").Should().Be(1);
+        clericFirst.DescriptionOf("Channel Divinity").Should().EndWith("is 2.", "the 2 of a cleric of level 6");
+    }
+
+    // Aura of Protection: the paladin has to be conscious to give its bonus, to others and to itself.
+    [Test]
+    public void AuraOfProtectionNeedsThePaladinConscious()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var paladin = Paladin(6);
+        paladin.Set("Charisma", 16);
+        paladin.Set("Dexterity", 14);
+
+        paladin.Add(rules.Layer("Unconscious"));
+
+        paladin.Sheet["AuraOfProtection"].Should().Be(0);
+        paladin.Sheet["DexteritySave"].Should().Be(2, "2 Dexterity, without the aura");
+        paladin.FeatureNames().Should().NotContain("Aura of Protection", "the sheet says what holds now");
+
+        paladin.Remove(rules.Layer("Unconscious"));
+        paladin.Sheet["DexteritySave"].Should().Be(5, "2 Dexterity + 3 of the aura");
+    }
+
+    // Aura of Courage: a conscious paladin of level 10 cannot be frightened.
+    // One who is frightened all the same fails a check, which names the condition the player takes off.
+    [Test]
+    public void PaladinOfLevel10CannotBeFrightenedWhileConscious()
+    {
+        var rules = TestRulebook.Dnd5e();
+        Paladin(9).With(rules, "Frightened").FailedChecks().Should().BeEmpty("the aura comes at level 10");
+
+        var paladin = Paladin(10).With(rules, "Frightened");
+        paladin.FailedChecks().Should().Equal("Frightened: Immune to being frightened");
+
+        paladin.Add(rules.Layer("Unconscious"));
+        paladin.FailedChecks().Should().BeEmpty("the aura holds only while the paladin is conscious");
+        paladin.FeatureNames().Should().NotContain("Aura of Courage");
+    }
+
+    // Aura of Devotion: a conscious paladin of devotion of level 7 cannot be charmed.
+    [Test]
+    public void DevotionPaladinOfLevel7CannotBeCharmedWhileConscious()
+    {
+        var rules = TestRulebook.Dnd5e();
+        DevotionPaladin(6).With(rules, "Charmed").FailedChecks().Should().BeEmpty("the aura comes at level 7");
+        Paladin(7).With(rules, "Charmed").FailedChecks().Should().BeEmpty("the aura belongs to the oath");
+
+        var paladin = DevotionPaladin(7).With(rules, "Charmed");
+        paladin.FailedChecks().Should().Equal("Charmed: Immune to being charmed");
+
+        paladin.Add(rules.Layer("Unconscious"));
+        paladin.FailedChecks().Should().BeEmpty("the aura holds only while the paladin is conscious");
+        paladin.FeatureNames().Should().NotContain("Aura of Devotion");
+    }
+
     [Test]
     public void AbilityScoreImprovements()
     {

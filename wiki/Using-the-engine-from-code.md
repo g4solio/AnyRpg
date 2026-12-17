@@ -60,7 +60,7 @@ AC 15
   Base: Creature: Add 15, reads ArmorBase
 ArmorBase 15
   Base: Creature: AtLeast 13, reads WearingArmor, DexterityMod
-  Monk 1: AtLeast 15, reads WearingArmor, WieldingShield, DexterityMod, WisdomMod
+  Monk 1: AtLeast 15, reads WearingArmor, WieldingShield, BarbarianUnarmoredDefenseFirst, DexterityMod, WisdomMod
 Still to choose: Skills, for Monk as first class
 Still to choose: Tool or Instrument, for Monk as first class
 ```
@@ -76,7 +76,8 @@ there, give the full path of `rules/dnd5e` as the first argument of the program.
 - `Base` asks which class the character starts with. `OpenChoices` holds that question, and `Choose` answers it.
 - `Add` gives the character `Monk 1`, the first level of the Monk.
 - Reading `Sheet` works the sheet out, and `Explain` gives the steps of a value.
-  `Creature`, which `Base` brings, adds ArmorBase to AC, and raises ArmorBase to at least 13. `Monk 1` raises it to at least 15, reading `WisdomMod` too.
+  `Creature`, which `Base` brings, adds ArmorBase to AC, and raises ArmorBase to at least 13. `Monk 1` raises it to at least 15, reading `WisdomMod` too,
+  and `BarbarianUnarmoredDefenseFirst`, 1 only when a character who is a barbarian and a monk says the Barbarian's Unarmored Defense came first.
   The higher counts: AC is 15.
 - `Monk as first class` asks for two skills and a tool or instrument, so two choices are still open. The sheet is worked out all the same.
 

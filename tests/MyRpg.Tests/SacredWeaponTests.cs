@@ -82,6 +82,19 @@ public class SacredWeaponTests
         paladin.FailedChecks().Should().BeEmpty();
     }
 
+    // Sacred Weapon ends when the paladin falls unconscious: the sheet lists the failed check, and the player takes the layer off.
+    [Test]
+    public void FallingUnconsciousEndsIt()
+    {
+        var paladin = Paladin(3, strength: 16, dexterity: 10).With(_rules, "Longsword").With(_rules, "Sacred Weapon");
+
+        paladin.Add(_rules.Layer("Unconscious"));
+        paladin.FailedChecks().Should().Equal("Sacred Weapon: Sacred Weapon ends when the paladin falls unconscious");
+
+        paladin.Remove(_rules.Layer("Sacred Weapon"));
+        paladin.FailedChecks().Should().BeEmpty();
+    }
+
     // Who has not sworn the oath can be given the layer: the sheet lists the oath missing, and adds nothing.
     [Test]
     public void WhoHasNotSwornTheOathFailsACheck()

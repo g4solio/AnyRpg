@@ -68,11 +68,12 @@ levels:
 
   2:
     requires: Cleric 1
+    # The feature, written once with the Paladin's: see channel-divinity.yml.
+    brings: Channel Divinity
     sheet:
       # Uses between short or long rests. A paladin has the feature too, and the uses of two classes do not add up.
       ChannelDivinityUses: { at_least: 1 }
     features:
-      Channel Divinity: You channel divine energy into an effect that your class or your domain gives. The number of uses between short or long rests is {ChannelDivinityUses}.
       Turn Undead: As an action with Channel Divinity, each undead within 30 feet that sees or hears you makes a Wisdom saving throw against DC {ClericSpellSaveDC}. On a failure it is turned for 1 minute, or until it takes damage. A turned undead moves as far away from you as it can, never comes within 30 feet of you of its own will, and takes no reactions. As its action it can only Dash or try to get free of what holds it, or Dodge if it has nowhere to move.
 
   3:

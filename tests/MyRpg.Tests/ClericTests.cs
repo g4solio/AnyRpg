@@ -90,6 +90,16 @@ public class ClericTests
         TestRulebook.Dnd5e().Layer("Detect Magic").About["School"].Should().Be("Divination (ritual)");
     }
 
+    // Channel Divinity is one layer, which the Paladin brings too: its text is written once for both classes.
+    [Test]
+    public void ChannelDivinitySaysItsUses()
+    {
+        Cleric(1).FeatureNames().Should().NotContain("Channel Divinity", "it comes at level 2");
+        Cleric(2).Sheet.Features.Single(feature => feature.Name == "Channel Divinity").Source.Should().Be("Channel Divinity");
+        Cleric(2).DescriptionOf("Channel Divinity").Should().EndWith("The number of uses between short or long rests is 1.");
+        Cleric(18).DescriptionOf("Channel Divinity").Should().EndWith("The number of uses between short or long rests is 3.");
+    }
+
     [Test]
     public void TurnedUndeadKeepsAwayAndTakesNoReactions()
     {

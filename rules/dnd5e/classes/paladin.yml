@@ -84,6 +84,8 @@ levels:
 
   3:
     requires: Paladin 2
+    # The feature, written once with the Cleric's: see channel-divinity.yml.
+    brings: Channel Divinity
     sheet:
       # Uses between short or long rests. A cleric has the feature too, and the uses of two classes do not add up.
       ChannelDivinityUses: { at_least: 1 }
@@ -95,7 +97,6 @@ levels:
       Divine Health: You are immune to disease.
       Sacred Oath: You swear the oath that binds you as a paladin. It grants features at levels 3, 7, 15 and 20.
       Oath Spells: Your oath gives you spells at paladin levels 3, 5, 9, 13 and 17. You always have them prepared, without counting them among the {PaladinSpellsPrepared} you prepare, and each is a paladin spell for you, even one that is not on the paladin list.
-      Channel Divinity: You channel divine energy into an effect that your oath gives. The number of uses between short or long rests is {ChannelDivinityUses}.
 
   4:
     requires: Paladin 3
@@ -122,8 +123,10 @@ levels:
     sheet:
       # How far the auras of a paladin reach, in feet. Level 18 raises it.
       AuraRange: { at_least: 10 }
+      # 1 while the paladin is unconscious: the condition Unconscious raises it. Its auras hold only while it is conscious.
+      Unconscious: 0
       # The paladin has it on its own saving throws too.
-      AuraOfProtection: max(1, CharismaMod)
+      AuraOfProtection: if(Unconscious == 0, max(1, CharismaMod), 0)
       StrengthSave: { add: AuraOfProtection }
       DexteritySave: { add: AuraOfProtection }
       ConstitutionSave: { add: AuraOfProtection }
@@ -131,7 +134,9 @@ levels:
       WisdomSave: { add: AuraOfProtection }
       CharismaSave: { add: AuraOfProtection }
     features:
-      Aura of Protection: While you are conscious, you and the friendly creatures within {AuraRange} feet of you add {AuraOfProtection} to saving throws.
+      Aura of Protection:
+        text: While you are conscious, you and the friendly creatures within {AuraRange} feet of you add {AuraOfProtection} to saving throws.
+        if: Unconscious == 0
 
   7:
     requires: Paladin 6
@@ -154,8 +159,15 @@ levels:
 
   10:
     requires: Paladin 9
+    sheet:
+      # Aura of Courage, which holds only while the paladin is conscious.
+      # A paladin who is frightened all the same fails a check of the condition Frightened.
+      Unconscious: 0
+      CannotBeFrightened: { at_least: 1, if: Unconscious == 0 }
     features:
-      Aura of Courage: While you are conscious, you and the friendly creatures within {AuraRange} feet of you cannot be frightened.
+      Aura of Courage:
+        text: While you are conscious, you and the friendly creatures within {AuraRange} feet of you cannot be frightened.
+        if: Unconscious == 0
 
   11:
     requires: Paladin 10

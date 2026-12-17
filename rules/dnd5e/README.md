@@ -80,6 +80,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 3, 5, 6, 7, 9, 10 and 14.
   Those of Warlock 1, 3, 5, 7 and 9 add its expanded spells to `Warlock Spell List`, two of each spell level from 1st to 5th.
   That of Warlock 10 asks for the type of damage Fiendish Resilience resists: one of the thirteen in the group `Fiendish Resilience`.
+- `classes/unarmored-defense.yml`: `Unarmored Defense`, which `Barbarian 1` and `Monk 1` bring. A character of both classes has it once: the rules keep the one it gained first,
+  so it asks which with `First Unarmored Defense`, and the other class's no longer counts. With one class it asks nothing.
+- `classes/channel-divinity.yml`: `Channel Divinity`, which `Cleric 2` and `Paladin 3` bring. A character of both classes has the feature once, with the uses of the class that gives more.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
 - `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
@@ -276,7 +279,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `HP`, `Speed`, `Darkvision`, `Initiative`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit with a weapon attack.
 - `LongJump` and `HighJump`, in feet: how far a character jumps after a run of 10 feet, as far as its Strength score and as high as 3 and its Strength modifier.
   `ClimbSpeed`, half the speed, which Second-Story Work raises to the whole. Step of the Wind and the boots of striding and springing say in words that they double or triple a jump.
-- The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill.
+- The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill, 5 less while poison or exhaustion gives a disadvantage on checks.
 - `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
 - `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
   `ExhaustionLevel`, typed in too: 0 for a character who is not exhausted, up to 6.
@@ -288,6 +291,13 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
   `BarbarianIsFirstClass`, `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
   These start at 0 with the first level of their class.
+- `UnarmoredDefenses` counts the classes that give Unarmored Defense, and `BarbarianUnarmoredDefenseFirst` or `MonkUnarmoredDefenseFirst` is 1 for the one the player says came first.
+- `Unconscious` is 1 while the character is unconscious: the condition raises it. What falling unconscious ends, like a rage, reads it,
+  and so does what holds only while the character is conscious, like the auras of a paladin.
+  `CannotBePoisoned`, `CannotBeFrightened` and `CannotBeCharmed` are 1 for who is immune to that condition now: Purity of Body, Nature's Ward,
+  and the auras of courage and devotion while the paladin is conscious. Who has the condition all the same fails `Immune to being poisoned`, and so on.
+  `CharmAndFearSuspended` is 1 while the Mindless Rage of a raging berserker holds a charm or a fear back.
+  These start at 0 in the layers that read them, so a character has them only with such a layer, or one that raises them.
 - `LightArmorProficiency`, `MediumArmorProficiency`, `HeavyArmorProficiency` and `ShieldProficiency`: 0 not proficient, 1 proficient.
 - For each tool its name and `Proficiency`, without spaces or apostrophes, like `ThievesToolsProficiency` and `PanFluteProficiency`: 0 none, 1 proficient, 2 expertise.
   `LandVehiclesProficiency` and `WaterVehiclesProficiency` the same.
@@ -369,7 +379,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - An eldritch invocation without its prerequisite: the choice of `Warlock 2` offers all 32, where the rules let a warlock learn only those whose prerequisites it meets.
   One picked without them still gives what it gives, like the second attack of Thirsting Blade, and the sheet lists the failed check.
 - Two classes that count half their levels, a paladin who is a ranger too: each half is rounded down on its own.
-- Channel Divinity of a cleric who is a paladin too: the uses do not add up, as the rules say, and the sheet lists the feature once for each class.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc, the two skills of an acolyte
   and the Deception and Persuasion of the invocation Beguiling Influence come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
@@ -383,17 +392,20 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   they can take a spell of a higher level, from any class. The rules keep a spell of a level the bard could cast when it learned it,
   and let a bard swap a spell it knows only for one of the bard list.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are only described in words.
-- Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0,
+- Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0 and the passive scores,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
   An armor worn without proficiency does not stop the spells of the sheet either.
   The resistances, immunities and vulnerabilities of a monster are facts, with `about`.
+  A disadvantage on checks that always holds, from poison or exhaustion, lowers the passive scores by 5, as the rules say, and once when both give it.
+  That of a frightened character holds only while what it fears is in sight, so it lowers nothing.
 - Size: it is a fact of the race, under `about`, and a layer of a monster, `Tiny` to `Gargantuan`, which gives the die of its hit dice.
   The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
 - Halving a value: exhaustion of level 2 halves the speed, and of level 4 the hit point maximum. No operation halves a value,
-  so the sheet keeps the whole numbers and the features say to halve them. Level 5 does put the speed at 0.
+  so the sheet keeps the whole numbers, and the features show the halves, rounded down. Level 5 does put the speed at 0.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
-- How long a rage lasts, and what ends it: the player takes `Raging` off.
+- How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
+  `A rage ends when the barbarian falls unconscious (Raging)` with the failed checks, and a paladin's `Sacred Weapon` does the same.
   At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
 - The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
 - A raging barbarian with more Dexterity than Strength: only a finesse or monk weapon in one hand has a line with Strength and the rage.
@@ -402,8 +414,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Wild Shape: nothing on the sheet changes in the shape of a beast, where the rules give the druid the Strength, Dexterity, Constitution,
   hit points and speeds of the beast, and no spells until level 18.
   At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
-- Unarmored Defense from two classes: the rules keep the one the character got first. The Monk's and the Barbarian's both raise `ArmorBase`,
-  so the better one counts.
 - Languages are layers, and what a language lets the character do is only described in words.
 - The permission of the GM for an exotic language: a choice of a language offers all sixteen alike.
   The groups `Standard Language` and `Exotic Language` tell them apart.
