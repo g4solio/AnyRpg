@@ -25,7 +25,9 @@ public static class Program
     public static int Run(string[] args, TextWriter output, TextWriter errors)
     {
         // An empty path is no path: .NET refuses it as a fault of the caller, and here the caller is a person.
-        if (args.Length < 2 || args.Take(2).Any(string.IsNullOrWhiteSpace))
+        // A file where the folder goes, or a folder where the file goes, gets a message of .NET that says neither.
+        if (args.Length < 2 || args.Take(2).Any(string.IsNullOrWhiteSpace)
+            || File.Exists(args[0]) || Directory.Exists(args[1]))
         {
             errors.WriteLine(Usage);
             return 1;

@@ -483,6 +483,21 @@ public class ConsoleProgramTests
     }
 
     [Test]
+    public void PathsInTheWrongPlacesPrintHowToCallIt()
+    {
+        var character = CharacterFileWith(Guard);
+
+        var swapped = Run(character, _rules);
+        var twoFolders = Run(_rules, _rules);
+        var twoFiles = Run(character, character);
+
+        swapped.ExitCode.Should().Be(1);
+        swapped.Errors.Lines().Should().Equal("Usage: myrpg <rulebook folder> <character file> [value ...]");
+        twoFolders.Errors.Lines().Should().Equal(swapped.Errors.Lines(), "a folder is no character file");
+        twoFiles.Errors.Lines().Should().Equal(swapped.Errors.Lines(), "a file is no rulebook folder");
+    }
+
+    [Test]
     public void SampleFighterOfTheRepositoryIsPrinted()
     {
         var rules = Path.Combine(TestContext.CurrentContext.TestDirectory, "rules", "dnd5e");

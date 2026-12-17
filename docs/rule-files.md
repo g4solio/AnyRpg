@@ -1181,10 +1181,10 @@ a file that ends with `---` and YAML that cannot be read. These are its own:
 The console program prints a mistake as its message alone, with no sheet, and ends with exit code 1.
 It has messages of its own. A path is named whole, as the machine writes it:
 
-<!-- printed by: myrpg; myrpg rules/couriers courier.yml Nope; myrpg rules/courier courier.yml; myrpg rules/couriers curier.yml; all from C:\Code\MyRpg -->
+<!-- printed by: myrpg; myrpg courier.yml rules/couriers; myrpg rules/couriers courier.yml Nope; myrpg rules/courier courier.yml; myrpg rules/couriers curier.yml; all from C:\Code\MyRpg -->
 | The problem | What it prints |
 |---|---|
-| A rulebook folder or a character file left out | `Usage: myrpg <rulebook folder> <character file> [value ...]` |
+| A rulebook folder or a character file left out, or given in the other's place | `Usage: myrpg <rulebook folder> <character file> [value ...]` |
 | A value named after the file that the sheet does not have | `The sheet has no value named 'Nope'.` |
 | A rulebook folder that cannot be opened | `Could not find a part of the path 'C:\Code\MyRpg\rules\courier'.` |
 | A character file that cannot be opened | `Could not find file 'C:\Code\MyRpg\curier.yml'.` |
