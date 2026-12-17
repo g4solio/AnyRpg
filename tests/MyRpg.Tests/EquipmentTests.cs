@@ -391,18 +391,33 @@ public class EquipmentTests
         rider.FailedChecks().Should().Equal(failedChecks);
     }
 
-    // Proficiency with a kind of vehicle adds the proficiency bonus to control it.
-    [Test]
-    public void VehicleProficiency()
+    // Proficiency with a kind of vehicle adds the proficiency bonus to control each vehicle of that kind.
+    // Such a check is an ability check, so the stone of good luck adds its 1 too.
+    [TestCase("Carriage", "Land", "Water")]
+    [TestCase("Cart", "Land", "Water")]
+    [TestCase("Chariot", "Land", "Water")]
+    [TestCase("Sled", "Land", "Water")]
+    [TestCase("Wagon", "Land", "Water")]
+    [TestCase("Galley", "Water", "Land")]
+    [TestCase("Keelboat", "Water", "Land")]
+    [TestCase("Longship", "Water", "Land")]
+    [TestCase("Rowboat", "Water", "Land")]
+    [TestCase("Sailing Ship", "Water", "Land")]
+    [TestCase("Warship", "Water", "Land")]
+    public void VehicleProficiency(string vehicle, string kind, string otherKind)
     {
-        var driver = new Character(_rules.Layer("Base")).WithLevels(_rules, "Fighter", 1).With(_rules, "Cart").With(_rules, "Rowboat");
+        var driver = new Character(_rules.Layer("Base")).WithLevels(_rules, "Fighter", 1).With(_rules, vehicle);
 
-        driver.FeatureNames().Should().NotContain(["Cart", "Rowboat"]);
+        driver.FeatureNames().Should().NotContain(vehicle);
 
-        driver.With(_rules, "Land Vehicles Proficiency");
+        driver.With(_rules, $"{otherKind} Vehicles Proficiency");
+        driver.FeatureNames().Should().NotContain(vehicle);
 
-        driver.DescriptionOf("Cart").Should().StartWith("You add 2 to checks");
-        driver.FeatureNames().Should().NotContain("Rowboat");
+        driver.With(_rules, $"{kind} Vehicles Proficiency");
+        driver.DescriptionOf(vehicle).Should().StartWith("You add 2 to checks");
+
+        driver.With(_rules, "Stone of Good Luck");
+        driver.DescriptionOf(vehicle).Should().StartWith("You add 3 to checks");
     }
 
     [Test]

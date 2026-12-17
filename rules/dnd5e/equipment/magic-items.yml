@@ -652,7 +652,7 @@ sheet:
   IntelligenceSave: { add: 1 }
   WisdomSave: { add: 1 }
   CharismaSave: { add: 1 }
-  # Every other ability check that shows a number: those with a tool, and those of a race, like Stonecunning.
+  # Every other ability check that shows a number: those with a tool or a vehicle, and those of a race, like Stonecunning.
   AbilityCheckBonus: { add: 1 }
 features:
   Good Luck: +1 to every ability check and saving throw, also those the sheet has no line for.

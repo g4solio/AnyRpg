@@ -146,7 +146,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The classes and the races bring them, and the Dwarf's choice of a tool offers three of them.
   The Bard's choices offer the group `Musical Instrument Proficiency`, and the Monk's that group and `Artisan's Tools Proficiency`.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
-  The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency adds to control them.
+  The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency, and an item like the stone of good luck, add to control them.
 - `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
 - `equipment/magic-items.yml`: 30 magic items, those that do the most to a sheet or do it in an odd way:
   the belts and the potions of giant strength, the amulet of health, the gauntlets of ogre power and the headband of intellect,
@@ -390,7 +390,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `SorcererWarlockOrWizard` is 1 for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
   `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts, and of the cantrip of a high elf.
   `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. Only a character with such an item has these values.
-  `AbilityCheckBonus`, which every character has, is what the items add to every ability check without a value of its own: the line of each tool, Stonecunning and Artificer's Lore read it.
+  `AbilityCheckBonus`, which every character has, is what the items add to every ability check without a value of its own: the line of each tool and vehicle, Stonecunning and Artificer's Lore read it.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
   of experience points, which `Experience Points` follows, and `ChallengeXP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
   `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other monster.
