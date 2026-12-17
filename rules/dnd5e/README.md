@@ -96,6 +96,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/channel-divinity.yml`: `Channel Divinity`, which `Cleric 2` and `Paladin 3` bring. A character of both classes has the feature once, with the uses of the class that gives more.
 - `classes/extra-attack.yml`: `Extra Attack`, which `Barbarian 5`, `Fighter 5`, `Monk 5`, `Paladin 5` and `Ranger 5` bring. A character of two of these classes has it once,
   and the attacks do not add up: the Fighter's 11th and 20th levels raise them to three and four.
+- `classes/lands-stride.yml`: `Land's Stride`, which `Ranger 8` and the Circle of the Land with `Druid 6` bring. A character who is both has it once.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
   Where the SRD adds half the paladin and ranger levels, rounded down, this rulebook halves each of the two classes on its own:
   a paladin 3 who is a ranger 3 casts at level 2, where the half of their 6 levels together would give 3.

@@ -200,6 +200,17 @@ public class DruidTests
         LandDruid(14).FeatureNames().Should().Contain("Nature's Sanctuary");
     }
 
+    // Land's Stride is the layer that Ranger 8 brings too: a druid of the land who is a ranger has it once.
+    [Test]
+    public void LandsStrideIsTheLayerTheRangerBringsToo()
+    {
+        var rules = TestRulebook.Dnd5e();
+        TestCharacters.Dnd5e("Ranger", 7).FeatureNames().Should().NotContain("Land's Stride");
+        TestCharacters.Dnd5e("Ranger", 8).FeatureNames().Should().Contain("Land's Stride");
+
+        LandDruid(6).WithLevels(rules, "Ranger", 8).FeatureNames().Should().ContainSingle(name => name == "Land's Stride");
+    }
+
     // Nature's Ward makes a druid of the land of level 10 immune to poison: one who is poisoned all the same fails a check.
     // Its ward against the charm and fear of elementals and fey holds against them only, so it stays in words.
     [Test]

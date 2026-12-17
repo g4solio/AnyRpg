@@ -156,6 +156,8 @@ levels:
 
   8:
     requires: Ranger 7
+    # The layer the Circle of the Land brings too, in lands-stride.yml.
+    brings: Land's Stride
     choose:
       Ability Score Improvement:
         - pick: 2
@@ -164,7 +166,6 @@ levels:
           from: Feat
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
-      Land's Stride: Nonmagical difficult terrain costs you no extra movement, and nonmagical plants neither slow nor hurt you. You have advantage on saving throws against plants that magic made or moves to hinder you.
 
   9:
     requires: Ranger 8
