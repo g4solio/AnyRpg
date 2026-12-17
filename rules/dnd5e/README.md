@@ -138,7 +138,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   And `Improvised Weapon`, for anything else wielded, and `Silvered Weapon`, added next to the weapon that is silvered.
 - `equipment/adventuring-gear.yml`: the adventuring gear, with the spellcasting focuses, the component pouch and the spellbook: 94 layers in the group `Adventuring Gear`.
   Of its table, only the ammunition and the potion of healing, a magic item, are not here.
-  Each is a layer the character has while it carries it, and stacks. Each says what it costs and weighs with `about`, and what the character does with it in a feature.
+  Each is a layer the character has while it carries it, and stacks. Each says with `about` what it costs, what it weighs when the table gives a weight, and facts like the light it sheds.
+  What the character can do with it, like throwing acid, is a feature.
   The focuses are in the groups `Arcane Focus`, `Druidic Focus` and `Holy Symbol` too.
 - `equipment/tools.yml`: the 35 tools, in the group `Tool`, and `Artisan's Tools`, `Gaming Set` or `Musical Instrument`. Each stacks, and says what proficiency, and an item like the stone of good luck, add with it.
   A musical instrument says too that a bard casts through it, as through a spellcasting focus.
@@ -157,7 +158,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the defender, the flame tongue, the holy avenger and the vorpal sword.
   An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `No more than three attuned items (Attunement)`.
   One that only a paladin can attune to requires `Paladin 1`. One for a spellcaster brings `Spellcasting Items`, which tells who casts,
-  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts, and of the cantrip of a high elf: the item checks who can attune to it.
+  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts, of the cantrip of a high elf, and of the hellish rebuke of a tiefling: the item checks who can attune to it.
   A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
@@ -318,7 +319,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Small` is 1 for a Small creature. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
   `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take.
-  `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: an armor that slows or hinders Stealth reads it, and starts it at 0.
+  `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
 - `Covers` counts the covers the character is behind, and `Paces` the travel paces it travels at. Only a character with a cover or a pace has them.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
   `BarbarianIsFirstClass`, `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
@@ -388,7 +389,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What the magic items count, read and add: `Attunements` counts the items the character is attuned to.
   `Spellcaster` is 1 for who can cast a spell with a class, from the level where that class casts, or with a race, like the high elf and the tiefling.
   `SorcererWarlockOrWizard` is 1 for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
-  `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts, and of the cantrip of a high elf.
+  `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts, of the cantrip of a high elf, and of the hellish rebuke of a tiefling.
   `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. Only a character with such an item has these values.
   `AbilityCheckBonus`, which every character has, is what the items add to every ability check without a value of its own: the line of each tool and vehicle, Stonecunning and Artificer's Lore read it.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table

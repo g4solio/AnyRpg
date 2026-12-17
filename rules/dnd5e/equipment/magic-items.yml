@@ -26,7 +26,8 @@ sheet:
   Spellcaster: 0
   # 1 for a sorcerer, a warlock or a wizard: what the robe of the archmagi and the staff of power ask for.
   SorcererWarlockOrWizard: 0
-  # What the items add to the spell save DC and the spell attack bonus of every class that casts.
+  # What the items add to the spell save DC and the spell attack bonus of every class that casts,
+  # of the cantrip of a high elf, and of the hellish rebuke of a tiefling.
   SpellSaveDCBonus: 0
   SpellAttackBonus: 0
 with:
