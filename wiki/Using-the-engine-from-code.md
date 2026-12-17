@@ -292,8 +292,9 @@ picks:
 | `CharacterFile.Read(yaml, rules)` | The same, from a string. |
 | `character.Restore(choice, picks)` | Puts back a saved answer. Unlike `Choose`, it takes one that no longer fits: `OpenChoices` then lists its choice. |
 
-- Reading the file works the sheet out again, with the rules as they are then:
-  change a rule, and every saved character follows. An answer kept for a layer that was taken off is not written.
+- The file keeps no sheet. A character read from it has the layers of the rulebook given to `Load` or `Read`,
+  and works its sheet out from them when the sheet is first read: change a rule, load the rules and the file again,
+  and every saved character follows. An answer kept for a layer that was taken off is not written.
 - Keep the file out of the rulebook folder: `Rulebook.Load` reads every `.yml` and `.yaml` file there as rules.
 - [Character files](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#character-files) describes the file.
 

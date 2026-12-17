@@ -1050,8 +1050,8 @@ picks:
 | `layers` | The layers the character got, in the order it got them. A layer that stacks is written once for each time the character has it. A layer picked for a choice is not here: it is under `picks`. A layer that another brings is not in the file at all. |
 | `picks` | The answers to choices: the layer that asks, then the name of the choice, then the layer picked or a list of them. |
 
-The sheet is not in the file. Reading the file works the sheet out again, with the rules as they are then:
-change a rule, and every saved character follows.
+The sheet is not in the file: it is worked out from the file with the rules the file is read with,
+so change a rule, and every saved character follows.
 
 Keep the file outside the rulebook folder, as [Files](#files) says. The repository keeps its sample in [characters/dnd5e](../characters/dnd5e), next to [rules/dnd5e](../rules/dnd5e).
 
