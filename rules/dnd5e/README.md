@@ -33,6 +33,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `travel.yml`: the travel paces `Fast Pace` and `Slow Pace`, each a layer the character has while the party travels at it. The normal pace changes nothing, and has no layer.
   Each brings `Travel Pace`, and two at once fail `Only one pace at a time (Travel Pace)`.
 - `hit-dice.yml`: the hit dice, one for each level, and what a short and a long rest do with them. The base rules bring it, and each of its parts joins with the first level of a class, with the size of its dice.
+  Its feature `Long Rest` says what a long rest gives back: the hit points, up to `HP`, half the hit dice, and a level of exhaustion with food and drink.
   Also `Rolled Hit Points`, for a table that rolls hit points: the dice rolled for the levels after the first, which the player types in, take the place of the fixed values.
   It checks that the dice could roll them: at least 1 for each of those levels, and no more than the highest roll of each.
 - `experience.yml`: the experience points each character level needs, in `XPForLevel`. Its levels follow `Level`, and the base rules bring it.
@@ -430,7 +431,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
 - Halving a value: exhaustion of level 2 halves the speed, and of level 4 the hit point maximum. No operation halves a value,
   so the sheet keeps the whole numbers, and the features of those two levels show the halves, rounded down. Level 5 does put the speed at 0.
-  What else reads the speed or the hit points reads the whole numbers too, like `ClimbSpeed` and the texts of mislead and arcane hand.
+  What else reads the speed or the hit points reads the whole numbers too, like `ClimbSpeed`, the text of `Long Rest` and those of mislead and arcane hand.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists

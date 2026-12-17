@@ -1,7 +1,7 @@
 namespace MyRpg.Tests;
 
 /// <summary>
-/// The hit dice, in hit-dice.yml: one for each class level, of the size the class gives.
+/// The hit dice, in hit-dice.yml: one for each class level, of the size the class gives, and what a long rest gives back.
 /// Also the table rule for hit points rolled on them.
 /// </summary>
 public class HitDiceTests
@@ -28,7 +28,8 @@ public class HitDiceTests
         character.FailedChecks().Should().BeEmpty();
     }
 
-    // Constitution 14: +2. A long rest gives back half the dice, rounded down.
+    // Constitution 14: +2. A long rest gives back half the dice, rounded down, and all 44 hit points:
+    // 10 for the first level and 6 for each of the four after it, with the 2 of Constitution for each of the five.
     [Test]
     public void ShortRestAndLongRest()
     {
@@ -38,12 +39,20 @@ public class HitDiceTests
         fighter.DescriptionOf("Hit Dice").Should().Be(
             "You have 5, one for each level. On a short rest you can spend any you have left: roll each one and add +2, " +
             "and regain that many hit points. A long rest gives back spent ones, up to 2.");
+        fighter.DescriptionOf("Long Rest").Should().Be(
+            "At least 8 hours of sleep or light activity, no more than one in 24 hours, begun with at least 1 hit point. " +
+            "An hour of walking, fighting or casting spells during it means starting again. " +
+            "At its end your hit points are back to 44, and you regain spent hit dice up to 2. " +
+            "With food and drink, your exhaustion level drops by 1.");
     }
 
     [Test]
     public void LongRestGivesBackAtLeastOne()
     {
-        Character(("Fighter", 1)).DescriptionOf("Hit Dice").Should().EndWith("A long rest gives back spent ones, up to 1.");
+        var fighter = Character(("Fighter", 1));
+
+        fighter.DescriptionOf("Hit Dice").Should().EndWith("A long rest gives back spent ones, up to 1.");
+        fighter.DescriptionOf("Long Rest").Should().Contain("you regain spent hit dice up to 1.");
     }
 
     // A character of two classes has the dice of both, each counted by the levels of its class.
@@ -60,7 +69,7 @@ public class HitDiceTests
     [Test]
     public void CharacterWithoutALevelHasNoHitDice()
     {
-        new Character(_rules.Layer("Base")).FeatureNames().Should().NotContain("Hit Dice");
+        new Character(_rules.Layer("Base")).FeatureNames().Should().NotContain(["Hit Dice", "Long Rest"]);
     }
 
     // A table that rolls hit points: the first level gives the whole die, and each level after it what its die rolled.
