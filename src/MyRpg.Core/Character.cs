@@ -212,7 +212,7 @@ public class Character
     private bool FitsAWay(Choice choice, IReadOnlyCollection<Layer> picks) =>
         choice.Ways.Where(way => PicksAsked(choice, way) == picks.Count).ToList().Any(way => picks.All(way.Allows));
 
-    // With one way the message gives the number, as it always has: every pick is on offer by then.
+    // With one way the message gives the number: every pick is on offer by then.
     // With more it names the ways as the rule file writes them, and what was picked.
     private string DoesNotFit(Choice asked, Layer[] picks)
     {
