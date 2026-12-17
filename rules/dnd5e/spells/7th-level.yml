@@ -158,7 +158,7 @@ about:
   Components: V, S, M (a small copy of you made of materials worth at least 5 gp)
   Duration: Concentration, up to 1 day
 features:
-  Project Image: An illusory copy of you appears at a place in range you have seen before, whatever lies between. It has your looks and voice but no body, and any damage to it makes it vanish and ends the spell. Your action lets it travel up to twice your speed and do or say whatever you want, with your own mannerisms. You see and hear through its senses, switching to yours and back as a bonus action, and are blinded and deafened to your own surroundings while you use its senses. Things pass through it, which shows it is an illusion, and a creature that uses its action to examine it sees through it with an Intelligence (Investigation) check against your spell save DC.
+  Project Image: An illusory copy of you appears at a place in range you have seen before, whatever lies between. It has your looks and voice but no body, and any damage to it makes it vanish and ends the spell. Your action lets it travel up to {2 * Speed} feet, twice your speed, and do or say whatever you want, with your own mannerisms. You see and hear through its senses, switching to yours and back as a bonus action, and are blinded and deafened to your own surroundings while you use its senses. Things pass through it, which shows it is an illusion, and a creature that uses its action to examine it sees through it with an Intelligence (Investigation) check against your spell save DC.
 ---
 name: Regenerate
 groups: [7th-Level Bard Spell, 7th-Level Cleric Spell, 7th-Level Druid Spell]

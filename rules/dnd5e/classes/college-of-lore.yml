@@ -14,13 +14,14 @@ with:
       Cutting Words: As a reaction, when a creature you can see within 60 feet makes an attack roll, an ability check or a damage roll, you spend a use of Bardic Inspiration and subtract a d{BardicInspirationDie} from it. You can wait until it has rolled, but not until the result is known or the damage dealt. A creature that cannot hear you, or cannot be charmed, is immune.
 
   Bard 6:
-    # The same spells as Magical Secrets offers, on top of the spells known: the bard's Spells choice stays as it is.
+    # The cantrips and the spells of every class up to 3rd level, which a Bard 6 casts, as Magical Secrets offers them.
+    # They come on top of the spells known: the bard's Spells choice stays as it is.
     choose:
       Additional Magical Secrets:
         pick: 2
-        from: Any Class Spell
+        from: [Any Cantrip, Any 1st-Level Spell, Any 2nd-Level Spell, Any 3rd-Level Spell]
     features:
-      Additional Magical Secrets: You learn two spells from the lists of any class. Each is a cantrip, or of a level the Bard table gives you slots for. They count as bard spells, and do not count against the spells you know.
+      Additional Magical Secrets: You learn two spells from the lists of any class. Each is a cantrip, or of a level the Bard table gives you slots for when you learn it. They count as bard spells, and do not count against the spells you know.
 
   Bard 14:
     features:

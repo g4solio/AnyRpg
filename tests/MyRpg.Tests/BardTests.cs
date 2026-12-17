@@ -281,13 +281,14 @@ public class BardTests
         LoreBard(10).DescriptionOf("Cutting Words").Should().Contain("subtract a d10 from");
     }
 
-    // Magical Secrets offers the cantrips and the spells of every class, up to the level the bard can cast:
+    // Magical Secrets offers the cantrips and the spells of every class, up to the level the bard can cast when it learns them:
     // the 24 cantrips and the 49, 54, 42, 31 and 37 spells of levels 1 to 5 at level 10,
-    // and from level 14 also the 31 and 20 of levels 6 and 7, from level 18 the 16 and 15 of levels 8 and 9.
-    [TestCase(10, new[] { "Bard 10" }, 237)]
-    [TestCase(14, new[] { "Bard 10", "Bard 14" }, 288)]
-    [TestCase(18, new[] { "Bard 10", "Bard 14", "Bard 18" }, 319)]
-    public void MagicalSecretsOffersTheSpellsOfEveryClass(int level, string[] levels, int offered)
+    // at level 14 also the 31 and 20 of levels 6 and 7, at level 18 the 16 and 15 of levels 8 and 9.
+    // Each choice keeps its levels as the bard grows: that of Bard 10 offers a Bard 18 no spell above 5th.
+    [TestCase(10, new[] { "Bard 10" }, new[] { 237 })]
+    [TestCase(14, new[] { "Bard 10", "Bard 14" }, new[] { 237, 288 })]
+    [TestCase(18, new[] { "Bard 10", "Bard 14", "Bard 18" }, new[] { 237, 288, 319 })]
+    public void MagicalSecretsOffersTheSpellsOfEveryClass(int level, string[] levels, int[] offered)
     {
         var rules = TestRulebook.Dnd5e();
         var bard = Bard(level);
@@ -295,7 +296,40 @@ public class BardTests
 
         secrets.Select(choice => choice.Source).Should().Equal(levels);
         secrets.Should().OnlyContain(choice => bard.PicksAsked(choice) == 2);
-        rules.Options(secrets.Last()).Should().HaveCount(offered);
+        secrets.Select(choice => rules.Options(choice).Count()).Should().Equal(offered);
+    }
+
+    // The SRD asks for a spell of a level the bard can cast when it learns it. A Bard 17 casts 9th level,
+    // and the two spells of Bard 10, answered again, still stop at 5th.
+    [Test]
+    public void MagicalSecretsKeepTheLevelTheyWereLearnedAt()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = Bard(17);
+        var secrets = MagicalSecretsOf(bard, 10);
+
+        bard.Invoking(b => b.Choose(secrets, rules.Layer("Fire Bolt"), rules.Layer("Disintegrate")))
+            .Should().Throw<ArgumentException>().WithMessage("Bard 10 does not offer 'Disintegrate' for Magical Secrets.",
+                "a spell of 6th level is above what a Bard 10 casts");
+        bard.Choose(secrets, rules.Layer("Fire Bolt"), rules.Layer("Cone of Cold"));
+
+        bard.FeatureNames().Should().Contain(["Fire Bolt", "Cone of Cold"]);
+        bard.OpenChoices.Should().NotContain(secrets);
+        bard.DescriptionOf("Magical Secrets").Should().Contain("of a level the Bard table gives you slots for when you learn it");
+    }
+
+    // At Bard 18 the bard casts 9th level, and learns two such spells. The two of Bard 14 still stop at 7th.
+    [Test]
+    public void MagicalSecretsOfBard18TakeSpellsOf9thLevel()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = Bard(18);
+
+        bard.Invoking(b => b.Choose(MagicalSecretsOf(b, 14), rules.Layer("Wish"), rules.Layer("Disintegrate")))
+            .Should().Throw<ArgumentException>().WithMessage("Bard 14 does not offer 'Wish' for Magical Secrets.");
+        bard.Choose(MagicalSecretsOf(bard, 18), rules.Layer("Wish"), rules.Layer("Meteor Swarm"));
+
+        bard.FeatureNames().Should().Contain(["Wish", "Meteor Swarm"]);
     }
 
     // They count among the spells the bard knows: at level 10 it knows 14, and picks 12 of them from the bard list.
@@ -308,7 +342,7 @@ public class BardTests
 
         bard.Invoking(b => b.Choose(secrets, rules.Layer("Fire Bolt"), rules.Layer("Disintegrate")))
             .Should().Throw<ArgumentException>().WithMessage("Bard 10 does not offer 'Disintegrate' for Magical Secrets.",
-                "a spell of 6th level waits for a bard of level 11");
+                "a spell of 6th level is above what a Bard 10 casts");
         bard.Choose(secrets, rules.Layer("Fire Bolt"), rules.Layer("Fireball"));
 
         bard.FeatureNames().Should().Contain(["Fire Bolt", "Fireball"]);
@@ -349,6 +383,21 @@ public class BardTests
         LoreBard(5).Choices.Should().NotContain(choice => choice.Name == "Additional Magical Secrets");
     }
 
+    // A lore bard of level 7 casts 4th level, and the two spells of Bard 6 still stop at 3rd.
+    [Test]
+    public void AdditionalMagicalSecretsKeepTheLevelTheyWereLearnedAt()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = LoreBard(7);
+        var secrets = bard.ChoiceNamed("Additional Magical Secrets");
+
+        rules.Options(secrets).Should().HaveCount(169, "the cantrips and the spells of levels 1 to 3, as at Bard 6");
+        bard.Invoking(b => b.Choose(secrets, rules.Layer("Counterspell"), rules.Layer("Fire Shield")))
+            .Should().Throw<ArgumentException>()
+            .WithMessage("College of Lore with Bard 6 does not offer 'Fire Shield' for Additional Magical Secrets.");
+        bard.DescriptionOf("Additional Magical Secrets").Should().Contain("of a level the Bard table gives you slots for when you learn it");
+    }
+
     private static Character Bard(int level)
     {
         var rules = TestRulebook.Dnd5e();
@@ -361,4 +410,7 @@ public class BardTests
         bard.Choose(bard.ChoiceNamed("Bard College"), TestRulebook.Dnd5e().Layer("College of Lore"));
         return bard;
     }
+
+    private static Choice MagicalSecretsOf(Character bard, int level) =>
+        bard.Choices.Single(choice => choice.Name == "Magical Secrets" && choice.Source == $"Bard {level}");
 }
