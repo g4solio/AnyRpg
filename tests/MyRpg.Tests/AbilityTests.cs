@@ -1,10 +1,23 @@
 namespace MyRpg.Tests;
 
 /// <summary>What base.yml works out from the ability scores beyond their modifiers: the plain ability checks,
-/// the passive scores, what Strength carries, how far a character jumps and climbs, and how long it lasts without air or food.</summary>
+/// the passive scores, what Strength carries, how far a character jumps and climbs, and how long it lasts without air or food.
+/// Also the layers of abilities.yml, which raise a score by one.</summary>
 public class AbilityTests
 {
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
+
+    // What an ability score improvement offers: one point more in a score.
+    [Test]
+    public void AbilityIncreaseAddsOne([ValueSource(typeof(TestCharacters), nameof(TestCharacters.Abilities))] string ability)
+    {
+        var character = new Character(_rules.Layer("Base"));
+        character.Set(ability, 10);
+
+        character.Add(_rules.Layer($"{ability} +1"));
+
+        character.Sheet[ability].Should().Be(11);
+    }
 
     // A check that uses no skill is the modifier alone: it never adds the proficiency bonus.
     [Test]

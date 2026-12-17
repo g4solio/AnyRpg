@@ -19,13 +19,16 @@ public class HalfElfTests
             .Should().Equal("First Class", "Ability Score Increase", "Skill Versatility", "Extra Language");
     }
 
-    [Test]
-    public void TwoOtherAbilitiesGoUpByOne()
+    // Any two of the five go up by one: the three pairs try each of them.
+    [TestCase("Dexterity", "Constitution")]
+    [TestCase("Strength", "Intelligence")]
+    [TestCase("Wisdom", "Dexterity")]
+    public void TwoOtherAbilitiesGoUpByOne(string first, string second)
     {
         var rules = TestRulebook.Dnd5e();
         var halfElf = new Character(rules.Layer("Base"));
-        halfElf.Set("Dexterity", 14);
-        halfElf.Set("Constitution", 13);
+        halfElf.Set(first, 14);
+        halfElf.Set(second, 13);
         halfElf.Add(rules.Layer("Half-Elf"));
         var increase = halfElf.ChoiceNamed("Ability Score Increase");
         rules.Options(increase).Select(option => option.Name).Should().Equal(
@@ -33,11 +36,11 @@ public class HalfElfTests
              "Half-Elf Intelligence +1", "Half-Elf Wisdom +1"],
             "any ability but Charisma");
 
-        halfElf.Choose(increase, rules.Layer("Half-Elf Dexterity +1"), rules.Layer("Half-Elf Constitution +1"));
+        halfElf.Choose(increase, rules.Layer($"Half-Elf {first} +1"), rules.Layer($"Half-Elf {second} +1"));
 
-        halfElf.Sheet["Dexterity"].Should().Be(15, "14 + 1");
-        halfElf.Sheet["Constitution"].Should().Be(14, "13 + 1");
-        halfElf.Sheet.Explain("Dexterity").Last().Source.Should().Be("Half-Elf: Half-Elf Dexterity +1");
+        halfElf.Sheet[first].Should().Be(15, "14 + 1");
+        halfElf.Sheet[second].Should().Be(14, "13 + 1");
+        halfElf.Sheet.Explain(first).Last().Source.Should().Be($"Half-Elf: Half-Elf {first} +1");
     }
 
     [Test]

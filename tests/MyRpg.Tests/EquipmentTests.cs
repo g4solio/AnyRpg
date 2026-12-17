@@ -219,7 +219,7 @@ public class EquipmentTests
         _rules.Layer(item).About["Cost"].Should().Be(cost);
     }
 
-    // The mounts table of the SRD 5.1: what each costs, its speed and its carrying capacity.
+    // The mounts table of the SRD 5.1: what each costs, its speed and its carrying capacity. Each counts as one mount.
     [TestCase("Camel", "50 gp", "50 feet", "480 lb")]
     [TestCase("Donkey", "8 gp", "40 feet", "420 lb")]
     [TestCase("Mule", "8 gp", "40 feet", "420 lb")]
@@ -235,6 +235,7 @@ public class EquipmentTests
         {
             ["Cost"] = cost, ["Speed"] = speed, ["Carrying Capacity"] = carryingCapacity,
         });
+        _rules.CharacterWith(mount).Sheet["Mounts"].Should().Be(1);
     }
 
     // The waterborne vehicles table of the SRD 5.1: what each costs, and its speed.
@@ -252,7 +253,7 @@ public class EquipmentTests
         about["Speed"].Should().Be(speed);
     }
 
-    // The lifestyle expenses table of the SRD 5.1: the price of a day.
+    // The lifestyle expenses table of the SRD 5.1: the price of a day. Each counts as one lifestyle.
     [TestCase("Wretched Lifestyle", "nothing")]
     [TestCase("Squalid Lifestyle", "1 sp a day")]
     [TestCase("Poor Lifestyle", "2 sp a day")]
@@ -263,6 +264,7 @@ public class EquipmentTests
     public void LifestyleCostsWhatTheTableSays(string lifestyle, string cost)
     {
         _rules.Layer(lifestyle).About["Cost"].Should().Be(cost);
+        _rules.CharacterWith(lifestyle).Sheet["Lifestyles"].Should().Be(1);
     }
 
     // Gear that attacks, lifts or breaks a door reads the sheet: Dexterity 16 (+3) and Strength 14 (+2).
