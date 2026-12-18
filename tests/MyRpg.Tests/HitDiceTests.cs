@@ -30,7 +30,7 @@ public class HitDiceTests
 
     // Constitution 14: +2. A long rest gives back half the dice, rounded down, and all 44 hit points:
     // 10 for the first level and 6 for each of the four after it, with the 2 of Constitution for each of the five.
-    // Light activity takes no more than 2 of its 8 hours.
+    // Light activity takes no more than 2 of its 8 hours. Long Rest alone says how many dice come back, as the SRD does.
     [Test]
     public void ShortRestAndLongRest()
     {
@@ -39,7 +39,7 @@ public class HitDiceTests
 
         fighter.DescriptionOf("Hit Dice").Should().Be(
             "You have 5, one for each level. On a short rest you can spend any you have left: roll each one and add +2, " +
-            "and regain that many hit points. A long rest gives back spent ones, up to 2.");
+            "and regain that many hit points. A long rest gives back spent ones: see Long Rest.");
         fighter.DescriptionOf("Long Rest").Should().Be(
             "A long rest is at least 8 hours of sleep, with light activity like reading, talking, eating or standing watch " +
             "for no more than 2 of them. An hour of walking, fighting, casting spells or the like during it means starting again. " +
@@ -53,7 +53,6 @@ public class HitDiceTests
     {
         var fighter = TestCharacters.Dnd5e("Fighter", 1);
 
-        fighter.DescriptionOf("Hit Dice").Should().EndWith("A long rest gives back spent ones, up to 1.");
         fighter.DescriptionOf("Long Rest").Should().Contain("you regain spent hit dice up to 1.");
     }
 
