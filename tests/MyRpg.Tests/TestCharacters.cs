@@ -47,11 +47,14 @@ public static class TestCharacters
     }
 
     /// <summary>How many spells the <see cref="Caster"/> of this class and level picks.</summary>
-    public static int SpellsAsked(string className, int level)
-    {
-        var caster = Caster(className, level);
-        return caster.PicksAsked(caster.ChoiceNamed("Spells"));
-    }
+    public static int SpellsAsked(string className, int level) => Caster(className, level).SpellsAsked();
+
+    /// <summary>
+    /// How many spells the choices named Spells ask for together: the one of a class that prepares its spells,
+    /// or one for each level that gives a class spells known.
+    /// </summary>
+    public static int SpellsAsked(this Character caster) =>
+        caster.Choices.Where(choice => choice.Name == "Spells").Sum(choice => caster.PicksAsked(choice));
 
     /// <summary>A dwarf fighter of level 1, at speed 25.</summary>
     public static Character DwarfFighter() => Dnd5e("Fighter", 1).With(TestRulebook.Dnd5e(), "Dwarf");

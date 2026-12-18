@@ -26,15 +26,30 @@ public class WarlockTests
     [TestCase(20, 6, 4, 15, 4, 5, 8)]
     public void Table(int level, int proficiency, int cantrips, int spellsKnown, int slots, int slotLevel, int invocations)
     {
-        var sheet = Warlock(level).Sheet;
+        var warlock = Warlock(level);
+        var sheet = warlock.Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
         sheet["WarlockCantrips"].Should().Be(cantrips);
         sheet["WarlockSpellsKnown"].Should().Be(spellsKnown);
+        warlock.SpellsAsked().Should().Be(spellsKnown);
         sheet["PactSlots"].Should().Be(slots);
         sheet["PactSlotLevel"].Should().Be(slotLevel);
         sheet.ValueOrZero("WarlockInvocations").Should().Be(invocations);
+    }
+
+    // Each level that gives spells known asks for them with a choice of its own: two at level 1, then one.
+    // A swap, when the warlock gains a level, is answering the choice of one level again.
+    [Test]
+    public void EachLevelAsksForTheSpellsItGives()
+    {
+        var warlock = Warlock(20);
+
+        warlock.Choices.Where(choice => choice.Name == "Spells").Select(choice => $"{choice.Source}: {warlock.PicksAsked(choice)}")
+            .Should().Equal("Warlock 1: 2", "Warlock 2: 1", "Warlock 3: 1", "Warlock 4: 1", "Warlock 5: 1", "Warlock 6: 1",
+                "Warlock 7: 1", "Warlock 8: 1", "Warlock 9: 1", "Warlock 11: 1", "Warlock 13: 1", "Warlock 15: 1",
+                "Warlock 17: 1", "Warlock 19: 1");
     }
 
     [Test]
@@ -303,7 +318,7 @@ public class WarlockTests
         warlock.Choose(rituals, rules.Layers("Find Familiar", "Identify"));
 
         warlock.FeatureNames().Should().Contain(["Find Familiar", "Identify"]);
-        warlock.PicksAsked(warlock.ChoiceNamed("Spells")).Should().Be(4, "the rituals are not among the spells the warlock knows");
+        warlock.SpellsAsked().Should().Be(4, "the rituals are not among the spells the warlock knows");
         warlock.DescriptionOf("Book of Ancient Secrets").Should().Contain("of up to level 2,", "half the warlock level, rounded up");
     }
 

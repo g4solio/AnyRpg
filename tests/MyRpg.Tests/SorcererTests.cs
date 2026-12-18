@@ -25,13 +25,28 @@ public class SorcererTests
     [TestCase(20, 6, 6, 15, 20)]
     public void Table(int level, int proficiency, int cantrips, int spellsKnown, int sorceryPoints)
     {
-        var sheet = Sorcerer(level).Sheet;
+        var sorcerer = Sorcerer(level);
+        var sheet = sorcerer.Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
         sheet["SorcererCantrips"].Should().Be(cantrips);
         sheet["SorcererSpellsKnown"].Should().Be(spellsKnown);
         sheet.ValueOrZero("SorceryPoints").Should().Be(sorceryPoints);
+        sorcerer.SpellsAsked().Should().Be(spellsKnown);
+    }
+
+    // Each level that gives spells known asks for them with a choice of its own: two at level 1, then one.
+    // A swap, when the sorcerer gains a level, is answering the choice of one level again.
+    [Test]
+    public void EachLevelAsksForTheSpellsItGives()
+    {
+        var sorcerer = Sorcerer(20);
+
+        sorcerer.Choices.Where(choice => choice.Name == "Spells").Select(choice => $"{choice.Source}: {sorcerer.PicksAsked(choice)}")
+            .Should().Equal("Sorcerer 1: 2", "Sorcerer 2: 1", "Sorcerer 3: 1", "Sorcerer 4: 1", "Sorcerer 5: 1", "Sorcerer 6: 1",
+                "Sorcerer 7: 1", "Sorcerer 8: 1", "Sorcerer 9: 1", "Sorcerer 10: 1", "Sorcerer 11: 1", "Sorcerer 13: 1",
+                "Sorcerer 15: 1", "Sorcerer 17: 1");
     }
 
     [Test]

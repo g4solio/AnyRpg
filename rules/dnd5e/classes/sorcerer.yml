@@ -51,7 +51,7 @@ levels:
       SorcererSpellsKnown: { at_least: 2 }
     checks:
       Sorcerer with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
-    # The sorcerer spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # The sorcerer spell list, which each Spells choice offers: the spells of 1st level here, and those of each higher level
     # at the sorcerer level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
     adds_to:
       Sorcerer Spell List: 1st-Level Sorcerer Spell
@@ -62,8 +62,10 @@ levels:
       Sorcerous Origin:
         pick: 1
         from: Sorcerous Origin
+      # The spells known: two here, and each later level that gives one asks for it with a choice of its own.
+      # A swap, when a sorcerer level is gained, is answering the choice of one level again.
       Spells:
-        pick: SorcererSpellsKnown
+        pick: 2
         from: Sorcerer Spell List
     features:
       Spellcasting: You cast sorcerer spells with Charisma, and can use an arcane focus for them. Your spell save DC is {SorcererSpellSaveDC} and your spell attack bonus is {SorcererSpellAttack}. You know {SorcererCantrips} cantrips and {SorcererSpellsKnown} sorcerer spells. When you gain a sorcerer level you can replace one sorcerer spell you know with another of the sorcerer list, of a level the Sorcerer table gives you slots for.
@@ -74,6 +76,10 @@ levels:
     sheet:
       SorcererSpellsKnown: { at_least: 3 }
       SorceryPoints: SorcererLevel
+    choose:
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
     features:
       Font of Magic: You have {SorceryPoints} sorcery points, which come back after a long rest. As a bonus action you turn them into a spell slot, or a spell slot into as many points as its level. A slot of 1st level costs 2 points, of 2nd level 3, of 3rd level 5, of 4th level 6 and of 5th level 7. A slot made this way is gone after a long rest.
 
@@ -87,6 +93,9 @@ levels:
       Metamagic:
         pick: 2
         from: Metamagic
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
     features:
       Metamagic: You can bend a spell as you cast it, with one of the options you chose. A spell takes only one of them, unless the option says otherwise. You choose one more option at levels 10 and 17.
 
@@ -101,6 +110,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
@@ -110,11 +122,19 @@ levels:
       SorcererSpellsKnown: { at_least: 6 }
     adds_to:
       Sorcerer Spell List: 3rd-Level Sorcerer Spell
+    choose:
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
 
   6:
     requires: Sorcerer 5
     sheet:
       SorcererSpellsKnown: { at_least: 7 }
+    choose:
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
 
   7:
     requires: Sorcerer 6
@@ -122,6 +142,10 @@ levels:
       SorcererSpellsKnown: { at_least: 8 }
     adds_to:
       Sorcerer Spell List: 4th-Level Sorcerer Spell
+    choose:
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
 
   8:
     requires: Sorcerer 7
@@ -133,6 +157,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
@@ -142,6 +169,10 @@ levels:
       SorcererSpellsKnown: { at_least: 10 }
     adds_to:
       Sorcerer Spell List: 5th-Level Sorcerer Spell
+    choose:
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
 
   10:
     requires: Sorcerer 9
@@ -152,6 +183,9 @@ levels:
       Metamagic:
         pick: 1
         from: Metamagic
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
 
   11:
     requires: Sorcerer 10
@@ -159,6 +193,10 @@ levels:
       SorcererSpellsKnown: { at_least: 12 }
     adds_to:
       Sorcerer Spell List: 6th-Level Sorcerer Spell
+    choose:
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
 
   12:
     requires: Sorcerer 11
@@ -177,6 +215,10 @@ levels:
       SorcererSpellsKnown: { at_least: 13 }
     adds_to:
       Sorcerer Spell List: 7th-Level Sorcerer Spell
+    choose:
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
 
   14:
     requires: Sorcerer 13
@@ -187,6 +229,10 @@ levels:
       SorcererSpellsKnown: { at_least: 14 }
     adds_to:
       Sorcerer Spell List: 8th-Level Sorcerer Spell
+    choose:
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
 
   16:
     requires: Sorcerer 15
@@ -209,6 +255,9 @@ levels:
       Metamagic:
         pick: 1
         from: Metamagic
+      Spells:
+        pick: 1
+        from: Sorcerer Spell List
 
   18:
     requires: Sorcerer 17

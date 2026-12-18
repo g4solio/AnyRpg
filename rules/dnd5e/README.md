@@ -58,6 +58,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Its levels 5 and 7 bring `Uncanny Dodge` and `Evasion`, the layers the Hunter can pick too.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
 - `classes/bard.yml`: the Bard, levels 1 to 20, and `Bard as first class`. It casts like the Wizard: its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
+  Each level that gives it spells known asks for them with a `Spells` choice of its own, as the Sorcerer, the Ranger and the Warlock do.
 - `classes/college-of-lore.yml`: the Bard's college. It is in the group `Bard College`, and its parts join with Bard 3, 6 and 14.
 - `classes/cleric.yml`: the Cleric, levels 1 to 20, and `Cleric as first class`. It casts like the Wizard.
 - `classes/life-domain.yml`: the Cleric's divine domain. It is in the group `Divine Domain`, and its parts join with Cleric 1, 2, 3, 5, 6, 7, 8, 9, 14 and 17.
@@ -239,7 +240,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
 | Expertise | `Bard 3` and 10 | two of the group `Skill Expertise` |
 | Cantrips | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1` and `Wizard 1` | as many as the class knows, like `WizardCantrips`, of the group of the class, like `Wizard Cantrip` |
-| Spells | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1`, `Wizard 1`, `Paladin 2` and `Ranger 2` | as many as the class knows or prepares, like `BardSpellsKnown` and `WizardSpellsPrepared`, of the spell list of the class, like `Wizard Spell List`. The level that asks adds the group `1st-Level Wizard Spell` to it, and the level that gives the first slot of each higher spell level adds the group of that level: `Wizard 3` adds `2nd-Level Wizard Spell`, and so on up to `Wizard 17` and `9th-Level Wizard Spell`. The Paladin and the Ranger add 2nd to 5th level at levels 5, 9, 13 and 17, and the Warlock, by its pact slots, at levels 3, 5, 7 and 9. The Fiend adds its expanded spells to the warlock list. A wizard picks the spells it prepares, not its spellbook. A bard picks those it knows less those of Magical Secrets, `MagicalSecrets`, which are asked apart |
+| Spells | `Cleric 1`, `Druid 1`, `Wizard 1` and `Paladin 2` | as many as the class prepares, like `WizardSpellsPrepared`, of the spell list of the class, like `Wizard Spell List`. The level that asks adds the group `1st-Level Wizard Spell` to it, and the level that gives the first slot of each higher spell level adds the group of that level: `Wizard 3` adds `2nd-Level Wizard Spell`, and so on up to `Wizard 17` and `9th-Level Wizard Spell`. The Paladin and the Ranger add 2nd to 5th level at levels 5, 9, 13 and 17, and the Warlock, by its pact slots, at levels 3, 5, 7 and 9. The Fiend adds its expanded spells to the warlock list. A wizard picks the spells it prepares, not its spellbook |
+| Spells | each level of the Bard, the Sorcerer, the Ranger and the Warlock that gives spells known: `Bard 1` to 9, 11, 13, 15 and 17, `Sorcerer 1` to 11, 13, 15 and 17, `Ranger 2`, 3 and each odd level after, `Warlock 1` to 9 and each odd level after | the spells known that the level gives, from the spell list of the class, which grows as the Spells above says: four at `Bard 1`, two at `Sorcerer 1`, `Warlock 1` and `Ranger 2`, and one at each later level. Answering the choice of one level again is the swap the rules allow when the character gains a level of the class. The Bard's levels 10, 14 and 18 give theirs with Magical Secrets |
 | Monastic Tradition | `Monk 3` | the group `Monastic Tradition` |
 | Martial Archetype | `Fighter 3` | the group `Martial Archetype` |
 | Arcane Tradition | `Wizard 2` | the group `Arcane Tradition` |
@@ -424,8 +426,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A spell picked before the layer that brings it came opens its choice again.
   A spell that two of them bring, like lesser restoration of the Life Domain and of the Oath of Devotion, comes once.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
-- Magical Secrets and Additional Magical Secrets answered again can take other spells of any class, up to the levels they offer, as often as the player likes.
-  The rules let a bard swap one spell it knows when it gains a bard level, and only for one of the bard list.
+- The swap of a spell known, answering the choice of one level again: nothing counts the swaps, so the player can answer as often as they like,
+  where the rules let a bard, a ranger, a sorcerer or a warlock swap one spell when it gains a level of the class.
+  Magical Secrets and Additional Magical Secrets answered again take another spell of any class, up to the levels they offer, where the rules let a bard swap only for a spell of the bard list.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells, and what darkness does, are not on its sheet.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0 and the passive scores,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.

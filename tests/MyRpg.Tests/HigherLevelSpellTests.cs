@@ -531,8 +531,7 @@ public class HigherLevelSpellTests
     public void ArcanumIsNoSpellKnown()
     {
         var warlock = TestCharacters.Caster("Warlock", 17);
-        var spells = warlock.ChoiceNamed("Spells");
-        var known = warlock.PicksAsked(spells);
+        var known = warlock.SpellsAsked();
 
         warlock.Invoking(w => w.Choose(ArcanumOf(w, 11)!, _rules.Layer("Etherealness")))
             .Should().Throw<ArgumentException>().WithMessage("Warlock 11 does not offer 'Etherealness' for Mystic Arcanum.");
@@ -544,7 +543,7 @@ public class HigherLevelSpellTests
 
         warlock.OpenChoices.Should().NotContain(choice => choice.Name == "Mystic Arcanum");
         warlock.FeatureNames().Should().Contain(["Circle of Death", "Etherealness", "Feeblemind", "Foresight"]);
-        warlock.PicksAsked(spells).Should().Be(known, "an arcanum is not counted among the spells known");
+        warlock.SpellsAsked().Should().Be(known, "an arcanum is not counted among the spells known");
         Offered(warlock).Should().NotContain(["Circle of Death", "Etherealness", "Feeblemind", "Foresight"]);
     }
 
@@ -663,8 +662,9 @@ public class HigherLevelSpellTests
 
     private Character Fiend(int level) => WithSubclass("Warlock", level, "Otherworldly Patron", "The Fiend");
 
+    // A class that knows its spells asks for them level by level, and each of those choices offers the same list.
     private List<string> Offered(Character caster) =>
-        _rules.Options(caster.ChoiceNamed("Spells")).Select(spell => spell.Name).ToList();
+        _rules.Options(caster.Choices.First(choice => choice.Name == "Spells")).Select(spell => spell.Name).ToList();
 
     private static Choice? ArcanumOf(Character warlock, int level) =>
         warlock.Choices.SingleOrDefault(choice => choice.Name == "Mystic Arcanum" && choice.Source == $"Warlock {level}");

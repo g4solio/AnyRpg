@@ -47,7 +47,7 @@ levels:
       PactSlotLevel: { at_least: 1 }
     checks:
       Warlock with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
-    # The warlock spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # The warlock spell list, which each Spells choice offers: the spells of 1st level here, and those of each higher level
     # at the warlock level that raises its pact slots to that spell level, from 2nd at level 3 to 5th at level 9.
     # No spell of 6th level or higher is on it: Mystic Arcanum asks for those, from level 11.
     adds_to:
@@ -59,8 +59,10 @@ levels:
       Cantrips:
         pick: WarlockCantrips
         from: Warlock Cantrip
+      # The spells known: two here, and each later level that gives one asks for it with a choice of its own.
+      # A swap, when a warlock level is gained, is answering the choice of one level again.
       Spells:
-        pick: WarlockSpellsKnown
+        pick: 2
         from: Warlock Spell List
     features:
       Proficiencies: Light armor. Simple weapons.
@@ -75,12 +77,15 @@ levels:
       WarlockSpellsKnown: { at_least: 3 }
       PactSlots: { at_least: 2 }
       WarlockInvocations: { at_least: 2 }
-    # As many as the table gives: the choice opens again at each level that raises the number.
-    # It offers the invocations without a prerequisite. Each level, pact boon or cantrip that meets one adds those it allows.
     choose:
+      # As many as the table gives: the choice opens again at each level that raises the number.
+      # It offers the invocations without a prerequisite. Each level, pact boon or cantrip that meets one adds those it allows.
       Eldritch Invocations:
         pick: WarlockInvocations
         from: Eldritch Invocation
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Eldritch Invocations: You know {WarlockInvocations} eldritch invocations, pieces of forbidden knowledge that give you a lasting magical ability. An invocation with a prerequisite needs it, and a level it asks for is a warlock level. When you gain a warlock level you can replace one with another that you could learn at that level.
 
@@ -95,6 +100,9 @@ levels:
       Pact Boon:
         pick: 1
         from: Pact Boon
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Pact Boon: Your patron gives you a gift for your loyal service.
 
@@ -109,6 +117,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
@@ -121,11 +132,19 @@ levels:
     adds_to:
       Warlock Spell List: 3rd-Level Warlock Spell
       Eldritch Invocation: [Mire the Mind, One with Shadows, Sign of Ill Omen]
+    choose:
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   6:
     requires: Warlock 5
     sheet:
       WarlockSpellsKnown: { at_least: 7 }
+    choose:
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   7:
     requires: Warlock 6
@@ -136,6 +155,10 @@ levels:
     adds_to:
       Warlock Spell List: 4th-Level Warlock Spell
       Eldritch Invocation: [Bewitching Whispers, Dreadful Word, Sculptor of Flesh]
+    choose:
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   8:
     requires: Warlock 7
@@ -147,6 +170,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
@@ -159,6 +185,10 @@ levels:
     adds_to:
       Warlock Spell List: 5th-Level Warlock Spell
       Eldritch Invocation: [Ascendant Step, Minions of Chaos, Otherworldly Leap, Whispers of the Grave]
+    choose:
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   10:
     requires: Warlock 9
@@ -170,12 +200,15 @@ levels:
     sheet:
       WarlockSpellsKnown: { at_least: 11 }
       PactSlots: { at_least: 3 }
-    # Each arcanum is one warlock spell of its level, picked here and at levels 13, 15 and 17. None of them is on
-    # the warlock spell list that Spells offers, and an arcanum is not among the spells the warlock knows.
     choose:
+      # Each arcanum is one warlock spell of its level, picked here and at levels 13, 15 and 17. None of them is on
+      # the warlock spell list that the Spells choices offer, and an arcanum is not among the spells the warlock knows.
       Mystic Arcanum:
         pick: 1
         from: 6th-Level Warlock Spell
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Mystic Arcanum: Your patron gives you one warlock spell of 6th level of your choice as an arcanum, and one more of 7th level at level 13, of 8th level at level 15 and of 9th level at level 17. You cast each of them once between long rests, without a spell slot.
 
@@ -200,6 +233,9 @@ levels:
       Mystic Arcanum:
         pick: 1
         from: 7th-Level Warlock Spell
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   14:
     requires: Warlock 13
@@ -215,6 +251,9 @@ levels:
       Mystic Arcanum:
         pick: 1
         from: 8th-Level Warlock Spell
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   16:
     requires: Warlock 15
@@ -236,6 +275,9 @@ levels:
       Mystic Arcanum:
         pick: 1
         from: 9th-Level Warlock Spell
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   18:
     requires: Warlock 17
@@ -252,6 +294,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 

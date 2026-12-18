@@ -60,7 +60,7 @@ levels:
     checks:
       Bard with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
     adds_to:
-      # The bard spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+      # The bard spell list, which each Spells choice offers: the spells of 1st level here, and those of each higher level
       # at the bard level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
       Bard Spell List: 1st-Level Bard Spell
       # What Magical Secrets offers: the cantrips and the spells of every class, in one group for each spell level.
@@ -80,9 +80,11 @@ levels:
       Cantrips:
         pick: BardCantrips
         from: Bard Cantrip
-      # The spells of Magical Secrets are among those known, and asked apart.
+      # The spells known: four here, and each later level that gives one asks for it with a choice of its own.
+      # A swap, when a bard level is gained, is answering the choice of one level again.
+      # Levels 10, 14 and 18 give theirs with Magical Secrets, which asks for them apart.
       Spells:
-        pick: BardSpellsKnown - MagicalSecrets
+        pick: 4
         from: Bard Spell List
     features:
       # What the class gives also when it is taken later: the first class adds the weapons.
@@ -119,6 +121,10 @@ levels:
       Survival: { add: JackOfAllTrades, if: SurvivalProficiency == 0 }
       # The sides of the die: 6 is a d6. It grows at levels 9, 13 and 17.
       SongOfRestDie: { at_least: 6 }
+    choose:
+      Spells:
+        pick: 1
+        from: Bard Spell List
     features:
       Jack of All Trades: You add half your proficiency bonus, rounded down, to every ability check you are not proficient in.
       Song of Rest: During a short rest you can perform. You, and each friend who hears you, regain 1d{SongOfRestDie} more hit points when spending hit dice at the end of the rest.
@@ -138,6 +144,9 @@ levels:
       Expertise:
         pick: 2
         from: Skill Expertise
+      Spells:
+        pick: 1
+        from: Bard Spell List
     features:
       Bard College: You choose a college of bards. It grants features at levels 3, 6 and 14.
       Expertise: Your proficiency bonus is doubled on checks with two skills you are proficient in.
@@ -153,6 +162,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Bard Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
@@ -165,6 +177,10 @@ levels:
       Bard Spell List: 3rd-Level Bard Spell
       Any 3rd-Level Spell: [3rd-Level Bard Spell, 3rd-Level Cleric Spell, 3rd-Level Druid Spell, 3rd-Level Paladin Spell,
                             3rd-Level Ranger Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
+    choose:
+      Spells:
+        pick: 1
+        from: Bard Spell List
     features:
       Font of Inspiration: You regain all uses of Bardic Inspiration after a short rest too.
 
@@ -172,6 +188,10 @@ levels:
     requires: Bard 5
     sheet:
       BardSpellsKnown: { at_least: 9 }
+    choose:
+      Spells:
+        pick: 1
+        from: Bard Spell List
     features:
       Countercharm: As an action, you start a performance that lasts until the end of your next turn. Meanwhile you and the friends within 30 feet who hear you have advantage on saving throws against being frightened or charmed. It ends early if you are incapacitated or silenced, or when you choose.
 
@@ -183,6 +203,10 @@ levels:
       Bard Spell List: 4th-Level Bard Spell
       Any 4th-Level Spell: [4th-Level Bard Spell, 4th-Level Cleric Spell, 4th-Level Druid Spell, 4th-Level Paladin Spell,
                             4th-Level Ranger Spell, 4th-Level Sorcerer Spell, 4th-Level Warlock Spell, 4th-Level Wizard Spell]
+    choose:
+      Spells:
+        pick: 1
+        from: Bard Spell List
 
   8:
     requires: Bard 7
@@ -194,6 +218,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Bard Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
@@ -206,6 +233,10 @@ levels:
       Bard Spell List: 5th-Level Bard Spell
       Any 5th-Level Spell: [5th-Level Bard Spell, 5th-Level Cleric Spell, 5th-Level Druid Spell, 5th-Level Paladin Spell,
                             5th-Level Ranger Spell, 5th-Level Sorcerer Spell, 5th-Level Warlock Spell, 5th-Level Wizard Spell]
+    choose:
+      Spells:
+        pick: 1
+        from: Bard Spell List
 
   10:
     requires: Bard 9
@@ -236,6 +267,10 @@ levels:
       # No paladin or ranger spell is of 6th level or higher.
       Any 6th-Level Spell: [6th-Level Bard Spell, 6th-Level Cleric Spell, 6th-Level Druid Spell,
                             6th-Level Sorcerer Spell, 6th-Level Warlock Spell, 6th-Level Wizard Spell]
+    choose:
+      Spells:
+        pick: 1
+        from: Bard Spell List
 
   12:
     requires: Bard 11
@@ -257,6 +292,10 @@ levels:
       Bard Spell List: 7th-Level Bard Spell
       Any 7th-Level Spell: [7th-Level Bard Spell, 7th-Level Cleric Spell, 7th-Level Druid Spell,
                             7th-Level Sorcerer Spell, 7th-Level Warlock Spell, 7th-Level Wizard Spell]
+    choose:
+      Spells:
+        pick: 1
+        from: Bard Spell List
 
   14:
     requires: Bard 13
@@ -279,6 +318,10 @@ levels:
       Bard Spell List: 8th-Level Bard Spell
       Any 8th-Level Spell: [8th-Level Bard Spell, 8th-Level Cleric Spell, 8th-Level Druid Spell,
                             8th-Level Sorcerer Spell, 8th-Level Warlock Spell, 8th-Level Wizard Spell]
+    choose:
+      Spells:
+        pick: 1
+        from: Bard Spell List
 
   16:
     requires: Bard 15
@@ -300,6 +343,10 @@ levels:
       Bard Spell List: 9th-Level Bard Spell
       Any 9th-Level Spell: [9th-Level Bard Spell, 9th-Level Cleric Spell, 9th-Level Druid Spell,
                             9th-Level Sorcerer Spell, 9th-Level Warlock Spell, 9th-Level Wizard Spell]
+    choose:
+      Spells:
+        pick: 1
+        from: Bard Spell List
 
   18:
     requires: Bard 17

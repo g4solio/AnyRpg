@@ -166,7 +166,7 @@ public class FirstLevelSpellTests
 
         caster.FeatureNames().Where(spells.Contains).Should().Equal(spells, "each comes once, and nobody picked it");
         caster.Choices.SelectMany(caster.Picks).Select(picked => picked.Name).Should().NotContain(spells);
-        caster.PicksAsked(caster.ChoiceNamed("Spells")).Should().Be(asked, "they are not counted");
+        caster.SpellsAsked().Should().Be(asked, "they are not counted");
     }
 
     // The Fiend adds two spells to the warlock spell list, for its warlock only.
