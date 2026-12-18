@@ -260,6 +260,24 @@ features:
   Curse: Attuning curses you. While cursed you keep the axe within reach and will not part with it, and you attack with disadvantage with any other weapon, unless no foe you can see or hear is within 60 feet.
   Berserk: When a hostile creature damages you while you have the axe, you make a DC 15 Wisdom saving throw. On a failure you go berserk, and use your action each round to attack the nearest creature with the axe, picked at random among equals, and your extra attacks on the next nearest once it falls. It ends when you start your turn with no creature you can see or hear within 60 feet.
 ---
+name: Boots of Speed
+about:
+  Type: Wondrous item
+  Rarity: Rare
+  Attunement: Required
+brings: Attunement
+features:
+  Boots of Speed: As a bonus action you click the heels together, and the boots double your walking speed until you click them again. Once they have done it for 10 minutes in all, they do nothing more until you finish a long rest.
+---
+# The layer a character has while the heels of its boots are clicked: the player adds it, and takes it off when they are clicked again.
+# The doubling comes after every other step, so what raises the speed is doubled too, and a speed held at 0 stays 0.
+name: Boots of Speed Clicked
+requires: Boots of Speed
+sheet:
+  Speed: { times: 2 }
+features:
+  Clicked: Your walking speed is doubled, and a creature that makes an opportunity attack against you has disadvantage on the roll.
+---
 name: Boots of Striding and Springing
 about:
   Type: Wondrous item
@@ -654,6 +672,19 @@ about:
 sheet:
   Strength: { at_least: 29 }
   StrengthMaximum: { at_least: 29 }
+---
+# The effect of haste for the minute it lasts, with no concentration.
+# ponytail: the lines of the spell are written here for now. Once haste has its layer, Hasted, the potion brings it instead.
+name: Potion of Speed
+about:
+  Type: Potion
+  Rarity: Very rare
+  Duration: 1 minute
+sheet:
+  Speed: { times: 2 }
+  AC: { add: 2 }
+features:
+  Potion of Speed: Your speed is doubled, you have 2 more AC, and advantage on Dexterity saving throws. On each of your turns you have one more action, only to Attack, with one weapon attack, Dash, Disengage, Hide or Use an Object. When it ends, you cannot move or act until after your next turn.
 ---
 name: Ring of Protection
 about:

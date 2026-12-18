@@ -20,6 +20,7 @@ public class MagicItemTests
         new("Belt of Cloud Giant Strength", "Wondrous item", "Legendary", "Required"),
         new("Belt of Storm Giant Strength", "Wondrous item", "Legendary", "Required"),
         new("Berserker Axe", "Weapon (any axe)", "Rare", "Required"),
+        new("Boots of Speed", "Wondrous item", "Rare", "Required"),
         new("Boots of Striding and Springing", "Wondrous item", "Uncommon", "Required"),
         new("Bracers of Defense", "Wondrous item", "Rare", "Required"),
         new("Cloak of Protection", "Wondrous item", "Uncommon", "Required"),
@@ -47,6 +48,7 @@ public class MagicItemTests
         new("Potion of Fire Giant Strength", "Potion", "Rare", "-"),
         new("Potion of Cloud Giant Strength", "Potion", "Very rare", "-"),
         new("Potion of Storm Giant Strength", "Potion", "Legendary", "-"),
+        new("Potion of Speed", "Potion", "Very rare", "-"),
         new("Ring of Protection", "Ring", "Rare", "Required"),
         new("Ring of Three Wishes", "Ring", "Legendary", "-"),
         new("Robe of the Archmagi", "Wondrous item", "Legendary", "By a sorcerer, a warlock or a wizard"),
@@ -279,6 +281,17 @@ public class MagicItemTests
         character.OpenChoices.Where(choice => choice.Name == "Score").Should().BeEmpty();
     }
 
+    // The effect of haste for a minute: the speed doubled and 2 more AC.
+    [Test]
+    public void PotionOfSpeed()
+    {
+        var character = Plain().With(_rules, "Human").With(_rules, "Potion of Speed");
+
+        character.Sheet["Speed"].Should().Be(60);
+        character.Sheet["AC"].Should().Be(12, "10, and 2 from the potion");
+        character.Sheet.About["Potion of Speed"]["Duration"].Should().Be("1 minute");
+    }
+
     // Chain mail 16, Defense 1, the ring 1 and the cloak 1; each saving throw takes the ring's 1 and the cloak's 1.
     [Test]
     public void RingAndCloakOfProtectionAddUp()
@@ -390,6 +403,41 @@ public class MagicItemTests
 
         barbarian.Sheet["Strength"].Should().Be(24);
         barbarian.FailedChecks().Should().BeEmpty();
+    }
+
+    // The boots double the walking speed while their heels are clicked: then the player adds Boots of Speed Clicked.
+    [TestCase("Human", 30)]
+    [TestCase("Halfling", 25)]
+    public void BootsOfSpeedDoubleTheSpeedWhileClicked(string race, int speed)
+    {
+        var character = Plain().With(_rules, race).With(_rules, "Boots of Speed");
+        character.Sheet["Speed"].Should().Be(speed);
+
+        character.With(_rules, "Boots of Speed Clicked");
+
+        character.Sheet["Speed"].Should().Be(2 * speed);
+        character.Sheet.Explain("Speed").Select(step => (step.Source, step.Operation, step.Amount)).Last()
+            .Should().Be(("Boots of Speed Clicked", Operation.Times, 2));
+        character.FailedChecks().Should().BeEmpty();
+    }
+
+    // Doubled after every other step: a monk's Unarmored Movement is doubled too, and a speed held at 0 stays 0.
+    [Test]
+    public void BootsOfSpeedDoubleWhatTheSpeedIsMadeOf()
+    {
+        var monk = TestCharacters.Dnd5e("Monk", 2).With(_rules, "Human").With(_rules, "Boots of Speed").With(_rules, "Boots of Speed Clicked");
+        monk.Sheet["Speed"].Should().Be(80, "30, and 10 from Unarmored Movement, doubled");
+
+        monk.With(_rules, "Grappled");
+        monk.Sheet["Speed"].Should().Be(0);
+    }
+
+    [Test]
+    public void BootsOfSpeedClickedWithoutTheBoots()
+    {
+        var character = Plain().With(_rules, "Human").With(_rules, "Boots of Speed Clicked");
+
+        character.FailedChecks().Should().Equal("Boots of Speed Clicked: Requires Boots of Speed");
     }
 
     // Walking speed 30, unless it is faster already, and heavy armor does not slow the wearer.

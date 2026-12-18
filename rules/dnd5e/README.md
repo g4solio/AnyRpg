@@ -154,11 +154,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
   The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency, and an item like the stone of good luck, add to control them.
 - `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
-- `equipment/magic-items.yml`: 32 magic items, those that do the most to a sheet or do it in an odd way:
+- `equipment/magic-items.yml`: 34 magic items, those that do the most to a sheet or do it in an odd way:
   the belts and the potions of giant strength, the amulet of health, the gauntlets of ogre power and the headband of intellect,
   the manuals of bodily health and of gainful exercise, the ring and the cloak of protection, the bracers of defense, the stone of good luck,
   the ioun stones of agility, fortitude, insight, intellect, leadership, mastery, protection and strength,
-  the belt of dwarvenkind, the Star of the deck of many things, the boots of striding and springing, the goggles of night, the robe of the archmagi,
+  the belt of dwarvenkind, the Star of the deck of many things, the boots of speed and the potion of speed,
+  the boots of striding and springing, the goggles of night, the robe of the archmagi,
   the staff of power, the wands of the war mage and of magic missiles, the ring of three wishes, the bag of holding,
   the weapons, armors and shields +1, +2 and +3, the mithral armor, the armor of vulnerability, the berserker axe,
   the defender, the flame tongue, the holy avenger and the vorpal sword.
@@ -205,10 +206,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Add `Inspiration` when the GM gives it, and take it off when it is spent.
 - Add `Strength Drained` once for each point of Strength a shadow drains, and take them off when the character finishes a short or long rest.
 - Add a magic item while it does its work: worn, held or carried, as its text says, and attuned to, if it needs that.
-  A potion is on the character for the hour it lasts, and a manual for good once it is read. A second manual of one kind adds again.
+  A potion is on the character while it lasts: an hour, or a minute for the potion of speed.
+  A manual is on it for good once it is read, and a second manual of one kind adds again.
 - Add `Deck of Many Things Star` for good when the Star of a deck of many things is drawn, and pick the score it raises.
   Add it again each time the Star is drawn again: each draw asks for its own score.
 - Add `Flame Tongue Ablaze` while the flames of a flame tongue burn, and take it off when they go out.
+  So with `Boots of Speed Clicked`, while the heels of boots of speed are clicked.
   Type in `DefenderToAC`, how much of the +3 of a defender goes to AC this turn.
 - Type in `XP`, the experience points the character has, and `ExhaustionLevel` while it is exhausted.
 - Write what the rules leave to the player under `about` in the character file: the alignment, the personality traits, the ideal, the bond and the flaw.
@@ -483,7 +486,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
   The rules keep it after the armor comes off, until remove curse or similar magic ends it.
 - The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
-- Magic items that the rule files cannot say yet: the boots and the potion of speed, which double the speed.
 - The cards of the deck of many things but the Star. Most of them happen in play, like those that destroy the magic items
   the character wears or carries, or give or take experience. Euryale, Throne and Idiot would fit, but are not written yet.
 - The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
