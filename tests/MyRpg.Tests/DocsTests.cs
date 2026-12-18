@@ -248,6 +248,10 @@ public class DocsTests
                 (folder, page) => folder
                     .Write("checks/base.yml", page.Yaml(after: "## Checks"))
                     .Write("strong.yml", "base: Base\nvalues:\n  Strength: 22\n")),
+            new("myrpg boons courier.yml, where boons holds a Base, the Boon above, Mighty and Swift, and courier.yml is: base: Base, layers: [Boon, Boon], picks: Boon: [{ Gift: Mighty }]; the end of what it prints",
+                (folder, page) => folder
+                    .Write("boons/boons.yml", "name: Base\n---\n" + page.Yaml(after: "### Each copy answers its own choices") + "---\nname: Mighty\n---\nname: Swift\n")
+                    .Write("courier.yml", "base: Base\nlayers: [Boon, Boon]\npicks:\n  Boon:\n    - Gift: Mighty\n")),
             new("myrpg mule mule.yml, where mule holds the four layers above and mule.yml is: base: Mule, picks: Mule: Load: [Tent, Rope]",
                 (folder, page) => folder
                     .Write("mule/mule.yml", page.Yaml(after: "### More than one way to answer"))
@@ -256,6 +260,10 @@ public class DocsTests
                 (folder, page) => folder
                     .Write("knight/knight.yml", "name: Base\n---\nname: Squire\n---\n" + page.Yaml(after: "## A layer that requires another"))
                     .Write("knight.yml", "base: Base\nlayers: [Knight]\n")),
+            new("myrpg guilds courier.yml, where guilds holds Base, the guilds Carters, Boatmen and Riders, and the Guild Pass above, and courier.yml is: base: Base, layers: [Guild Pass]",
+                (folder, page) => folder
+                    .Write("guilds/guilds.yml", "name: Base\n---\nname: Carters\n---\nname: Boatmen\n---\nname: Riders\n---\n" + page.Yaml(after: "### One of a list"))
+                    .Write("courier.yml", "base: Base\nlayers: [Guild Pass]\n")),
             new("myrpg cloak cloak.yml, where cloak holds the Grey Cloak and a Base with Level: 0 and Stealth: 0, and cloak.yml is: base: Base, values: Level: 3, layers: [Grey Cloak]",
                 (folder, page) => folder
                     .Write("cloak/cloak.yml", "name: Base\nsheet:\n  Level: 0\n  Stealth: 0\n---\n" + page.Yaml(after: "## Facts about a layer"))
@@ -264,7 +272,10 @@ public class DocsTests
                 (folder, _) => folder.Change(Dwarf, "Constitution: { add: 2 }", "Constitution: { ad: 2 }")),
             new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Hil Dwarf for Hill Dwarf",
                 (folder, _) => folder.Restore(Dwarf).Change(Fighter, "Subrace: Hill Dwarf", "Subrace: Hil Dwarf")),
-            new(Paths, (folder, _) => folder.Restore(Fighter))
+            // The courier of the first printout again: the boons and the guild pass wrote courier.yml over it.
+            new(Paths, (folder, _) => folder
+                .Restore(Fighter)
+                .Write("courier.yml", Page.Read("rules/couriers/README.md").Yaml(after: "## A courier")))
             {
                 // A path is named whole, so the page has the folder it was printed in, as Windows writes it.
                 Run = (folder, _) => Myrpg(folder, Paths).Replace(folder.FullName, @"C:\Code\MyRpg").Replace('/', '\\'),
@@ -472,7 +483,7 @@ public class DocsTests
                 (folder, _) => folder
                     .Change(Base, "10 + Grt * 2", "10 + Grit * 2")
                     .Change(Homelands, "Grit: { add: 1 }", "Grit: { ad: 1 }")),
-            new("myrpg mine/couriers mine/courier.yml, with Grt: { add: 1 } in homelands.yml (its first lines)",
+            new("myrpg mine/couriers mine/courier.yml, with Grt: { add: 1 } in homelands.yml",
                 (folder, _) => folder.Change(Homelands, "Grit: { ad: 1 }", "Grt: { add: 1 }")),
         ],
     };
