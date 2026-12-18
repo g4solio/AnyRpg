@@ -20,7 +20,7 @@ checks:
 # What the items made for spellcasters add. A class has its spell save DC and its spell attack bonus
 # only from the level where it casts, so each part waits for that level: a value of a class is never put
 # on the sheet of a character who does not cast with it.
-# Who can attune to such an item, each item says itself: it requires one of the classes or races it names.
+# Who can attune to such an item, the item says: it requires one of the classes or races that can.
 name: Spellcasting Items
 sheet:
   # What the items add to the spell save DC and the spell attack bonus of every class that casts,
