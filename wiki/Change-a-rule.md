@@ -208,20 +208,15 @@ Initiative 2
 
 ## What to watch
 
-**A typo in the name on the left of a line starts a new value, and nothing says so.**
-A layer may start a value of its own, so `Initative: { add: 1 }` is no mistake to `myrpg`.
-`Initiative` stays 1, and `Values` has one name more, near its end:
+**A typo in the name on the left of a line starts a new value, unless the line is in `{ }`.**
+`{ add: 1 }` changes a value some layer starts, so `Initative: { add: 1 }` is refused when the rules are read:
 
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Initiative line written Initative -->
 ```
-Values
-  ...
-  Initiative                         1
-  ...
-  Initative                          1
-  ...
+homebrew/our-table.yml, line 8: Our Table with Dwarf changes 'Initative', which no layer starts.
 ```
 
+A line without `{ }`, like `Initative: 1`, starts a value: it is no mistake to `myrpg`, and `Values` has one name more, near its end.
 When a number does not move, look near the end of `Values`, or ask for the value by name: its steps show who adds to it.
 A typo in a formula, on the right, is caught when the rules are read.
 

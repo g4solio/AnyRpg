@@ -238,7 +238,7 @@ public class SheetEngineTests
         // The finished sheet has 20 values, but the change takes 21 passes to go through.
         var links = Enumerable.Range(2, 19).Select(link => $"  Link{link}: Link{link - 1} + 1");
         var rules = Rulebook.Parse(
-            $"name: Base\nsheet:\n  Link1: 1\n{string.Join("\n", links)}\n  Flash: {{ add: 1, if: Link20 == 19 }}");
+            $"name: Base\nsheet:\n  Link1: 1\n{string.Join("\n", links)}\n  Flash: {{ at_least: 1, if: Link20 == 19 }}");
         var character = new Character(rules.Layer("Base"));
 
         character.Sheet["Link20"].Should().Be(20);

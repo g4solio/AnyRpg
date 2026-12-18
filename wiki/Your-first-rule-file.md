@@ -288,28 +288,22 @@ homelands.yml, line 4: unknown key 'ad'; expected one of: add, up_to, at_least, 
 
 A mistake in the shape of a file shows the same way, with the words that belong there.
 
-Now write `Grt` on the left of that line: `Grt: { add: 1 }`. There is no message, and the sheet starts with:
+Now write `Grt` on the left of that line: `Grt: { add: 1 }`.
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml, with Grt: { add: 1 } in homelands.yml (its first lines) -->
+<!-- printed by: myrpg mine/couriers mine/courier.yml, with Grt: { add: 1 } in homelands.yml -->
 ```
-Values
-  Grit     3
-  Wits     2
-  Charm    4
-  Stamina  16
-  Load     5
-  Pace     4
-  Grt      1
+homelands.yml, line 4: Hill Folk changes 'Grt', which no layer starts.
 ```
 
-The left of a line names the value it changes, and a name no other layer gives starts a new value.
-So Grit lost the +1 of the hills, and `Grt` is a new value, at the end of `Values`.
+The left of a line names the value it changes, and `{ add: 1 }` changes a value another layer starts: `Base` starts `Grit` at 0.
+A line in the short form starts a value, so `Grt: 1` would be no mistake: the sheet would have a new value, `Grt`, at the end of `Values`.
 
 ```
   the typo                    what myrpg does
   --------------------------  ---------------------------------------------
   right: 10 + Grt * 2         refuses the rules, with the file and the line
-  left:  Grt: { add: 1 }      prints the sheet, with one value more
+  left:  Grt: { add: 1 }      refuses the rules, with the file and the line
+  left:  Grt: 1               prints the sheet, with one value more
 ```
 
 After a change, read the names under `Values`: one you did not mean is a typo.

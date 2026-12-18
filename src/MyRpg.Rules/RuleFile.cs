@@ -20,6 +20,11 @@ internal class RuleFile : YamlFile
     private readonly List<Formula> _formulas = [];
     private readonly HashSet<string> _values = [];
 
+    // The values a line starts, and the lines that change a value, with their layer: a line that changes a value
+    // no layer of any file starts is most likely a typo, so it waits like the names.
+    private readonly HashSet<string> _started = [];
+    private readonly List<(string Layer, YamlNode Value)> _changed = [];
+
     // The names of layers that parts wait for, that layers require or bring and that choices offer,
     // where they are written. They can be layers of another file, so they are checked once every file is read.
     private readonly List<(string Layer, YamlNode Name)> _parts = [];
@@ -51,6 +56,12 @@ internal class RuleFile : YamlFile
 
     /// <summary>The values the layers of the file give: those of every sheet, and those its levels count in.</summary>
     public IReadOnlySet<string> Values => _values;
+
+    /// <summary>
+    /// The values the layers of the file start: with a line in the short form, like <c>Grit: 0</c>,
+    /// with <c>at_least</c>, or as its levels count in. The other lines change a value some layer starts.
+    /// </summary>
+    public IReadOnlySet<string> Started => _started;
 
     /// <summary>The groups the layers of the file add to.</summary>
     public IEnumerable<string> GroupsAddedTo => _added.Select(added => Text(added.Group));
@@ -111,6 +122,16 @@ internal class RuleFile : YamlFile
             throw Problem(value, $"{layer} follows '{Text(value)}', which no layer defines.");
     }
 
+    /// <summary>
+    /// Refuses a line that adds to a value, caps or multiplies it, when no layer of the rules starts it:
+    /// <c>Strenght: { add: 1 }</c> would start a new value, and nothing would say so.
+    /// </summary>
+    public void RefuseValuesNothingStarts(IReadOnlySet<string> started)
+    {
+        foreach (var (layer, value) in _changed.Where(changed => !started.Contains(Text(changed.Value))))
+            throw Problem(value, $"{layer} changes '{Text(value)}', which no layer starts.");
+    }
+
     // A layer already looked at is not followed again, so a loop that the layer is no part of ends too.
     private static bool LeadsTo(Layer layer, string name, HashSet<string> seen) =>
         layer.Name == name || (seen.Add(layer.Name) && layer.Brings.Any(brought => LeadsTo(brought, name, seen)));
@@ -152,6 +173,7 @@ internal class RuleFile : YamlFile
 
         var counted = counts == null ? [] : Counted(counts, name);
         _values.UnionWith(counted);
+        _started.UnionWith(counted);
 
         return Levels(name, levels, counted).Select(level => (level, nameNode.Start.Line));
     }
@@ -215,7 +237,7 @@ internal class RuleFile : YamlFile
     private Layer Reached(string name, YamlNode? node, Func<SheetReader, bool> reached)
     {
         var content = Content(node, Keywords.Sheet, Keywords.Features);
-        var rules = content.Children.TryGetValue(Keywords.Sheet, out var sheet) ? Rules(sheet) : [];
+        var rules = content.Children.TryGetValue(Keywords.Sheet, out var sheet) ? Rules(sheet, name) : [];
         var features = content.Children.TryGetValue(Keywords.Features, out var written) ? Features(written, name) : [];
 
         return new Layer(name, [.. rules.Select(rule => rule with { Reached = reached })])
@@ -302,7 +324,7 @@ internal class RuleFile : YamlFile
 
     private Layer ReadLayer(string name, YamlMappingNode content, params IRule[] counters)
     {
-        var rules = content.Children.TryGetValue(Keywords.Sheet, out var sheet) ? Rules(sheet) : [];
+        var rules = content.Children.TryGetValue(Keywords.Sheet, out var sheet) ? Rules(sheet, name) : [];
 
         return new Layer(name, [.. counters, .. rules])
         {
@@ -405,15 +427,19 @@ internal class RuleFile : YamlFile
 
     private IReadOnlyList<string> Names(YamlNode node) => Items(node).Select(Text).ToList();
 
-    private IReadOnlyList<FormulaRule> Rules(YamlNode sheet) =>
-        Mapping(sheet).Children.Select(line => Rule(Text(line.Key), line.Value)).ToList();
+    private IReadOnlyList<FormulaRule> Rules(YamlNode sheet, string layer) =>
+        Mapping(sheet).Children.Select(line => Rule(line.Key, line.Value, layer)).ToList();
 
-    private FormulaRule Rule(string value, YamlNode node)
+    private FormulaRule Rule(YamlNode key, YamlNode node, string layer)
     {
+        var value = Text(key);
         _values.Add(value);
 
         if (node is YamlScalarNode)
+        {
+            _started.Add(value);
             return new FormulaRule(value, Operation.Add, Formula(node));
+        }
 
         var options = Mapping(node, Keywords.Line);
         var operations = options.Children.Where(option => Keywords.Operations.ContainsKey(Text(option.Key))).ToList();
@@ -423,6 +449,11 @@ internal class RuleFile : YamlFile
 
         var (written, amount) = operations.Single();
         var operation = Keywords.Operations[Text(written)];
+
+        if (operation == Operation.AtLeast)
+            _started.Add(value);
+        else
+            _changed.Add((layer, key));
         var condition = options.Children.TryGetValue(Keywords.Condition, out var formula) ? Formula(formula) : null;
         var cap = options.Children.TryGetValue(Keywords.UpTo, out var upTo) ? upTo : null;
         var round = options.Children.TryGetValue(Keywords.Round, out var way) ? way : null;

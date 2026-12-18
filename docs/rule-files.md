@@ -197,8 +197,15 @@ Every value a formula reads must start in a layer. The engine looks for it twice
   So a score the player types in needs its line in a layer too, like `Constitution: 0`.
   A [character file](#character-files) that types in a value no layer gives is refused, as most likely a typo.
 
-A typo in the name a line changes is not caught: the line starts a new value.
-With `Lod: { add: 4 }` in the Pack Mule, the courier's `Load` stays 6, and the sheet lists `Lod 4` at the end of `Values`.
+A value starts with a line in the short form, like `Grit: 0`, with [`at_least`](#operations),
+or as the levels of a class [count](#levels) it. Every other line changes a value some layer starts:
+`add`, `at_most` and `times` in the long form. So a typo in the name such a line changes is refused when the rules are read.
+With `Lod: { add: 4 }` in the Pack Mule the message is `gear.yml, line 3: Pack Mule changes 'Lod', which no layer starts.`
+
+- The value can start in any layer of any file, even one the character never has.
+- A typo in a line of the short form, like `Lod: 4`, still starts a new value: the sheet lists `Lod 4` at the end of `Values`.
+- A value that only lines with an `if` give starts with `at_least`, as in `Fodder: { at_least: 1, if: Mounted == 1 }`,
+  or at 0 in the base layer.
 
 ### Formulas
 
@@ -1258,6 +1265,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A layer named `Player` | `'Player' is the name of what the player types in, so no layer can have it.` |
 | A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
 | A layer that requires no layer, or a group | `Knight requires 'Squier', which is no layer.` |
+| A line that adds to a value, caps it or multiplies it, when no layer starts the value: most likely a typo (see [Where a value starts](#where-a-value-starts)) | `Pack Mule changes 'Lod', which no layer starts.` |
 | `requires: { one_of: [] }`, a list of none | `Guild Pass requires one of an empty list.` |
 | Something in `requires` that is not `one_of`, in `{ }` | `unknown key 'any_of'; expected one of: one_of.` |
 | A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |
