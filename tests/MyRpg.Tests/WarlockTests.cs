@@ -182,8 +182,8 @@ public class WarlockTests
 
     // The prerequisites of the SRD: a warlock level, a pact boon or the cantrip eldritch blast.
     // The choice offers an invocation once the warlock meets all of them, and not while one is missing.
-    // The invocation also requires them, for one picked before the warlock lost them:
-    // a warlock of level 2 with no pact boon and no cantrip that has it fails each of them.
+    // The invocation requires them too, for one picked before the warlock lost them:
+    // on a warlock of level 2 with no pact boon and no cantrip, it fails each of them.
     [TestCase("Agonizing Blast", "Eldritch Blast")]
     [TestCase("Armor of Shadows")]
     [TestCase("Ascendant Step", "Warlock 9")]
