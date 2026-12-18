@@ -91,8 +91,8 @@ public static class CharacterFile
         new Reader(rules, Path.GetFileName(file)).Read(File.ReadAllText(file));
 
     // The picks of each choice, by the layer that asks and then by the name of the choice.
-    // Each copy of a layer that stacks answers its own: a list with an entry for each copy, {} for one not answered yet.
-    // One copy, or copies that all answer alike, take one entry, as a file wrote them before copies had answers of their own.
+    // A layer that stacks and is on the character more than once has a list, with an entry for each copy:
+    // {} for one not answered yet. A layer on the character once has its one entry without the list.
     // ponytail: only the choices the character's layers ask now are written; an answer kept for a layer
     // that was taken off is not. Let Character list every answer it keeps if a game needs those saved.
     private static OrderedDictionary<string, object> PicksByLayer(Character character)
@@ -105,7 +105,7 @@ public static class CharacterFile
             if (copies.All(copy => copy.Count == 0))
                 continue;
 
-            byLayer[asking.Key] = copies.All(copy => Alike(copy, copies[0])) ? Written(copies[0]) : copies.Select(Written).ToList();
+            byLayer[asking.Key] = copies is [var only] ? Written(only) : copies.Select(Written).ToList();
         }
 
         return byLayer;
@@ -116,9 +116,6 @@ public static class CharacterFile
         new(choices.DistinctBy(choice => choice.Name)
             .Select(choice => KeyValuePair.Create(choice.Name, character.Picks(choice).Select(pick => pick.Name).ToList()))
             .Where(answer => answer.Value.Count > 0));
-
-    private static bool Alike(OrderedDictionary<string, List<string>> one, OrderedDictionary<string, List<string>> other) =>
-        one.Keys.SequenceEqual(other.Keys) && one.Values.Zip(other.Values).All(both => both.First.SequenceEqual(both.Second));
 
     // One pick is written as a name, more as a list.
     private static OrderedDictionary<string, object> Written(OrderedDictionary<string, List<string>> picks) =>
@@ -168,7 +165,8 @@ public static class CharacterFile
                     (copy, choice) => new Answer(copy.Source, Text(choice.Key), copy.Copy, choice.Value))
                 .ToList();
 
-        // The answers of a layer: one entry for every copy of it, or a list with an entry for each copy.
+        // The answers of a layer: a list with an entry for each copy, or one entry for every copy,
+        // so a file written before each copy had answers of its own reads as it did.
         private static IEnumerable<(int? Copy, YamlNode Answers)> Copies(YamlNode answers) =>
             answers is YamlSequenceNode copies
                 ? copies.Children.Select((copy, number) => ((int?)number, copy))

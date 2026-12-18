@@ -72,6 +72,37 @@ public class CopyAnswersTests
     }
 
     [Test]
+    public void PickThatLeadsBackThroughAnyCopyIsRefused()
+    {
+        // A shrine grants a boon, and a boon's gift can be a shrine: here the second boon's.
+        var rules = Rulebook.Parse("""
+            name: Base
+            ---
+            name: Boon
+            stacks: true
+            choose:
+              Gift:
+                pick: 1
+                from: [Mighty, Shrine]
+            ---
+            name: Mighty
+            stacks: true
+            ---
+            name: Shrine
+            choose:
+              Blessing:
+                pick: 1
+                from: [Boon]
+            """);
+        var courier = rules.CharacterWith("Boon", "Boon");
+        courier.Choose(courier.Choices.First(), rules.Layer("Mighty"));
+        courier.Choose(courier.Choices.Last(), rules.Layer("Shrine"));
+
+        courier.Invoking(c => c.Choose(c.Choices.Single(choice => choice.Source == "Shrine"), rules.Layer("Boon")))
+            .Should().Throw<ArgumentException>().WithMessage("Shrine cannot pick 'Boon' for Blessing: it leads back to Shrine.");
+    }
+
+    [Test]
     public void MessageNamesTheCopy()
     {
         var courier = Rules.CharacterWith("Boon", "Boon");
@@ -106,7 +137,7 @@ public class CopyAnswersTests
     }
 
     [Test]
-    public void CopiesThatAnswerAlikeAreWrittenOnce()
+    public void CopiesThatAnswerAlikeHaveAnEntryEach()
     {
         var courier = Rules.CharacterWith("Boon", "Boon");
         courier.Choose(courier.Choices.First(), Rules.Layer("Mighty"));
@@ -116,6 +147,23 @@ public class CopyAnswersTests
             base: Base
             layers:
               - Boon
+              - Boon
+            picks:
+              Boon:
+                - Gift: Mighty
+                - Gift: Mighty
+            """.Lines(), "a boon added to the file later asks for its own gift");
+    }
+
+    [Test]
+    public void LayerOnTheCharacterOnceIsWrittenWithoutTheList()
+    {
+        var courier = Rules.CharacterWith("Boon");
+        courier.Choose(courier.Choices.Single(), Rules.Layer("Mighty"));
+
+        CharacterFile.Write(courier).Lines().Should().Equal("""
+            base: Base
+            layers:
               - Boon
             picks:
               Boon:
@@ -136,6 +184,11 @@ public class CopyAnswersTests
 
         courier.Sheet["Grit"].Should().Be(2, "a file written before each copy kept its own answer reads as it did");
         courier.OpenChoices.Should().BeEmpty();
+        CharacterFile.Write(courier).Lines().Should().EndWith("""
+              Boon:
+                - Gift: Mighty
+                - Gift: Mighty
+            """.Lines(), "written again, it has the list");
     }
 
     [Test]

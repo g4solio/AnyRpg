@@ -675,9 +675,12 @@ picks:
 
 **Fine print**
 - The copies are counted in the order of the character's layers, wherever each one comes from.
+  A copy is known by its place: when an earlier copy goes, like one that an item taken off brought,
+  the later copies move up, and each answers as the copy it replaces did.
 - A layer picked by one copy counts for the others: Swift, which does not stack, cannot be the gift of both boons.
-- A copy with no answer yet is `{}` in the list. Copies that all answer alike are written once, without the list,
-  as a file wrote them before each copy kept its own answers. Such an entry answers every copy.
+- A copy with no answer yet is `{}` in the list. A layer the character has once has its answers without the list.
+- One entry without the list, as files were written before each copy kept its own answers, answers every copy.
+  Written again, the file has the list.
 - In C#, each `Choice` has its `Copy`, from 0, and `AskedBy`, the name a message gives it: `Boon (2)`.
   A choice a caller takes from a layer is the first copy's: take the others from `Character.Choices`.
 

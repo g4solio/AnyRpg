@@ -204,6 +204,9 @@ public class Character
     // Which copy of a layer that stacks this is, as the layers are counted in the order of the stack.
     // ponytail: a layer that does not stack is copy 0 even when it is on the character twice, and both copies
     // share its answers, as a layer brought twice or picked twice from a saved file. Count them too if a rule needs it.
+    // ponytail: a copy is known by its place alone, as a character file lists them. When an earlier copy goes,
+    // the later ones move up and answer as the copies they replace did. Key the answers by where each copy
+    // comes from if a rulebook takes copies off and needs their answers to stay.
     private static int CopyOf(Layer layer, Dictionary<string, int> copies)
     {
         if (!layer.Stacks)
