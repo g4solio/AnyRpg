@@ -12,7 +12,7 @@ namespace MyRpg.Tests;
 /// runs what the comment says, and compares what is printed with the page.
 /// docs/writing-the-docs.md, "Keeping it true", says how a page and its steps here change together.
 /// </summary>
-// Each test works in a folder of its own, and the engine shares nothing between runs: the printouts are compared side by side.
+// Each test works in a folder of its own, and the engine shares nothing between runs: the tests run at the same time.
 [Parallelizable(ParallelScope.Children)]
 public class DocsTests
 {
@@ -213,6 +213,15 @@ public class DocsTests
 
     private const string Fighter = "characters/dnd5e/fighter.yml";
     private const string Dwarf = "rules/dnd5e/races/dwarf.yml";
+    private const string ForgeDwarf = "rules/dnd5e/homebrew/forge-dwarf.yml";
+    private const string Cloak = "rules/dnd5e/homebrew/cloak.yml";
+    private const string OurTable = "rules/dnd5e/homebrew/our-table.yml";
+    private const string Scratch = "rules/dnd5e/scratch.yml";
+    private const string Base = "mine/couriers/base.yml";
+    private const string Homelands = "mine/couriers/homelands.yml";
+    private const string Gear = "mine/couriers/gear.yml";
+    private const string Callings = "mine/couriers/callings.yml";
+    private const string Courier = "mine/courier.yml";
     private const string Paths = @"myrpg; myrpg courier.yml rules/couriers; myrpg rules/couriers courier.yml Nope; myrpg rules/courier courier.yml; myrpg rules/couriers curier.yml; all from C:\Code\MyRpg";
 
     /// <summary>
@@ -468,16 +477,6 @@ public class DocsTests
         ],
     };
 
-    private const string ForgeDwarf = "rules/dnd5e/homebrew/forge-dwarf.yml";
-    private const string Cloak = "rules/dnd5e/homebrew/cloak.yml";
-    private const string OurTable = "rules/dnd5e/homebrew/our-table.yml";
-    private const string Scratch = "rules/dnd5e/scratch.yml";
-    private const string Base = "mine/couriers/base.yml";
-    private const string Homelands = "mine/couriers/homelands.yml";
-    private const string Gear = "mine/couriers/gear.yml";
-    private const string Callings = "mine/couriers/callings.yml";
-    private const string Courier = "mine/courier.yml";
-
     // The lines Getting started marks "# new", moved left by as many spaces as asked.
     private static string FourNewLines(Page page, int left) => string.Concat(
         page.Yaml(after: "add the four lines marked `# new`").Split('\n')
@@ -647,7 +646,7 @@ public class DocsTests
             var build = Dotnet(sheet, "build", "-c", Configuration, "--no-dependencies", "--disable-build-servers", "-nologo", "-v", "q");
 
             if (build.ExitCode != 0)
-                throw new StepException($"its C# does not build:\n{build.Printed}\n{program}");
+                throw new StepException($"Its C# does not build:\n{build.Printed}\n{program}");
 
             return Dotnet(Path.Combine(_scratch.FullName, from), Path.Combine(sheet, "bin", Configuration, "net10.0", "MySheet.dll")).Printed;
         }
