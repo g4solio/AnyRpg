@@ -197,13 +197,13 @@ Every value a formula reads must start in a layer. The engine looks for it twice
   So a score the player types in needs its line in a layer too, like `Constitution: 0`.
   A [character file](#character-files) that types in a value no layer gives is refused, as most likely a typo.
 
-A value starts with a line in the short form, like `Grit: 0`, with [`at_least`](#operations),
+A value starts with a bare formula, like `Grit: 0`, with [`at_least`](#operations),
 or as the levels of a class [count](#levels) it. Every other line changes a value some layer starts:
-`add`, `at_most` and `times` in the long form. So a typo in the name such a line changes is refused when the rules are read.
+`add`, `at_most` and `times`, in `{ }` or in the long form. So a typo in the name such a line changes is refused when the rules are read.
 With `Lod: { add: 4 }` in the Pack Mule the message is `gear.yml, line 3: Pack Mule changes 'Lod', which no layer starts.`
 
 - The value can start in any layer of any file, even one the character never has.
-- A typo in a line of the short form, like `Lod: 4`, still starts a new value: the sheet lists `Lod 4` at the end of `Values`.
+- A typo in a bare formula, like `Lod: 4`, or in an `at_least`, still starts a new value: the sheet lists `Lod 4` at the end of `Values`.
 - A value that only lines with an `if` give starts with `at_least`, as in `Fodder: { at_least: 1, if: Mounted == 1 }`,
   or at 0 in the base layer.
 
@@ -248,7 +248,7 @@ shows `Changes of horse a day: unlimited.` A value that reads it is unlimited to
 - `-unlimited` is below any number.
 - Nothing multiplied stays nothing: `times: unlimited` leaves a 0 at 0, and `times: 0` makes an unlimited value 0.
 - What is no number is a mistake: `unlimited - unlimited` in a formula, or two lines that add `unlimited` and `-unlimited` to one value.
-- `unlimited` is a word of the formulas, so no value can be named `unlimited`: a formula would never read it.
+- `unlimited` is a word of the formulas: do not name a value `unlimited`, as a formula reads the word, never the value.
 - In C# an unlimited amount is `double.PositiveInfinity`.
 
 ## Operations
@@ -306,7 +306,7 @@ sheet:
 
 ```
   Grit   3 --add 1 up to 5--> 4
-  Grit   4 --add 1 up to 5--> 5     only what fits under the cap
+  Grit   5 --add 1 up to 5--> 5     nothing past the cap
   Grit   7 --add 1 up to 5--> 7     it never lowers a value
 ```
 
@@ -1347,7 +1347,7 @@ a file that ends with `---` and YAML that cannot be read. These are its own:
 | A value under `values` that no layer of the rulebook gives | `no layer defines 'Gritt'.` |
 | A value that is not a number | `expected a number here.` |
 | A layer that does not stack, twice under `layers` | `'Chain Mail' is already on the character, and it does not stack.` |
-| An answer to a choice no layer of the character asks | `no layer of the character asks for Fighting Style of Fighter 3.` |
+| An answer to a choice no layer of the character asks, or one for a copy the character does not have | `no layer of the character asks for Fighting Style of Fighter 3.` or `no layer of the character asks for Gift of Boon (2).` |
 | A pick the choice can never offer, whatever the layers of the rules add to its groups | `Fighter 1 does not offer 'Chain Mail' for Fighting Style.` |
 | A layer that does not stack, twice in one answer | `'Defense Fighting Style' can be picked only once for Fighting Style of Fighter 1.` |
 | A pick that leads back to the layer that asked | `Mirror cannot pick 'Mirror' for Reflection: it leads back to Mirror.` |

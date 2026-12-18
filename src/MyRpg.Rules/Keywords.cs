@@ -43,7 +43,7 @@ internal static class Keywords
         [Times] = Operation.Times,
     };
 
-    // What the long form of a line of sheet can hold, in the order a message lists it: an option after its operation.
+    // What a line of sheet can hold in { } or in its long form, in the order a message lists it: an option after its operation.
     public static readonly string[] Line = [Add, UpTo, AtLeast, AtMost, Times, Round, Condition];
 
     // How round says it.

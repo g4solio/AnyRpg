@@ -58,7 +58,7 @@ internal class RuleFile : YamlFile
     public IReadOnlySet<string> Values => _values;
 
     /// <summary>
-    /// The values the layers of the file start: with a line in the short form, like <c>Grit: 0</c>,
+    /// The values the layers of the file start: with a bare formula, like <c>Grit: 0</c>,
     /// with <c>at_least</c>, or as its levels count in. The other lines change a value some layer starts.
     /// </summary>
     public IReadOnlySet<string> Started => _started;
