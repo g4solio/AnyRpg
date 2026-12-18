@@ -275,13 +275,17 @@ public class RangerTests
         ranger.FailedChecks().Should().BeEmpty();
     }
 
+    // As a rage without the Barbarian: below Ranger 10 the layer adds nothing, and the sheet lists the level missing.
     [Test]
     public void CamouflageComesAtLevel10()
     {
         var ranger = Ranger(9);
+        ranger.Set("Dexterity", 16);
 
         ranger.Add(TestRulebook.Dnd5e().Layer("Camouflaged"));
 
+        ranger.Sheet["Stealth"].Should().Be(3, "the 10 comes with Hide in Plain Sight");
+        ranger.DescriptionOf("Camouflage").Should().StartWith("Your Dexterity (Stealth) checks add 0 ");
         ranger.FailedChecks().Should().Equal("Camouflaged: Requires Ranger 10");
     }
 

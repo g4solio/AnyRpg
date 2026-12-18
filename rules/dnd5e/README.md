@@ -77,7 +77,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/ranger.yml`: the Ranger, levels 1 to 20, and `Ranger as first class`. It casts from level 2, like the Paladin.
   Ranger 1 asks a ranger taken as a later class for one skill of its list.
   Also the fourteen favored enemies and the seven favored terrains, in the groups `Favored Enemy` and `Favored Terrain`,
-  and `Camouflaged`, the layer a ranger has while it hides in plain sight. It requires `Ranger 10`.
+  and `Camouflaged`, the layer a ranger has while it hides in plain sight. It requires `Ranger 10`: without it, it adds nothing to Stealth,
+  as `Raging` without `Barbarian 1`, and the sheet lists it with the failed checks.
   Each favored enemy that speaks one of the sixteen languages adds 1 to `FavoredEnemyLanguages`, and Ranger 1 asks for that many languages.
   No beast, construct or ooze of the SRD speaks one, so those three add nothing.
 - `classes/hunter.yml`: the Ranger's archetype. It is in the group `Ranger Archetype`, and its parts join with Ranger 3, 7, 11 and 15. Each part asks for one of the options in the file, which are in the groups `Hunter's Prey`, `Defensive Tactics`, `Multiattack` and `Superior Hunter's Defense`.
@@ -365,7 +366,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `MagicalSecrets` (how many of the spells a bard knows come from Magical Secrets),
   `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `PreserveLifeHealing`,
   `WildShapeUses`, `WildShapeHours`, `WildShapeMaxCR` (0.25 is the challenge rating 1/4), `NaturalRecoveryLevels`, `SorceryPoints`,
-  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses` and `SacredWeaponBonus`.
+  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`, `SacredWeaponBonus`
+  and `CamouflageBonus` (what `Camouflaged` adds to Stealth: 10 from Ranger 10, and 0 without it).
   Also `ArcaneRecoveryLevels`, the combined level of the slots Arcane Recovery gets back,
   and `PactWeaponAttacks`, the attacks of the Attack action with the pact weapon: `Pact Weapon` raises `Attacks` to it.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.

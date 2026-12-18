@@ -176,6 +176,9 @@ levels:
 
   10:
     requires: Ranger 9
+    sheet:
+      # What Camouflaged adds to Stealth while the ranger stays still in its camouflage.
+      CamouflageBonus: 10
     choose:
       Favored Terrain:
         pick: 1
@@ -266,9 +269,11 @@ levels:
 name: Camouflaged
 requires: Ranger 10
 sheet:
-  Stealth: { add: 10 }
+  # Who is camouflaged without being a ranger of level 10 adds nothing, and the sheet lists the level missing.
+  CamouflageBonus: 0
+  Stealth: { add: CamouflageBonus }
 features:
-  Camouflage: Your Dexterity (Stealth) checks add 10 while you stay where you are. Moving, an action or a reaction ends it.
+  Camouflage: Your Dexterity (Stealth) checks add {CamouflageBonus} while you stay where you are. Moving, an action or a reaction ends it.
 ---
 # The favored enemies a ranger chooses from at levels 1, 6 and 14, as layers the choices of Favored Enemy offer.
 # Each kind that speaks one of the sixteen languages adds 1 to FavoredEnemyLanguages. In the SRD no beast, construct
