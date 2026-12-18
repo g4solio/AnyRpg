@@ -88,12 +88,13 @@ wiki/Getting-started.md, line 187: from line 191, the page has lines the program
   |   AC                                 20
 ```
 
-Under that, the message has what the program prints now: paste it in place of the block.
+Under that, the message has what the program prints now: copy the new lines from it into the block.
 
 - A block is a part of what is printed: it can start and end anywhere, and a `...` line stands for lines left out.
 - A comment above words, not a block, is compared with the words: each line printed is in them, like a message quoted in a sentence.
   A sentence that says what the shipped rules give, like "`Fighter as first class` gives the whole hit die", has a `printed by` comment too,
-  and its step names what it quotes: `Quotes = ["Base: Fighter as first class"]`.
+  and its step names what the sentence relies on, as printed: `Quotes = ["Base: Fighter as first class"]`.
+  The test looks for those in what is printed, not in the sentence: when one is gone, change the sentence and the step together.
 - A C# example that says what it prints is built and run, as the Program.cs of a console program next to the MyRpg folder.
 
 A comment that is only a command, like `myrpg rules/dnd5e characters/dnd5e/fighter.yml AC`, needs nothing more.
@@ -114,7 +115,13 @@ so that the example a reader copies is the one that runs.
 so the rulebook, the test and the two pages change together.
 
 A block copied from a file, like the picks of the sample fighter, has `<!-- copied from: characters/dnd5e/fighter.yml -->` above it.
-No test reads those: after a change to a file, `git grep -n --untracked "copied from:"` finds the blocks to copy again.
+No test reads those, nor runs a C# example with no printout under it, like the layer written in C# in Using the engine from code.
+After a change to a file, copy its blocks again, and after a change to `src/`, build and run those examples by hand. These find them:
+
+```
+git grep -n --untracked "copied from:"
+git grep -n --untracked '```csharp'
+```
 
 ## Line endings
 
@@ -131,7 +138,8 @@ On github.com only those who can push to the repository can edit the wiki, and t
 The Action [wiki.yml](../.github/workflows/wiki.yml) publishes the pages after each push to main that changes `wiki/`,
 so a merged pull request reaches the wiki in a minute or so. The copy is flat: `wiki/Home.md` becomes `Home.md`.
 A page taken out of `wiki/` leaves the wiki too, and a push that changes no page commits nothing.
-If a run fails, the Actions tab says why: once that is fixed, re-run it there.
+If a run fails, the Actions tab says why. Once that is fixed, re-run the latest run there:
+each run publishes the pages of its own push, so an older one would put older pages back.
 
 After a merge that changes the wiki, open https://github.com/g4solio/MyRpg/wiki and check the sidebar, the footer,
 the links between pages and the links into the repository.

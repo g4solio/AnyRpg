@@ -106,7 +106,7 @@ public class DocsTests
     /// What is wrong with the printout, or null. A printout under its comment is compared line by line:
     /// it is a part of what is printed, and a <c>...</c> line stands for lines left out.
     /// A comment above words, not a printout, is compared with the words: each line printed is in them,
-    /// or the step names the quotes the words make of it.
+    /// or each quote the step names is in what is printed.
     /// </summary>
     private static string? Compare(Printout printout, Step step, List<string> printed)
     {
@@ -201,7 +201,10 @@ public class DocsTests
     /// </summary>
     private sealed record Step(string Comment, params Action<MyRpgFolder, Page>[] Changes)
     {
-        /// <summary>For a comment above words, not a printout: what the words quote of what is printed.</summary>
+        /// <summary>
+        /// For a comment above words, not a printout: what the words rely on, as the program prints it.
+        /// Each quote is looked for in what is printed, not in the words: the words and the quotes change together.
+        /// </summary>
         public string[] Quotes { get; init; } = [];
 
         /// <summary>What runs, when the comment names no command of myrpg: the C# of a page.</summary>
