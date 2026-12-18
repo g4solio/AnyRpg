@@ -260,6 +260,16 @@ internal class RuleFile : YamlFile
         return layers.Select(Text).ToList();
     }
 
+    // requires: { one_of: [Carters, Boatmen, Riders] }
+    private IReadOnlyList<string> RequiresOneOf(YamlMappingNode required, string name)
+    {
+        var list = Required(Mapping(required, Keywords.OneOf), Keywords.OneOf);
+        if (!Items(list).Any())
+            throw Problem(list, $"{name} requires one of an empty list.");
+
+        return Requires(list, name);
+    }
+
     // What is added can be layers and groups of another file, so the names wait like those of the choices.
     private Dictionary<string, IReadOnlyList<string>> AddsTo(YamlNode node, string name)
     {
@@ -305,7 +315,10 @@ internal class RuleFile : YamlFile
                 ? AddsTo(addsTo, name)
                 : new Dictionary<string, IReadOnlyList<string>>(),
             Stacks = content.Children.TryGetValue(Keywords.Stacks, out var stacks) && TrueOrFalse(stacks),
-            Requires = content.Children.TryGetValue(Keywords.Requires, out var required) ? Requires(required, name) : [],
+            Requires = content.Children.TryGetValue(Keywords.Requires, out var required) && required is not YamlMappingNode
+                ? Requires(required, name)
+                : [],
+            RequiresOneOf = required is YamlMappingNode oneOf ? RequiresOneOf(oneOf, name) : [],
             Brings = content.Children.TryGetValue(Keywords.Brings, out var brought) ? Brings(brought, name) : [],
             Parts = content.Children.TryGetValue(Keywords.With, out var parts)
                 ? Parts(parts, name)

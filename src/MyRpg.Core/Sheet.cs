@@ -28,7 +28,8 @@ public class Sheet
 
     /// <summary>
     /// The checks the character does not pass, in the order the layers ask them.
-    /// Then the layers a layer requires and the character lacks, as "Requires Squire".
+    /// Then the layers a layer requires and the character lacks, as "Requires Squire",
+    /// or "Requires Carters, Boatmen or Riders" for a list it needs one of.
     /// </summary>
     public IReadOnlyList<Check> FailedChecks { get; internal set; } = [];
 

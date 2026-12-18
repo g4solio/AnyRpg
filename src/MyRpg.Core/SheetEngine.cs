@@ -189,6 +189,7 @@ public static class SheetEngine
     }
 
     // A layer without a layer it requires is listed after the checks, in the order of the stack: "Requires Squire".
+    // Without any layer of a list it needs one of, the list is: "Requires Carters, Boatmen or Riders".
     // A required layer counts however it got on the character, and a layer on the character twice is listed once,
     // as for its checks.
     // ponytail: a requirement is given back as a Check that never holds, with its words written here in English.
@@ -202,11 +203,19 @@ public static class SheetEngine
         var names = layers.Select(layer => layer.Name).ToHashSet();
 
         return layers
-            .SelectMany(layer => layer.Requires
-                .Where(required => !names.Contains(required))
-                .Select(missing => (Source: layer.Name, Missing: missing)))
+            .SelectMany(layer => Missing(layer, names).Select(missing => (Source: layer.Name, Missing: missing)))
             .Distinct()
             .Select(unmet => new Check($"Requires {unmet.Missing}", _ => false, unmet.Source));
+    }
+
+    private static IEnumerable<string> Missing(Layer layer, HashSet<string> names)
+    {
+        var missing = layer.Requires.Where(required => !names.Contains(required));
+        var oneOf = layer.RequiresOneOf;
+
+        return oneOf.Count == 0 || oneOf.Any(names.Contains)
+            ? missing
+            : missing.Append(oneOf.Count == 1 ? oneOf[0] : $"{string.Join(", ", oneOf.SkipLast(1))} or {oneOf[^1]}");
     }
 
     // Features are worked out last too, like the checks: on the settled numbers, changing none of them.

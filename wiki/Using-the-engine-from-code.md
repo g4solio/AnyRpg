@@ -240,7 +240,7 @@ Fighter 1: Defense Fighting Style: Add 1
 | `sheet.Values` | The names of the values, in the order the layers first give them. |
 | `sheet.Explain(value)` | The steps of the value, in the order they are applied: `Source`, `Operation`, `Amount` and `Reads`. Empty if no layer gives the value. |
 | `sheet.Features` | What the character can do: `Name`, `Description` and `Source`. The formulas of a description are worked out: the fighter can `regain 1d10 + 4 hit points`. A feature whose `if` is false is not listed. |
-| `sheet.FailedChecks` | The checks that fail, then each layer that a layer of the character requires and the character lacks: `Name` and `Source`. |
+| `sheet.FailedChecks` | The checks that fail, then each layer that a layer of the character requires and the character lacks, and each list it needs one of: `Name` and `Source`. |
 | `sheet.About` | The facts of each layer of the character that has any, by the name of the layer. |
 
 - A value is a `double`, and so is the `Amount` of a step. Print them with `CultureInfo.InvariantCulture`, as `myrpg` does,
@@ -414,7 +414,7 @@ The statements come first and the record last: C# wants them in that order.
 - `ConstantRule(value, amount)` adds a fixed amount. It is how the numbers typed in reach the sheet.
 - A `Feature` takes a name, a description and its `Source`, the name of its layer: write it yourself.
   `Describe` works the description out from the settled sheet, and `Condition` says when the character has the feature.
-- A `Layer` holds what the keywords of a rule file say: `Requires`, `Brings`, `AddsTo`, `Groups`, `Stacks`, `Choices`,
+- A `Layer` holds what the keywords of a rule file say: `Requires`, `RequiresOneOf`, `Brings`, `AddsTo`, `Groups`, `Stacks`, `Choices`,
   `Features`, `Checks`, `About`, and `Parts` for its [[parts|Glossary]]. `Brings` holds layers, not names.
 - A layer made in C# is not in the rulebook, so a character file that names it does not load: `'Porter' is no layer.`
   Take it off before `CharacterFile.Write`, and add it again after `Load`.

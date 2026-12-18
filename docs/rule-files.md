@@ -62,6 +62,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
 | [`stacks`](#having-the-same-layer-more-than-once) | a layer | A character can have the layer more than once: added again, or picked more than once. |
 | [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one. |
+| [`one_of`](#one-of-a-list) | `requires` | A list of layers, any one of which will do. |
 | [`brings`](#layers-that-come-with-another) | a layer, a level, a part | The layers that come with this one. |
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
 | [`adds_to`](#a-group-a-layer-adds-to) | a layer, a level, a part | What the layer adds to a group, for the character that has it. |
@@ -721,6 +722,30 @@ Checks that fail
 - A missing layer is listed after the checks that are formulas, in the order of the stack.
 - A requirement on a number, like Strength 13, stays a check.
 
+### One of a list
+
+When any of a few layers will do, `requires` holds `one_of` and the list. Any of three guilds can stamp a courier's pass:
+
+```yaml
+name: Guild Pass
+requires: { one_of: [Carters, Boatmen, Riders] }
+```
+
+A courier of the Boatmen meets it, and so does one of two guilds. A courier of none gets a failed check that names the list:
+
+<!-- printed by: myrpg guilds courier.yml, where guilds holds Base, the guilds Carters, Boatmen and Riders, and the Guild Pass above, and courier.yml is: base: Base, layers: [Guild Pass] -->
+```
+Checks that fail
+  Requires Carters, Boatmen or Riders (Guild Pass)
+```
+
+**Fine print**
+- The names are names of layers, as for `requires`, and the list counts each one however it is on the character.
+- `requires` holds a list it needs all of, or `one_of`, not both. A layer that needs a squire and one of two oaths
+  is not written yet.
+- An empty list is an error when the rules are read: nothing could meet it.
+- In C# the list is `RequiresOneOf`, on the `Layer`.
+
 ## Layers that come with another
 
 A layer can bring other layers, with `brings`: one name, or a list. It goes in a layer, in a level and in a part.
@@ -1191,6 +1216,8 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A layer named `Player` | `'Player' is the name of what the player types in, so no layer can have it.` |
 | A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
 | A layer that requires no layer, or a group | `Knight requires 'Squier', which is no layer.` |
+| `requires: { one_of: [] }`, a list of none | `Guild Pass requires one of an empty list.` |
+| Something in `requires` that is not `one_of`, in `{ }` | `unknown key 'any_of'; expected one of: one_of.` |
 | A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |
 | A layer that brings itself, directly or through the layers it brings | `Knight brings 'Squire', which leads back to Knight.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |

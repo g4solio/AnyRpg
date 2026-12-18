@@ -89,6 +89,7 @@ choose:
 Both say the same: the Dwarf adds 2 to `Constitution`. Inside `{ }` a comma starts the next key:
 `{ add: -10, if: Strength < 13 }`, `{ add: 2, up_to: 20 }` or `{ times: 0.5, round: down }`.
 A word in a formula needs no quotes: `{ at_least: unlimited }`, the word for an endless amount, is read as it is.
+And `{ }` can hold a list in `[ ]`: `requires: { one_of: [Carters, Boatmen, Riders] }`.
 So the comma of a formula like `min(DexterityMod, 2)` cuts the formula in two, and `2)` is read as a key:
 
 ```yaml
