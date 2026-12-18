@@ -26,7 +26,7 @@ public class ValueNothingStartsTests
 
     [TestCase("Luck: 1", 3)]
     [TestCase("Luck: { at_least: 1 }", 2, Description = "2, at least 1")]
-    public void ValueStartsWithTheShortFormOrAtLeast(string start, double luck)
+    public void ValueStartsWithABareFormulaOrAtLeast(string start, double luck)
     {
         var rules = Rulebook.Parse($$"""
             name: Base
@@ -81,7 +81,7 @@ public class ValueNothingStartsTests
     }
 
     [Test]
-    public void MessageNamesTheLevelOrThePart()
+    public void MessageNamesTheLevel()
     {
         var parsing = () => Rulebook.Parse("""
             name: Base

@@ -325,6 +325,7 @@ internal class RuleFile : YamlFile
     private Layer ReadLayer(string name, YamlMappingNode content, params IRule[] counters)
     {
         var rules = content.Children.TryGetValue(Keywords.Sheet, out var sheet) ? Rules(sheet, name) : [];
+        content.Children.TryGetValue(Keywords.Requires, out var required);
 
         return new Layer(name, [.. counters, .. rules])
         {
@@ -337,9 +338,7 @@ internal class RuleFile : YamlFile
                 ? AddsTo(addsTo, name)
                 : new Dictionary<string, IReadOnlyList<string>>(),
             Stacks = content.Children.TryGetValue(Keywords.Stacks, out var stacks) && TrueOrFalse(stacks),
-            Requires = content.Children.TryGetValue(Keywords.Requires, out var required) && required is not YamlMappingNode
-                ? Requires(required, name)
-                : [],
+            Requires = required is null or YamlMappingNode ? [] : Requires(required, name),
             RequiresOneOf = required is YamlMappingNode oneOf ? RequiresOneOf(oneOf, name) : [],
             Brings = content.Children.TryGetValue(Keywords.Brings, out var brought) ? Brings(brought, name) : [],
             Parts = content.Children.TryGetValue(Keywords.With, out var parts)
@@ -454,6 +453,7 @@ internal class RuleFile : YamlFile
             _started.Add(value);
         else
             _changed.Add((layer, key));
+
         var condition = options.Children.TryGetValue(Keywords.Condition, out var formula) ? Formula(formula) : null;
         var cap = options.Children.TryGetValue(Keywords.UpTo, out var upTo) ? upTo : null;
         var round = options.Children.TryGetValue(Keywords.Round, out var way) ? way : null;

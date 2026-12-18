@@ -125,9 +125,9 @@ public class UnlimitedTests
     [Test]
     public void RuleInCSharpGivesAnUnlimitedAmountAsInfinity()
     {
-        var sheet = SheetEngine.Settle([new Layer("Base", [new ConstantRule("Rages", double.PositiveInfinity)])]);
+        var sheet = SheetEngine.Settle([new Layer("Base", [new ConstantRule("HorseChanges", double.PositiveInfinity)])]);
 
-        sheet["Rages"].Should().Be(double.PositiveInfinity);
+        sheet["HorseChanges"].Should().Be(double.PositiveInfinity);
     }
 
     [Test]
@@ -136,9 +136,9 @@ public class UnlimitedTests
         var reading = () => Rulebook.Parse("""
             name: Base
             sheet:
-              Rages: { at_least: unlimited }
+              HorseChanges: { at_least: unlimited }
             checks:
-              Sane: Rages < unlimited or Rages == unlimited
+              Sane: HorseChanges < unlimited or HorseChanges == unlimited
             """);
 
         reading.Should().NotThrow("no layer gives a value named unlimited, and none needs to");

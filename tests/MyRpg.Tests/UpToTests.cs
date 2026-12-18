@@ -26,6 +26,10 @@ public class UpToTests
         sheet:
           Grit: { at_most: 3 }
         ---
+        name: Iron Will
+        sheet:
+          Grit: { at_least: 4 }
+        ---
         name: Crown of the Road
         sheet:
           GritMaximum: { add: 2 }
@@ -33,8 +37,8 @@ public class UpToTests
         """);
 
     [TestCase(3, 4)]
-    [TestCase(4, 5, Description = "it adds only what fits under the cap")]
-    [TestCase(5, 5)]
+    [TestCase(4, 5)]
+    [TestCase(5, 5, Description = "nothing past the cap")]
     [TestCase(7, 7, Description = "it never lowers a value")]
     public void AddStopsAtTheCap(double grit, double withTheCharm)
     {
@@ -73,10 +77,12 @@ public class UpToTests
     [Test]
     public void CappedAddComesBeforeAtLeastAndAtMost()
     {
-        var courier = Rules.CharacterWith("Curse of Doubt", "Lucky Charm");
-        courier.Set("Grit", 3);
+        var doubting = Rules.CharacterWith("Curse of Doubt", "Lucky Charm");
+        doubting.Set("Grit", 3);
+        var stubborn = Rules.CharacterWith("Iron Will", "Lucky Charm");
 
-        courier.Sheet["Grit"].Should().Be(3, "3, 4 with the charm, then at most 3");
+        doubting.Sheet["Grit"].Should().Be(3, "3, 4 with the charm, then at most 3");
+        stubborn.Sheet["Grit"].Should().Be(4, "0, 1 with the charm, then at least 4; not 4, then 5");
     }
 
     [Test]
