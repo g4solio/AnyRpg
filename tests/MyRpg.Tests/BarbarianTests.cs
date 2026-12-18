@@ -22,7 +22,7 @@ public class BarbarianTests
     [TestCase(17, 6, "6", 4, 3)]
     [TestCase(18, 6, "6", 4, 3)]
     [TestCase(19, 6, "6", 4, 3)]
-    [TestCase(20, 6, "any number of", 4, 3)]
+    [TestCase(20, 6, "unlimited", 4, 3)]
     public void Table(int level, int proficiency, string rages, int rageDamage, int brutalCriticalDice)
     {
         var barbarian = Barbarian(level);
@@ -30,9 +30,17 @@ public class BarbarianTests
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
-        barbarian.DescriptionOf("Rage").Should().EndWith($"Between long rests you can rage {rages} times.");
+        barbarian.DescriptionOf("Rage").Should().EndWith($"Between long rests you have {rages} rages.");
         sheet["RageDamage"].Should().Be(rageDamage);
         sheet.ValueOrZero("BrutalCriticalDice").Should().Be(brutalCriticalDice);
+    }
+
+    // At level 20 the number of rages is unlimited on the sheet too.
+    [Test]
+    public void RagesAreUnlimitedAtLevel20()
+    {
+        Barbarian(19).Sheet["RageUses"].Should().Be(6);
+        Barbarian(20).Sheet["RageUses"].Should().Be(double.PositiveInfinity);
     }
 
     [Test]
@@ -148,6 +156,7 @@ public class BarbarianTests
         barbarian.Sheet[score].Should().Be(26, "20, 4 from Primal Champion and 2 from the manual");
         barbarian.Sheet[$"{score}Maximum"].Should().Be(26);
         barbarian.FailedChecks().Should().BeEmpty();
+        barbarian.DescriptionOf("Primal Champion").Should().NotContain("24", "the maximum is 26 now: the text says it adds 4");
     }
 
     [Test]

@@ -144,14 +144,16 @@ public class DruidTests
         var second = Druid(2);
         second.Sheet["WildShapeUses"].Should().Be(2);
         second.Sheet["WildShapeHours"].Should().Be(1, "half the druid level, rounded down");
-        second.DescriptionOf("Wild Shape").Should().Contain("rounded down (1).").And.Contain("do it 2 times between");
+        second.DescriptionOf("Wild Shape").Should().Contain("rounded down (1).").And.Contain("You have 2 uses of it between");
 
         var ninth = Druid(9);
         ninth.Sheet["WildShapeHours"].Should().Be(4);
         ninth.DescriptionOf("Wild Shape").Should().Contain("rounded down (4).");
 
-        Druid(20).DescriptionOf("Wild Shape")
-            .Should().Contain("do it any number of times between", "Archdruid lifts the limit");
+        Druid(19).Sheet["WildShapeUses"].Should().Be(2);
+        var twentieth = Druid(20);
+        twentieth.Sheet["WildShapeUses"].Should().Be(double.PositiveInfinity, "Archdruid lifts the limit");
+        twentieth.DescriptionOf("Wild Shape").Should().Contain("You have unlimited uses of it between");
     }
 
     [Test]
