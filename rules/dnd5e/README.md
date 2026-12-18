@@ -485,7 +485,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.
 - Multiclassing: the first class is the one the player picks. It requires the first level of its class, and nothing asks that the level came first.
   The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.
-  The first level lists the first under `Proficiencies`, and the first class names what it adds, like `Heavy Armor` for the Fighter or `Weapons` for the Rogue.
+  The first level lists under `Proficiencies` what every member of the class is proficient with, and the first class names what it adds, like `Heavy Armor` for the Fighter or `Weapons` for the Rogue.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
