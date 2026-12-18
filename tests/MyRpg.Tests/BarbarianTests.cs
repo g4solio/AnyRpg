@@ -135,6 +135,21 @@ public class BarbarianTests
             "25 Strength is above 24, and the maximum of Dexterity stays 20");
     }
 
+    // Primal Champion adds 4 to the highest Strength and Constitution, so a manual read after level 20 still adds its 2.
+    [TestCase("Manual of Gainful Exercise", "Strength")]
+    [TestCase("Manual of Bodily Health", "Constitution")]
+    public void PrimalChampionAndAManualReadAfterIt(string manual, string score)
+    {
+        var barbarian = Barbarian(20);
+        barbarian.Set(score, 20);
+
+        barbarian.With(TestRulebook.Dnd5e(), manual);
+
+        barbarian.Sheet[score].Should().Be(26, "20, 4 from Primal Champion and 2 from the manual");
+        barbarian.Sheet[$"{score}Maximum"].Should().Be(26);
+        barbarian.FailedChecks().Should().BeEmpty();
+    }
+
     [Test]
     public void AbilityScoreImprovements()
     {

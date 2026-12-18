@@ -10,7 +10,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## What is here
 - `base.yml`: the values of a character (plain ability checks, HP, what it can carry, experience points), with those of `Creature` (abilities, saves, skills, passive scores, AC),
-  and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (24 for the Strength and Constitution of a Barbarian 20),
+  and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (4 more for the Strength and Constitution of a Barbarian 20),
   no more than one first class, one race and one background, and no more than six levels of exhaustion.
   It asks the player for the first class of the character, and brings `Creature`, `Weapon Attacks`, `Unarmed Strike`, `Equipment`, `Hit Dice`, `Experience` and `Exhaustion`.
   It also says how far a character jumps and how fast it climbs, how long it holds its breath and lasts without food, and that it has no more than 20 levels.
@@ -293,7 +293,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
   `StrengthMaximum` to `CharismaMaximum`: the highest each score can go, 20 until something raises it.
-  The Barbarian's Primal Champion raises those of Strength and Constitution to 24. An item that sets a score above 20 raises the maximum of that score too:
+  The Barbarian's Primal Champion adds 4 to those of Strength and Constitution, so a manual read after it adds its 2 on top. An item that sets a score above 20 raises the maximum of that score too:
   a belt or a potion of giant strength raises the highest Strength to its score, and a manual raises the highest of its score by 2.
   The checks keep their names, like `Strength is at most 20`, whatever the maximum.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
@@ -406,9 +406,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
 - Use Magic Device of a thief of level 13, which ignores the class an item asks for: the sheet still lists `Requires Paladin 1 (Holy Avenger)`,
   and the failed check of the robe of the archmagi and the staff of power.
-- A barbarian of level 20 who reads a manual of gainful exercise or of bodily health: the highest of that score stays 24,
-  so a score the manual takes above 24 fails `Strength is at most 20` or `Constitution is at most 20`.
-  The rules raise the highest to 26 when the manual is read after level 20.
 - The two spells a wizard masters with Spell Mastery: which ones is not on the sheet.
 - The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
   as if every one were in the book.

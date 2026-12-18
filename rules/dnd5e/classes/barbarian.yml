@@ -211,10 +211,11 @@ levels:
     sheet:
       Strength: { add: 4 }
       Constitution: { add: 4 }
-      StrengthMaximum: { at_least: 24 }
-      ConstitutionMaximum: { at_least: 24 }
+      # 4 more than the maximum would be without it: a manual read after level 20 adds its 2 on top.
+      StrengthMaximum: { add: 4 }
+      ConstitutionMaximum: { add: 4 }
     features:
-      Primal Champion: Your Strength and Constitution increase by 4, and the maximum of each is now 24.
+      Primal Champion: Your Strength and Constitution increase by 4, and so does the highest each can go, from 20 to 24.
 ---
 # A barbarian in a rage: the player adds it when the rage starts, and takes it off when it ends.
 # Heavy armor takes its benefits away, not the ban on spells.
