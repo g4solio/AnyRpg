@@ -27,7 +27,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `conditions.yml`: the fourteen conditions, `Blinded` to `Unconscious`, in the group `Condition`. Each is a layer the character has while it lasts, like `Raging`.
   Those that hold the character in place put `Speed` at 0, and `Paralyzed`, `Petrified`, `Stunned` and `Unconscious` bring `Incapacitated`.
   `Unconscious` does not bring `Prone`, which lasts after the character wakes up: the player adds `Prone` with it.
-  Also `Exhaustion`, whose six levels follow `ExhaustionLevel`, and `Inspiration`, which a character has or not.
+  Also `Exhaustion`, whose six levels follow `ExhaustionLevel`: levels 2 and 4 halve the speed and the hit point maximum, rounded down,
+  and level 5 puts the speed at 0. And `Inspiration`, which a character has or not.
 - `combat.yml`: the three degrees of cover, `Half Cover`, `Three-Quarters Cover` and `Total Cover`. Each is a layer the character has while it is behind it, like a condition.
   Only the best cover counts: each brings `Cover`, which counts them, and two at once fail `Only the best cover counts (Cover)`.
 - `travel.yml`: the travel paces `Fast Pace` and `Slow Pace`, each a layer the character has while the party travels at it. The normal pace changes nothing, and has no layer.
@@ -430,7 +431,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   where the rules let a bard, a ranger, a sorcerer or a warlock swap one spell when it gains a level of the class.
   Magical Secrets and Additional Magical Secrets answered again take another spell of any class, up to the levels they offer, where the rules let a bard swap only for a spell of the bard list.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells, and what darkness does, are not on its sheet.
-- Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0 and the passive scores,
+- Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0, the halves of exhaustion and the passive scores,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
   An armor worn without proficiency does not stop the spells of the sheet either.
   The resistances, immunities and vulnerabilities of a monster are facts, with `about`.
@@ -438,9 +439,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   That of a frightened character holds only while what it fears is in sight, so it lowers nothing.
 - Size: it is a fact of the race, under `about`, and a layer of a monster, `Tiny` to `Gargantuan`, which gives the die of its hit dice.
   The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
-- Halving a value: exhaustion of level 2 halves the speed, and of level 4 the hit point maximum. No operation halves a value,
-  so the sheet keeps the whole numbers, and the features of those two levels show the halves, rounded down. Level 5 does put the speed at 0.
-  What else reads the speed or the hit points reads the whole numbers too, like `ClimbSpeed`, the text of `Long Rest` and those of mislead and arcane hand.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
