@@ -138,22 +138,24 @@ public class WarlockTests
         warlock.FeatureNames().Should().Contain("Pact of the Tome");
     }
 
-    // Invocations known at the levels of the table that raise the number.
-    [TestCase(2, 2)]
-    [TestCase(5, 3)]
-    [TestCase(7, 4)]
-    [TestCase(9, 5)]
-    [TestCase(12, 6)]
-    [TestCase(15, 7)]
-    [TestCase(18, 8)]
-    public void EldritchInvocationsFollowTheTable(int level, int invocations)
+    // Invocations known at the levels of the table that raise the number. A warlock with no pact boon and no eldritch blast
+    // is offered the 11 without a prerequisite, and those of the warlock levels it has: 3 more at level 5 and at 7,
+    // 4 at 9 and 3 at 15.
+    [TestCase(2, 2, 11)]
+    [TestCase(5, 3, 14)]
+    [TestCase(7, 4, 17)]
+    [TestCase(9, 5, 21)]
+    [TestCase(12, 6, 21)]
+    [TestCase(15, 7, 24)]
+    [TestCase(18, 8, 24)]
+    public void EldritchInvocationsFollowTheTable(int level, int invocations, int offered)
     {
         var rules = TestRulebook.Dnd5e();
         var warlock = Warlock(level);
         var asked = warlock.ChoiceNamed("Eldritch Invocations");
 
-        rules.Options(asked).Should().HaveCount(32, "the SRD has 32 invocations");
         warlock.PicksAsked(asked).Should().Be(invocations);
+        rules.Options(asked).Should().HaveCount(offered);
     }
 
     [Test]
@@ -164,7 +166,7 @@ public class WarlockTests
     }
 
     // The prerequisites of the SRD: a warlock level, a pact boon or the cantrip eldritch blast.
-    // A warlock of level 2 with no pact boon and no cantrip fails each of them.
+    // The choice offers an invocation once the warlock meets all of them, and not while one is missing.
     [TestCase("Agonizing Blast", "Eldritch Blast")]
     [TestCase("Armor of Shadows")]
     [TestCase("Ascendant Step", "Warlock 9")]
@@ -197,16 +199,48 @@ public class WarlockTests
     [TestCase("Voice of the Chain Master", "Pact of the Chain")]
     [TestCase("Whispers of the Grave", "Warlock 9")]
     [TestCase("Witch Sight", "Warlock 15")]
-    public void InvocationNeedsItsPrerequisites(string invocation, params string[] prerequisites)
+    public void InvocationIsOfferedOnceItsPrerequisitesAreMet(string invocation, params string[] prerequisites)
+    {
+        Offers(WarlockWith(prerequisites), invocation).Should().BeTrue();
+
+        foreach (var missing in prerequisites)
+            Offers(WarlockWith(prerequisites, missing), invocation).Should().BeFalse($"{missing} is missing");
+    }
+
+    // An invocation picked when the warlock met its prerequisite, then lost it: the choice is open again,
+    // and the sheet lists the prerequisite missing until the player answers again.
+    [Test]
+    public void InvocationWhosePrerequisiteIsGoneIsAskedAgain()
     {
         var rules = TestRulebook.Dnd5e();
-        var warlock = Warlock(2);
-        // A warlock of level 2 knows two: the other one has no prerequisite.
-        var other = invocation == "Beast Speech" ? "Eyes of the Rune Keeper" : "Beast Speech";
+        var warlock = BladeWarlock(5);
+        var invocations = warlock.ChoiceNamed("Eldritch Invocations");
+        warlock.Choose(invocations, rules.Layers("Thirsting Blade", "Devil's Sight", "Eldritch Sight"));
 
-        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layer(invocation), rules.Layer(other));
+        warlock.Choose(warlock.ChoiceNamed("Pact Boon"), rules.Layer("Pact of the Tome"));
 
-        warlock.FailedChecks().Should().Equal(prerequisites.Select(needed => $"{invocation}: Requires {needed}"));
+        warlock.OpenChoices.Should().Contain(choice => choice.Name == "Eldritch Invocations");
+        warlock.FailedChecks().Should().Equal("Thirsting Blade: Requires Pact of the Blade");
+    }
+
+    // A saved warlock whose invocations met their prerequisites reads back with its choice answered,
+    // whatever brings each prerequisite: the level, the pact boon picked at level 3, the cantrip picked at level 1.
+    [Test]
+    public void SavedWarlockKeepsItsInvocations()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var warlock = BladeWarlock(5);
+        warlock.Choose(warlock.ChoiceNamed("Cantrips"), rules.Layers("Eldritch Blast", "Mage Hand", "Minor Illusion"));
+        var picked = rules.Layers("Thirsting Blade", "Agonizing Blast", "Mire the Mind");
+        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), picked);
+
+        var text = CharacterFile.Write(warlock);
+        var copy = CharacterFile.Read(text, rules);
+
+        copy.Picks(copy.ChoiceNamed("Eldritch Invocations")).Should().Equal(picked);
+        copy.OpenChoices.Should().NotContain(choice => choice.Name == "Eldritch Invocations");
+        copy.FailedChecks().Should().BeEmpty();
+        CharacterFile.Write(copy).Should().Be(text);
     }
 
     [Test]
@@ -410,4 +444,31 @@ public class WarlockTests
     }
 
     private static Character Warlock(int level) => TestCharacters.Dnd5e("Warlock", level);
+
+    /// <summary>
+    /// A warlock that meets these prerequisites of an invocation but the one missing: a level one lower,
+    /// another pact boon, or cantrips without eldritch blast. Without a level to meet it is of level 2,
+    /// or 3 when it needs the pact boon that level asks for.
+    /// </summary>
+    private static Character WarlockWith(string[] prerequisites, string? missing = null)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var pacts = prerequisites.Where(needed => needed.StartsWith("Pact of ")).ToList();
+        var levels = prerequisites.Where(needed => needed.StartsWith("Warlock "))
+            .Select(needed => int.Parse(needed["Warlock ".Length..]) - (needed == missing ? 1 : 0));
+        var warlock = Warlock(levels.DefaultIfEmpty(pacts.Count > 0 ? 3 : 2).Max());
+
+        foreach (var pact in pacts)
+            warlock.Choose(warlock.ChoiceNamed("Pact Boon"),
+                rules.Layer(pact != missing ? pact : pact == "Pact of the Tome" ? "Pact of the Chain" : "Pact of the Tome"));
+
+        if (prerequisites.Contains("Eldritch Blast"))
+            warlock.Choose(warlock.ChoiceNamed("Cantrips"),
+                rules.Layers(missing == "Eldritch Blast" ? "Chill Touch" : "Eldritch Blast", "Mage Hand"));
+
+        return warlock;
+    }
+
+    private static bool Offers(Character warlock, string invocation) =>
+        TestRulebook.Dnd5e().Options(warlock.ChoiceNamed("Eldritch Invocations")).Any(offered => offered.Name == invocation);
 }

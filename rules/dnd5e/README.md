@@ -88,8 +88,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Its first level brings `Pact Magic`, whose part joins once another class brings `Spell Slots`: either kind of slot then casts the spells of both.
   Also the three pact boons, in the group `Pact Boon`. The Pact of the Chain brings find familiar.
   Also `Pact Weapon`, the layer a warlock of the Pact of the Blade has while its pact weapon is in hand. It requires `Pact of the Blade`.
-  Also the 32 eldritch invocations, in the group `Eldritch Invocation`. One with a prerequisite requires it: a warlock level, like `Warlock 5`,
-  a pact boon, or `Eldritch Blast`. Without it, the sheet lists it with the failed checks.
+  Also the 32 eldritch invocations. The 11 without a prerequisite are in the group `Eldritch Invocation`, and what meets the prerequisite of another adds it:
+  `Warlock 5`, 7, 9 and 15, a pact boon, alone or with a warlock level, and `Eldritch Blast Invocations`, which `Warlock 2` brings, once the warlock knows `Eldritch Blast`.
+  Each also requires its prerequisite: one picked before the warlock lost it opens its choice again, and the sheet lists it with the failed checks.
 - `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 3, 5, 6, 7, 9, 10 and 14.
   Those of Warlock 1, 3, 5, 7 and 9 add its expanded spells to `Warlock Spell List`, two of each spell level from 1st to 5th.
   That of Warlock 10 asks for the type of damage Fiendish Resilience resists: one of the thirteen in the group `Fiendish Resilience`.
@@ -252,7 +253,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Ranger Archetype | `Ranger 3` | the group `Ranger Archetype` |
 | Otherworldly Patron | `Warlock 1` | the group `Otherworldly Patron` |
 | Metamagic | `Sorcerer 3`, 10 and 17 | two of the group `Metamagic` at level 3, one more at each of the other two |
-| Eldritch Invocations | `Warlock 2` | as many as `WarlockInvocations` of the group `Eldritch Invocation` |
+| Eldritch Invocations | `Warlock 2` | as many as `WarlockInvocations` of the group `Eldritch Invocation`: those without a prerequisite, and those whose prerequisite the warlock meets |
 | Pact Boon | `Warlock 3` | the group `Pact Boon` |
 | Mystic Arcanum | `Warlock 11`, 13, 15 and 17 | one of the group `6th-Level Warlock Spell` at level 11, `7th-Level Warlock Spell` at 13, `8th-Level Warlock Spell` at 15 and `9th-Level Warlock Spell` at 17 |
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
@@ -412,8 +413,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The two spells a wizard masters with Spell Mastery: which ones is not on the sheet.
 - The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
   as if every one were in the book.
-- An eldritch invocation without its prerequisite: the choice of `Warlock 2` offers all 32, where the rules let a warlock learn only those whose prerequisites it meets.
-  One picked without them still gives what it gives, like the second attack of Thirsting Blade, and the sheet lists the failed check.
+- The three invocations that need eldritch blast, for a warlock who learned the cantrip only with the Additional Magical Secrets of a lore bard:
+  a part does not wait for a pick of another part, so they are not offered.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc, the two skills of an acolyte
   and the Deception and Persuasion of the invocation Beguiling Influence come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
