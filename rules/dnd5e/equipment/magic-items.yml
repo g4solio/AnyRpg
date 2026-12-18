@@ -1,6 +1,6 @@
 # Magic items of the System Reference Document 5.1: those that do the most to a sheet, or do it in an odd way.
 # Feature texts are short summaries, not the original wording. The items are in alphabetical order,
-# after the two layers they share, and the kinds of one item in the order of its table.
+# after the layers they share, and the kinds of one item in the order of its table.
 #
 # A magic item is a layer while it does its work: worn, held or carried, as its text says.
 # One that needs attunement is a layer only while the character is attuned to it too.
@@ -20,7 +20,7 @@ checks:
 # What the items made for spellcasters add. A class has its spell save DC and its spell attack bonus
 # only from the level where it casts, so each part waits for that level: a value of a class is never put
 # on the sheet of a character who does not cast with it.
-# Who can attune to such an item, the item says: it requires one of the classes or races that can.
+# Each part brings Spellcaster too, which an item for any spellcaster requires.
 name: Spellcasting Items
 sheet:
   # What the items add to the spell save DC and the spell attack bonus of every class that casts,
@@ -29,46 +29,60 @@ sheet:
   SpellAttackBonus: 0
 with:
   Bard 1:
+    brings: Spellcaster
     sheet:
       BardSpellSaveDC: { add: SpellSaveDCBonus }
       BardSpellAttack: { add: SpellAttackBonus }
   Cleric 1:
+    brings: Spellcaster
     sheet:
       ClericSpellSaveDC: { add: SpellSaveDCBonus }
       ClericSpellAttack: { add: SpellAttackBonus }
   Druid 1:
+    brings: Spellcaster
     sheet:
       DruidSpellSaveDC: { add: SpellSaveDCBonus }
       DruidSpellAttack: { add: SpellAttackBonus }
   Paladin 2:
+    brings: Spellcaster
     sheet:
       PaladinSpellSaveDC: { add: SpellSaveDCBonus }
       PaladinSpellAttack: { add: SpellAttackBonus }
   Ranger 2:
+    brings: Spellcaster
     sheet:
       RangerSpellSaveDC: { add: SpellSaveDCBonus }
       RangerSpellAttack: { add: SpellAttackBonus }
   Sorcerer 1:
+    brings: Spellcaster
     sheet:
       SorcererSpellSaveDC: { add: SpellSaveDCBonus }
       SorcererSpellAttack: { add: SpellAttackBonus }
   Warlock 1:
+    brings: Spellcaster
     sheet:
       WarlockSpellSaveDC: { add: SpellSaveDCBonus }
       WarlockSpellAttack: { add: SpellAttackBonus }
   Wizard 1:
+    brings: Spellcaster
     sheet:
       WizardSpellSaveDC: { add: SpellSaveDCBonus }
       WizardSpellAttack: { add: SpellAttackBonus }
+  # A race that casts a spell makes a spellcaster too: the high elf knows a cantrip, the tiefling thaumaturgy.
   # The high elf casts its cantrip with a spell save DC and a spell attack bonus of its own, which the items raise too,
   # and the tiefling its hellish rebuke with a spell save DC of its own.
   High Elf:
+    brings: Spellcaster
     sheet:
       HighElfSpellSaveDC: { add: SpellSaveDCBonus }
       HighElfSpellAttack: { add: SpellAttackBonus }
   Tiefling:
+    brings: Spellcaster
     sheet:
       TieflingSpellSaveDC: { add: SpellSaveDCBonus }
+---
+# Who can cast a spell with a class, from the level where it casts, or with a race. The parts of Spellcasting Items bring it.
+name: Spellcaster
 ---
 # The amulet, the gauntlets and the headband set a score to 19, unless it is higher already.
 name: Amulet of Health
@@ -844,16 +858,13 @@ about:
 features:
   Wand of Magic Missiles: As an action you spend charges to cast magic missile from the wand, 1 for the 1st-level spell and 1 more for each slot level above. When you spend its last charge, roll a d20. On a 1 the wand crumbles to ashes.
 ---
-# A wand of the war mage works while it is held. A spellcaster can attune to it: who casts with a class,
-# from the level where it casts, or with a race, like the high elf with its cantrip and the tiefling with thaumaturgy.
-# A thief with Use Magic Device can too.
+# A wand of the war mage works while it is held. A spellcaster can attune to it, or a thief with Use Magic Device.
 name: Wand of the War Mage +1
 about:
   Type: Wand
   Rarity: Uncommon
   Attunement: By a spellcaster
-requires:
-  one_of: [Bard 1, Cleric 1, Druid 1, Paladin 2, Ranger 2, Sorcerer 1, Warlock 1, Wizard 1, High Elf, Tiefling, Use Magic Device]
+requires: { one_of: [Spellcaster, Use Magic Device] }
 brings: [Attunement, Spellcasting Items]
 sheet:
   SpellAttackBonus: { add: 1 }
@@ -865,8 +876,7 @@ about:
   Type: Wand
   Rarity: Rare
   Attunement: By a spellcaster
-requires:
-  one_of: [Bard 1, Cleric 1, Druid 1, Paladin 2, Ranger 2, Sorcerer 1, Warlock 1, Wizard 1, High Elf, Tiefling, Use Magic Device]
+requires: { one_of: [Spellcaster, Use Magic Device] }
 brings: [Attunement, Spellcasting Items]
 sheet:
   SpellAttackBonus: { add: 2 }
@@ -878,8 +888,7 @@ about:
   Type: Wand
   Rarity: Very rare
   Attunement: By a spellcaster
-requires:
-  one_of: [Bard 1, Cleric 1, Druid 1, Paladin 2, Ranger 2, Sorcerer 1, Warlock 1, Wizard 1, High Elf, Tiefling, Use Magic Device]
+requires: { one_of: [Spellcaster, Use Magic Device] }
 brings: [Attunement, Spellcasting Items]
 sheet:
   SpellAttackBonus: { add: 3 }

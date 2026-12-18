@@ -707,8 +707,7 @@ public class MagicItemTests
     // What the sheet lists when the character is none of those an item asks for, nor a thief with Use Magic Device.
     private const string NoSorcererWarlockOrWizard = "Requires Sorcerer 1, Warlock 1, Wizard 1 or Use Magic Device";
 
-    private const string NoSpellcaster =
-        "Requires Bard 1, Cleric 1, Druid 1, Paladin 2, Ranger 2, Sorcerer 1, Warlock 1, Wizard 1, High Elf, Tiefling or Use Magic Device";
+    private const string NoSpellcaster = "Requires Spellcaster or Use Magic Device";
 
     private static readonly string[] Saves =
         ["StrengthSave", "DexteritySave", "ConstitutionSave", "IntelligenceSave", "WisdomSave", "CharismaSave"];

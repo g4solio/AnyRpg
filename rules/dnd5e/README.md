@@ -164,12 +164,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the weapons, armors and shields +1, +2 and +3, the mithral armor, the armor of vulnerability, the berserker axe,
   the defender, the flame tongue, the holy avenger and the vorpal sword.
   An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `No more than three attuned items (Attunement)`.
-  One that only some classes or races can attune to requires one of them, or `Use Magic Device`: the holy avenger `Paladin 1`,
-  the robe of the archmagi and the staff of power `Sorcerer 1`, `Warlock 1` or `Wizard 1`, and a wand of the war mage a spellcaster:
-  a class from the level where it casts, like `Bard 1` or `Paladin 2`, the `High Elf` or the `Tiefling`.
-  Who has none of them fails `Requires Paladin 1 or Use Magic Device (Holy Avenger)` and its like.
   One for a spellcaster brings `Spellcasting Items`, which adds what the items give to the spell save DC and the spell attack bonus of each class that casts,
-  of the cantrip of a high elf, and of the hellish rebuke of a tiefling.
+  of the cantrip of a high elf, and of the hellish rebuke of a tiefling. It brings `Spellcaster` too, to who casts with a class, from the level where it casts, or with a race.
+  One that only some can attune to requires one of them, or `Use Magic Device`: the holy avenger `Paladin 1`,
+  the robe of the archmagi and the staff of power `Sorcerer 1`, `Warlock 1` or `Wizard 1`, and a wand of the war mage `Spellcaster`.
+  Who has none of them fails `Requires Paladin 1 or Use Magic Device (Holy Avenger)` and its like.
   A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
