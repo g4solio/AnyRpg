@@ -211,13 +211,14 @@ features:
   Haste: Until the spell ends, a willing creature you can see in range has its speed doubled, +2 to AC, advantage on Dexterity saving throws and one more action on each of its turns, only to Attack with one weapon attack, Dash, Disengage, Hide or Use an Object. When the spell ends, it cannot move or act until after its next turn.
 ---
 # A creature under haste: the player adds it when the spell is cast on it, and takes it off when the spell ends.
+# A potion of speed brings it too.
 name: Hasted
 sheet:
   # Doubled after every other step, so a speed held at 0 stays 0.
   Speed: { times: 2 }
   AC: { add: 2 }
 features:
-  Hasted: Your speed is doubled, and you have +2 to AC and advantage on Dexterity saving throws. On each of your turns you have one more action, only to Attack with one weapon attack, Dash, Disengage, Hide or Use an Object. When the spell ends, you cannot move or act until after your next turn.
+  Hasted: Your speed is doubled, and you have +2 to AC and advantage on Dexterity saving throws. On each of your turns you have one more action, only to Attack with one weapon attack, Dash, Disengage, Hide or Use an Object. When the haste ends, you cannot move or act until after your next turn.
 ---
 name: Hypnotic Pattern
 groups: [3rd-Level Bard Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]

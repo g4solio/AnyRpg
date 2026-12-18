@@ -116,7 +116,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `spells/2nd-level.yml` to `spells/9th-level.yml`: the 246 spells of levels 2 to 9, one file a level, of 54, 42, 31, 37, 31, 20, 16 and 15 spells.
   Each is in the groups of the class lists it is on, `2nd-Level Bard Spell` to `9th-Level Wizard Spell`, and says the same facts as a spell of level 1.
   Aid, enlarge/reduce, haste and slow are followed by the layers of their effects too: `Aided`, `Enlarged` and `Reduced` in `2nd-level.yml`, and `Hasted` and `Slowed` in `3rd-level.yml`.
-  `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC`, and `Slowed` halves `Speed`, rounded down,
+  `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC` (a potion of speed brings it too), and `Slowed` halves `Speed`, rounded down,
   and takes 2 from `AC` and `DexteritySave`. `Enlarged` puts `Small` at 0, and `Reduced` at 1.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other: it brings its languages,

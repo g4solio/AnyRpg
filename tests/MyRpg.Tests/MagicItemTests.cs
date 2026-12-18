@@ -281,15 +281,26 @@ public class MagicItemTests
         character.OpenChoices.Where(choice => choice.Name == "Score").Should().BeEmpty();
     }
 
-    // The effect of haste for a minute: the speed doubled and 2 more AC.
+    // The effect of haste for a minute: the potion brings Hasted, the speed doubled and 2 more AC.
     [Test]
     public void PotionOfSpeed()
     {
         var character = Plain().With(_rules, "Human").With(_rules, "Potion of Speed");
 
         character.Sheet["Speed"].Should().Be(60);
-        character.Sheet["AC"].Should().Be(12, "10, and 2 from the potion");
+        character.Sheet["AC"].Should().Be(12, "10, and 2 from haste");
         character.Sheet.About["Potion of Speed"]["Duration"].Should().Be("1 minute");
+        character.Sheet.Features.Select(feature => feature.Name).Should().Contain("Hasted");
+    }
+
+    // Haste from the potion and from the spell is one haste: the speed is doubled once.
+    [Test]
+    public void PotionOfSpeedAndTheSpellDoNotAddUp()
+    {
+        var character = Plain().With(_rules, "Human").With(_rules, "Potion of Speed").With(_rules, "Hasted");
+
+        character.Sheet["Speed"].Should().Be(60);
+        character.Sheet["AC"].Should().Be(12);
     }
 
     // Chain mail 16, Defense 1, the ring 1 and the cloak 1; each saving throw takes the ring's 1 and the cloak's 1.

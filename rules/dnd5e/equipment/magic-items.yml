@@ -691,18 +691,13 @@ sheet:
   Strength: { at_least: 29 }
   StrengthMaximum: { at_least: 29 }
 ---
-# The effect of haste for the minute it lasts, with no concentration.
-# ponytail: the lines of the spell are written here for now. Once haste has its layer, Hasted, the potion brings it instead.
+# The effect of haste for the minute it lasts, with no concentration. Haste from the spell too is still one haste.
 name: Potion of Speed
 about:
   Type: Potion
   Rarity: Very rare
   Duration: 1 minute
-sheet:
-  Speed: { times: 2 }
-  AC: { add: 2 }
-features:
-  Potion of Speed: Your speed is doubled, you have 2 more AC, and advantage on Dexterity saving throws. On each of your turns you have one more action, only to Attack, with one weapon attack, Dash, Disengage, Hide or Use an Object. When it ends, you cannot move or act until after your next turn.
+brings: Hasted
 ---
 name: Ring of Protection
 about:
