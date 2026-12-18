@@ -71,7 +71,7 @@ public static class SheetEngine
         // What the rules read that nothing defines, then what the checks read.
         public List<string> UndefinedReads { get; } = [];
 
-        // The amounts that are not a number, or infinite.
+        // The amounts and the caps that are not a number, and the amounts that are infinite.
         public List<string> NotNumbers { get; } = [];
     }
 
@@ -103,10 +103,15 @@ public static class SheetEngine
 
             foreach (var change in changes)
             {
-                sheet.Add(change.Value, new Step(layer.Source, change.Operation, change.Amount, reader.Reads));
+                var step = new Step(layer.Source, change.Operation, change.Amount, reader.Reads) { UpTo = change.UpTo };
+                sheet.Add(change.Value, step);
 
                 if (!double.IsFinite(change.Amount))
                     mistakes.NotNumbers.Add($"{layer.Source} ({rule}) gives '{change.Value}' {NotANumber(change.Amount)}.");
+
+                // A cap can be endless: it then caps nothing.
+                if (change.UpTo is { } cap && double.IsNaN(cap))
+                    mistakes.NotNumbers.Add($"{layer.Source} ({rule}) gives '{change.Value}' a cap that is not a number.");
             }
 
             mistakes.UndefinedReads.AddRange(reader.UndefinedReads(layer.Source, rule));

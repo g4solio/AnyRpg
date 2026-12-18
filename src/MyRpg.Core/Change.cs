@@ -1,4 +1,11 @@
 namespace MyRpg.Core;
 
 /// <summary>What a rule wants done to one value of the sheet, like "add 1 to AC".</summary>
-public record Change(string Value, Operation Operation, double Amount);
+public record Change(string Value, Operation Operation, double Amount)
+{
+    /// <summary>
+    /// For an <see cref="Operation.Add"/>, the cap it adds up to, like "add 2, up to 20".
+    /// Without it nothing caps the add. See <see cref="Operation"/>.
+    /// </summary>
+    public double? UpTo { get; init; }
+}

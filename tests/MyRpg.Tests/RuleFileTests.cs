@@ -15,7 +15,7 @@ public class RuleFileTests
             """);
 
         parsing.Should().Throw<RuleFileException>()
-            .WithMessage("rules, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.");
+            .WithMessage("rules, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, if.");
     }
 
     [Test]
@@ -574,7 +574,7 @@ public class RuleFileTests
             var loading = () => Rulebook.Load(folder);
 
             loading.Should().Throw<RuleFileException>()
-                .WithMessage("races/dwarf.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.");
+                .WithMessage("races/dwarf.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, if.");
         }
         finally
         {

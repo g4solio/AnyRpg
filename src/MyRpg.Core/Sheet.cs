@@ -36,7 +36,8 @@ public class Sheet
 
     /// <summary>
     /// The steps that make up the value, in the order they are applied: read from top to bottom, they give the value.
-    /// Operations come in the order of <see cref="Operation"/>. Within one operation the layers keep their order:
+    /// Operations come in the order of <see cref="Operation"/>, adds with a cap after the others, the lowest cap first.
+    /// Within one operation, and one cap, the layers keep their order:
     /// the base rules, what the player entered, then the layers as the character got them.
     /// </summary>
     public IReadOnlyList<Step> Explain(string value) =>
@@ -52,9 +53,12 @@ public class Sheet
 
         // Steps arrive in layer order; this is the one place that puts them in operation order.
         var steps = _steps[value];
-        var position = steps.FindLastIndex(other => other.Operation <= step.Operation) + 1;
+        var position = steps.FindLastIndex(other => OrderOf(other).CompareTo(OrderOf(step)) <= 0) + 1;
         steps.Insert(position, step);
     }
+
+    // A step without a cap comes before every step with one.
+    private static (Operation, double) OrderOf(Step step) => (step.Operation, step.UpTo ?? double.NegativeInfinity);
 
     // Equals and not !=, which calls a value that is not a number different from itself: it would never settle.
     internal IEnumerable<string> DifferencesWith(Sheet other) =>

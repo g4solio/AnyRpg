@@ -4,10 +4,11 @@ namespace MyRpg.Core;
 /// What a change does to a value.
 /// Operations are applied in the order they are listed here, whatever the order of the layers:
 /// first every Add, then every AtLeast, then every AtMost.
+/// An Add with a cap, <see cref="Change.UpTo"/>, comes after every Add without one, the lowest cap first.
 /// </summary>
 public enum Operation
 {
-    /// <summary>Adds the amount to the value.</summary>
+    /// <summary>Adds the amount to the value: with a cap, only what fits under it.</summary>
     Add,
 
     /// <summary>Raises the value to the amount, if it is lower.</summary>

@@ -247,6 +247,7 @@ Fighter 1: Defense Fighting Style: Add 1
   so that 1.5 is `1.5` on every machine.
 - `Operation.Add`, `AtLeast` and `AtMost` are `add`, `at_least` and `at_most` in a rule file:
   see [Operations](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#operations).
+  The `UpTo` of a step is the cap of an add, its [`up_to`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap), and null for any other step.
 - The `Source` of a step of a picked or brought layer names the layer it came with too: `Fighter 1: Defense Fighting Style`.
   The `Source` of a feature or of a check is the layer alone, as `sheet.About` names it.
   A number typed in has the `Source` `Player`, which is `Character.Player`.

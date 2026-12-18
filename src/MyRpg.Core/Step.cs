@@ -6,8 +6,13 @@ namespace MyRpg.Core;
 /// </summary>
 public record Step(string Source, Operation Operation, double Amount, IReadOnlyCollection<string> Reads)
 {
+    /// <summary>The cap of an add, as the change gave it: see <see cref="Change.UpTo"/>.</summary>
+    public double? UpTo { get; init; }
+
     internal double ApplyTo(double total) => Operation switch
     {
+        // What fits under the cap, and nothing from a value already past it: it never lowers one.
+        Operation.Add when UpTo is { } cap => Math.Min(total + Amount, Math.Max(total, cap)),
         Operation.Add => total + Amount,
         Operation.AtLeast => Math.Max(total, Amount),
         Operation.AtMost => Math.Min(total, Amount),

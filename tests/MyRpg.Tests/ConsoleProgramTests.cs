@@ -325,6 +325,31 @@ public class ConsoleProgramTests
     }
 
     [Test]
+    public void CappedAddIsPrintedWithItsCap()
+    {
+        File.WriteAllText(Path.Combine(_rules, "ring.yml"), """
+            name: Ring of Might
+            sheet:
+              Strength: { add: 2, up_to: 20 }
+            """);
+
+        var run = Run(_rules, CharacterFileWith("""
+            base: Base
+            values:
+              Strength: 19
+            layers:
+              - Ring of Might
+            """), "Strength");
+
+        run.Output.Lines().Should().Equal("""
+            Strength 20
+              Base           add 0
+              Player         add 19
+              Ring of Might  add 2 up to 20
+            """.Lines());
+    }
+
+    [Test]
     public void NumberIsPrintedTheSameOnEveryMachine()
     {
         var machine = CultureInfo.CurrentCulture;
@@ -418,7 +443,7 @@ public class ConsoleProgramTests
         run.ExitCode.Should().Be(1);
         run.Output.Should().BeEmpty();
         run.Errors.Lines().Should().Equal(
-            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.");
+            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, if.");
     }
 
     [Test]

@@ -48,6 +48,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [`name`](#a-layer) | a layer | The name of the layer. |
 | [`sheet`](#values) | a layer, a level, a part | What the layer does to the values of the sheet. |
 | [`add`, `at_least`, `at_most`](#operations) | a line of `sheet` | What to do to the value. |
+| [`up_to`](#adding-up-to-a-cap) | a line of `sheet` with `add` | The cap the add stops at. |
 | [`if`](#conditions) | a line of `sheet`, a feature | When the line counts, or when the character has the feature. |
 | [`features`](#features) | a layer, a level, a part | What the character can do, in words. The words can hold formulas in `{ }`. |
 | [`text`](#a-feature-that-holds-only-at-times) | the long form of a feature | What the feature says. |
@@ -239,6 +240,7 @@ sheet:
 ```
 
 The operations are applied in the order of the table, whatever the order of the layers: first `add`, then `at_least`, then `at_most`.
+An `add` with a [cap](#adding-up-to-a-cap) comes after every other `add`.
 Every value starts from 0 before its first step, so a value that only `at_least` gives is never below 0.
 
 ```
@@ -257,6 +259,32 @@ sheet:
 
 Or put the formula in quotes: `ArmorBase: { at_least: "12 + min(DexterityMod, 2)" }`.
 [The YAML you need](https://github.com/g4solio/MyRpg/wiki/The-YAML-you-need) shows both forms of a line.
+
+### Adding up to a cap
+
+`up_to` next to `add` caps the add. A courier's scores are at most 5, so a lucky charm adds 1 to Grit, but never past 5:
+
+```yaml
+name: Lucky Charm
+sheet:
+  Grit: { add: 1, up_to: 5 }
+```
+
+```
+  Grit   3 --add 1 up to 5--> 4
+  Grit   4 --add 1 up to 5--> 5     only what fits under the cap
+  Grit   7 --add 1 up to 5--> 7     it never lowers a value
+```
+
+`at_most: 5` would not do: it would also hold to 5 a Grit that another layer raises past it.
+
+**Fine print**
+- An `add` with a cap comes after every `add` without one, whatever the order of the layers, and before `at_least` and `at_most`.
+  So the charm adds nothing to a Grit of 4 that the hills raise to 5.
+- Two adds with a cap on one value go lowest cap first. With Grit 4, the charm and a medal with `{ add: 2, up_to: 8 }` make 5, then 7.
+- The cap is a formula, like the amount: `up_to: GritMaximum` follows the sheet.
+- `up_to` goes only with `add`.
+- The steps show the cap: `Lucky Charm  add 1 up to 5`. In C# it is `UpTo`, on the `Change` and on the `Step`.
 
 ## Conditions
 
@@ -1082,15 +1110,16 @@ the choices of a character are looked at, or a character file is read.
 
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with ad for add in Constitution of rules/dnd5e/races/dwarf.yml -->
 When the rules are read, a mistake names the file, from the rulebook folder with a `/` between folders on every machine,
-and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add, at_least, at_most, if.`
+and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, if.`
 
 | The problem | What the message says after the line |
 |---|---|
-| A key that does not belong there | `unknown key 'ad'; expected one of: add, at_least, at_most, if.` |
-| A formula with a comma inside `{ }`: write the line in its [long form](#operations) | `unknown key '2)'; expected one of: add, at_least, at_most, if.` |
+| A key that does not belong there | `unknown key 'ad'; expected one of: add, up_to, at_least, at_most, if.` |
+| A formula with a comma inside `{ }`: write the line in its [long form](#operations) | `unknown key '2)'; expected one of: add, up_to, at_least, at_most, if.` |
 | A character file in the rulebook folder: move it out | `this is a character file, not a rule file: keep it out of the rulebook folder.` |
 | A key that is missing | `'name' is missing.` |
 | A line of `sheet` with no operation, or two | `expected exactly one of: add, at_least, at_most.` |
+| `up_to` next to an operation that is not `add` | `'up_to' goes only with 'add'.` |
 | A formula that cannot be read | `'10 +' is not a valid formula.` |
 | A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
@@ -1147,6 +1176,7 @@ When a sheet is worked out:
 | A description, or the `if` of a feature, reads a value no layer of the character gives, or only lines whose `if` is false | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
 | A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
+| A rule gives a cap that is not a number | `Cracked Charm (Grit: add 1 up_to Sqrt(-1)) gives 'Grit' a cap that is not a number.` |
 | The sheet does not stop changing (see [Rules read each other](#rules-read-each-other)) | `The sheet did not settle after 20 passes. Still changing: Stamina. A rule probably adds back a value it reads.` |
 | A formula that can be read but not worked out, like one that puts a text where a number belongs | `base.yml, line 12: 'Level + 'one'' cannot be worked out: The input string 'one' was not in a correct format.` |
 

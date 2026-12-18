@@ -24,13 +24,20 @@ internal static class Keywords
     public const string Counts = "counts";
     public const string Follows = "follows";
     public const string Condition = "if";
+    public const string Add = "add";
+    public const string UpTo = "up_to";
+    public const string AtLeast = "at_least";
+    public const string AtMost = "at_most";
 
     public static readonly IReadOnlyDictionary<string, Operation> Operations = new Dictionary<string, Operation>
     {
-        ["add"] = Operation.Add,
-        ["at_least"] = Operation.AtLeast,
-        ["at_most"] = Operation.AtMost,
+        [Add] = Operation.Add,
+        [AtLeast] = Operation.AtLeast,
+        [AtMost] = Operation.AtMost,
     };
+
+    // What the long form of a line of sheet can hold, in the order a message lists it: an option after its operation.
+    public static readonly string[] Line = [Add, UpTo, AtLeast, AtMost, Condition];
 
     public static string Of(Operation operation) =>
         Operations.Single(keyword => keyword.Value == operation).Key;

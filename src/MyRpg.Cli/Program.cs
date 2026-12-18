@@ -127,9 +127,16 @@ public static class Program
     private static string[] Cells(Step step) =>
     [
         step.Source,
-        $"{Words(step.Operation)} {Text(step.Amount)}",
+        What(step),
         step.Reads.Count == 0 ? "" : $"reads {string.Join(", ", step.Reads)}",
     ];
+
+    // "add 2", "add 2 up to 20", "at least 21".
+    private static string What(Step step)
+    {
+        var what = $"{Words(step.Operation)} {Text(step.Amount)}";
+        return step.UpTo is { } cap ? $"{what} up to {Text(cap)}" : what;
+    }
 
     private static string Words(Operation operation) => operation switch
     {

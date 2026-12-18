@@ -402,16 +402,21 @@ internal class RuleFile : YamlFile
         if (node is YamlScalarNode)
             return new FormulaRule(value, Operation.Add, Formula(node));
 
-        var options = Mapping(node, [.. Keywords.Operations.Keys, Keywords.Condition]);
+        var options = Mapping(node, Keywords.Line);
         var operations = options.Children.Where(option => Keywords.Operations.ContainsKey(Text(option.Key))).ToList();
 
         if (operations.Count != 1)
             throw Problem(options, $"expected exactly one of: {string.Join(", ", Keywords.Operations.Keys)}.");
 
-        var (operation, amount) = operations.Single();
+        var (written, amount) = operations.Single();
+        var operation = Keywords.Operations[Text(written)];
         var condition = options.Children.TryGetValue(Keywords.Condition, out var formula) ? Formula(formula) : null;
+        var cap = options.Children.TryGetValue(Keywords.UpTo, out var upTo) ? upTo : null;
 
-        return new FormulaRule(value, Keywords.Operations[Text(operation)], Formula(amount), condition);
+        if (cap != null && operation != Operation.Add)
+            throw Problem(cap, $"'{Keywords.UpTo}' goes only with '{Keywords.Add}'.");
+
+        return new FormulaRule(value, operation, Formula(amount), condition) { UpTo = cap == null ? null : Formula(cap) };
     }
 
     private Formula Formula(YamlNode node)
