@@ -84,7 +84,8 @@ with:
     sheet:
       TieflingSpellSaveDC: { add: SpellSaveDCBonus }
 ---
-# Who can cast a spell with a class, from the level where it casts, or with a race. The parts of Spellcasting Items bring it.
+# Who can cast a spell with a class, from the level where it casts, or with a race: what an item for any spellcaster requires.
+# The parts of Spellcasting Items bring it, so only a character with an item for spellcasters has it.
 name: Spellcaster
 ---
 # The amulet, the gauntlets and the headband set a score to 19, unless it is higher already.
@@ -635,7 +636,7 @@ sheet:
 features:
   Mithral: The armor has no Strength requirement, and gives no disadvantage on Dexterity (Stealth) checks. A mithral chain shirt or breastplate can be worn under normal clothes.
 ---
-# A potion is a layer for the hour it lasts.
+# A potion is a layer while it lasts: an hour for a potion of giant strength.
 name: Potion of Hill Giant Strength
 about:
   Type: Potion
