@@ -15,7 +15,7 @@ brings:
   - Shortsword Proficiency
 sheet:
   FirstClasses: 1
-  # Bard 1 reads it, to ask what a bard taken later gives.
+  # Bard 1 reads it: as the first class the Bard asks for three skills and three instruments here, so none there.
   BardIsFirstClass: { at_least: 1 }
   # The whole d8 at first level, in place of the 5 of any other level.
   HP: 3
@@ -30,7 +30,8 @@ choose:
     pick: 3
     from: Musical Instrument Proficiency
 features:
-  Proficiencies: Light armor. Simple weapons, hand crossbows, longswords, rapiers and shortswords. Three musical instruments of your choice.
+  # What every bard is proficient with comes with Bard 1.
+  Weapons: You are proficient with simple weapons, hand crossbows, longswords, rapiers and shortswords.
 ---
 name: Bard
 # Its levels count for the spell slots too: every class that casts reads them from one table.
@@ -84,9 +85,8 @@ levels:
         pick: BardSpellsKnown - MagicalSecrets
         from: Bard Spell List
     features:
-      Proficiencies:
-        text: Light armor. One skill and one musical instrument of your choice.
-        if: BardIsFirstClass == 0
+      # What the class gives also when it is taken later: the first class adds the weapons.
+      Proficiencies: Light armor.
       Spellcasting: You cast bard spells with Charisma. Your spell save DC is {BardSpellSaveDC} and your spell attack bonus is {BardSpellAttack}. You know {BardCantrips} cantrips and {BardSpellsKnown} bard spells. You can cast as a ritual any bard spell you know whose school says ritual, and a musical instrument can be your spellcasting focus. When you gain a bard level you can replace one bard spell you know with another of the bard list, of a level the Bard table gives you slots for.
       Bardic Inspiration: As a bonus action, you give a d{BardicInspirationDie} to another creature within 60 feet that can hear you. Within 10 minutes it can roll the die once and add it to an ability check, an attack roll or a saving throw, after seeing its d20 but before knowing the result. A creature holds one such die at a time. The number of uses between {if(BardLevel >= 5, 'short or long', 'long')} rests is {BardicInspirationUses}.
 

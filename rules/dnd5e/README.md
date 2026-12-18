@@ -322,7 +322,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
 - `Covers` counts the covers the character is behind, and `Paces` the travel paces it travels at. Only a character with a cover or a pace has them.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
-  `BarbarianIsFirstClass`, `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
+  `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to ask only a class taken later for one skill, and the Bard for a musical instrument too.
   These start at 0 with the first level of their class.
 - `UnarmoredDefenses` counts the classes that give Unarmored Defense, and `BarbarianUnarmoredDefenseFirst` or `MonkUnarmoredDefenseFirst` is 1 for the one the player says came first.
 - `Unconscious` is 1 while the character is unconscious: the condition raises it. What falling unconscious ends, like a rage, reads it,
@@ -478,6 +478,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.
 - Multiclassing: the first class is the one the player picks. It requires the first level of its class, and nothing asks that the level came first.
   The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.
+  The first level lists the first under `Proficiencies`, and the first class names what it adds, like `Heavy Armor` for the Fighter or `Weapons` for the Rogue.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.

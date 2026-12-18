@@ -118,8 +118,8 @@ public class WarlockTests
         wizard.Add(rules.Layer("Warlock 1"));
 
         var proficiencies = wizard.Sheet.Features.Where(feature => feature.Name == "Proficiencies").ToList();
-        proficiencies.Select(feature => feature.Source).Should().Equal("Wizard as first class", "Warlock 1");
-        proficiencies[1].Description.Should().Be("Light armor. Simple weapons.");
+        proficiencies.Select(feature => feature.Source).Should().Equal("Warlock 1");
+        proficiencies[0].Description.Should().Be("Light armor. Simple weapons.");
         wizard.Sheet["SimpleWeaponProficiency"].Should().Be(1);
     }
 

@@ -124,7 +124,8 @@ public class BardTests
         character.PicksAsked(instrument).Should().Be(1);
         rules.Options(instrument).Should().HaveCount(10);
         character.Sheet.Features.Single(feature => feature.Name == "Proficiencies" && feature.Source == "Bard 1")
-            .Description.Should().Be("Light armor. One skill and one musical instrument of your choice.");
+            .Description.Should().Be("Light armor.");
+        character.FeatureNames().Should().NotContain("Weapons", "only a bard as the first class has them");
 
         character.Choose(skill, rules.Layer("Performance Proficiency"));
         character.Choose(instrument, rules.Layer("Flute Proficiency"));
@@ -143,7 +144,9 @@ public class BardTests
         bard.PicksAsked(bard.ChoiceNamed("Musical Instrument")).Should().Be(0);
         bard.OpenChoices.Select(choice => choice.Name).Should().NotContain(["Skill", "Musical Instrument"]);
         bard.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
-            .Should().Equal(["Bard as first class"], "the first class says all it gives");
+            .Should().Equal(["Bard 1"], "every bard has those of Bard 1");
+        bard.DescriptionOf("Weapons")
+            .Should().Be("You are proficient with simple weapons, hand crossbows, longswords, rapiers and shortswords.");
     }
 
     [Test]

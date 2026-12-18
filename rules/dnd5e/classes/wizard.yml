@@ -30,7 +30,8 @@ choose:
       - Medicine Proficiency
       - Religion Proficiency
 features:
-  Proficiencies: Daggers, darts, slings, quarterstaffs and light crossbows.
+  # A wizard taken as a later class is proficient with nothing, so Wizard 1 lists no proficiencies.
+  Weapons: You are proficient with daggers, darts, slings, quarterstaffs and light crossbows.
 ---
 name: Wizard
 # Its levels count for the spell slots too: every class that casts reads them from one table.

@@ -127,7 +127,21 @@ public class SorcererTests
         character.Choices.Where(choice => choice.Name == "Skills").Select(choice => choice.Source)
             .Should().Equal("Rogue as first class");
         character.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+            .Should().Equal("Rogue 1");
+        character.Sheet.Features.Where(feature => feature.Name == "Weapons").Select(feature => feature.Source)
             .Should().Equal("Rogue as first class");
+    }
+
+    // As the Fighter does: a sorcerer taken later is proficient with nothing, so Sorcerer 1 lists no proficiencies,
+    // and the first class names what it adds.
+    [TestCase("Sorcerer")]
+    [TestCase("Wizard")]
+    public void AsTheFirstClassTheWeaponsHaveTheirOwnName(string className)
+    {
+        var caster = TestCharacters.Dnd5e(className, 1);
+
+        caster.FeatureNames().Should().NotContain("Proficiencies");
+        caster.DescriptionOf("Weapons").Should().Be("You are proficient with daggers, darts, slings, quarterstaffs and light crossbows.");
     }
 
     [Test]
