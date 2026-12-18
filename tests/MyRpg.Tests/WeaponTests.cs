@@ -240,6 +240,7 @@ public class WeaponTests
         withADagger.FailedChecks().Should().BeEmpty();
     }
 
+    // Each dagger says its line, but the bonus attack is one, made with the dagger in the other hand: its lines show once.
     [Test]
     public void TwoDaggersEachSayTheirLine()
     {
@@ -249,6 +250,8 @@ public class WeaponTests
         fighter.Sheet.Features.Where(feature => feature.Name == "Dagger").Select(feature => feature.Description)
             .Should().Equal(["+5 to hit, 1d4+3 piercing damage.", "+5 to hit, 1d4+3 piercing damage."],
                 "Dueling counts for one weapon alone");
+        fighter.FeatureNames().Where(name => name.EndsWith(" as a bonus attack"))
+            .Should().Equal("Dagger as a bonus attack", "Dagger thrown as a bonus attack");
     }
 
     // Neither rolls a die, so a low score could take more away than there is.
@@ -326,8 +329,21 @@ public class WeaponTests
 
         character.Sheet.Features.Where(feature => feature.Name == $"{weapon} thrown").Select(feature => feature.Description)
             .Should().Equal(thrown, thrown);
-        character.Sheet.Features.Where(feature => feature.Name == $"{weapon} thrown as a bonus attack").Select(feature => feature.Description)
-            .Should().Equal(bonusAttack, bonusAttack);
+        character.DescriptionOf($"{weapon} thrown as a bonus attack").Should().Be(bonusAttack);
+    }
+
+    // Two copies of a light melee weapon: one bonus attack, so each of its bonus-attack lines shows once.
+    [TestCaseSource(nameof(Table))]
+    public void TwoCopiesShowTheBonusAttackOnce(Weapon weapon)
+    {
+        var fighter = Fighter(null, strength: 16, dexterity: 14).With(_rules, weapon.Name);
+        if (weapon.InOneHand)
+            fighter.With(_rules, weapon.Name);
+
+        var bonusAttacks = fighter.FeatureNames().Where(name => name.EndsWith(" as a bonus attack")).ToList();
+
+        bonusAttacks.Should().OnlyHaveUniqueItems();
+        bonusAttacks.Contains($"{weapon.Name} as a bonus attack").Should().Be(weapon.Has("light") && !weapon.Ranged);
     }
 
     // Improved Divine Smite: from Paladin 11 a hit with a melee weapon deals 1d8 radiant damage more, thrown too.
