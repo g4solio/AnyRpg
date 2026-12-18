@@ -10,6 +10,8 @@
 # Dueling, and a second hand on a versatile weapon, ask for it to be the only one.
 # Each adds the hands it takes to Hands too, and the sheet lists more than two with the checks that fail.
 # A versatile weapon held alone, without a shield, is in two hands and takes both; beside either it takes one.
+# ponytail: it is in two hands whenever it can be. A layer the player adds while both hands hold it would let
+# a shield or a second weapon beside it fail the check, and its line in two hands would wait for that layer.
 # A melee weapon that can be held in two hands raises MeleeWeaponInTwoHands, which Great Weapon Fighting reads.
 # Each line rolls the dice of the table WeaponDice times, and the line of a melee weapon says the radiant damage
 # of Improved Divine Smite.
