@@ -3,7 +3,7 @@
 # so a character with two classes sees the dice of both, each counted by the levels of its class.
 # Which dice are spent is not on the sheet: the player keeps count.
 # The layer also says what a long rest gives back: the hit points, hit dice and a level of exhaustion.
-# How many hit dice come back is said there only, and Hit Dice points to it, as the SRD's short rest does.
+# How many hit dice come back is said in Long Rest only, and Hit Dice points to it, as the SRD's short rest does.
 name: Hit Dice
 features:
   Hit Dice:

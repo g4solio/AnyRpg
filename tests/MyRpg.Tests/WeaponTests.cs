@@ -672,7 +672,7 @@ public class WeaponTests
         // A melee weapon that can be thrown, so it has a line for that. The dart and the net are ranged weapons already.
         public bool Thrown => !Ranged && Has("thrown");
 
-        // A weapon Dueling counts for: neither two-handed nor the lance of a rider without a mount.
+        // Can be held in one hand, as Dueling asks of a melee weapon: neither two-handed nor the lance of a rider without a mount.
         public bool InOneHand => !TwoHanded && Name != "Lance";
 
         // The hands the weapon takes when it is the only one: two for a two-handed weapon, for a versatile one,
