@@ -1,0 +1,673 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using MyRpg.Cli;
+
+namespace MyRpg.Tests;
+
+/// <summary>
+/// The printouts of README.md, docs/ and wiki/ are what the program prints today.
+/// A printout sits under a comment that says how it was printed: <c>&lt;!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC --&gt;</c>.
+/// Each test plays a page up to one printout, in a copy of the repository: it makes the changes the page made so far,
+/// runs what the comment says, and compares what is printed with the page.
+/// docs/writing-the-docs.md, "Keeping it true", says how a page and its steps here change together.
+/// </summary>
+// Each test works in a folder of its own, and the engine shares nothing between runs: the tests run at the same time.
+[Parallelizable(ParallelScope.Children)]
+public class DocsTests
+{
+    [TestCaseSource(nameof(Printouts))]
+    public void PrintoutIsWhatTheProgramPrints(string file, int line)
+    {
+        var page = Page.Read(file);
+        var printouts = page.Printouts;
+        var index = printouts.FindIndex(printout => printout.Line == line);
+        var steps = StepsOf(page, upTo: index);
+        var step = steps[index];
+
+        using var folder = new MyRpgFolder();
+        var printed = new List<string>();
+        try
+        {
+            foreach (var change in steps.Take(index).SelectMany(earlier => earlier.Changes))
+                change(folder, page);
+
+            // A step of several changes runs after each of them, and a step of none runs once.
+            foreach (var change in step.Changes.DefaultIfEmpty((_, _) => { }))
+            {
+                change(folder, page);
+                var run = step.Run?.Invoke(folder, page) ?? Myrpg(folder, step.Comment);
+                printed.AddRange(run.Lines().Select(text => text.TrimEnd()));
+            }
+        }
+        catch (StepException problem)
+        {
+            Assert.Fail($"{file}, line {line}: the page cannot be played up to here. {problem.Message}");
+        }
+
+        var wrong = Compare(printouts[index], step, printed);
+        if (wrong != null)
+            Assert.Fail($"""
+                {file}, line {line}: {wrong}
+                The comment: {printouts[index].Comment}
+                The program prints:
+                {string.Join("\n", printed.Select(text => $"  | {text}"))}
+                """);
+    }
+
+    // Every printout of the pages, named by its page and the line of its comment: "wiki/Getting-started.md:34".
+    private static IEnumerable<TestCaseData> Printouts() =>
+        Directory.GetFiles(Path.Combine(Repository, "docs"), "*.md")
+            .Concat(Directory.GetFiles(Path.Combine(Repository, "wiki"), "*.md"))
+            .Select(path => Path.GetRelativePath(Repository, path).Replace('\\', '/'))
+            .Prepend("README.md")
+            .Order(StringComparer.Ordinal)
+            .SelectMany(file => Page.Read(file).Printouts.Select(printout =>
+                new TestCaseData(file, printout.Line).SetArgDisplayNames($"{file}:{printout.Line}")));
+
+    // The steps that play a page up to a printout. A page left out of Plays has only bare commands, like
+    // "myrpg rules/dnd5e characters/dnd5e/fighter.yml AC": they need no step, and run on a copy of the repository as it is.
+    private static Step[] StepsOf(Page page, int upTo)
+    {
+        var printouts = page.Printouts;
+
+        if (!Plays.TryGetValue(page.File, out var steps))
+        {
+            var said = printouts[upTo];
+            if (!IsBare(said.Comment))
+                Assert.Fail($"{page.File}, line {said.Line}: the comment says more than a command of myrpg. "
+                    + "Add the page to DocsTests.Plays, with a step for each printout that does what its comment says.");
+
+            return [.. printouts.Select(printout => new Step(printout.Comment))];
+        }
+
+        for (var i = 0; i <= upTo; i++)
+            if (i >= steps.Length || steps[i].Comment != printouts[i].Comment)
+                Assert.Fail($"""
+                    {page.File}, line {printouts[i].Line}: printout {i + 1} of the page has the comment
+                      {printouts[i].Comment}
+                    and step {i + 1} of the page in DocsTests.Plays plays
+                      {(i < steps.Length ? steps[i].Comment : "nothing: there is no such step")}
+                    A step does in code what its comment says in words: change them together.
+                    """);
+
+        if (upTo == printouts.Count - 1 && steps.Length > printouts.Count)
+            Assert.Fail($"{page.File} has {printouts.Count} printouts, and DocsTests.Plays has {steps.Length} steps for it: "
+                + $"take out the steps after \"{steps[printouts.Count - 1].Comment}\".");
+
+        return steps;
+    }
+
+    // What myrpg prints for each command of the comment, one after the other.
+    private static string Myrpg(MyRpgFolder folder, string comment) =>
+        string.Join("\n", CommandsOf(comment).Select(arguments => folder.Myrpg(arguments).TrimEnd()));
+
+    /// <summary>
+    /// What is wrong with the printout, or null. A printout under its comment is compared line by line:
+    /// it is a part of what is printed, and a <c>...</c> line stands for lines left out.
+    /// A comment above words, not a printout, is compared with the words: each line printed is in them,
+    /// or each quote the step names is in what is printed.
+    /// </summary>
+    private static string? Compare(Printout printout, Step step, List<string> printed)
+    {
+        if (printout.Block != null)
+        {
+            var at = 0;
+            foreach (var (from, part) in Parts(printout))
+            {
+                var found = IndexOf(printed, part, at);
+                if (found < 0)
+                    return $"from line {from}, the page has lines the program no longer prints there:\n"
+                        + string.Join("\n", part.Select(text => $"  | {text}"));
+                at = found + part.Count;
+            }
+
+            return null;
+        }
+
+        if (step.Quotes.Length > 0)
+        {
+            var missing = step.Quotes.Where(quote => !Squeezed(string.Join("\n", printed)).Contains(Squeezed(quote))).ToList();
+            return missing.Count == 0 ? null : $"the words of the page quote what the program no longer prints: {string.Join(", ", missing)}";
+        }
+
+        var words = Squeezed(string.Join("\n", printout.Words));
+        var unsaid = printed.Where(text => text.Length > 0 && !words.Contains(Squeezed(text))).ToList();
+        return unsaid.Count == 0 ? null : $"the words under the comment do not say what the program prints: {string.Join(", ", unsaid)}";
+    }
+
+    // The runs of lines of a printout between its "..." lines, each with the line of the page it starts at.
+    private static IEnumerable<(int From, List<string> Lines)> Parts(Printout printout)
+    {
+        var part = new List<string>();
+        var from = printout.BlockLine;
+
+        for (var i = 0; i < printout.Block!.Length; i++)
+        {
+            var text = printout.Block[i].TrimEnd();
+            if (text.Trim() != "...")
+            {
+                part.Add(text);
+                continue;
+            }
+
+            if (part.Count > 0)
+                yield return (from, part);
+            part = [];
+            from = printout.BlockLine + i + 1;
+        }
+
+        if (part.Count > 0)
+            yield return (from, part);
+    }
+
+    private static int IndexOf(List<string> printed, List<string> part, int from)
+    {
+        for (var i = from; i + part.Count <= printed.Count; i++)
+            if (printed.Skip(i).Take(part.Count).SequenceEqual(part))
+                return i;
+
+        return -1;
+    }
+
+    // A quote in the words of a page need not line up its columns as the program does.
+    private static string Squeezed(string text) => Regex.Replace(text, " +", " ");
+
+    // "myrpg rules/dnd5e fighter.yml AC, with ..." runs myrpg once, with three arguments; "myrpg; myrpg a b" runs it twice.
+    private static IEnumerable<string[]> CommandsOf(string comment) =>
+        comment.Split(';')
+            .Select(part => part.Split(',', '(')[0].Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Where(words => words.Length > 0 && words[0] == "myrpg")
+            .Select(words => words[1..]);
+
+    private static bool IsBare(string comment) => comment.StartsWith("myrpg ") && comment.IndexOfAny([',', ';', '(']) < 0;
+
+    // ponytail: the pages are read where they are, in the folder above the tests that holds MyRpg.slnx,
+    // not copied next to the tests like the rules.
+    private static readonly string Repository = FolderWith("MyRpg.slnx");
+
+    private static string FolderWith(string file)
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder.FullName, file)))
+            folder = folder.Parent ?? throw new InvalidOperationException($"No folder above the tests holds {file}.");
+
+        return folder.FullName;
+    }
+
+    /// <summary>
+    /// How a printout was printed, in code: the changes the page made to the repository before it, and the run.
+    /// A step of several changes runs after each, and the printout is what all the runs print, one after the other.
+    /// </summary>
+    private sealed record Step(string Comment, params Action<MyRpgFolder, Page>[] Changes)
+    {
+        /// <summary>
+        /// For a comment above words, not a printout: what the words rely on, as the program prints it.
+        /// Each quote is looked for in what is printed, not in the words: the words and the quotes change together.
+        /// </summary>
+        public string[] Quotes { get; init; } = [];
+
+        /// <summary>What runs, when the comment names no command of myrpg: the C# of a page.</summary>
+        public Func<MyRpgFolder, Page, string>? Run { get; init; }
+    }
+
+    private const string Fighter = "characters/dnd5e/fighter.yml";
+    private const string Dwarf = "rules/dnd5e/races/dwarf.yml";
+    private const string ForgeDwarf = "rules/dnd5e/homebrew/forge-dwarf.yml";
+    private const string Cloak = "rules/dnd5e/homebrew/cloak.yml";
+    private const string OurTable = "rules/dnd5e/homebrew/our-table.yml";
+    private const string Scratch = "rules/dnd5e/scratch.yml";
+    private const string Base = "mine/couriers/base.yml";
+    private const string Homelands = "mine/couriers/homelands.yml";
+    private const string Gear = "mine/couriers/gear.yml";
+    private const string Callings = "mine/couriers/callings.yml";
+    private const string Courier = "mine/courier.yml";
+    private const string Paths = @"myrpg; myrpg courier.yml rules/couriers; myrpg rules/couriers courier.yml Nope; myrpg rules/courier courier.yml; myrpg rules/couriers curier.yml; all from C:\Code\MyRpg";
+
+    /// <summary>
+    /// How each page that changes something got to its printouts: one step for each printout, in the order of the page.
+    /// The steps of a page are played one after the other, as a reader does them: each starts where the one before left.
+    /// </summary>
+    private static readonly Dictionary<string, Step[]> Plays = new()
+    {
+        ["README.md"] =
+        [
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml"),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase"),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative"),
+            new("""myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, after adding "Initiative: { add: 1 }" under "Speed: { add: 25 }" in rules/dnd5e/races/dwarf.yml""",
+                (folder, _) => folder.Change(Dwarf, "  Speed: { add: 25 }\n", "  Speed: { add: 25 }\n  Initiative: { add: 1 }\n")),
+        ],
+
+        ["docs/rule-files.md"] =
+        [
+            new("myrpg rules/couriers courier.yml",
+                (folder, _) => folder.Write("courier.yml", Page.Read("rules/couriers/README.md").Yaml(after: "## A courier"))),
+            new("myrpg rules/couriers courier.yml Grit Stamina"),
+            new("myrpg checks strong.yml, where checks holds the Base above and strong.yml is: base: Base, values: Strength: 22",
+                (folder, page) => folder
+                    .Write("checks/base.yml", page.Yaml(after: "## Checks"))
+                    .Write("strong.yml", "base: Base\nvalues:\n  Strength: 22\n")),
+            new("myrpg mule mule.yml, where mule holds the four layers above and mule.yml is: base: Mule, picks: Mule: Load: [Tent, Rope]",
+                (folder, page) => folder
+                    .Write("mule/mule.yml", page.Yaml(after: "### More than one way to answer"))
+                    .Write("mule.yml", "base: Mule\npicks:\n  Mule:\n    Load: [Tent, Rope]\n")),
+            new("myrpg knight knight.yml, where knight holds Base, Squire and the Knight above, and knight.yml is: base: Base, layers: [Knight]",
+                (folder, page) => folder
+                    .Write("knight/knight.yml", "name: Base\n---\nname: Squire\n---\n" + page.Yaml(after: "## A layer that requires another"))
+                    .Write("knight.yml", "base: Base\nlayers: [Knight]\n")),
+            new("myrpg cloak cloak.yml, where cloak holds the Grey Cloak and a Base with Level: 0 and Stealth: 0, and cloak.yml is: base: Base, values: Level: 3, layers: [Grey Cloak]",
+                (folder, page) => folder
+                    .Write("cloak/cloak.yml", "name: Base\nsheet:\n  Level: 0\n  Stealth: 0\n---\n" + page.Yaml(after: "## Facts about a layer"))
+                    .Write("cloak.yml", "base: Base\nvalues:\n  Level: 3\nlayers: [Grey Cloak]\n")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with ad for add in Constitution of rules/dnd5e/races/dwarf.yml",
+                (folder, _) => folder.Change(Dwarf, "Constitution: { add: 2 }", "Constitution: { ad: 2 }")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Hil Dwarf for Hill Dwarf",
+                (folder, _) => folder.Restore(Dwarf).Change(Fighter, "Subrace: Hill Dwarf", "Subrace: Hil Dwarf")),
+            new(Paths, (folder, _) => folder.Restore(Fighter))
+            {
+                // A path is named whole, so the page has the folder it was printed in, as Windows writes it.
+                Run = (folder, _) => Myrpg(folder, Paths).Replace(folder.FullName, @"C:\Code\MyRpg").Replace('/', '\\'),
+            },
+        ],
+
+        ["wiki/Change-a-rule.md"] =
+        [
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, with Initiative and Stout Heart added to races/dwarf.yml",
+                (folder, page) => folder
+                    .Change(Dwarf, "  SlowedByHeavyArmor: { at_most: 0 }\n", "  SlowedByHeavyArmor: { at_most: 0 }\n  Initiative: { add: 1 }\n")
+                    .Change(Dwarf, "\n---\n", "\n" + page.Yaml(after: "So that the sheet says it in words too") + "---\n")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml Strength, with homebrew/forge-dwarf.yml and the Forge Dwarf picked",
+                (folder, page) => folder
+                    .Write(ForgeDwarf, page.Yaml(after: "make a file `forge-dwarf.yml`"))
+                    .Change(Fighter, "Subrace: Hill Dwarf", "Subrace: Forge Dwarf")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the Forge Dwarf picked and its groups line taken out",
+                (folder, _) => folder.Change(ForgeDwarf, "groups: Dwarf Subrace\n", "")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the Forge Dwarf, homebrew/cloak.yml, and Cloak of the Mountain under layers",
+                (folder, page) => folder
+                    .Write(ForgeDwarf, page.Yaml(after: "make a file `forge-dwarf.yml`"))
+                    .Write(Cloak, page.Yaml(after: "make a file `cloak.yml`"))
+                    .Change(Fighter, "  - Chain Mail\n", "  - Chain Mail\n  - Cloak of the Mountain\n")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml ArmorBase, with the Forge Dwarf and the cloak, its AC line changed to ArmorBase",
+                (folder, _) => folder.Change(Cloak, "  AC: { add: 1 }", "  ArmorBase: { add: 1 }")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, with races/dwarf.yml as it ships, the Forge Dwarf, the cloak, and homebrew/our-table.yml under layers",
+                (folder, page) => folder
+                    .Change(Cloak, "  ArmorBase: { add: 1 }", "  AC: { add: 1 }")
+                    .Restore(Dwarf)
+                    .Write(OurTable, page.Yaml(after: "make `homebrew/our-table.yml`"))
+                    .Change(Fighter, "  - Cloak of the Mountain\n", "  - Cloak of the Mountain\n  - Our Table\n")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Initiative line written Initative",
+                (folder, _) => folder.Change(OurTable, "Initiative: { add: 1 }", "Initative: { add: 1 }")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Stout Heart text changed to Initiative: +1 for every dwarf.",
+                (folder, _) => folder
+                    .Change(OurTable, "Initative: { add: 1 }", "Initiative: { add: 1 }")
+                    .Change(OurTable, "Stout Heart: You add 1 to your initiative.", "Stout Heart: Initiative: +1 for every dwarf.")),
+        ],
+
+        ["wiki/Getting-started.md"] =
+        [
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml"),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml HP") { Quotes = ["Base: Fighter as first class"] },
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase"),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the four new lines two spaces further left",
+                (folder, page) => folder.Change(Fighter, "  Fighter 1:\n", FourNewLines(page, left: 2) + "  Fighter 1:\n")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered and the Longsword and Shield lines added",
+                (folder, page) => folder
+                    .Restore(Fighter)
+                    .Change(Fighter, "  Fighter 1:\n", FourNewLines(page, left: 0) + "  Fighter 1:\n")
+                    .Change(Fighter, "  - Chain Mail\n", page.Yaml(after: "### Wield a longsword and wear a shield"))),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Strength 19",
+                (folder, _) => folder.Change(Fighter, "Strength: 16", "Strength: 19")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Athletics misspelled",
+                (folder, _) => folder
+                    .Change(Fighter, "Strength: 19", "Strength: 16")
+                    .Change(Fighter, "- Athletics Proficiency", "- Athletcs Proficiency")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, after a copy of fighter.yml was put in rules/dnd5e",
+                (folder, _) => folder.Restore(Fighter).Write("rules/dnd5e/fighter.yml", folder.Read(Fighter))),
+        ],
+
+        ["wiki/Glossary.md"] =
+        [
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml")
+            {
+                Quotes = ["regain 1d10 + 4 hit points", "Champion with Fighter 3", "Second Wind (Fighter 1)"],
+            },
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml AC HP Strength CriticalOn SimpleWeaponProficiency")
+            {
+                Quotes =
+                [
+                    "Base: Fighter as first class", "Fighter 1: Simple Weapon Proficiency", "Champion with Fighter 3", "Player add 16",
+                    "AC 17", "HP 44", "Fighter 1: Defense Fighting Style", "Fighter 4: Strength +1", "Fighter 1 add 24 reads FighterLevel",
+                ],
+            },
+        ],
+
+        ["wiki/How-a-sheet-is-worked-out.md"] =
+        [
+            new("myrpg rules/couriers courier.yml, with the line Stamina: { add: Stamina } added to the sheet of Pack Mule",
+                (folder, page) => folder
+                    .Write("courier.yml", page.Yaml(after: "That is all the courier keeps"))
+                    .Change("rules/couriers/gear.yml", "sheet:\n", "sheet:\n  Stamina: { add: Stamina }\n")),
+            new("myrpg rules/couriers courier.yml Stamina Load Pace",
+                (folder, _) => folder.Restore("rules/couriers/gear.yml")),
+            new("myrpg rules/couriers courier.yml, with Grit 5 in place of 3",
+                (folder, _) => folder.Change("courier.yml", "Grit: 3", "Grit: 5")),
+        ],
+
+        ["wiki/The-YAML-you-need.md"] =
+        [
+            new("myrpg rules/dnd5e borin.yml, with borin.yml the six lines above and Dexterity at the left edge; then one space before Dexterity; then four; then a tab in place of the spaces before Dexterity; then before Subrace",
+                (folder, page) => folder.Write("borin.yml", SixLines(page).Replace("  Dexterity", "Dexterity")),
+                (folder, page) => folder.Write("borin.yml", SixLines(page).Replace("  Dexterity", " Dexterity")),
+                (folder, page) => folder.Write("borin.yml", SixLines(page).Replace("  Dexterity", "    Dexterity")),
+                (folder, page) => folder.Write("borin.yml", SixLines(page).Replace("  Dexterity", "\tDexterity")),
+                (folder, page) => folder.Write("borin.yml", SixLines(page).Replace("    Subrace", "\tSubrace"))),
+            new("myrpg rules/dnd5e borin.yml, with borin.yml the four lines above, \"  Dwarf\" and \"  Chain Mail\" without \"- \"",
+                (folder, page) => folder.Write("borin.yml", page.Yaml(after: "## 3. A list").Replace("- ", ""))),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the three lines above in rules/dnd5e/scratch.yml",
+                (folder, page) => folder.Write(Scratch, page.Yaml(after: "## 4. The short form"))),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the four lines above in rules/dnd5e/scratch.yml, no quotes on line 3; then none on line 4",
+                (folder, page) => folder.Write(Scratch, WithoutQuotes(page.Yaml(after: "## 5. Quotes around a text"), line: 3)),
+                (folder, page) => folder.Write(Scratch, WithoutQuotes(page.Yaml(after: "## 5. Quotes around a text"), line: 4))),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the three lines above and a fourth, ---, in rules/dnd5e/scratch.yml",
+                (folder, page) => folder.Write(Scratch, page.Yaml(after: "## 7. Several layers in one file") + "---\n")),
+        ],
+
+        // The C# examples run as the page runs them: as the Program.cs of a console program next to the MyRpg folder.
+        ["wiki/Using-the-engine-from-code.md"] =
+        [
+            new("dotnet run, in MySheet, with the Program.cs above")
+            {
+                Run = (folder, page) => folder.RunCSharp(page.CSharp(after: "Replace the content of `Program.cs` with:"), from: "MySheet"),
+            },
+            new("the code above, run from the MyRpg folder")
+            {
+                Run = (folder, page) => folder.RunCSharp(CSharpProgram(page.CSharp(after: "## Load the rules once"), page.CSharp(after: "## Read the sheet"))),
+            },
+            new("CharacterFile.Write(monk), with the Monk of this page, once the loop picked Monk as first class, then Acrobatics Proficiency and Stealth Proficiency, then Flute Proficiency")
+            {
+                Run = (folder, page) => folder.RunCSharp(CSharpProgram(
+                    page.CSharp(after: "## Load the rules once"),
+                    page.CSharp(after: "## Make a character"),
+                    """
+                    // The picks of the loop of the page, which answers the first open choice each time.
+                    string[][] picks = [["Monk as first class"], ["Acrobatics Proficiency", "Stealth Proficiency"], ["Flute Proficiency"]];
+                    foreach (var names in picks)
+                        monk.Choose(monk.OpenChoices.First(), names.Select(rules.Layer).ToArray());
+
+                    Console.Write(CharacterFile.Write(monk));
+                    """)),
+            },
+            new("the code above, run from the MyRpg folder, with Stealth Proficiency written Stealh Proficiency in monk.yml",
+                (folder, page) => folder.Write("monk.yml", page.Yaml(after: "For the Monk of this page").Replace("Stealth Proficiency", "Stealh Proficiency")))
+            {
+                Run = (folder, page) => folder.RunCSharp(CSharpProgram(page.CSharp(after: "## Handle mistakes"))),
+            },
+        ],
+
+        // "You need the files that Your first rule file leaves in mine": the courier game as it ships, and the courier of that page.
+        ["wiki/Writing-a-class.md"] =
+        [
+            new("myrpg mine/couriers mine/courier.yml RiderLevel",
+                (folder, page) => folder
+                    .Write("mine/couriers/base.yml", folder.Read("rules/couriers/base.yml"))
+                    .Write("mine/couriers/homelands.yml", folder.Read("rules/couriers/homelands.yml"))
+                    .Write("mine/couriers/gear.yml", folder.Read("rules/couriers/gear.yml"))
+                    .Write(Courier, Page.Read("wiki/Your-first-rule-file.md").Yaml(after: "## What you wrote"))
+                    .Write(Callings, page.Yaml(after: "## 1. Levels and counts"))
+                    .Change(Courier, "picks:", "layers: [Rider 1, Rider 2]\npicks:")),
+            new("myrpg mine/couriers mine/courier.yml (its last lines)",
+                (folder, page) => folder
+                    .Change(Callings, "  2:\n    sheet:\n      Pace: { add: 1 }\n  3:\n", page.Yaml(after: "Levels 2 and 3 become:"))
+                    .Change(Courier, "[Rider 1, Rider 2]", "[Rider 1, Rider 3]")),
+            new("myrpg mine/couriers mine/courier.yml",
+                (folder, page) => folder
+                    .Change(Courier, "[Rider 1, Rider 3]", "[Rider 1, Rider 2]")
+                    .Change(Callings, "  1:\n    features:\n      Saddle-Born: You can sleep in the saddle.\n", page.Yaml(after: "Level 1 becomes:"))),
+            new("myrpg mine/couriers mine/courier.yml Stamina",
+                (folder, _) => folder.Change(Courier, "[Rider 1, Rider 2]", "[Rider 1, Rider 2, Pack Mule]")),
+            new("myrpg mine/couriers mine/courier.yml (its last lines)",
+                (folder, page) => folder
+                    .Change(Courier, "[Rider 1, Rider 2, Pack Mule]", "[Rider 1, Rider 2]")
+                    .Change(Callings, "  2:\n    requires: Rider 1\n    sheet:\n      Pace: { add: 1 }\n", page.Yaml(after: "Level 2 becomes:"))
+                    .Append(Callings, page.Yaml(after: "The routes go at the end of `callings.yml`"))),
+            new("myrpg mine/couriers mine/courier.yml Pace",
+                (folder, page) => folder
+                    .Change(Courier, "picks:\n  Base:\n    Homeland: Hill Folk\n", page.Yaml(after: "`picks` becomes:"))
+                    .Append(Callings, page.Yaml(after: "## 5. Parts that wait"))
+                    .Change(Courier, "[Rider 1, Rider 2]", "[Rider 1, Rider 2, Rider 3]")),
+        ],
+
+        ["wiki/Your-first-rule-file.md"] =
+        [
+            new("myrpg mine/couriers mine/courier.yml",
+                (folder, page) => folder
+                    .Write(Base, page.Yaml(after: "## 1. The base layer"))
+                    .Write(Courier, page.Yaml(after: "## 2. Work out a sheet"))),
+            new("myrpg mine/couriers mine/courier.yml Grit Stamina",
+                (folder, page) => folder
+                    .Write(Homelands, page.Yaml(after: "## 3. A layer"))
+                    .Append(Courier, "layers: [Hill Folk]\n")),
+            new("myrpg mine/couriers mine/courier.yml (its last lines)",
+                (folder, page) => folder
+                    .Write(Homelands, page.Yaml(after: "## 4. A choice"))
+                    .Append(Base, page.Yaml(after: "At the end of `mine/couriers/base.yml`, add:"))
+                    .Change(Courier, "layers: [Hill Folk]\n", "")),
+            new("myrpg mine/couriers mine/courier.yml Grit",
+                (folder, page) => folder.Append(Courier, page.Yaml(after: "Answer it at the end of `mine/courier.yml`"))),
+            new("myrpg mine/couriers mine/courier.yml, with Grit: 5 in mine/courier.yml",
+                (folder, page) => folder
+                    .Change(Base, "choose:", page.Yaml(after: "## 5. A check") + "choose:")
+                    .Change(Courier, "Grit: 3", "Grit: 5")),
+            new("myrpg mine/couriers mine/courier.yml Pace",
+                (folder, page) => folder
+                    .Change(Courier, "Grit: 5", "Grit: 3")
+                    .Write(Gear, page.Yaml(after: "## 6. An item"))
+                    .Change(Courier, "picks:", "layers: [Pack Mule]\npicks:")),
+            new("myrpg mine/couriers mine/courier.yml, with Stamina: 10 + Grt * 2 in base.yml",
+                (folder, _) => folder
+                    .Change(Courier, "layers: [Pack Mule]\n", "")
+                    .Change(Base, "10 + Grit * 2", "10 + Grt * 2")),
+            new("myrpg mine/couriers mine/courier.yml, with Grit: { ad: 1 } in homelands.yml",
+                (folder, _) => folder
+                    .Change(Base, "10 + Grt * 2", "10 + Grit * 2")
+                    .Change(Homelands, "Grit: { add: 1 }", "Grit: { ad: 1 }")),
+            new("myrpg mine/couriers mine/courier.yml, with Grt: { add: 1 } in homelands.yml (its first lines)",
+                (folder, _) => folder.Change(Homelands, "Grit: { ad: 1 }", "Grt: { add: 1 }")),
+        ],
+    };
+
+    // The lines Getting started marks "# new", moved left by as many spaces as asked.
+    private static string FourNewLines(Page page, int left) => string.Concat(
+        page.Yaml(after: "add the four lines marked `# new`").Split('\n')
+            .Where(text => text.Contains("# new"))
+            .Select(text => text[left..] + "\n"));
+
+    private static string SixLines(Page page) => page.Yaml(after: "## 2. Two spaces further in");
+
+    private static string WithoutQuotes(string yaml, int line) =>
+        string.Join("\n", yaml.Split('\n').Select((text, index) => index == line - 1 ? text.Replace("\"", "") : text));
+
+    // A program of the C# of a page: the using lines of every part first, as C# wants them, then the statements in order.
+    // The parts after the first program of the page leave out its two using lines.
+    private static string CSharpProgram(params string[] parts)
+    {
+        var lines = parts.SelectMany(part => part.Split('\n')).ToList();
+        var usings = lines.Where(IsUsing).Prepend("using MyRpg.Rules;").Prepend("using MyRpg.Core;").Distinct();
+
+        return string.Join("\n", usings.Concat(lines.Where(text => !IsUsing(text))));
+    }
+
+    private static bool IsUsing(string line) => Regex.IsMatch(line, @"^using [\w.]+;$");
+
+    /// <summary>A printout: the comment that says how it was printed, and the block under it, or the words.</summary>
+    private sealed record Printout(int Line, string Comment, string[]? Block, int BlockLine, string[] Words);
+
+    /// <summary>A page of the docs, with its lines as written, whatever the line ends of the machine.</summary>
+    private sealed class Page
+    {
+        private const string Opening = "<!-- printed by: ";
+
+        private Page(string file, string[] lines)
+        {
+            File = file;
+            Lines = lines;
+        }
+
+        public string File { get; }
+
+        public string[] Lines { get; }
+
+        public static Page Read(string file) =>
+            new(file, System.IO.File.ReadAllText(Path.Combine(Repository, file)).Lines());
+
+        /// <summary>The comments that say how a printout was printed, each with what is under it.</summary>
+        public List<Printout> Printouts => Lines
+            .Select((text, index) => (Text: text, Index: index))
+            .Where(line => line.Text.StartsWith(Opening) && line.Text.EndsWith(" -->"))
+            .Select(line => Under(line.Index, line.Text[Opening.Length..^" -->".Length]))
+            .ToList();
+
+        // A fence right under the comments is a printout; anything else is words, up to the next empty line.
+        private Printout Under(int index, string comment)
+        {
+            var next = index + 1;
+            while (next < Lines.Length && Lines[next].StartsWith(Opening))
+                next++;
+
+            if (next < Lines.Length && Lines[next].StartsWith("```"))
+            {
+                var end = Array.FindIndex(Lines, next + 1, text => text.StartsWith("```"));
+                return new(index + 1, comment, Lines[(next + 1)..end], next + 2, []);
+            }
+
+            var words = Lines.Skip(next).TakeWhile(text => text.Trim().Length > 0).ToArray();
+            return new(index + 1, comment, null, 0, words);
+        }
+
+        /// <summary>The YAML of the first <c>```yaml</c> block after the first line that holds the words.</summary>
+        public string Yaml(string after) => Fenced("```yaml", after);
+
+        /// <summary>The C# of the first <c>```csharp</c> block after the first line that holds the words.</summary>
+        public string CSharp(string after) => Fenced("```csharp", after);
+
+        private string Fenced(string fence, string after)
+        {
+            var line = Array.FindIndex(Lines, text => text.Contains(after, StringComparison.Ordinal));
+            if (line < 0)
+                throw new StepException($"{File} has no line with '{after}'.");
+
+            var start = Array.FindIndex(Lines, line, text => text.StartsWith(fence));
+            if (start < 0)
+                throw new StepException($"{File} has no {fence} block after '{after}'.");
+
+            var end = Array.FindIndex(Lines, start + 1, text => text.StartsWith("```"));
+            return string.Concat(Lines[(start + 1)..end].Select(text => text + "\n"));
+        }
+    }
+
+    /// <summary>A step that does not fit the page or the files any more.</summary>
+    private sealed class StepException(string message) : Exception(message);
+
+    /// <summary>
+    /// A copy of the MyRpg folder, as the pages call the repository: its rules and its characters, in a folder of its own.
+    /// The C# of a page goes in MySheet, next to it. The changes of a page are made here, never in the repository.
+    /// </summary>
+    private sealed class MyRpgFolder : IDisposable
+    {
+        private readonly DirectoryInfo _scratch = Directory.CreateTempSubdirectory("myrpg-docs");
+
+        public MyRpgFolder()
+        {
+            FullName = Path.Combine(_scratch.FullName, "MyRpg");
+
+            foreach (var folder in new[] { "rules", "characters" })
+                foreach (var file in Directory.GetFiles(Path.Combine(Repository, folder), "*", SearchOption.AllDirectories))
+                    Write(Path.GetRelativePath(Repository, file), File.ReadAllText(file));
+        }
+
+        public string FullName { get; }
+
+        public string Read(string file) => File.ReadAllText(Full(file)).ReplaceLineEndings("\n");
+
+        public MyRpgFolder Write(string file, string text)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Full(file))!);
+            File.WriteAllText(Full(file), text.ReplaceLineEndings("\n"));
+            return this;
+        }
+
+        /// <summary>Puts the first place the file has the text in, in its place.</summary>
+        public MyRpgFolder Change(string file, string text, string with)
+        {
+            var now = Read(file);
+            var at = now.IndexOf(text, StringComparison.Ordinal);
+            if (at < 0)
+                throw new StepException($"{file} has no '{text}'.");
+
+            return Write(file, now[..at] + with + now[(at + text.Length)..]);
+        }
+
+        public MyRpgFolder Append(string file, string text) => Write(file, Read(file) + text);
+
+        /// <summary>Puts back the file as the repository has it.</summary>
+        public MyRpgFolder Restore(string file) => Write(file, File.ReadAllText(Path.Combine(Repository, file)));
+
+        /// <summary>What myrpg prints, run from this folder: its two paths start here, and its errors are printed too.</summary>
+        public string Myrpg(string[] arguments)
+        {
+            var printed = new StringWriter();
+            Program.Run(arguments.Select((text, index) => index < 2 ? Full(text) : text).ToArray(), printed, printed);
+            return printed.ToString();
+        }
+
+        /// <summary>What a console program prints with this C# as its Program.cs, run from this folder or from MySheet.</summary>
+        public string RunCSharp(string program, string from = "MyRpg")
+        {
+            var sheet = Path.Combine(_scratch.FullName, "MySheet");
+            Directory.CreateDirectory(sheet);
+            File.WriteAllText(Path.Combine(sheet, "Program.cs"), program);
+            File.WriteAllText(Path.Combine(sheet, "MySheet.csproj"), $"""
+                <Project Sdk="Microsoft.NET.Sdk">
+                  <PropertyGroup>
+                    <OutputType>Exe</OutputType>
+                    <TargetFramework>net10.0</TargetFramework>
+                    <ImplicitUsings>enable</ImplicitUsings>
+                    <Nullable>enable</Nullable>
+                  </PropertyGroup>
+                  <ItemGroup>
+                    <ProjectReference Include="{Path.Combine(Repository, "src", "MyRpg.Rules", "MyRpg.Rules.csproj")}" />
+                  </ItemGroup>
+                </Project>
+                """);
+
+            // MyRpg.Rules is built already, with the tests: MySheet builds nothing of the repository, and two can build at once.
+            // A build server would outlive the build and hold its output open, and on Linux reading it would never end.
+            var build = Dotnet(sheet, "build", "-c", Configuration, "--no-dependencies", "--disable-build-servers", "-nologo", "-v", "q");
+
+            if (build.ExitCode != 0)
+                throw new StepException($"Its C# does not build:\n{build.Printed}\n{program}");
+
+            return Dotnet(Path.Combine(_scratch.FullName, from), Path.Combine(sheet, "bin", Configuration, "net10.0", "MySheet.dll")).Printed;
+        }
+
+        // Debug or Release, as the tests were built.
+        private static readonly string Configuration =
+            typeof(DocsTests).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()!.Configuration;
+
+        private static (int ExitCode, string Printed) Dotnet(string folder, params string[] arguments)
+        {
+            var start = new ProcessStartInfo("dotnet", arguments) { WorkingDirectory = folder, RedirectStandardOutput = true, RedirectStandardError = true };
+            using var process = Process.Start(start)!;
+            var output = process.StandardOutput.ReadToEndAsync();
+            var errors = process.StandardError.ReadToEndAsync();
+            process.WaitForExit();
+
+            return (process.ExitCode, output.Result + errors.Result);
+        }
+
+        private string Full(string file) => Path.Combine(FullName, file);
+
+        public void Dispose() => _scratch.Delete(recursive: true);
+    }
+}

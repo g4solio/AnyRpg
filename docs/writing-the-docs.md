@@ -63,6 +63,7 @@ AC 17
 It is pasted from a run. The comment above it names the command, `myrpg <rulebook folder> <character file> [value ...]`,
 and any change the page made first: `<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC, with Chain Mail taken off -->`.
 A block can leave lines out: a `...` line stands for them, and the sentence before the block says so.
+A block can also be the first or the last lines of what is printed, when the sentence before it says so: "The sheet ends with:".
 
 A picture, from Your first rule file, under the printout of Pace:
 
@@ -78,18 +79,46 @@ What it prints gets a comment too: `<!-- printed by: dotnet run, in MySheet, wit
 
 ## Keeping it true
 
+`dotnet test` checks every printout. [DocsTests](../tests/MyRpg.Tests/DocsTests.cs) plays each page of the README, `docs/` and `wiki/`
+in a copy of the repository, as a reader would: up to each `printed by` comment, it makes the changes the page made so far,
+runs what the comment says, and compares what is printed with the page. A stale printout fails, named by its page and the line of its comment:
+
+```
+wiki/Getting-started.md, line 187: from line 191, the page has lines the program no longer prints there:
+  |   AC                                 20
+```
+
+Under that, the message has what the program prints now: copy the new lines from it into the block.
+
+- A block is a part of what is printed: it can start and end anywhere, and a `...` line stands for lines left out.
+- A comment above words, not a block, is compared with the words: each line printed is in them, like a message quoted in a sentence.
+  A sentence that says what the shipped rules give, like "`Fighter as first class` gives the whole hit die", has a `printed by` comment too,
+  and its step names what the sentence relies on, as printed: `Quotes = ["Base: Fighter as first class"]`.
+  The test looks for those in what is printed, not in the sentence: when one is gone, change the sentence and the step together.
+- A C# example that says what it prints is built and run, as the Program.cs of a console program next to the MyRpg folder.
+
+A comment that is only a command, like `myrpg rules/dnd5e characters/dnd5e/fighter.yml AC`, needs nothing more.
+A comment that says what the page did first has a step in `DocsTests.Plays`, which does it in code:
+
+```csharp
+new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Initiative line written Initative",
+    (folder, _) => folder.Change(OurTable, "Initiative: { add: 1 }", "Initative: { add: 1 }")),
+```
+
+The steps of a page are played in order, each from where the one before left. So once a page has steps, every printout on it has one,
+and a page and its steps change together: a new printout, a comment in other words, a file the page changes another way.
+The test names the first step that no longer fits. A step takes the page's own YAML where it can, `page.Yaml(after: "## 3. A list")`,
+so that the example a reader copies is the one that runs.
+
 [rules/couriers](../rules/couriers) holds the three rule files that [Your first rule file](https://github.com/g4solio/MyRpg/wiki/Your-first-rule-file) leaves.
 [CourierTests](../tests/MyRpg.Tests/CourierTests.cs) asserts the numbers that page and [How a sheet is worked out](https://github.com/g4solio/MyRpg/wiki/How-a-sheet-is-worked-out) print,
 so the rulebook, the test and the two pages change together.
 
 A block copied from a file, like the picks of the sample fighter, has `<!-- copied from: characters/dnd5e/fighter.yml -->` above it.
-A sentence that says what the shipped rules give, like "`Fighter as first class` gives the whole hit die", has a `printed by` comment too.
-
-After a change to the engine or to `rules/`, print every marked block again, and build and run every C# example again.
-These find them, in pages not yet added to git too:
+No test reads those, nor runs a C# example with no printout under it, like the layer written in C# in Using the engine from code.
+After a change to a file, copy its blocks again, and after a change to `src/`, build and run those examples by hand. These find them:
 
 ```
-git grep -n --untracked "printed by:"
 git grep -n --untracked "copied from:"
 git grep -n --untracked '```csharp'
 ```
@@ -103,21 +132,14 @@ After `git add`, a new page must show `i/lf` too.
 ## Publishing the wiki
 
 The wiki is a git repository of its own, `https://github.com/g4solio/MyRpg.wiki.git`, on branch `master`.
-`wiki/` here is its source. Change a page in `wiki/`, by pull request, never on github.com: the next publish would copy over it.
-Publish right after a pull request that changes `wiki/` is merged: until then, the README and `docs/` send readers
-to the pages as they were, with printouts the program no longer gives.
-Once the change is on main, pull main into your clone of MyRpg. Then, from the folder that holds that clone:
+`wiki/` here is its source, and the only place a page is changed, by pull request.
+On github.com only those who can push to the repository can edit the wiki, and they do not: the next publish would copy over it.
 
-```
-git clone https://github.com/g4solio/MyRpg.wiki.git
-rm MyRpg.wiki/*.md
-cp MyRpg/wiki/*.md MyRpg.wiki/
-cd MyRpg.wiki
-git add .
-git commit -m "Publish the wiki from MyRpg main"
-git push
-```
+The Action [wiki.yml](../.github/workflows/wiki.yml) publishes the pages after each push to main that changes `wiki/`,
+so a merged pull request reaches the wiki in a minute or so. The copy is flat: `wiki/Home.md` becomes `Home.md`.
+A page taken out of `wiki/` leaves the wiki too, and a push that changes no page commits nothing.
+If a run fails, the Actions tab says why. Once that is fixed, re-run the latest run there:
+each run publishes the pages of its own push, so an older one would put older pages back.
 
-The copy is flat: `wiki/Home.md` becomes `Home.md`. Because of the `rm`, a page taken out of `wiki/` leaves the wiki too.
-If `MyRpg.wiki` is left from an earlier publish, run `git pull` in it in place of `git clone`.
-Then open https://github.com/g4solio/MyRpg/wiki and check the sidebar, the footer, the links between pages and the links into the repository.
+After a merge that changes the wiki, open https://github.com/g4solio/MyRpg/wiki and check the sidebar, the footer,
+the links between pages and the links into the repository.
