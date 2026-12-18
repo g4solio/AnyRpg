@@ -37,7 +37,8 @@ choose:
       - Sleight of Hand Proficiency
       - Stealth Proficiency
 features:
-  Proficiencies: Light armor. Simple weapons, hand crossbows, longswords, rapiers and shortswords. Thieves' tools.
+  # What every rogue is proficient with comes with Rogue 1.
+  Weapons: You are proficient with simple weapons, hand crossbows, longswords, rapiers and shortswords.
 ---
 name: Rogue
 counts: [Level, RogueLevel]
@@ -76,10 +77,8 @@ levels:
         pick: 2
         from: [Skill Expertise, Thieves' Tools Expertise]
     features:
-      # A rogue taken after another class gives a shorter list than the first class: no weapons.
-      Proficiencies:
-        text: Light armor. Thieves' tools. One of the Rogue's skills.
-        if: RogueIsFirstClass == 0
+      # What the class gives also when it is taken later: the first class adds the weapons.
+      Proficiencies: Light armor. Thieves' tools.
       Expertise: Your proficiency bonus is doubled on checks with two skills you are proficient in, or with one of them and thieves' tools.
       Sneak Attack: Once per turn, deal {SneakAttackDice}d6 more damage to a creature you hit with a finesse or ranged weapon, if you have advantage on the attack roll. You need no advantage if another enemy of the target is within 5 feet of it and not incapacitated, and you do not have disadvantage.
       Thieves' Cant: You know a secret mix of dialect, jargon and code that hides a message in normal talk from all who do not know it. Such a message takes four times as long to say as the plain idea. You also know the secret signs and symbols that convey short, simple messages.
