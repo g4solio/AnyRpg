@@ -109,8 +109,14 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Eldritch Blast` adds the three invocations that need it to `Eldritch Invocation`.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
   The spell shield is the layer `Shield Spell`, since `Shield` is the shield a character holds. Its feature is named `Shield`.
+  A spell whose effect lasts on a creature is followed by the layer of that effect, which the player adds while it lasts, like `Raging`.
+  Here it is `Under Mage Armor`, which raises `ArmorBase` to 13 and the Dexterity modifier while no armor is worn. The invocation Armor of Shadows uses it too.
+  Armor put on ends the spell: the sheet lists `Mage armor ends when armor is put on (Under Mage Armor)` with the failed checks.
 - `spells/2nd-level.yml` to `spells/9th-level.yml`: the 246 spells of levels 2 to 9, one file a level, of 54, 42, 31, 37, 31, 20, 16 and 15 spells.
   Each is in the groups of the class lists it is on, `2nd-Level Bard Spell` to `9th-Level Wizard Spell`, and says the same facts as a spell of level 1.
+  The layers of the effects that last are `Aided`, `Enlarged` and `Reduced` in `2nd-level.yml`, and `Hasted` and `Slowed` in `3rd-level.yml`.
+  `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC`, and `Slowed` halves `Speed`, rounded down,
+  and takes 2 from `AC` and `DexteritySave`. `Enlarged` puts `Small` at 0, and `Reduced` at 1.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other: it brings its languages,
   says its age, alignment and size with `about`, and asks for its subrace with a choice.
@@ -196,6 +202,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add `Sacred Weapon` when a paladin of devotion makes the weapon it holds sacred, and take it off when that ends.
 - Add `Camouflaged` while a ranger of level 10 stays still in its camouflage, and take it off when it moves or acts.
 - Add `Pact Weapon` next to the weapon when a warlock of the Pact of the Blade makes its pact weapon appear, and take both off when it is gone.
+- Add the layer of a spell's effect while it lasts on the character, `Under Mage Armor`, `Aided`, `Enlarged`, `Reduced`, `Hasted` or `Slowed`,
+  and take it off when the spell ends. With `Aided`, type in `AidSlotLevel`, the level of the slot aid was cast with, when it is above 2nd.
 - Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
   So with a cover, like `Half Cover`, while the character is behind it, and with `Fast Pace` or `Slow Pace` while the party travels at it.
   Add `Inspiration` when the GM gives it, and take it off when it is spent.
@@ -318,12 +326,13 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
 - `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
   `ExhaustionLevel`, typed in too: 0 for a character who is not exhausted, up to 6.
+  `AidSlotLevel`, typed in with `Aided`: the level of the slot aid was cast with, 2 when nothing is typed in, up to 9.
 - `HitPointRolls`, typed in with `Rolled Hit Points`: the sum of the hit dice rolled for every level after the first.
   `FixedHitPoints` and `HighestRolls`: what those levels give at the fixed value of their dice, and at their highest roll. Only a character with the table rule has these values.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
-  `Small` is 1 for a Small creature. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
+  `Small` is 1 for a Small creature, and for a Tiny one under `Reduced`. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
   `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take, two for a versatile weapon held in two hands.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
@@ -439,6 +448,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   That of a frightened character holds only while what it fears is in sight, so it lowers nothing.
 - Size: it is a fact of the race, under `about`, and a layer of a monster, `Tiny` to `Gargantuan`, which gives the die of its hit dice.
   The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
+  `Enlarged` and `Reduced` change only `Small`: what else a size changes, like what the creature carries, is in their words.
+- Haste and slow double and halve `Speed`, and the `ClimbSpeed` of a character, which follows it. A monster's other speeds stay as they are.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists

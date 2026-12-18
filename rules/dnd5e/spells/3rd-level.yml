@@ -1,4 +1,6 @@
 # The spells of level 3 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# A spell whose effect lasts on a creature is followed by the layer of that effect, like Hasted:
+# the player adds it while the effect lasts, like Raging.
 # Feature texts are short summaries, not the original wording.
 # A spell is in the groups of the class lists it is on, from 3rd-Level Bard Spell to 3rd-Level Wizard Spell.
 # Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
@@ -208,6 +210,15 @@ about:
 features:
   Haste: Until the spell ends, a willing creature you can see in range has its speed doubled, +2 to AC, advantage on Dexterity saving throws and one more action on each of its turns, only to Attack with one weapon attack, Dash, Disengage, Hide or Use an Object. When the spell ends, it cannot move or act until after its next turn.
 ---
+# A creature under haste: the player adds it when the spell is cast on it, and takes it off when the spell ends.
+name: Hasted
+sheet:
+  # Doubled after every other step, so a speed held at 0 stays 0.
+  Speed: { times: 2 }
+  AC: { add: 2 }
+features:
+  Hasted: Your speed is doubled, and you have +2 to AC and advantage on Dexterity saving throws. On each of your turns you have one more action, only to Attack with one weapon attack, Dash, Disengage, Hide or Use an Object. When the spell ends, you cannot move or act until after your next turn.
+---
 name: Hypnotic Pattern
 groups: [3rd-Level Bard Spell, 3rd-Level Sorcerer Spell, 3rd-Level Warlock Spell, 3rd-Level Wizard Spell]
 about:
@@ -387,6 +398,16 @@ about:
   Duration: Concentration, up to 1 minute
 features:
   Slow: Up to six creatures you choose within a 40-foot cube in range make a Wisdom saving throw. Until the spell ends, each that fails has its speed halved, -2 to its AC and Dexterity saving throws, and no reactions; on its turn it takes an action or a bonus action, never both, and makes one attack at most, whatever its features or items allow. When it tries to cast a spell that takes 1 action, roll a d20, and on 11 or more the spell only takes effect on its next turn, and is lost unless it spends its action then to finish it. It repeats the saving throw at the end of each of its turns, and the spell ends for it on a success.
+---
+# A creature under slow: the player adds it when the creature fails its saving throw, and takes it off when the spell ends for it.
+name: Slowed
+sheet:
+  # Halved after every other step, and rounded down.
+  Speed: { times: 0.5, round: down }
+  AC: { add: -2 }
+  DexteritySave: { add: -2 }
+features:
+  Slowed: Your speed is halved, and you have -2 to AC and Dexterity saving throws. You take no reactions. On your turn you take an action or a bonus action, not both, and make one attack at most. When you cast a spell that takes 1 action, roll a d20. On 11 or more it takes effect only on your next turn, and only if you spend your action then to finish it. At the end of each of your turns you repeat the Wisdom saving throw, and a success ends the spell for you.
 ---
 name: Speak with Dead
 groups: [3rd-Level Bard Spell, 3rd-Level Cleric Spell]

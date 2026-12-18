@@ -1,0 +1,185 @@
+namespace MyRpg.Tests;
+
+/// <summary>
+/// The spells whose effect lasts on a creature, in spells/: each is followed by a layer the player adds
+/// while the effect lasts, like Raging.
+/// </summary>
+public class SpellEffectTests
+{
+    private static readonly string[] Effects = ["Under Mage Armor", "Aided", "Enlarged", "Reduced", "Hasted", "Slowed"];
+
+    private readonly Rulebook _rules = TestRulebook.Dnd5e();
+
+    // Any creature can be the target, a monster too: each layer reads only what a character and a monster both have.
+    [Test]
+    public void AnyCreatureCanHaveTheEffect([ValueSource(nameof(Effects))] string effect)
+    {
+        var goblin = new Character(_rules.Layer("Monster")).With(_rules, "Goblin").With(_rules, effect);
+        var dwarf = TestCharacters.DwarfFighter().With(_rules, effect);
+
+        goblin.FeatureNames().Should().Contain(effect);
+        goblin.FailedChecks().Should().BeEmpty();
+        dwarf.FeatureNames().Should().Contain(effect);
+        dwarf.FailedChecks().Should().BeEmpty();
+    }
+
+    // Dexterity 16 (+3) and no armor: 10 + 3, and 13 + 3 under mage armor. A shield adds to it.
+    [Test]
+    public void MageArmorGivesABaseACOf13AndTheDexterityModifier()
+    {
+        var dwarf = DwarfFighter(dexterity: 16);
+        dwarf.Sheet["AC"].Should().Be(13);
+
+        dwarf.Add(_rules.Layer("Under Mage Armor"));
+        dwarf.Sheet["AC"].Should().Be(16);
+
+        dwarf.Add(_rules.Layer("Shield"));
+        dwarf.Sheet["AC"].Should().Be(18);
+    }
+
+    // Armor put on ends the spell: until the player takes the layer off, the sheet counts the armor and lists the check.
+    [Test]
+    public void ArmorPutOnEndsMageArmor()
+    {
+        var dwarf = DwarfFighter(dexterity: 16).With(_rules, "Under Mage Armor");
+
+        dwarf.Add(_rules.Layer("Leather Armor"));
+
+        dwarf.Sheet["AC"].Should().Be(14, "11 + 3 of the leather armor");
+        dwarf.FailedChecks().Should().Equal("Under Mage Armor: Mage armor ends when armor is put on");
+    }
+
+    // Like any other way to work out the base AC, the best one wins: a barbarian's Unarmored Defense is
+    // 10 + 3 Dexterity + its Constitution modifier.
+    [TestCase(12, 16)]
+    [TestCase(20, 18)]
+    public void BetterBaseACWins(int constitution, int ac)
+    {
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 1);
+        barbarian.Set("Dexterity", 16);
+        barbarian.Set("Constitution", constitution);
+
+        barbarian.Add(_rules.Layer("Under Mage Armor"));
+
+        barbarian.Sheet["AC"].Should().Be(ac);
+    }
+
+    // The invocation casts mage armor on the warlock at will: the player adds the same layer.
+    [Test]
+    public void ArmorOfShadowsUsesTheLayerOfMageArmor()
+    {
+        var warlock = TestCharacters.Caster("Warlock", 2);
+        warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), _rules.Layers("Armor of Shadows", "Devil's Sight"));
+
+        warlock.Add(_rules.Layer("Under Mage Armor"));
+
+        warlock.Sheet["AC"].Should().Be(16, "13 + 3 Dexterity");
+        warlock.FailedChecks().Should().BeEmpty();
+    }
+
+    // 5 more hit points with a slot of 2nd level, and 5 more for each level above. The player types in the level
+    // of the slot, which is 2 while nothing is typed in. The dwarf fighter has 13 (Constitution 15, 17 with the dwarf's 2).
+    [TestCase(null, 18)]
+    [TestCase(2, 18)]
+    [TestCase(3, 23)]
+    [TestCase(9, 53)]
+    public void AidRaisesTheHitPointMaximum(int? slotLevel, int hitPoints)
+    {
+        var dwarf = TestCharacters.DwarfFighter();
+        dwarf.Set("Constitution", 15);
+        if (slotLevel is { } level)
+            dwarf.Set("AidSlotLevel", level);
+
+        dwarf.Add(_rules.Layer("Aided"));
+
+        dwarf.Sheet["HP"].Should().Be(hitPoints);
+        dwarf.DescriptionOf("Aided").Should().StartWith($"Your hit point maximum is {hitPoints - 13} higher");
+        dwarf.FailedChecks().Should().BeEmpty();
+    }
+
+    [Test]
+    public void AidHasNoSlotAbove9thLevel()
+    {
+        var dwarf = TestCharacters.DwarfFighter().With(_rules, "Aided");
+
+        dwarf.Set("AidSlotLevel", 10);
+
+        dwarf.FailedChecks().Should().Equal("Aided: Aid is cast with a slot of 9th level at most");
+    }
+
+    // The sheet tells a size with the flag Small, which a heavy weapon and a mount read.
+    // An enlarged halfling is Medium, so its greatsword is not too heavy for it.
+    [Test]
+    public void EnlargedHalflingIsNoLongerSmall()
+    {
+        var halfling = TestCharacters.Dnd5e("Fighter", 1).With(_rules, "Halfling").With(_rules, "Greatsword");
+        halfling.FeatureNames().Should().Contain("Too Heavy");
+
+        halfling.Add(_rules.Layer("Enlarged"));
+
+        halfling.Sheet["Small"].Should().Be(0);
+        halfling.FeatureNames().Should().NotContain("Too Heavy");
+        halfling.DescriptionOf("Enlarged").Should().Contain("advantage on Strength checks and Strength saving throws")
+            .And.Contain("1d4 more damage");
+    }
+
+    // A reduced human is Small, so its greatsword is too heavy for it.
+    [Test]
+    public void ReducedHumanIsSmall()
+    {
+        var human = TestCharacters.Dnd5e("Fighter", 1).With(_rules, "Human").With(_rules, "Greatsword");
+        human.FeatureNames().Should().NotContain("Too Heavy");
+
+        human.Add(_rules.Layer("Reduced"));
+
+        human.Sheet["Small"].Should().Be(1);
+        human.FeatureNames().Should().Contain("Too Heavy");
+        human.DescriptionOf("Reduced").Should().Contain("disadvantage on Strength checks and Strength saving throws")
+            .And.Contain("1d4 less damage");
+    }
+
+    // Haste doubles the speed and adds 2 to AC; slow halves the speed, rounded down, and takes 2 from AC and Dexterity saves.
+    // The dwarf fighter with Dexterity 14 (+2): speed 25, AC 12 and a Dexterity save of +2.
+    [TestCase(new string[0], 25, 12, 2)]
+    [TestCase(new[] { "Hasted" }, 50, 14, 2)]
+    [TestCase(new[] { "Slowed" }, 12, 10, 0)]
+    [TestCase(new[] { "Hasted", "Slowed" }, 25, 12, 0)]
+    public void HasteAndSlow(string[] effects, int speed, int ac, int dexteritySave)
+    {
+        var dwarf = DwarfFighter(dexterity: 14);
+
+        foreach (var effect in effects)
+            dwarf.Add(_rules.Layer(effect));
+
+        dwarf.Sheet["Speed"].Should().Be(speed);
+        dwarf.Sheet["AC"].Should().Be(ac);
+        dwarf.Sheet["DexteritySave"].Should().Be(dexteritySave);
+    }
+
+    // Haste doubles the speed after every other step: exhaustion's half, rounded once at the end, and a grapple's 0.
+    [Test]
+    public void HasteDoublesWhatTheOtherLayersLeave()
+    {
+        var dwarf = TestCharacters.DwarfFighter().With(_rules, "Hasted");
+
+        dwarf.Set("ExhaustionLevel", 2);
+        dwarf.Sheet["Speed"].Should().Be(25, "25 halved and doubled");
+
+        dwarf.Add(_rules.Layer("Grappled"));
+        dwarf.Sheet["Speed"].Should().Be(0);
+    }
+
+    [Test]
+    public void HasteSaysWhatTheSheetDoesNot()
+    {
+        TestCharacters.DwarfFighter().With(_rules, "Hasted").DescriptionOf("Hasted")
+            .Should().Contain("advantage on Dexterity saving throws").And.Contain("one more action");
+    }
+
+    private static Character DwarfFighter(int dexterity)
+    {
+        var dwarf = TestCharacters.DwarfFighter();
+        dwarf.Set("Dexterity", dexterity);
+        return dwarf;
+    }
+}

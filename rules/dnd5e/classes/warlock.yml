@@ -380,6 +380,7 @@ requires: Eldritch Blast
 features:
   Agonizing Blast: Each beam of your eldritch blast that hits deals 1d10{signed(CharismaMod)} force damage.
 ---
+# While the mage armor it casts lasts, the player adds Under Mage Armor, as for the spell: see spells/1st-level.yml.
 name: Armor of Shadows
 groups: Eldritch Invocation
 features:
