@@ -182,6 +182,8 @@ public class WarlockTests
 
     // The prerequisites of the SRD: a warlock level, a pact boon or the cantrip eldritch blast.
     // The choice offers an invocation once the warlock meets all of them, and not while one is missing.
+    // The invocation also requires them, for one picked before the warlock lost them:
+    // a warlock of level 2 with no pact boon and no cantrip that has it fails each of them.
     [TestCase("Agonizing Blast", "Eldritch Blast")]
     [TestCase("Armor of Shadows")]
     [TestCase("Ascendant Step", "Warlock 9")]
@@ -214,12 +216,15 @@ public class WarlockTests
     [TestCase("Voice of the Chain Master", "Pact of the Chain")]
     [TestCase("Whispers of the Grave", "Warlock 9")]
     [TestCase("Witch Sight", "Warlock 15")]
-    public void InvocationIsOfferedOnceItsPrerequisitesAreMet(string invocation, params string[] prerequisites)
+    public void InvocationNeedsItsPrerequisites(string invocation, params string[] prerequisites)
     {
         Offers(WarlockWith(prerequisites), invocation).Should().BeTrue();
 
         foreach (var missing in prerequisites)
             Offers(WarlockWith(prerequisites, missing), invocation).Should().BeFalse($"{missing} is missing");
+
+        Warlock(2).With(TestRulebook.Dnd5e(), invocation).FailedChecks()
+            .Should().Equal(prerequisites.Select(needed => $"{invocation}: Requires {needed}"));
     }
 
     // An invocation picked when the warlock met its prerequisite, then lost it: the choice is open again,
@@ -474,8 +479,10 @@ public class WarlockTests
         var warlock = Warlock(levels.DefaultIfEmpty(pacts.Count > 0 ? 3 : 2).Max());
 
         foreach (var pact in pacts)
-            warlock.Choose(warlock.ChoiceNamed("Pact Boon"),
-                rules.Layer(pact != missing ? pact : pact == "Pact of the Tome" ? "Pact of the Chain" : "Pact of the Tome"));
+        {
+            var another = pact == "Pact of the Tome" ? "Pact of the Chain" : "Pact of the Tome";
+            warlock.Choose(warlock.ChoiceNamed("Pact Boon"), rules.Layer(pact == missing ? another : pact));
+        }
 
         if (prerequisites.Contains("Eldritch Blast"))
             warlock.Choose(warlock.ChoiceNamed("Cantrips"),
