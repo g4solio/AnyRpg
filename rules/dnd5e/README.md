@@ -57,6 +57,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Like the expertise in a skill, it requires the proficiency, `Thieves' Tools Proficiency`, which `Rogue 1` brings.
   Its levels 5 and 7 bring `Uncanny Dodge` and `Evasion`, the layers the Hunter can pick too.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
+  Rogue 13 brings `Use Magic Device`, which the magic items that only some classes or races can attune to accept too.
 - `classes/bard.yml`: the Bard, levels 1 to 20, and `Bard as first class`. It casts like the Wizard: its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
   Each level that gives it spells known asks for them with a `Spells` choice of its own, as the Sorcerer, the Ranger and the Warlock do.
 - `classes/college-of-lore.yml`: the Bard's college. It is in the group `Bard College`, and its parts join with Bard 3, 6 and 14.
@@ -162,8 +163,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the weapons, armors and shields +1, +2 and +3, the mithral armor, the armor of vulnerability, the berserker axe,
   the defender, the flame tongue, the holy avenger and the vorpal sword.
   An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `No more than three attuned items (Attunement)`.
-  One that only a paladin can attune to requires `Paladin 1`. One for a spellcaster brings `Spellcasting Items`, which tells who casts,
-  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts, of the cantrip of a high elf, and of the hellish rebuke of a tiefling: the item checks who can attune to it.
+  One that only some classes or races can attune to requires one of them, or `Use Magic Device`: the holy avenger `Paladin 1`,
+  the robe of the archmagi and the staff of power `Sorcerer 1`, `Warlock 1` or `Wizard 1`, and a wand of the war mage a spellcaster:
+  a class from the level where it casts, like `Bard 1` or `Paladin 2`, the `High Elf` or the `Tiefling`.
+  Who has none of them fails `Requires Paladin 1 or Use Magic Device (Holy Avenger)` and its like.
+  One for a spellcaster brings `Spellcasting Items`, which adds what the items give to the spell save DC and the spell attack bonus of each class that casts,
+  of the cantrip of a high elf, and of the hellish rebuke of a tiefling.
   A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
@@ -398,10 +403,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `CantripDice`: how many dice the damage of a cantrip rolls, and how many beams an eldritch blast has:
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
 - What the magic items count, read and add: `Attunements` counts the items the character is attuned to.
-  `Spellcaster` is 1 for who can cast a spell with a class, from the level where that class casts, or with a race, like the high elf and the tiefling.
-  `SorcererWarlockOrWizard` is 1 for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
   `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts, of the cantrip of a high elf, and of the hellish rebuke of a tiefling.
-  `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. `Dwarven` is 1 for a dwarf who wears a belt of dwarvenkind,
+  `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. `HolyAura` is how far the aura of a holy avenger reaches, in feet. `Dwarven` is 1 for a dwarf who wears a belt of dwarvenkind,
   whose resilience to poison is for who is no dwarf. Only a character with such an item has these values.
   `AbilityCheckBonus`, which every character has, is what the items add to every ability check without a value of its own: the line of each tool and vehicle, Stonecunning and Artificer's Lore read it.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
@@ -416,8 +419,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The rest of the SRD, like the magic items that are not in `equipment/magic-items.yml`, and the monsters other than the 22 of `monsters/`.
 - A magic item on a character who cannot attune to it, like a holy avenger on a fighter or a fourth attuned item:
   the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
-- Use Magic Device of a thief of level 13, which ignores the class an item asks for: the sheet still lists `Requires Paladin 1 (Holy Avenger)`,
-  and the failed check of the robe of the archmagi and the staff of power.
 - The two spells a wizard masters with Spell Mastery: which ones is not on the sheet.
 - The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
   as if every one were in the book.

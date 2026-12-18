@@ -514,21 +514,21 @@ public class MagicItemTests
         fighter.Sheet.Values.Where(value => value.EndsWith("SpellSaveDC") || value.EndsWith("SpellAttack")).Should().BeEmpty();
         fighter.Sheet["SpellSaveDCBonus"].Should().Be(2);
         fighter.Sheet["SpellAttackBonus"].Should().Be(2);
-        fighter.FailedChecks().Should().Equal("Robe of the Archmagi: Attuned by a sorcerer, a warlock or a wizard");
+        fighter.FailedChecks().Should().Equal($"Robe of the Archmagi: {NoSorcererWarlockOrWizard}");
     }
 
     // Who can attune to an item made for spellcasters. A paladin and a ranger cast from level 2.
     [TestCase("Robe of the Archmagi", "Sorcerer", 1, null)]
     [TestCase("Robe of the Archmagi", "Warlock", 1, null)]
     [TestCase("Robe of the Archmagi", "Wizard", 1, null)]
-    [TestCase("Robe of the Archmagi", "Cleric", 1, "Attuned by a sorcerer, a warlock or a wizard")]
+    [TestCase("Robe of the Archmagi", "Cleric", 1, NoSorcererWarlockOrWizard)]
     [TestCase("Staff of Power", "Wizard", 1, null)]
-    [TestCase("Staff of Power", "Bard", 1, "Attuned by a sorcerer, a warlock or a wizard")]
+    [TestCase("Staff of Power", "Bard", 1, NoSorcererWarlockOrWizard)]
     [TestCase("Wand of the War Mage +1", "Druid", 1, null)]
     [TestCase("Wand of the War Mage +2", "Ranger", 2, null)]
-    [TestCase("Wand of the War Mage +3", "Paladin", 1, "Attuned by a spellcaster")]
+    [TestCase("Wand of the War Mage +3", "Paladin", 1, NoSpellcaster)]
     [TestCase("Wand of the War Mage +3", "Paladin", 2, null)]
-    [TestCase("Wand of the War Mage +3", "Rogue", 1, "Attuned by a spellcaster")]
+    [TestCase("Wand of the War Mage +3", "Rogue", 1, NoSpellcaster)]
     public void AttunementByASpellcaster(string item, string className, int level, string? failedCheck)
     {
         var character = TestCharacters.Dnd5e(className, level);
@@ -542,8 +542,8 @@ public class MagicItemTests
     // A race makes no sorcerer, warlock or wizard.
     [TestCase("Elf", "High Elf", "Wand of the War Mage +1", null)]
     [TestCase("Tiefling", null, "Wand of the War Mage +1", null)]
-    [TestCase("Dwarf", "Hill Dwarf", "Wand of the War Mage +1", "Attuned by a spellcaster")]
-    [TestCase("Elf", "High Elf", "Robe of the Archmagi", "Attuned by a sorcerer, a warlock or a wizard")]
+    [TestCase("Dwarf", "Hill Dwarf", "Wand of the War Mage +1", NoSpellcaster)]
+    [TestCase("Elf", "High Elf", "Robe of the Archmagi", NoSorcererWarlockOrWizard)]
     public void AttunementByASpellcasterOfARace(string race, string? subrace, string item, string? failedCheck)
     {
         var fighter = TestCharacters.Dnd5e("Fighter", 1);
@@ -554,6 +554,20 @@ public class MagicItemTests
         fighter.With(_rules, item);
 
         fighter.FailedChecks().Should().Equal(failedCheck == null ? [] : [$"{item}: {failedCheck}"]);
+    }
+
+    // Use Magic Device: a thief of Rogue 13 ignores the class and the race an item asks for.
+    [TestCase("Holy Avenger", "Requires Paladin 1 or Use Magic Device")]
+    [TestCase("Robe of the Archmagi", NoSorcererWarlockOrWizard)]
+    [TestCase("Staff of Power", NoSorcererWarlockOrWizard)]
+    [TestCase("Wand of the War Mage +1", NoSpellcaster)]
+    [TestCase("Wand of the War Mage +2", NoSpellcaster)]
+    [TestCase("Wand of the War Mage +3", NoSpellcaster)]
+    public void ThiefOf13AttunesToAnItemForAnotherClass(string item, string failedCheck)
+    {
+        Thief(12).With(_rules, item).FailedChecks().Should().Equal($"{item}: {failedCheck}");
+
+        Thief(13).With(_rules, item).FailedChecks().Should().BeEmpty();
     }
 
     // The high elf casts its cantrip with a DC and an attack bonus of its own, and what the items add counts for them too.
@@ -642,6 +656,12 @@ public class MagicItemTests
         about["Holds"].Should().Be("500 lb, up to 64 cubic feet");
     }
 
+    // What the sheet lists when the character is none of those an item asks for, nor a thief with Use Magic Device.
+    private const string NoSorcererWarlockOrWizard = "Requires Sorcerer 1, Warlock 1, Wizard 1 or Use Magic Device";
+
+    private const string NoSpellcaster =
+        "Requires Bard 1, Cleric 1, Druid 1, Paladin 2, Ranger 2, Sorcerer 1, Warlock 1, Wizard 1, High Elf, Tiefling or Use Magic Device";
+
     private static readonly string[] Saves =
         ["StrengthSave", "DexteritySave", "ConstitutionSave", "IntelligenceSave", "WisdomSave", "CharismaSave"];
 
@@ -655,6 +675,13 @@ public class MagicItemTests
         foreach (var score in TestCharacters.Abilities)
             character.Set(score, 10);
         return character;
+    }
+
+    private Character Thief(int level)
+    {
+        var rogue = TestCharacters.Dnd5e("Rogue", level);
+        rogue.Choose(rogue.ChoiceNamed("Roguish Archetype"), _rules.Layer("Thief"));
+        return rogue;
     }
 
     private Character Wizard()

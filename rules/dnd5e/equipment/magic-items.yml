@@ -17,15 +17,12 @@ sheet:
 checks:
   No more than three attuned items: Attunements <= 3
 ---
-# What the items made for spellcasters read and add. A class has its spell save DC and its spell attack bonus
+# What the items made for spellcasters add. A class has its spell save DC and its spell attack bonus
 # only from the level where it casts, so each part waits for that level: a value of a class is never put
 # on the sheet of a character who does not cast with it.
+# Who can attune to such an item, each item says itself: it requires one of the classes or races it names.
 name: Spellcasting Items
 sheet:
-  # 1 for who can cast a spell with a class or a race: what an item to be attuned by a spellcaster asks for.
-  Spellcaster: 0
-  # 1 for a sorcerer, a warlock or a wizard: what the robe of the archmagi and the staff of power ask for.
-  SorcererWarlockOrWizard: 0
   # What the items add to the spell save DC and the spell attack bonus of every class that casts,
   # of the cantrip of a high elf, and of the hellish rebuke of a tiefling.
   SpellSaveDCBonus: 0
@@ -33,58 +30,44 @@ sheet:
 with:
   Bard 1:
     sheet:
-      Spellcaster: { at_least: 1 }
       BardSpellSaveDC: { add: SpellSaveDCBonus }
       BardSpellAttack: { add: SpellAttackBonus }
   Cleric 1:
     sheet:
-      Spellcaster: { at_least: 1 }
       ClericSpellSaveDC: { add: SpellSaveDCBonus }
       ClericSpellAttack: { add: SpellAttackBonus }
   Druid 1:
     sheet:
-      Spellcaster: { at_least: 1 }
       DruidSpellSaveDC: { add: SpellSaveDCBonus }
       DruidSpellAttack: { add: SpellAttackBonus }
   Paladin 2:
     sheet:
-      Spellcaster: { at_least: 1 }
       PaladinSpellSaveDC: { add: SpellSaveDCBonus }
       PaladinSpellAttack: { add: SpellAttackBonus }
   Ranger 2:
     sheet:
-      Spellcaster: { at_least: 1 }
       RangerSpellSaveDC: { add: SpellSaveDCBonus }
       RangerSpellAttack: { add: SpellAttackBonus }
   Sorcerer 1:
     sheet:
-      Spellcaster: { at_least: 1 }
-      SorcererWarlockOrWizard: { at_least: 1 }
       SorcererSpellSaveDC: { add: SpellSaveDCBonus }
       SorcererSpellAttack: { add: SpellAttackBonus }
   Warlock 1:
     sheet:
-      Spellcaster: { at_least: 1 }
-      SorcererWarlockOrWizard: { at_least: 1 }
       WarlockSpellSaveDC: { add: SpellSaveDCBonus }
       WarlockSpellAttack: { add: SpellAttackBonus }
   Wizard 1:
     sheet:
-      Spellcaster: { at_least: 1 }
-      SorcererWarlockOrWizard: { at_least: 1 }
       WizardSpellSaveDC: { add: SpellSaveDCBonus }
       WizardSpellAttack: { add: SpellAttackBonus }
-  # A race that casts a spell makes a spellcaster too: the high elf knows a cantrip, the tiefling thaumaturgy.
   # The high elf casts its cantrip with a spell save DC and a spell attack bonus of its own, which the items raise too,
   # and the tiefling its hellish rebuke with a spell save DC of its own.
   High Elf:
     sheet:
-      Spellcaster: { at_least: 1 }
       HighElfSpellSaveDC: { add: SpellSaveDCBonus }
       HighElfSpellAttack: { add: SpellAttackBonus }
   Tiefling:
     sheet:
-      Spellcaster: { at_least: 1 }
       TieflingSpellSaveDC: { add: SpellSaveDCBonus }
 ---
 # The amulet, the gauntlets and the headband set a score to 19, unless it is higher already.
@@ -459,25 +442,28 @@ brings: Attunement
 sheet:
   Intelligence: { at_least: 19 }
 ---
-# Only a paladin can attune to it: without the class, the sheet lists the level missing.
+# Only a paladin can attune to it, or a thief with Use Magic Device: without either, the sheet lists them.
 name: Holy Avenger
 about:
   Type: Weapon (any sword)
   Rarity: Legendary
   Attunement: By a paladin
-requires: Paladin 1
+requires: { one_of: [Paladin 1, Use Magic Device] }
 brings: Attunement
 choose:
   Sword:
     pick: 1
     from: [Greatsword, Longsword, Rapier, Scimitar, Shortsword]
+sheet:
+  # How far the aura reaches, in feet: 30 for a paladin of level 17.
+  HolyAura: 10
+with:
+  Paladin 17:
+    sheet:
+      HolyAura: { at_least: 30 }
 features:
   Holy Avenger: +3 to attack and damage rolls with this sword. A fiend or an undead it hits takes 2d10 radiant damage more.
-# The aura grows with the paladin levels, which only a paladin has on the sheet.
-with:
-  Paladin 1:
-    features:
-      Holy Aura: While you hold the drawn sword, you and every creature friendly to you within {if(PaladinLevel >= 17, 30, 10)} feet have advantage on saving throws against spells and other magical effects.
+  Holy Aura: While you hold the drawn sword, you and every creature friendly to you within {HolyAura} feet have advantage on saving throws against spells and other magical effects.
 ---
 # An ioun stone orbits the head of who tossed it up, and works while it does.
 # A stone of a score adds 2 to it, but not past 20: a score that is higher already stays as it is.
@@ -694,19 +680,19 @@ features:
   Ring of Three Wishes: As an action you spend 1 charge to cast wish from the ring. Once the last charge is spent, it is a plain ring.
 ---
 # Its color tells the alignment it was made for, which is no value of the sheet: that stays in words.
+# A thief with Use Magic Device can attune to it too, as to the staff of power.
 name: Robe of the Archmagi
 about:
   Type: Wondrous item
   Rarity: Legendary
   Attunement: By a sorcerer, a warlock or a wizard
+requires: { one_of: [Sorcerer 1, Warlock 1, Wizard 1, Use Magic Device] }
 brings: [Attunement, Spellcasting Items]
 sheet:
   # A base AC of its own without armor. The best way that applies wins.
   ArmorBase: { at_least: 15 + DexterityMod, if: WearingArmor == 0 }
   SpellSaveDCBonus: { add: 2 }
   SpellAttackBonus: { add: 2 }
-checks:
-  Attuned by a sorcerer, a warlock or a wizard: SorcererWarlockOrWizard == 1
 features:
   Robe of the Archmagi: You have advantage on saving throws against spells and other magical effects. A white robe is made for good, a gray one for neutrality and a black one for evil, and only who shares its alignment can attune to it.
 ---
@@ -742,6 +728,7 @@ about:
   Rarity: Very rare
   Attunement: By a sorcerer, a warlock or a wizard
   Charges: 20, and 2d8 + 4 come back each dawn
+requires: { one_of: [Sorcerer 1, Warlock 1, Wizard 1, Use Magic Device] }
 brings: [Attunement, Spellcasting Items, Quarterstaff]
 sheet:
   AC: { add: 2 }
@@ -752,8 +739,6 @@ sheet:
   WisdomSave: { add: 2 }
   CharismaSave: { add: 2 }
   SpellAttackBonus: { add: 2 }
-checks:
-  Attuned by a sorcerer, a warlock or a wizard: SorcererWarlockOrWizard == 1
 features:
   Staff of Power: +2 to attack and damage rolls with the staff as a quarterstaff. When you spend its last charge, roll a d20. On a 1 it keeps that bonus and loses everything else, on a 20 it gets 1d8 + 2 charges back.
   Power Strike: When you hit with the staff in melee, you can spend 1 charge to deal 1d6 force damage more.
@@ -828,17 +813,19 @@ about:
 features:
   Wand of Magic Missiles: As an action you spend charges to cast magic missile from the wand, 1 for the 1st-level spell and 1 more for each slot level above. When you spend its last charge, roll a d20. On a 1 the wand crumbles to ashes.
 ---
-# A wand of the war mage works while it is held.
+# A wand of the war mage works while it is held. A spellcaster can attune to it: who casts with a class,
+# from the level where it casts, or with a race, like the high elf with its cantrip and the tiefling with thaumaturgy.
+# A thief with Use Magic Device can too.
 name: Wand of the War Mage +1
 about:
   Type: Wand
   Rarity: Uncommon
   Attunement: By a spellcaster
+requires:
+  one_of: [Bard 1, Cleric 1, Druid 1, Paladin 2, Ranger 2, Sorcerer 1, Warlock 1, Wizard 1, High Elf, Tiefling, Use Magic Device]
 brings: [Attunement, Spellcasting Items]
 sheet:
   SpellAttackBonus: { add: 1 }
-checks:
-  Attuned by a spellcaster: Spellcaster == 1
 features:
   Wand of the War Mage: Your spell attacks ignore half cover.
 ---
@@ -847,11 +834,11 @@ about:
   Type: Wand
   Rarity: Rare
   Attunement: By a spellcaster
+requires:
+  one_of: [Bard 1, Cleric 1, Druid 1, Paladin 2, Ranger 2, Sorcerer 1, Warlock 1, Wizard 1, High Elf, Tiefling, Use Magic Device]
 brings: [Attunement, Spellcasting Items]
 sheet:
   SpellAttackBonus: { add: 2 }
-checks:
-  Attuned by a spellcaster: Spellcaster == 1
 features:
   Wand of the War Mage: Your spell attacks ignore half cover.
 ---
@@ -860,11 +847,11 @@ about:
   Type: Wand
   Rarity: Very rare
   Attunement: By a spellcaster
+requires:
+  one_of: [Bard 1, Cleric 1, Druid 1, Paladin 2, Ranger 2, Sorcerer 1, Warlock 1, Wizard 1, High Elf, Tiefling, Use Magic Device]
 brings: [Attunement, Spellcasting Items]
 sheet:
   SpellAttackBonus: { add: 3 }
-checks:
-  Attuned by a spellcaster: Spellcaster == 1
 features:
   Wand of the War Mage: Your spell attacks ignore half cover.
 ---
