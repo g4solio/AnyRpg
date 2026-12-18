@@ -108,7 +108,7 @@ scratch.yml, line 3: unknown key '2)'; expected one of: add, up_to, at_least, at
 Put the formula in quotes, `{ at_least: "12 + min(DexterityMod, 2)" }`, or write the line in the long form.
 
 A word in a formula needs no quotes: `{ at_least: unlimited }`, the word for an endless amount, is read as it is.
-And `{ }` can hold a list in `[ ]`: `requires: { one_of: [Carters, Boatmen, Riders] }`.
+And `{ }` can hold a list in `[ ]`: `requires: { one_of: [Sorcerer 1, Warlock 1, Wizard 1] }`.
 
 ## 5. Quotes around a text
 
