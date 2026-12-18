@@ -91,7 +91,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Also the three pact boons, in the group `Pact Boon`. The Pact of the Chain brings find familiar.
   Also `Pact Weapon`, the layer a warlock of the Pact of the Blade has while its pact weapon is in hand. It requires `Pact of the Blade`.
   Also the 32 eldritch invocations. The 11 without a prerequisite are in the group `Eldritch Invocation`, and what meets the prerequisite of another adds it:
-  `Warlock 5`, 7, 9 and 15, a pact boon, alone or with a warlock level, and `Eldritch Blast Invocations`, which `Warlock 2` brings, once the warlock knows `Eldritch Blast`.
+  `Warlock 5`, 7, 9 and 15, a pact boon, alone or with a warlock level, and the cantrip `Eldritch Blast`, however the character learned it.
   Each also requires its prerequisite: one picked before the warlock lost it opens its choice again, and the sheet lists it with the failed checks.
 - `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 3, 5, 6, 7, 9, 10 and 14.
   Those of Warlock 1, 3, 5, 7 and 9 add its expanded spells to `Warlock Spell List`, two of each spell level from 1st to 5th.
@@ -106,6 +106,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Where the SRD adds half the paladin and ranger levels, rounded down, this rulebook halves each of the two classes on its own:
   a paladin 3 who is a ranger 3 casts at level 2, where the half of their 6 levels together would give 3.
 - `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
+  `Eldritch Blast` adds the three invocations that need it to `Eldritch Invocation`.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
   The spell shield is the layer `Shield Spell`, since `Shield` is the shield a character holds. Its feature is named `Shield`.
 - `spells/2nd-level.yml` to `spells/9th-level.yml`: the 246 spells of levels 2 to 9, one file a level, of 54, 42, 31, 37, 31, 20, 16 and 15 spells.
@@ -417,8 +418,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The two spells a wizard masters with Spell Mastery: which ones is not on the sheet.
 - The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
   as if every one were in the book.
-- The three invocations that need eldritch blast, for a warlock who learned the cantrip only with the Additional Magical Secrets of a lore bard:
-  a part does not wait for a pick of another part, so they are not offered.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc, the two skills of an acolyte
   and the Deception and Persuasion of the invocation Beguiling Influence come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.

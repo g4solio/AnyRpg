@@ -263,6 +263,23 @@ public class WarlockTests
         CharacterFile.Write(copy).Should().Be(text);
     }
 
+    // The cantrip itself adds the invocations that need it, however the character learned it:
+    // here a lore bard who learned it with Additional Magical Secrets, and took two warlock levels.
+    [Test]
+    public void EldritchBlastFromAdditionalMagicalSecretsOffersItsInvocations()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = TestCharacters.Dnd5e(("Bard", 6), ("Warlock", 2));
+        bard.Choose(bard.ChoiceNamed("Bard College"), rules.Layer("College of Lore"));
+        Offers(bard, "Agonizing Blast").Should().BeFalse("the bard does not know eldritch blast yet");
+
+        bard.Choose(bard.ChoiceNamed("Additional Magical Secrets"), rules.Layers("Eldritch Blast", "Counterspell"));
+
+        Offers(bard, "Agonizing Blast").Should().BeTrue();
+        Offers(bard, "Eldritch Spear").Should().BeTrue();
+        Offers(bard, "Repelling Blast").Should().BeTrue();
+    }
+
     [Test]
     public void InvocationsWithTheirPrerequisitesPass()
     {
