@@ -156,6 +156,20 @@ public class SpellEffectTests
         dwarf.Sheet["DexteritySave"].Should().Be(dexteritySave);
     }
 
+    // A goblin without its armor: speed 30, AC 12 and a Dexterity save of +2.
+    [TestCase("Hasted", 60, 14, 2)]
+    [TestCase("Slowed", 15, 10, 0)]
+    public void HasteAndSlowOnAMonster(string effect, int speed, int ac, int dexteritySave)
+    {
+        var goblin = new Character(_rules.Layer("Monster")).With(_rules, "Goblin");
+
+        goblin.Add(_rules.Layer(effect));
+
+        goblin.Sheet["Speed"].Should().Be(speed);
+        goblin.Sheet["AC"].Should().Be(ac);
+        goblin.Sheet["DexteritySave"].Should().Be(dexteritySave);
+    }
+
     // Haste doubles the speed after every other step: exhaustion's half, rounded once at the end, and a grapple's 0.
     [Test]
     public void HasteDoublesWhatTheOtherLayersLeave()
