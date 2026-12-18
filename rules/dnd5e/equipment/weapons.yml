@@ -9,6 +9,7 @@
 # A weapon held in one hand stacks, so a character can hold one in each hand. Each weapon adds 1 to Weapons:
 # Dueling, and a second hand on a versatile weapon, ask for it to be the only one.
 # Each adds the hands it takes to Hands too, and the sheet lists more than two with the checks that fail.
+# A versatile weapon held alone, without a shield, is in two hands and takes both; beside either it takes one.
 # A melee weapon that can be held in two hands raises MeleeWeaponInTwoHands, which Great Weapon Fighting reads.
 # Each line rolls the dice of the table WeaponDice times, and the line of a melee weapon says the radiant damage
 # of Improved Divine Smite.
@@ -260,7 +261,7 @@ about:
   Properties: Versatile (1d8)
 sheet:
   Weapons: 1
-  Hands: 1
+  Hands: if(Weapons == 1 and WieldingShield == 0, 2, 1)
   MonkWeapons: 1
   MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   QuarterstaffProficiency: { at_least: SimpleWeaponProficiency }
@@ -304,7 +305,7 @@ about:
   Properties: Thrown (range 20/60), versatile (1d8)
 sheet:
   Weapons: 1
-  Hands: 1
+  Hands: if(Weapons == 1 and WieldingShield == 0, 2, 1)
   MonkWeapons: 1
   MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   SpearProficiency: { at_least: SimpleWeaponProficiency }
@@ -383,7 +384,7 @@ about:
   Properties: Versatile (1d10)
 sheet:
   Weapons: 1
-  Hands: 1
+  Hands: if(Weapons == 1 and WieldingShield == 0, 2, 1)
   MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   BattleaxeProficiency: { at_least: MartialMeleeProficiency }
 features:
@@ -497,7 +498,7 @@ about:
   Properties: Versatile (1d10)
 sheet:
   Weapons: 1
-  Hands: 1
+  Hands: if(Weapons == 1 and WieldingShield == 0, 2, 1)
   MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   LongswordProficiency: { at_least: MartialMeleeProficiency }
 features:
@@ -622,7 +623,7 @@ about:
   Properties: Thrown (range 20/60), versatile (1d8)
 sheet:
   Weapons: 1
-  Hands: 1
+  Hands: if(Weapons == 1 and WieldingShield == 0, 2, 1)
   MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   TridentProficiency: { at_least: MartialMeleeProficiency }
 features:
@@ -654,7 +655,7 @@ about:
   Properties: Versatile (1d10)
 sheet:
   Weapons: 1
-  Hands: 1
+  Hands: if(Weapons == 1 and WieldingShield == 0, 2, 1)
   MeleeWeaponInTwoHands: { at_least: 1, if: Weapons == 1 and WieldingShield == 0 }
   WarhammerProficiency: { at_least: MartialMeleeProficiency }
 features:
