@@ -109,12 +109,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Eldritch Blast` adds the three invocations that need it to `Eldritch Invocation`.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
   The spell shield is the layer `Shield Spell`, since `Shield` is the shield a character holds. Its feature is named `Shield`.
-  A spell whose effect lasts on a creature is followed by the layer of that effect, which the player adds while it lasts, like `Raging`.
-  Here it is `Under Mage Armor`, which raises `ArmorBase` to 13 and the Dexterity modifier while no armor is worn. The invocation Armor of Shadows uses it too.
+  Mage armor is followed by the layer of its effect, `Under Mage Armor`, which the player adds while it lasts, like `Raging`.
+  It raises `ArmorBase` to 13 and the Dexterity modifier while no armor is worn. The invocation Armor of Shadows uses it too.
   Armor put on ends the spell: the sheet lists `Mage armor ends when armor is put on (Under Mage Armor)` with the failed checks.
 - `spells/2nd-level.yml` to `spells/9th-level.yml`: the 246 spells of levels 2 to 9, one file a level, of 54, 42, 31, 37, 31, 20, 16 and 15 spells.
   Each is in the groups of the class lists it is on, `2nd-Level Bard Spell` to `9th-Level Wizard Spell`, and says the same facts as a spell of level 1.
-  The layers of the effects that last are `Aided`, `Enlarged` and `Reduced` in `2nd-level.yml`, and `Hasted` and `Slowed` in `3rd-level.yml`.
+  Aid, enlarge/reduce, haste and slow are followed by the layers of their effects too: `Aided`, `Enlarged` and `Reduced` in `2nd-level.yml`, and `Hasted` and `Slowed` in `3rd-level.yml`.
   `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC`, and `Slowed` halves `Speed`, rounded down,
   and takes 2 from `AC` and `DexteritySave`. `Enlarged` puts `Small` at 0, and `Reduced` at 1.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
@@ -332,7 +332,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
-  `Small` is 1 for a Small creature, and for a Tiny one under `Reduced`. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
+  `Small` is 1 for a Small creature and for any creature under `Reduced`, and 0 under `Enlarged`. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
   `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take, two for a versatile weapon held in two hands.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
@@ -448,7 +448,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   That of a frightened character holds only while what it fears is in sight, so it lowers nothing.
 - Size: it is a fact of the race, under `about`, and a layer of a monster, `Tiny` to `Gargantuan`, which gives the die of its hit dice.
   The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
-  `Enlarged` and `Reduced` change only `Small`: what else a size changes, like what the creature carries, is in their words.
+  `Enlarged` and `Reduced` change only `Small`, which is right for a Small or a Medium creature. A Large monster reduced, which is Medium,
+  has `Small` 1 too, and a Tiny one enlarged, which is Small, has 0. What else a size changes, like what the creature carries, is in their words.
 - Haste and slow double and halve `Speed`, and the `ClimbSpeed` of a character, which follows it. A monster's other speeds stay as they are.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.

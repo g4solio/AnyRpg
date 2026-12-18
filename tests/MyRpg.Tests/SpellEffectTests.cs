@@ -1,8 +1,8 @@
 namespace MyRpg.Tests;
 
 /// <summary>
-/// The spells whose effect lasts on a creature, in spells/: each is followed by a layer the player adds
-/// while the effect lasts, like Raging.
+/// Mage armor, aid, enlarge/reduce, haste and slow, in spells/: each is followed by the layer of its effect,
+/// which the player adds while the effect lasts, like Raging.
 /// </summary>
 public class SpellEffectTests
 {

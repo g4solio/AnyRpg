@@ -1,6 +1,6 @@
 # The spells of level 2 of the System Reference Document 5.1, one layer each, in alphabetical order.
-# A spell whose effect lasts on a creature is followed by the layer of that effect, like Aided:
-# the player adds it while the effect lasts, like Raging.
+# Aid and enlarge/reduce are followed by the layers of their effects, Aided, Enlarged and Reduced:
+# the player adds one while the effect lasts, like Raging. The effects of the other spells are only in their words.
 # Feature texts are short summaries, not the original wording.
 # A spell is in the groups of the class lists it is on, from 2nd-Level Bard Spell to 2nd-Level Wizard Spell.
 # Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
@@ -237,6 +237,7 @@ features:
 # A creature that enlarge/reduce enlarges: the player adds it when the spell is cast on it, and takes it off when the spell ends.
 # The sheet tells a size by a fact of the race, which no layer changes, and by the flag Small, which a heavy weapon
 # and a mount read: a Small creature enlarged is Medium, so the flag goes to 0.
+# No value tells Tiny from Medium, so a Tiny monster enlarged, which is Small, gets 0 all the same.
 name: Enlarged
 sheet:
   Small: { at_most: 0 }
@@ -245,6 +246,7 @@ features:
 ---
 # A creature that enlarge/reduce reduces. A Medium creature reduced is Small, and a Small one Tiny:
 # the flag Small is 1 for both, since a heavy weapon is too big for a Tiny creature too.
+# No value tells Large from Medium, so a Large monster reduced, which is Medium, gets 1 all the same.
 name: Reduced
 sheet:
   Small: { at_least: 1 }

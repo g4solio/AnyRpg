@@ -1,6 +1,6 @@
 # The spells of level 3 of the System Reference Document 5.1, one layer each, in alphabetical order.
-# A spell whose effect lasts on a creature is followed by the layer of that effect, like Hasted:
-# the player adds it while the effect lasts, like Raging.
+# Haste and slow are followed by the layers of their effects, Hasted and Slowed:
+# the player adds one while the effect lasts, like Raging. The effects of the other spells are only in their words.
 # Feature texts are short summaries, not the original wording.
 # A spell is in the groups of the class lists it is on, from 3rd-Level Bard Spell to 3rd-Level Wizard Spell.
 # Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
