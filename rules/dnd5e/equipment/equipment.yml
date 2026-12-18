@@ -22,7 +22,8 @@ sheet:
   # What an item adds to an ability check that has no value of its own, like that of a tool or of Stonecunning.
   # The item adds to the plain checks and the skills itself.
   AbilityCheckBonus: 0
-  # How many hands the weapons and the shield take: one each, two for a two-handed weapon.
+  # How many hands the weapons and the shield take: one each, two for a two-handed weapon,
+  # and for a versatile one in two hands. See weapons.yml.
   # Gear, a tool or a focus held in a hand does not count.
   Hands: 0
   # 1 for a Small creature: the Halfling and the Gnome raise it. A heavy weapon is too big for it.

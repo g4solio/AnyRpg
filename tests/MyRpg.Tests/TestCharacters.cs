@@ -111,7 +111,7 @@ public static class TestCharacters
     public static string DescriptionOf(this Character character, string feature) =>
         character.Sheet.Features.Single(given => given.Name == feature).Description;
 
-    /// <summary>The checks the character does not pass, each with the layer that asks it: "Base: Strength is at most 20".</summary>
+    /// <summary>The checks the character does not pass, each with the layer that asks it: "Base: Strength is at most its maximum".</summary>
     public static IEnumerable<string> FailedChecks(this Character character) =>
         character.Sheet.FailedChecks.Select(check => $"{check.Source}: {check.Name}");
 

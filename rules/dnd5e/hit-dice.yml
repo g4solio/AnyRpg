@@ -3,10 +3,11 @@
 # so a character with two classes sees the dice of both, each counted by the levels of its class.
 # Which dice are spent is not on the sheet: the player keeps count.
 # The layer also says what a long rest gives back: the hit points, hit dice and a level of exhaustion.
+# How many hit dice come back is said in Long Rest only, and Hit Dice points to it, as the SRD's short rest does.
 name: Hit Dice
 features:
   Hit Dice:
-    text: "You have {Level}, one for each level. On a short rest you can spend any you have left: roll each one and add {signed(ConstitutionMod)}, and regain that many hit points. A long rest gives back spent ones, up to {max(1, floor(Level / 2))}."
+    text: "You have {Level}, one for each level. On a short rest you can spend any you have left: roll each one and add {signed(ConstitutionMod)}, and regain that many hit points. A long rest gives back spent ones: see Long Rest."
     if: Level >= 1
   Long Rest:
     text: "A long rest is at least 8 hours of sleep, with light activity like reading, talking, eating or standing watch for no more than 2 of them. An hour of walking, fighting, casting spells or the like during it means starting again. Only one in 24 hours counts, and only if you begin it with at least 1 hit point. At its end your hit points are back to {HP}, and you regain spent hit dice up to {max(1, floor(Level / 2))}. With food and drink, your exhaustion level drops by 1."

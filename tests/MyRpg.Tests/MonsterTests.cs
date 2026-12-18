@@ -545,6 +545,20 @@ public class MonsterTests
             ["Mage Hand", "Prestidigitation", "Ray of Frost", "Detect Magic", "Magic Missile", "Shield", "Thunderwave"]);
     }
 
+    // The DCs of 18 of the lich's touch, gaze and disrupt life are those of its stat block, which names no ability for them:
+    // with every score 10 higher, they stay 18, while the DC of its spells follows its Intelligence, now 30.
+    [Test]
+    public void LichDCsAreThoseOfItsStatBlock()
+    {
+        var lich = Load("lich");
+        foreach (var ability in TestCharacters.Abilities)
+            lich.Set(ability, 10);
+
+        lich.Sheet["SpellSaveDC"].Should().Be(25);
+        lich.DescriptionOf("Paralyzing Touch").Should().Contain("DC 18 Constitution saving throw");
+        lich.DescriptionOf("Legendary Actions").Should().Contain("DC 18 Wisdom saving throw").And.Contain("DC 18 Constitution saving throw");
+    }
+
     // A shadow drains the Strength of a fighter, one layer for each point. With none left, the fighter dies.
     [Test]
     public void ShadowDrainsStrength()
