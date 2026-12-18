@@ -136,8 +136,7 @@ features:
 # The base rules bring this layer to every character: while ExhaustionLevel is 0, none of its levels counts.
 # A long rest with food and drink lowers the level by 1, and the player types in the new one.
 # Level 1 gives disadvantage on ability checks, which takes 5 from the passive scores.
-# Levels 2 and 4 halve the speed and the hit point maximum only in their texts, which show the halves:
-# no operation halves a value, so the sheet keeps the whole numbers. Level 5 does put the speed at 0.
+# Levels 2 and 4 halve the speed and the hit point maximum, rounded down, after every other step. Level 5 puts the speed at 0.
 name: Exhaustion
 follows: ExhaustionLevel
 levels:
@@ -149,14 +148,18 @@ levels:
     features:
       Disadvantage on Checks: Your ability checks roll with disadvantage, and your passive scores are 5 lower.
   2:
+    sheet:
+      Speed: { times: 0.5, round: down }
     features:
-      Speed Halved: Your speed is {floor(Speed / 2)} feet, half of what the sheet says.
+      Speed Halved: Your speed is halved.
   3:
     features:
       Disadvantage on Attacks and Saves: Your attacks and saving throws roll with disadvantage.
   4:
+    sheet:
+      HP: { times: 0.5, round: down }
     features:
-      Hit Point Maximum Halved: Your hit point maximum is {floor(HP / 2)}, half of what the sheet says.
+      Hit Point Maximum Halved: Your hit point maximum is halved.
   5:
     sheet:
       Speed: { at_most: 0 }

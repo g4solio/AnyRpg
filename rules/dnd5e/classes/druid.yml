@@ -83,7 +83,7 @@ levels:
   2:
     requires: Druid 1
     sheet:
-      # Uses between short or long rests. At level 20 Archdruid lifts the limit, which the text of Wild Shape says.
+      # Uses between short or long rests: unlimited from level 20, with Archdruid.
       WildShapeUses: 2
       WildShapeHours: floor(DruidLevel / 2)
       # The highest challenge rating of a beast whose shape the druid takes. 0.25 is the 1/4 of the rules.
@@ -93,7 +93,7 @@ levels:
         pick: 1
         from: Druid Circle
     features:
-      Wild Shape: As an action you take the shape of a beast you have seen, for as many hours as half your druid level, rounded down ({WildShapeHours}). You can do it {if(DruidLevel >= 20, 'any number of', WildShapeUses)} times between short or long rests. You take the hit points and the game statistics of the beast, and keep your alignment, your personality and your Intelligence, Wisdom and Charisma. You go back as a bonus action, or when you fall unconscious, drop to 0 hit points or die. Until level 18 you cannot cast spells in that shape.
+      Wild Shape: As an action you take the shape of a beast you have seen, for as many hours as half your druid level, rounded down ({WildShapeHours}). You have {WildShapeUses} uses of it between short or long rests. You take the hit points and the game statistics of the beast, and keep your alignment, your personality and your Intelligence, Wisdom and Charisma. You go back as a bonus action, or when you fall unconscious, drop to 0 hit points or die. Until level 18 you cannot cast spells in that shape.
       Beast Shapes:
         text: Your Wild Shape takes a beast of challenge rating 1/4 or lower that has no flying or swimming speed.
         if: DruidLevel < 4
@@ -222,5 +222,7 @@ levels:
 
   20:
     requires: Druid 19
+    sheet:
+      WildShapeUses: { at_least: unlimited }
     features:
       Archdruid: You can use Wild Shape any number of times. You ignore the verbal and somatic components of your druid spells, and the material ones that have no cost and are not consumed, in your own shape and in a beast's.

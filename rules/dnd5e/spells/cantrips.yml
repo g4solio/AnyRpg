@@ -58,6 +58,9 @@ features:
 name: Eldritch Blast
 groups: [Warlock Cantrip]
 brings: Cantrip Dice
+# The invocations that need it, which a warlock can pick once it knows the cantrip, however it learned it.
+adds_to:
+  Eldritch Invocation: [Agonizing Blast, Eldritch Spear, Repelling Blast]
 about:
   School: Evocation
   Casting Time: 1 action

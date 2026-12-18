@@ -194,31 +194,41 @@ public class ConditionTests
         goblin.Sheet["PassiveInsight"].Should().Be(4);
     }
 
-    // No operation halves a value, so the sheet keeps the whole speed and hit point maximum,
-    // and the texts of levels 2 and 4 show the halves, rounded down.
+    // Levels 2 and 4 halve the speed and the hit point maximum on the sheet, rounded down.
     // Constitution 15, 17 with the dwarf's 2 (+3): 10 + 3 hit points at Fighter 1.
-    [Test]
-    public void ExhaustionTextsShowTheHalves()
+    [TestCase(1, 25, 13)]
+    [TestCase(2, 12, 13)]
+    [TestCase(4, 12, 6)]
+    public void ExhaustionHalvesTheSpeedAndTheHitPointMaximum(int level, int speed, int hitPoints)
     {
         var dwarf = TestCharacters.DwarfFighter();
         dwarf.Set("Constitution", 15);
 
+        dwarf.Set("ExhaustionLevel", level);
+
+        dwarf.Sheet["Speed"].Should().Be(speed);
+        dwarf.Sheet["HP"].Should().Be(hitPoints);
+    }
+
+    // The texts say what the levels do, and leave the numbers to the sheet.
+    [Test]
+    public void ExhaustionTextsLeaveTheHalvesToTheSheet()
+    {
+        var dwarf = TestCharacters.DwarfFighter();
+
         dwarf.Set("ExhaustionLevel", 4);
 
-        dwarf.Sheet["Speed"].Should().Be(25);
-        dwarf.Sheet["HP"].Should().Be(13);
-        dwarf.DescriptionOf("Speed Halved").Should().Be("Your speed is 12 feet, half of what the sheet says.");
-        dwarf.DescriptionOf("Hit Point Maximum Halved").Should().Be("Your hit point maximum is 6, half of what the sheet says.");
+        dwarf.DescriptionOf("Speed Halved").Should().Be("Your speed is halved.");
+        dwarf.DescriptionOf("Hit Point Maximum Halved").Should().Be("Your hit point maximum is halved.");
     }
 
     // The player types in the level of exhaustion, and the character has that level and all below it.
-    // Levels 2 and 4 halve the speed and the hit point maximum only in their texts.
     [TestCase(0, new string[0], 25)]
     [TestCase(1, new[] { "Disadvantage on Checks" }, 25)]
-    [TestCase(2, new[] { "Disadvantage on Checks", "Speed Halved" }, 25)]
-    [TestCase(3, new[] { "Disadvantage on Checks", "Speed Halved", "Disadvantage on Attacks and Saves" }, 25)]
+    [TestCase(2, new[] { "Disadvantage on Checks", "Speed Halved" }, 12)]
+    [TestCase(3, new[] { "Disadvantage on Checks", "Speed Halved", "Disadvantage on Attacks and Saves" }, 12)]
     [TestCase(4, new[] { "Disadvantage on Checks", "Speed Halved", "Disadvantage on Attacks and Saves",
-                         "Hit Point Maximum Halved" }, 25)]
+                         "Hit Point Maximum Halved" }, 12)]
     [TestCase(5, new[] { "Disadvantage on Checks", "Speed Halved", "Disadvantage on Attacks and Saves",
                          "Hit Point Maximum Halved", "Speed 0" }, 0)]
     [TestCase(6, new[] { "Disadvantage on Checks", "Speed Halved", "Disadvantage on Attacks and Saves",
