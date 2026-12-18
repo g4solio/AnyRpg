@@ -166,7 +166,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `No more than three attuned items (Attunement)`.
   One for a spellcaster brings `Spellcasting Items`, which adds what the items give to the spell save DC and the spell attack bonus of each class that casts,
   of the cantrip of a high elf, and of the hellish rebuke of a tiefling. It brings `Spellcaster` too, to who casts with a class, from the level where it casts, or with a race.
-  A monk casts from level 18, when Empty Body casts astral projection.
+  A monk casts from level 18: Empty Body casts astral projection.
   One that only some can attune to requires one of them, or `Use Magic Device`: the holy avenger `Paladin 1`,
   the robe of the archmagi and the staff of power `Sorcerer 1`, `Warlock 1` or `Wizard 1`, and a wand of the war mage `Spellcaster`.
   Who has none of them fails `Requires Paladin 1 or Use Magic Device (Holy Avenger)` and its like.

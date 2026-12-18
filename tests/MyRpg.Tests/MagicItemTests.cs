@@ -566,7 +566,7 @@ public class MagicItemTests
     }
 
     // Who can attune to an item made for spellcasters. A paladin and a ranger cast from level 2,
-    // and a monk from level 18, when Empty Body casts astral projection.
+    // and a monk from level 18: Empty Body casts astral projection.
     [TestCase("Robe of the Archmagi", "Sorcerer", 1, null)]
     [TestCase("Robe of the Archmagi", "Warlock", 1, null)]
     [TestCase("Robe of the Archmagi", "Wizard", 1, null)]
