@@ -12,6 +12,7 @@ public class MagicItemTests
         new("Armor +3", "Armor (light, medium or heavy)", "Legendary", "-"),
         new("Armor of Vulnerability", "Armor (plate)", "Rare", "Required"),
         new("Bag of Holding", "Wondrous item", "Uncommon", "-"),
+        new("Belt of Dwarvenkind", "Wondrous item", "Rare", "Required"),
         new("Belt of Hill Giant Strength", "Wondrous item", "Rare", "Required"),
         new("Belt of Stone Giant Strength", "Wondrous item", "Very rare", "Required"),
         new("Belt of Frost Giant Strength", "Wondrous item", "Very rare", "Required"),
@@ -22,14 +23,21 @@ public class MagicItemTests
         new("Boots of Striding and Springing", "Wondrous item", "Uncommon", "Required"),
         new("Bracers of Defense", "Wondrous item", "Rare", "Required"),
         new("Cloak of Protection", "Wondrous item", "Uncommon", "Required"),
+        new("Deck of Many Things Star", "Wondrous item", "Legendary", "-"),
         new("Defender", "Weapon (any sword)", "Legendary", "Required"),
         new("Flame Tongue", "Weapon (any sword)", "Rare", "Required"),
         new("Gauntlets of Ogre Power", "Wondrous item", "Uncommon", "Required"),
         new("Goggles of Night", "Wondrous item", "Uncommon", "-"),
         new("Headband of Intellect", "Wondrous item", "Uncommon", "Required"),
         new("Holy Avenger", "Weapon (any sword)", "Legendary", "By a paladin"),
+        new("Ioun Stone of Agility", "Wondrous item", "Very rare", "Required"),
+        new("Ioun Stone of Fortitude", "Wondrous item", "Very rare", "Required"),
+        new("Ioun Stone of Insight", "Wondrous item", "Very rare", "Required"),
+        new("Ioun Stone of Intellect", "Wondrous item", "Very rare", "Required"),
+        new("Ioun Stone of Leadership", "Wondrous item", "Very rare", "Required"),
         new("Ioun Stone of Mastery", "Wondrous item", "Legendary", "Required"),
         new("Ioun Stone of Protection", "Wondrous item", "Rare", "Required"),
+        new("Ioun Stone of Strength", "Wondrous item", "Very rare", "Required"),
         new("Manual of Bodily Health", "Wondrous item", "Very rare", "-"),
         new("Manual of Gainful Exercise", "Wondrous item", "Very rare", "-"),
         new("Mithral Armor", "Armor (medium or heavy, but not hide)", "Uncommon", "-"),
@@ -123,6 +131,37 @@ public class MagicItemTests
             .WithMessage("'Ring of Protection' is already on the character, and it does not stack.");
     }
 
+    // Constitution 2 more, up to 20. Who is no dwarf also gets what a dwarf has: darkvision, Dwarvish, and the resilience to poison.
+    [Test]
+    public void BeltOfDwarvenkindOnAHuman()
+    {
+        var human = Plain().With(_rules, "Human");
+        human.Set("Constitution", 19);
+
+        human.With(_rules, "Belt of Dwarvenkind");
+
+        human.Sheet["Constitution"].Should().Be(20);
+        human.Sheet["Darkvision"].Should().Be(60);
+        human.FeatureNames().Should().Contain(["Belt of Dwarvenkind", "Dwarven Resilience", "Dwarvish"]);
+        human.FailedChecks().Should().BeEmpty();
+    }
+
+    // A dwarf has the extras already: the sheet lists its resilience to poison once, as its race gives it.
+    [Test]
+    public void BeltOfDwarvenkindOnADwarf()
+    {
+        var dwarf = Plain().With(_rules, "Dwarf");
+        dwarf.Set("Constitution", 16);
+
+        dwarf.With(_rules, "Belt of Dwarvenkind");
+
+        dwarf.Sheet["Constitution"].Should().Be(20, "16, 2 from the race and 2 from the belt");
+        dwarf.Sheet["Darkvision"].Should().Be(60);
+        dwarf.Sheet.Features.Where(feature => feature.Name == "Dwarven Resilience").Select(feature => feature.Source)
+            .Should().Equal("Dwarf");
+        dwarf.FeatureNames().Should().ContainSingle(name => name == "Dwarvish");
+    }
+
     // The score of the giant, unless the character's is higher. Above 20 the highest Strength is raised too,
     // so the check of the base rules holds.
     [TestCase("Belt of Hill Giant Strength", 21)]
@@ -189,6 +228,55 @@ public class MagicItemTests
         character.Sheet[score].Should().Be(24);
         character.Sheet[$"{score}Maximum"].Should().Be(24);
         character.FailedChecks().Should().BeEmpty();
+    }
+
+    // The Star of the deck raises a score the player picks by 2, past 20 but not past 24, and the highest it can go with it.
+    [TestCase(19, 21, 22)]
+    [TestCase(20, 22, 22)]
+    public void StarRaisesAScoreOfThePlayersChoice(int strength, int raised, int maximum)
+    {
+        var character = Plain().With(_rules, "Deck of Many Things Star");
+        character.Set("Strength", strength);
+
+        character.Choose(character.ChoiceNamed("Score"), _rules.Layer("Star on Strength"));
+
+        character.Sheet["Strength"].Should().Be(raised);
+        character.Sheet["StrengthMaximum"].Should().Be(maximum);
+        character.FailedChecks().Should().BeEmpty();
+    }
+
+    // Primal Champion gives 23 or 24: the Star adds what fits under 24.
+    [TestCase(19, 24)]
+    [TestCase(20, 24)]
+    public void StarOnABarbarianOf20(int strength, int raised)
+    {
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 20).With(_rules, "Deck of Many Things Star");
+        barbarian.Set("Strength", strength);
+
+        barbarian.Choose(barbarian.ChoiceNamed("Score"), _rules.Layer("Star on Strength"));
+
+        barbarian.Sheet["Strength"].Should().Be(raised);
+        barbarian.Sheet["StrengthMaximum"].Should().Be(24);
+        barbarian.FailedChecks().Should().BeEmpty();
+    }
+
+    // A card drawn goes back to the deck, so the Star can come up again. Each draw asks for its score, the same one or another.
+    [Test]
+    public void StarDrawnTwice()
+    {
+        var character = Plain().With(_rules, "Deck of Many Things Star").With(_rules, "Deck of Many Things Star");
+        character.Set("Strength", 20);
+        var draws = character.Choices.Where(choice => choice.Name == "Score").ToList();
+
+        character.Choose(draws[0], _rules.Layer("Star on Strength"));
+        character.Choose(draws[1], _rules.Layer("Star on Dexterity"));
+        (character.Sheet["Strength"], character.Sheet["Dexterity"]).Should().Be((22, 12));
+
+        character.Choose(draws[1], _rules.Layer("Star on Strength"));
+        (character.Sheet["Strength"], character.Sheet["Dexterity"]).Should().Be((24, 10));
+        character.Sheet["StrengthMaximum"].Should().Be(24);
+        character.FailedChecks().Should().BeEmpty();
+        character.OpenChoices.Where(choice => choice.Name == "Score").Should().BeEmpty();
     }
 
     // Chain mail 16, Defense 1, the ring 1 and the cloak 1; each saving throw takes the ring's 1 and the cloak's 1.
@@ -270,6 +358,40 @@ public class MagicItemTests
         character.Sheet["AC"].Should().Be(11);
     }
 
+    // A stone of a score adds 2 to it, but not past 20.
+    [TestCase("Ioun Stone of Agility", "Dexterity")]
+    [TestCase("Ioun Stone of Fortitude", "Constitution")]
+    [TestCase("Ioun Stone of Insight", "Wisdom")]
+    [TestCase("Ioun Stone of Intellect", "Intelligence")]
+    [TestCase("Ioun Stone of Leadership", "Charisma")]
+    [TestCase("Ioun Stone of Strength", "Strength")]
+    public void IounStoneRaisesAScoreBy2UpTo20(string stone, string score)
+    {
+        var low = Plain().With(_rules, stone);
+        low.Set(score, 16);
+        low.Sheet[score].Should().Be(18);
+
+        var high = Plain().With(_rules, stone);
+        high.Set(score, 19);
+        high.Sheet[score].Should().Be(20);
+        high.Sheet.Explain(score).Select(step => (step.Source, step.Operation, step.Amount, step.UpTo)).Last()
+            .Should().Be((stone, Operation.Add, 2, 20));
+        high.FailedChecks().Should().BeEmpty();
+    }
+
+    // Primal Champion takes Strength past 20: the stone adds nothing to it, and takes nothing away.
+    [Test]
+    public void IounStoneOfStrengthLeavesABarbarianOf20As24()
+    {
+        var barbarian = TestCharacters.Dnd5e("Barbarian", 20);
+        barbarian.Set("Strength", 20);
+
+        barbarian.With(_rules, "Ioun Stone of Strength");
+
+        barbarian.Sheet["Strength"].Should().Be(24);
+        barbarian.FailedChecks().Should().BeEmpty();
+    }
+
     // Walking speed 30, unless it is faster already, and heavy armor does not slow the wearer.
     [TestCase("Halfling", null, 30)]
     [TestCase("Human", "Chain Mail", 30)]
@@ -318,6 +440,15 @@ public class MagicItemTests
 
         character.Sheet["Darkvision"].Should().Be(darkvision);
         character.DescriptionOf("Goggles of Night").Should().Be($"You have darkvision out to {darkvision} feet.");
+    }
+
+    // A belt of dwarvenkind gives a human darkvision, and the goggles add 60 feet to it.
+    [Test]
+    public void GogglesOfNightWithABeltOfDwarvenkind()
+    {
+        var human = Plain().With(_rules, "Human").With(_rules, "Belt of Dwarvenkind").With(_rules, "Goggles of Night");
+
+        human.Sheet["Darkvision"].Should().Be(120);
     }
 
     // The robe and the wand add to the spells of every class that casts, from the level where it casts.

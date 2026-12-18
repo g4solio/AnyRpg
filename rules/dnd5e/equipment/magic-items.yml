@@ -173,6 +173,29 @@ features:
   Bag of Holding: Taking an item out of the bag takes an action. Overloaded, pierced or torn, it bursts, and what it held is scattered in the Astral Plane. Turned inside out, it spills what it holds unharmed, and works again once turned back. A breathing creature inside has air for 10 minutes divided by the number of creatures, 1 minute at least.
   Astral Gate: Put inside another extradimensional space, like a portable hole, both items are destroyed and a one-way gate to a random place in the Astral Plane opens there. It pulls in every creature within 10 feet, then closes for good.
 ---
+# Who is no dwarf gets what a dwarf has from its race: darkvision 60 feet, Dwarvish, and the resilience to poison.
+# The darkvision and the language change nothing for a dwarf, so only the resilience waits for the flag.
+name: Belt of Dwarvenkind
+about:
+  Type: Wondrous item
+  Rarity: Rare
+  Attunement: Required
+brings: [Attunement, Dwarvish Language]
+sheet:
+  Constitution: { add: 2, up_to: 20 }
+  Darkvision: { at_least: 60 }
+  # 1 for a dwarf: the part below raises it.
+  Dwarven: 0
+with:
+  Dwarf:
+    sheet:
+      Dwarven: { at_least: 1 }
+features:
+  Belt of Dwarvenkind: You have advantage on Charisma (Persuasion) checks to deal with dwarves. While you are attuned to the belt, each dawn you have a 50 percent chance to grow a full beard, if you can grow one, or a visibly thicker one.
+  Dwarven Resilience:
+    text: You have advantage on saving throws against poison, and resistance to poison damage.
+    if: Dwarven == 0
+---
 # The belts and the potions of giant strength set Strength to the score of their giant, unless it is higher already.
 # That score is above 20, the highest the base rules allow, so they raise the highest too.
 name: Belt of Hill Giant Strength
@@ -291,6 +314,61 @@ sheet:
   WisdomSave: { add: 1 }
   CharismaSave: { add: 1 }
 ---
+# Of the cards of the deck of many things, only the Star is written. Like a manual, it is a layer for good once it is drawn.
+# A card drawn goes back to the deck, so it stacks: each draw asks for its own score, the same one or another.
+name: Deck of Many Things Star
+stacks: true
+about:
+  Type: Wondrous item
+  Rarity: Legendary
+choose:
+  Score:
+    pick: 1
+    from: Star Score
+---
+# The score the Star raises can go past 20, up to 24: its highest goes up with it.
+name: Star on Strength
+groups: Star Score
+stacks: true
+sheet:
+  Strength: { add: 2, up_to: 24 }
+  StrengthMaximum: { add: 2, up_to: 24 }
+---
+name: Star on Dexterity
+groups: Star Score
+stacks: true
+sheet:
+  Dexterity: { add: 2, up_to: 24 }
+  DexterityMaximum: { add: 2, up_to: 24 }
+---
+name: Star on Constitution
+groups: Star Score
+stacks: true
+sheet:
+  Constitution: { add: 2, up_to: 24 }
+  ConstitutionMaximum: { add: 2, up_to: 24 }
+---
+name: Star on Intelligence
+groups: Star Score
+stacks: true
+sheet:
+  Intelligence: { add: 2, up_to: 24 }
+  IntelligenceMaximum: { add: 2, up_to: 24 }
+---
+name: Star on Wisdom
+groups: Star Score
+stacks: true
+sheet:
+  Wisdom: { add: 2, up_to: 24 }
+  WisdomMaximum: { add: 2, up_to: 24 }
+---
+name: Star on Charisma
+groups: Star Score
+stacks: true
+sheet:
+  Charisma: { add: 2, up_to: 24 }
+  CharismaMaximum: { add: 2, up_to: 24 }
+---
 # The wielder moves some of the sword's +3 to its AC each turn: how much, the player types in as DefenderToAC.
 name: Defender
 about:
@@ -338,8 +416,9 @@ brings: Attunement
 sheet:
   Strength: { at_least: 19 }
 ---
-# Who sees in the dark already sees 60 feet farther. Each race that does sees 60 feet, and raises Darkvision
-# with at_least, which comes after every add: an add of 60 would be lost under it, so each part says the sum.
+# Who sees in the dark already sees 60 feet farther. Each race that does sees 60 feet, and so does who wears
+# a belt of dwarvenkind. They raise Darkvision with at_least, which comes after every add: an add of 60
+# would be lost under it, so each part says the sum.
 name: Goggles of Night
 about:
   Type: Wondrous item
@@ -363,6 +442,9 @@ with:
     sheet:
       Darkvision: { at_least: 120 }
   Tiefling:
+    sheet:
+      Darkvision: { at_least: 120 }
+  Belt of Dwarvenkind:
     sheet:
       Darkvision: { at_least: 120 }
 features:
@@ -398,7 +480,62 @@ with:
       Holy Aura: While you hold the drawn sword, you and every creature friendly to you within {if(PaladinLevel >= 17, 30, 10)} feet have advantage on saving throws against spells and other magical effects.
 ---
 # An ioun stone orbits the head of who tossed it up, and works while it does.
-# The stones that raise a score by 2, to a maximum of 20, are not here: see README.md, "Not modelled yet".
+# A stone of a score adds 2 to it, but not past 20: a score that is higher already stays as it is.
+name: Ioun Stone of Agility
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Dexterity: { add: 2, up_to: 20 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Fortitude
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Constitution: { add: 2, up_to: 20 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Insight
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Wisdom: { add: 2, up_to: 20 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Intellect
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Intelligence: { add: 2, up_to: 20 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Leadership
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Charisma: { add: 2, up_to: 20 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
 name: Ioun Stone of Mastery
 about:
   Type: Wondrous item
@@ -419,6 +556,17 @@ about:
 brings: Attunement
 sheet:
   AC: { add: 1 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Strength
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Strength: { add: 2, up_to: 20 }
 features:
   Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
 ---
