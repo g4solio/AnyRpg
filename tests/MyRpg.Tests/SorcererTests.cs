@@ -208,12 +208,15 @@ public class SorcererTests
         sorcerer.DescriptionOf("Dragon Wings").Should().Contain("a flying speed equal to your speed, 30 feet,");
     }
 
-    // The SRD asks for a Wisdom saving throw against the aura, and names no DC.
+    // The SRD asks for a Wisdom saving throw against the aura, and names no DC. The owner's ruling: the spell save DC.
     [Test]
-    public void DraconicPresenceNamesNoDC()
+    public void DraconicPresenceUsesTheSpellSaveDC()
     {
-        DraconicSorcerer(18).DescriptionOf("Draconic Presence").Should().Contain("makes a Wisdom saving throw, or is charmed")
-            .And.NotContain("DC");
+        var sorcerer = DraconicSorcerer(18);
+        sorcerer.Set("Charisma", 18);
+
+        sorcerer.DescriptionOf("Draconic Presence").Should().Contain("makes a DC 18 Wisdom saving throw, or is charmed",
+            "8 + 6 proficiency + 4 Charisma");
     }
 
     private static Character DraconicSorcerer(int level)

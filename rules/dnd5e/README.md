@@ -68,6 +68,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   with Druid 3, 5, 7 and 9, two of each spell level from 2nd to 5th, which the druid always has prepared.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
+  The SRD names no DC for the saving throw against Draconic Presence: its text gives the sorcerer's spell save DC, a house ruling of this rulebook.
 - `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
   Its proficiencies are those of Paladin 1, which a paladin taken as a later class has too; only the first class adds heavy armor.
 - `classes/oath-of-devotion.yml`: the Paladin's sacred oath. It is in the group `Sacred Oath`, and its parts join with Paladin 3, 5, 7, 9, 13, 15, 17 and 20.

@@ -30,9 +30,9 @@ with:
       Dragon Wings: As a bonus action you sprout dragon wings, which give you a flying speed equal to your speed, {Speed} feet, until you dismiss them as a bonus action. They do not come out under armor that was not made for them, and can tear clothing that was not.
 
   Sorcerer 18:
-    # The SRD names no DC for the saving throw, so the text gives none.
+    # The SRD names no DC for the saving throw. The spell save DC is the owner's house ruling.
     features:
-      Draconic Presence: As an action, you spend 5 sorcery points to spread awe or fear 60 feet around you for 1 minute, or until you lose concentration. Each hostile creature that starts its turn there makes a Wisdom saving throw, or is charmed for awe, or frightened for fear, until the aura ends. One that succeeds is immune to the aura for 24 hours.
+      Draconic Presence: As an action, you spend 5 sorcery points to spread awe or fear 60 feet around you for 1 minute, or until you lose concentration. Each hostile creature that starts its turn there makes a DC {SorcererSpellSaveDC} Wisdom saving throw, or is charmed for awe, or frightened for fear, until the aura ends. One that succeeds is immune to the aura for 24 hours.
 ---
 # The ten dragons a sorcerer can descend from, as layers the choice of the bloodline offers.
 name: Black Dragon Ancestor
