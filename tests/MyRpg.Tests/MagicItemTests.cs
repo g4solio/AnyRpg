@@ -613,9 +613,9 @@ public class MagicItemTests
     [TestCase("Wand of the War Mage +3", NoSpellcaster)]
     public void ThiefOf13AttunesToAnItemForAnotherClass(string item, string failedCheck)
     {
-        Thief(12).With(_rules, item).FailedChecks().Should().Equal($"{item}: {failedCheck}");
+        TestCharacters.Thief(12).With(_rules, item).FailedChecks().Should().Equal($"{item}: {failedCheck}");
 
-        Thief(13).With(_rules, item).FailedChecks().Should().BeEmpty();
+        TestCharacters.Thief(13).With(_rules, item).FailedChecks().Should().BeEmpty();
     }
 
     // The high elf casts its cantrip with a DC and an attack bonus of its own, and what the items add counts for them too.
@@ -722,13 +722,6 @@ public class MagicItemTests
         foreach (var score in TestCharacters.Abilities)
             character.Set(score, 10);
         return character;
-    }
-
-    private Character Thief(int level)
-    {
-        var rogue = TestCharacters.Dnd5e("Rogue", level);
-        rogue.Choose(rogue.ChoiceNamed("Roguish Archetype"), _rules.Layer("Thief"));
-        return rogue;
     }
 
     private Character Wizard()

@@ -144,10 +144,7 @@ public class MagicWeaponTests
     [Test]
     public void HolyAvengerOnAThief()
     {
-        var thief = TestCharacters.Dnd5e("Rogue", 17);
-        thief.Choose(thief.ChoiceNamed("Roguish Archetype"), _rules.Layer("Thief"));
-
-        thief.With(_rules, "Holy Avenger");
+        var thief = TestCharacters.Thief(17).With(_rules, "Holy Avenger");
 
         thief.FailedChecks().Should().BeEmpty();
         thief.DescriptionOf("Holy Aura").Should().Contain("within 10 feet");

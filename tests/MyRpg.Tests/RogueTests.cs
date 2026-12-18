@@ -227,10 +227,10 @@ public class RogueTests
         rules.Options(rogue.ChoiceNamed("Roguish Archetype")).Select(option => option.Name).Should().Equal("Thief");
         rogue.FeatureNames().Should().NotContain("Fast Hands", "no archetype is picked");
 
-        Thief(3).FeatureNames().Should().Contain(["Fast Hands", "Second-Story Work"]).And.NotContain("Supreme Sneak");
-        Thief(9).FeatureNames().Should().Contain("Supreme Sneak").And.NotContain("Use Magic Device");
-        Thief(13).FeatureNames().Should().Contain("Use Magic Device").And.NotContain("Thief's Reflexes");
-        Thief(17).FeatureNames().Should().Contain("Thief's Reflexes");
+        TestCharacters.Thief(3).FeatureNames().Should().Contain(["Fast Hands", "Second-Story Work"]).And.NotContain("Supreme Sneak");
+        TestCharacters.Thief(9).FeatureNames().Should().Contain("Supreme Sneak").And.NotContain("Use Magic Device");
+        TestCharacters.Thief(13).FeatureNames().Should().Contain("Use Magic Device").And.NotContain("Thief's Reflexes");
+        TestCharacters.Thief(17).FeatureNames().Should().Contain("Thief's Reflexes");
     }
 
     // Second-Story Work: the thief climbs at its full speed, and its running jumps, long and high, go as many feet farther
@@ -243,7 +243,7 @@ public class RogueTests
         rogue.Set("Dexterity", 15);
         rogue.Sheet["ClimbSpeed"].Should().Be(15, "half the speed, as anybody climbs");
 
-        var thief = Thief(3).With(TestRulebook.Dnd5e(), "Human");
+        var thief = TestCharacters.Thief(3).With(TestRulebook.Dnd5e(), "Human");
         thief.Set("Strength", 11);
         thief.Set("Dexterity", 15);
 
@@ -252,13 +252,6 @@ public class RogueTests
         thief.Sheet["HighJump"].Should().Be(7, "3 + 1 Strength + 3 Dexterity");
         thief.DescriptionOf("Second-Story Work").Should().Be(
             "Climbing costs you no extra movement: you climb at 30 feet. Your running long jump covers 15 feet, your running high jump 7.");
-    }
-
-    private static Character Thief(int level)
-    {
-        var rogue = Rogue(level);
-        rogue.Choose(rogue.ChoiceNamed("Roguish Archetype"), TestRulebook.Dnd5e().Layer("Thief"));
-        return rogue;
     }
 
     private static Character Rogue(int level) => TestCharacters.Dnd5e("Rogue", level);
