@@ -492,14 +492,14 @@ choose:
     from: [Greatsword, Longsword, Rapier, Scimitar, Shortsword]
 sheet:
   # How far the aura reaches, in feet: 30 for a paladin of level 17.
-  HolyAura: 10
+  HolyAuraRange: 10
 with:
   Paladin 17:
     sheet:
-      HolyAura: { at_least: 30 }
+      HolyAuraRange: { at_least: 30 }
 features:
   Holy Avenger: +3 to attack and damage rolls with this sword. A fiend or an undead it hits takes 2d10 radiant damage more.
-  Holy Aura: While you hold the drawn sword, you and every creature friendly to you within {HolyAura} feet have advantage on saving throws against spells and other magical effects.
+  Holy Aura: While you hold the drawn sword, you and every creature friendly to you within {HolyAuraRange} feet have advantage on saving throws against spells and other magical effects.
 ---
 # An ioun stone orbits the head of who tossed it up, and works while it does.
 # A stone of a score adds 2 to it, but not past 20: a score that is higher already stays as it is.

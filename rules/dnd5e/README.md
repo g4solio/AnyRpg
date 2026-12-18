@@ -407,7 +407,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
 - What the magic items count, read and add: `Attunements` counts the items the character is attuned to.
   `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts, of the cantrip of a high elf, and of the hellish rebuke of a tiefling.
-  `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. `HolyAura` is how far the aura of a holy avenger reaches, in feet. `Dwarven` is 1 for a dwarf who wears a belt of dwarvenkind,
+  `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. `HolyAuraRange` is how far the aura of a holy avenger reaches, in feet. `Dwarven` is 1 for a dwarf who wears a belt of dwarvenkind,
   whose resilience to poison is for who is no dwarf. Only a character with such an item has these values.
   `AbilityCheckBonus`, which every character has, is what the items add to every ability check without a value of its own: the line of each tool and vehicle, Stonecunning and Artificer's Lore read it.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
