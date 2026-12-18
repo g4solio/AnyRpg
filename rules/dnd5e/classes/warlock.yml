@@ -79,7 +79,8 @@ levels:
       WarlockInvocations: { at_least: 2 }
     choose:
       # As many as the table gives: the choice opens again at each level that raises the number.
-      # It offers the invocations without a prerequisite. Each level, pact boon or cantrip that meets one adds those it allows.
+      # It offers the invocations without a prerequisite. Each warlock level or pact boon that meets one adds those it allows,
+      # and Eldritch Blast Invocations those that need the cantrip.
       Eldritch Invocations:
         pick: WarlockInvocations
         from: Eldritch Invocation
@@ -379,8 +380,8 @@ with:
       Eldritch Invocation: [Agonizing Blast, Eldritch Spear, Repelling Blast]
 ---
 # The 32 eldritch invocations, as layers the Warlock's choice offers from level 2.
-# The 11 without a prerequisite are in the group Eldritch Invocation. The others are added to it by what meets
-# their prerequisite: a warlock level, a pact boon or the cantrip eldritch blast. Each still requires it,
+# The 11 without a prerequisite are in the group Eldritch Invocation. The others join it once the warlock meets their prerequisite:
+# the warlock level or the pact boon adds them, and Eldritch Blast Invocations those that need the cantrip. Each still requires it,
 # so one picked before its prerequisite was lost is listed with the failed checks, and its choice is open again.
 # An invocation that casts a spell names it in words: the layer of the spell would keep a class from picking it.
 name: Agonizing Blast
