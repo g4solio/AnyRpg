@@ -196,10 +196,10 @@ public class Character
     private static List<Choice> ChoicesIn(IReadOnlyList<Layer> stack)
     {
         var copies = new Dictionary<string, int>();
-        return stack.SelectMany(layer => Asked(layer, CopyOf(layer, copies))).ToList();
+        return stack.SelectMany(layer => ChoicesOf(layer, CopyOf(layer, copies))).ToList();
     }
 
-    private static IEnumerable<Choice> Asked(Layer layer, int copy) => layer.Choices.Select(choice => choice with { Copy = copy });
+    private static IEnumerable<Choice> ChoicesOf(Layer layer, int copy) => layer.Choices.Select(choice => choice with { Copy = copy });
 
     // Which copy of a layer that stacks this is, as the layers are counted in the order of the stack.
     // ponytail: a layer that does not stack is copy 0 even when it is on the character twice, and both copies
@@ -385,7 +385,7 @@ public class Character
     // and not at all when the character had it. So this is asked in the order of the stack, once for each layer.
     private IEnumerable<Layer> ComingWith(Layer layer, int copy, HashSet<string> had) =>
         layer.Brings.Where(brought => brought.Stacks || had.Add(brought.Name))
-            .Concat(Asked(layer, copy).SelectMany(Picks))
+            .Concat(ChoicesOf(layer, copy).SelectMany(Picks))
             .Select(next => next with { CameWith = layer.Source });
 
     // A layer already looked at is not followed again: many layers can bring the same one.
@@ -396,7 +396,7 @@ public class Character
             && layer.Brings.Concat(PicksOfEveryCopy(layer)).Any(next => LeadsTo(next, name, seen)));
 
     private IEnumerable<Layer> PicksOfEveryCopy(Layer layer) =>
-        _picks.Where(answer => answer.Key.Source == layer.Name && layer.Choices.Any(choice => choice.Name == answer.Key.Name))
+        _picks.Where(answer => layer.Choices.Any(choice => (choice.Source, choice.Name) == (answer.Key.Source, answer.Key.Name)))
             .SelectMany(answer => answer.Value);
 
     // Add and Choose stop a second copy of a layer that does not stack, but answers are kept for a layer
