@@ -47,8 +47,9 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 |---|---|---|
 | [`name`](#a-layer) | a layer | The name of the layer. |
 | [`sheet`](#values) | a layer, a level, a part | What the layer does to the values of the sheet. |
-| [`add`, `at_least`, `at_most`](#operations) | a line of `sheet` | What to do to the value. |
+| [`add`, `at_least`, `at_most`, `times`](#operations) | a line of `sheet` | What to do to the value. |
 | [`up_to`](#adding-up-to-a-cap) | a line of `sheet` with `add` | The cap the add stops at. |
+| [`round`](#multiplying-a-value) | a line of `sheet` with `times` | Whether the value is rounded `up` or `down` at the end. |
 | [`if`](#conditions) | a line of `sheet`, a feature | When the line counts, or when the character has the feature. |
 | [`features`](#features) | a layer, a level, a part | What the character can do, in words. The words can hold formulas in `{ }`. |
 | [`text`](#a-feature-that-holds-only-at-times) | the long form of a feature | What the feature says. |
@@ -228,6 +229,7 @@ A line of `sheet` has exactly one operation. Each one has three spellings: in a 
 | `add` | `add` | `Operation.Add` | Adds the amount. |
 | `at_least` | `at least` | `Operation.AtLeast` | Raises the value to the amount, if it is lower. |
 | `at_most` | `at most` | `Operation.AtMost` | Lowers the value to the amount, if it is higher. |
+| `times` | `times` | `Operation.Times` | Multiplies the value by the amount. See [Multiplying a value](#multiplying-a-value). |
 
 ```yaml
 name: Belt of Giant Strength
@@ -239,7 +241,8 @@ sheet:
   CriticalOn: { at_most: 19 }
 ```
 
-The operations are applied in the order of the table, whatever the order of the layers: first `add`, then `at_least`, then `at_most`.
+The operations are applied in the order of the table, whatever the order of the layers:
+first `add`, then `at_least`, then `at_most`, then `times`.
 An `add` with a [cap](#adding-up-to-a-cap) comes after every other `add`.
 Every value starts from 0 before its first step, so a value that only `at_least` gives is never below 0.
 
@@ -285,6 +288,39 @@ sheet:
 - The cap is a formula, like the amount: `up_to: GritMaximum` follows the sheet.
 - `up_to` goes only with `add`.
 - The steps show the cap: `Lucky Charm  add 1 up to 5`. In C# it is `UpTo`, on the `Change` and on the `Step`.
+
+### Multiplying a value
+
+`times` multiplies the value by the amount, after every other step. A tailwind doubles a courier's pace, and a lame horse halves it:
+
+```yaml
+name: Tailwind
+sheet:
+  Pace: { times: 2 }
+---
+name: Lame Horse
+sheet:
+  Pace: { times: 0.5, round: down }
+```
+
+```
+  Pace   3 --at most 2--> 2 --times 2--> 4             the Pack Mule, then the wind
+  Pace   3 --times 0.5--> 1.5 --round down--> 1        the lame horse
+```
+
+`round` says how the value is rounded once it is multiplied: `up` or `down`.
+Without it the engine does not round: a pace of 3 halved is 1.5.
+
+**Fine print**
+- `times` comes after `at_most`, whatever the order of the layers. So a value held at 0 stays 0,
+  and a value that `at_least` raises is multiplied too.
+- Two `times` on one value multiply each other, and their product does not depend on their order.
+- The value is rounded once, after every `times`: a pace of 3 halved and doubled is 3, not 2.
+- Two lines that round one value apart, one `up` and one `down`, are a mistake when the sheet is worked out.
+  A line without `round` has no say.
+- `round` goes only with `times`. Round any other amount in its formula, with `floor` or `ceiling`.
+- The steps show the rounding on its line: `Lame Horse  times 0.5 round down`.
+  In C# it is `Round`, a `Rounding`, on the `Change` and on the `Step`.
 
 ## Conditions
 
@@ -1110,16 +1146,18 @@ the choices of a character are looked at, or a character file is read.
 
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with ad for add in Constitution of rules/dnd5e/races/dwarf.yml -->
 When the rules are read, a mistake names the file, from the rulebook folder with a `/` between folders on every machine,
-and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, if.`
+and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.`
 
 | The problem | What the message says after the line |
 |---|---|
-| A key that does not belong there | `unknown key 'ad'; expected one of: add, up_to, at_least, at_most, if.` |
-| A formula with a comma inside `{ }`: write the line in its [long form](#operations) | `unknown key '2)'; expected one of: add, up_to, at_least, at_most, if.` |
+| A key that does not belong there | `unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.` |
+| A formula with a comma inside `{ }`: write the line in its [long form](#operations) | `unknown key '2)'; expected one of: add, up_to, at_least, at_most, times, round, if.` |
 | A character file in the rulebook folder: move it out | `this is a character file, not a rule file: keep it out of the rulebook folder.` |
 | A key that is missing | `'name' is missing.` |
-| A line of `sheet` with no operation, or two | `expected exactly one of: add, at_least, at_most.` |
+| A line of `sheet` with no operation, or two | `expected exactly one of: add, at_least, at_most, times.` |
 | `up_to` next to an operation that is not `add` | `'up_to' goes only with 'add'.` |
+| `round` next to an operation that is not `times` | `'round' goes only with 'times'.` |
+| `round` that is not `up` or `down` | `expected up or down here.` |
 | A formula that cannot be read | `'10 +' is not a valid formula.` |
 | A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
@@ -1177,6 +1215,7 @@ When a sheet is worked out:
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
 | A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
 | A rule gives a cap that is not a number | `Cracked Charm (Grit: add 1 up_to Sqrt(-1)) gives 'Grit' a cap that is not a number.` |
+| Two lines round one value apart, one `up` and one `down` | `Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way.` |
 | The sheet does not stop changing (see [Rules read each other](#rules-read-each-other)) | `The sheet did not settle after 20 passes. Still changing: Stamina. A rule probably adds back a value it reads.` |
 | A formula that can be read but not worked out, like one that puts a text where a number belongs | `base.yml, line 12: 'Level + 'one'' cannot be worked out: The input string 'one' was not in a correct format.` |
 

@@ -14,6 +14,9 @@ public record FormulaRule(string Value, Operation Operation, Formula Amount, For
     /// <summary>The cap of an add, as the line writes it after <c>up_to</c>: see <see cref="Change.UpTo"/>.</summary>
     public Formula? UpTo { get; init; }
 
+    /// <summary>How the value is rounded, as the line writes it after <c>round</c>: see <see cref="Change.Round"/>.</summary>
+    public Rounding? Round { get; init; }
+
     public IEnumerable<Change> Apply(SheetReader sheet)
     {
         if (Reached != null && !Reached(sheet))
@@ -22,7 +25,7 @@ public record FormulaRule(string Value, Operation Operation, Formula Amount, For
         if (Condition != null && !Condition.IsTrue(sheet))
             return [];
 
-        return [new Change(Value, Operation, Amount.Number(sheet)) { UpTo = UpTo?.Number(sheet) }];
+        return [new Change(Value, Operation, Amount.Number(sheet)) { UpTo = UpTo?.Number(sheet), Round = Round }];
     }
 
     public override string ToString()
@@ -31,6 +34,9 @@ public record FormulaRule(string Value, Operation Operation, Formula Amount, For
 
         if (UpTo != null)
             rule += $" {Keywords.UpTo} {UpTo}";
+
+        if (Round is { } round)
+            rule += $" {Keywords.Round} {Keywords.Of(round)}";
 
         return Condition == null ? rule : $"{rule} {Keywords.Condition} {Condition}";
     }

@@ -108,7 +108,7 @@ public class UpToTests
     }
 
     [TestCase("{ at_least: 2, up_to: 5 }", "rules, line 7: 'up_to' goes only with 'add'.")]
-    [TestCase("{ up_to: 5 }", "rules, line 7: expected exactly one of: add, at_least, at_most.")]
+    [TestCase("{ up_to: 5 }", "rules, line 7: expected exactly one of: add, at_least, at_most, times.")]
     public void UpToGoesOnlyWithAdd(string line, string problem)
     {
         var parsing = () => Rulebook.Parse($"""

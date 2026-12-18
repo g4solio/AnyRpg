@@ -8,4 +8,7 @@ public record Change(string Value, Operation Operation, double Amount)
     /// Without it nothing caps the add. See <see cref="Operation"/>.
     /// </summary>
     public double? UpTo { get; init; }
+
+    /// <summary>How the value is rounded, once every step is applied: see <see cref="Rounding"/>.</summary>
+    public Rounding? Round { get; init; }
 }

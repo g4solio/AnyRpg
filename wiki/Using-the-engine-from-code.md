@@ -245,9 +245,11 @@ Fighter 1: Defense Fighting Style: Add 1
 
 - A value is a `double`, and so is the `Amount` of a step. Print them with `CultureInfo.InvariantCulture`, as `myrpg` does,
   so that 1.5 is `1.5` on every machine.
-- `Operation.Add`, `AtLeast` and `AtMost` are `add`, `at_least` and `at_most` in a rule file:
+- `Operation.Add`, `AtLeast`, `AtMost` and `Times` are `add`, `at_least`, `at_most` and `times` in a rule file:
   see [Operations](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#operations).
-  The `UpTo` of a step is the cap of an add, its [`up_to`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap), and null for any other step.
+  The `UpTo` of a step is the cap of an add, its [`up_to`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap),
+  and its `Round` says how a `times` [rounds](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#multiplying-a-value) the value.
+  Both are null on a step that has none.
 - The `Source` of a step of a picked or brought layer names the layer it came with too: `Fighter 1: Defense Fighting Style`.
   The `Source` of a feature or of a check is the layer alone, as `sheet.About` names it.
   A number typed in has the `Source` `Player`, which is `Character.Player`.

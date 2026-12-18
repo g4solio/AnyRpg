@@ -131,11 +131,18 @@ public static class Program
         step.Reads.Count == 0 ? "" : $"reads {string.Join(", ", step.Reads)}",
     ];
 
-    // "add 2", "add 2 up to 20", "at least 21".
+    // "add 2", "add 2 up to 20", "at least 21", "times 0.5 round down".
     private static string What(Step step)
     {
         var what = $"{Words(step.Operation)} {Text(step.Amount)}";
-        return step.UpTo is { } cap ? $"{what} up to {Text(cap)}" : what;
+
+        if (step.UpTo is { } cap)
+            what += $" up to {Text(cap)}";
+
+        if (step.Round is { } round)
+            what += $" round {(round == Rounding.Down ? "down" : "up")}";
+
+        return what;
     }
 
     private static string Words(Operation operation) => operation switch
@@ -143,6 +150,7 @@ public static class Program
         Operation.Add => "add",
         Operation.AtLeast => "at least",
         Operation.AtMost => "at most",
+        Operation.Times => "times",
         _ => operation.ToString(),
     };
 

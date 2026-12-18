@@ -412,12 +412,25 @@ internal class RuleFile : YamlFile
         var operation = Keywords.Operations[Text(written)];
         var condition = options.Children.TryGetValue(Keywords.Condition, out var formula) ? Formula(formula) : null;
         var cap = options.Children.TryGetValue(Keywords.UpTo, out var upTo) ? upTo : null;
+        var round = options.Children.TryGetValue(Keywords.Round, out var way) ? way : null;
 
         if (cap != null && operation != Operation.Add)
             throw Problem(cap, $"'{Keywords.UpTo}' goes only with '{Keywords.Add}'.");
 
-        return new FormulaRule(value, operation, Formula(amount), condition) { UpTo = cap == null ? null : Formula(cap) };
+        if (round != null && operation != Operation.Times)
+            throw Problem(round, $"'{Keywords.Round}' goes only with '{Keywords.Times}'.");
+
+        return new FormulaRule(value, operation, Formula(amount), condition)
+        {
+            UpTo = cap == null ? null : Formula(cap),
+            Round = round == null ? null : Rounding(round),
+        };
     }
+
+    private Rounding Rounding(YamlNode node) =>
+        Keywords.Roundings.TryGetValue(Text(node), out var rounding)
+            ? rounding
+            : throw Problem(node, $"expected {string.Join(" or ", Keywords.Roundings.Keys)} here.");
 
     private Formula Formula(YamlNode node)
     {

@@ -28,17 +28,30 @@ internal static class Keywords
     public const string UpTo = "up_to";
     public const string AtLeast = "at_least";
     public const string AtMost = "at_most";
+    public const string Times = "times";
+    public const string Round = "round";
 
     public static readonly IReadOnlyDictionary<string, Operation> Operations = new Dictionary<string, Operation>
     {
         [Add] = Operation.Add,
         [AtLeast] = Operation.AtLeast,
         [AtMost] = Operation.AtMost,
+        [Times] = Operation.Times,
     };
 
     // What the long form of a line of sheet can hold, in the order a message lists it: an option after its operation.
-    public static readonly string[] Line = [Add, UpTo, AtLeast, AtMost, Condition];
+    public static readonly string[] Line = [Add, UpTo, AtLeast, AtMost, Times, Round, Condition];
+
+    // How round says it.
+    public static readonly IReadOnlyDictionary<string, Rounding> Roundings = new Dictionary<string, Rounding>
+    {
+        ["up"] = Rounding.Up,
+        ["down"] = Rounding.Down,
+    };
 
     public static string Of(Operation operation) =>
         Operations.Single(keyword => keyword.Value == operation).Key;
+
+    public static string Of(Rounding rounding) =>
+        Roundings.Single(keyword => keyword.Value == rounding).Key;
 }

@@ -58,6 +58,10 @@ public static class SheetEngine
         if (mistakes.NotNumbers.Count > 0)
             throw new MistakeException(string.Join(Environment.NewLine, mistakes.NotNumbers));
 
+        var roundedApart = RoundedApart(sheet).ToList();
+        if (roundedApart.Count > 0)
+            throw new MistakeException(string.Join(Environment.NewLine, roundedApart));
+
         return sheet;
     }
 
@@ -103,7 +107,11 @@ public static class SheetEngine
 
             foreach (var change in changes)
             {
-                var step = new Step(layer.Source, change.Operation, change.Amount, reader.Reads) { UpTo = change.UpTo };
+                var step = new Step(layer.Source, change.Operation, change.Amount, reader.Reads)
+                {
+                    UpTo = change.UpTo,
+                    Round = change.Round,
+                };
                 sheet.Add(change.Value, step);
 
                 if (!double.IsFinite(change.Amount))
@@ -119,6 +127,23 @@ public static class SheetEngine
 
         return sheet;
     }
+
+    // A value is rounded once, so the steps that say how say the same. A message names the first two layers that do not:
+    // "Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way."
+    private static IEnumerable<string> RoundedApart(Sheet sheet)
+    {
+        foreach (var value in sheet.Values)
+        {
+            var rounding = sheet.Explain(value).Where(step => step.Round != null).ToList();
+            var apart = rounding.FirstOrDefault(step => step.Round != rounding[0].Round);
+
+            if (apart != null)
+                yield return $"{rounding[0].Source} rounds '{value}' {Words(rounding[0].Round)} " +
+                             $"and {apart.Source} rounds it {Words(apart.Round)}: a value is rounded one way.";
+        }
+    }
+
+    private static string Words(Rounding? round) => round == Rounding.Down ? "down" : "up";
 
     // A layer that is on the character twice gives its facts once.
     private static OrderedDictionary<string, IReadOnlyDictionary<string, string>> About(IReadOnlyList<Layer> layers) =>

@@ -87,7 +87,7 @@ choose:
 ```
 
 Both say the same: the Dwarf adds 2 to `Constitution`. Inside `{ }` a comma starts the next key:
-`{ add: -10, if: Strength < 13 }`, or `{ add: 2, up_to: 20 }`.
+`{ add: -10, if: Strength < 13 }`, `{ add: 2, up_to: 20 }` or `{ times: 0.5, round: down }`.
 So the comma of a formula like `min(DexterityMod, 2)` cuts the formula in two, and `2)` is read as a key:
 
 ```yaml
@@ -98,7 +98,7 @@ sheet:
 
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the three lines above in rules/dnd5e/scratch.yml -->
 ```
-scratch.yml, line 3: unknown key '2)'; expected one of: add, up_to, at_least, at_most, if.
+scratch.yml, line 3: unknown key '2)'; expected one of: add, up_to, at_least, at_most, times, round, if.
 ```
 
 Put the formula in quotes, `{ at_least: "12 + min(DexterityMod, 2)" }`, or write the line in the long form.

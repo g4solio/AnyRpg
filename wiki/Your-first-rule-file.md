@@ -283,7 +283,7 @@ In the `Grit` line of `mine/couriers/homelands.yml`, write `ad` for `add`: `Grit
 
 <!-- printed by: myrpg mine/couriers mine/courier.yml, with Grit: { ad: 1 } in homelands.yml -->
 ```
-homelands.yml, line 4: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, if.
+homelands.yml, line 4: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.
 ```
 
 A mistake in the shape of a file shows the same way, with the words that belong there.

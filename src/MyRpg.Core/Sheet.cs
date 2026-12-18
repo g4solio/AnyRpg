@@ -43,8 +43,20 @@ public class Sheet
     public IReadOnlyList<Step> Explain(string value) =>
         _steps.TryGetValue(value, out var steps) ? steps : [];
 
-    internal double ValueOrZero(string value) =>
-        Explain(value).Aggregate(0.0, (total, step) => step.ApplyTo(total));
+    // Rounded once, after the last step. Two steps that round apart are a mistake the engine reports:
+    // until then the first of them says how.
+    internal double ValueOrZero(string value)
+    {
+        var steps = Explain(value);
+        var unrounded = steps.Aggregate(0.0, (total, step) => step.ApplyTo(total));
+
+        return steps.Select(step => step.Round).FirstOrDefault(round => round != null) switch
+        {
+            Rounding.Down => Math.Floor(unrounded),
+            Rounding.Up => Math.Ceiling(unrounded),
+            _ => unrounded,
+        };
+    }
 
     internal void Add(string value, Step step)
     {

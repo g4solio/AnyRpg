@@ -9,6 +9,9 @@ public record Step(string Source, Operation Operation, double Amount, IReadOnlyC
     /// <summary>The cap of an add, as the change gave it: see <see cref="Change.UpTo"/>.</summary>
     public double? UpTo { get; init; }
 
+    /// <summary>How the value is rounded, as the change gave it: see <see cref="Change.Round"/>.</summary>
+    public Rounding? Round { get; init; }
+
     internal double ApplyTo(double total) => Operation switch
     {
         // What fits under the cap, and nothing from a value already past it: it never lowers one.
@@ -16,6 +19,7 @@ public record Step(string Source, Operation Operation, double Amount, IReadOnlyC
         Operation.Add => total + Amount,
         Operation.AtLeast => Math.Max(total, Amount),
         Operation.AtMost => Math.Min(total, Amount),
+        Operation.Times => total * Amount,
         _ => throw new ArgumentOutOfRangeException(nameof(Operation), Operation, "Unknown operation.")
     };
 }

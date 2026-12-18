@@ -350,6 +350,28 @@ public class ConsoleProgramTests
     }
 
     [Test]
+    public void MultiplyingStepIsPrintedWithItsRounding()
+    {
+        File.WriteAllText(Path.Combine(_rules, "mud.yml"), """
+            name: Deep Mud
+            sheet:
+              Speed: { times: 0.5, round: down }
+            """);
+
+        var run = Run(_rules, CharacterFileWith("""
+            base: Base
+            layers:
+              - Deep Mud
+            """), "Speed");
+
+        run.Output.Lines().Should().Equal("""
+            Speed 15
+              Base      add 30
+              Deep Mud  times 0.5 round down
+            """.Lines());
+    }
+
+    [Test]
     public void NumberIsPrintedTheSameOnEveryMachine()
     {
         var machine = CultureInfo.CurrentCulture;
@@ -443,7 +465,7 @@ public class ConsoleProgramTests
         run.ExitCode.Should().Be(1);
         run.Output.Should().BeEmpty();
         run.Errors.Lines().Should().Equal(
-            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, if.");
+            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.");
     }
 
     [Test]

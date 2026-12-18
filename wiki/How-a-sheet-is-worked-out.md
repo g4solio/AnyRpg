@@ -90,6 +90,8 @@ So the mule holds the courier to 2, even if a layer taken after the mule gave Pa
 The program lists the steps of a value in this order too: by operation, and within one operation in the order of the stack.
 An `add` with a cap, like `{ add: 1, up_to: 5 }`, comes after every other `add`:
 see [Adding up to a cap](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap).
+And `times`, which multiplies, comes after them all:
+see [Multiplying a value](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#multiplying-a-value).
 
 ## 4. Steps
 
