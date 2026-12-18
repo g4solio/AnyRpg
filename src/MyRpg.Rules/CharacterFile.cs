@@ -91,8 +91,8 @@ public static class CharacterFile
         new Reader(rules, Path.GetFileName(file)).Read(File.ReadAllText(file));
 
     // The picks of each choice, by the layer that asks and then by the name of the choice.
-    // A layer that stacks and is on the character more than once has a list, with an entry for each copy:
-    // {} for one not answered yet. A layer on the character once has its one entry without the list.
+    // Each copy of a layer that stacks answers its own: with more than one copy, the layer has a list
+    // with an entry for each, {} for one not answered yet. With one copy, its entry goes without the list.
     // ponytail: only the choices the character's layers ask now are written; an answer kept for a layer
     // that was taken off is not. Let Character list every answer it keeps if a game needs those saved.
     private static OrderedDictionary<string, object> PicksByLayer(Character character)
