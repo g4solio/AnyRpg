@@ -138,11 +138,11 @@ public class MagicItemTests
     public void BeltOfDwarvenkindOnAHuman()
     {
         var human = Plain().With(_rules, "Human");
-        human.Set("Constitution", 19);
+        human.Set("Constitution", 18);
 
         human.With(_rules, "Belt of Dwarvenkind");
 
-        human.Sheet["Constitution"].Should().Be(20);
+        human.Sheet["Constitution"].Should().Be(20, "18, 1 from the race, and 1 of the belt's 2: no more than 20");
         human.Sheet["Darkvision"].Should().Be(60);
         human.FeatureNames().Should().Contain(["Belt of Dwarvenkind", "Dwarven Resilience", "Dwarvish"]);
         human.FailedChecks().Should().BeEmpty();
