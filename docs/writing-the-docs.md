@@ -125,21 +125,13 @@ After `git add`, a new page must show `i/lf` too.
 ## Publishing the wiki
 
 The wiki is a git repository of its own, `https://github.com/g4solio/MyRpg.wiki.git`, on branch `master`.
-`wiki/` here is its source. Change a page in `wiki/`, by pull request, never on github.com: the next publish would copy over it.
-Publish right after a pull request that changes `wiki/` is merged: until then, the README and `docs/` send readers
-to the pages as they were, with printouts the program no longer gives.
-Once the change is on main, pull main into your clone of MyRpg. Then, from the folder that holds that clone:
+`wiki/` here is its source, and the only place a page is changed, by pull request.
+On github.com only those who can push to the repository can edit the wiki, and they do not: the next publish would copy over it.
 
-```
-git clone https://github.com/g4solio/MyRpg.wiki.git
-rm MyRpg.wiki/*.md
-cp MyRpg/wiki/*.md MyRpg.wiki/
-cd MyRpg.wiki
-git add .
-git commit -m "Publish the wiki from MyRpg main"
-git push
-```
+The Action [wiki.yml](../.github/workflows/wiki.yml) publishes the pages after each push to main that changes `wiki/`,
+so a merged pull request reaches the wiki in a minute or so. The copy is flat: `wiki/Home.md` becomes `Home.md`.
+A page taken out of `wiki/` leaves the wiki too, and a push that changes no page commits nothing.
+If a run fails, the Actions tab says why: once that is fixed, re-run it there.
 
-The copy is flat: `wiki/Home.md` becomes `Home.md`. Because of the `rm`, a page taken out of `wiki/` leaves the wiki too.
-If `MyRpg.wiki` is left from an earlier publish, run `git pull` in it in place of `git clone`.
-Then open https://github.com/g4solio/MyRpg/wiki and check the sidebar, the footer, the links between pages and the links into the repository.
+After a merge that changes the wiki, open https://github.com/g4solio/MyRpg/wiki and check the sidebar, the footer,
+the links between pages and the links into the repository.

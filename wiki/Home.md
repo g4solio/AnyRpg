@@ -40,3 +40,4 @@ A rulebook is a folder of rule files: the rules of one game. Two come with MyRpg
 - **You write C#**: [[Using the engine from code|Using-the-engine-from-code]] loads a rulebook, keeps a character and reads its sheet.
 
 A word you do not know is in the [[Glossary]].
+A page you want to fix is in the [`wiki` folder](https://github.com/g4solio/MyRpg/tree/main/wiki) of the repository: change it there, by pull request. The wiki is published from it, and cannot be edited here.

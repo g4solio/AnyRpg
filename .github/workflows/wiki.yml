@@ -1,0 +1,42 @@
+name: Wiki
+
+# Publishes the pages of wiki/ to the wiki of the repository, after each push to main that changes one.
+# The wiki is a git repository of its own. The pages are copied there flat, so wiki/Home.md becomes Home.md,
+# and a page taken out of wiki/ leaves the wiki too. docs/writing-the-docs.md says more.
+on:
+  push:
+    branches: [ "main" ]
+    paths: [ "wiki/**" ]
+
+permissions:
+  contents: write
+
+# Two pushes close together publish one after the other, so the second pushes onto what the first published.
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Publish the wiki
+      env:
+        TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        git clone "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" "$RUNNER_TEMP/wiki"
+        rm -f "$RUNNER_TEMP"/wiki/*.md
+        cp wiki/*.md "$RUNNER_TEMP/wiki/"
+        cd "$RUNNER_TEMP/wiki"
+        git add --all
+        if git diff --cached --quiet; then
+          echo "No page changed: nothing to publish."
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -m "Publish the wiki from MyRpg ${GITHUB_SHA}"
+        git push
