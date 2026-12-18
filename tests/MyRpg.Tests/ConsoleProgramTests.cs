@@ -267,6 +267,32 @@ public class ConsoleProgramTests
     }
 
     [Test]
+    public void ChoiceOfASecondCopyNamesTheCopy()
+    {
+        File.WriteAllText(Path.Combine(_rules, "boon.yml"), """
+            name: Boon
+            stacks: true
+            choose:
+              Gift:
+                pick: 1
+                from: [Scout]
+            """);
+
+        var run = Run(_rules, CharacterFileWith("""
+            base: Base
+            layers: [Boon, Boon]
+            picks:
+              Boon:
+                - Gift: Scout
+            """));
+
+        run.Output.Lines().Should().ContainInConsecutiveOrder("""
+              Gift, for Boon (2): pick 1 of
+                Scout
+            """.Lines());
+    }
+
+    [Test]
     public void ChoiceOfTwoWaysIsPrintedWhole()
     {
         var run = Run(SquireRules(), CharacterFileWith("""

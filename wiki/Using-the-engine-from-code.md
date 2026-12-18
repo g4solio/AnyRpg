@@ -49,7 +49,7 @@ foreach (var value in new[] { "AC", "ArmorBase" })
 }
 
 foreach (var choice in monk.OpenChoices)
-    Console.WriteLine($"Still to choose: {choice.Name}, for {choice.Source}");
+    Console.WriteLine($"Still to choose: {choice.Name}, for {choice.AskedBy}");
 ```
 
 `dotnet run`, from the `MySheet` folder, prints:
@@ -183,6 +183,9 @@ rules.Options(fromLayer).Count();      // 0
 
 A `Choice` has a `Name`, a `Source`, which is the layer that asks it, and `Ways`, its [[ways|Glossary]] to answer it: most often one.
 Two layers can ask choices of one name, like the Ability Score Improvement of Monk 4 and of Monk 8: the `Source` tells them apart.
+Each copy of a layer that [stacks](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#each-copy-answers-its-own-choices)
+asks its own choices, with its own answers: their `Copy` tells them apart, from 0.
+`AskedBy` names the layer that asks as messages do: `Boon`, and `Boon (2)` for the second copy.
 A `Way` has `From`, the names of the layers and groups it offers, and `Pick`, the formula behind `PicksAsked`.
 Call `PicksAsked`, not `Pick`: it works the sheet out first, and refuses a number that is not whole or is below 0.
 
@@ -194,7 +197,7 @@ while (monk.OpenChoices.FirstOrDefault() is { } choice)
     var way = choice.Ways[0];
     var options = rules.Options(way).ToList();
 
-    Console.WriteLine($"{choice.Name}, for {choice.Source}: pick {monk.PicksAsked(choice, way)} of");
+    Console.WriteLine($"{choice.Name}, for {choice.AskedBy}: pick {monk.PicksAsked(choice, way)} of");
     for (var i = 0; i < options.Count; i++)
         Console.WriteLine($"  {i + 1}. {options[i].Name}");
 

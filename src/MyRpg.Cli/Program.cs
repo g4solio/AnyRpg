@@ -117,7 +117,7 @@ public static class Program
     {
         var picked = character.Picks(choice).Select(pick => pick.Name).ToList();
         var now = picked.Count == 0 ? "" : $" (now: {string.Join(", ", picked)})";
-        var first = $"{choice.Name}, for {choice.Source}{now}:";
+        var first = $"{choice.Name}, for {choice.AskedBy}{now}:";
 
         return choice.Ways.SelectMany((way, index) => rules.Options(way)
             .Select(option => $"  {option.Name}")

@@ -632,6 +632,48 @@ is an ability score improvement: +2 to one ability is the same layer twice, +1 t
   another way in the meantime. Then every choice that holds the layer is open again,
   and the player says which one changes, or takes off the layer that was added.
 
+### Each copy answers its own choices
+
+A layer that stacks and asks a choice asks it again with each copy. A courier can win the road's boon more than once,
+and each boon gives its own gift:
+
+```yaml
+name: Boon
+stacks: true
+choose:
+  Gift:
+    pick: 1
+    from: [Mighty, Swift]
+```
+
+With two boons the courier has two choices, and answers each on its own: one boon can give Mighty and the other Swift.
+A message and the console program name the second copy `Boon (2)`, the third `Boon (3)`:
+
+<!-- printed by: myrpg boons courier.yml, where boons holds a Base, the Boon above, Mighty and Swift, and courier.yml is: base: Base, layers: [Boon, Boon], picks: Boon: [{ Gift: Mighty }]; the end of what it prints -->
+```
+Still to choose
+  Gift, for Boon (2): pick 1 of
+    Mighty
+    Swift
+```
+
+A [character file](#character-files) writes the answers of the copies as a list, one entry for each copy, in the order of the layers:
+
+```yaml
+picks:
+  Boon:
+    - Gift: Mighty
+    - Gift: Swift
+```
+
+**Fine print**
+- The copies are counted in the order of the character's layers, wherever each one comes from.
+- A layer picked by one copy counts for the others: Swift, which does not stack, cannot be the gift of both boons.
+- A copy with no answer yet is `{}` in the list. Copies that all answer alike are written once, without the list,
+  as a file wrote them before each copy kept its own answers. Such an entry answers every copy.
+- In C#, each `Choice` has its `Copy`, from 0, and `AskedBy`, the name a message gives it: `Boon (2)`.
+  A choice a caller takes from a layer is the first copy's: take the others from `Character.Choices`.
+
 ### More than one way to answer
 
 Some choices can be answered in more than one way: a mule carries three small loads, or one tent.
@@ -1160,7 +1202,7 @@ picks:
 | `about` | What the player wrote about the character, as `name: text`: its name, its story. The player picks the names. |
 | `values` | The numbers the player typed in, by the name of the value. |
 | `layers` | The layers the character got, in the order it got them. A layer that stacks is written once for each time the character has it. A layer picked for a choice is not here: it is under `picks`. A layer that another brings is not in the file at all. |
-| `picks` | The answers to choices: the layer that asks, then the name of the choice, then the layer picked or a list of them. |
+| `picks` | The answers to choices: the layer that asks, then the name of the choice, then the layer picked or a list of them. A layer that stacks and is on the character more than once holds a list, with the answers of each copy: see [Each copy answers its own choices](#each-copy-answers-its-own-choices). |
 
 The sheet is not in the file: it is worked out from the file with the rules the file is read with,
 so change a rule, and every saved character follows.

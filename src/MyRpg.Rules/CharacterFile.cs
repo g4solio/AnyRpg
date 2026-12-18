@@ -91,26 +91,38 @@ public static class CharacterFile
         new Reader(rules, Path.GetFileName(file)).Read(File.ReadAllText(file));
 
     // The picks of each choice, by the layer that asks and then by the name of the choice.
+    // Each copy of a layer that stacks answers its own: a list with an entry for each copy, {} for one not answered yet.
+    // One copy, or copies that all answer alike, take one entry, as a file wrote them before copies had answers of their own.
     // ponytail: only the choices the character's layers ask now are written; an answer kept for a layer
     // that was taken off is not. Let Character list every answer it keeps if a game needs those saved.
-    private static OrderedDictionary<string, OrderedDictionary<string, object>> PicksByLayer(Character character)
+    private static OrderedDictionary<string, object> PicksByLayer(Character character)
     {
-        var byLayer = new OrderedDictionary<string, OrderedDictionary<string, object>>();
+        var byLayer = new OrderedDictionary<string, object>();
 
-        foreach (var choice in character.Choices)
+        foreach (var asking in character.Choices.GroupBy(choice => choice.Source))
         {
-            var picks = character.Picks(choice).Select(pick => pick.Name).ToList();
-            if (picks.Count == 0)
+            var copies = asking.GroupBy(choice => choice.Copy).Select(copy => PicksOf(character, copy)).ToList();
+            if (copies.All(copy => copy.Count == 0))
                 continue;
 
-            if (!byLayer.ContainsKey(choice.Source))
-                byLayer[choice.Source] = new OrderedDictionary<string, object>();
-
-            byLayer[choice.Source][choice.Name] = picks.Count == 1 ? picks[0] : picks;
+            byLayer[asking.Key] = copies.All(copy => Alike(copy, copies[0])) ? Written(copies[0]) : copies.Select(Written).ToList();
         }
 
         return byLayer;
     }
+
+    // The names picked for each choice one copy of a layer asks, but for the choices with no answer.
+    private static OrderedDictionary<string, List<string>> PicksOf(Character character, IEnumerable<Choice> choices) =>
+        new(choices.DistinctBy(choice => choice.Name)
+            .Select(choice => KeyValuePair.Create(choice.Name, character.Picks(choice).Select(pick => pick.Name).ToList()))
+            .Where(answer => answer.Value.Count > 0));
+
+    private static bool Alike(OrderedDictionary<string, List<string>> one, OrderedDictionary<string, List<string>> other) =>
+        one.Keys.SequenceEqual(other.Keys) && one.Values.Zip(other.Values).All(both => both.First.SequenceEqual(both.Second));
+
+    // One pick is written as a name, more as a list.
+    private static OrderedDictionary<string, object> Written(OrderedDictionary<string, List<string>> picks) =>
+        new(picks.Select(answer => KeyValuePair.Create(answer.Key, answer.Value is [var one] ? (object)one : answer.Value)));
 
     private class Reader : YamlFile
     {
@@ -150,10 +162,17 @@ public static class CharacterFile
 
         private List<Answer> Answers(YamlNode picks) =>
             Mapping(picks).Children
+                .SelectMany(layer => Copies(layer.Value), (layer, copy) => (Source: Text(layer.Key), copy.Copy, copy.Answers))
                 .SelectMany(
-                    layer => Mapping(layer.Value).Children,
-                    (layer, choice) => new Answer(Text(layer.Key), Text(choice.Key), choice.Value))
+                    copy => Mapping(copy.Answers).Children,
+                    (copy, choice) => new Answer(copy.Source, Text(choice.Key), copy.Copy, choice.Value))
                 .ToList();
+
+        // The answers of a layer: one entry for every copy of it, or a list with an entry for each copy.
+        private static IEnumerable<(int? Copy, YamlNode Answers)> Copies(YamlNode answers) =>
+            answers is YamlSequenceNode copies
+                ? copies.Children.Select((copy, number) => ((int?)number, copy))
+                : [(null, answers)];
 
         // A picked layer can ask a choice of its own, so an answer waits until its question is on the character.
         private void Restore(Character character, List<Answer> waiting)
@@ -166,10 +185,11 @@ public static class CharacterFile
                 if (ready.Count == 0)
                     throw Problem(
                         waiting[0].Picks,
-                        $"no layer of the character asks for {waiting[0].Name} of {waiting[0].Source}.");
+                        $"no layer of the character asks for {waiting[0].Name} of {waiting[0].AskedBy}.");
 
                 foreach (var answer in ready)
-                    Restore(character, questions.First(answer.Answers), answer.Picks);
+                foreach (var question in questions.Where(answer.Answers))
+                    Restore(character, question, answer.Picks);
 
                 waiting = waiting.Except(ready).ToList();
             }
@@ -195,7 +215,7 @@ public static class CharacterFile
 
             var notOffered = layers.FirstOrDefault(layer => !_rules.CanOffer(choice, layer));
             if (notOffered != null)
-                throw Problem(picks, $"{choice.Source} does not offer '{notOffered.Name}' for {choice.Name}.");
+                throw Problem(picks, $"{choice.AskedBy} does not offer '{notOffered.Name}' for {choice.Name}.");
 
             try
             {
@@ -221,9 +241,14 @@ public static class CharacterFile
                 ? number
                 : throw Problem(node, "expected a number here.");
 
-        private record Answer(string Source, string Name, YamlNode Picks)
+        // An answer for one copy of the layer that asks, or with no copy for every copy.
+        private record Answer(string Source, string Name, int? Copy, YamlNode Picks)
         {
-            public bool Answers(Choice choice) => choice.Source == Source && choice.Name == Name;
+            public bool Answers(Choice choice) =>
+                choice.Source == Source && choice.Name == Name && (Copy == null || Copy == choice.Copy);
+
+            // As Choice.AskedBy names a copy.
+            public string AskedBy => Copy is > 0 ? $"{Source} ({Copy + 1})" : Source;
         }
     }
 }

@@ -19,7 +19,7 @@ public class Character
     private readonly OrderedDictionary<string, string> _about = new();
     private readonly OrderedDictionary<string, double> _entered = new();
     private readonly List<Layer> _layers = new();
-    private readonly Dictionary<(string Source, string Name), IReadOnlyList<Layer>> _picks = new();
+    private readonly Dictionary<(string Source, string Name, int Copy), IReadOnlyList<Layer>> _picks = new();
     private Sheet? _sheet;
 
     /// <summary>A character with nothing but the base layer, which says where every value starts.</summary>
@@ -43,8 +43,8 @@ public class Character
     public Sheet Sheet => _sheet ??= SheetEngine.Settle(Stack());
 
     /// <summary>
-    /// Every choice the layers ask for, made or not. A group a choice offers holds too
-    /// what the layers of the character add to it, but for the layers its own answer brought in:
+    /// Every choice the layers ask for, made or not: each copy of a layer that stacks asks its own, with its <see cref="Choice.Copy"/>.
+    /// A group a choice offers holds too what the layers of the character add to it, but for the layers its own answer brought in:
     /// a pick cannot put itself on offer. They are worked out when this is read, so a later answer does not change them.
     /// </summary>
     public IEnumerable<Choice> Choices
@@ -52,7 +52,7 @@ public class Character
         get
         {
             var stack = Stack();
-            return stack.SelectMany(layer => layer.Choices)
+            return ChoicesIn(stack)
                 .Select(choice => choice.Widened(StackWithout(choice, stack)))
                 .ToList();
         }
@@ -77,18 +77,18 @@ public class Character
             count = way.Pick(reader);
         }
         // As for a rule: a failure after reading a value nothing defines is reported as that read, just below.
-        catch (Exception) when (reader.UndefinedReads(choice.Source, choice.Name).Any())
+        catch (Exception) when (reader.UndefinedReads(choice.AskedBy, choice.Name).Any())
         {
         }
 
-        var undefinedReads = reader.UndefinedReads(choice.Source, choice.Name).ToList();
+        var undefinedReads = reader.UndefinedReads(choice.AskedBy, choice.Name).ToList();
         if (undefinedReads.Count > 0)
             throw new UndefinedValueException(undefinedReads);
 
         // Rounding and a lowest count are rules of a game, so the rule file says them, with floor or max.
         if (!double.IsInteger(count) || count < 0)
             throw new MistakeException(
-                $"{choice.Source} asks for {count.ToString(CultureInfo.InvariantCulture)} {choice.Name}: " +
+                $"{choice.AskedBy} asks for {count.ToString(CultureInfo.InvariantCulture)} {choice.Name}: " +
                 "the number of picks must be a whole number, starting from 0.");
 
         return (int)count;
@@ -186,11 +186,33 @@ public class Character
     // The question that counts is the one the character's layers ask, not the copy the caller holds.
     private Choice Asked(Choice choice) =>
         Choices.FirstOrDefault(other => KeyOf(other) == KeyOf(choice))
-        ?? throw new ArgumentException($"No layer of the character asks for {choice.Name} of {choice.Source}.");
+        ?? throw new ArgumentException($"No layer of the character asks for {choice.Name} of {choice.AskedBy}.");
 
     // The choices the layers ask as the rule files write them, without what the layers add to their groups.
     // Where what a choice offers does not count, these spare the work: widening an answered choice lays the character out again.
-    private IEnumerable<Choice> AsWritten => Stack().SelectMany(layer => layer.Choices);
+    private IEnumerable<Choice> AsWritten => ChoicesIn(Stack());
+
+    // The choices of the layers, each with the copy of its layer that asks it.
+    private static List<Choice> ChoicesIn(IReadOnlyList<Layer> stack)
+    {
+        var copies = new Dictionary<string, int>();
+        return stack.SelectMany(layer => Asked(layer, CopyOf(layer, copies))).ToList();
+    }
+
+    private static IEnumerable<Choice> Asked(Layer layer, int copy) => layer.Choices.Select(choice => choice with { Copy = copy });
+
+    // Which copy of a layer that stacks this is, as the layers are counted in the order of the stack.
+    // ponytail: a layer that does not stack is copy 0 even when it is on the character twice, and both copies
+    // share its answers, as a layer brought twice or picked twice from a saved file. Count them too if a rule needs it.
+    private static int CopyOf(Layer layer, Dictionary<string, int> copies)
+    {
+        if (!layer.Stacks)
+            return 0;
+
+        var copy = copies.GetValueOrDefault(layer.Name);
+        copies[layer.Name] = copy + 1;
+        return copy;
+    }
 
     // What Choose refuses and Restore takes: an answer that does not fit the character as it is now.
     // AnswerFits asks the same of an answer the character already keeps.
@@ -217,11 +239,11 @@ public class Character
     private string DoesNotFit(Choice asked, Layer[] picks)
     {
         if (asked.Ways is [var only])
-            return $"{asked.Source} asks for {PicksAsked(asked, only)} {asked.Name}, not {picks.Length}.";
+            return $"{asked.AskedBy} asks for {PicksAsked(asked, only)} {asked.Name}, not {picks.Length}.";
 
         var written = AsWritten.First(choice => KeyOf(choice) == KeyOf(asked));
         var ways = written.Ways.Select(way => $"{PicksAsked(asked, way)} of {Names(way.From)}");
-        return $"For {asked.Name}, {asked.Source} asks for {string.Join(" or ", ways)}, not {InWords(picks)}.";
+        return $"For {asked.Name}, {asked.AskedBy} asks for {string.Join(" or ", ways)}, not {InWords(picks)}.";
     }
 
     // "Tent", "[Gear, Rope]": the names of one way in brackets, as a rule file writes them,
@@ -251,7 +273,7 @@ public class Character
 
         var holder = ChoiceHolding(layer, apartFrom: answering);
         if (holder != null)
-            throw new ArgumentException($"'{layer.Name}' is already picked for {holder.Name} of {holder.Source}.");
+            throw new ArgumentException($"'{layer.Name}' is already picked for {holder.Name} of {holder.AskedBy}.");
 
         if (answering != null && Bringer(layer) is { } bringer)
             throw new ArgumentException($"'{layer.Name}' already comes with {bringer.Name}.");
@@ -263,7 +285,7 @@ public class Character
     {
         var notOffered = picks.FirstOrDefault(pick => !asked.Allows(pick));
         if (notOffered != null)
-            throw new ArgumentException($"{asked.Source} does not offer '{notOffered.Name}' for {asked.Name}.");
+            throw new ArgumentException($"{asked.AskedBy} does not offer '{notOffered.Name}' for {asked.Name}.");
     }
 
     // What Choose and Restore both refuse: an answer the choice can never take. See docs/rule-files.md, "Choices".
@@ -274,12 +296,12 @@ public class Character
             .FirstOrDefault(same => same.Count() > 1);
         if (moreThanOnce != null)
             throw new ArgumentException(
-                $"'{moreThanOnce.Key}' can be picked only once for {asked.Name} of {asked.Source}.");
+                $"'{moreThanOnce.Key}' can be picked only once for {asked.Name} of {asked.AskedBy}.");
 
         var loop = picks.FirstOrDefault(pick => LeadsTo(pick, asked.Source, []));
         if (loop != null)
             throw new ArgumentException(
-                $"{asked.Source} cannot pick '{loop.Name}' for {asked.Name}: it leads back to {asked.Source}.");
+                $"{asked.AskedBy} cannot pick '{loop.Name}' for {asked.Name}: it leads back to {asked.Source}.");
     }
 
     private void Keep(Choice asked, Layer[] picks)
@@ -336,34 +358,46 @@ public class Character
     {
         // The layers no layer brings again: those the player added, then every one a layer brought on the way.
         var had = layers.Select(layer => layer.Name).ToHashSet();
+        var copies = new Dictionary<string, int>();
 
-        return layers.SelectMany(layer => WithWhatFollows(layer, parts, had)).ToList();
+        return layers.SelectMany(layer => WithWhatFollows(layer, parts, had, copies)).ToList();
     }
 
     // A layer, then what comes with it, then the parts that wait for it, each with what comes with it in turn.
+    // The layers are met in the order of the stack, so the copies of a layer are counted as ChoicesIn counts them.
     // This ends because no answer is kept that leads back to the layer that asked.
     // ponytail: a part waits for a layer the player added or picked, or that one of those brought, not for another part
     // nor for a layer that came with a part. Lay the parts out again until nothing joins if a rule needs that.
-    private IEnumerable<Layer> WithWhatFollows(Layer layer, Parts parts, HashSet<string> had) =>
-    [
-        layer,
-        .. ComingWith(layer, had).SelectMany(next => WithWhatFollows(next, parts, had)),
-        .. parts.JoiningAfter(layer).SelectMany(part => WithWhatFollows(part, NoParts, parts.Had)),
-    ];
+    private IEnumerable<Layer> WithWhatFollows(Layer layer, Parts parts, HashSet<string> had, Dictionary<string, int> copies)
+    {
+        var copy = CopyOf(layer, copies);
 
-    // What comes with a layer: the layers it brings, then the layers picked for its choices.
+        return
+        [
+            layer,
+            .. ComingWith(layer, copy, had).SelectMany(next => WithWhatFollows(next, parts, had, copies)),
+            .. parts.JoiningAfter(layer).SelectMany(part => WithWhatFollows(part, NoParts, parts.Had, copies)),
+        ];
+    }
+
+    // What comes with a layer: the layers it brings, then the layers picked for the choices of this copy of it.
     // A brought layer that does not stack comes once: with the first layer of the stack that brings it,
     // and not at all when the character had it. So this is asked in the order of the stack, once for each layer.
-    private IEnumerable<Layer> ComingWith(Layer layer, HashSet<string> had) =>
+    private IEnumerable<Layer> ComingWith(Layer layer, int copy, HashSet<string> had) =>
         layer.Brings.Where(brought => brought.Stacks || had.Add(brought.Name))
-            .Concat(layer.Choices.SelectMany(Picks))
+            .Concat(Asked(layer, copy).SelectMany(Picks))
             .Select(next => next with { CameWith = layer.Source });
 
     // A layer already looked at is not followed again: many layers can bring the same one.
+    // Every copy of a layer counts: what any of them picked comes with the layer.
     private bool LeadsTo(Layer layer, string name, HashSet<string> seen) =>
         layer.Name == name
         || (seen.Add(layer.Name)
-            && layer.Brings.Concat(layer.Choices.SelectMany(Picks)).Any(next => LeadsTo(next, name, seen)));
+            && layer.Brings.Concat(PicksOfEveryCopy(layer)).Any(next => LeadsTo(next, name, seen)));
+
+    private IEnumerable<Layer> PicksOfEveryCopy(Layer layer) =>
+        _picks.Where(answer => answer.Key.Source == layer.Name && layer.Choices.Any(choice => choice.Name == answer.Key.Name))
+            .SelectMany(answer => answer.Value);
 
     // Add and Choose stop a second copy of a layer that does not stack, but answers are kept for a layer
     // taken off: one can come back holding a layer that was added, or picked for another choice, in the meantime.
@@ -392,7 +426,7 @@ public class Character
             (apartFrom == null || KeyOf(other) != KeyOf(apartFrom))
             && Picks(other).Any(held => held.Name == layer.Name));
 
-    private static (string Source, string Name) KeyOf(Choice choice) => (choice.Source, choice.Name);
+    private static (string Source, string Name, int Copy) KeyOf(Choice choice) => (choice.Source, choice.Name, choice.Copy);
 
     private Layer EnteredByPlayer() =>
         new(Player, _entered.Select(entry => new ConstantRule(entry.Key, entry.Value)).ToList());

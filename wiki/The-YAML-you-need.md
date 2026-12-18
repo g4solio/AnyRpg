@@ -78,6 +78,10 @@ choose:
       from: Feat
 ```
 
+A character file writes such items too, for a layer the character has twice that asks a choice:
+the answers of [each copy](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#each-copy-answers-its-own-choices), one item for each.
+An item with nothing in it yet is `- {}`.
+
 ## 4. The short form in `{ }`
 
 ```
