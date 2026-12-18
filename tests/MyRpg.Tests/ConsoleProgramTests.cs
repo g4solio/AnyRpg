@@ -372,6 +372,32 @@ public class ConsoleProgramTests
     }
 
     [Test]
+    public void UnlimitedIsPrintedAsAWord()
+    {
+        File.WriteAllText(Path.Combine(_rules, "pass.yml"), """
+            name: Royal Pass
+            sheet:
+              Speed: { at_least: unlimited }
+              Debt: -unlimited
+            """);
+
+        var run = Run(_rules, CharacterFileWith("""
+            base: Base
+            layers:
+              - Royal Pass
+            """), "Speed", "Debt");
+
+        run.Output.Lines().Should().Equal("""
+            Speed unlimited
+              Base        add 30
+              Royal Pass  at least unlimited
+
+            Debt -unlimited
+              Royal Pass  add -unlimited
+            """.Lines());
+    }
+
+    [Test]
     public void NumberIsPrintedTheSameOnEveryMachine()
     {
         var machine = CultureInfo.CurrentCulture;

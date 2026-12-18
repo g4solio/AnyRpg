@@ -1,6 +1,10 @@
 namespace MyRpg.Core;
 
-/// <summary>What a rule wants done to one value of the sheet, like "add 1 to AC".</summary>
+/// <summary>
+/// What a rule wants done to one value of the sheet, like "add 1 to AC".
+/// The amount can be endless, <see cref="double.PositiveInfinity"/>, which a rule file writes unlimited.
+/// One that is not a number is a mistake.
+/// </summary>
 public record Change(string Value, Operation Operation, double Amount)
 {
     /// <summary>

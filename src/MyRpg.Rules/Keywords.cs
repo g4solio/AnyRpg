@@ -31,6 +31,9 @@ internal static class Keywords
     public const string Times = "times";
     public const string Round = "round";
 
+    // The word a formula says an endless amount with, as no number can.
+    public const string Unlimited = "unlimited";
+
     public static readonly IReadOnlyDictionary<string, Operation> Operations = new Dictionary<string, Operation>
     {
         [Add] = Operation.Add,

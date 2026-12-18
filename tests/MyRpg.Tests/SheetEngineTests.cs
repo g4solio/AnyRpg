@@ -401,8 +401,8 @@ public class SheetEngineTests
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet)
-            .Should().Throw<MistakeException>()
-            .WithMessage("Base (Share: add 100 / Level) gives 'Share' an infinite amount.");
+            .Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 4: '100 / Level' gives an infinite amount: an endless one is written unlimited.");
 
         character.Set("Level", 4);
         character.Sheet["Share"].Should().Be(25, "the first pass still reads Level as 0, and that is no mistake");

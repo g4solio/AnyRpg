@@ -19,7 +19,9 @@ public record Step(string Source, Operation Operation, double Amount, IReadOnlyC
         Operation.Add => total + Amount,
         Operation.AtLeast => Math.Max(total, Amount),
         Operation.AtMost => Math.Min(total, Amount),
-        Operation.Times => total * Amount,
+        // Nothing multiplied stays nothing, and so does an endless amount multiplied by nothing,
+        // which to a computer is no number.
+        Operation.Times => total == 0 || Amount == 0 ? 0 : total * Amount,
         _ => throw new ArgumentOutOfRangeException(nameof(Operation), Operation, "Unknown operation.")
     };
 }

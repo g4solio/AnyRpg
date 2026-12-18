@@ -55,6 +55,16 @@ public static class SheetEngine
         if (mistakes.UndefinedReads.Count > 0)
             throw new UndefinedValueException(mistakes.UndefinedReads);
 
+        // A value whose steps are all numbers and that comes out as none: an endless amount met its opposite.
+        // It comes before the amounts that are no number, as a rule that reads it gives one.
+        var noNumbers = sheet.Values
+            .Where(value => double.IsNaN(sheet[value]))
+            .Where(value => sheet.Explain(value).All(step => !double.IsNaN(step.Amount) && !double.IsNaN(step.UpTo ?? 0)))
+            .ToList();
+        if (noNumbers.Count > 0)
+            throw new MistakeException(string.Join(Environment.NewLine, noNumbers.Select(value =>
+                $"'{value}' comes out as no number: its steps add an endless amount and take one away.")));
+
         if (mistakes.NotNumbers.Count > 0)
             throw new MistakeException(string.Join(Environment.NewLine, mistakes.NotNumbers));
 
@@ -75,7 +85,7 @@ public static class SheetEngine
         // What the rules read that nothing defines, then what the checks read.
         public List<string> UndefinedReads { get; } = [];
 
-        // The amounts and the caps that are not a number, and the amounts that are infinite.
+        // The amounts and the caps that are not a number.
         public List<string> NotNumbers { get; } = [];
     }
 
@@ -114,10 +124,10 @@ public static class SheetEngine
                 };
                 sheet.Add(change.Value, step);
 
-                if (!double.IsFinite(change.Amount))
-                    mistakes.NotNumbers.Add($"{layer.Source} ({rule}) gives '{change.Value}' {NotANumber(change.Amount)}.");
+                // An amount can be endless, and so can a cap, which then caps nothing.
+                if (double.IsNaN(change.Amount))
+                    mistakes.NotNumbers.Add($"{layer.Source} ({rule}) gives '{change.Value}' an amount that is not a number.");
 
-                // A cap can be endless: it then caps nothing.
                 if (change.UpTo is { } cap && double.IsNaN(cap))
                     mistakes.NotNumbers.Add($"{layer.Source} ({rule}) gives '{change.Value}' a cap that is not a number.");
             }
@@ -150,9 +160,6 @@ public static class SheetEngine
         new(layers.Where(layer => layer.About.Count > 0)
             .DistinctBy(layer => layer.Name)
             .Select(layer => KeyValuePair.Create(layer.Name, layer.About)));
-
-    private static string NotANumber(double amount) =>
-        double.IsNaN(amount) ? "an amount that is not a number" : "an infinite amount";
 
     // Checks come last: they look at the settled numbers and change none of them.
     // What a check reads that nothing defines goes to undefinedReads too.

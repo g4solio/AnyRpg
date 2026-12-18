@@ -11,6 +11,7 @@ namespace MyRpg.Rules;
 /// A formula from a rule file, like "10 + DexterityMod" or "Level >= 2".
 /// It gives a number, a yes or a no, or what a text says in its place.
 /// Names are values of the sheet; floor, ceiling, min, max and the like are available, and in a description signed.
+/// The word unlimited is an endless amount, larger than any number: the one way a formula gives one.
 /// It keeps the file and the line it is written at, to name them when something is wrong with it.
 /// </summary>
 public class Formula
@@ -58,9 +59,18 @@ public class Formula
 
     public bool IsTrue(SheetReader sheet) => WorkOut(sheet, Convert.ToBoolean);
 
-    /// <summary>What the formula gives, as a text shows it: a number, or a word the formula chose. -0 is written 0.</summary>
+    /// <summary>
+    /// What the formula gives, as a text shows it: a number, or a word the formula chose.
+    /// -0 is written 0, and an endless amount unlimited.
+    /// </summary>
     public string Text(SheetReader sheet) =>
-        WorkOut(sheet, (result, culture) => result is double number && number == 0 ? "0" : Convert.ToString(result, culture) ?? "");
+        WorkOut(sheet, (result, culture) => result switch
+        {
+            double number when number == 0 => "0",
+            double.PositiveInfinity => Keywords.Unlimited,
+            double.NegativeInfinity => $"-{Keywords.Unlimited}",
+            _ => Convert.ToString(result, culture) ?? "",
+        });
 
     public override string ToString() => _text;
 
@@ -70,7 +80,8 @@ public class Formula
     /// </summary>
     internal void RefuseReadsOutside(IReadOnlySet<string> values)
     {
-        var unknown = Parse(_text).GetParameterNames().FirstOrDefault(name => !values.Contains(name));
+        var unknown = Parse(_text).GetParameterNames()
+            .FirstOrDefault(name => name != Keywords.Unlimited && !values.Contains(name));
         if (unknown != null)
             throw new RuleFileException(_file, _line, $"'{_text}' reads '{unknown}', which no layer defines.");
     }
@@ -93,16 +104,29 @@ public class Formula
 
     // A formula can be read and still fail once it has a sheet: a text where a number belongs.
     // Only the formula library runs in here, so whatever it throws is a mistake in the formula.
+    // An endless amount comes only from unlimited, or from a value that is unlimited: 100 / Level at level 0 is a mistake.
     private T WorkOut<T>(SheetReader sheet, Func<object?, IFormatProvider, T> read)
     {
         var expression = Parse(_text);
-        expression.EvaluateParameter += (name, args) => args.Result = sheet[name];
+        var endless = false;
+        expression.EvaluateParameter += (name, args) =>
+        {
+            var number = name == Keywords.Unlimited ? double.PositiveInfinity : sheet[name];
+            endless |= double.IsInfinity(number);
+            args.Result = number;
+        };
 
         try
         {
-            return read(expression.Evaluate(), CultureInfo.InvariantCulture);
+            var result = expression.Evaluate();
+
+            if (result is double amount && double.IsInfinity(amount) && !endless)
+                throw new RuleFileException(_file, _line,
+                    $"'{_text}' gives an infinite amount: an endless one is written {Keywords.Unlimited}.");
+
+            return read(result, CultureInfo.InvariantCulture);
         }
-        catch (Exception problem)
+        catch (Exception problem) when (problem is not RuleFileException)
         {
             throw new RuleFileException(_file, _line, $"'{_text}' cannot be worked out: {problem.Message}", problem);
         }

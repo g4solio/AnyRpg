@@ -50,6 +50,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [`add`, `at_least`, `at_most`, `times`](#operations) | a line of `sheet` | What to do to the value. |
 | [`up_to`](#adding-up-to-a-cap) | a line of `sheet` with `add` | The cap the add stops at. |
 | [`round`](#multiplying-a-value) | a line of `sheet` with `times` | Whether the value is rounded `up` or `down` at the end. |
+| [`unlimited`](#an-unlimited-amount) | a formula | An endless amount, larger than any number. |
 | [`if`](#conditions) | a line of `sheet`, a feature | When the line counts, or when the character has the feature. |
 | [`features`](#features) | a layer, a level, a part | What the character can do, in words. The words can hold formulas in `{ }`. |
 | [`text`](#a-feature-that-holds-only-at-times) | the long form of a feature | What the feature says. |
@@ -219,6 +220,28 @@ features:
 With StrengthMod 3 and Proficiency 2 the sheet shows `+5 to hit, 1d8+3 slashing damage.`
 `signed` gives a text, not a number, so it goes only in a [description](#features):
 in a line of `sheet`, an `if`, a check or a pick it is refused when the rules are read.
+
+### An unlimited amount
+
+The word `unlimited` is an endless amount, larger than any number. A courier with a royal pass changes horses as often as they like:
+
+```yaml
+name: Royal Pass
+sheet:
+  HorseChanges: { at_least: unlimited }
+```
+
+The sheet and the steps write it `unlimited`, and so does a description: `"Changes of horse a day: {HorseChanges}."`
+shows `Changes of horse a day: unlimited.` A value that reads it is unlimited too: `HorseChanges - 1` is.
+
+**Fine print**
+- An endless amount comes only from the word, or from a value that is unlimited.
+  A formula that gives one any other way, like `100 / Level` at level 0, is a mistake: it is no rule that reads as endless.
+- `-unlimited` is below any number.
+- Nothing multiplied stays nothing: `times: unlimited` leaves a 0 at 0, and `times: 0` makes an unlimited value 0.
+- What is no number is a mistake: `unlimited - unlimited` in a formula, or two lines that add `unlimited` and `-unlimited` to one value.
+- `unlimited` is a word of the formulas, so no value can be named `unlimited`: a formula would never read it.
+- In C# an unlimited amount is `double.PositiveInfinity`.
 
 ## Operations
 
@@ -1213,7 +1236,8 @@ When a sheet is worked out:
 | A rule or a check reads a value no layer of the character gives, or only lines whose `if` is false | `Base (AC: add 10 + Shield) reads 'Shield', which nothing defines.` |
 | A description, or the `if` of a feature, reads a value no layer of the character gives, or only lines whose `if` is false | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
-| A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
+| A formula gives an endless amount without the word `unlimited`, like `100 / Level` at level 0 | `base.yml, line 4: '100 / Level' gives an infinite amount: an endless one is written unlimited.` |
+| A value comes out as no number: two lines add `unlimited` and `-unlimited` to it | `'HorseChanges' comes out as no number: its steps add an endless amount and take one away.` |
 | A rule gives a cap that is not a number | `Cracked Charm (Grit: add 1 up_to Sqrt(-1)) gives 'Grit' a cap that is not a number.` |
 | Two lines round one value apart, one `up` and one `down` | `Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way.` |
 | The sheet does not stop changing (see [Rules read each other](#rules-read-each-other)) | `The sheet did not settle after 20 passes. Still changing: Stamina. A rule probably adds back a value it reads.` |
