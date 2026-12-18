@@ -43,6 +43,9 @@ with:
     sheet:
       DruidSpellSaveDC: { add: SpellSaveDCBonus }
       DruidSpellAttack: { add: SpellAttackBonus }
+  # A monk casts one spell, astral projection with Empty Body, with no spell save DC or attack for the items to raise.
+  Monk 18:
+    brings: Spellcaster
   Paladin 2:
     brings: Spellcaster
     sheet:

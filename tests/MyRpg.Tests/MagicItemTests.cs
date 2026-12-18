@@ -565,7 +565,8 @@ public class MagicItemTests
         fighter.FailedChecks().Should().Equal($"Robe of the Archmagi: {NoSorcererWarlockOrWizard}");
     }
 
-    // Who can attune to an item made for spellcasters. A paladin and a ranger cast from level 2.
+    // Who can attune to an item made for spellcasters. A paladin and a ranger cast from level 2,
+    // and a monk from level 18, when Empty Body casts astral projection.
     [TestCase("Robe of the Archmagi", "Sorcerer", 1, null)]
     [TestCase("Robe of the Archmagi", "Warlock", 1, null)]
     [TestCase("Robe of the Archmagi", "Wizard", 1, null)]
@@ -577,6 +578,8 @@ public class MagicItemTests
     [TestCase("Wand of the War Mage +3", "Paladin", 1, NoSpellcaster)]
     [TestCase("Wand of the War Mage +3", "Paladin", 2, null)]
     [TestCase("Wand of the War Mage +3", "Rogue", 1, NoSpellcaster)]
+    [TestCase("Wand of the War Mage +1", "Monk", 17, NoSpellcaster)]
+    [TestCase("Wand of the War Mage +1", "Monk", 18, null)]
     public void AttunementByASpellcaster(string item, string className, int level, string? failedCheck)
     {
         var character = TestCharacters.Dnd5e(className, level);
