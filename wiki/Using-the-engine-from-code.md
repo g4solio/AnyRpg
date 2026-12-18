@@ -354,7 +354,7 @@ Four members work the sheet out, so a mistake in the rules can show at any of th
 | `RuleFileException` | `Rulebook.Load` and `Parse`, `CharacterFile.Load` and `Read`, the four of the sheet | A mistake in a file, at a line. `Load` names the file, `Parse` names `rules` and `Read` names `character`. When the sheet is worked out: a formula that can be read but not worked out, like one that puts a text where a number belongs, or that gives an endless amount without the word `unlimited`. |
 | `UndefinedValueException` | the four of the sheet | A rule reads a value no layer of the character gives: `Base (AC: add 10 + Shield) reads 'Shield', which nothing defines.` The message has a line for each such read. |
 | `SheetDidNotSettleException` | the four of the sheet | The sheet does not stop changing. `StillChanging` names the values. |
-| `MistakeException` | the four of the sheet | A rule gives an amount that is not a number, or a value comes out as none. Two lines round one value apart. A choice asks for a number of picks that is not whole, or is below 0. |
+| `MistakeException` | the four of the sheet | A rule gives an amount or a cap that is not a number, or a value comes out as none. Two lines round one value apart. A choice asks for a number of picks that is not whole, or is below 0. |
 
 When the engine gives up on a sheet that keeps changing is in
 [Rules read each other](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#rules-read-each-other).
