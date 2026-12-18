@@ -164,7 +164,7 @@ sheet:
 
 Put them on: add `- Gauntlets of the Forge` at the end of `layers`. The fighter's Strength goes from 19 to 21,
 its maximum to 22, and no check fails. Delete the last line of `gauntlets.yml`, and the maximum is 20 again:
-the sheet ends with `Strength is at most 20 (Base)` under `Checks that fail`. Take the gauntlets off again.
+the sheet ends with `Strength is at most its maximum (Base)` under `Checks that fail`. Take the gauntlets off again.
 
 **Attunement.** A shipped item that needs it, like the Cloak of Protection, has two lines for it.
 `Attunement: Required`, under `about`, is for the sheet to show. `brings: Attunement` counts the item: a fourth one fails a check.

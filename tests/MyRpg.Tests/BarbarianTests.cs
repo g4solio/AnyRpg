@@ -131,7 +131,7 @@ public class BarbarianTests
         barbarian.Set("Strength", 21);
         barbarian.Set("Dexterity", 21);
         barbarian.FailedChecks().Should().Equal(
-            ["Base: Strength is at most 20", "Base: Dexterity is at most 20"],
+            ["Base: Strength is at most its maximum", "Base: Dexterity is at most its maximum"],
             "25 Strength is above 24, and the maximum of Dexterity stays 20");
     }
 

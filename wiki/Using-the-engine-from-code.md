@@ -250,7 +250,7 @@ Fighter 1: Defense Fighting Style: Add 1
 - The `Source` of a step of a picked or brought layer names the layer it came with too: `Fighter 1: Defense Fighting Style`.
   The `Source` of a feature or of a check is the layer alone, as `sheet.About` names it.
   A number typed in has the `Source` `Player`, which is `Character.Player`.
-- `myrpg` prints a failed check as `Name (Source)`: `Strength is at most 20 (Base)`, or `Requires Squire (Knight)`.
+- `myrpg` prints a failed check as `Name (Source)`: `Strength is at most its maximum (Base)`, or `Requires Squire (Knight)`.
 - A character works its sheet out the first time it is read after a change, and keeps it until the next
   `Set`, `Add`, `Remove`, `Choose` or `Restore`. Do not share one character between threads.
 

@@ -212,7 +212,7 @@ and the base rules allow 20 at most. The sheet ends with:
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Strength 19 -->
 ```
 Checks that fail
-  Strength is at most 20 (Base)
+  Strength is at most its maximum (Base)
 ```
 
 A check stops nothing: the whole sheet is printed all the same, worked out with Strength 21. Put the 16 back.
