@@ -1,8 +1,7 @@
 # The Pit Fiend of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
-# Of its innate spells the rulebook has detect magic, which it brings. The others are only named in Innate Spellcasting.
-# Its mace is a layer of its character file.
+# It brings its innate spells, with their own texts. Its mace is a layer of its character file.
 name: Pit Fiend
-brings: [Large, Detect Magic]
+brings: [Large, Detect Magic, Fireball, Hold Monster, Wall of Fire]
 about:
   Type: Large fiend (devil)
   Alignment: lawful evil

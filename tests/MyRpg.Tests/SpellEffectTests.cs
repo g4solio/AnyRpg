@@ -138,6 +138,15 @@ public class SpellEffectTests
             .And.Contain("1d4 less damage");
     }
 
+    // Enlarge/reduce enlarges or reduces a creature, never both.
+    [Test]
+    public void EnlargedAndReducedAtOnceFailTheCheck()
+    {
+        var dwarf = TestCharacters.DwarfFighter().With(_rules, "Enlarged").With(_rules, "Reduced");
+
+        dwarf.FailedChecks().Should().Equal("Size Change: One size change at a time");
+    }
+
     // Haste doubles the speed and adds 2 to AC; slow halves the speed, rounded down, and takes 2 from AC and Dexterity saves.
     // The dwarf fighter with Dexterity 14 (+2): speed 25, AC 12 and a Dexterity save of +2.
     [TestCase(new string[0], 25, 12, 2)]

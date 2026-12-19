@@ -5,12 +5,19 @@
 #   CasterLevel 18  -->  Spell Slots   the slots of each spell level, 4 3 3 3 3 1 1 1 1
 #   Level 18        -->  Cantrip Dice  ray of frost rolls 4d8: a monster's cantrips grow with its spellcaster level
 #
-# Of its spells the rulebook has the cantrips and those of level 1, which it brings with their own texts.
-# The spells of level 2 and up are only named in its Spellcasting.
+# It brings the spells it has prepared, from its cantrips to level 9, with their own texts.
 name: Lich
 brings: [Medium, Arcana Proficiency, History Proficiency, Insight Proficiency, Perception Proficiency,
          Spell Slots, Mage Hand, Prestidigitation, Ray of Frost,
-         Detect Magic, Magic Missile, Shield Spell, Thunderwave]
+         Detect Magic, Magic Missile, Shield Spell, Thunderwave,
+         Acid Arrow, Detect Thoughts, Invisibility, Mirror Image,
+         Animate Dead, Counterspell, Dispel Magic, Fireball,
+         Blight, Dimension Door,
+         Cloudkill, Scrying,
+         Disintegrate, Globe of Invulnerability,
+         Finger of Death, Plane Shift,
+         Dominate Monster, Power Word Stun,
+         Power Word Kill]
 about:
   Type: Medium undead
   Alignment: any evil alignment
