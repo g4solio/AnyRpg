@@ -360,7 +360,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
   `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to ask only a class taken later for one skill, and the Bard for a musical instrument too.
   These start at 0 with the first level of their class.
-- `UnarmoredDefenses` counts the classes that give Unarmored Defense, and `BarbarianUnarmoredDefenseFirst` or `MonkUnarmoredDefenseFirst` is 1 for the one the player says came first.
+- `UnarmoredDefenses` counts the classes that give Unarmored Defense, and `BarbarianUnarmoredDefenseFirst` or `MonkUnarmoredDefenseFirst` is 1 for the one the player says came first, while the character has both.
 - `Unconscious` is 1 while the character is unconscious: the condition raises it. What falling unconscious ends, like a rage, reads it,
   and so does what holds only while the character is conscious, like the auras of a paladin.
   `CannotBePoisoned`, `CannotBeFrightened` and `CannotBeCharmed` are 1 for who is immune to that condition now: Purity of Body, Nature's Ward,
@@ -515,6 +515,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The first level lists under `Proficiencies` what every member of the class is proficient with, and the first class names what it adds, like `Heavy Armor` for the Fighter or `Weapons` for the Rogue.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
   A character with two classes or more needs the scores of each, as the rules say: a barbarian with Strength 12 who takes another class fails `Barbarian with another class needs Strength 13 (Barbarian 1)`.
+  The sheet checks the scores as they are, where the rules ask for them only when the class is taken: a score lowered later, by the touch of a shadow or the Idiot of the deck of many things, fails the check too.
 - A monster follows a typed `ExhaustionLevel` only with the layer `Exhaustion` added: `Monster` does not bring it, as `Base` does.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
