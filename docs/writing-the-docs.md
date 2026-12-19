@@ -141,7 +141,9 @@ The wiki is a git repository of its own, `https://github.com/g4solio/MyRpg.wiki.
 On github.com only those who can push to the repository can edit the wiki, and they do not: the next publish would copy over it.
 
 The Action [wiki.yml](../.github/workflows/wiki.yml) publishes the pages after each push to main that changes `wiki/`,
-so a merged pull request reaches the wiki in a minute or so. It can also be started from the Actions tab.
+so a merged pull request reaches the wiki in a few minutes. It can also be started from the Actions tab.
+It runs the docs test first, and publishes only if it passes: it does not wait for the build of [dotnet.yml](../.github/workflows/dotnet.yml),
+and a page whose printouts the program no longer prints would reach every reader at once.
 The copy is flat: `wiki/Home.md` becomes `Home.md`.
 A page taken out of `wiki/` leaves the wiki too, and a push that changes no page commits nothing.
 If a run fails, the Actions tab says why. Once that is fixed, start the Wiki workflow again there, on main, with Run workflow:
