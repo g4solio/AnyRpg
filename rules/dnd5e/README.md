@@ -288,6 +288,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Signature Spells | `Wizard 20` | two of the group `3rd-Level Wizard Spell`, which do not count against the spells prepared |
 | Magical Secrets | `Bard 10`, 14 and 18 | two of the groups `Any Cantrip` to `Any 5th-Level Spell` at level 10, to `Any 7th-Level Spell` at 14 and to `Any 9th-Level Spell` at 18: the cantrips, and the spells of every class list of a level the Bard table gives slots for at that bard level. Answered again at a higher bard level, each offers no more. Only the bard levels fill these groups: `Bard 1` adds the cantrips and the groups of level 1 of every class, and each bard level that adds to `Bard Spell List` adds the groups of its spell level. So a bard who casts with another class too reaches only the spell levels of its bard levels |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
+| First Unarmored Defense | `Unarmored Defense`, of a character with `Barbarian 1` and `Monk 1` | `Barbarian Unarmored Defense First` or `Monk Unarmored Defense First`: the one the character gained first. With one of the two classes it asks nothing |
 | Weapon | `Weapon +1`, `Weapon +2` and `Weapon +3` | the groups `Simple Weapon` and `Martial Weapon` |
 | Armor | `Armor +1`, `Armor +2` and `Armor +3` | the group `Armor` |
 | Armor | `Mithral Armor` | the medium and heavy armors but `Hide Armor`: `Chain Shirt` to `Plate Armor` |
@@ -455,6 +456,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The swap of a spell known, answering the choice of one level again: nothing counts the swaps, so the player can answer as often as they like,
   where the rules let a bard, a ranger, a sorcerer or a warlock swap one spell when it gains a level of the class.
   Magical Secrets and Additional Magical Secrets answered again take another spell of any class, up to the levels they offer, where the rules let a bard swap only for a spell of the bard list.
+- The lasting effects of spells: only `Under Mage Armor`, `Aided`, `Enlarged`, `Reduced`, `Hasted` and `Slowed` are on the sheet.
+  The others, like shield of faith, barkskin and longstrider, are in the words of the spell, and the AC and the speed do not change.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells, and what darkness does, are not on its sheet.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0, the halves of exhaustion and the passive scores,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
@@ -466,7 +469,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
   `Enlarged` and `Reduced` change only `Small`, which is right for a Small or a Medium creature. A Large monster reduced, which is Medium,
   has `Small` 1 too, and a Tiny one enlarged, which is Small, has 0. What else a size changes, like what the creature carries, is in their words.
-- Haste and slow double and halve `Speed`, and the `ClimbSpeed` of a character, which follows it. A monster's other speeds stay as they are.
+- Haste and slow double and halve `Speed`, the conditions that hold a creature in place put it at 0, and exhaustion halves it, then puts it at 0.
+  The `ClimbSpeed` of a character follows `Speed`. A monster's `ClimbSpeed`, `FlySpeed` and `SwimSpeed` stay as they are: a grappled adult red dragon still flies 80 feet.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
@@ -500,6 +504,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
   The rules keep it after the armor comes off, until remove curse or similar magic ends it.
 - The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
+- A belt or a potion of giant strength hides a Strength the character's own improvements took past 20: while it is on, `Strength is at most its maximum` passes.
+- An ioun stone and the Star on the same score of 19 give 22, in whatever order they came. The rules give 21 when the Star was drawn first: the stone raises nothing past 20.
+- An ability score improvement taken after the Star can take that score past 20 with no failed check, since the Star raised its highest. The rules stop it at 20.
 - The cards of the deck of many things but the Star, Euryale, the Idiot and the Throne. Most of them happen in play, like those that destroy the magic items
   the character wears or carries, or give or take experience. Euryale drawn twice: the SRD does not say whether the curses add up, so the card is added once.
 - A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.
@@ -507,6 +514,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.
   The first level lists under `Proficiencies` what every member of the class is proficient with, and the first class names what it adds, like `Heavy Armor` for the Fighter or `Weapons` for the Rogue.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
+  A character with two classes or more needs the scores of each, as the rules say: a barbarian with Strength 12 who takes another class fails `Barbarian with another class needs Strength 13 (Barbarian 1)`.
+- A monster follows a typed `ExhaustionLevel` only with the layer `Exhaustion` added: `Monster` does not bring it, as `Base` does.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
 - A weapon of a monster that does more than the one of the weapon table: the arrows of the medusa's longbow poison.
