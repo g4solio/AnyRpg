@@ -136,10 +136,12 @@ The wiki is a git repository of its own, `https://github.com/g4solio/MyRpg.wiki.
 On github.com only those who can push to the repository can edit the wiki, and they do not: the next publish would copy over it.
 
 The Action [wiki.yml](../.github/workflows/wiki.yml) publishes the pages after each push to main that changes `wiki/`,
-so a merged pull request reaches the wiki in a minute or so. The copy is flat: `wiki/Home.md` becomes `Home.md`.
+so a merged pull request reaches the wiki in a minute or so. It can also be started from the Actions tab.
+The copy is flat: `wiki/Home.md` becomes `Home.md`.
 A page taken out of `wiki/` leaves the wiki too, and a push that changes no page commits nothing.
-If a run fails, the Actions tab says why. Once that is fixed, re-run the latest run there:
-each run publishes the pages of its own push, so an older one would put older pages back.
+If a run fails, the Actions tab says why. Once that is fixed, start the Wiki workflow again there, on main, with Run workflow:
+it runs wiki.yml as main has it now and publishes the pages of main.
+A re-run of the failed run would run its old wiki.yml again, with the pages of its own push.
 
 After a merge that changes the wiki, open https://github.com/g4solio/MyRpg/wiki and check the sidebar, the footer,
 the links between pages and the links into the repository.
