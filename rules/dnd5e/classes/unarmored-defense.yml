@@ -1,6 +1,7 @@
 # Unarmored Defense of the System Reference Document 5.1, which the Barbarian and the Monk both give.
 # A character who is a barbarian and a monk has only the one it gained first.
 # Barbarian 1 and Monk 1 bring it, once; each adds 1 to UnarmoredDefenses, and with two the player says which came first.
+# The answer counts only while there are two: one kept from a class the character no longer has does nothing.
 name: Unarmored Defense
 sheet:
   UnarmoredDefenses: 0
@@ -13,8 +14,8 @@ choose:
 ---
 name: Barbarian Unarmored Defense First
 sheet:
-  BarbarianUnarmoredDefenseFirst: 1
+  BarbarianUnarmoredDefenseFirst: { add: 1, if: UnarmoredDefenses >= 2 }
 ---
 name: Monk Unarmored Defense First
 sheet:
-  MonkUnarmoredDefenseFirst: 1
+  MonkUnarmoredDefenseFirst: { add: 1, if: UnarmoredDefenses >= 2 }

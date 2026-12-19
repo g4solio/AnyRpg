@@ -118,6 +118,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Aid, enlarge/reduce, haste and slow are followed by the layers of their effects too: `Aided`, `Enlarged` and `Reduced` in `2nd-level.yml`, and `Hasted` and `Slowed` in `3rd-level.yml`.
   `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC` (a potion of speed brings it too), and `Slowed` halves `Speed`, rounded down,
   takes 2 from `AC` and `DexteritySave`, and lowers `Attacks` to 1. `Enlarged` puts `Small` at 0, and `Reduced` at 1.
+  Each of the two brings `Size Change`, and the two at once fail `One size change at a time (Size Change)`.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other: it brings its languages,
   says its age, alignment and size with `about`, and asks for its subrace with a choice.
@@ -162,11 +163,12 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
   The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency, and an item like the stone of good luck, add to control them.
 - `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
-- `equipment/magic-items.yml`: 34 magic items, those that do the most to a sheet or do it in an odd way:
+- `equipment/magic-items.yml`: 38 magic items, those that do the most to a sheet or do it in an odd way:
   the belts and the potions of giant strength, the amulet of health, the gauntlets of ogre power and the headband of intellect,
-  the manuals of bodily health and of gainful exercise, the ring and the cloak of protection, the bracers of defense, the stone of good luck,
+  the manuals of bodily health, of gainful exercise and of quickness of action, the tomes of clear thought, of leadership and influence and of understanding,
+  the ring and the cloak of protection, the bracers of defense, the stone of good luck,
   the ioun stones of agility, fortitude, insight, intellect, leadership, mastery, protection and strength,
-  the belt of dwarvenkind, the Star of the deck of many things, the boots of speed and the potion of speed,
+  the belt of dwarvenkind, the Star, Euryale, the Idiot and the Throne of the deck of many things, the boots of speed and the potion of speed,
   the boots of striding and springing, the goggles of night, the robe of the archmagi,
   the staff of power, the wands of the war mage and of magic missiles, the ring of three wishes, the bag of holding,
   the weapons, armors and shields +1, +2 and +3, the mithral armor, the armor of vulnerability, the berserker axe,
@@ -188,7 +190,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `monsters/`: 22 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
   the owlbear, the gelatinous cube, the mimic, the werewolf, the troll, the medusa, the hydra, the vampire, the adult and the ancient red dragon,
   the pit fiend, the lich, the kraken and the tarrasque. A monster is a layer that gives its numbers and brings its size and its skills.
-  Its traits and actions are features, with formulas for their attacks and their DCs.
+  Its traits and actions are features, with formulas for their attacks and their DCs. The lich and the pit fiend bring their spells too.
   The mimic, the werewolf and the vampire have a layer for each of their other forms, like `Werewolf in Wolf Form`, which requires the monster.
   `shadow.yml` also holds `Strength Drained`, what the touch of a shadow leaves on a creature it hits.
 
@@ -217,9 +219,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add `Strength Drained` once for each point of Strength a shadow drains, and take them off when the character finishes a short or long rest.
 - Add a magic item while it does its work: worn, held or carried, as its text says, and attuned to, if it needs that.
   A potion is on the character while it lasts: an hour, or a minute for the potion of speed.
-  A manual is on it for good once it is read, and a second manual of one kind adds again.
+  A manual or a tome is on it for good once it is read, and a second one of a kind adds again.
 - Add `Deck of Many Things Star` for good when the Star of a deck of many things is drawn, and pick the score it raises.
   Add it again each time the Star is drawn again: each draw asks for its own score.
+  So with the Idiot, `Deck of Many Things Idiot`: each draw asks for the Intelligence the dice took.
+  Add `Deck of Many Things Euryale` and `Deck of Many Things Throne` once, and take Euryale off when its curse ends.
 - Add `Flame Tongue Ablaze` while the flames of a flame tongue burn, and take it off when they go out.
   So with `Boots of Speed Clicked`, while the heels of boots of speed are clicked.
   Type in `DefenderToAC`, how much of the +3 of a defender goes to AC this turn.
@@ -284,6 +288,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Signature Spells | `Wizard 20` | two of the group `3rd-Level Wizard Spell`, which do not count against the spells prepared |
 | Magical Secrets | `Bard 10`, 14 and 18 | two of the groups `Any Cantrip` to `Any 5th-Level Spell` at level 10, to `Any 7th-Level Spell` at 14 and to `Any 9th-Level Spell` at 18: the cantrips, and the spells of every class list of a level the Bard table gives slots for at that bard level. Answered again at a higher bard level, each offers no more. Only the bard levels fill these groups: `Bard 1` adds the cantrips and the groups of level 1 of every class, and each bard level that adds to `Bard Spell List` adds the groups of its spell level. So a bard who casts with another class too reaches only the spell levels of its bard levels |
 | Ability Score Improvement | levels 4, 8, 12, 16 and 19 of every class; `Fighter 6` and 14 and `Rogue 10` too | two of the group `Ability Increase`, or one of the group `Feat`: `Grappler` |
+| First Unarmored Defense | `Unarmored Defense`, of a character with `Barbarian 1` and `Monk 1` | `Barbarian Unarmored Defense First` or `Monk Unarmored Defense First`: the one the character gained first. With one of the two classes it asks nothing |
 | Weapon | `Weapon +1`, `Weapon +2` and `Weapon +3` | the groups `Simple Weapon` and `Martial Weapon` |
 | Armor | `Armor +1`, `Armor +2` and `Armor +3` | the group `Armor` |
 | Armor | `Mithral Armor` | the medium and heavy armors but `Hide Armor`: `Chain Shirt` to `Plate Armor` |
@@ -292,6 +297,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Axe | `Berserker Axe` | `Battleaxe`, `Greataxe` and `Handaxe` |
 | Resisted Damage | `Armor of Vulnerability` | `Armor of Vulnerability against Bludgeoning`, `against Piercing` and `against Slashing` |
 | Score | `Deck of Many Things Star` | the group `Star Score`: `Star on Strength` to `Star on Charisma` |
+| Intelligence Lost | `Deck of Many Things Idiot` | the group `Idiot Loss`: `Idiot Loss of 2` to `Idiot Loss of 5`, as the 1d4 + 1 rolled |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
 | Additional Magical Secrets | `College of Lore with Bard 6` | two of the groups `Any Cantrip` to `Any 3rd-Level Spell`, the levels a Bard 6 casts, on top of the spells the bard knows |
@@ -321,7 +327,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
   `StrengthMaximum` to `CharismaMaximum`: the highest each score can go, 20 until something raises it.
   The Barbarian's Primal Champion adds 4 to those of Strength and Constitution, so a manual read after it adds its 2 on top. An item that sets a score above 20 raises the maximum of that score too:
-  a belt or a potion of giant strength raises the highest Strength to its score, and a manual raises the highest of its score by 2.
+  a belt or a potion of giant strength raises the highest Strength to its score, and a manual or a tome raises the highest of its score by 2.
   The Star of the deck of many things raises a score by 2 up to 24, and the highest of that score with it.
   Each score is checked against its maximum: `Strength is at most its maximum` and its like.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
@@ -350,10 +356,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   and `Hands` the hands the weapons and the shield take, two for a versatile weapon held in two hands.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
 - `Covers` counts the covers the character is behind, and `Paces` the travel paces it travels at. Only a character with a cover or a pace has them.
+  `SizeChanges` counts `Enlarged` and `Reduced`, and only a creature under one of them has it.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
   `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to ask only a class taken later for one skill, and the Bard for a musical instrument too.
   These start at 0 with the first level of their class.
-- `UnarmoredDefenses` counts the classes that give Unarmored Defense, and `BarbarianUnarmoredDefenseFirst` or `MonkUnarmoredDefenseFirst` is 1 for the one the player says came first.
+- `UnarmoredDefenses` counts the classes that give Unarmored Defense, and `BarbarianUnarmoredDefenseFirst` or `MonkUnarmoredDefenseFirst` is 1 for the one the player says came first, while the character has both.
 - `Unconscious` is 1 while the character is unconscious: the condition raises it. What falling unconscious ends, like a rage, reads it,
   and so does what holds only while the character is conscious, like the auras of a paladin.
   `CannotBePoisoned`, `CannotBeFrightened` and `CannotBeCharmed` are 1 for who is immune to that condition now: Purity of Body, Nature's Ward,
@@ -449,6 +456,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The swap of a spell known, answering the choice of one level again: nothing counts the swaps, so the player can answer as often as they like,
   where the rules let a bard, a ranger, a sorcerer or a warlock swap one spell when it gains a level of the class.
   Magical Secrets and Additional Magical Secrets answered again take another spell of any class, up to the levels they offer, where the rules let a bard swap only for a spell of the bard list.
+- The lasting effects of spells: only `Under Mage Armor`, `Aided`, `Enlarged`, `Reduced`, `Hasted` and `Slowed` are on the sheet.
+  The others, like shield of faith, barkskin and longstrider, are in the words of the spell, and the AC and the speed do not change.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells, and what darkness does, are not on its sheet.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0, the halves of exhaustion and the passive scores,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
@@ -460,7 +469,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
   `Enlarged` and `Reduced` change only `Small`, which is right for a Small or a Medium creature. A Large monster reduced, which is Medium,
   has `Small` 1 too, and a Tiny one enlarged, which is Small, has 0. What else a size changes, like what the creature carries, is in their words.
-- Haste and slow double and halve `Speed`, and the `ClimbSpeed` of a character, which follows it. A monster's other speeds stay as they are.
+- Haste and slow double and halve `Speed`, the conditions that hold a creature in place put it at 0, and exhaustion halves it, then puts it at 0.
+  The `ClimbSpeed` of a character follows `Speed`. A monster's `ClimbSpeed`, `FlySpeed` and `SwimSpeed` stay as they are: a grappled adult red dragon still flies 80 feet.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
@@ -494,21 +504,23 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
   The rules keep it after the armor comes off, until remove curse or similar magic ends it.
 - The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
-- The cards of the deck of many things but the Star. Most of them happen in play, like those that destroy the magic items
-  the character wears or carries, or give or take experience. Euryale, Throne and Idiot would fit, but are not written yet.
-- The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
-  they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
+- A belt or a potion of giant strength hides a Strength the character's own improvements took past 20: while it is on, `Strength is at most its maximum` passes.
+- An ioun stone and the Star on the same score of 19 give 22, in whatever order they came. The rules give 21 when the Star was drawn first: the stone raises nothing past 20.
+- An ability score improvement taken after the Star can take that score past 20 with no failed check, since the Star raised its highest. The rules stop it at 20.
+- The cards of the deck of many things but the Star, Euryale, the Idiot and the Throne. Most of them happen in play, like those that destroy the magic items
+  the character wears or carries, or give or take experience. Euryale drawn twice: the SRD does not say whether the curses add up, so the card is added once.
 - A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.
 - Multiclassing: the first class is the one the player picks. It requires the first level of its class, and nothing asks that the level came first.
   The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.
   The first level lists under `Proficiencies` what every member of the class is proficient with, and the first class names what it adds, like `Heavy Armor` for the Fighter or `Weapons` for the Rogue.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
+  A character with two classes or more needs the scores of each, as the rules say: a barbarian with Strength 12 who takes another class fails `Barbarian with another class needs Strength 13 (Barbarian 1)`.
+  The sheet checks the scores as they are, where the rules ask for them only when the class is taken: a score lowered later, by the touch of a shadow or the Idiot of the deck of many things, fails the check too.
+- A monster follows a typed `ExhaustionLevel` only with the layer `Exhaustion` added: `Monster` does not bring it, as `Base` does.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
 - A weapon of a monster that does more than the one of the weapon table: the arrows of the medusa's longbow poison.
   Its longbow is a feature of the medusa, not the layer of the weapon table.
-- The spells of level 2 and up of the lich, and the innate spells of the pit fiend other than detect magic, are only named in their features:
-  the rulebook has them as layers, and the two monsters do not bring them yet. The lich brings its cantrips and its spells of level 1, and the pit fiend detect magic.
 - The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the DCs to escape a grapple,
   the DCs of the kraken and the tarrasque, and the lich's DCs of 18, for which the SRD names no ability.
 - The size of a form: the vampire as a bat is Tiny, and its sheet keeps Medium.
