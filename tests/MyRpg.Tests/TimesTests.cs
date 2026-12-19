@@ -63,14 +63,15 @@ public class TimesTests
         Rules.CharacterWith(layer).Sheet["Pace"].Should().Be(pace);
     }
 
-    [TestCase("Lame Horse", "Tailwind")]
-    [TestCase("Tailwind", "Lame Horse")]
-    public void ValueIsRoundedOnceAtTheEnd(string first, string second)
+    [Test]
+    public void ValueIsRoundedOnceAtTheEnd()
     {
-        var courier = Rules.CharacterWith(first, second);
+        var courier = Rules.CharacterWith("Lame Horse", "Tailwind");
 
         courier.Sheet["Pace"].Should().Be(3, "3 halved and doubled is 3; rounded after the halving, it would be 2");
         courier.Sheet.Explain("Pace").Single(step => step.Source == "Lame Horse").Round.Should().Be(Rounding.Down);
+
+        Rules.CharacterWith("Tailwind", "Lame Horse").Sheet["Pace"].Should().Be(3, "the order of the layers changes nothing");
     }
 
     [Test]
@@ -81,13 +82,31 @@ public class TimesTests
             .WithMessage("Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way.");
     }
 
+    [Test]
+    public void AmountThatIsNotANumberIsAnError()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            sheet:
+              Pace: 3
+            ---
+            name: Cracked Wheel
+            sheet:
+              Pace: { times: Sqrt(-1), round: down }
+            """);
+
+        rules.CharacterWith("Cracked Wheel").Invoking(courier => courier.Sheet)
+            .Should().Throw<MistakeException>()
+            .WithMessage("Cracked Wheel (Pace: times Sqrt(-1) round down) gives 'Pace' an amount that is not a number.");
+    }
+
     [TestCase("{ add: 2, round: down }", "rules, line 7: 'round' goes only with 'times'.")]
     [TestCase("{ times: 2, round: sideways }", "rules, line 7: expected up or down here.")]
     [TestCase("{ times: 2, at_most: 4 }", "rules, line 7: expected exactly one of: add, at_least, at_most, times.")]
     [TestCase("{ times: 2, up_to: 4 }", "rules, line 7: 'up_to' goes only with 'add'.")]
     [TestCase("{ time: 2 }",
         "rules, line 7: unknown key 'time'; expected one of: add, up_to, at_least, at_most, times, round, if.")]
-    public void RoundGoesOnlyWithTimes(string line, string problem)
+    public void MistakeWithTimesOrRoundIsRefused(string line, string problem)
     {
         var parsing = () => Rulebook.Parse($"""
             name: Base

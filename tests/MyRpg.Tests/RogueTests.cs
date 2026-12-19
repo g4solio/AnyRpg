@@ -254,12 +254,7 @@ public class RogueTests
             "Climbing costs you no extra movement: you climb at 30 feet. Your running long jump covers 15 feet, your running high jump 7.");
     }
 
-    private static Character Thief(int level)
-    {
-        var rogue = Rogue(level);
-        rogue.Choose(rogue.ChoiceNamed("Roguish Archetype"), TestRulebook.Dnd5e().Layer("Thief"));
-        return rogue;
-    }
+    private static Character Thief(int level) => TestCharacters.Thief(level);
 
     private static Character Rogue(int level) => TestCharacters.Dnd5e("Rogue", level);
 }

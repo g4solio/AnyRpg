@@ -244,10 +244,12 @@ shows `Changes of horse a day: unlimited.` A value that reads it is unlimited to
 
 **Fine print**
 - An endless amount comes only from the word, or from a value that is unlimited.
-  A formula that gives one any other way, like `100 / Level` at level 0, is a mistake: it is no rule that reads as endless.
+  A formula that gives one any other way, like `100 / Level` at level 0, is a mistake: most likely a division by 0, not a rule meant to be endless.
 - `-unlimited` is below any number.
 - Nothing multiplied stays nothing: `times: unlimited` leaves a 0 at 0, and `times: 0` makes an unlimited value 0.
-- What is no number is a mistake: `unlimited - unlimited` in a formula, or two lines that add `unlimited` and `-unlimited` to one value.
+- An amount, a cap or a value that is no number is a mistake: a line like `Odds: unlimited - unlimited`,
+  or two lines that add `unlimited` and `-unlimited` to one value.
+  Elsewhere it is not caught: a description shows `NaN`, and a check or an `if` finds it neither below, equal to nor above any number.
 - `unlimited` is a word of the formulas: do not name a value `unlimited`, as a formula reads the word, never the value.
 - In C# an unlimited amount is `double.PositiveInfinity`.
 
@@ -675,8 +677,8 @@ picks:
 
 **Fine print**
 - The copies are counted in the order of the character's layers, wherever each one comes from.
-  A copy is known by its place: when an earlier copy goes, like one that an item taken off brought,
-  the later copies move up, and each answers as the copy it replaces did.
+  A copy is known by its place. Say an item brought the first boon and is taken off:
+  the second boon becomes the first, and takes the first one's answers.
 - A layer picked by one copy counts for the others: Swift, which does not stack, cannot be the gift of both boons.
 - A copy with no answer yet is `{}` in the list. A layer the character has once has its answers without the list.
 - One entry without the list, as files were written before each copy kept its own answers, answers every copy.
@@ -783,7 +785,7 @@ name: Guild Pass
 requires: { one_of: [Carters, Boatmen, Riders] }
 ```
 
-A courier of the Boatmen meets it, and so does one of two guilds. A courier of none gets a failed check that names the list:
+A courier of the Boatmen meets it, and so does a courier of two guilds. A courier of none gets a failed check that names the list:
 
 <!-- printed by: myrpg guilds courier.yml, where guilds holds Base, the guilds Carters, Boatmen and Riders, and the Guild Pass above, and courier.yml is: base: Base, layers: [Guild Pass] -->
 ```
@@ -1268,7 +1270,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A layer named `Player` | `'Player' is the name of what the player types in, so no layer can have it.` |
 | A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
 | A layer that requires no layer, or a group | `Knight requires 'Squier', which is no layer.` |
-| A line that adds to a value, caps it or multiplies it, when no layer starts the value: most likely a typo (see [Where a value starts](#where-a-value-starts)) | `Pack Mule changes 'Lod', which no layer starts.` |
+| A line with `add`, `at_most` or `times` on a value no layer starts: most likely a typo (see [Where a value starts](#where-a-value-starts)) | `Pack Mule changes 'Lod', which no layer starts.` |
 | `requires: { one_of: [] }`, a list of none | `Guild Pass requires one of an empty list.` |
 | Something in `requires` that is not `one_of`, in `{ }` | `unknown key 'any_of'; expected one of: one_of.` |
 | A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |

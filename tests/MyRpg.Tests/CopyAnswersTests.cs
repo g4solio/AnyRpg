@@ -25,6 +25,12 @@ public class CopyAnswersTests
         name: Swift
         sheet:
           Pace: { add: 1 }
+        ---
+        name: Shrine
+        choose:
+          Blessing:
+            pick: 1
+            from: [Boon]
         """);
 
     [Test]
@@ -156,6 +162,13 @@ public class CopyAnswersTests
     }
 
     [Test]
+    public void LayerWithNoAnswerYetIsNotWritten()
+    {
+        CharacterFile.Write(Rules.CharacterWith("Boon")).Should().NotContain("picks:");
+        CharacterFile.Write(Rules.CharacterWith("Boon", "Boon")).Should().NotContain("picks:", "no copy has an answer to keep");
+    }
+
+    [Test]
     public void LayerOnTheCharacterOnceIsWrittenWithoutTheList()
     {
         var courier = Rules.CharacterWith("Boon");
@@ -189,6 +202,23 @@ public class CopyAnswersTests
                 - Gift: Mighty
                 - Gift: Mighty
             """.Lines(), "written again, it has the list");
+    }
+
+    [Test]
+    public void OneAnswerForALayerAlsoAnswersTheCopyAnotherPickBrings()
+    {
+        var courier = CharacterFile.Read("""
+            base: Base
+            layers: [Shrine, Boon]
+            picks:
+              Shrine:
+                Blessing: Boon
+              Boon:
+                Gift: Mighty
+            """, Rules);
+
+        courier.Sheet["Grit"].Should().Be(2, "the boon the shrine picks answers as the boon of the layers");
+        courier.OpenChoices.Should().BeEmpty();
     }
 
     [Test]

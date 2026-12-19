@@ -56,6 +56,14 @@ public static class TestCharacters
     public static int SpellsAsked(this Character caster) =>
         caster.Choices.Where(choice => choice.Name == "Spells").Sum(choice => caster.PicksAsked(choice));
 
+    /// <summary>A rogue of this level, whose roguish archetype is the Thief from Rogue 3.</summary>
+    public static Character Thief(int level)
+    {
+        var rogue = Dnd5e("Rogue", level);
+        rogue.Choose(rogue.ChoiceNamed("Roguish Archetype"), TestRulebook.Dnd5e().Layer("Thief"));
+        return rogue;
+    }
+
     /// <summary>A dwarf fighter of level 1, at speed 25.</summary>
     public static Character DwarfFighter() => Dnd5e("Fighter", 1).With(TestRulebook.Dnd5e(), "Dwarf");
 

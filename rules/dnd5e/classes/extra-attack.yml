@@ -6,4 +6,7 @@ name: Extra Attack
 sheet:
   Attacks: { at_least: 2 }
 features:
-  Extra Attack: The Attack action on your turn gives you {Attacks} attacks, not one.
+  Extra Attack:
+    text: The Attack action on your turn gives you {Attacks} attacks, not one.
+    # Slowed lowers Attacks to 1.
+    if: Attacks >= 2

@@ -127,16 +127,27 @@ public class MagicWeaponTests
         paladin.FeatureNames().Should().Contain(["Holy Avenger", "Longsword"]);
     }
 
-    // Who is no paladin cannot attune to it: the sheet lists the class missing, and has no aura.
+    // Who is no paladin, nor a thief with Use Magic Device, cannot attune to it: the sheet lists what is missing.
+    // Like any check, that one stops nothing: the sword still gives its aura.
     [Test]
     public void HolyAvengerOnAFighter()
     {
         var fighter = Fighter(strength: 16).With(_rules, "Holy Avenger");
         fighter.Choose(fighter.ChoiceNamed("Sword"), _rules.Layer("Longsword"));
 
-        fighter.FailedChecks().Should().Equal("Holy Avenger: Requires Paladin 1");
-        fighter.FeatureNames().Should().NotContain("Holy Aura");
+        fighter.FailedChecks().Should().Equal("Holy Avenger: Requires Paladin 1 or Use Magic Device");
+        fighter.DescriptionOf("Holy Aura").Should().Contain("within 10 feet");
         fighter.DescriptionOf("Longsword").Should().Be("+5 to hit, 1d8+3 slashing damage.");
+    }
+
+    // A thief who attunes to it with Use Magic Device has the aura of 10 feet: only a paladin's grows.
+    [Test]
+    public void HolyAvengerOnAThief()
+    {
+        var thief = TestCharacters.Thief(17).With(_rules, "Holy Avenger");
+
+        thief.FailedChecks().Should().BeEmpty();
+        thief.DescriptionOf("Holy Aura").Should().Contain("within 10 feet");
     }
 
     // The player types in how much of the +3 goes to AC this turn.

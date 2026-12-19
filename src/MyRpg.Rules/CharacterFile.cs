@@ -173,25 +173,35 @@ public static class CharacterFile
                 : [(null, answers)];
 
         // A picked layer can ask a choice of its own, so an answer waits until its question is on the character.
-        private void Restore(Character character, List<Answer> waiting)
+        // An answer with no copy stays after it is used: a copy that another answer brings later takes it too.
+        private void Restore(Character character, List<Answer> answers)
         {
-            while (waiting.Count > 0)
-            {
-                var questions = character.Choices;
-                var ready = waiting.Where(answer => questions.Any(answer.Answers)).ToList();
+            var answered = new HashSet<(string Source, string Name, int Copy)>();
+            var unused = answers;
 
+            while (true)
+            {
+                var questions = character.Choices.Where(question => !answered.Contains(KeyOf(question))).ToList();
+                var ready = answers.Where(answer => questions.Any(answer.Answers)).ToList();
                 if (ready.Count == 0)
-                    throw Problem(
-                        waiting[0].Picks,
-                        $"no layer of the character asks for {waiting[0].Name} of {waiting[0].AskedBy}.");
+                    break;
 
                 foreach (var answer in ready)
                 foreach (var question in questions.Where(answer.Answers))
+                {
                     Restore(character, question, answer.Picks);
+                    answered.Add(KeyOf(question));
+                }
 
-                waiting = waiting.Except(ready).ToList();
+                unused = unused.Except(ready).ToList();
             }
+
+            if (unused.Count > 0)
+                throw Problem(unused[0].Picks, $"no layer of the character asks for {unused[0].Name} of {unused[0].AskedBy}.");
         }
+
+        private static (string Source, string Name, int Copy) KeyOf(Choice question) =>
+            (question.Source, question.Name, question.Copy);
 
         private void Add(Character character, YamlNode name)
         {

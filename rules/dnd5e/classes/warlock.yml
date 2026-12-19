@@ -71,8 +71,6 @@ levels:
 
   2:
     requires: Warlock 1
-    # Its part offers the invocations that need the cantrip eldritch blast, once the warlock knows it.
-    brings: Eldritch Blast Invocations
     sheet:
       WarlockSpellsKnown: { at_least: 3 }
       PactSlots: { at_least: 2 }
@@ -80,7 +78,7 @@ levels:
     choose:
       # As many as the table gives: the choice opens again at each level that raises the number.
       # It offers the invocations without a prerequisite. Each warlock level or pact boon that meets one adds those it allows,
-      # and Eldritch Blast Invocations those that need the cantrip.
+      # and the cantrip eldritch blast those that need it.
       Eldritch Invocations:
         pick: WarlockInvocations
         from: Eldritch Invocation
@@ -371,24 +369,18 @@ sheet:
 features:
   Pact Weapon: Your pact weapon is in your hand. You are proficient with it, and it counts as magical.
 ---
-# The invocations that need the cantrip eldritch blast. Warlock 2 brings this layer, and its part
-# adds them to the offer of Eldritch Invocations once the warlock knows the cantrip.
-name: Eldritch Blast Invocations
-with:
-  Eldritch Blast:
-    adds_to:
-      Eldritch Invocation: [Agonizing Blast, Eldritch Spear, Repelling Blast]
----
 # The 32 eldritch invocations, as layers the Warlock's choice offers from level 2.
 # The 11 without a prerequisite are in the group Eldritch Invocation. The others join it once the warlock meets their prerequisite:
-# the warlock level or the pact boon adds them, and Eldritch Blast Invocations those that need the cantrip. Each still requires it,
-# so one picked before its prerequisite was lost is listed with the failed checks, and its choice is open again.
+# the warlock level or the pact boon adds them, and the cantrip eldritch blast those that need it (see spells/cantrips.yml).
+# Each still requires its prerequisite, so one picked before the prerequisite was lost is listed with the failed checks,
+# and its choice is open again.
 # An invocation that casts a spell names it in words: the layer of the spell would keep a class from picking it.
 name: Agonizing Blast
 requires: Eldritch Blast
 features:
   Agonizing Blast: Each beam of your eldritch blast that hits deals 1d10{signed(CharismaMod)} force damage.
 ---
+# While the mage armor it casts lasts, the player adds Under Mage Armor, as for the spell: see spells/1st-level.yml.
 name: Armor of Shadows
 groups: Eldritch Invocation
 features:

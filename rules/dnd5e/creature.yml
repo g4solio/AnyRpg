@@ -26,6 +26,8 @@ sheet:
   CharismaMod: floor((Charisma - 10) / 2)
 
   Initiative: DexterityMod
+  # The attacks of the Attack action. Extra Attack raises it, and Slowed lowers it to 1.
+  Attacks: 1
 
   # Every way to work out the armor class raises ArmorBase, and the best one that applies wins.
   # This is the way without armor. An armor gives its own, and so does the natural armor of a monster.

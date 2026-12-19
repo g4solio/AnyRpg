@@ -1,6 +1,6 @@
 # Magic items of the System Reference Document 5.1: those that do the most to a sheet, or do it in an odd way.
 # Feature texts are short summaries, not the original wording. The items are in alphabetical order,
-# after the two layers they share, and the kinds of one item in the order of its table.
+# after the layers they share, and the kinds of one item in the order of its table.
 #
 # A magic item is a layer while it does its work: worn, held or carried, as its text says.
 # One that needs attunement is a layer only while the character is attuned to it too.
@@ -17,75 +17,76 @@ sheet:
 checks:
   No more than three attuned items: Attunements <= 3
 ---
-# What the items made for spellcasters read and add. A class has its spell save DC and its spell attack bonus
+# What the items made for spellcasters add. A class has its spell save DC and its spell attack bonus
 # only from the level where it casts, so each part waits for that level: a value of a class is never put
 # on the sheet of a character who does not cast with it.
+# Each part brings Spellcaster too, which an item for any spellcaster requires.
 name: Spellcasting Items
 sheet:
-  # 1 for who can cast a spell with a class or a race: what an item to be attuned by a spellcaster asks for.
-  Spellcaster: 0
-  # 1 for a sorcerer, a warlock or a wizard: what the robe of the archmagi and the staff of power ask for.
-  SorcererWarlockOrWizard: 0
   # What the items add to the spell save DC and the spell attack bonus of every class that casts,
   # of the cantrip of a high elf, and of the hellish rebuke of a tiefling.
   SpellSaveDCBonus: 0
   SpellAttackBonus: 0
 with:
   Bard 1:
+    brings: Spellcaster
     sheet:
-      Spellcaster: { at_least: 1 }
       BardSpellSaveDC: { add: SpellSaveDCBonus }
       BardSpellAttack: { add: SpellAttackBonus }
   Cleric 1:
+    brings: Spellcaster
     sheet:
-      Spellcaster: { at_least: 1 }
       ClericSpellSaveDC: { add: SpellSaveDCBonus }
       ClericSpellAttack: { add: SpellAttackBonus }
   Druid 1:
+    brings: Spellcaster
     sheet:
-      Spellcaster: { at_least: 1 }
       DruidSpellSaveDC: { add: SpellSaveDCBonus }
       DruidSpellAttack: { add: SpellAttackBonus }
+  # A monk casts one spell, astral projection with Empty Body, with no spell save DC or attack for the items to raise.
+  Monk 18:
+    brings: Spellcaster
   Paladin 2:
+    brings: Spellcaster
     sheet:
-      Spellcaster: { at_least: 1 }
       PaladinSpellSaveDC: { add: SpellSaveDCBonus }
       PaladinSpellAttack: { add: SpellAttackBonus }
   Ranger 2:
+    brings: Spellcaster
     sheet:
-      Spellcaster: { at_least: 1 }
       RangerSpellSaveDC: { add: SpellSaveDCBonus }
       RangerSpellAttack: { add: SpellAttackBonus }
   Sorcerer 1:
+    brings: Spellcaster
     sheet:
-      Spellcaster: { at_least: 1 }
-      SorcererWarlockOrWizard: { at_least: 1 }
       SorcererSpellSaveDC: { add: SpellSaveDCBonus }
       SorcererSpellAttack: { add: SpellAttackBonus }
   Warlock 1:
+    brings: Spellcaster
     sheet:
-      Spellcaster: { at_least: 1 }
-      SorcererWarlockOrWizard: { at_least: 1 }
       WarlockSpellSaveDC: { add: SpellSaveDCBonus }
       WarlockSpellAttack: { add: SpellAttackBonus }
   Wizard 1:
+    brings: Spellcaster
     sheet:
-      Spellcaster: { at_least: 1 }
-      SorcererWarlockOrWizard: { at_least: 1 }
       WizardSpellSaveDC: { add: SpellSaveDCBonus }
       WizardSpellAttack: { add: SpellAttackBonus }
   # A race that casts a spell makes a spellcaster too: the high elf knows a cantrip, the tiefling thaumaturgy.
   # The high elf casts its cantrip with a spell save DC and a spell attack bonus of its own, which the items raise too,
   # and the tiefling its hellish rebuke with a spell save DC of its own.
   High Elf:
+    brings: Spellcaster
     sheet:
-      Spellcaster: { at_least: 1 }
       HighElfSpellSaveDC: { add: SpellSaveDCBonus }
       HighElfSpellAttack: { add: SpellAttackBonus }
   Tiefling:
+    brings: Spellcaster
     sheet:
-      Spellcaster: { at_least: 1 }
       TieflingSpellSaveDC: { add: SpellSaveDCBonus }
+---
+# Who can cast a spell with a class, from the level where it casts, or with a race: what an item for any spellcaster requires.
+# The parts of Spellcasting Items bring it, so only a character with an item for spellcasters has it.
+name: Spellcaster
 ---
 # The amulet, the gauntlets and the headband set a score to 19, unless it is higher already.
 name: Amulet of Health
@@ -173,6 +174,29 @@ features:
   Bag of Holding: Taking an item out of the bag takes an action. Overloaded, pierced or torn, it bursts, and what it held is scattered in the Astral Plane. Turned inside out, it spills what it holds unharmed, and works again once turned back. A breathing creature inside has air for 10 minutes divided by the number of creatures, 1 minute at least.
   Astral Gate: Put inside another extradimensional space, like a portable hole, both items are destroyed and a one-way gate to a random place in the Astral Plane opens there. It pulls in every creature within 10 feet, then closes for good.
 ---
+# Who is no dwarf gets what a dwarf has from its race: darkvision 60 feet, Dwarvish, and the resilience to poison.
+# The darkvision and the language change nothing for a dwarf, so only the resilience waits for the flag.
+name: Belt of Dwarvenkind
+about:
+  Type: Wondrous item
+  Rarity: Rare
+  Attunement: Required
+brings: [Attunement, Dwarvish Language]
+sheet:
+  Constitution: { add: 2, up_to: 20 }
+  Darkvision: { at_least: 60 }
+  # 1 for a dwarf: the part below raises it.
+  Dwarven: 0
+with:
+  Dwarf:
+    sheet:
+      Dwarven: { at_least: 1 }
+features:
+  Belt of Dwarvenkind: You have advantage on Charisma (Persuasion) checks to deal with dwarves. While you are attuned to the belt, each dawn you have a 50 percent chance to grow a full beard, if you can grow one, or a visibly thicker one.
+  Dwarven Resilience:
+    text: You have advantage on saving throws against poison, and resistance to poison damage.
+    if: Dwarven == 0
+---
 # The belts and the potions of giant strength set Strength to the score of their giant, unless it is higher already.
 # That score is above 20, the highest the base rules allow, so they raise the highest too.
 name: Belt of Hill Giant Strength
@@ -254,6 +278,24 @@ features:
   Curse: Attuning curses you. While cursed you keep the axe within reach and will not part with it, and you attack with disadvantage with any other weapon, unless no foe you can see or hear is within 60 feet.
   Berserk: When a hostile creature damages you while you have the axe, you make a DC 15 Wisdom saving throw. On a failure you go berserk, and use your action each round to attack the nearest creature with the axe, picked at random among equals, and your extra attacks on the next nearest once it falls. It ends when you start your turn with no creature you can see or hear within 60 feet.
 ---
+name: Boots of Speed
+about:
+  Type: Wondrous item
+  Rarity: Rare
+  Attunement: Required
+brings: Attunement
+features:
+  Boots of Speed: As a bonus action you click the heels together, and the boots double your walking speed until you click them again. Once they have done it for 10 minutes in all, they do nothing more until you finish a long rest.
+---
+# The layer a character has while the heels of its boots are clicked: the player adds it, and takes it off when they are clicked again.
+# The doubling comes after every other step, so what raises the speed is doubled too, and a speed held at 0 stays 0.
+name: Boots of Speed Clicked
+requires: Boots of Speed
+sheet:
+  Speed: { times: 2 }
+features:
+  Clicked: Your walking speed is doubled, and a creature that makes an opportunity attack against you has disadvantage on the roll.
+---
 name: Boots of Striding and Springing
 about:
   Type: Wondrous item
@@ -290,6 +332,61 @@ sheet:
   IntelligenceSave: { add: 1 }
   WisdomSave: { add: 1 }
   CharismaSave: { add: 1 }
+---
+# Of the cards of the deck of many things, only the Star is written. Like a manual, it is a layer for good once it is drawn.
+# A card drawn goes back to the deck, so it stacks: each draw asks for its own score, the same one or another.
+name: Deck of Many Things Star
+stacks: true
+about:
+  Type: Wondrous item
+  Rarity: Legendary
+choose:
+  Score:
+    pick: 1
+    from: Star Score
+---
+# The score the Star raises can go past 20, up to 24: its highest goes up with it.
+name: Star on Strength
+groups: Star Score
+stacks: true
+sheet:
+  Strength: { add: 2, up_to: 24 }
+  StrengthMaximum: { add: 2, up_to: 24 }
+---
+name: Star on Dexterity
+groups: Star Score
+stacks: true
+sheet:
+  Dexterity: { add: 2, up_to: 24 }
+  DexterityMaximum: { add: 2, up_to: 24 }
+---
+name: Star on Constitution
+groups: Star Score
+stacks: true
+sheet:
+  Constitution: { add: 2, up_to: 24 }
+  ConstitutionMaximum: { add: 2, up_to: 24 }
+---
+name: Star on Intelligence
+groups: Star Score
+stacks: true
+sheet:
+  Intelligence: { add: 2, up_to: 24 }
+  IntelligenceMaximum: { add: 2, up_to: 24 }
+---
+name: Star on Wisdom
+groups: Star Score
+stacks: true
+sheet:
+  Wisdom: { add: 2, up_to: 24 }
+  WisdomMaximum: { add: 2, up_to: 24 }
+---
+name: Star on Charisma
+groups: Star Score
+stacks: true
+sheet:
+  Charisma: { add: 2, up_to: 24 }
+  CharismaMaximum: { add: 2, up_to: 24 }
 ---
 # The wielder moves some of the sword's +3 to its AC each turn: how much, the player types in as DefenderToAC.
 name: Defender
@@ -338,8 +435,9 @@ brings: Attunement
 sheet:
   Strength: { at_least: 19 }
 ---
-# Who sees in the dark already sees 60 feet farther. Each race that does sees 60 feet, and raises Darkvision
-# with at_least, which comes after every add: an add of 60 would be lost under it, so each part says the sum.
+# Who sees in the dark already sees 60 feet farther. Each race that does sees 60 feet, and so does who wears
+# a belt of dwarvenkind. They raise Darkvision with at_least, which comes after every add: an add of 60
+# would be lost under it, so each part says the sum.
 name: Goggles of Night
 about:
   Type: Wondrous item
@@ -365,6 +463,9 @@ with:
   Tiefling:
     sheet:
       Darkvision: { at_least: 120 }
+  Belt of Dwarvenkind:
+    sheet:
+      Darkvision: { at_least: 120 }
 features:
   Goggles of Night: You have darkvision out to {Darkvision} feet.
 ---
@@ -377,28 +478,86 @@ brings: Attunement
 sheet:
   Intelligence: { at_least: 19 }
 ---
-# Only a paladin can attune to it: without the class, the sheet lists the level missing.
+# Only a paladin can attune to it, or a thief with Use Magic Device: without either, the sheet lists them.
 name: Holy Avenger
 about:
   Type: Weapon (any sword)
   Rarity: Legendary
   Attunement: By a paladin
-requires: Paladin 1
+requires: { one_of: [Paladin 1, Use Magic Device] }
 brings: Attunement
 choose:
   Sword:
     pick: 1
     from: [Greatsword, Longsword, Rapier, Scimitar, Shortsword]
+sheet:
+  # How far the aura reaches, in feet: 30 for a paladin of level 17.
+  HolyAuraRange: 10
+with:
+  Paladin 17:
+    sheet:
+      HolyAuraRange: { at_least: 30 }
 features:
   Holy Avenger: +3 to attack and damage rolls with this sword. A fiend or an undead it hits takes 2d10 radiant damage more.
-# The aura grows with the paladin levels, which only a paladin has on the sheet.
-with:
-  Paladin 1:
-    features:
-      Holy Aura: While you hold the drawn sword, you and every creature friendly to you within {if(PaladinLevel >= 17, 30, 10)} feet have advantage on saving throws against spells and other magical effects.
+  Holy Aura: While you hold the drawn sword, you and every creature friendly to you within {HolyAuraRange} feet have advantage on saving throws against spells and other magical effects.
 ---
 # An ioun stone orbits the head of who tossed it up, and works while it does.
-# The stones that raise a score by 2, to a maximum of 20, are not here: see README.md, "Not modelled yet".
+# A stone of a score adds 2 to it, but not past 20: a score that is higher already stays as it is.
+name: Ioun Stone of Agility
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Dexterity: { add: 2, up_to: 20 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Fortitude
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Constitution: { add: 2, up_to: 20 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Insight
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Wisdom: { add: 2, up_to: 20 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Intellect
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Intelligence: { add: 2, up_to: 20 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Leadership
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Charisma: { add: 2, up_to: 20 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
 name: Ioun Stone of Mastery
 about:
   Type: Wondrous item
@@ -419,6 +578,17 @@ about:
 brings: Attunement
 sheet:
   AC: { add: 1 }
+features:
+  Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
+---
+name: Ioun Stone of Strength
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+  Attunement: Required
+brings: Attunement
+sheet:
+  Strength: { add: 2, up_to: 20 }
 features:
   Ioun Stone: The stone orbits your head 1d3 feet away. Another creature takes it with an action and a hit against AC 24, or a DC 24 Dexterity (Acrobatics) check. You catch and stow it with an action.
 ---
@@ -466,7 +636,7 @@ sheet:
 features:
   Mithral: The armor has no Strength requirement, and gives no disadvantage on Dexterity (Stealth) checks. A mithral chain shirt or breastplate can be worn under normal clothes.
 ---
-# A potion is a layer for the hour it lasts.
+# A potion is a layer while it lasts: an hour for a potion of giant strength.
 name: Potion of Hill Giant Strength
 about:
   Type: Potion
@@ -521,6 +691,14 @@ sheet:
   Strength: { at_least: 29 }
   StrengthMaximum: { at_least: 29 }
 ---
+# The effect of haste for the minute it lasts, with no concentration. Haste from the spell too is still one haste.
+name: Potion of Speed
+about:
+  Type: Potion
+  Rarity: Very rare
+  Duration: 1 minute
+brings: Hasted
+---
 name: Ring of Protection
 about:
   Type: Ring
@@ -546,19 +724,19 @@ features:
   Ring of Three Wishes: As an action you spend 1 charge to cast wish from the ring. Once the last charge is spent, it is a plain ring.
 ---
 # Its color tells the alignment it was made for, which is no value of the sheet: that stays in words.
+# A thief with Use Magic Device can attune to it too, as to the staff of power.
 name: Robe of the Archmagi
 about:
   Type: Wondrous item
   Rarity: Legendary
   Attunement: By a sorcerer, a warlock or a wizard
+requires: { one_of: [Sorcerer 1, Warlock 1, Wizard 1, Use Magic Device] }
 brings: [Attunement, Spellcasting Items]
 sheet:
   # A base AC of its own without armor. The best way that applies wins.
   ArmorBase: { at_least: 15 + DexterityMod, if: WearingArmor == 0 }
   SpellSaveDCBonus: { add: 2 }
   SpellAttackBonus: { add: 2 }
-checks:
-  Attuned by a sorcerer, a warlock or a wizard: SorcererWarlockOrWizard == 1
 features:
   Robe of the Archmagi: You have advantage on saving throws against spells and other magical effects. A white robe is made for good, a gray one for neutrality and a black one for evil, and only who shares its alignment can attune to it.
 ---
@@ -594,6 +772,7 @@ about:
   Rarity: Very rare
   Attunement: By a sorcerer, a warlock or a wizard
   Charges: 20, and 2d8 + 4 come back each dawn
+requires: { one_of: [Sorcerer 1, Warlock 1, Wizard 1, Use Magic Device] }
 brings: [Attunement, Spellcasting Items, Quarterstaff]
 sheet:
   AC: { add: 2 }
@@ -604,8 +783,6 @@ sheet:
   WisdomSave: { add: 2 }
   CharismaSave: { add: 2 }
   SpellAttackBonus: { add: 2 }
-checks:
-  Attuned by a sorcerer, a warlock or a wizard: SorcererWarlockOrWizard == 1
 features:
   Staff of Power: +2 to attack and damage rolls with the staff as a quarterstaff. When you spend its last charge, roll a d20. On a 1 it keeps that bonus and loses everything else, on a 20 it gets 1d8 + 2 charges back.
   Power Strike: When you hit with the staff in melee, you can spend 1 charge to deal 1d6 force damage more.
@@ -680,17 +857,16 @@ about:
 features:
   Wand of Magic Missiles: As an action you spend charges to cast magic missile from the wand, 1 for the 1st-level spell and 1 more for each slot level above. When you spend its last charge, roll a d20. On a 1 the wand crumbles to ashes.
 ---
-# A wand of the war mage works while it is held.
+# A wand of the war mage works while it is held. A spellcaster can attune to it, or a thief with Use Magic Device.
 name: Wand of the War Mage +1
 about:
   Type: Wand
   Rarity: Uncommon
   Attunement: By a spellcaster
+requires: { one_of: [Spellcaster, Use Magic Device] }
 brings: [Attunement, Spellcasting Items]
 sheet:
   SpellAttackBonus: { add: 1 }
-checks:
-  Attuned by a spellcaster: Spellcaster == 1
 features:
   Wand of the War Mage: Your spell attacks ignore half cover.
 ---
@@ -699,11 +875,10 @@ about:
   Type: Wand
   Rarity: Rare
   Attunement: By a spellcaster
+requires: { one_of: [Spellcaster, Use Magic Device] }
 brings: [Attunement, Spellcasting Items]
 sheet:
   SpellAttackBonus: { add: 2 }
-checks:
-  Attuned by a spellcaster: Spellcaster == 1
 features:
   Wand of the War Mage: Your spell attacks ignore half cover.
 ---
@@ -712,11 +887,10 @@ about:
   Type: Wand
   Rarity: Very rare
   Attunement: By a spellcaster
+requires: { one_of: [Spellcaster, Use Magic Device] }
 brings: [Attunement, Spellcasting Items]
 sheet:
   SpellAttackBonus: { add: 3 }
-checks:
-  Attuned by a spellcaster: Spellcaster == 1
 features:
   Wand of the War Mage: Your spell attacks ignore half cover.
 ---

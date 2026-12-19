@@ -1,4 +1,6 @@
 # The spells of level 1 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Mage armor is followed by the layer of its effect, Under Mage Armor: the player adds it while the effect lasts, like Raging.
+# The effects of the other spells are only in their words.
 # Feature texts are short summaries, not the original wording.
 # A spell is in the groups of the class lists it is on, from 1st-Level Bard Spell to 1st-Level Wizard Spell.
 # Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
@@ -459,6 +461,17 @@ about:
   Duration: 8 hours
 features:
   Mage Armor: A willing creature you touch that wears no armor has a base AC of 13 + its Dexterity modifier until the spell ends. The spell ends if it puts on armor, or if you end it as an action.
+---
+# A creature under mage armor: the player adds it when the spell is cast on it, and takes it off when the spell ends.
+# The invocation Armor of Shadows casts it too. Putting on armor ends the spell, and the sheet lists the check.
+name: Under Mage Armor
+sheet:
+  # A way to work out the armor class, like those of an armor: the best one that applies wins. See creature.yml.
+  ArmorBase: { at_least: 13 + DexterityMod, if: WearingArmor == 0 }
+checks:
+  Mage armor ends when armor is put on: WearingArmor == 0
+features:
+  Under Mage Armor: Your base AC is 13 + your Dexterity modifier while you wear no armor. A shield adds to it.
 ---
 name: Magic Missile
 groups: [1st-Level Sorcerer Spell, 1st-Level Wizard Spell]

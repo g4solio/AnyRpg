@@ -608,7 +608,7 @@ public class DocsTests
             return this;
         }
 
-        /// <summary>Puts the first place the file has the text in, in its place.</summary>
+        /// <summary>Puts <c>with</c> in place of the first <c>text</c> of the file.</summary>
         public MyRpgFolder Change(string file, string text, string with)
         {
             var now = Read(file);

@@ -27,7 +27,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `conditions.yml`: the fourteen conditions, `Blinded` to `Unconscious`, in the group `Condition`. Each is a layer the character has while it lasts, like `Raging`.
   Those that hold the character in place put `Speed` at 0, and `Paralyzed`, `Petrified`, `Stunned` and `Unconscious` bring `Incapacitated`.
   `Unconscious` does not bring `Prone`, which lasts after the character wakes up: the player adds `Prone` with it.
-  Also `Exhaustion`, whose six levels follow `ExhaustionLevel`, and `Inspiration`, which a character has or not.
+  Also `Exhaustion`, whose six levels follow `ExhaustionLevel`: levels 2 and 4 halve the speed and the hit point maximum, rounded down,
+  and level 5 puts the speed at 0. And `Inspiration`, which a character has or not.
 - `combat.yml`: the three degrees of cover, `Half Cover`, `Three-Quarters Cover` and `Total Cover`. Each is a layer the character has while it is behind it, like a condition.
   Only the best cover counts: each brings `Cover`, which counts them, and two at once fail `Only the best cover counts (Cover)`.
 - `travel.yml`: the travel paces `Fast Pace` and `Slow Pace`, each a layer the character has while the party travels at it. The normal pace changes nothing, and has no layer.
@@ -57,6 +58,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Like the expertise in a skill, it requires the proficiency, `Thieves' Tools Proficiency`, which `Rogue 1` brings.
   Its levels 5 and 7 bring `Uncanny Dodge` and `Evasion`, the layers the Hunter can pick too.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
+  Rogue 13 brings `Use Magic Device`, which the magic items that only some classes or races can attune to accept too.
 - `classes/bard.yml`: the Bard, levels 1 to 20, and `Bard as first class`. It casts like the Wizard: its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
   Each level that gives it spells known asks for them with a `Spells` choice of its own, as the Sorcerer, the Ranger and the Warlock do.
 - `classes/college-of-lore.yml`: the Bard's college. It is in the group `Bard College`, and its parts join with Bard 3, 6 and 14.
@@ -90,7 +92,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Also the three pact boons, in the group `Pact Boon`. The Pact of the Chain brings find familiar.
   Also `Pact Weapon`, the layer a warlock of the Pact of the Blade has while its pact weapon is in hand. It requires `Pact of the Blade`.
   Also the 32 eldritch invocations. The 11 without a prerequisite are in the group `Eldritch Invocation`, and what meets the prerequisite of another adds it:
-  `Warlock 5`, 7, 9 and 15, a pact boon, alone or with a warlock level, and `Eldritch Blast Invocations`, which `Warlock 2` brings, once the warlock knows `Eldritch Blast`.
+  `Warlock 5`, 7, 9 and 15, a pact boon, alone or with a warlock level, and the cantrip `Eldritch Blast`, however the character learned it.
   Each also requires its prerequisite: one picked before the warlock lost it opens its choice again, and the sheet lists it with the failed checks.
 - `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 3, 5, 6, 7, 9, 10 and 14.
   Those of Warlock 1, 3, 5, 7 and 9 add its expanded spells to `Warlock Spell List`, two of each spell level from 1st to 5th.
@@ -105,10 +107,17 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Where the SRD adds half the paladin and ranger levels, rounded down, this rulebook halves each of the two classes on its own:
   a paladin 3 who is a ranger 3 casts at level 2, where the half of their 6 levels together would give 3.
 - `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
+  `Eldritch Blast` adds the three invocations that need it to `Eldritch Invocation`.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
   The spell shield is the layer `Shield Spell`, since `Shield` is the shield a character holds. Its feature is named `Shield`.
+  Mage armor is followed by the layer of its effect, `Under Mage Armor`, which the player adds while it lasts, like `Raging`.
+  It raises `ArmorBase` to 13 and the Dexterity modifier while no armor is worn. The invocation Armor of Shadows uses it too.
+  Armor put on ends the spell: the sheet lists `Mage armor ends when armor is put on (Under Mage Armor)` with the failed checks.
 - `spells/2nd-level.yml` to `spells/9th-level.yml`: the 246 spells of levels 2 to 9, one file a level, of 54, 42, 31, 37, 31, 20, 16 and 15 spells.
   Each is in the groups of the class lists it is on, `2nd-Level Bard Spell` to `9th-Level Wizard Spell`, and says the same facts as a spell of level 1.
+  Aid, enlarge/reduce, haste and slow are followed by the layers of their effects too: `Aided`, `Enlarged` and `Reduced` in `2nd-level.yml`, and `Hasted` and `Slowed` in `3rd-level.yml`.
+  `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC` (a potion of speed brings it too), and `Slowed` halves `Speed`, rounded down,
+  takes 2 from `AC` and `DexteritySave`, and lowers `Attacks` to 1. `Enlarged` puts `Small` at 0, and `Reduced` at 1.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other: it brings its languages,
   says its age, alignment and size with `about`, and asks for its subrace with a choice.
@@ -153,16 +162,22 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
   The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency, and an item like the stone of good luck, add to control them.
 - `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
-- `equipment/magic-items.yml`: 30 magic items, those that do the most to a sheet or do it in an odd way:
+- `equipment/magic-items.yml`: 34 magic items, those that do the most to a sheet or do it in an odd way:
   the belts and the potions of giant strength, the amulet of health, the gauntlets of ogre power and the headband of intellect,
   the manuals of bodily health and of gainful exercise, the ring and the cloak of protection, the bracers of defense, the stone of good luck,
-  the ioun stones of mastery and of protection, the boots of striding and springing, the goggles of night, the robe of the archmagi,
+  the ioun stones of agility, fortitude, insight, intellect, leadership, mastery, protection and strength,
+  the belt of dwarvenkind, the Star of the deck of many things, the boots of speed and the potion of speed,
+  the boots of striding and springing, the goggles of night, the robe of the archmagi,
   the staff of power, the wands of the war mage and of magic missiles, the ring of three wishes, the bag of holding,
   the weapons, armors and shields +1, +2 and +3, the mithral armor, the armor of vulnerability, the berserker axe,
   the defender, the flame tongue, the holy avenger and the vorpal sword.
   An item that needs attunement brings `Attunement`, which counts it: a fourth one fails `No more than three attuned items (Attunement)`.
-  One that only a paladin can attune to requires `Paladin 1`. One for a spellcaster brings `Spellcasting Items`, which tells who casts,
-  and adds what the items give to the spell save DC and the spell attack bonus of each class that casts, of the cantrip of a high elf, and of the hellish rebuke of a tiefling: the item checks who can attune to it.
+  One for a spellcaster brings `Spellcasting Items`, which adds what the items give to the spell save DC and the spell attack bonus of each class that casts,
+  of the cantrip of a high elf, and of the hellish rebuke of a tiefling. It brings `Spellcaster` too, to who casts with a class, from the level where it casts, or with a race.
+  A monk casts from level 18: Empty Body casts astral projection.
+  One that only some can attune to requires one of them, or `Use Magic Device`: the holy avenger `Paladin 1`,
+  the robe of the archmagi and the staff of power `Sorcerer 1`, `Warlock 1` or `Wizard 1`, and a wand of the war mage `Spellcaster`.
+  Who has none of them fails `Requires Paladin 1 or Use Magic Device (Holy Avenger)` and its like.
   A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
@@ -194,13 +209,19 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add `Sacred Weapon` when a paladin of devotion makes the weapon it holds sacred, and take it off when that ends.
 - Add `Camouflaged` while a ranger of level 10 stays still in its camouflage, and take it off when it moves or acts.
 - Add `Pact Weapon` next to the weapon when a warlock of the Pact of the Blade makes its pact weapon appear, and take both off when it is gone.
+- Add the layer of a spell's effect while it lasts on the character, `Under Mage Armor`, `Aided`, `Enlarged`, `Reduced`, `Hasted` or `Slowed`,
+  and take it off when the spell ends. With `Aided`, type in `AidSlotLevel`, the level of the slot aid was cast with, when it is above 2nd.
 - Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
   So with a cover, like `Half Cover`, while the character is behind it, and with `Fast Pace` or `Slow Pace` while the party travels at it.
   Add `Inspiration` when the GM gives it, and take it off when it is spent.
 - Add `Strength Drained` once for each point of Strength a shadow drains, and take them off when the character finishes a short or long rest.
 - Add a magic item while it does its work: worn, held or carried, as its text says, and attuned to, if it needs that.
-  A potion is on the character for the hour it lasts, and a manual for good once it is read. A second manual of one kind adds again.
+  A potion is on the character while it lasts: an hour, or a minute for the potion of speed.
+  A manual is on it for good once it is read, and a second manual of one kind adds again.
+- Add `Deck of Many Things Star` for good when the Star of a deck of many things is drawn, and pick the score it raises.
+  Add it again each time the Star is drawn again: each draw asks for its own score.
 - Add `Flame Tongue Ablaze` while the flames of a flame tongue burn, and take it off when they go out.
+  So with `Boots of Speed Clicked`, while the heels of boots of speed are clicked.
   Type in `DefenderToAC`, how much of the +3 of a defender goes to AC this turn.
 - Type in `XP`, the experience points the character has, and `ExhaustionLevel` while it is exhausted.
 - Write what the rules leave to the player under `about` in the character file: the alignment, the personality traits, the ideal, the bond and the flaw.
@@ -270,6 +291,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Sword | `Vorpal Sword` | the swords that slash: `Greatsword`, `Longsword` and `Scimitar` |
 | Axe | `Berserker Axe` | `Battleaxe`, `Greataxe` and `Handaxe` |
 | Resisted Damage | `Armor of Vulnerability` | `Armor of Vulnerability against Bludgeoning`, `against Piercing` and `against Slashing` |
+| Score | `Deck of Many Things Star` | the group `Star Score`: `Star on Strength` to `Star on Charisma` |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
 | Additional Magical Secrets | `College of Lore with Bard 6` | two of the groups `Any Cantrip` to `Any 3rd-Level Spell`, the levels a Bard 6 casts, on top of the spells the bard knows |
@@ -300,6 +322,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `StrengthMaximum` to `CharismaMaximum`: the highest each score can go, 20 until something raises it.
   The Barbarian's Primal Champion adds 4 to those of Strength and Constitution, so a manual read after it adds its 2 on top. An item that sets a score above 20 raises the maximum of that score too:
   a belt or a potion of giant strength raises the highest Strength to its score, and a manual raises the highest of its score by 2.
+  The Star of the deck of many things raises a score by 2 up to 24, and the highest of that score with it.
   Each score is checked against its maximum: `Strength is at most its maximum` and its like.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
 - `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
@@ -316,12 +339,13 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
 - `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
   `ExhaustionLevel`, typed in too: 0 for a character who is not exhausted, up to 6.
+  `AidSlotLevel`, typed in with `Aided`: the level of the slot aid was cast with, 2 when nothing is typed in, up to 9.
 - `HitPointRolls`, typed in with `Rolled Hit Points`: the sum of the hit dice rolled for every level after the first.
   `FixedHitPoints` and `HighestRolls`: what those levels give at the fixed value of their dice, and at their highest roll. Only a character with the table rule has these values.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
-  `Small` is 1 for a Small creature. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
+  `Small` is 1 for a Small creature and for any creature under `Reduced`, and 0 under `Enlarged`. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
   `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take, two for a versatile weapon held in two hands.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
@@ -375,6 +399,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Also `ArcaneRecoveryLevels`, the combined level of the slots Arcane Recovery gets back,
   and `PactWeaponAttacks`, the attacks of the Attack action with the pact weapon: `Pact Weapon` raises `Attacks` to it.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
+  `RageUses` is `unlimited` from Barbarian 20, and `WildShapeUses` from Druid 20.
   A value named `Die` is the sides of one die: `BardicInspirationDie` 8 is a d8, like `MartialArtsDie`.
 - `FavoredEnemyLanguages`: how many languages a ranger learns from its favored enemies, one for each that speaks one. It starts at 0 with `Ranger 1`.
 - What the races add: `BreathWeaponDC` and `BreathWeaponDice`, the d6 of the Dragonborn's breath weapon,
@@ -393,10 +418,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `CantripDice`: how many dice the damage of a cantrip rolls, and how many beams an eldritch blast has:
   1, and one more at character levels 5, 11 and 17. Only a character with such a cantrip has it.
 - What the magic items count, read and add: `Attunements` counts the items the character is attuned to.
-  `Spellcaster` is 1 for who can cast a spell with a class, from the level where that class casts, or with a race, like the high elf and the tiefling.
-  `SorcererWarlockOrWizard` is 1 for a sorcerer, a warlock or a wizard: what an item checks that only such a caster can attune to.
   `SpellSaveDCBonus` and `SpellAttackBonus` are what the items add to the spell save DC and the spell attack bonus of every class that casts, of the cantrip of a high elf, and of the hellish rebuke of a tiefling.
-  `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. Only a character with such an item has these values.
+  `DefenderToAC` is how much of its +3 a defender moves to AC, from 0 to 3. `HolyAuraRange` is how far the aura of a holy avenger reaches, in feet. `Dwarven` is 1 for a dwarf who wears a belt of dwarvenkind,
+  whose resilience to poison is for who is no dwarf. Only a character with such an item has these values.
   `AbilityCheckBonus`, which every character has, is what the items add to every ability check without a value of its own: the line of each tool and vehicle, Stonecunning and Artificer's Lore read it.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
   of experience points, which `Experience Points` follows, and `ChallengeXP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
@@ -410,13 +434,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The rest of the SRD, like the magic items that are not in `equipment/magic-items.yml`, and the monsters other than the 22 of `monsters/`.
 - A magic item on a character who cannot attune to it, like a holy avenger on a fighter or a fourth attuned item:
   the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
-- Use Magic Device of a thief of level 13, which ignores the class an item asks for: the sheet still lists `Requires Paladin 1 (Holy Avenger)`,
-  and the failed check of the robe of the archmagi and the staff of power.
 - The two spells a wizard masters with Spell Mastery: which ones is not on the sheet.
 - The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
   as if every one were in the book.
-- The three invocations that need eldritch blast, for a warlock who learned the cantrip only with the Additional Magical Secrets of a lore bard:
-  a part does not wait for a pick of another part, so they are not offered.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc, the two skills of an acolyte
   and the Deception and Persuasion of the invocation Beguiling Influence come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
@@ -430,7 +450,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   where the rules let a bard, a ranger, a sorcerer or a warlock swap one spell when it gains a level of the class.
   Magical Secrets and Additional Magical Secrets answered again take another spell of any class, up to the levels they offer, where the rules let a bard swap only for a spell of the bard list.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells, and what darkness does, are not on its sheet.
-- Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0 and the passive scores,
+- Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0, the halves of exhaustion and the passive scores,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
   An armor worn without proficiency does not stop the spells of the sheet either.
   The resistances, immunities and vulnerabilities of a monster are facts, with `about`.
@@ -438,21 +458,19 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   That of a frightened character holds only while what it fears is in sight, so it lowers nothing.
 - Size: it is a fact of the race, under `about`, and a layer of a monster, `Tiny` to `Gargantuan`, which gives the die of its hit dice.
   The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
-- Halving a value: exhaustion of level 2 halves the speed, and of level 4 the hit point maximum. No operation halves a value,
-  so the sheet keeps the whole numbers, and the features of those two levels show the halves, rounded down. Level 5 does put the speed at 0.
-  What else reads the speed or the hit points reads the whole numbers too, like `ClimbSpeed`, the text of `Long Rest` and those of mislead and arcane hand.
+  `Enlarged` and `Reduced` change only `Small`, which is right for a Small or a Medium creature. A Large monster reduced, which is Medium,
+  has `Small` 1 too, and a Tiny one enlarged, which is Small, has 0. What else a size changes, like what the creature carries, is in their words.
+- Haste and slow double and halve `Speed`, and the `ClimbSpeed` of a character, which follows it. A monster's other speeds stay as they are.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
   `A rage ends when the barbarian falls unconscious (Raging)` with the failed checks, and a paladin's `Sacred Weapon` does the same.
-  At level 20 the text of Rage says the rages are unlimited, and `RageUses` stays at 6.
 - The spells of a barbarian who casts with another class are listed in a rage too, where `No Spellcasting` says they cannot be cast.
 - A raging barbarian with more Dexterity than Strength: only a finesse or monk weapon in one hand has a line with Strength and the rage.
   A versatile one in two hands, the bonus attack with a second weapon and the unarmed strike of Martial Arts use Dexterity on the sheet,
   without the damage of the rage. The player can use Strength instead, for a lower attack and more damage.
 - Wild Shape: nothing on the sheet changes in the shape of a beast, where the rules give the druid the Strength, Dexterity, Constitution,
   hit points and speeds of the beast, and no spells until level 18.
-  At level 20 the text of Wild Shape says its uses are unlimited, and `WildShapeUses` stays at 2.
 - Languages are layers, and what a language lets the character do is only described in words.
 - Great Weapon Fighting and Protection: only described in words. Each is listed while its weapon or its shield is held.
 - Gear, a tool or a focus held in a hand takes none on the sheet: only the weapons and the shield count in `Hands`.
@@ -476,10 +494,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
   The rules keep it after the armor comes off, until remove curse or similar magic ends it.
 - The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
-- Magic items that the rule files cannot say yet:
-  the ioun stones of agility, fortitude, insight, intellect, leadership and strength, and the belt of dwarvenkind, which raise a score by 2 to a maximum of 20;
-  the boots and the potion of speed, which double the speed; and the deck of many things,
-  whose cards can destroy the magic items the character wears or carries, give or take experience, or raise a score past 20.
+- The cards of the deck of many things but the Star. Most of them happen in play, like those that destroy the magic items
+  the character wears or carries, or give or take experience. Euryale, Throne and Idiot would fit, but are not written yet.
 - The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
   they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
 - A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.

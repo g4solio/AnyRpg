@@ -1,4 +1,6 @@
 # The spells of level 2 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Aid and enlarge/reduce are followed by the layers of their effects, Aided, Enlarged and Reduced:
+# the player adds one while the effect lasts, like Raging. The effects of the other spells are only in their words.
 # Feature texts are short summaries, not the original wording.
 # A spell is in the groups of the class lists it is on, from 2nd-Level Bard Spell to 2nd-Level Wizard Spell.
 # Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
@@ -27,6 +29,18 @@ about:
   Duration: 8 hours
 features:
   Aid: Up to three creatures of your choice in range raise both their hit point maximum and their current hit points by 5 until the spell ends. Each slot level above 2nd adds 5 more.
+---
+# A creature aid bolsters: the player adds it when the spell is cast on it, and takes it off when the spell ends.
+# The player types in AidSlotLevel, the level of the slot the spell was cast with: 2 while nothing is typed in.
+name: Aided
+sheet:
+  AidSlotLevel: { at_least: 2 }
+  # 5 with a slot of 2nd level, and 5 more for each level above.
+  HP: { add: 5 * (AidSlotLevel - 1) }
+checks:
+  Aid is cast with a slot of 9th level at most: AidSlotLevel <= 9
+features:
+  Aided: Your hit point maximum is {5 * (AidSlotLevel - 1)} higher until the spell ends. Your current hit points rose as much when it was cast.
 ---
 name: Alter Self
 groups: [2nd-Level Sorcerer Spell, 2nd-Level Wizard Spell]
@@ -219,6 +233,25 @@ about:
   Duration: Concentration, up to 1 minute
 features:
   Enlarge/Reduce: A creature, or an object nobody wears or carries, that you can see in range grows or shrinks until the spell ends. An unwilling creature makes a Constitution saving throw, and is not affected on a success. What a creature wears and carries changes with it, and goes back to its size when dropped. Enlarged, the target doubles in every dimension, as far as there is room, weighs eight times as much and is one size larger. It has advantage on Strength checks and saving throws, and its weapons grow and deal 1d4 more damage. Reduced, it halves in every dimension, weighs an eighth as much and is one size smaller. It has disadvantage on Strength checks and saving throws, and its weapons shrink and deal 1d4 less damage, down to at least 1.
+---
+# A creature that enlarge/reduce enlarges: the player adds it when the spell is cast on it, and takes it off when the spell ends.
+# The sheet tells a size by a fact of the race, which no layer changes, and by the flag Small, which a heavy weapon
+# and a mount read: a Small creature enlarged is Medium, so the flag goes to 0.
+# No value tells Tiny from Medium, so a Tiny monster enlarged, which is Small, gets 0 all the same.
+name: Enlarged
+sheet:
+  Small: { at_most: 0 }
+features:
+  Enlarged: You are one size larger, from Medium to Large for example, twice as big in every dimension and eight times as heavy. You have advantage on Strength checks and Strength saving throws, and your weapons, grown with you, deal 1d4 more damage. Unless you were Small, you carry, push, drag and lift twice as much.
+---
+# A creature that enlarge/reduce reduces. A Medium creature reduced is Small, and a Small one Tiny:
+# the flag Small is 1 for both, since a heavy weapon is too big for a Tiny creature too.
+# No value tells Large from Medium, so a Large monster reduced, which is Medium, gets 1 all the same.
+name: Reduced
+sheet:
+  Small: { at_least: 1 }
+features:
+  Reduced: You are one size smaller, from Medium to Small for example, half as big in every dimension and an eighth as heavy. You have disadvantage on Strength checks and Strength saving throws, and your weapons, shrunk with you, deal 1d4 less damage, at least 1. Unless you were Medium, you carry, push, drag and lift half as much.
 ---
 name: Enthrall
 groups: [2nd-Level Bard Spell, 2nd-Level Warlock Spell]

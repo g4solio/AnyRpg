@@ -65,8 +65,8 @@ levels:
       Favored Terrain:
         pick: 1
         from: Favored Terrain
-      # One language for each favored enemy that speaks one, asked here and not by the enemy: a second humanoid enemy
-      # is the same layer again, and would share the answer of the first. Any language, exotic too, since the enemy speaks it.
+      # One language for each favored enemy that speaks one, as FavoredEnemyLanguages counts them: one choice here,
+      # not one on each enemy. Any language, exotic too, since the enemy speaks it.
       Favored Enemy Language:
         pick: FavoredEnemyLanguages
         from: Language

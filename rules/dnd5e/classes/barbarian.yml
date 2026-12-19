@@ -41,7 +41,7 @@ levels:
       Raging: 0
       # Hit die d12: 7 (the fixed value) for each level.
       HP: 7 * BarbarianLevel
-      # Rages between long rests. They are unlimited at level 20, which the text of Rage says.
+      # Rages between long rests: unlimited from level 20.
       RageUses: 2
       RageDamage: 2
       # Unarmored Defense. Unlike the Monk's it holds with a shield, which adds to AC as always.
@@ -55,7 +55,7 @@ levels:
     features:
       # What the class gives also when it is taken later: the first class adds the light and medium armor.
       Proficiencies: Shields. Simple and martial weapons.
-      Rage: As a bonus action you rage for 1 minute. Unless you wear heavy armor, you then have advantage on Strength checks and saving throws, add {RageDamage} to the damage of melee weapon attacks with Strength, and resist bludgeoning, piercing and slashing damage. You cannot cast spells or concentrate on them. The rage ends early if you are knocked unconscious, or if your turn ends and you have neither attacked a hostile creature nor taken damage since your last turn. You can also end it on your turn as a bonus action. Between long rests you can rage {if(BarbarianLevel >= 20, 'any number of', RageUses)} times.
+      Rage: As a bonus action you rage for 1 minute. Unless you wear heavy armor, you then have advantage on Strength checks and saving throws, add {RageDamage} to the damage of melee weapon attacks with Strength, and resist bludgeoning, piercing and slashing damage. You cannot cast spells or concentrate on them. The rage ends early if you are knocked unconscious, or if your turn ends and you have neither attacked a hostile creature nor taken damage since your last turn. You can also end it on your turn as a bonus action. Between long rests you have {RageUses} rages.
       Unarmored Defense:
         text: Without armor, your AC is 10 + your Dexterity modifier + your Constitution modifier. A shield adds to it.
         if: WearingArmor == 0 and MonkUnarmoredDefenseFirst == 0
@@ -203,13 +203,14 @@ levels:
   20:
     requires: Barbarian 19
     sheet:
+      RageUses: { at_least: unlimited }
       Strength: { add: 4 }
       Constitution: { add: 4 }
       # 4 more than the maximum would be without it: a manual read after level 20 adds its 2 on top.
       StrengthMaximum: { add: 4 }
       ConstitutionMaximum: { add: 4 }
     features:
-      Primal Champion: Your Strength and Constitution increase by 4, and so does the highest each can go, from 20 to 24.
+      Primal Champion: Your Strength and Constitution increase by 4, and the highest each can go increases by 4 too.
 ---
 # A barbarian in a rage: the player adds it when the rage starts, and takes it off when it ends.
 # Heavy armor takes its benefits away, not the ban on spells.
