@@ -134,10 +134,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Worn without proficiency, it says what that costs. Also the layers `Light Armor Proficiency` to `Shield Proficiency`, which the classes bring.
 - `equipment/weapons.yml`: the 37 weapons, in the groups `Simple Weapon` and `Martial Weapon`, and `Simple Melee Weapon` to `Martial Ranged Weapon`. Each is a layer the character has while it wields it:
   it says its cost, weight and properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
-  A melee weapon that can be thrown has a line for that, a light melee weapon one for the bonus attack while another is held,
-  and a heavy weapon says it is too heavy for a Small creature.
-  A light weapon that can be thrown has a line for the bonus attack thrown, and a finesse or monk weapon that uses Dexterity one with Strength, while Strength deals more damage, as in a rage.
-  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage.
+  A melee weapon that can be thrown has a line for that, and a heavy weapon says it is too heavy for a Small creature.
+  A finesse or monk weapon that uses Dexterity has a line with Strength, while Strength deals more damage, as in a rage.
+  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage,
+  and the lines of the bonus attack of a light melee weapon while another is held, thrown too if it can be, once however many copies are held.
   And `Unarmed Strike`, the unarmed strike of a character, which only the base rules bring.
   And `Improvised Weapon`, for anything else wielded, and `Silvered Weapon`, added next to the weapon that is silvered.
 - `equipment/adventuring-gear.yml`: the adventuring gear, with the spellcasting focuses, the component pouch and the spellbook: 94 layers in the group `Adventuring Gear`.
@@ -300,7 +300,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `StrengthMaximum` to `CharismaMaximum`: the highest each score can go, 20 until something raises it.
   The Barbarian's Primal Champion adds 4 to those of Strength and Constitution, so a manual read after it adds its 2 on top. An item that sets a score above 20 raises the maximum of that score too:
   a belt or a potion of giant strength raises the highest Strength to its score, and a manual raises the highest of its score by 2.
-  The checks keep their names, like `Strength is at most 20`, whatever the maximum.
+  Each score is checked against its maximum: `Strength is at most its maximum` and its like.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
 - `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
   `Proficiency` follows `Level`.
@@ -323,7 +323,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
   `Small` is 1 for a Small creature. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
   `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
-  and `Hands` the hands the weapons and the shield take.
+  and `Hands` the hands the weapons and the shield take, two for a versatile weapon held in two hands.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
 - `Covers` counts the covers the character is behind, and `Paces` the travel paces it travels at. Only a character with a cover or a pace has them.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
@@ -494,6 +494,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The spells of level 2 and up of the lich, and the innate spells of the pit fiend other than detect magic, are only named in their features:
   the rulebook has them as layers, and the two monsters do not bring them yet. The lich brings its cantrips and its spells of level 1, and the pit fiend detect magic.
 - The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the DCs to escape a grapple,
-  and the DCs of the kraken and the tarrasque. The lich's other DCs of 18 are written with Charisma, which gives what Dexterity and Constitution give.
+  the DCs of the kraken and the tarrasque, and the lich's DCs of 18, for which the SRD names no ability.
 - The size of a form: the vampire as a bat is Tiny, and its sheet keeps Medium.
 - The curse of lycanthropy that the bite of a werewolf gives a humanoid: only described in words.
