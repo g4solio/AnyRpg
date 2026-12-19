@@ -214,7 +214,7 @@ features:
 # A potion of speed brings it too.
 name: Hasted
 sheet:
-  # Doubled after every other step, so a speed held at 0 stays 0.
+  # Doubled after every other step, so what raises the speed is doubled too, like the 30 of the boots of striding.
   Speed: { times: 2 }
   AC: { add: 2 }
 features:

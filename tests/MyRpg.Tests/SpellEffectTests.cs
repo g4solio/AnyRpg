@@ -189,7 +189,8 @@ public class SpellEffectTests
         goblin.Sheet["Attacks"].Should().Be(1);
     }
 
-    // Haste doubles the speed after every other step: exhaustion's half, rounded once at the end, and a grapple's 0.
+    // Haste doubles the speed after every other step: exhaustion's half, rounded once at the end,
+    // the striding boots' 30 and a grapple's 0.
     [Test]
     public void HasteDoublesWhatTheOtherLayersLeave()
     {
@@ -200,6 +201,10 @@ public class SpellEffectTests
 
         dwarf.Add(_rules.Layer("Grappled"));
         dwarf.Sheet["Speed"].Should().Be(0);
+
+        var halfling = TestCharacters.Dnd5e("Fighter", 1).With(_rules, "Halfling")
+            .With(_rules, "Boots of Striding and Springing").With(_rules, "Hasted");
+        halfling.Sheet["Speed"].Should().Be(60, "25, at least 30 with the boots, then doubled; not 25 doubled, then at least 30");
     }
 
     [Test]
