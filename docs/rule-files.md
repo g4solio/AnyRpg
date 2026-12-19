@@ -320,6 +320,7 @@ sheet:
   So the charm adds nothing to a Grit of 4 that the hills raise to 5.
 - Two adds with a cap on one value go lowest cap first. With Grit 4, the charm and a medal with `{ add: 2, up_to: 8 }` make 5, then 7.
 - The cap is a formula, like the amount: `up_to: GritMaximum` follows the sheet.
+- An amount below 0 with a cap, like `{ add: -1, up_to: 5 }`, changes nothing, since a capped add never lowers a value.
 - `up_to` goes only with `add`.
 - The steps show the cap: `Lucky Charm  add 1 up to 5`. In C# it is `UpTo`, on the `Change` and on the `Step`.
 
