@@ -407,6 +407,8 @@ sheet:
   Speed: { times: 0.5, round: down }
   AC: { add: -2 }
   DexteritySave: { add: -2 }
+  # One attack on its turn at most, whatever Extra Attack or a pact weapon gives.
+  Attacks: { at_most: 1 }
 features:
   Slowed: Your speed is halved, and you have -2 to AC and Dexterity saving throws. You take no reactions. On your turn you take an action or a bonus action, not both, and make one attack at most. When you cast a spell that takes 1 action, roll a d20. On 11 or more it takes effect only on your next turn, and only if you spend your action then to finish it. At the end of each of your turns you repeat the Wisdom saving throw, and a success ends the spell for you.
 ---

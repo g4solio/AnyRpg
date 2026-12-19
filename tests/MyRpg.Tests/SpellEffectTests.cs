@@ -170,6 +170,25 @@ public class SpellEffectTests
         goblin.Sheet["DexteritySave"].Should().Be(dexteritySave);
     }
 
+    // Slow allows one attack on the creature's turn, whatever its features allow: the fighter's Extra Attack goes.
+    [TestCase(5)]
+    [TestCase(20)]
+    public void SlowAllowsOneAttack(int level)
+    {
+        var fighter = TestCharacters.Dnd5e("Fighter", level).With(_rules, "Slowed");
+
+        fighter.Sheet["Attacks"].Should().Be(1);
+        fighter.FeatureNames().Should().NotContain("Extra Attack");
+    }
+
+    [Test]
+    public void SlowedMonsterKeepsItsOneAttack()
+    {
+        var goblin = new Character(_rules.Layer("Monster")).With(_rules, "Goblin").With(_rules, "Slowed");
+
+        goblin.Sheet["Attacks"].Should().Be(1);
+    }
+
     // Haste doubles the speed after every other step: exhaustion's half, rounded once at the end, and a grapple's 0.
     [Test]
     public void HasteDoublesWhatTheOtherLayersLeave()

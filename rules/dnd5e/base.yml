@@ -33,7 +33,6 @@ sheet:
   NeedsNoFoodOrWater: 0
 
   Proficiency: floor(2 + (Level - 1) / 4)
-  Attacks: 1
   # The lowest roll of the d20 that is a critical hit with a weapon attack.
   CriticalOn: 20
 
