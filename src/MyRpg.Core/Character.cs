@@ -89,7 +89,7 @@ public class Character
         if (!double.IsInteger(count) || count < 0)
         {
             // An endless count is written as the sheet writes it.
-            var asked = count switch
+            var howMany = count switch
             {
                 double.PositiveInfinity => "unlimited",
                 double.NegativeInfinity => "-unlimited",
@@ -97,7 +97,7 @@ public class Character
             };
 
             throw new MistakeException(
-                $"{choice.AskedBy} asks for {asked} {choice.Name}: " +
+                $"{choice.AskedBy} asks for {howMany} {choice.Name}: " +
                 "the number of picks must be a whole number, starting from 0.");
         }
 
