@@ -239,8 +239,10 @@ features:
 # and a mount read: a Small creature enlarged is Medium, so the flag goes to 0.
 # No value tells Tiny from Medium, so a Tiny monster enlarged, which is Small, gets 0 all the same.
 name: Enlarged
+brings: Size Change
 sheet:
   Small: { at_most: 0 }
+  SizeChanges: 1
 features:
   Enlarged: You are one size larger, from Medium to Large for example, twice as big in every dimension and eight times as heavy. You have advantage on Strength checks and Strength saving throws, and your weapons, grown with you, deal 1d4 more damage. Unless you were Small, you carry, push, drag and lift twice as much.
 ---
@@ -248,10 +250,20 @@ features:
 # the flag Small is 1 for both, since a heavy weapon is too big for a Tiny creature too.
 # No value tells Large from Medium, so a Large monster reduced, which is Medium, gets 1 all the same.
 name: Reduced
+brings: Size Change
 sheet:
   Small: { at_least: 1 }
+  SizeChanges: 1
 features:
   Reduced: You are one size smaller, from Medium to Small for example, half as big in every dimension and an eighth as heavy. You have disadvantage on Strength checks and Strength saving throws, and your weapons, shrunk with you, deal 1d4 less damage, at least 1. Unless you were Medium, you carry, push, drag and lift half as much.
+---
+# What Enlarged and Reduced bring. The spell enlarges or reduces a creature, never both:
+# Size Change counts them, so the two at once are listed as a failed check.
+name: Size Change
+sheet:
+  SizeChanges: 0
+checks:
+  One size change at a time: SizeChanges <= 1
 ---
 name: Enthrall
 groups: [2nd-Level Bard Spell, 2nd-Level Warlock Spell]

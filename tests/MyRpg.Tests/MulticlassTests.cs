@@ -160,6 +160,28 @@ public class MulticlassTests
         character.FeatureNames().Should().Contain("Unarmored Defense");
     }
 
+    // The answer stays with the character when the other class goes, but counts only while both classes give one.
+    // Dexterity 14 (+2), Constitution 18 (+4) and Wisdom 14 (+2): the Barbarian's gives 16, the Monk's 14.
+    [TestCase("Barbarian", "Monk", "Monk Unarmored Defense First", 16)]
+    [TestCase("Monk", "Barbarian", "Barbarian Unarmored Defense First", 14)]
+    public void UnarmoredDefenseOfOneClassIsItsOwnWhateverTheAnswerKept(string className, string otherClass, string answer, int ac)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var character = NewCharacter(rules).WithFirstClass(rules, className)
+            .WithLevels(rules, className, 1).WithLevels(rules, otherClass, 1);
+        character.Set("Strength", 13);
+        character.Set("Dexterity", 14);
+        character.Set("Constitution", 18);
+        character.Set("Wisdom", 14);
+        character.Choose(character.ChoiceNamed("First Unarmored Defense"), rules.Layer(answer));
+
+        character.Remove(rules.Layer($"{otherClass} 1"));
+
+        character.Sheet["AC"].Should().Be(ac);
+        character.Sheet.Features.Where(feature => feature.Name == "Unarmored Defense").Select(feature => feature.Source)
+            .Should().Equal($"{className} 1");
+    }
+
     private static Character MonkThenFighter()
     {
         var rules = TestRulebook.Dnd5e();

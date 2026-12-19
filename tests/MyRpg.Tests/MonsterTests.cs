@@ -524,11 +524,11 @@ public class MonsterTests
         skeleton.Sheet["AC"].Should().Be(13);
     }
 
-    // Of its innate spells the pit fiend brings detect magic, the one the rulebook has.
+    // The pit fiend brings its innate spells, with their own texts.
     [Test]
-    public void PitFiendBringsDetectMagic()
+    public void PitFiendBringsItsInnateSpells()
     {
-        Load("pit-fiend").FeatureNames().Should().Contain("Detect Magic");
+        Load("pit-fiend").FeatureNames().Should().Contain(["Detect Magic", "Fireball", "Hold Monster", "Wall of Fire"]);
     }
 
     // The lich casts as an 18th-level spellcaster: the slots of the table, and cantrips of that level.
@@ -541,8 +541,25 @@ public class MonsterTests
         lich.Sheet["SpellSaveDC"].Should().Be(20);
         lich.Sheet["SpellAttack"].Should().Be(12);
         lich.DescriptionOf("Ray of Frost").Should().Contain("4d8 cold damage");
-        lich.FeatureNames().Should().Contain(
-            ["Mage Hand", "Prestidigitation", "Ray of Frost", "Detect Magic", "Magic Missile", "Shield", "Thunderwave"]);
+    }
+
+    // The lich brings the spells it has prepared, with their own texts: its cantrips and its spells of levels 1 to 9.
+    [Test]
+    public void LichBringsItsPreparedSpells()
+    {
+        Load("lich").FeatureNames().Should().Contain(
+        [
+            "Mage Hand", "Prestidigitation", "Ray of Frost",
+            "Detect Magic", "Magic Missile", "Shield", "Thunderwave",
+            "Acid Arrow", "Detect Thoughts", "Invisibility", "Mirror Image",
+            "Animate Dead", "Counterspell", "Dispel Magic", "Fireball",
+            "Blight", "Dimension Door",
+            "Cloudkill", "Scrying",
+            "Disintegrate", "Globe of Invulnerability",
+            "Finger of Death", "Plane Shift",
+            "Dominate Monster", "Power Word Stun",
+            "Power Word Kill",
+        ]);
     }
 
     // The DCs of 18 of the lich's touch, gaze and disrupt life are those of its stat block, which names no ability for them:

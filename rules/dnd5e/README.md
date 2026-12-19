@@ -118,6 +118,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Aid, enlarge/reduce, haste and slow are followed by the layers of their effects too: `Aided`, `Enlarged` and `Reduced` in `2nd-level.yml`, and `Hasted` and `Slowed` in `3rd-level.yml`.
   `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC` (a potion of speed brings it too), and `Slowed` halves `Speed`, rounded down,
   takes 2 from `AC` and `DexteritySave`, and lowers `Attacks` to 1. `Enlarged` puts `Small` at 0, and `Reduced` at 1.
+  Each of the two brings `Size Change`, and the two at once fail `One size change at a time (Size Change)`.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other: it brings its languages,
   says its age, alignment and size with `about`, and asks for its subrace with a choice.
@@ -188,7 +189,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `monsters/`: 22 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
   the owlbear, the gelatinous cube, the mimic, the werewolf, the troll, the medusa, the hydra, the vampire, the adult and the ancient red dragon,
   the pit fiend, the lich, the kraken and the tarrasque. A monster is a layer that gives its numbers and brings its size and its skills.
-  Its traits and actions are features, with formulas for their attacks and their DCs.
+  Its traits and actions are features, with formulas for their attacks and their DCs. The lich and the pit fiend bring their spells too.
   The mimic, the werewolf and the vampire have a layer for each of their other forms, like `Werewolf in Wolf Form`, which requires the monster.
   `shadow.yml` also holds `Strength Drained`, what the touch of a shadow leaves on a creature it hits.
 
@@ -350,6 +351,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   and `Hands` the hands the weapons and the shield take, two for a versatile weapon held in two hands.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
 - `Covers` counts the covers the character is behind, and `Paces` the travel paces it travels at. Only a character with a cover or a pace has them.
+  `SizeChanges` counts `Enlarged` and `Reduced`, and only a creature under one of them has it.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
   `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to ask only a class taken later for one skill, and the Bard for a musical instrument too.
   These start at 0 with the first level of their class.
@@ -507,8 +509,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
 - A weapon of a monster that does more than the one of the weapon table: the arrows of the medusa's longbow poison.
   Its longbow is a feature of the medusa, not the layer of the weapon table.
-- The spells of level 2 and up of the lich, and the innate spells of the pit fiend other than detect magic, are only named in their features:
-  the rulebook has them as layers, and the two monsters do not bring them yet. The lich brings its cantrips and its spells of level 1, and the pit fiend detect magic.
 - The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the DCs to escape a grapple,
   the DCs of the kraken and the tarrasque, and the lich's DCs of 18, for which the SRD names no ability.
 - The size of a form: the vampire as a bat is Tiny, and its sheet keeps Medium.
