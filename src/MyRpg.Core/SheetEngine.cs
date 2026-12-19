@@ -55,8 +55,22 @@ public static class SheetEngine
         if (mistakes.UndefinedReads.Count > 0)
             throw new UndefinedValueException(mistakes.UndefinedReads);
 
+        // A value whose steps are all numbers and that comes out as none: an endless amount met its opposite.
+        // It comes before the amounts that are no number, as a rule that reads it gives one.
+        var noNumbers = sheet.Values
+            .Where(value => double.IsNaN(sheet[value]))
+            .Where(value => sheet.Explain(value).All(step => !double.IsNaN(step.Amount) && !double.IsNaN(step.UpTo ?? 0)))
+            .ToList();
+        if (noNumbers.Count > 0)
+            throw new MistakeException(string.Join(Environment.NewLine, noNumbers.Select(value =>
+                $"'{value}' comes out as no number: its steps add an endless amount and take one away.")));
+
         if (mistakes.NotNumbers.Count > 0)
             throw new MistakeException(string.Join(Environment.NewLine, mistakes.NotNumbers));
+
+        var roundedApart = RoundedApart(sheet).ToList();
+        if (roundedApart.Count > 0)
+            throw new MistakeException(string.Join(Environment.NewLine, roundedApart));
 
         return sheet;
     }
@@ -71,7 +85,7 @@ public static class SheetEngine
         // What the rules read that nothing defines, then what the checks read.
         public List<string> UndefinedReads { get; } = [];
 
-        // The amounts that are not a number, or infinite.
+        // The amounts and the caps that are not a number.
         public List<string> NotNumbers { get; } = [];
     }
 
@@ -103,10 +117,19 @@ public static class SheetEngine
 
             foreach (var change in changes)
             {
-                sheet.Add(change.Value, new Step(layer.Source, change.Operation, change.Amount, reader.Reads));
+                var step = new Step(layer.Source, change.Operation, change.Amount, reader.Reads)
+                {
+                    UpTo = change.UpTo,
+                    Round = change.Round,
+                };
+                sheet.Add(change.Value, step);
 
-                if (!double.IsFinite(change.Amount))
-                    mistakes.NotNumbers.Add($"{layer.Source} ({rule}) gives '{change.Value}' {NotANumber(change.Amount)}.");
+                // An amount can be endless, and so can a cap, which then caps nothing.
+                if (double.IsNaN(change.Amount))
+                    mistakes.NotNumbers.Add($"{layer.Source} ({rule}) gives '{change.Value}' an amount that is not a number.");
+
+                if (change.UpTo is { } cap && double.IsNaN(cap))
+                    mistakes.NotNumbers.Add($"{layer.Source} ({rule}) gives '{change.Value}' a cap that is not a number.");
             }
 
             mistakes.UndefinedReads.AddRange(reader.UndefinedReads(layer.Source, rule));
@@ -115,14 +138,28 @@ public static class SheetEngine
         return sheet;
     }
 
+    // A value is rounded once, so the steps that say how say the same. A message names the first two layers that do not:
+    // "Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way."
+    private static IEnumerable<string> RoundedApart(Sheet sheet)
+    {
+        foreach (var value in sheet.Values)
+        {
+            var rounding = sheet.Explain(value).Where(step => step.Round != null).ToList();
+            var apart = rounding.FirstOrDefault(step => step.Round != rounding[0].Round);
+
+            if (apart != null)
+                yield return $"{rounding[0].Source} rounds '{value}' {Words(rounding[0].Round)} " +
+                             $"and {apart.Source} rounds it {Words(apart.Round)}: a value is rounded one way.";
+        }
+    }
+
+    private static string Words(Rounding? round) => round == Rounding.Down ? "down" : "up";
+
     // A layer that is on the character twice gives its facts once.
     private static OrderedDictionary<string, IReadOnlyDictionary<string, string>> About(IReadOnlyList<Layer> layers) =>
         new(layers.Where(layer => layer.About.Count > 0)
             .DistinctBy(layer => layer.Name)
             .Select(layer => KeyValuePair.Create(layer.Name, layer.About)));
-
-    private static string NotANumber(double amount) =>
-        double.IsNaN(amount) ? "an amount that is not a number" : "an infinite amount";
 
     // Checks come last: they look at the settled numbers and change none of them.
     // What a check reads that nothing defines goes to undefinedReads too.
@@ -152,6 +189,7 @@ public static class SheetEngine
     }
 
     // A layer without a layer it requires is listed after the checks, in the order of the stack: "Requires Squire".
+    // Without any layer of a list it needs one of, the list is: "Requires Carters, Boatmen or Riders".
     // A required layer counts however it got on the character, and a layer on the character twice is listed once,
     // as for its checks.
     // ponytail: a requirement is given back as a Check that never holds, with its words written here in English.
@@ -165,11 +203,19 @@ public static class SheetEngine
         var names = layers.Select(layer => layer.Name).ToHashSet();
 
         return layers
-            .SelectMany(layer => layer.Requires
-                .Where(required => !names.Contains(required))
-                .Select(missing => (Source: layer.Name, Missing: missing)))
+            .SelectMany(layer => Missing(layer, names).Select(missing => (Source: layer.Name, Missing: missing)))
             .Distinct()
             .Select(unmet => new Check($"Requires {unmet.Missing}", _ => false, unmet.Source));
+    }
+
+    private static IEnumerable<string> Missing(Layer layer, HashSet<string> names)
+    {
+        var missing = layer.Requires.Where(required => !names.Contains(required));
+        var oneOf = layer.RequiresOneOf;
+
+        return oneOf.Count == 0 || oneOf.Any(names.Contains)
+            ? missing
+            : missing.Append(oneOf.Count == 1 ? oneOf[0] : $"{string.Join(", ", oneOf.SkipLast(1))} or {oneOf[^1]}");
     }
 
     // Features are worked out last too, like the checks: on the settled numbers, changing none of them.

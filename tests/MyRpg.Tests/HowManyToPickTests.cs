@@ -58,6 +58,7 @@ public class HowManyToPickTests
         priest.PicksAsked(priest.OpenChoices.Single()).Should().Be(1);
     }
 
+    // OpenChoices is worked out when it is read, not while it is walked: reading it, and nothing more, throws.
     [TestCase("PriestLevel / 2",
         "Priest 1 asks for 0.5 Prayers: the number of picks must be a whole number, starting from 0.")]
     [TestCase("PriestLevel - 2",
@@ -70,16 +71,6 @@ public class HowManyToPickTests
 
         priest.Invoking(p => p.OpenChoices)
             .Should().Throw<MistakeException>().WithMessage(problem);
-    }
-
-    [Test]
-    public void OpenChoicesReportsAMistakeWhenItIsReadNotWhileItIsWalked()
-    {
-        var rules = Prayers("PriestLevel / 2");
-        var priest = new Character(rules.Layer("Base"));
-        priest.Add(rules.Layer("Priest 1"));
-
-        priest.Invoking(p => p.OpenChoices).Should().Throw<MistakeException>();
     }
 
     [Test]

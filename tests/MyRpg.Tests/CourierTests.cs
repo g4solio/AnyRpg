@@ -144,7 +144,7 @@ public class CourierTests
         var reading = () => CouriersWith("homelands.yml", "Grit: { add: 1 }", "Grit: { ad: 1 }");
 
         reading.Should().Throw<RuleFileException>()
-            .WithMessage("homelands.yml, line 4: unknown key 'ad'; expected one of: add, at_least, at_most, if.");
+            .WithMessage("homelands.yml, line 4: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.");
     }
 
     [Test]

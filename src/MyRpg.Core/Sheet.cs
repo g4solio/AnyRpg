@@ -28,7 +28,8 @@ public class Sheet
 
     /// <summary>
     /// The checks the character does not pass, in the order the layers ask them.
-    /// Then the layers a layer requires and the character lacks, as "Requires Squire".
+    /// Then the layers a layer requires and the character lacks, as "Requires Squire",
+    /// or "Requires Carters, Boatmen or Riders" for a list it needs one of.
     /// </summary>
     public IReadOnlyList<Check> FailedChecks { get; internal set; } = [];
 
@@ -36,14 +37,27 @@ public class Sheet
 
     /// <summary>
     /// The steps that make up the value, in the order they are applied: read from top to bottom, they give the value.
-    /// Operations come in the order of <see cref="Operation"/>. Within one operation the layers keep their order:
+    /// Operations come in the order of <see cref="Operation"/>, adds with a cap after the others, the lowest cap first.
+    /// Within one operation, and one cap, the layers keep their order:
     /// the base rules, what the player entered, then the layers as the character got them.
     /// </summary>
     public IReadOnlyList<Step> Explain(string value) =>
         _steps.TryGetValue(value, out var steps) ? steps : [];
 
-    internal double ValueOrZero(string value) =>
-        Explain(value).Aggregate(0.0, (total, step) => step.ApplyTo(total));
+    // Rounded once, after the last step. Two steps that round apart are a mistake the engine reports:
+    // until then the first of them says how.
+    internal double ValueOrZero(string value)
+    {
+        var steps = Explain(value);
+        var unrounded = steps.Aggregate(0.0, (total, step) => step.ApplyTo(total));
+
+        return steps.Select(step => step.Round).FirstOrDefault(round => round != null) switch
+        {
+            Rounding.Down => Math.Floor(unrounded),
+            Rounding.Up => Math.Ceiling(unrounded),
+            _ => unrounded,
+        };
+    }
 
     internal void Add(string value, Step step)
     {
@@ -52,9 +66,12 @@ public class Sheet
 
         // Steps arrive in layer order; this is the one place that puts them in operation order.
         var steps = _steps[value];
-        var position = steps.FindLastIndex(other => other.Operation <= step.Operation) + 1;
+        var position = steps.FindLastIndex(other => OrderOf(other).CompareTo(OrderOf(step)) <= 0) + 1;
         steps.Insert(position, step);
     }
+
+    // A step without a cap comes before every step with one.
+    private static (Operation, double) OrderOf(Step step) => (step.Operation, step.UpTo ?? double.NegativeInfinity);
 
     // Equals and not !=, which calls a value that is not a number different from itself: it would never settle.
     internal IEnumerable<string> DifferencesWith(Sheet other) =>

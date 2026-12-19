@@ -267,6 +267,32 @@ public class ConsoleProgramTests
     }
 
     [Test]
+    public void ChoiceOfASecondCopyNamesTheCopy()
+    {
+        File.WriteAllText(Path.Combine(_rules, "boon.yml"), """
+            name: Boon
+            stacks: true
+            choose:
+              Gift:
+                pick: 1
+                from: [Scout]
+            """);
+
+        var run = Run(_rules, CharacterFileWith("""
+            base: Base
+            layers: [Boon, Boon]
+            picks:
+              Boon:
+                - Gift: Scout
+            """));
+
+        run.Output.Lines().Should().ContainInConsecutiveOrder("""
+              Gift, for Boon (2): pick 1 of
+                Scout
+            """.Lines());
+    }
+
+    [Test]
     public void ChoiceOfTwoWaysIsPrintedWhole()
     {
         var run = Run(SquireRules(), CharacterFileWith("""
@@ -321,6 +347,79 @@ public class ConsoleProgramTests
             Speed 40
               Base   add 30
               Boots  at least 40
+            """.Lines());
+    }
+
+    [Test]
+    public void CappedAddIsPrintedWithItsCap()
+    {
+        File.WriteAllText(Path.Combine(_rules, "ring.yml"), """
+            name: Ring of Might
+            sheet:
+              Strength: { add: 2, up_to: 20 }
+            """);
+
+        var run = Run(_rules, CharacterFileWith("""
+            base: Base
+            values:
+              Strength: 19
+            layers:
+              - Ring of Might
+            """), "Strength");
+
+        run.Output.Lines().Should().Equal("""
+            Strength 20
+              Base           add 0
+              Player         add 19
+              Ring of Might  add 2 up to 20
+            """.Lines());
+    }
+
+    [Test]
+    public void MultiplyingStepIsPrintedWithItsRounding()
+    {
+        File.WriteAllText(Path.Combine(_rules, "mud.yml"), """
+            name: Deep Mud
+            sheet:
+              Speed: { times: 0.5, round: down }
+            """);
+
+        var run = Run(_rules, CharacterFileWith("""
+            base: Base
+            layers:
+              - Deep Mud
+            """), "Speed");
+
+        run.Output.Lines().Should().Equal("""
+            Speed 15
+              Base      add 30
+              Deep Mud  times 0.5 round down
+            """.Lines());
+    }
+
+    [Test]
+    public void UnlimitedIsPrintedAsAWord()
+    {
+        File.WriteAllText(Path.Combine(_rules, "pass.yml"), """
+            name: Royal Pass
+            sheet:
+              Speed: { at_least: unlimited }
+              Debt: -unlimited
+            """);
+
+        var run = Run(_rules, CharacterFileWith("""
+            base: Base
+            layers:
+              - Royal Pass
+            """), "Speed", "Debt");
+
+        run.Output.Lines().Should().Equal("""
+            Speed unlimited
+              Base        add 30
+              Royal Pass  at least unlimited
+
+            Debt -unlimited
+              Royal Pass  add -unlimited
             """.Lines());
     }
 
@@ -418,7 +517,7 @@ public class ConsoleProgramTests
         run.ExitCode.Should().Be(1);
         run.Output.Should().BeEmpty();
         run.Errors.Lines().Should().Equal(
-            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.");
+            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.");
     }
 
     [Test]

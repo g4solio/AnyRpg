@@ -22,7 +22,7 @@ public class FollowsTests
           3:
             sheet:
               Coins: { at_least: 5 }
-              Fodder: { add: 1, if: Mounted == 1 }
+              Fodder: { at_least: 1, if: Mounted == 1 }
             features:
               Seat: You sit at the table of the guild.
               Stable:
@@ -128,7 +128,7 @@ public class FollowsTests
               1:
                 sheet:
                   Coins: 2
-                  Tips: { add: 1, if: Coins > 0 }
+                  Tips: { at_least: 1, if: Coins > 0 }
                 features:
                   Purse: { text: You carry a purse., if: Coins > 0 }
             ---
@@ -163,7 +163,7 @@ public class FollowsTests
               1:
                 sheet:
                   Coins:
-                    add: 2
+                    at_least: 2
                     if: Rank + 'one' > 0
             """);
         var character = new Character(rules.Layer("Base"));
@@ -187,7 +187,7 @@ public class FollowsTests
             levels:
               1:
                 sheet:
-                  Coins: { add: 2 + Bonus, if: Rank > 0 }
+                  Coins: { at_least: 2 + Bonus, if: Rank > 0 }
             ---
             name: Guild
             sheet:
@@ -196,7 +196,7 @@ public class FollowsTests
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet).Should().Throw<UndefinedValueException>()
-            .WithMessage("Base: Pay: Pay 1 (Coins: add 2 + Bonus if Rank > 0) reads 'Bonus', which nothing defines.");
+            .WithMessage("Base: Pay: Pay 1 (Coins: at_least 2 + Bonus if Rank > 0) reads 'Bonus', which nothing defines.");
     }
 
     [Test]

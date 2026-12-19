@@ -37,6 +37,12 @@ public record Layer(string Name, IReadOnlyList<IRule> Rules)
     public IReadOnlyList<string> Requires { get; init; } = [];
 
     /// <summary>
+    /// The names of layers of which this one needs at least one on the character, like a pass any of three guilds can stamp.
+    /// Without any of them, the sheet lists them with the checks that fail. Empty, it needs none.
+    /// </summary>
+    public IReadOnlyList<string> RequiresOneOf { get; init; } = [];
+
+    /// <summary>
     /// The layers that come with this one, like the two skills of a background.
     /// They are on the character as long as this one is, right after it.
     /// </summary>

@@ -47,7 +47,10 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 |---|---|---|
 | [`name`](#a-layer) | a layer | The name of the layer. |
 | [`sheet`](#values) | a layer, a level, a part | What the layer does to the values of the sheet. |
-| [`add`, `at_least`, `at_most`](#operations) | a line of `sheet` | What to do to the value. |
+| [`add`, `at_least`, `at_most`, `times`](#operations) | a line of `sheet` | What to do to the value. |
+| [`up_to`](#adding-up-to-a-cap) | a line of `sheet` with `add` | The cap the add stops at. |
+| [`round`](#multiplying-a-value) | a line of `sheet` with `times` | Whether the value is rounded `up` or `down` at the end. |
+| [`unlimited`](#an-unlimited-amount) | a formula | An endless amount, larger than any number. |
 | [`if`](#conditions) | a line of `sheet`, a feature | When the line counts, or when the character has the feature. |
 | [`features`](#features) | a layer, a level, a part | What the character can do, in words. The words can hold formulas in `{ }`. |
 | [`text`](#a-feature-that-holds-only-at-times) | the long form of a feature | What the feature says. |
@@ -59,6 +62,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
 | [`stacks`](#having-the-same-layer-more-than-once) | a layer | A character can have the layer more than once: added again, or picked more than once. |
 | [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one. |
+| [`one_of`](#one-of-a-list) | `requires` | A list of layers, any one of which will do. |
 | [`brings`](#layers-that-come-with-another) | a layer, a level, a part | The layers that come with this one. |
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
 | [`adds_to`](#a-group-a-layer-adds-to) | a layer, a level, a part | What the layer adds to a group, for the character that has it. |
@@ -193,8 +197,15 @@ Every value a formula reads must start in a layer. The engine looks for it twice
   So a score the player types in needs its line in a layer too, like `Constitution: 0`.
   A [character file](#character-files) that types in a value no layer gives is refused, as most likely a typo.
 
-A typo in the name a line changes is not caught: the line starts a new value.
-With `Lod: { add: 4 }` in the Pack Mule, the courier's `Load` stays 6, and the sheet lists `Lod 4` at the end of `Values`.
+A value starts with a bare formula, like `Grit: 0`, with [`at_least`](#operations),
+or as the levels of a class [count](#levels) it. Every other line changes a value some layer starts:
+`add`, `at_most` and `times`, in `{ }` or in the long form. So a typo in the name such a line changes is refused when the rules are read.
+With `Lod: { add: 4 }` in the Pack Mule the message is `gear.yml, line 3: Pack Mule changes 'Lod', which no layer starts.`
+
+- The value can start in any layer of any file, even one the character never has.
+- A typo in a bare formula, like `Lod: 4`, or in an `at_least`, still starts a new value: the sheet lists `Lod 4` at the end of `Values`.
+- A value that only lines with an `if` give starts with `at_least`, as in `Fodder: { at_least: 1, if: Mounted == 1 }`,
+  or at 0 in the base layer.
 
 ### Formulas
 
@@ -218,6 +229,28 @@ With StrengthMod 3 and Proficiency 2 the sheet shows `+5 to hit, 1d8+3 slashing 
 `signed` gives a text, not a number, so it goes only in a [description](#features):
 in a line of `sheet`, an `if`, a check or a pick it is refused when the rules are read.
 
+### An unlimited amount
+
+The word `unlimited` is an endless amount, larger than any number. A courier with a royal pass changes horses as often as they like:
+
+```yaml
+name: Royal Pass
+sheet:
+  HorseChanges: { at_least: unlimited }
+```
+
+The sheet and the steps write it `unlimited`, and so does a description: `"Changes of horse a day: {HorseChanges}."`
+shows `Changes of horse a day: unlimited.` A value that reads it is unlimited too: `HorseChanges - 1` is.
+
+**Fine print**
+- An endless amount comes only from the word, or from a value that is unlimited.
+  A formula that gives one any other way, like `100 / Level` at level 0, is a mistake: it is no rule that reads as endless.
+- `-unlimited` is below any number.
+- Nothing multiplied stays nothing: `times: unlimited` leaves a 0 at 0, and `times: 0` makes an unlimited value 0.
+- What is no number is a mistake: `unlimited - unlimited` in a formula, or two lines that add `unlimited` and `-unlimited` to one value.
+- `unlimited` is a word of the formulas: do not name a value `unlimited`, as a formula reads the word, never the value.
+- In C# an unlimited amount is `double.PositiveInfinity`.
+
 ## Operations
 
 A line of `sheet` has exactly one operation. Each one has three spellings: in a rule file, in the steps the program prints, and in C#.
@@ -227,6 +260,7 @@ A line of `sheet` has exactly one operation. Each one has three spellings: in a 
 | `add` | `add` | `Operation.Add` | Adds the amount. |
 | `at_least` | `at least` | `Operation.AtLeast` | Raises the value to the amount, if it is lower. |
 | `at_most` | `at most` | `Operation.AtMost` | Lowers the value to the amount, if it is higher. |
+| `times` | `times` | `Operation.Times` | Multiplies the value by the amount. See [Multiplying a value](#multiplying-a-value). |
 
 ```yaml
 name: Belt of Giant Strength
@@ -238,7 +272,9 @@ sheet:
   CriticalOn: { at_most: 19 }
 ```
 
-The operations are applied in the order of the table, whatever the order of the layers: first `add`, then `at_least`, then `at_most`.
+The operations are applied in the order of the table, whatever the order of the layers:
+first `add`, then `at_least`, then `at_most`, then `times`.
+An `add` with a [cap](#adding-up-to-a-cap) comes after every other `add`.
 Every value starts from 0 before its first step, so a value that only `at_least` gives is never below 0.
 
 ```
@@ -257,6 +293,65 @@ sheet:
 
 Or put the formula in quotes: `ArmorBase: { at_least: "12 + min(DexterityMod, 2)" }`.
 [The YAML you need](https://github.com/g4solio/MyRpg/wiki/The-YAML-you-need) shows both forms of a line.
+
+### Adding up to a cap
+
+`up_to` next to `add` caps the add. A courier's scores are at most 5, so a lucky charm adds 1 to Grit, but never past 5:
+
+```yaml
+name: Lucky Charm
+sheet:
+  Grit: { add: 1, up_to: 5 }
+```
+
+```
+  Grit   3 --add 1 up to 5--> 4
+  Grit   5 --add 1 up to 5--> 5     nothing past the cap
+  Grit   7 --add 1 up to 5--> 7     it never lowers a value
+```
+
+`at_most: 5` would not do: it would also hold to 5 a Grit that another layer raises past it.
+
+**Fine print**
+- An `add` with a cap comes after every `add` without one, whatever the order of the layers, and before `at_least` and `at_most`.
+  So the charm adds nothing to a Grit of 4 that the hills raise to 5.
+- Two adds with a cap on one value go lowest cap first. With Grit 4, the charm and a medal with `{ add: 2, up_to: 8 }` make 5, then 7.
+- The cap is a formula, like the amount: `up_to: GritMaximum` follows the sheet.
+- `up_to` goes only with `add`.
+- The steps show the cap: `Lucky Charm  add 1 up to 5`. In C# it is `UpTo`, on the `Change` and on the `Step`.
+
+### Multiplying a value
+
+`times` multiplies the value by the amount, after every other step. A tailwind doubles a courier's pace, and a lame horse halves it:
+
+```yaml
+name: Tailwind
+sheet:
+  Pace: { times: 2 }
+---
+name: Lame Horse
+sheet:
+  Pace: { times: 0.5, round: down }
+```
+
+```
+  Pace   3 --at most 2--> 2 --times 2--> 4             the Pack Mule, then the wind
+  Pace   3 --times 0.5--> 1.5 --round down--> 1        the lame horse
+```
+
+`round` says how the value is rounded once it is multiplied: `up` or `down`.
+Without it the engine does not round: a pace of 3 halved is 1.5.
+
+**Fine print**
+- `times` comes after `at_most`, whatever the order of the layers. So a value held at 0 stays 0,
+  and a value that `at_least` raises is multiplied too.
+- Two `times` on one value multiply each other, and their product does not depend on their order.
+- The value is rounded once, after every `times`: a pace of 3 halved and doubled is 3, not 2.
+- Two lines that round one value apart, one `up` and one `down`, are a mistake when the sheet is worked out.
+  A line without `round` has no say.
+- `round` goes only with `times`. Round any other amount in its formula, with `floor` or `ceiling`.
+- The steps show the rounding on its line: `Lame Horse  times 0.5 round down`.
+  In C# it is `Round`, a `Rounding`, on the `Change` and on the `Step`.
 
 ## Conditions
 
@@ -544,6 +639,51 @@ is an ability score improvement: +2 to one ability is the same layer twice, +1 t
   another way in the meantime. Then every choice that holds the layer is open again,
   and the player says which one changes, or takes off the layer that was added.
 
+### Each copy answers its own choices
+
+A layer that stacks and asks a choice asks it again with each copy. A courier can win the road's boon more than once,
+and each boon gives its own gift:
+
+```yaml
+name: Boon
+stacks: true
+choose:
+  Gift:
+    pick: 1
+    from: [Mighty, Swift]
+```
+
+With two boons the courier has two choices, and answers each on its own: one boon can give Mighty and the other Swift.
+A message and the console program name the second copy `Boon (2)`, the third `Boon (3)`:
+
+<!-- printed by: myrpg boons courier.yml, where boons holds a Base, the Boon above, Mighty and Swift, and courier.yml is: base: Base, layers: [Boon, Boon], picks: Boon: [{ Gift: Mighty }]; the end of what it prints -->
+```
+Still to choose
+  Gift, for Boon (2): pick 1 of
+    Mighty
+    Swift
+```
+
+A [character file](#character-files) writes the answers of the copies as a list, one entry for each copy, in the order of the layers:
+
+```yaml
+picks:
+  Boon:
+    - Gift: Mighty
+    - Gift: Swift
+```
+
+**Fine print**
+- The copies are counted in the order of the character's layers, wherever each one comes from.
+  A copy is known by its place: when an earlier copy goes, like one that an item taken off brought,
+  the later copies move up, and each answers as the copy it replaces did.
+- A layer picked by one copy counts for the others: Swift, which does not stack, cannot be the gift of both boons.
+- A copy with no answer yet is `{}` in the list. A layer the character has once has its answers without the list.
+- One entry without the list, as files were written before each copy kept its own answers, answers every copy.
+  Written again, the file has the list.
+- In C#, each `Choice` has its `Copy`, from 0, and `AskedBy`, the name a message gives it: `Boon (2)`.
+  A choice a caller takes from a layer is the first copy's: take the others from `Character.Choices`.
+
 ### More than one way to answer
 
 Some choices can be answered in more than one way: a mule carries three small loads, or one tent.
@@ -633,6 +773,30 @@ Checks that fail
 - A layer that stacks and is on the character twice is listed once.
 - A missing layer is listed after the checks that are formulas, in the order of the stack.
 - A requirement on a number, like Strength 13, stays a check.
+
+### One of a list
+
+When any of a few layers will do, `requires` holds `one_of` and the list. Any of three guilds can stamp a courier's pass:
+
+```yaml
+name: Guild Pass
+requires: { one_of: [Carters, Boatmen, Riders] }
+```
+
+A courier of the Boatmen meets it, and so does one of two guilds. A courier of none gets a failed check that names the list:
+
+<!-- printed by: myrpg guilds courier.yml, where guilds holds Base, the guilds Carters, Boatmen and Riders, and the Guild Pass above, and courier.yml is: base: Base, layers: [Guild Pass] -->
+```
+Checks that fail
+  Requires Carters, Boatmen or Riders (Guild Pass)
+```
+
+**Fine print**
+- The names are names of layers, as for `requires`, and the list counts each one however it is on the character.
+- `requires` holds a list it needs all of, or `one_of`, not both. A layer that needs a squire and one of two oaths
+  is not written yet.
+- An empty list is an error when the rules are read: nothing could meet it.
+- In C# the list is `RequiresOneOf`, on the `Layer`.
 
 ## Layers that come with another
 
@@ -1048,7 +1212,7 @@ picks:
 | `about` | What the player wrote about the character, as `name: text`: its name, its story. The player picks the names. |
 | `values` | The numbers the player typed in, by the name of the value. |
 | `layers` | The layers the character got, in the order it got them. A layer that stacks is written once for each time the character has it. A layer picked for a choice is not here: it is under `picks`. A layer that another brings is not in the file at all. |
-| `picks` | The answers to choices: the layer that asks, then the name of the choice, then the layer picked or a list of them. |
+| `picks` | The answers to choices: the layer that asks, then the name of the choice, then the layer picked or a list of them. A layer that stacks and is on the character more than once holds a list, with the answers of each copy: see [Each copy answers its own choices](#each-copy-answers-its-own-choices). |
 
 The sheet is not in the file: it is worked out from the file with the rules the file is read with,
 so change a rule, and every saved character follows.
@@ -1082,15 +1246,18 @@ the choices of a character are looked at, or a character file is read.
 
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with ad for add in Constitution of rules/dnd5e/races/dwarf.yml -->
 When the rules are read, a mistake names the file, from the rulebook folder with a `/` between folders on every machine,
-and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add, at_least, at_most, if.`
+and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.`
 
 | The problem | What the message says after the line |
 |---|---|
-| A key that does not belong there | `unknown key 'ad'; expected one of: add, at_least, at_most, if.` |
-| A formula with a comma inside `{ }`: write the line in its [long form](#operations) | `unknown key '2)'; expected one of: add, at_least, at_most, if.` |
+| A key that does not belong there | `unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.` |
+| A formula with a comma inside `{ }`: write the line in its [long form](#operations) | `unknown key '2)'; expected one of: add, up_to, at_least, at_most, times, round, if.` |
 | A character file in the rulebook folder: move it out | `this is a character file, not a rule file: keep it out of the rulebook folder.` |
 | A key that is missing | `'name' is missing.` |
-| A line of `sheet` with no operation, or two | `expected exactly one of: add, at_least, at_most.` |
+| A line of `sheet` with no operation, or two | `expected exactly one of: add, at_least, at_most, times.` |
+| `up_to` next to an operation that is not `add` | `'up_to' goes only with 'add'.` |
+| `round` next to an operation that is not `times` | `'round' goes only with 'times'.` |
+| `round` that is not `up` or `down` | `expected up or down here.` |
 | A formula that cannot be read | `'10 +' is not a valid formula.` |
 | A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
@@ -1101,6 +1268,9 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A layer named `Player` | `'Player' is the name of what the player types in, so no layer can have it.` |
 | A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
 | A layer that requires no layer, or a group | `Knight requires 'Squier', which is no layer.` |
+| A line that adds to a value, caps it or multiplies it, when no layer starts the value: most likely a typo (see [Where a value starts](#where-a-value-starts)) | `Pack Mule changes 'Lod', which no layer starts.` |
+| `requires: { one_of: [] }`, a list of none | `Guild Pass requires one of an empty list.` |
+| Something in `requires` that is not `one_of`, in `{ }` | `unknown key 'any_of'; expected one of: one_of.` |
 | A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |
 | A layer that brings itself, directly or through the layers it brings | `Knight brings 'Squire', which leads back to Knight.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
@@ -1146,7 +1316,10 @@ When a sheet is worked out:
 | A rule or a check reads a value no layer of the character gives, or only lines whose `if` is false | `Base (AC: add 10 + Shield) reads 'Shield', which nothing defines.` |
 | A description, or the `if` of a feature, reads a value no layer of the character gives, or only lines whose `if` is false | `Squire (Second Wind) reads 'FighterLevel', which nothing defines.` |
 | A rule gives an amount that is not a number, like `0 / 0` or `Sqrt(-1)` | `Base (Luck: add Sqrt(-1)) gives 'Luck' an amount that is not a number.` |
-| A rule gives an infinite amount, like `1 / 0` | `Base (Share: add 100 / Level) gives 'Share' an infinite amount.` |
+| A formula gives an endless amount without the word `unlimited`, like `100 / Level` at level 0 | `base.yml, line 4: '100 / Level' gives an infinite amount: an endless one is written unlimited.` |
+| A value comes out as no number: two lines add `unlimited` and `-unlimited` to it | `'HorseChanges' comes out as no number: its steps add an endless amount and take one away.` |
+| A rule gives a cap that is not a number | `Cracked Charm (Grit: add 1 up_to Sqrt(-1)) gives 'Grit' a cap that is not a number.` |
+| Two lines round one value apart, one `up` and one `down` | `Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way.` |
 | The sheet does not stop changing (see [Rules read each other](#rules-read-each-other)) | `The sheet did not settle after 20 passes. Still changing: Stamina. A rule probably adds back a value it reads.` |
 | A formula that can be read but not worked out, like one that puts a text where a number belongs | `base.yml, line 12: 'Level + 'one'' cannot be worked out: The input string 'one' was not in a correct format.` |
 
@@ -1174,7 +1347,7 @@ a file that ends with `---` and YAML that cannot be read. These are its own:
 | A value under `values` that no layer of the rulebook gives | `no layer defines 'Gritt'.` |
 | A value that is not a number | `expected a number here.` |
 | A layer that does not stack, twice under `layers` | `'Chain Mail' is already on the character, and it does not stack.` |
-| An answer to a choice no layer of the character asks | `no layer of the character asks for Fighting Style of Fighter 3.` |
+| An answer to a choice no layer of the character asks, or one for a copy the character does not have | `no layer of the character asks for Fighting Style of Fighter 3.` or `no layer of the character asks for Gift of Boon (2).` |
 | A pick the choice can never offer, whatever the layers of the rules add to its groups | `Fighter 1 does not offer 'Chain Mail' for Fighting Style.` |
 | A layer that does not stack, twice in one answer | `'Defense Fighting Style' can be picked only once for Fighting Style of Fighter 1.` |
 | A pick that leads back to the layer that asked | `Mirror cannot pick 'Mirror' for Reflection: it leads back to Mirror.` |

@@ -238,7 +238,7 @@ public class SheetEngineTests
         // The finished sheet has 20 values, but the change takes 21 passes to go through.
         var links = Enumerable.Range(2, 19).Select(link => $"  Link{link}: Link{link - 1} + 1");
         var rules = Rulebook.Parse(
-            $"name: Base\nsheet:\n  Link1: 1\n{string.Join("\n", links)}\n  Flash: {{ add: 1, if: Link20 == 19 }}");
+            $"name: Base\nsheet:\n  Link1: 1\n{string.Join("\n", links)}\n  Flash: {{ at_least: 1, if: Link20 == 19 }}");
         var character = new Character(rules.Layer("Base"));
 
         character.Sheet["Link20"].Should().Be(20);
@@ -401,8 +401,8 @@ public class SheetEngineTests
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet)
-            .Should().Throw<MistakeException>()
-            .WithMessage("Base (Share: add 100 / Level) gives 'Share' an infinite amount.");
+            .Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 4: '100 / Level' gives an infinite amount: an endless one is written unlimited.");
 
         character.Set("Level", 4);
         character.Sheet["Share"].Should().Be(25, "the first pass still reads Level as 0, and that is no mistake");

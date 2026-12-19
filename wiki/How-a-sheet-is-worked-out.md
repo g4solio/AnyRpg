@@ -75,10 +75,10 @@ The sheet did not settle after 20 passes. Still changing: Stamina. A rule probab
 
 When the engine gives up is in [Rules read each other](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#rules-read-each-other).
 
-## 3. Inside one value: `add`, then `at_least`, then `at_most`
+## 3. Inside one value: `add`, then `at_least`, then `at_most`, then `times`
 
 Within one value the [operations](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#operations) come in a fixed order,
-whatever the order of the layers: first every `add`, then every `at_least`, then every `at_most`.
+whatever the order of the layers: first every `add`, then every `at_least`, then every `at_most`, then every `times`.
 
 ```
   Pace   Base             add 3       -->  3
@@ -88,6 +88,9 @@ whatever the order of the layers: first every `add`, then every `at_least`, then
 
 So the mule holds the courier to 2, even if a layer taken after the mule gave Pace +1.
 The program lists the steps of a value in this order too: by operation, and within one operation in the order of the stack.
+An `add` with a cap, like `{ add: 1, up_to: 5 }`, comes after every other `add`:
+see [Adding up to a cap](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap).
+`times` multiplies: see [Multiplying a value](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#multiplying-a-value).
 
 ## 4. Steps
 

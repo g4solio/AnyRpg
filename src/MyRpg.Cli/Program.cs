@@ -117,7 +117,7 @@ public static class Program
     {
         var picked = character.Picks(choice).Select(pick => pick.Name).ToList();
         var now = picked.Count == 0 ? "" : $" (now: {string.Join(", ", picked)})";
-        var first = $"{choice.Name}, for {choice.Source}{now}:";
+        var first = $"{choice.Name}, for {choice.AskedBy}{now}:";
 
         return choice.Ways.SelectMany((way, index) => rules.Options(way)
             .Select(option => $"  {option.Name}")
@@ -127,20 +127,42 @@ public static class Program
     private static string[] Cells(Step step) =>
     [
         step.Source,
-        $"{Words(step.Operation)} {Text(step.Amount)}",
+        What(step),
         step.Reads.Count == 0 ? "" : $"reads {string.Join(", ", step.Reads)}",
     ];
+
+    // "add 2", "add 2 up to 20", "at least 21", "times 0.5 round down".
+    private static string What(Step step)
+    {
+        var what = $"{Words(step.Operation)} {Text(step.Amount)}";
+
+        if (step.UpTo is { } cap)
+            what += $" up to {Text(cap)}";
+
+        if (step.Round is { } round)
+            what += $" round {(round == Rounding.Down ? "down" : "up")}";
+
+        return what;
+    }
 
     private static string Words(Operation operation) => operation switch
     {
         Operation.Add => "add",
         Operation.AtLeast => "at least",
         Operation.AtMost => "at most",
+        Operation.Times => "times",
         _ => operation.ToString(),
     };
 
-    // A number is printed the same on every machine: 1.5, with a point. -0 is printed 0.
-    private static string Text(double number) => (number == 0 ? 0 : number).ToString(CultureInfo.InvariantCulture);
+    // A number is printed the same on every machine: 1.5, with a point. -0 is printed 0,
+    // and an endless amount as a rule file writes it.
+    private static string Text(double number) => number switch
+    {
+        0 => "0",
+        double.PositiveInfinity => "unlimited",
+        double.NegativeInfinity => "-unlimited",
+        _ => number.ToString(CultureInfo.InvariantCulture),
+    };
 
     // Lines up the rows of a table: every cell is as wide as the widest of its column.
     private static List<string> Columns(IEnumerable<string[]> rows)

@@ -119,7 +119,8 @@ public class Rulebook
             file.RefuseLayersThatBringThemselves(_layers);
     }
 
-    // A formula can read a value another file gives, so this waits until every file is read too.
+    // A formula can read a value another file gives, and a line can change a value another file starts,
+    // so this waits until every file is read too.
     // What the player types in does not count: a value has to start in a layer of the rules.
     private void RefuseUnknownValues(IReadOnlyList<RuleFile> files)
     {
@@ -128,5 +129,9 @@ public class Rulebook
 
         foreach (var formula in files.SelectMany(file => file.Formulas))
             formula.RefuseReadsOutside(_values);
+
+        var started = files.SelectMany(file => file.Started).ToHashSet();
+        foreach (var file in files)
+            file.RefuseValuesNothingStarts(started);
     }
 }

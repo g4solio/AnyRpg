@@ -49,7 +49,7 @@ foreach (var value in new[] { "AC", "ArmorBase" })
 }
 
 foreach (var choice in monk.OpenChoices)
-    Console.WriteLine($"Still to choose: {choice.Name}, for {choice.Source}");
+    Console.WriteLine($"Still to choose: {choice.Name}, for {choice.AskedBy}");
 ```
 
 `dotnet run`, from the `MySheet` folder, prints:
@@ -183,6 +183,9 @@ rules.Options(fromLayer).Count();      // 0
 
 A `Choice` has a `Name`, a `Source`, which is the layer that asks it, and `Ways`, its [[ways|Glossary]] to answer it: most often one.
 Two layers can ask choices of one name, like the Ability Score Improvement of Monk 4 and of Monk 8: the `Source` tells them apart.
+Each copy of a layer that [stacks](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#each-copy-answers-its-own-choices)
+asks its own choices, with its own answers: their `Copy` tells them apart, from 0.
+`AskedBy` names the layer that asks as messages do: `Boon`, and `Boon (2)` for the second copy.
 A `Way` has `From`, the names of the layers and groups it offers, and `Pick`, the formula behind `PicksAsked`.
 Call `PicksAsked`, not `Pick`: it works the sheet out first, and refuses a number that is not whole or is below 0.
 
@@ -194,7 +197,7 @@ while (monk.OpenChoices.FirstOrDefault() is { } choice)
     var way = choice.Ways[0];
     var options = rules.Options(way).ToList();
 
-    Console.WriteLine($"{choice.Name}, for {choice.Source}: pick {monk.PicksAsked(choice, way)} of");
+    Console.WriteLine($"{choice.Name}, for {choice.AskedBy}: pick {monk.PicksAsked(choice, way)} of");
     for (var i = 0; i < options.Count; i++)
         Console.WriteLine($"  {i + 1}. {options[i].Name}");
 
@@ -240,13 +243,17 @@ Fighter 1: Defense Fighting Style: Add 1
 | `sheet.Values` | The names of the values, in the order the layers first give them. |
 | `sheet.Explain(value)` | The steps of the value, in the order they are applied: `Source`, `Operation`, `Amount` and `Reads`. Empty if no layer gives the value. |
 | `sheet.Features` | What the character can do: `Name`, `Description` and `Source`. The formulas of a description are worked out: the fighter can `regain 1d10 + 4 hit points`. A feature whose `if` is false is not listed. |
-| `sheet.FailedChecks` | The checks that fail, then each layer that a layer of the character requires and the character lacks: `Name` and `Source`. |
+| `sheet.FailedChecks` | The checks that fail, then each layer that a layer of the character requires and the character lacks, and each list it needs one of: `Name` and `Source`. |
 | `sheet.About` | The facts of each layer of the character that has any, by the name of the layer. |
 
 - A value is a `double`, and so is the `Amount` of a step. Print them with `CultureInfo.InvariantCulture`, as `myrpg` does,
   so that 1.5 is `1.5` on every machine.
-- `Operation.Add`, `AtLeast` and `AtMost` are `add`, `at_least` and `at_most` in a rule file:
+- `Operation.Add`, `AtLeast`, `AtMost` and `Times` are `add`, `at_least`, `at_most` and `times` in a rule file:
   see [Operations](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#operations).
+  The `UpTo` of a step is the cap of an add, its [`up_to`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap),
+  and its `Round` says how a `times` [rounds](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#multiplying-a-value) the value.
+  Both are null on a step that has none.
+  An [unlimited](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#an-unlimited-amount) amount is `double.PositiveInfinity`.
 - The `Source` of a step of a picked or brought layer names the layer it came with too: `Fighter 1: Defense Fighting Style`.
   The `Source` of a feature or of a check is the layer alone, as `sheet.About` names it.
   A number typed in has the `Source` `Player`, which is `Character.Player`.
@@ -344,10 +351,10 @@ Four members work the sheet out, so a mistake in the rules can show at any of th
 
 | Exception | Thrown by | When |
 |---|---|---|
-| `RuleFileException` | `Rulebook.Load` and `Parse`, `CharacterFile.Load` and `Read`, the four of the sheet | A mistake in a file, at a line. `Load` names the file, `Parse` names `rules` and `Read` names `character`. When the sheet is worked out: a formula that can be read but not worked out, like one that puts a text where a number belongs. |
+| `RuleFileException` | `Rulebook.Load` and `Parse`, `CharacterFile.Load` and `Read`, the four of the sheet | A mistake in a file, at a line. `Load` names the file, `Parse` names `rules` and `Read` names `character`. When the sheet is worked out: a formula that can be read but not worked out, like one that puts a text where a number belongs, or that gives an endless amount without the word `unlimited`. |
 | `UndefinedValueException` | the four of the sheet | A rule reads a value no layer of the character gives: `Base (AC: add 10 + Shield) reads 'Shield', which nothing defines.` The message has a line for each such read. |
 | `SheetDidNotSettleException` | the four of the sheet | The sheet does not stop changing. `StillChanging` names the values. |
-| `MistakeException` | the four of the sheet | A rule gives an amount that is not a number, or an infinite one. A choice asks for a number of picks that is not whole, or is below 0. |
+| `MistakeException` | the four of the sheet | A rule gives an amount or a cap that is not a number, or a value comes out as none. Two lines round one value apart. A choice asks for a number of picks that is not whole, or is below 0. |
 
 When the engine gives up on a sheet that keeps changing is in
 [Rules read each other](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#rules-read-each-other).
@@ -410,7 +417,7 @@ The statements come first and the record last: C# wants them in that order.
 - `ConstantRule(value, amount)` adds a fixed amount. It is how the numbers typed in reach the sheet.
 - A `Feature` takes a name, a description and its `Source`, the name of its layer: write it yourself.
   `Describe` works the description out from the settled sheet, and `Condition` says when the character has the feature.
-- A `Layer` holds what the keywords of a rule file say: `Requires`, `Brings`, `AddsTo`, `Groups`, `Stacks`, `Choices`,
+- A `Layer` holds what the keywords of a rule file say: `Requires`, `RequiresOneOf`, `Brings`, `AddsTo`, `Groups`, `Stacks`, `Choices`,
   `Features`, `Checks`, `About`, and `Parts` for its [[parts|Glossary]]. `Brings` holds layers, not names.
 - A layer made in C# is not in the rulebook, so a character file that names it does not load: `'Porter' is no layer.`
   Take it off before `CharacterFile.Write`, and add it again after `Load`.
