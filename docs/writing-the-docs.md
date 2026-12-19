@@ -62,6 +62,7 @@ AC 17
 
 It is pasted from a run. The comment above it names the command, `myrpg <rulebook folder> <character file> [value ...]`,
 and any change the page made first: `<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC, with Chain Mail taken off -->`.
+The comment is one line, however long: the test fails on one that goes on to the next line.
 A block can leave lines out: a `...` line stands for them, and the sentence before the block says so.
 A block can also be the first or the last lines of what is printed, when the sentence before it says so: "The sheet ends with:".
 
@@ -95,7 +96,9 @@ Under that, the message has what the program prints now: copy the new lines from
   A sentence that says what the shipped rules give, like "`Fighter as first class` gives the whole hit die", has a `printed by` comment too,
   and its step names what the sentence relies on, as printed: `Quotes = ["Base: Fighter as first class"]`.
   The test looks for those in what is printed, not in the sentence: when one is gone, change the sentence and the step together.
-- A C# example that says what it prints is built and run, as the Program.cs of a console program next to the MyRpg folder.
+- A C# example is built and run, as the Program.cs of a console program next to the MyRpg folder, after the code of the page it needs.
+  What it prints is compared with its printout. An example with no printout is compared with the comments at the end of its lines:
+  `// 15` is a line it prints, and `// throws: ` the message it stops with. `DocsTests.Programs` holds those examples.
 
 A comment that is only a command, like `myrpg rules/dnd5e characters/dnd5e/fighter.yml AC`, needs nothing more.
 A comment that says what the page did first has a step in `DocsTests.Plays`, which does it in code:
@@ -115,8 +118,10 @@ so that the example a reader copies is the one that runs.
 so the rulebook, the test and the two pages change together.
 
 A block copied from a file, like the picks of the sample fighter, has `<!-- copied from: characters/dnd5e/fighter.yml -->` above it.
-No test reads those, nor runs a C# example with no printout under it, like the layer written in C# in Using the engine from code.
-After a change to a file, copy its blocks again, and after a change to `src/`, build and run those examples by hand. These find them:
+No test reads those: after a change to a file, copy its blocks again.
+Every C# example of Using the engine from code is built and run, but a new one only once it has a step or a place in `DocsTests.Programs`.
+No test reads a comment at the end of a line of an example with a printout, like `// Versatile (1d10)` in Read the sheet:
+after a change to `src/`, check those by hand. These find them:
 
 ```
 git grep -n --untracked "copied from:"
@@ -136,7 +141,9 @@ The wiki is a git repository of its own, `https://github.com/g4solio/MyRpg.wiki.
 On github.com only those who can push to the repository can edit the wiki, and they do not: the next publish would copy over it.
 
 The Action [wiki.yml](../.github/workflows/wiki.yml) publishes the pages after each push to main that changes `wiki/`,
-so a merged pull request reaches the wiki in a minute or so. It can also be started from the Actions tab.
+so a merged pull request reaches the wiki in a few minutes. It can also be started from the Actions tab.
+It runs the docs test first, and publishes only if it passes: it does not wait for the build of [dotnet.yml](../.github/workflows/dotnet.yml),
+and a page whose printouts the program no longer prints would reach every reader at once.
 The copy is flat: `wiki/Home.md` becomes `Home.md`.
 A page taken out of `wiki/` leaves the wiki too, and a push that changes no page commits nothing.
 If a run fails, the Actions tab says why. Once that is fixed, start the Wiki workflow again there, on main, with Run workflow:
