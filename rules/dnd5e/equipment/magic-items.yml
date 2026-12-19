@@ -352,7 +352,8 @@ features:
   Euryale: A curse gives you -2 to saving throws. Only a god or the magic of the Fates card can end it.
 ---
 # The Idiot takes 1d4 + 1 from Intelligence for good, but leaves at least 1. A card drawn goes back to the deck,
-# so it stacks: each draw asks what the dice gave. The card more it lets the character draw is drawn at once.
+# so it stacks: each draw asks what the dice gave. The extra card it lets the character draw is drawn at once,
+# so the sheet does not keep it.
 name: Deck of Many Things Idiot
 stacks: true
 about:
