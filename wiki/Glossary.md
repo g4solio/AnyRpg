@@ -1,6 +1,5 @@
 The words of these pages, one line each. Each word links to where it is explained in full.
 The examples are names from the D&D rules, most of them on the sample fighter that [[Getting started|Getting-started]] prints.
-Where the D&D rules have no example yet, it comes from the reference.
 
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml -->
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC HP Strength CriticalOn SimpleWeaponProficiency -->
@@ -12,7 +11,7 @@ Where the D&D rules have no example yet, it comes from the reference.
 - **[character file](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#character-files)**: `characters/dnd5e/fighter.yml` is a character file: what the player decided about one character, kept in YAML. The sheet is not in it: it is worked out again from the file.
 - **[check](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#checks)**: `Strength is at most its maximum` is a check of `Base`: a name under `checks`, with a formula that must be true. It stops nothing: the sheet lists the checks that fail.
 - **[choice](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#choices)**: `Skills`, asked by `Fighter as first class` under `choose`, is a choice: pick 2 layers out of those on offer. Until the player answers, it is open, and the sheet is worked out without it.
-- **[copy](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#each-copy-answers-its-own-choices)**: each time a character has a layer that [stacks](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#having-the-same-layer-more-than-once). Each copy answers its own choices: `Boon (2)` names the second.
+- **[copy](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#each-copy-answers-its-own-choices)**: one of the times a character has a layer that [stacks](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#having-the-same-layer-more-than-once). Two draws of the `Deck of Many Things Star` are two copies, and each asks for its own score: `Deck of Many Things Star (2)` names the second.
 - **[defines](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#where-a-value-starts)**: in a message, `no layer defines` means that no layer gives the value: most likely a typo in its name. `which nothing defines` means that no layer of this character gives the value: start it at 0 in the base layer, or add the layer that gives it. See value.
 - **[fact](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#facts-about-a-layer)**: see about.
 - **[feature](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#features)**: `Second Wind` is a feature: what the character can do, in words, under `features`. The sheet shows it with its layer, and its formulas in `{ }` worked out: `regain 1d10 + 4 hit points`.
