@@ -575,7 +575,7 @@ public class DocsTests
 
     // The comments at the end of the lines of C#: "Console.WriteLine(courier.Sheet["Parcels"]);  // 7" says 7.
     private static IEnumerable<string> Said(string csharp) =>
-        Regex.Matches(csharp, @";\s+// (.+)$", RegexOptions.Multiline).Select(match => match.Groups[1].Value);
+        Regex.Matches(csharp, @"; +// (.+)$", RegexOptions.Multiline).Select(match => match.Groups[1].Value);
 
     /// <summary>A printout: the comment that says how it was printed, and the block under it, or the words.</summary>
     private sealed record Printout(int Line, string Comment, string[]? Block, int BlockLine, string[] Words);
@@ -583,7 +583,8 @@ public class DocsTests
     /// <summary>A page of the docs, with its lines as written, whatever the line ends of the machine.</summary>
     private sealed class Page
     {
-        private const string Opening = "<!-- printed by: ";
+        // No space at the end: a comment that goes on to the next line right after the colon counts too.
+        private const string Opening = "<!-- printed by:";
 
         private Page(string file, string[] lines)
         {
@@ -605,7 +606,7 @@ public class DocsTests
         public List<Printout> Printouts => Lines
             .Select((text, index) => (Text: text, Index: index))
             .Where(line => line.Text.StartsWith(Opening))
-            .Select(line => Under(line.Index, line.Text[Opening.Length..].Replace(" -->", "")))
+            .Select(line => Under(line.Index, line.Text[Opening.Length..].Replace(" -->", "").Trim()))
             .ToList();
 
         // A fence right under the comments is a printout; anything else is words, up to the next empty line.
