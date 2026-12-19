@@ -19,6 +19,9 @@ public class OneOfTests
         name: Toll Waiver
         requires: { one_of: [Carters, Boatmen] }
         ---
+        name: Ferry Pass
+        requires: { one_of: [Boatmen] }
+        ---
         name: Night Pass
         requires: Guild Pass
         """);
@@ -33,9 +36,10 @@ public class OneOfTests
     [Test]
     public void FailedCheckNamesTheWholeList()
     {
-        Rules.CharacterWith("Guild Pass", "Toll Waiver", "Night Pass").FailedChecks().Should().Equal(
+        Rules.CharacterWith("Guild Pass", "Toll Waiver", "Ferry Pass", "Night Pass").FailedChecks().Should().Equal(
             "Guild Pass: Requires Carters, Boatmen or Riders",
-            "Toll Waiver: Requires Carters or Boatmen");
+            "Toll Waiver: Requires Carters or Boatmen",
+            "Ferry Pass: Requires Boatmen");
     }
 
     [Test]

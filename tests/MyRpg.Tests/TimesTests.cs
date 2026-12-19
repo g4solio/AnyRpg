@@ -81,6 +81,24 @@ public class TimesTests
             .WithMessage("Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way.");
     }
 
+    [Test]
+    public void AmountThatIsNotANumberIsAnError()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            sheet:
+              Pace: 3
+            ---
+            name: Cracked Wheel
+            sheet:
+              Pace: { times: Sqrt(-1), round: down }
+            """);
+
+        rules.CharacterWith("Cracked Wheel").Invoking(courier => courier.Sheet)
+            .Should().Throw<MistakeException>()
+            .WithMessage("Cracked Wheel (Pace: times Sqrt(-1) round down) gives 'Pace' an amount that is not a number.");
+    }
+
     [TestCase("{ add: 2, round: down }", "rules, line 7: 'round' goes only with 'times'.")]
     [TestCase("{ times: 2, round: sideways }", "rules, line 7: expected up or down here.")]
     [TestCase("{ times: 2, at_most: 4 }", "rules, line 7: expected exactly one of: add, at_least, at_most, times.")]

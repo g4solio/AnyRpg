@@ -49,10 +49,11 @@ public class UnlimitedTests
         courier.FailedChecks().Should().Equal("Base: Few changes of horse");
     }
 
-    [Test]
-    public void DescriptionWritesItUnlimited()
+    [TestCase("Royal Pass", "Changes of horse a day: unlimited.")]
+    [TestCase("Endless Debt", "Changes of horse a day: -unlimited.")]
+    public void DescriptionWritesItUnlimited(string layer, string description)
     {
-        Rules.CharacterWith("Royal Pass").DescriptionOf("Relays").Should().Be("Changes of horse a day: unlimited.");
+        Rules.CharacterWith(layer).DescriptionOf("Relays").Should().Be(description);
     }
 
     [Test]
