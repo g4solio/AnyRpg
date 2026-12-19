@@ -87,9 +87,19 @@ public class Character
 
         // Rounding and a lowest count are rules of a game, so the rule file says them, with floor or max.
         if (!double.IsInteger(count) || count < 0)
+        {
+            // An endless count is written as the sheet writes it.
+            var asked = count switch
+            {
+                double.PositiveInfinity => "unlimited",
+                double.NegativeInfinity => "-unlimited",
+                _ => count.ToString(CultureInfo.InvariantCulture),
+            };
+
             throw new MistakeException(
-                $"{choice.AskedBy} asks for {count.ToString(CultureInfo.InvariantCulture)} {choice.Name}: " +
+                $"{choice.AskedBy} asks for {asked} {choice.Name}: " +
                 "the number of picks must be a whole number, starting from 0.");
+        }
 
         return (int)count;
     }

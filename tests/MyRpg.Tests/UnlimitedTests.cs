@@ -12,6 +12,7 @@ public class UnlimitedTests
           Pace: 3
         features:
           Relays: "Changes of horse a day: {HorseChanges}."
+          Spare horses: "Horses to spare: {signed(SpareHorses)}."
         checks:
           Few changes of horse: HorseChanges <= 1000000
         ---
@@ -54,6 +55,13 @@ public class UnlimitedTests
     public void DescriptionWritesItUnlimited(string layer, string description)
     {
         Rules.CharacterWith(layer).DescriptionOf("Relays").Should().Be(description);
+    }
+
+    [TestCase("Royal Pass", "Horses to spare: +unlimited.")]
+    [TestCase("Endless Debt", "Horses to spare: -unlimited.")]
+    public void SignedWritesItUnlimited(string layer, string description)
+    {
+        Rules.CharacterWith(layer).DescriptionOf("Spare horses").Should().Be(description);
     }
 
     [Test]
@@ -107,6 +115,22 @@ public class UnlimitedTests
         rules.CharacterWith().Invoking(courier => courier.Sheet)
             .Should().Throw<RuleFileException>()
             .WithMessage("rules, line 5: '100 / Level' gives an infinite amount: an endless one is written unlimited.");
+    }
+
+    [Test]
+    public void InfiniteNumberSignedWithoutTheWordIsAnError()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            sheet:
+              Level: 0
+            features:
+              Share: "You get {signed(100 / Level)} coins."
+            """);
+
+        rules.CharacterWith().Invoking(courier => courier.Sheet)
+            .Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 5: 'signed(100 / Level)' gives an infinite amount: an endless one is written unlimited.");
     }
 
     [Test]
