@@ -10,7 +10,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## What is here
 - `base.yml`: the values of a character (plain ability checks, HP, what it can carry, experience points), with those of `Creature` (abilities, saves, skills, passive scores, AC),
-  and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (24 for the Strength and Constitution of a Barbarian 20),
+  and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (4 more for the Strength and Constitution of a Barbarian 20),
   no more than one first class, one race and one background, and no more than six levels of exhaustion.
   It asks the player for the first class of the character, and brings `Creature`, `Weapon Attacks`, `Unarmed Strike`, `Equipment`, `Hit Dice`, `Experience` and `Exhaustion`.
   It also says how far a character jumps and how fast it climbs, how long it holds its breath and lasts without food, and that it has no more than 20 levels.
@@ -58,6 +58,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Its levels 5 and 7 bring `Uncanny Dodge` and `Evasion`, the layers the Hunter can pick too.
 - `classes/thief.yml`: the Rogue's roguish archetype. It is in the group `Roguish Archetype`, and its parts join with Rogue 3, 9, 13 and 17.
 - `classes/bard.yml`: the Bard, levels 1 to 20, and `Bard as first class`. It casts like the Wizard: its levels count in `CasterLevel`, and its first level brings `Spell Slots`.
+  Each level that gives it spells known asks for them with a `Spells` choice of its own, as the Sorcerer, the Ranger and the Warlock do.
 - `classes/college-of-lore.yml`: the Bard's college. It is in the group `Bard College`, and its parts join with Bard 3, 6 and 14.
 - `classes/cleric.yml`: the Cleric, levels 1 to 20, and `Cleric as first class`. It casts like the Wizard.
 - `classes/life-domain.yml`: the Cleric's divine domain. It is in the group `Divine Domain`, and its parts join with Cleric 1, 2, 3, 5, 6, 7, 8, 9, 14 and 17.
@@ -68,6 +69,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   with Druid 3, 5, 7 and 9, two of each spell level from 2nd to 5th, which the druid always has prepared.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
+  The SRD names no DC for the saving throw against Draconic Presence: its text gives the sorcerer's spell save DC, a house ruling of this rulebook.
 - `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
   Its proficiencies are those of Paladin 1, which a paladin taken as a later class has too; only the first class adds heavy armor.
 - `classes/oath-of-devotion.yml`: the Paladin's sacred oath. It is in the group `Sacred Oath`, and its parts join with Paladin 3, 5, 7, 9, 13, 15, 17 and 20.
@@ -77,7 +79,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/ranger.yml`: the Ranger, levels 1 to 20, and `Ranger as first class`. It casts from level 2, like the Paladin.
   Ranger 1 asks a ranger taken as a later class for one skill of its list.
   Also the fourteen favored enemies and the seven favored terrains, in the groups `Favored Enemy` and `Favored Terrain`,
-  and `Camouflaged`, the layer a ranger has while it hides in plain sight. It requires `Ranger 10`.
+  and `Camouflaged`, the layer a ranger has while it hides in plain sight. It requires `Ranger 10`: without it, it adds nothing to Stealth,
+  as `Raging` without `Barbarian 1`, and the sheet lists it with the failed checks.
   Each favored enemy that speaks one of the sixteen languages adds 1 to `FavoredEnemyLanguages`, and Ranger 1 asks for that many languages.
   No beast, construct or ooze of the SRD speaks one, so those three add nothing.
 - `classes/hunter.yml`: the Ranger's archetype. It is in the group `Ranger Archetype`, and its parts join with Ranger 3, 7, 11 and 15. Each part asks for one of the options in the file, which are in the groups `Hunter's Prey`, `Defensive Tactics`, `Multiattack` and `Superior Hunter's Defense`.
@@ -86,8 +89,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Its first level brings `Pact Magic`, whose part joins once another class brings `Spell Slots`: either kind of slot then casts the spells of both.
   Also the three pact boons, in the group `Pact Boon`. The Pact of the Chain brings find familiar.
   Also `Pact Weapon`, the layer a warlock of the Pact of the Blade has while its pact weapon is in hand. It requires `Pact of the Blade`.
-  Also the 32 eldritch invocations, in the group `Eldritch Invocation`. One with a prerequisite requires it: a warlock level, like `Warlock 5`,
-  a pact boon, or `Eldritch Blast`. Without it, the sheet lists it with the failed checks.
+  Also the 32 eldritch invocations. The 11 without a prerequisite are in the group `Eldritch Invocation`, and what meets the prerequisite of another adds it:
+  `Warlock 5`, 7, 9 and 15, a pact boon, alone or with a warlock level, and `Eldritch Blast Invocations`, which `Warlock 2` brings, once the warlock knows `Eldritch Blast`.
+  Each also requires its prerequisite: one picked before the warlock lost it opens its choice again, and the sheet lists it with the failed checks.
 - `classes/the-fiend.yml`: the Warlock's patron. It is in the group `Otherworldly Patron`, and its parts join with Warlock 1, 3, 5, 6, 7, 9, 10 and 14.
   Those of Warlock 1, 3, 5, 7 and 9 add its expanded spells to `Warlock Spell List`, two of each spell level from 1st to 5th.
   That of Warlock 10 asks for the type of damage Fiendish Resilience resists: one of the thirteen in the group `Fiendish Resilience`.
@@ -236,7 +240,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Expertise | `Rogue 1` and 6 | two of the group `Skill Expertise` and `Thieves' Tools Expertise` |
 | Expertise | `Bard 3` and 10 | two of the group `Skill Expertise` |
 | Cantrips | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1` and `Wizard 1` | as many as the class knows, like `WizardCantrips`, of the group of the class, like `Wizard Cantrip` |
-| Spells | `Bard 1`, `Cleric 1`, `Druid 1`, `Sorcerer 1`, `Warlock 1`, `Wizard 1`, `Paladin 2` and `Ranger 2` | as many as the class knows or prepares, like `BardSpellsKnown` and `WizardSpellsPrepared`, of the spell list of the class, like `Wizard Spell List`. The level that asks adds the group `1st-Level Wizard Spell` to it, and the level that gives the first slot of each higher spell level adds the group of that level: `Wizard 3` adds `2nd-Level Wizard Spell`, and so on up to `Wizard 17` and `9th-Level Wizard Spell`. The Paladin and the Ranger add 2nd to 5th level at levels 5, 9, 13 and 17, and the Warlock, by its pact slots, at levels 3, 5, 7 and 9. The Fiend adds its expanded spells to the warlock list. A wizard picks the spells it prepares, not its spellbook. A bard picks those it knows less those of Magical Secrets, `MagicalSecrets`, which are asked apart |
+| Spells | `Cleric 1`, `Druid 1`, `Wizard 1` and `Paladin 2` | as many as the class prepares, like `WizardSpellsPrepared`, of the spell list of the class, like `Wizard Spell List`. The level that asks adds the group `1st-Level Wizard Spell` to it, and the level that gives the first slot of each higher spell level adds the group of that level: `Wizard 3` adds `2nd-Level Wizard Spell`, and so on up to `Wizard 17` and `9th-Level Wizard Spell`. The Paladin and the Ranger add 2nd to 5th level at levels 5, 9, 13 and 17, and the Warlock, by its pact slots, at levels 3, 5, 7 and 9. The Fiend adds its expanded spells to the warlock list. A wizard picks the spells it prepares, not its spellbook |
+| Spells | each level of the Bard, the Sorcerer, the Ranger and the Warlock that gives spells known: `Bard 1` to 9, 11, 13, 15 and 17, `Sorcerer 1` to 11, 13, 15 and 17, `Ranger 2`, 3 and each odd level after, `Warlock 1` to 9 and each odd level after | the spells known that the level gives, from the spell list of the class, which grows as the Spells above says: four at `Bard 1`, two at `Sorcerer 1`, `Warlock 1` and `Ranger 2`, and one at each later level. Answering the choice of one level again is the swap the rules allow when the character gains a level of the class. The Bard's levels 10, 14 and 18 give theirs with Magical Secrets |
 | Monastic Tradition | `Monk 3` | the group `Monastic Tradition` |
 | Martial Archetype | `Fighter 3` | the group `Martial Archetype` |
 | Arcane Tradition | `Wizard 2` | the group `Arcane Tradition` |
@@ -250,7 +255,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Ranger Archetype | `Ranger 3` | the group `Ranger Archetype` |
 | Otherworldly Patron | `Warlock 1` | the group `Otherworldly Patron` |
 | Metamagic | `Sorcerer 3`, 10 and 17 | two of the group `Metamagic` at level 3, one more at each of the other two |
-| Eldritch Invocations | `Warlock 2` | as many as `WarlockInvocations` of the group `Eldritch Invocation` |
+| Eldritch Invocations | `Warlock 2` | as many as `WarlockInvocations` of the group `Eldritch Invocation`: those without a prerequisite, and those whose prerequisite the warlock meets |
 | Pact Boon | `Warlock 3` | the group `Pact Boon` |
 | Mystic Arcanum | `Warlock 11`, 13, 15 and 17 | one of the group `6th-Level Warlock Spell` at level 11, `7th-Level Warlock Spell` at 13, `8th-Level Warlock Spell` at 15 and `9th-Level Warlock Spell` at 17 |
 | Cantrips | `Pact of the Tome` | three of the groups `Bard Cantrip` to `Wizard Cantrip`: any cantrip |
@@ -293,7 +298,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 ## How the values are named
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
   `StrengthMaximum` to `CharismaMaximum`: the highest each score can go, 20 until something raises it.
-  The Barbarian's Primal Champion raises those of Strength and Constitution to 24. An item that sets a score above 20 raises the maximum of that score too:
+  The Barbarian's Primal Champion adds 4 to those of Strength and Constitution, so a manual read after it adds its 2 on top. An item that sets a score above 20 raises the maximum of that score too:
   a belt or a potion of giant strength raises the highest Strength to its score, and a manual raises the highest of its score by 2.
   The checks keep their names, like `Strength is at most 20`, whatever the maximum.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
@@ -322,7 +327,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
 - `Covers` counts the covers the character is behind, and `Paces` the travel paces it travels at. Only a character with a cover or a pace has them.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
-  `BarbarianIsFirstClass`, `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to give what a class taken later gives.
+  `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to ask only a class taken later for one skill, and the Bard for a musical instrument too.
   These start at 0 with the first level of their class.
 - `UnarmoredDefenses` counts the classes that give Unarmored Defense, and `BarbarianUnarmoredDefenseFirst` or `MonkUnarmoredDefenseFirst` is 1 for the one the player says came first.
 - `Unconscious` is 1 while the character is unconscious: the condition raises it. What falling unconscious ends, like a rage, reads it,
@@ -365,7 +370,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `MagicalSecrets` (how many of the spells a bard knows come from Magical Secrets),
   `ChannelDivinityUses`, `DestroyUndeadCR` (0.5 is the challenge rating 1/2), `DivineStrikeDice`, `PreserveLifeHealing`,
   `WildShapeUses`, `WildShapeHours`, `WildShapeMaxCR` (0.25 is the challenge rating 1/4), `NaturalRecoveryLevels`, `SorceryPoints`,
-  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses` and `SacredWeaponBonus`.
+  `DivineSenseUses`, `LayOnHandsPool`, `AuraRange`, `AuraOfProtection`, `CleansingTouchUses`, `SacredWeaponBonus`
+  and `CamouflageBonus` (what `Camouflaged` adds to Stealth: 10 from Ranger 10, and 0 without it).
   Also `ArcaneRecoveryLevels`, the combined level of the slots Arcane Recovery gets back,
   and `PactWeaponAttacks`, the attacks of the Attack action with the pact weapon: `Pact Weapon` raises `Attacks` to it.
   A value of dice is how many: `SneakAttackDice` 3 is 3d6, and `BrutalCriticalDice` 2 is two more of the weapon's dice.
@@ -406,14 +412,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
 - Use Magic Device of a thief of level 13, which ignores the class an item asks for: the sheet still lists `Requires Paladin 1 (Holy Avenger)`,
   and the failed check of the robe of the archmagi and the staff of power.
-- A barbarian of level 20 who reads a manual of gainful exercise or of bodily health: the highest of that score stays 24,
-  so a score the manual takes above 24 fails `Strength is at most 20` or `Constitution is at most 20`.
-  The rules raise the highest to 26 when the manual is read after level 20.
 - The two spells a wizard masters with Spell Mastery: which ones is not on the sheet.
 - The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
   as if every one were in the book.
-- An eldritch invocation without its prerequisite: the choice of `Warlock 2` offers all 32, where the rules let a warlock learn only those whose prerequisites it meets.
-  One picked without them still gives what it gives, like the second attack of Thirsting Blade, and the sheet lists the failed check.
+- The three invocations that need eldritch blast, for a warlock who learned the cantrip only with the Additional Magical Secrets of a lore bard:
+  a part does not wait for a pick of another part, so they are not offered.
 - Any skill in place of one the character has already. The Perception of an elf, the Intimidation of a half-orc, the two skills of an acolyte
   and the Deception and Persuasion of the invocation Beguiling Influence come with them,
   so the choice of a class refuses them and the player picks another skill of that class. The two skills a half-elf picks are refused the same way.
@@ -423,8 +426,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A spell picked before the layer that brings it came opens its choice again.
   A spell that two of them bring, like lesser restoration of the Life Domain and of the Oath of Devotion, comes once.
   The rules let a character have a spell from two classes, each cast with the ability of its class.
-- Magical Secrets and Additional Magical Secrets answered again can take other spells of any class, up to the levels they offer, as often as the player likes.
-  The rules let a bard swap one spell it knows when it gains a bard level, and only for one of the bard list.
+- The swap of a spell known, answering the choice of one level again: nothing counts the swaps, so the player can answer as often as they like,
+  where the rules let a bard, a ranger, a sorcerer or a warlock swap one spell when it gains a level of the class.
+  Magical Secrets and Additional Magical Secrets answered again take another spell of any class, up to the levels they offer, where the rules let a bard swap only for a spell of the bard list.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells, and what darkness does, are not on its sheet.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0 and the passive scores,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
@@ -481,6 +485,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.
 - Multiclassing: the first class is the one the player picks. It requires the first level of its class, and nothing asks that the level came first.
   The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.
+  The first level lists under `Proficiencies` what every member of the class is proficient with, and the first class names what it adds, like `Heavy Armor` for the Fighter or `Weapons` for the Rogue.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.

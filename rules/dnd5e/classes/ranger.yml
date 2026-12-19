@@ -88,7 +88,7 @@ levels:
       RangerSpellSaveDC: 8 + Proficiency + WisdomMod
       RangerSpellAttack: Proficiency + WisdomMod
       RangerSpellsKnown: { at_least: 2 }
-    # The ranger spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # The ranger spell list, which each Spells choice offers: the spells of 1st level here, and those of each higher level
     # at the ranger level that gives the first slot of that spell level, from 2nd at level 5 to 5th at level 17.
     adds_to:
       Ranger Spell List: 1st-Level Ranger Spell
@@ -100,8 +100,10 @@ levels:
           - Defense Fighting Style
           - Dueling Fighting Style
           - Two-Weapon Fighting Style
+      # The spells known: two here, and each later level that gives one asks for it with a choice of its own.
+      # A swap, when a ranger level is gained, is answering the choice of one level again.
       Spells:
-        pick: RangerSpellsKnown
+        pick: 2
         from: Ranger Spell List
     features:
       Fighting Style: You adopt one style of fighting as your specialty.
@@ -115,6 +117,9 @@ levels:
       Ranger Archetype:
         pick: 1
         from: Ranger Archetype
+      Spells:
+        pick: 1
+        from: Ranger Spell List
     features:
       Ranger Archetype: You choose an archetype. It grants features at levels 3, 7, 11 and 15.
       Primeval Awareness: As an action, you spend a spell slot. For 1 minute for each level of the slot you sense whether aberrations, celestials, dragons, elementals, fey, fiends or undead are within 1 mile of you, or within 6 miles in a favored terrain. You learn neither where they are nor how many.
@@ -138,6 +143,10 @@ levels:
       RangerSpellsKnown: { at_least: 4 }
     adds_to:
       Ranger Spell List: 2nd-Level Ranger Spell
+    choose:
+      Spells:
+        pick: 1
+        from: Ranger Spell List
 
   6:
     requires: Ranger 5
@@ -153,6 +162,10 @@ levels:
     requires: Ranger 6
     sheet:
       RangerSpellsKnown: { at_least: 5 }
+    choose:
+      Spells:
+        pick: 1
+        from: Ranger Spell List
 
   8:
     requires: Ranger 7
@@ -173,9 +186,16 @@ levels:
       RangerSpellsKnown: { at_least: 6 }
     adds_to:
       Ranger Spell List: 3rd-Level Ranger Spell
+    choose:
+      Spells:
+        pick: 1
+        from: Ranger Spell List
 
   10:
     requires: Ranger 9
+    sheet:
+      # What Camouflaged adds to Stealth while the ranger stays still in its camouflage.
+      CamouflageBonus: 10
     choose:
       Favored Terrain:
         pick: 1
@@ -187,6 +207,10 @@ levels:
     requires: Ranger 10
     sheet:
       RangerSpellsKnown: { at_least: 7 }
+    choose:
+      Spells:
+        pick: 1
+        from: Ranger Spell List
 
   12:
     requires: Ranger 11
@@ -205,6 +229,10 @@ levels:
       RangerSpellsKnown: { at_least: 8 }
     adds_to:
       Ranger Spell List: 4th-Level Ranger Spell
+    choose:
+      Spells:
+        pick: 1
+        from: Ranger Spell List
 
   14:
     requires: Ranger 13
@@ -219,6 +247,10 @@ levels:
     requires: Ranger 14
     sheet:
       RangerSpellsKnown: { at_least: 9 }
+    choose:
+      Spells:
+        pick: 1
+        from: Ranger Spell List
 
   16:
     requires: Ranger 15
@@ -237,6 +269,10 @@ levels:
       RangerSpellsKnown: { at_least: 10 }
     adds_to:
       Ranger Spell List: 5th-Level Ranger Spell
+    choose:
+      Spells:
+        pick: 1
+        from: Ranger Spell List
 
   18:
     requires: Ranger 17
@@ -253,6 +289,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Ranger Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
@@ -266,9 +305,11 @@ levels:
 name: Camouflaged
 requires: Ranger 10
 sheet:
-  Stealth: { add: 10 }
+  # Who is camouflaged without being a ranger of level 10 adds nothing, and the sheet lists the level missing.
+  CamouflageBonus: 0
+  Stealth: { add: CamouflageBonus }
 features:
-  Camouflage: Your Dexterity (Stealth) checks add 10 while you stay where you are. Moving, an action or a reaction ends it.
+  Camouflage: Your Dexterity (Stealth) checks add {CamouflageBonus} while you stay where you are. Moving, an action or a reaction ends it.
 ---
 # The favored enemies a ranger chooses from at levels 1, 6 and 14, as layers the choices of Favored Enemy offer.
 # Each kind that speaks one of the sixteen languages adds 1 to FavoredEnemyLanguages. In the SRD no beast, construct

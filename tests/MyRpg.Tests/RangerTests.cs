@@ -26,12 +26,26 @@ public class RangerTests
     [TestCase(20, 6, 11, new[] { 4, 3, 3, 3, 2 })]
     public void Table(int level, int proficiency, int spellsKnown, int[] spellSlots)
     {
-        var sheet = Ranger(level).Sheet;
+        var ranger = Ranger(level);
+        var sheet = ranger.Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
         sheet.ValueOrZero("RangerSpellsKnown").Should().Be(spellsKnown);
         sheet.SpellSlots().Should().Equal(spellSlots);
+        ranger.SpellsAsked().Should().Be(spellsKnown);
+    }
+
+    // Each level that gives spells known asks for them with a choice of its own: two at level 2, then one at each odd level.
+    // A swap, when the ranger gains a level, is answering the choice of one level again.
+    [Test]
+    public void EachLevelAsksForTheSpellsItGives()
+    {
+        var ranger = Ranger(20);
+
+        ranger.Choices.Where(choice => choice.Name == "Spells").Select(choice => $"{choice.Source}: {ranger.PicksAsked(choice)}")
+            .Should().Equal("Ranger 2: 2", "Ranger 3: 1", "Ranger 5: 1", "Ranger 7: 1", "Ranger 9: 1", "Ranger 11: 1",
+                "Ranger 13: 1", "Ranger 15: 1", "Ranger 17: 1", "Ranger 19: 1");
     }
 
     // A favored enemy is asked for at levels 1, 6 and 14, a favored terrain at levels 1, 6 and 10.
@@ -275,13 +289,17 @@ public class RangerTests
         ranger.FailedChecks().Should().BeEmpty();
     }
 
+    // As a rage without the Barbarian: below Ranger 10 the layer adds nothing, and the sheet lists the level missing.
     [Test]
     public void CamouflageComesAtLevel10()
     {
         var ranger = Ranger(9);
+        ranger.Set("Dexterity", 16);
 
         ranger.Add(TestRulebook.Dnd5e().Layer("Camouflaged"));
 
+        ranger.Sheet["Stealth"].Should().Be(3, "the 10 comes with Hide in Plain Sight");
+        ranger.DescriptionOf("Camouflage").Should().StartWith("Your Dexterity (Stealth) checks add 0 ");
         ranger.FailedChecks().Should().Equal("Camouflaged: Requires Ranger 10");
     }
 

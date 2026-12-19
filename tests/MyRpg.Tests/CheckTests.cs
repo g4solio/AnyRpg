@@ -20,7 +20,7 @@ public class CheckTests
 
         character.Add(rules.Layer("Dwarf"));
 
-        character.FailedChecks().Should().Equal("Base: Constitution is at most 20");
+        character.FailedChecks().Should().Equal("Base: Constitution is at most its maximum");
     }
 
     // Each score has a maximum of its own, 20 for every character until something raises it.
@@ -32,7 +32,7 @@ public class CheckTests
         character.Set(ability, 21);
 
         character.Sheet[$"{ability}Maximum"].Should().Be(20);
-        character.FailedChecks().Should().Equal($"Base: {ability} is at most 20");
+        character.FailedChecks().Should().Equal($"Base: {ability} is at most its maximum");
     }
 
     // A class next to another asks for 13 in each ability the SRD's multiclassing table names for it.

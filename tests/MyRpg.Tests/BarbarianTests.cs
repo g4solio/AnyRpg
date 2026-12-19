@@ -131,8 +131,23 @@ public class BarbarianTests
         barbarian.Set("Strength", 21);
         barbarian.Set("Dexterity", 21);
         barbarian.FailedChecks().Should().Equal(
-            ["Base: Strength is at most 20", "Base: Dexterity is at most 20"],
+            ["Base: Strength is at most its maximum", "Base: Dexterity is at most its maximum"],
             "25 Strength is above 24, and the maximum of Dexterity stays 20");
+    }
+
+    // Primal Champion adds 4 to the highest Strength and Constitution, so a manual read after level 20 still adds its 2.
+    [TestCase("Manual of Gainful Exercise", "Strength")]
+    [TestCase("Manual of Bodily Health", "Constitution")]
+    public void PrimalChampionAndAManualReadAfterIt(string manual, string score)
+    {
+        var barbarian = Barbarian(20);
+        barbarian.Set(score, 20);
+
+        barbarian.With(TestRulebook.Dnd5e(), manual);
+
+        barbarian.Sheet[score].Should().Be(26, "20, 4 from Primal Champion and 2 from the manual");
+        barbarian.Sheet[$"{score}Maximum"].Should().Be(26);
+        barbarian.FailedChecks().Should().BeEmpty();
     }
 
     [Test]
@@ -151,9 +166,21 @@ public class BarbarianTests
         wizard.Sheet.Features.Single(feature => feature.Name == "Proficiencies" && feature.Source == "Barbarian 1")
             .Description.Should().Be("Shields. Simple and martial weapons.");
         wizard.Sheet["MartialWeaponProficiency"].Should().Be(1, "Barbarian 1 brings it");
+        wizard.Sheet["MediumArmorProficiency"].Should().Be(0);
+        wizard.FeatureNames().Should().NotContain("Light and Medium Armor");
+    }
 
-        Barbarian(1).Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
-            .Should().Equal(["Barbarian as first class"], "the first class says all it gives");
+    // As the Fighter does: Barbarian 1 says what every barbarian is proficient with, and the first class adds the armor.
+    [Test]
+    public void FirstClassAddsLightAndMediumArmor()
+    {
+        var barbarian = Barbarian(1);
+
+        barbarian.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+            .Should().Equal("Barbarian 1");
+        barbarian.DescriptionOf("Light and Medium Armor").Should().Be("You are proficient with light and medium armor.");
+        barbarian.Sheet["MediumArmorProficiency"].Should().Be(1);
+        barbarian.Sheet.Values.Should().NotContain("BarbarianIsFirstClass", "no rule reads it");
     }
 
     // Mindless Rage holds only in a rage, so the barbarian rages here: see RagingTests.

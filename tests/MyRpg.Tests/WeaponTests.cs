@@ -87,7 +87,7 @@ public class WeaponTests
     {
         var fighter = Fighter("Dueling", strength: 18, dexterity: 14).With(_rules, weapon.Name);
         var ability = weapon.Ranged && !weapon.Finesse ? 2 : 4;
-        var dueling = !weapon.Ranged && weapon.Hands == 1 ? 2 : 0;
+        var dueling = !weapon.Ranged && weapon.InOneHand ? 2 : 0;
 
         fighter.Sheet["Weapons"].Should().Be(1);
         fighter.Sheet["Hands"].Should().Be(weapon.Hands);
@@ -219,17 +219,28 @@ public class WeaponTests
         Read(character).DescriptionOf(feature).Should().Be(line);
     }
 
+    // A versatile weapon held alone, without a shield, is in two hands, and takes both. Beside a shield or a second weapon
+    // it is in one hand: its line in two hands goes, it takes one hand, and no check fails.
     [Test]
     public void VersatileWeaponTakesTwoHandsOnlyWhenTheyAreFree()
     {
-        Read("Dueling").FeatureNames().Should().Contain("Longsword in two hands");
-        Read("Dueling with a shield").FeatureNames().Should().NotContain("Longsword in two hands");
+        var alone = Read("Dueling");
+        alone.FeatureNames().Should().Contain("Longsword in two hands");
+        alone.Sheet["Hands"].Should().Be(2);
+
+        var withAShield = Read("Dueling with a shield");
+        withAShield.FeatureNames().Should().NotContain("Longsword in two hands");
+        withAShield.Sheet["Hands"].Should().Be(2, "one for the longsword, one for the shield");
+        withAShield.FailedChecks().Should().BeEmpty();
 
         var withADagger = Read("Dueling").With(_rules, "Dagger");
         withADagger.FeatureNames().Should().NotContain("Longsword in two hands");
         withADagger.DescriptionOf("Longsword").Should().Be("+7 to hit, 1d8+4 slashing damage.", "Dueling asks for no other weapon");
+        withADagger.Sheet["Hands"].Should().Be(2, "one for each weapon");
+        withADagger.FailedChecks().Should().BeEmpty();
     }
 
+    // Each dagger says its line, but the bonus attack is one, made with the dagger in the other hand: its lines show once.
     [Test]
     public void TwoDaggersEachSayTheirLine()
     {
@@ -239,6 +250,8 @@ public class WeaponTests
         fighter.Sheet.Features.Where(feature => feature.Name == "Dagger").Select(feature => feature.Description)
             .Should().Equal(["+5 to hit, 1d4+3 piercing damage.", "+5 to hit, 1d4+3 piercing damage."],
                 "Dueling counts for one weapon alone");
+        fighter.FeatureNames().Where(name => name.EndsWith(" as a bonus attack"))
+            .Should().Equal("Dagger as a bonus attack", "Dagger thrown as a bonus attack");
     }
 
     // Neither rolls a die, so a low score could take more away than there is.
@@ -316,8 +329,21 @@ public class WeaponTests
 
         character.Sheet.Features.Where(feature => feature.Name == $"{weapon} thrown").Select(feature => feature.Description)
             .Should().Equal(thrown, thrown);
-        character.Sheet.Features.Where(feature => feature.Name == $"{weapon} thrown as a bonus attack").Select(feature => feature.Description)
-            .Should().Equal(bonusAttack, bonusAttack);
+        character.DescriptionOf($"{weapon} thrown as a bonus attack").Should().Be(bonusAttack);
+    }
+
+    // Two copies of a light melee weapon: one bonus attack, so each of its bonus-attack lines shows once.
+    [TestCaseSource(nameof(Table))]
+    public void TwoCopiesShowTheBonusAttackOnce(Weapon weapon)
+    {
+        var fighter = Fighter(null, strength: 16, dexterity: 14).With(_rules, weapon.Name);
+        if (weapon.InOneHand)
+            fighter.With(_rules, weapon.Name);
+
+        var bonusAttacks = fighter.FeatureNames().Where(name => name.EndsWith(" as a bonus attack")).ToList();
+
+        bonusAttacks.Should().OnlyHaveUniqueItems();
+        bonusAttacks.Contains($"{weapon.Name} as a bonus attack").Should().Be(weapon.Has("light") && !weapon.Ranged);
     }
 
     // Improved Divine Smite: from Paladin 11 a hit with a melee weapon deals 1d8 radiant damage more, thrown too.
@@ -507,7 +533,7 @@ public class WeaponTests
     }
 
     // Silvering a weapon costs 100 gp. It is noted next to the weapon, and is no second weapon:
-    // the longsword is still the only one, for Dueling and for its second hand.
+    // the longsword is still the only one, for Dueling and for its second hand, which it takes.
     [Test]
     public void SilveredWeaponIsNoSecondWeapon()
     {
@@ -516,7 +542,7 @@ public class WeaponTests
         _rules.Layer("Silvered Weapon").About["Cost"].Should().Be("100 gp");
         fighter.FeatureNames().Should().Contain(["Silvered", "Longsword in two hands"]);
         fighter.DescriptionOf("Longsword").Should().Be("+6 to hit, 1d8+6 slashing damage.");
-        fighter.Sheet["Hands"].Should().Be(1);
+        fighter.Sheet["Hands"].Should().Be(2);
     }
 
     // Martial Arts asks for no armor, no shield, and monk weapons only: a dart is a simple ranged weapon, so no monk weapon.
@@ -646,8 +672,12 @@ public class WeaponTests
         // A melee weapon that can be thrown, so it has a line for that. The dart and the net are ranged weapons already.
         public bool Thrown => !Ranged && Has("thrown");
 
-        // Two for a two-handed weapon, and for the lance of a rider without a mount.
-        public int Hands => TwoHanded || Name == "Lance" ? 2 : 1;
+        // Can be held in one hand, as Dueling asks of a melee weapon: neither two-handed nor the lance of a rider without a mount.
+        public bool InOneHand => !TwoHanded && Name != "Lance";
+
+        // The hands the weapon takes when it is the only one: two for a two-handed weapon, for a versatile one,
+        // held in two hands while the other hand is free, and for the lance of a rider without a mount.
+        public int Hands => InOneHand && VersatileDie == null ? 1 : 2;
 
         // The shortsword, and every simple melee weapon that is neither two-handed nor heavy.
         public bool MonkWeapon => Name == "Shortsword" || (Simple && !Ranged && !TwoHanded && !Has("heavy"));

@@ -15,7 +15,7 @@ with:
 
   Bard 6:
     # The cantrips and the spells of every class up to 3rd level, which a Bard 6 casts, as Magical Secrets offers them.
-    # They come on top of the spells known: the bard's Spells choice stays as it is.
+    # They come on top of the spells known: the bard's Spells choices stay as they are.
     choose:
       Additional Magical Secrets:
         pick: 2

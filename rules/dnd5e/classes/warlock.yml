@@ -47,7 +47,7 @@ levels:
       PactSlotLevel: { at_least: 1 }
     checks:
       Warlock with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
-    # The warlock spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # The warlock spell list, which each Spells choice offers: the spells of 1st level here, and those of each higher level
     # at the warlock level that raises its pact slots to that spell level, from 2nd at level 3 to 5th at level 9.
     # No spell of 6th level or higher is on it: Mystic Arcanum asks for those, from level 11.
     adds_to:
@@ -59,8 +59,10 @@ levels:
       Cantrips:
         pick: WarlockCantrips
         from: Warlock Cantrip
+      # The spells known: two here, and each later level that gives one asks for it with a choice of its own.
+      # A swap, when a warlock level is gained, is answering the choice of one level again.
       Spells:
-        pick: WarlockSpellsKnown
+        pick: 2
         from: Warlock Spell List
     features:
       Proficiencies: Light armor. Simple weapons.
@@ -69,15 +71,22 @@ levels:
 
   2:
     requires: Warlock 1
+    # Its part offers the invocations that need the cantrip eldritch blast, once the warlock knows it.
+    brings: Eldritch Blast Invocations
     sheet:
       WarlockSpellsKnown: { at_least: 3 }
       PactSlots: { at_least: 2 }
       WarlockInvocations: { at_least: 2 }
-    # As many as the table gives: the choice opens again at each level that raises the number.
     choose:
+      # As many as the table gives: the choice opens again at each level that raises the number.
+      # It offers the invocations without a prerequisite. Each warlock level or pact boon that meets one adds those it allows,
+      # and Eldritch Blast Invocations those that need the cantrip.
       Eldritch Invocations:
         pick: WarlockInvocations
         from: Eldritch Invocation
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Eldritch Invocations: You know {WarlockInvocations} eldritch invocations, pieces of forbidden knowledge that give you a lasting magical ability. An invocation with a prerequisite needs it, and a level it asks for is a warlock level. When you gain a warlock level you can replace one with another that you could learn at that level.
 
@@ -92,6 +101,9 @@ levels:
       Pact Boon:
         pick: 1
         from: Pact Boon
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Pact Boon: Your patron gives you a gift for your loyal service.
 
@@ -106,6 +118,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
@@ -117,11 +132,20 @@ levels:
       WarlockInvocations: { at_least: 3 }
     adds_to:
       Warlock Spell List: 3rd-Level Warlock Spell
+      Eldritch Invocation: [Mire the Mind, One with Shadows, Sign of Ill Omen]
+    choose:
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   6:
     requires: Warlock 5
     sheet:
       WarlockSpellsKnown: { at_least: 7 }
+    choose:
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   7:
     requires: Warlock 6
@@ -131,6 +155,11 @@ levels:
       WarlockInvocations: { at_least: 4 }
     adds_to:
       Warlock Spell List: 4th-Level Warlock Spell
+      Eldritch Invocation: [Bewitching Whispers, Dreadful Word, Sculptor of Flesh]
+    choose:
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   8:
     requires: Warlock 7
@@ -142,6 +171,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
@@ -153,6 +185,11 @@ levels:
       WarlockInvocations: { at_least: 5 }
     adds_to:
       Warlock Spell List: 5th-Level Warlock Spell
+      Eldritch Invocation: [Ascendant Step, Minions of Chaos, Otherworldly Leap, Whispers of the Grave]
+    choose:
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   10:
     requires: Warlock 9
@@ -164,12 +201,15 @@ levels:
     sheet:
       WarlockSpellsKnown: { at_least: 11 }
       PactSlots: { at_least: 3 }
-    # Each arcanum is one warlock spell of its level, picked here and at levels 13, 15 and 17. None of them is on
-    # the warlock spell list that Spells offers, and an arcanum is not among the spells the warlock knows.
     choose:
+      # Each arcanum is one warlock spell of its level, picked here and at levels 13, 15 and 17. None of them is on
+      # the warlock spell list that the Spells choices offer, and an arcanum is not among the spells the warlock knows.
       Mystic Arcanum:
         pick: 1
         from: 6th-Level Warlock Spell
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Mystic Arcanum: Your patron gives you one warlock spell of 6th level of your choice as an arcanum, and one more of 7th level at level 13, of 8th level at level 15 and of 9th level at level 17. You cast each of them once between long rests, without a spell slot.
 
@@ -194,6 +234,9 @@ levels:
       Mystic Arcanum:
         pick: 1
         from: 7th-Level Warlock Spell
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   14:
     requires: Warlock 13
@@ -203,10 +246,15 @@ levels:
     sheet:
       WarlockSpellsKnown: { at_least: 13 }
       WarlockInvocations: { at_least: 7 }
+    adds_to:
+      Eldritch Invocation: [Master of Myriad Forms, Visions of Distant Realms, Witch Sight]
     choose:
       Mystic Arcanum:
         pick: 1
         from: 8th-Level Warlock Spell
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   16:
     requires: Warlock 15
@@ -228,6 +276,9 @@ levels:
       Mystic Arcanum:
         pick: 1
         from: 9th-Level Warlock Spell
+      Spells:
+        pick: 1
+        from: Warlock Spell List
 
   18:
     requires: Warlock 17
@@ -244,6 +295,9 @@ levels:
           from: Ability Increase
         - pick: 1
           from: Feat
+      Spells:
+        pick: 1
+        from: Warlock Spell List
     features:
       Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
 
@@ -266,17 +320,35 @@ name: Pact of the Chain
 groups: Pact Boon
 # Not counted among the spells the warlock knows.
 brings: Find Familiar
+# The invocations that need this pact, the second with Warlock 15 too.
+adds_to:
+  Eldritch Invocation: Voice of the Chain Master
+with:
+  Warlock 15:
+    adds_to:
+      Eldritch Invocation: Chains of Carceri
 features:
   Pact of the Chain: You learn the spell find familiar and cast it as a ritual, without counting it among the spells you know. Your familiar can also be an imp, a pseudodragon, a quasit or a sprite. When you take the Attack action you can give up one attack to let it make one of its own with its reaction.
 ---
 # The proficiency with the pact weapon comes with Pact Weapon, while the weapon is in hand.
 name: Pact of the Blade
 groups: Pact Boon
+# The invocations that need this pact and a warlock level.
+with:
+  Warlock 5:
+    adds_to:
+      Eldritch Invocation: Thirsting Blade
+  Warlock 12:
+    adds_to:
+      Eldritch Invocation: Lifedrinker
 features:
   Pact of the Blade: As an action you make a melee weapon of the form you choose appear in your hand. You are proficient with it, and it counts as magical. It is gone if it is more than 5 feet from you for 1 minute, if you make another, if you dismiss it, or if you die. With a ritual of 1 hour you can make a magic weapon your pact weapon in its place.
 ---
 name: Pact of the Tome
 groups: Pact Boon
+# The invocation that needs this pact.
+adds_to:
+  Eldritch Invocation: Book of Ancient Secrets
 choose:
   # The lists of all the classes. A cantrip on several of them is one layer, offered once.
   Cantrips:
@@ -299,12 +371,20 @@ sheet:
 features:
   Pact Weapon: Your pact weapon is in your hand. You are proficient with it, and it counts as magical.
 ---
+# The invocations that need the cantrip eldritch blast. Warlock 2 brings this layer, and its part
+# adds them to the offer of Eldritch Invocations once the warlock knows the cantrip.
+name: Eldritch Blast Invocations
+with:
+  Eldritch Blast:
+    adds_to:
+      Eldritch Invocation: [Agonizing Blast, Eldritch Spear, Repelling Blast]
+---
 # The 32 eldritch invocations, as layers the Warlock's choice offers from level 2.
-# An invocation with a prerequisite requires it: a warlock level, a pact boon or the cantrip eldritch blast.
-# The choice offers them all, and the sheet lists one picked without its prerequisite with the failed checks.
+# The 11 without a prerequisite are in the group Eldritch Invocation. The others join it once the warlock meets their prerequisite:
+# the warlock level or the pact boon adds them, and Eldritch Blast Invocations those that need the cantrip. Each still requires it,
+# so one picked before its prerequisite was lost is listed with the failed checks, and its choice is open again.
 # An invocation that casts a spell names it in words: the layer of the spell would keep a class from picking it.
 name: Agonizing Blast
-groups: Eldritch Invocation
 requires: Eldritch Blast
 features:
   Agonizing Blast: Each beam of your eldritch blast that hits deals 1d10{signed(CharismaMod)} force damage.
@@ -315,7 +395,6 @@ features:
   Armor of Shadows: At will, you cast mage armor on yourself, and it costs no spell slot and needs no material components.
 ---
 name: Ascendant Step
-groups: Eldritch Invocation
 requires: Warlock 9
 features:
   Ascendant Step: At will, you cast levitate on yourself, and it costs no spell slot and needs no material components.
@@ -333,13 +412,11 @@ features:
   Beguiling Influence: You are proficient in Deception and Persuasion.
 ---
 name: Bewitching Whispers
-groups: Eldritch Invocation
 requires: Warlock 7
 features:
   Bewitching Whispers: Once per long rest you can cast compulsion with a warlock spell slot.
 ---
 name: Book of Ancient Secrets
-groups: Eldritch Invocation
 requires: Pact of the Tome
 choose:
   # The spells of 1st level that are rituals, from the lists of all the classes.
@@ -362,7 +439,6 @@ features:
   Book of Ancient Secrets: Your Book of Shadows holds two 1st-level ritual spells of any class, which do not count among the spells you know. With the book in hand you cast them as rituals, and only so, unless you learn them another way. You can also cast as a ritual any warlock spell you know that is a ritual. You can copy into the book other ritual spells you find, of up to level {ceiling(WarlockLevel / 2)}, for 2 hours and 50 gp for each level of the spell.
 ---
 name: Chains of Carceri
-groups: Eldritch Invocation
 requires: [Warlock 15, Pact of the Chain]
 features:
   Chains of Carceri: At will, you cast hold monster on a celestial, a fiend or an elemental, and it costs no spell slot and needs no material components. Once you use it on a creature, it works on that creature again only after a long rest.
@@ -373,7 +449,6 @@ features:
   Devil's Sight: You see normally in darkness, magical or not, out to 120 feet.
 ---
 name: Dreadful Word
-groups: Eldritch Invocation
 requires: Warlock 7
 features:
   Dreadful Word: Once per long rest you can cast confusion with a warlock spell slot.
@@ -384,7 +459,6 @@ features:
   Eldritch Sight: At will, you cast detect magic, and it costs no spell slot.
 ---
 name: Eldritch Spear
-groups: Eldritch Invocation
 requires: Eldritch Blast
 features:
   Eldritch Spear: Your eldritch blast has a range of 300 feet.
@@ -405,7 +479,6 @@ features:
   Gaze of Two Minds: As an action you touch a willing humanoid and perceive through its senses until the end of your next turn, blinded and deafened to your own surroundings, but with its special senses. While it is on your plane, you can spend your action on each later turn to keep the link one turn more.
 ---
 name: Lifedrinker
-groups: Eldritch Invocation
 requires: [Warlock 12, Pact of the Blade]
 features:
   Lifedrinker: A creature your pact weapon hits takes {max(1, CharismaMod)} more necrotic damage.
@@ -416,19 +489,16 @@ features:
   Mask of Many Faces: At will, you cast disguise self, and it costs no spell slot.
 ---
 name: Master of Myriad Forms
-groups: Eldritch Invocation
 requires: Warlock 15
 features:
   Master of Myriad Forms: At will, you cast alter self, and it costs no spell slot.
 ---
 name: Minions of Chaos
-groups: Eldritch Invocation
 requires: Warlock 9
 features:
   Minions of Chaos: Once per long rest you can cast conjure elemental with a warlock spell slot.
 ---
 name: Mire the Mind
-groups: Eldritch Invocation
 requires: Warlock 5
 features:
   Mire the Mind: Once per long rest you can cast slow with a warlock spell slot.
@@ -439,31 +509,26 @@ features:
   Misty Visions: At will, you cast silent image, and it costs no spell slot and needs no material components.
 ---
 name: One with Shadows
-groups: Eldritch Invocation
 requires: Warlock 5
 features:
   One with Shadows: In dim light or darkness you turn invisible as an action. You stay so until you move, or take an action or a reaction.
 ---
 name: Otherworldly Leap
-groups: Eldritch Invocation
 requires: Warlock 9
 features:
   Otherworldly Leap: At will, you cast jump on yourself, and it costs no spell slot and needs no material components.
 ---
 name: Repelling Blast
-groups: Eldritch Invocation
 requires: Eldritch Blast
 features:
   Repelling Blast: When a beam of your eldritch blast hits a creature, you can push it up to 10 feet straight away from you.
 ---
 name: Sculptor of Flesh
-groups: Eldritch Invocation
 requires: Warlock 7
 features:
   Sculptor of Flesh: Once per long rest you can cast polymorph with a warlock spell slot.
 ---
 name: Sign of Ill Omen
-groups: Eldritch Invocation
 requires: Warlock 5
 features:
   Sign of Ill Omen: Once per long rest you can cast bestow curse with a warlock spell slot.
@@ -474,7 +539,6 @@ features:
   Thief of Five Fates: Once per long rest you can cast bane with a warlock spell slot.
 ---
 name: Thirsting Blade
-groups: Eldritch Invocation
 requires: [Warlock 5, Pact of the Blade]
 sheet:
   # Pact Weapon raises Attacks to it while the weapon is in hand.
@@ -483,25 +547,21 @@ features:
   Thirsting Blade: When you take the Attack action, you attack twice with your pact weapon.
 ---
 name: Visions of Distant Realms
-groups: Eldritch Invocation
 requires: Warlock 15
 features:
   Visions of Distant Realms: At will, you cast arcane eye, and it costs no spell slot.
 ---
 name: Voice of the Chain Master
-groups: Eldritch Invocation
 requires: Pact of the Chain
 features:
   Voice of the Chain Master: While your familiar is on your plane, you speak to it in your mind and can perceive through its senses. While you do, you can speak through it in your own voice, even if it cannot speak.
 ---
 name: Whispers of the Grave
-groups: Eldritch Invocation
 requires: Warlock 9
 features:
   Whispers of the Grave: At will, you cast speak with dead, and it costs no spell slot.
 ---
 name: Witch Sight
-groups: Eldritch Invocation
 requires: Warlock 15
 features:
   Witch Sight: You see the true form of a shapechanger, or of a creature that illusion or transmutation magic hides, within 30 feet and in your line of sight.

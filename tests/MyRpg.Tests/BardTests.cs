@@ -5,7 +5,7 @@ public class BardTests
     // The Bard table of the SRD: level, proficiency bonus, cantrips known, spells known,
     // and the sides of the dice of Bardic Inspiration and Song of Rest.
     // Then how many of the spells known come from Magical Secrets, two at each of levels 10, 14 and 18:
-    // the Spells choice asks for the others.
+    // the Spells choices ask for the others.
     [TestCase(1, 2, 2, 4, 6, 0, 0)]
     [TestCase(2, 2, 2, 5, 6, 6, 0)]
     [TestCase(3, 2, 2, 6, 6, 6, 0)]
@@ -39,7 +39,56 @@ public class BardTests
         sheet["BardicInspirationDie"].Should().Be(inspirationDie);
         sheet.ValueOrZero("SongOfRestDie").Should().Be(songOfRestDie);
         sheet["MagicalSecrets"].Should().Be(magicalSecrets);
-        bard.PicksAsked(bard.ChoiceNamed("Spells")).Should().Be(spellsKnown - magicalSecrets);
+        bard.SpellsAsked().Should().Be(spellsKnown - magicalSecrets);
+    }
+
+    // Each level that gives spells known asks for them with a choice of its own: four at level 1, then one.
+    // Levels 10, 14 and 18 ask for theirs with Magical Secrets.
+    [Test]
+    public void EachLevelAsksForTheSpellsItGives()
+    {
+        var bard = Bard(20);
+
+        bard.Choices.Where(choice => choice.Name == "Spells").Select(choice => $"{choice.Source}: {bard.PicksAsked(choice)}")
+            .Should().Equal("Bard 1: 4", "Bard 2: 1", "Bard 3: 1", "Bard 4: 1", "Bard 5: 1", "Bard 6: 1", "Bard 7: 1", "Bard 8: 1",
+                "Bard 9: 1", "Bard 11: 1", "Bard 13: 1", "Bard 15: 1", "Bard 17: 1");
+    }
+
+    // A swap, when the bard gains a level, is answering the choice of one level again: here the spell of Bard 2,
+    // for one of 2nd level, which Bard 3 casts. The others stay as they are.
+    [Test]
+    public void SpellKnownIsSwappedByAnsweringItsLevelAgain()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = Bard(3);
+        bard.Choose(bard.ChoiceNamed("Spells", "Bard 1"), rules.Layers("Charm Person", "Cure Wounds", "Healing Word", "Sleep"));
+        bard.Choose(bard.ChoiceNamed("Spells", "Bard 2"), rules.Layer("Thunderwave"));
+        bard.Choose(bard.ChoiceNamed("Spells", "Bard 3"), rules.Layer("Heat Metal"));
+
+        bard.Invoking(b => b.Choose(b.ChoiceNamed("Spells", "Bard 2"), rules.Layer("Sleep")))
+            .Should().Throw<ArgumentException>().WithMessage("'Sleep' is already picked for Spells of Bard 1.");
+        bard.Choose(bard.ChoiceNamed("Spells", "Bard 2"), rules.Layer("Shatter"));
+
+        bard.FeatureNames().Should().Contain(["Charm Person", "Sleep", "Shatter", "Heat Metal"]).And.NotContain("Thunderwave");
+        bard.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
+    }
+
+    // A saved bard keeps the spells of each level under that level.
+    [Test]
+    public void SavedBardKeepsTheSpellsOfEachLevel()
+    {
+        var rules = TestRulebook.Dnd5e();
+        var bard = Bard(2);
+        bard.Choose(bard.ChoiceNamed("Spells", "Bard 1"), rules.Layers("Charm Person", "Cure Wounds", "Healing Word", "Sleep"));
+        bard.Choose(bard.ChoiceNamed("Spells", "Bard 2"), rules.Layer("Thunderwave"));
+
+        var text = CharacterFile.Write(bard);
+        var copy = CharacterFile.Read(text, rules);
+
+        text.Lines().Should().ContainInConsecutiveOrder("  Bard 2:", "    Spells: Thunderwave");
+        copy.Picks(copy.ChoiceNamed("Spells", "Bard 2")).Select(spell => spell.Name).Should().Equal("Thunderwave");
+        copy.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
+        CharacterFile.Write(copy).Should().Be(text);
     }
 
     [Test]
@@ -124,7 +173,8 @@ public class BardTests
         character.PicksAsked(instrument).Should().Be(1);
         rules.Options(instrument).Should().HaveCount(10);
         character.Sheet.Features.Single(feature => feature.Name == "Proficiencies" && feature.Source == "Bard 1")
-            .Description.Should().Be("Light armor. One skill and one musical instrument of your choice.");
+            .Description.Should().Be("Light armor.");
+        character.FeatureNames().Should().NotContain("Weapons", "only a bard as the first class has them");
 
         character.Choose(skill, rules.Layer("Performance Proficiency"));
         character.Choose(instrument, rules.Layer("Flute Proficiency"));
@@ -143,7 +193,9 @@ public class BardTests
         bard.PicksAsked(bard.ChoiceNamed("Musical Instrument")).Should().Be(0);
         bard.OpenChoices.Select(choice => choice.Name).Should().NotContain(["Skill", "Musical Instrument"]);
         bard.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
-            .Should().Equal(["Bard as first class"], "the first class says all it gives");
+            .Should().Equal(["Bard 1"], "every bard has those of Bard 1");
+        bard.DescriptionOf("Weapons")
+            .Should().Be("You are proficient with simple weapons, hand crossbows, longswords, rapiers and shortswords.");
     }
 
     [Test]
@@ -332,7 +384,7 @@ public class BardTests
         bard.Choose(secrets, rules.Layer("Fire Bolt"), rules.Layer("Fireball"));
 
         bard.FeatureNames().Should().Contain(["Fire Bolt", "Fireball"]);
-        bard.PicksAsked(bard.ChoiceNamed("Spells")).Should().Be(12);
+        bard.SpellsAsked().Should().Be(12);
         bard.DescriptionOf("Magical Secrets").Should().Contain("You know 2 of them.");
         Bard(9).Choices.Should().NotContain(choice => choice.Name == "Magical Secrets");
     }
@@ -365,7 +417,7 @@ public class BardTests
         bard.Choose(secrets, rules.Layer("Counterspell"), rules.Layer("Shield Spell"));
 
         bard.FeatureNames().Should().Contain(["Counterspell", "Shield"]);
-        bard.PicksAsked(bard.ChoiceNamed("Spells")).Should().Be(9, "all the spells known come from the bard list");
+        bard.SpellsAsked().Should().Be(9, "all the spells known come from the bard list");
         LoreBard(5).Choices.Should().NotContain(choice => choice.Name == "Additional Magical Secrets");
     }
 

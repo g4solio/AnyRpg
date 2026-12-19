@@ -174,7 +174,10 @@ public class RogueTests
 
         rogue.PicksAsked(rogue.ChoiceNamed("Skill")).Should().Be(0, "Rogue as first class asks for four skills instead");
         rogue.OpenChoices.Should().NotContain(choice => choice.Name == "Skill");
-        rogue.FeatureNames().Count(name => name == "Proficiencies").Should().Be(1, "only those of the first class");
+        rogue.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+            .Should().Equal(["Rogue 1"], "every rogue has those of Rogue 1");
+        rogue.DescriptionOf("Weapons")
+            .Should().Be("You are proficient with simple weapons, hand crossbows, longswords, rapiers and shortswords.");
     }
 
     // The table of multiclassing: light armor, one skill of the class and thieves' tools.
@@ -196,7 +199,8 @@ public class RogueTests
         character.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
             .Should().Equal("Fighter 1", "Rogue 1");
         character.Sheet.Features.Single(feature => feature.Source == "Rogue 1" && feature.Name == "Proficiencies").Description
-            .Should().Be("Light armor. Thieves' tools. One of the Rogue's skills.", "no weapons");
+            .Should().Be("Light armor. Thieves' tools.", "no weapons");
+        character.FeatureNames().Should().NotContain("Weapons", "only a rogue as the first class has them");
     }
 
     [Test]

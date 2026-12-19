@@ -25,13 +25,28 @@ public class SorcererTests
     [TestCase(20, 6, 6, 15, 20)]
     public void Table(int level, int proficiency, int cantrips, int spellsKnown, int sorceryPoints)
     {
-        var sheet = Sorcerer(level).Sheet;
+        var sorcerer = Sorcerer(level);
+        var sheet = sorcerer.Sheet;
 
         sheet["Level"].Should().Be(level);
         sheet["Proficiency"].Should().Be(proficiency);
         sheet["SorcererCantrips"].Should().Be(cantrips);
         sheet["SorcererSpellsKnown"].Should().Be(spellsKnown);
         sheet.ValueOrZero("SorceryPoints").Should().Be(sorceryPoints);
+        sorcerer.SpellsAsked().Should().Be(spellsKnown);
+    }
+
+    // Each level that gives spells known asks for them with a choice of its own: two at level 1, then one.
+    // A swap, when the sorcerer gains a level, is answering the choice of one level again.
+    [Test]
+    public void EachLevelAsksForTheSpellsItGives()
+    {
+        var sorcerer = Sorcerer(20);
+
+        sorcerer.Choices.Where(choice => choice.Name == "Spells").Select(choice => $"{choice.Source}: {sorcerer.PicksAsked(choice)}")
+            .Should().Equal("Sorcerer 1: 2", "Sorcerer 2: 1", "Sorcerer 3: 1", "Sorcerer 4: 1", "Sorcerer 5: 1", "Sorcerer 6: 1",
+                "Sorcerer 7: 1", "Sorcerer 8: 1", "Sorcerer 9: 1", "Sorcerer 10: 1", "Sorcerer 11: 1", "Sorcerer 13: 1",
+                "Sorcerer 15: 1", "Sorcerer 17: 1");
     }
 
     [Test]
@@ -127,7 +142,21 @@ public class SorcererTests
         character.Choices.Where(choice => choice.Name == "Skills").Select(choice => choice.Source)
             .Should().Equal("Rogue as first class");
         character.Sheet.Features.Where(feature => feature.Name == "Proficiencies").Select(feature => feature.Source)
+            .Should().Equal("Rogue 1");
+        character.Sheet.Features.Where(feature => feature.Name == "Weapons").Select(feature => feature.Source)
             .Should().Equal("Rogue as first class");
+    }
+
+    // As the Fighter does: a sorcerer taken later is proficient with nothing, so Sorcerer 1 lists no proficiencies,
+    // and the first class names what it adds.
+    [TestCase("Sorcerer")]
+    [TestCase("Wizard")]
+    public void AsTheFirstClassTheWeaponsHaveTheirOwnName(string className)
+    {
+        var caster = TestCharacters.Dnd5e(className, 1);
+
+        caster.FeatureNames().Should().NotContain("Proficiencies");
+        caster.DescriptionOf("Weapons").Should().Be("You are proficient with daggers, darts, slings, quarterstaffs and light crossbows.");
     }
 
     [Test]
@@ -194,12 +223,15 @@ public class SorcererTests
         sorcerer.DescriptionOf("Dragon Wings").Should().Contain("a flying speed equal to your speed, 30 feet,");
     }
 
-    // The SRD asks for a Wisdom saving throw against the aura, and names no DC.
+    // The SRD asks for a Wisdom saving throw against the aura, and names no DC. The owner's ruling: the spell save DC.
     [Test]
-    public void DraconicPresenceNamesNoDC()
+    public void DraconicPresenceUsesTheSpellSaveDC()
     {
-        DraconicSorcerer(18).DescriptionOf("Draconic Presence").Should().Contain("makes a Wisdom saving throw, or is charmed")
-            .And.NotContain("DC");
+        var sorcerer = DraconicSorcerer(18);
+        sorcerer.Set("Charisma", 18);
+
+        sorcerer.DescriptionOf("Draconic Presence").Should().Contain("makes a DC 18 Wisdom saving throw, or is charmed",
+            "8 + 6 proficiency + 4 Charisma");
     }
 
     private static Character DraconicSorcerer(int level)
