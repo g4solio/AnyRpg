@@ -785,7 +785,7 @@ name: Guild Pass
 requires: { one_of: [Carters, Boatmen, Riders] }
 ```
 
-A courier of the Boatmen meets it, and so does one of two guilds. A courier of none gets a failed check that names the list:
+A courier of the Boatmen meets it, and so does a courier of two guilds. A courier of none gets a failed check that names the list:
 
 <!-- printed by: myrpg guilds courier.yml, where guilds holds Base, the guilds Carters, Boatmen and Riders, and the Guild Pass above, and courier.yml is: base: Base, layers: [Guild Pass] -->
 ```
