@@ -41,6 +41,7 @@ public class MagicItemTests
         new("Ioun Stone of Strength", "Wondrous item", "Very rare", "Required"),
         new("Manual of Bodily Health", "Wondrous item", "Very rare", "-"),
         new("Manual of Gainful Exercise", "Wondrous item", "Very rare", "-"),
+        new("Manual of Quickness of Action", "Wondrous item", "Very rare", "-"),
         new("Mithral Armor", "Armor (medium or heavy, but not hide)", "Uncommon", "-"),
         new("Potion of Hill Giant Strength", "Potion", "Uncommon", "-"),
         new("Potion of Stone Giant Strength", "Potion", "Rare", "-"),
@@ -57,6 +58,9 @@ public class MagicItemTests
         new("Shield +3", "Armor (shield)", "Very rare", "-"),
         new("Staff of Power", "Staff", "Very rare", "By a sorcerer, a warlock or a wizard"),
         new("Stone of Good Luck", "Wondrous item", "Uncommon", "Required"),
+        new("Tome of Clear Thought", "Wondrous item", "Very rare", "-"),
+        new("Tome of Leadership and Influence", "Wondrous item", "Very rare", "-"),
+        new("Tome of Understanding", "Wondrous item", "Very rare", "-"),
         new("Vorpal Sword", "Weapon (any sword that deals slashing damage)", "Legendary", "Required"),
         new("Wand of Magic Missiles", "Wand", "Uncommon", "-"),
         new("Wand of the War Mage +1", "Wand", "Uncommon", "By a spellcaster"),
@@ -214,9 +218,13 @@ public class MagicItemTests
         high.Sheet[score].Should().Be(20);
     }
 
-    // A manual raises a score and its highest by 2, for good. A second copy does it again.
+    // A manual or a tome raises a score and its highest by 2, for good. A second copy does it again.
     [TestCase("Manual of Bodily Health", "Constitution")]
     [TestCase("Manual of Gainful Exercise", "Strength")]
+    [TestCase("Manual of Quickness of Action", "Dexterity")]
+    [TestCase("Tome of Clear Thought", "Intelligence")]
+    [TestCase("Tome of Leadership and Influence", "Charisma")]
+    [TestCase("Tome of Understanding", "Wisdom")]
     public void ManualRaisesTheScoreAndItsHighest(string manual, string score)
     {
         var character = Plain();

@@ -163,9 +163,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `equipment/mounts-and-vehicles.yml`: the nine mounts, in the group `Mount`, as the rider sees them: each brings `Riding`, what riding asks and gives.
   The tack, in the group `Tack`, and the vehicles, in the groups `Land Vehicle` and `Water Vehicle`, which say what proficiency, and an item like the stone of good luck, add to control them.
 - `equipment/lifestyles.yml`: the seven lifestyles, `Wretched Lifestyle` to `Aristocratic Lifestyle`, in the group `Lifestyle`, with what each costs a day.
-- `equipment/magic-items.yml`: 34 magic items, those that do the most to a sheet or do it in an odd way:
+- `equipment/magic-items.yml`: 38 magic items, those that do the most to a sheet or do it in an odd way:
   the belts and the potions of giant strength, the amulet of health, the gauntlets of ogre power and the headband of intellect,
-  the manuals of bodily health and of gainful exercise, the ring and the cloak of protection, the bracers of defense, the stone of good luck,
+  the manuals of bodily health, of gainful exercise and of quickness of action, the tomes of clear thought, of leadership and influence and of understanding,
+  the ring and the cloak of protection, the bracers of defense, the stone of good luck,
   the ioun stones of agility, fortitude, insight, intellect, leadership, mastery, protection and strength,
   the belt of dwarvenkind, the Star of the deck of many things, the boots of speed and the potion of speed,
   the boots of striding and springing, the goggles of night, the robe of the archmagi,
@@ -218,7 +219,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add `Strength Drained` once for each point of Strength a shadow drains, and take them off when the character finishes a short or long rest.
 - Add a magic item while it does its work: worn, held or carried, as its text says, and attuned to, if it needs that.
   A potion is on the character while it lasts: an hour, or a minute for the potion of speed.
-  A manual is on it for good once it is read, and a second manual of one kind adds again.
+  A manual or a tome is on it for good once it is read, and a second one of a kind adds again.
 - Add `Deck of Many Things Star` for good when the Star of a deck of many things is drawn, and pick the score it raises.
   Add it again each time the Star is drawn again: each draw asks for its own score.
 - Add `Flame Tongue Ablaze` while the flames of a flame tongue burn, and take it off when they go out.
@@ -322,7 +323,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `Strength` to `Charisma`, as typed in, and their modifiers `StrengthMod` to `CharismaMod`.
   `StrengthMaximum` to `CharismaMaximum`: the highest each score can go, 20 until something raises it.
   The Barbarian's Primal Champion adds 4 to those of Strength and Constitution, so a manual read after it adds its 2 on top. An item that sets a score above 20 raises the maximum of that score too:
-  a belt or a potion of giant strength raises the highest Strength to its score, and a manual raises the highest of its score by 2.
+  a belt or a potion of giant strength raises the highest Strength to its score, and a manual or a tome raises the highest of its score by 2.
   The Star of the deck of many things raises a score by 2 up to 24, and the highest of that score with it.
   Each score is checked against its maximum: `Strength is at most its maximum` and its like.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
@@ -498,8 +499,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
 - The cards of the deck of many things but the Star. Most of them happen in play, like those that destroy the magic items
   the character wears or carries, or give or take experience. Euryale, Throne and Idiot would fit, but are not written yet.
-- The manual of quickness of action and the tomes of clear thought, understanding, and leadership and influence, which raise a score and its highest by 2:
-  they fit, since the base rules have `DexterityMaximum` to `CharismaMaximum`, but are not written yet.
 - A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.
 - Multiclassing: the first class is the one the player picks. It requires the first level of its class, and nothing asks that the level came first.
   The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.

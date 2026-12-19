@@ -594,7 +594,6 @@ features:
 ---
 # A manual is a layer for good once the character has studied it: 48 hours within 6 days.
 # The book then has no magic for a century, but another copy has: it stacks.
-# The manual and the tomes for the other four scores are not written yet: see README.md, "Not modelled yet".
 name: Manual of Bodily Health
 stacks: true
 about:
@@ -612,6 +611,15 @@ about:
 sheet:
   Strength: { add: 2 }
   StrengthMaximum: { add: 2 }
+---
+name: Manual of Quickness of Action
+stacks: true
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+sheet:
+  Dexterity: { add: 2 }
+  DexterityMaximum: { add: 2 }
 ---
 # The armor picked reads WearingMithral: while it is 1, the armor neither slows a wearer who is not strong enough
 # nor lists its Stealth Disadvantage.
@@ -834,6 +842,34 @@ sheet:
   AbilityCheckBonus: { add: 1 }
 features:
   Good Luck: +1 to every ability check and saving throw, also those the sheet has no line for.
+---
+# A tome is a layer for good once the character has studied it, like a manual.
+name: Tome of Clear Thought
+stacks: true
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+sheet:
+  Intelligence: { add: 2 }
+  IntelligenceMaximum: { add: 2 }
+---
+name: Tome of Leadership and Influence
+stacks: true
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+sheet:
+  Charisma: { add: 2 }
+  CharismaMaximum: { add: 2 }
+---
+name: Tome of Understanding
+stacks: true
+about:
+  Type: Wondrous item
+  Rarity: Very rare
+sheet:
+  Wisdom: { add: 2 }
+  WisdomMaximum: { add: 2 }
 ---
 name: Vorpal Sword
 about:
