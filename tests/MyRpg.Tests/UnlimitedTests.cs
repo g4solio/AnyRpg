@@ -78,19 +78,19 @@ public class UnlimitedTests
             .WithMessage("'HorseChanges' comes out as no number: its steps add an endless amount and take one away.");
     }
 
-    [TestCase("100 / Level", "rules, line 4: '100 / Level' gives an infinite amount: an endless one is written unlimited.")]
-    [TestCase("pow(10, 400)", "rules, line 4: 'pow(10, 400)' gives an infinite amount: an endless one is written unlimited.")]
-    public void InfiniteAmountWithoutTheWordIsAnError(string formula, string problem)
+    // A division by 0, like 100 / Level at level 0, is tested in SheetEngineTests.InfiniteAmountIsAnError.
+    [Test]
+    public void InfiniteAmountWithoutTheWordIsAnError()
     {
-        var rules = Rulebook.Parse($"""
+        var rules = Rulebook.Parse("""
             name: Base
             sheet:
-              Level: 0
-              Share: {formula}
+              Share: pow(10, 400)
             """);
 
         rules.CharacterWith().Invoking(courier => courier.Sheet)
-            .Should().Throw<RuleFileException>().WithMessage(problem);
+            .Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 3: 'pow(10, 400)' gives an infinite amount: an endless one is written unlimited.");
     }
 
     [Test]
