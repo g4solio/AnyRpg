@@ -63,6 +63,10 @@ public class HowManyToPickTests
         "Priest 1 asks for 0.5 Prayers: the number of picks must be a whole number, starting from 0.")]
     [TestCase("PriestLevel - 2",
         "Priest 1 asks for -1 Prayers: the number of picks must be a whole number, starting from 0.")]
+    [TestCase("unlimited",
+        "Priest 1 asks for unlimited Prayers: the number of picks must be a whole number, starting from 0.")]
+    [TestCase("-unlimited",
+        "Priest 1 asks for -unlimited Prayers: the number of picks must be a whole number, starting from 0.")]
     public void PickMustBeAWholeNumberFromZero(string pick, string problem)
     {
         var rules = Prayers(pick);

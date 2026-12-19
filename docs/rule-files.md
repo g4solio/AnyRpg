@@ -246,6 +246,7 @@ shows `Changes of horse a day: unlimited.` A value that reads it is unlimited to
 - An endless amount comes only from the word, or from a value that is unlimited.
   A formula that gives one any other way, like `100 / Level` at level 0, is a mistake: most likely a division by 0, not a rule meant to be endless.
 - `-unlimited` is below any number.
+- `signed` writes `unlimited` as `+unlimited`, and `-unlimited` as it is.
 - Nothing multiplied stays nothing: `times: unlimited` leaves a 0 at 0, and `times: 0` makes an unlimited value 0.
 - An amount, a cap or a value that is no number is a mistake: a line like `Odds: unlimited - unlimited`,
   or two lines that add `unlimited` and `-unlimited` to one value.
@@ -319,6 +320,7 @@ sheet:
   So the charm adds nothing to a Grit of 4 that the hills raise to 5.
 - Two adds with a cap on one value go lowest cap first. With Grit 4, the charm and a medal with `{ add: 2, up_to: 8 }` make 5, then 7.
 - The cap is a formula, like the amount: `up_to: GritMaximum` follows the sheet.
+- An amount below 0 with a cap, like `{ add: -1, up_to: 5 }`, changes nothing, since a capped add never lowers a value.
 - `up_to` goes only with `add`.
 - The steps show the cap: `Lucky Charm  add 1 up to 5`. In C# it is `UpTo`, on the `Change` and on the `Step`.
 

@@ -8,7 +8,7 @@ namespace MyRpg.Core;
 /// </summary>
 public enum Operation
 {
-    /// <summary>Adds the amount to the value: with a cap, only what fits under it.</summary>
+    /// <summary>Adds the amount to the value: with a cap, only what fits under it, and it never lowers the value.</summary>
     Add,
 
     /// <summary>Raises the value to the amount, if it is lower.</summary>
