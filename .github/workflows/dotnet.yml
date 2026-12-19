@@ -20,7 +20,8 @@ jobs:
     - name: Restore dependencies
       run: dotnet restore
     # A warning fails the build here, so that the build stays at 0 warnings. A dotnet build on your machine only shows it.
+    # NU1900 is left a warning: it means nuget.org did not answer the check for known flaws, which is no fault of the code.
     - name: Build
-      run: dotnet build --no-restore -warnaserror
+      run: dotnet build --no-restore -warnaserror -warnnotaserror:NU1900
     - name: Test
       run: dotnet test --no-build --verbosity normal

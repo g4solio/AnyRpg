@@ -26,7 +26,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+    # The token is not kept on disk for the later steps: the docs test runs the code of packages,
+    # and the publish step brings its own.
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
       with:
