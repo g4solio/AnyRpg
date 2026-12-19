@@ -104,25 +104,31 @@ public class Formula
 
     // A formula can be read and still fail once it has a sheet: a text where a number belongs.
     // Only the formula library runs in here, so whatever it throws is a mistake in the formula.
-    // An endless amount comes only from unlimited, or from a value that is unlimited: 100 / Level at level 0 is a mistake.
+    // An endless amount comes only from unlimited, or from a value that is unlimited: 100 / Level at level 0 is a mistake,
+    // and so is signed(100 / Level).
     // ponytail: the word wins over a value named unlimited, which no formula can then read.
     // Refuse that name when the rules are read if a rulebook ever gives one.
     private T WorkOut<T>(SheetReader sheet, Func<object?, IFormatProvider, T> read)
     {
         var expression = Parse(_text);
         var endless = false;
+        var infinite = false;
         expression.EvaluateParameter += (name, args) =>
         {
             var number = name == Keywords.Unlimited ? double.PositiveInfinity : sheet[name];
             endless |= double.IsInfinity(number);
             args.Result = number;
         };
+        // This runs after signed has written its number, and signed writes an endless one unlimited.
+        expression.EvaluateFunction += (_, call) =>
+            infinite |= call.Result is string written && written.EndsWith(Keywords.Unlimited);
 
         try
         {
             var result = expression.Evaluate();
+            infinite |= result is double amount && double.IsInfinity(amount);
 
-            if (result is double amount && double.IsInfinity(amount) && !endless)
+            if (infinite && !endless)
                 throw new RuleFileException(_file, _line,
                     $"'{_text}' gives an infinite amount: an endless one is written {Keywords.Unlimited}.");
 
@@ -147,7 +153,7 @@ public class Formula
         return expression;
     }
 
-    // Only a number below 0 takes a minus: -0 is written +0.
+    // Only a number below 0 takes a minus: -0 is written +0. An endless amount is written +unlimited, as the sheet writes it.
     private static void WriteSigned(string name, FunctionEventArgs call)
     {
         if (!name.Equals(Signed, StringComparison.OrdinalIgnoreCase))
@@ -157,6 +163,7 @@ public class Formula
             throw new NCalcEvaluationException($"{Signed}() takes exactly 1 argument");
 
         var number = Convert.ToDouble(call.Parameters.Evaluate(0), CultureInfo.InvariantCulture);
-        call.Result = (number < 0 ? "-" : "+") + Math.Abs(number).ToString(CultureInfo.InvariantCulture);
+        var size = double.IsInfinity(number) ? Keywords.Unlimited : Math.Abs(number).ToString(CultureInfo.InvariantCulture);
+        call.Result = (number < 0 ? "-" : "+") + size;
     }
 }

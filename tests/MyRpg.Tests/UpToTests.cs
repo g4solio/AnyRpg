@@ -22,6 +22,10 @@ public class UpToTests
         sheet:
           Grit: { add: 2, up_to: 8 }
         ---
+        name: Unlucky Charm
+        sheet:
+          Grit: { add: -1, up_to: 5 }
+        ---
         name: Curse of Doubt
         sheet:
           Grit: { at_most: 3 }
@@ -46,6 +50,16 @@ public class UpToTests
         courier.Set("Grit", grit);
 
         courier.Sheet["Grit"].Should().Be(withTheCharm);
+    }
+
+    [TestCase(3)]
+    [TestCase(7, Description = "past the cap too")]
+    public void CappedAddBelowZeroChangesNothing(double grit)
+    {
+        var courier = Rules.CharacterWith("Unlucky Charm");
+        courier.Set("Grit", grit);
+
+        courier.Sheet["Grit"].Should().Be(grit, "a capped add never lowers a value");
     }
 
     [Test]
