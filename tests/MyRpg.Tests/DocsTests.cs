@@ -20,6 +20,9 @@ public class DocsTests
     public void PrintoutIsWhatTheProgramPrints(string file, int line)
     {
         var page = Page.Read(file);
+        if (!page.Lines[line - 1].EndsWith(" -->"))
+            Assert.Fail($"{file}, line {line}: the printed by comment does not end on its line. Write it on one line, ending with -->.");
+
         var printouts = page.Printouts;
         var index = printouts.FindIndex(printout => printout.Line == line);
         var steps = StepsOf(page, upTo: index);
@@ -64,6 +67,32 @@ public class DocsTests
             .Order(StringComparer.Ordinal)
             .SelectMany(file => Page.Read(file).Printouts.Select(printout =>
                 new TestCaseData(file, printout.Line).SetArgDisplayNames($"{file}:{printout.Line}")));
+
+    /// <summary>
+    /// The C# examples of Using the engine from code with no printout under them are built and run all the same,
+    /// so that a change to the engine cannot break one unseen. A comment at the end of a line says what it gives:
+    /// <c>// 15</c> is a line of what is printed, and <c>// throws: </c> the message the program stops with.
+    /// </summary>
+    [TestCaseSource(nameof(Examples))]
+    public void CSharpExampleGivesWhatItsCommentsSay(string after)
+    {
+        var page = Page.Read(UsingTheEngine);
+        using var folder = new MyRpgFolder();
+        var printed = folder.RunCSharp(Programs[after](page));
+
+        var unsaid = Said(page.CSharp(after))
+            .Where(said => said.StartsWith(Throws) ? !printed.Contains(said[Throws.Length..]) : !printed.Lines().Contains(said))
+            .ToList();
+        if (unsaid.Count > 0)
+            Assert.Fail($"""
+                {UsingTheEngine}, the C# after '{after}': its comments say what the program no longer gives: {string.Join(", ", unsaid)}
+                The program prints:
+                {string.Join("\n", printed.Lines().Select(text => $"  | {text}"))}
+                """);
+    }
+
+    // The C# examples with no printout, named by the words their block follows: "## Answer choices".
+    private static IEnumerable<string> Examples() => Programs.Keys;
 
     // The steps that play a page up to a printout. A page left out of Plays has only bare commands, like
     // "myrpg rules/dnd5e characters/dnd5e/fighter.yml AC": they need no step, and run on a copy of the repository as it is.
@@ -318,7 +347,10 @@ public class DocsTests
         ["wiki/Getting-started.md"] =
         [
             new("myrpg rules/dnd5e characters/dnd5e/fighter.yml"),
-            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml HP") { Quotes = ["Base: Fighter as first class"] },
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml HP; myrpg rules/dnd5e characters/dnd5e/fighter.yml")
+            {
+                Quotes = ["Base: Fighter as first class", "Champion with Fighter 3"],
+            },
             new("myrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase"),
             new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the four new lines two spaces further left",
                 (folder, page) => folder.Change(Fighter, "  Fighter 1:\n", FourNewLines(page, left: 2) + "  Fighter 1:\n")),
@@ -401,12 +433,15 @@ public class DocsTests
                     page.CSharp(after: "## Load the rules once"),
                     page.CSharp(after: "## Make a character"),
                     """
-                    // The picks of the loop of the page, which answers the first open choice each time.
-                    string[][] picks = [["Monk as first class"], ["Acrobatics Proficiency", "Stealth Proficiency"], ["Flute Proficiency"]];
-                    foreach (var names in picks)
-                        monk.Choose(monk.OpenChoices.First(), names.Select(rules.Layer).ToArray());
-
-                    Console.Write(CharacterFile.Write(monk));
+                    // ponytail: what the player types in the loop, counted by hand in the lists it prints: Monk as first class is
+                    // the 6th first class, Acrobatics and Stealth the 1st and 6th skills, the Flute the 21st tool or instrument.
+                    // A layer that comes before one of them in its list moves it: count again in what the loop prints.
+                    Console.SetIn(new StringReader("6\n1,6\n21\n"));
+                    """,
+                    page.CSharp(after: "A loop that asks the player"),
+                    page.CSharp(after: "## Keep a character"),
+                    """
+                    Console.Write(File.ReadAllText("monk.yml"));
                     """)),
             },
             new("the code above, run from the MyRpg folder, with Stealth Proficiency written Stealh Proficiency in monk.yml",
@@ -488,6 +523,31 @@ public class DocsTests
         ],
     };
 
+    private const string UsingTheEngine = "wiki/Using-the-engine-from-code.md";
+
+    /// <summary>
+    /// The C# examples of Using the engine from code with no printout, by the words their block follows,
+    /// each as the program a reader runs: the code of the page it needs first, then the block.
+    /// </summary>
+    private static readonly Dictionary<string, Func<Page, string>> Programs = new()
+    {
+        ["as most likely a typo"] = page => CSharpProgram(page.CSharp(after: "## Load the rules once"), page.CSharp(after: "as most likely a typo")),
+        ["## Answer choices"] = page => CSharpProgram(
+            page.CSharp(after: "## Load the rules once"),
+            """
+            // The cleric of the page: a character with Cleric 1.
+            var cleric = new Character(rules.Layer("Base"));
+            cleric.Add(rules.Layer("Cleric 1"));
+            """,
+            page.CSharp(after: "## Answer choices"),
+            """
+            // What the two lines of the page count, printed.
+            Console.WriteLine(rules.Options(fromCharacter).Count());
+            Console.WriteLine(rules.Options(fromLayer).Count());
+            """),
+        ["## Layers written in C#"] = page => page.CSharp(after: "## Layers written in C#"),
+    };
+
     // The lines Getting started marks "# new", moved left by as many spaces as asked.
     private static string FourNewLines(Page page, int left) => string.Concat(
         page.Yaml(after: "add the four lines marked `# new`").Split('\n')
@@ -511,6 +571,12 @@ public class DocsTests
 
     private static bool IsUsing(string line) => Regex.IsMatch(line, @"^using [\w.]+;$");
 
+    private const string Throws = "throws: ";
+
+    // The comments at the end of the lines of C#: "Console.WriteLine(courier.Sheet["Parcels"]);  // 7" says 7.
+    private static IEnumerable<string> Said(string csharp) =>
+        Regex.Matches(csharp, @";\s+// (.+)$", RegexOptions.Multiline).Select(match => match.Groups[1].Value);
+
     /// <summary>A printout: the comment that says how it was printed, and the block under it, or the words.</summary>
     private sealed record Printout(int Line, string Comment, string[]? Block, int BlockLine, string[] Words);
 
@@ -532,11 +598,14 @@ public class DocsTests
         public static Page Read(string file) =>
             new(file, System.IO.File.ReadAllText(Path.Combine(Repository, file)).Lines());
 
-        /// <summary>The comments that say how a printout was printed, each with what is under it.</summary>
+        /// <summary>
+        /// The comments that say how a printout was printed, each with what is under it.
+        /// A comment that goes on to the next line counts too, so that its test fails instead of leaving it out.
+        /// </summary>
         public List<Printout> Printouts => Lines
             .Select((text, index) => (Text: text, Index: index))
-            .Where(line => line.Text.StartsWith(Opening) && line.Text.EndsWith(" -->"))
-            .Select(line => Under(line.Index, line.Text[Opening.Length..^" -->".Length]))
+            .Where(line => line.Text.StartsWith(Opening))
+            .Select(line => Under(line.Index, line.Text[Opening.Length..].Replace(" -->", "")))
             .ToList();
 
         // A fence right under the comments is a printout; anything else is words, up to the next empty line.
@@ -666,13 +735,21 @@ public class DocsTests
         private static readonly string Configuration =
             typeof(DocsTests).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()!.Configuration;
 
+        // Long enough for a first build on a slow machine, while the other tests build too. A program that waits for ever,
+        // say for a line typed in, is stopped then.
+        private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
+
         private static (int ExitCode, string Printed) Dotnet(string folder, params string[] arguments)
         {
             var start = new ProcessStartInfo("dotnet", arguments) { WorkingDirectory = folder, RedirectStandardOutput = true, RedirectStandardError = true };
             using var process = Process.Start(start)!;
             var output = process.StandardOutput.ReadToEndAsync();
             var errors = process.StandardError.ReadToEndAsync();
-            process.WaitForExit();
+            if (!process.WaitForExit(Limit))
+            {
+                process.Kill(entireProcessTree: true);
+                throw new StepException($"dotnet {string.Join(" ", arguments)} did not end in {Limit.TotalMinutes} minutes, and was stopped.");
+            }
 
             return (process.ExitCode, output.Result + errors.Result);
         }

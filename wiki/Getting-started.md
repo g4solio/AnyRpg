@@ -66,7 +66,7 @@ The name in brackets is the layer that gives the line. The five sections:
 - `Still to choose`: the choices still open. A choice is a question a layer asks, answered by picking layers from a list.
 - `Checks that fail`: the rules the character breaks. A section with nothing in it is left out, as this one is here.
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml HP -->
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml HP; myrpg rules/dnd5e characters/dnd5e/fighter.yml -->
 `Fighter as first class` is what the Fighter gives only when it is the class a character starts with, like the whole hit die at level 1.
 `Champion with Fighter 3` is the part of the Champion that waits for Fighter 3; other parts wait for higher levels.
 The [[Glossary]] says more about both.
