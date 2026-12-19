@@ -162,6 +162,13 @@ public class CopyAnswersTests
     }
 
     [Test]
+    public void LayerWithNoAnswerYetIsNotWritten()
+    {
+        CharacterFile.Write(Rules.CharacterWith("Boon")).Should().NotContain("picks:");
+        CharacterFile.Write(Rules.CharacterWith("Boon", "Boon")).Should().NotContain("picks:", "no copy has an answer to keep");
+    }
+
+    [Test]
     public void LayerOnTheCharacterOnceIsWrittenWithoutTheList()
     {
         var courier = Rules.CharacterWith("Boon");
