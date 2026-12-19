@@ -63,14 +63,15 @@ public class TimesTests
         Rules.CharacterWith(layer).Sheet["Pace"].Should().Be(pace);
     }
 
-    [TestCase("Lame Horse", "Tailwind")]
-    [TestCase("Tailwind", "Lame Horse")]
-    public void ValueIsRoundedOnceAtTheEnd(string first, string second)
+    [Test]
+    public void ValueIsRoundedOnceAtTheEnd()
     {
-        var courier = Rules.CharacterWith(first, second);
+        var courier = Rules.CharacterWith("Lame Horse", "Tailwind");
 
         courier.Sheet["Pace"].Should().Be(3, "3 halved and doubled is 3; rounded after the halving, it would be 2");
         courier.Sheet.Explain("Pace").Single(step => step.Source == "Lame Horse").Round.Should().Be(Rounding.Down);
+
+        Rules.CharacterWith("Tailwind", "Lame Horse").Sheet["Pace"].Should().Be(3, "the order of the layers changes nothing");
     }
 
     [Test]
@@ -105,7 +106,7 @@ public class TimesTests
     [TestCase("{ times: 2, up_to: 4 }", "rules, line 7: 'up_to' goes only with 'add'.")]
     [TestCase("{ time: 2 }",
         "rules, line 7: unknown key 'time'; expected one of: add, up_to, at_least, at_most, times, round, if.")]
-    public void RoundGoesOnlyWithTimes(string line, string problem)
+    public void MistakeWithTimesOrRoundIsRefused(string line, string problem)
     {
         var parsing = () => Rulebook.Parse($"""
             name: Base
