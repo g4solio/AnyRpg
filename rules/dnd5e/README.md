@@ -168,7 +168,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   the manuals of bodily health, of gainful exercise and of quickness of action, the tomes of clear thought, of leadership and influence and of understanding,
   the ring and the cloak of protection, the bracers of defense, the stone of good luck,
   the ioun stones of agility, fortitude, insight, intellect, leadership, mastery, protection and strength,
-  the belt of dwarvenkind, the Star of the deck of many things, the boots of speed and the potion of speed,
+  the belt of dwarvenkind, the Star, Euryale, the Idiot and the Throne of the deck of many things, the boots of speed and the potion of speed,
   the boots of striding and springing, the goggles of night, the robe of the archmagi,
   the staff of power, the wands of the war mage and of magic missiles, the ring of three wishes, the bag of holding,
   the weapons, armors and shields +1, +2 and +3, the mithral armor, the armor of vulnerability, the berserker axe,
@@ -222,6 +222,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A manual or a tome is on it for good once it is read, and a second one of a kind adds again.
 - Add `Deck of Many Things Star` for good when the Star of a deck of many things is drawn, and pick the score it raises.
   Add it again each time the Star is drawn again: each draw asks for its own score.
+  So with the Idiot, `Deck of Many Things Idiot`: each draw asks for the Intelligence the dice took.
+  Add `Deck of Many Things Euryale` and `Deck of Many Things Throne` once, and take Euryale off when its curse ends.
 - Add `Flame Tongue Ablaze` while the flames of a flame tongue burn, and take it off when they go out.
   So with `Boots of Speed Clicked`, while the heels of boots of speed are clicked.
   Type in `DefenderToAC`, how much of the +3 of a defender goes to AC this turn.
@@ -294,6 +296,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | Axe | `Berserker Axe` | `Battleaxe`, `Greataxe` and `Handaxe` |
 | Resisted Damage | `Armor of Vulnerability` | `Armor of Vulnerability against Bludgeoning`, `against Piercing` and `against Slashing` |
 | Score | `Deck of Many Things Star` | the group `Star Score`: `Star on Strength` to `Star on Charisma` |
+| Intelligence Lost | `Deck of Many Things Idiot` | the group `Idiot Loss`: `Idiot Loss of 2` to `Idiot Loss of 5`, as the 1d4 + 1 rolled |
 | Additional Fighting Style | `Champion with Fighter 10` | the group `Fighting Style` |
 | Bonus Proficiencies | `College of Lore with Bard 3` | three of the group `Skill Proficiency` |
 | Additional Magical Secrets | `College of Lore with Bard 6` | two of the groups `Any Cantrip` to `Any 3rd-Level Spell`, the levels a Bard 6 casts, on top of the spells the bard knows |
@@ -497,8 +500,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
   The rules keep it after the armor comes off, until remove curse or similar magic ends it.
 - The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
-- The cards of the deck of many things but the Star. Most of them happen in play, like those that destroy the magic items
-  the character wears or carries, or give or take experience. Euryale, Throne and Idiot would fit, but are not written yet.
+- The cards of the deck of many things but the Star, Euryale, the Idiot and the Throne. Most of them happen in play, like those that destroy the magic items
+  the character wears or carries, or give or take experience. Euryale drawn twice: the SRD does not say whether the curses add up, so the card is added once.
 - A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.
 - Multiclassing: the first class is the one the player picks. It requires the first level of its class, and nothing asks that the level came first.
   The rest follows the rules: each class brings with its first level what it gives also when it is taken later, and the rest only as the first class.

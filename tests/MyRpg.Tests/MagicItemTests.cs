@@ -24,7 +24,10 @@ public class MagicItemTests
         new("Boots of Striding and Springing", "Wondrous item", "Uncommon", "Required"),
         new("Bracers of Defense", "Wondrous item", "Rare", "Required"),
         new("Cloak of Protection", "Wondrous item", "Uncommon", "Required"),
+        new("Deck of Many Things Euryale", "Wondrous item", "Legendary", "-"),
+        new("Deck of Many Things Idiot", "Wondrous item", "Legendary", "-"),
         new("Deck of Many Things Star", "Wondrous item", "Legendary", "-"),
+        new("Deck of Many Things Throne", "Wondrous item", "Legendary", "-"),
         new("Defender", "Weapon (any sword)", "Legendary", "Required"),
         new("Flame Tongue", "Weapon (any sword)", "Rare", "Required"),
         new("Gauntlets of Ogre Power", "Wondrous item", "Uncommon", "Required"),
@@ -287,6 +290,60 @@ public class MagicItemTests
         character.Sheet["StrengthMaximum"].Should().Be(24);
         character.FailedChecks().Should().BeEmpty();
         character.OpenChoices.Where(choice => choice.Name == "Score").Should().BeEmpty();
+    }
+
+    // Euryale's curse takes 2 from every saving throw.
+    [Test]
+    public void EuryaleTakes2FromEverySave()
+    {
+        var character = Plain();
+        var before = character.Sheet;
+
+        character.With(_rules, "Deck of Many Things Euryale");
+
+        foreach (var save in Saves)
+            character.Sheet[save].Should().Be(before[save] - 2, save);
+    }
+
+    // The Throne gives expertise in Persuasion: the proficiency bonus counts twice. Its keep is in words.
+    [Test]
+    public void ThroneGivesExpertiseInPersuasion()
+    {
+        var fighter = TestCharacters.Dnd5e("Fighter", 1);
+        fighter.Set("Charisma", 10);
+
+        fighter.With(_rules, "Deck of Many Things Throne");
+
+        fighter.Sheet["Persuasion"].Should().Be(4, "2 for the proficiency bonus, twice");
+        fighter.FeatureNames().Should().Contain("Throne");
+    }
+
+    // The Idiot takes 1d4 + 1 from Intelligence, which the player picks as rolled, but leaves at least 1.
+    [TestCase(10, "Idiot Loss of 2", 8)]
+    [TestCase(10, "Idiot Loss of 5", 5)]
+    [TestCase(4, "Idiot Loss of 5", 1)]
+    public void IdiotLowersIntelligence(int intelligence, string loss, int lowered)
+    {
+        var character = Plain().With(_rules, "Deck of Many Things Idiot");
+        character.Set("Intelligence", intelligence);
+
+        character.Choose(character.ChoiceNamed("Intelligence Lost"), _rules.Layer(loss));
+
+        character.Sheet["Intelligence"].Should().Be(lowered);
+        character.FailedChecks().Should().BeEmpty();
+    }
+
+    // Like the Star, the Idiot can come up again, and each draw asks for its own roll.
+    [Test]
+    public void IdiotDrawnTwice()
+    {
+        var character = Plain().With(_rules, "Deck of Many Things Idiot").With(_rules, "Deck of Many Things Idiot");
+        var draws = character.Choices.Where(choice => choice.Name == "Intelligence Lost").ToList();
+
+        character.Choose(draws[0], _rules.Layer("Idiot Loss of 2"));
+        character.Choose(draws[1], _rules.Layer("Idiot Loss of 3"));
+
+        character.Sheet["Intelligence"].Should().Be(5);
     }
 
     // The effect of haste for a minute: the potion brings Hasted, the speed doubled and 2 more AC.

@@ -333,8 +333,63 @@ sheet:
   WisdomSave: { add: 1 }
   CharismaSave: { add: 1 }
 ---
-# Of the cards of the deck of many things, only the Star is written. Like a manual, it is a layer for good once it is drawn.
-# A card drawn goes back to the deck, so it stacks: each draw asks for its own score, the same one or another.
+# Of the cards of the deck of many things, Euryale, the Idiot, the Star and the Throne are written.
+# Like a manual, a card is a layer for good once it is drawn.
+# Euryale's curse lasts until a god or the Fates card ends it: the player then takes the layer off.
+# The SRD does not say whether a second Euryale curses again, so it does not stack.
+name: Deck of Many Things Euryale
+about:
+  Type: Wondrous item
+  Rarity: Legendary
+sheet:
+  StrengthSave: { add: -2 }
+  DexteritySave: { add: -2 }
+  ConstitutionSave: { add: -2 }
+  IntelligenceSave: { add: -2 }
+  WisdomSave: { add: -2 }
+  CharismaSave: { add: -2 }
+features:
+  Euryale: A curse gives you -2 to saving throws. Only a god or the magic of the Fates card can end it.
+---
+# The Idiot takes 1d4 + 1 from Intelligence for good, but leaves at least 1. A card drawn goes back to the deck,
+# so it stacks: each draw asks what the dice gave. The card more it lets the character draw is drawn at once.
+name: Deck of Many Things Idiot
+stacks: true
+about:
+  Type: Wondrous item
+  Rarity: Legendary
+sheet:
+  Intelligence: { at_least: 1 }
+choose:
+  Intelligence Lost:
+    pick: 1
+    from: Idiot Loss
+---
+name: Idiot Loss of 2
+groups: Idiot Loss
+stacks: true
+sheet:
+  Intelligence: { add: -2 }
+---
+name: Idiot Loss of 3
+groups: Idiot Loss
+stacks: true
+sheet:
+  Intelligence: { add: -3 }
+---
+name: Idiot Loss of 4
+groups: Idiot Loss
+stacks: true
+sheet:
+  Intelligence: { add: -4 }
+---
+name: Idiot Loss of 5
+groups: Idiot Loss
+stacks: true
+sheet:
+  Intelligence: { add: -5 }
+---
+# The Star stacks too: each draw asks for its own score, the same one or another.
 name: Deck of Many Things Star
 stacks: true
 about:
@@ -387,6 +442,17 @@ stacks: true
 sheet:
   Charisma: { add: 2, up_to: 24 }
   CharismaMaximum: { add: 2, up_to: 24 }
+---
+# The Throne gives expertise in Persuasion, whether the character was proficient in it or not.
+# Drawn again it gives another keep and nothing more on the sheet, so it does not stack.
+name: Deck of Many Things Throne
+about:
+  Type: Wondrous item
+  Rarity: Legendary
+sheet:
+  PersuasionProficiency: { at_least: 2 }
+features:
+  Throne: You own a small keep somewhere in the world, but monsters hold it, and you must clear them out to claim it.
 ---
 # The wielder moves some of the sword's +3 to its AC each turn: how much, the player types in as DefenderToAC.
 name: Defender
