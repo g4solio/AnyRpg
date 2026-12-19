@@ -677,8 +677,8 @@ picks:
 
 **Fine print**
 - The copies are counted in the order of the character's layers, wherever each one comes from.
-  A copy is known by its place: when an earlier copy goes, like one that an item taken off brought,
-  the later copies move up, and each answers as the copy it replaces did.
+  A copy is known by its place. Say an item brought the first boon and is taken off:
+  the second boon becomes the first, and takes the first one's answers.
 - A layer picked by one copy counts for the others: Swift, which does not stack, cannot be the gift of both boons.
 - A copy with no answer yet is `{}` in the list. A layer the character has once has its answers without the list.
 - One entry without the list, as files were written before each copy kept its own answers, answers every copy.
