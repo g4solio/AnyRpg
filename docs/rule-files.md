@@ -247,7 +247,9 @@ shows `Changes of horse a day: unlimited.` A value that reads it is unlimited to
   A formula that gives one any other way, like `100 / Level` at level 0, is a mistake: it is no rule that reads as endless.
 - `-unlimited` is below any number.
 - Nothing multiplied stays nothing: `times: unlimited` leaves a 0 at 0, and `times: 0` makes an unlimited value 0.
-- What is no number is a mistake: `unlimited - unlimited` in a formula, or two lines that add `unlimited` and `-unlimited` to one value.
+- An amount, a cap or a value that is no number is a mistake: a line like `Odds: unlimited - unlimited`,
+  or two lines that add `unlimited` and `-unlimited` to one value.
+  Elsewhere it is not caught: a description shows `NaN`, and a check or an `if` finds it neither below, equal to nor above any number.
 - `unlimited` is a word of the formulas: do not name a value `unlimited`, as a formula reads the word, never the value.
 - In C# an unlimited amount is `double.PositiveInfinity`.
 
