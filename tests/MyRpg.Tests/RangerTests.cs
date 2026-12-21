@@ -289,7 +289,7 @@ public class RangerTests
         ranger.FailedChecks().Should().BeEmpty();
     }
 
-    // As a rage without the Barbarian: below Ranger 10 the layer adds nothing, and the sheet lists the level missing.
+    // As a rage without the Barbarian: below Ranger 10 the layer gives nothing, and the sheet lists the level missing.
     [Test]
     public void CamouflageComesAtLevel10()
     {
@@ -299,7 +299,7 @@ public class RangerTests
         ranger.Add(TestRulebook.Dnd5e().Layer("Camouflaged"));
 
         ranger.Sheet["Stealth"].Should().Be(3, "the 10 comes with Hide in Plain Sight");
-        ranger.DescriptionOf("Camouflage").Should().StartWith("Your Dexterity (Stealth) checks add 0 ");
+        ranger.FeatureNames().Should().NotContain("Camouflage");
         ranger.FailedChecks().Should().Equal("Camouflaged: Requires Ranger 10");
     }
 

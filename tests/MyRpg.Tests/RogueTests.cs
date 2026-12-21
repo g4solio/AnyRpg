@@ -141,7 +141,7 @@ public class RogueTests
 
         rogue.FailedChecks().Should().Equal(
             ["Arcana Expertise: Requires Arcana Proficiency"], "Stealth is picked now, Arcana is not a skill of the Rogue");
-        rogue.Sheet["ArcanaProficiency"].Should().Be(2, "a requirement stops nothing: the sheet says what is wrong");
+        rogue.Sheet["ArcanaProficiency"].Should().Be(0, "an expertise without its proficiency gives nothing: the sheet says what is wrong");
     }
 
     [Test]

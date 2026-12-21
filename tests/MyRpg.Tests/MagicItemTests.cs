@@ -576,6 +576,7 @@ public class MagicItemTests
     }
 
     // The robe and the wand add to the spells of every class that casts, from the level where it casts.
+    // Only a sorcerer, a warlock or a wizard can attune to the robe, so the other classes take a level of wizard too.
     [TestCase("Bard", 1)]
     [TestCase("Cleric", 1)]
     [TestCase("Druid", 1)]
@@ -586,7 +587,9 @@ public class MagicItemTests
     [TestCase("Wizard", 1)]
     public void RobeOfTheArchmagiAndWandOfTheWarMage(string className, int castingLevel)
     {
-        var caster = TestCharacters.Dnd5e(className, castingLevel);
+        var caster = className is "Sorcerer" or "Warlock" or "Wizard"
+            ? TestCharacters.Dnd5e(className, castingLevel)
+            : TestCharacters.Dnd5e((className, castingLevel), ("Wizard", 1));
         var saveDC = caster.Sheet[$"{className}SpellSaveDC"];
         var attack = caster.Sheet[$"{className}SpellAttack"];
 
@@ -628,7 +631,7 @@ public class MagicItemTests
     }
 
     // Who casts no spells has no spell values on the sheet, with the robe or without it.
-    // Like any check, the one of the robe stops nothing: it is listed, and the robe still adds what it gives.
+    // Nor can a fighter attune to the robe: the sheet lists what is missing, and the robe adds nothing.
     [Test]
     public void RobeOnAFighterAddsToNoSpell()
     {
@@ -636,8 +639,8 @@ public class MagicItemTests
         fighter.With(_rules, "Robe of the Archmagi");
 
         fighter.Sheet.Values.Where(value => value.EndsWith("SpellSaveDC") || value.EndsWith("SpellAttack")).Should().BeEmpty();
-        fighter.Sheet["SpellSaveDCBonus"].Should().Be(2);
-        fighter.Sheet["SpellAttackBonus"].Should().Be(2);
+        fighter.Sheet["SpellSaveDCBonus"].Should().Be(0);
+        fighter.Sheet["SpellAttackBonus"].Should().Be(0);
         fighter.FailedChecks().Should().Equal($"Robe of the Archmagi: {NoSorcererWarlockOrWizard}");
     }
 

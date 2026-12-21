@@ -54,6 +54,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [`if`](#conditions) | a line of `sheet`, a feature | When the line counts, or when the character has the feature. |
 | [`features`](#features) | a layer, a level, a part | What the character can do, in words. The words can hold formulas in `{ }`. |
 | [`text`](#a-feature-that-holds-only-at-times) | the long form of a feature | What the feature says. |
+| [`once`](#a-feature-listed-once) | the long form of a feature | The sheet lists the feature once, however many copies of its layer the character has. |
 | [`checks`](#checks) | a layer, a level, a part | What the rules ask of the character. |
 | [`levels`](#levels) | a layer | The layer is written level by level, like a class. |
 | [`counts`](#levels) | a layer with `levels` | The values every level adds 1 to. |
@@ -61,7 +62,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [`pick`, `from`](#choices) | a choice, or each of its [ways](#more-than-one-way-to-answer) | How many layers, as a number or a [formula](#how-many-to-pick), and out of which. |
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
 | [`stacks`](#having-the-same-layer-more-than-once) | a layer | A character can have the layer more than once: added again, or picked more than once. |
-| [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one. |
+| [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one: without them, it gives nothing. |
 | [`one_of`](#one-of-a-list) | `requires`, alone or in its list | A list of layers, any one of which will do. |
 | [`brings`](#layers-that-come-with-another) | a layer, a level, a part | The layers that come with this one. |
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
@@ -459,6 +460,39 @@ features:
 - The long form always has a `text`. The `if` can be left out, and the feature then always holds.
 - No rule can read whether a feature is listed. When a number depends on the same thing, it says so with its own `if`.
 
+### A feature listed once
+
+A layer that [stacks](#having-the-same-layer-more-than-once) lists its features with each copy:
+a fighter with a dagger in each hand has a dagger line for each. But the two daggers make one bonus attack.
+`once: true`, in the long form, lists a feature once, however many copies of its layer the character has:
+
+```yaml
+name: Dagger
+stacks: true
+sheet:
+  LightWeapons: 1
+features:
+  Dagger: "{signed(DexterityMod + Proficiency)} to hit, 1d4{signed(DexterityMod)} piercing damage."
+  Dagger as a bonus attack:
+    text: "{signed(DexterityMod + Proficiency)} to hit, 1d4 piercing damage."
+    if: LightWeapons >= 2
+    once: true
+```
+
+```
+  the fighter          the sheet lists
+  one dagger      ==>  Dagger
+  two daggers     ==>  Dagger, Dagger as a bonus attack, Dagger
+```
+
+**Fine print**
+- `once` says how often the sheet lists the feature, and nothing more. It is no rule of the game, like once a turn or once a day:
+  say those in the `text`.
+- The feature is listed with the first copy of its layer, in the order of the stack.
+- Every copy still gives its lines of `sheet`: two daggers make `LightWeapons` 2.
+- `once` is `true` or `false`. Left out, it is `false`, and every copy lists the feature.
+- A layer on the character twice asks its [checks](#checks) once and shows its [facts](#facts-about-a-layer) once, with no keyword.
+
 ## Checks
 
 What the rules ask of a character, as `Name: formula`. The formula must be true.
@@ -496,7 +530,7 @@ checks:
 - A check reads the finished sheet and changes none of its numbers.
 - A check that reads a value no layer gives is an error, like any other formula.
 - A layer that stacks and is on the character twice asks its checks once.
-- A layer without a layer it [requires](#a-layer-that-requires-another) is listed with the checks that fail too.
+- A layer without a layer it [requires](#a-layer-that-requires-another) is listed with the checks that fail too, and its own checks are not asked.
 
 ## Levels
 
@@ -541,6 +575,7 @@ levels:
 - The engine does not put levels in order by itself: a character can have `Monk 3` without `Monk 2`.
   A level that needs the one before it says so, with `requires: Monk 2` in level 3,
   and the sheet of a character with `Monk 1` and `Monk 3` then lists `Requires Monk 2 (Monk 3)` under `Checks that fail`.
+  Until `Monk 2` is there, `Monk 3` gives nothing, not even its count: `MonkLevel` is 1.
   The D&D rules write it in every level from 2. A level that adds nothing else is written with only that line.
 
 ## Choices
@@ -779,9 +814,12 @@ A layer can name the layers a character needs to have it, with `requires`: one n
 ```yaml
 name: Knight
 requires: Squire            # or a list: [Squire, Oath]
+features:
+  Charge: You charge on horseback.
 ```
 
 A character can have the Knight without the Squire, and the sheet is worked out all the same.
+But then the Knight gives nothing: none of its lines of `sheet` and none of its features, so the sheet has no Charge.
 It lists the missing layer with the checks that fail, with the layer that requires it:
 
 <!-- printed by: myrpg knight knight.yml, where knight holds Base, Squire and the Knight above, and knight.yml is: base: Base, layers: [Knight] -->
@@ -790,16 +828,24 @@ Checks that fail
   Requires Squire (Knight)
 ```
 
+Once the Squire is there, the Knight gives its lines and its features.
+
 **Fine print**
 - A required layer counts however it is on the character: as the base layer, added by the player,
   picked for a choice, or brought by another layer.
 - The order does not matter: the Knight can come before the Squire.
 - Nothing is refused. A requirement can break later, when a layer is taken off or a choice is answered again,
   so the sheet says what is wrong, and a saved character always loads.
+- A layer that gives nothing asks none of its own [checks](#checks): they would read what it does not give.
+  Its [parts](#parts-that-wait-for-another-layer) are its own, and give nothing either,
+  and a [level](#levels) adds nothing to what it `counts`.
+- What comes with it stays: the layers it [brings](#layers-that-come-with-another), its choices and what was picked for them,
+  and its [facts](#facts-about-a-layer). What it [adds to a group](#a-group-a-layer-adds-to) is still offered, as its choices are still asked.
+- It is still on the character: it counts for a layer that requires it, and a part that waits for it joins.
 - The names are names of layers: no group, no formula. One that is no layer is an error when the rules are read.
 - A layer that stacks and is on the character twice is listed once.
 - A missing layer is listed after the checks that are formulas, in the order of the stack.
-- A requirement on a number, like Strength 13, stays a check.
+- A requirement on a number, like Strength 13, stays a [check](#checks): the layer gives all the same.
 
 ### One of a list
 
@@ -810,7 +856,8 @@ name: Guild Pass
 requires: { one_of: [Carters, Boatmen, Riders] }
 ```
 
-A courier of the Boatmen meets it, and so does a courier of two guilds. A courier of none gets a failed check that names the list:
+A courier of the Boatmen meets it, and so does a courier of two guilds. For a courier of none the pass gives nothing,
+and the sheet has a failed check that names the list:
 
 <!-- printed by: myrpg guilds courier.yml, where guilds holds Base, the guilds Carters, Boatmen and Riders, and the Guild Pass above, and courier.yml is: base: Base, layers: [Guild Pass] -->
 ```
@@ -836,7 +883,8 @@ brings: [Insight Proficiency, Religion Proficiency]
 ```
 
 The brought layers are on the character as long as the layer is, right after it. The player answers nothing:
-it is what a choice would be with nothing to choose. [`requires`](#a-layer-that-requires-another) only says that a layer is missing.
+it is what a choice would be with nothing to choose. [`requires`](#a-layer-that-requires-another) adds no layer:
+without the one it names, the layer that requires it gives nothing.
 
 ```
   the character      the stack                     the steps of InsightProficiency
@@ -906,7 +954,7 @@ with:
 This is how a subclass is written: the Monk asks for its tradition once, at level 3, and it grows as the Monk gains levels.
 
 `requires` says something else. A part waits: it adds what it holds once the other layer is there, and says nothing while it is not.
-A layer that requires another is wrong without it, and the sheet lists it with the checks that fail.
+A layer that requires another gives nothing without it too, but it is wrong without it: the sheet lists it with the checks that fail.
 
 **Fine print**
 - A part holds `about`, `sheet`, `features`, `checks`, `choose`, `requires`, `brings` and `adds_to`, like a level of a class.
@@ -1177,7 +1225,7 @@ With the Monk of [Levels](#levels), a character who starts as a monk and takes a
 
 - The first class is what the player says it is. The engine does not work it out from the order of the levels.
 - [`requires`](#a-layer-that-requires-another) tells when the picked class has no first level on the character:
-  the sheet lists `Requires Monk 1 (Monk as first class)`.
+  the sheet lists `Requires Monk 1 (Monk as first class)`, and the first class gives nothing until the level is there.
 - The choice picks one first class. Another one can still be added to the character without being picked,
   so the D&D rules count the first classes in a value and check that there is no more than one.
 - In the steps of a value the layer shows with the layer that asked for it: `Base: Monk as first class`.
@@ -1312,7 +1360,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A file that ends with `---`: take the last `---` away | `a file must not end with ---.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
-| `stacks` that is not `true` or `false` | `expected true or false here.` |
+| `stacks` or `once` that is not `true` or `false` | `expected true or false here.` |
 | A level that is not a whole number from 1, or is written with a point, like `2.0` | `a level must be a whole number like 2, written without a point, starting from 1.` |
 | One level written twice, as `1` and as `01` | `level 1 is written twice.` |
 | A value that `counts` names twice | `Monk counts 'Level' twice.` |
@@ -1327,7 +1375,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | The same key twice in one place | `Duplicate key Strength` |
 | A text with a colon and a space in it, not in quotes: put the text in quotes | `While scanning a plain scalar value, found invalid mapping.` |
 | A text that starts with `{` and goes on after the `}`, not in quotes: put the text in quotes | `While parsing a block mapping, did not find expected key.` |
-| A text that is only a formula in braces, like `{Level}`, not in quotes: put it in quotes | Under `features`: `unknown key 'Level'; expected one of: text, if.` Under `about`: `expected a value here.` |
+| A text that is only a formula in braces, like `{Level}`, not in quotes: put it in quotes | Under `features`: `unknown key 'Level'; expected one of: text, if, once.` Under `about`: `expected a value here.` |
 | A `[` or `{` still open at a line indented no more than the name it is the value of, like `name: [Base` above `sheet:`: close it, or indent that line more | `a '[' or '{' above is still open here: close it, or indent this line more.` |
 | A text that starts with `!` and a tag the YAML reader cannot read, like `!<>`: put the text in quotes | `a '!' at the start of a text makes a YAML tag, and this one cannot be read: put the text in quotes.` |
 | A tab in the indentation: put spaces in its place | `While scanning a mapping, found invalid tab as indentation.` or `While scanning a plain scalar, found a tab character that violate indentation.` |

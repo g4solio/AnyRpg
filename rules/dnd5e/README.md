@@ -146,8 +146,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   it says its cost, weight and properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
   A melee weapon that can be thrown has a line for that, and a heavy weapon says it is too heavy for a Small creature.
   A finesse or monk weapon that uses Dexterity has a line with Strength, while Strength deals more damage, as in a rage.
-  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage,
-  and the lines of the bonus attack of a light melee weapon while another is held, thrown too if it can be, once however many copies are held.
+  A light melee weapon has the lines of the bonus attack while another is held, thrown too if it can be, with `once: true`: they show once however many copies are held.
+  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage.
   And `Unarmed Strike`, the unarmed strike of a character, which only the base rules bring.
   And `Improvised Weapon`, for anything else wielded, and `Silvered Weapon`, added next to the weapon that is silvered.
 - `equipment/adventuring-gear.yml`: the adventuring gear, with the spellcasting focuses, the component pouch and the spellbook: 94 layers in the group `Adventuring Gear`.
@@ -179,7 +179,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A monk casts from level 18: Empty Body casts astral projection.
   One that only some can attune to requires one of them, or `Use Magic Device`: the holy avenger `Paladin 1`,
   the robe of the archmagi and the staff of power `Sorcerer 1`, `Warlock 1` or `Wizard 1`, and a wand of the war mage `Spellcaster`.
-  Who has none of them fails `Requires Paladin 1 or Use Magic Device (Holy Avenger)` and its like.
+  Who has none of them fails `Requires Paladin 1 or Use Magic Device (Holy Avenger)` and its like, and the item gives nothing of its own:
+  the sword of a holy avenger is a plain sword, the staff of power a plain quarterstaff.
   A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
@@ -200,7 +201,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add a race, `Dwarf`, `Elf`, `Halfling`, `Human`, `Dragonborn`, `Gnome`, `Half-Elf`, `Half-Orc` or `Tiefling`,
   a background, `Acolyte` or `Custom Background`, and the levels of each class in order: `Monk 1`, `Monk 2`, and so on.
   The classes are `Barbarian`, `Bard`, `Cleric`, `Druid`, `Fighter`, `Monk`, `Paladin`, `Ranger`, `Rogue`, `Sorcerer`, `Warlock` and `Wizard`.
-  Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Requires Fighter 2 (Fighter 3)`.
+  Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Requires Fighter 2 (Fighter 3)`,
+  and `Fighter 3` gives nothing, not even its level, until `Fighter 2` is there.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
 - Add the gear and the tools the character carries, like `Backpack` or `Thieves' Tools`, once for each it carries.
@@ -439,8 +441,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## Not modelled yet
 - The rest of the SRD, like the magic items that are not in `equipment/magic-items.yml`, and the monsters other than the 22 of `monsters/`.
-- A magic item on a character who cannot attune to it, like a holy avenger on a fighter or a fourth attuned item:
-  the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
+- A fourth attuned item: the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
+  No rule can tell which of the four is the one too many.
+  An item the character cannot attune to, like a holy avenger on a fighter, gives nothing of its own, as the rules say, but still counts in `Attunements`.
 - The two spells a wizard masters with Spell Mastery: which ones is not on the sheet.
 - The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
   as if every one were in the book.

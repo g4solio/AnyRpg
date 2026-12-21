@@ -6,6 +6,8 @@ public class OneOfTests
     // A courier's pass, which any of three guilds can stamp.
     private static readonly Rulebook Rules = Rulebook.Parse("""
         name: Base
+        sheet:
+          Stamps: 0
         ---
         name: Carters
         ---
@@ -15,6 +17,8 @@ public class OneOfTests
         ---
         name: Guild Pass
         requires: { one_of: [Carters, Boatmen, Riders] }
+        sheet:
+          Stamps: { add: 1 }
         ---
         name: Toll Waiver
         requires: { one_of: [Carters, Boatmen] }
@@ -31,6 +35,14 @@ public class OneOfTests
     public void OneOfTheListIsEnough(params string[] guilds)
     {
         Rules.CharacterWith([.. guilds, "Guild Pass"]).FailedChecks().Should().BeEmpty();
+    }
+
+    [Test]
+    public void PassGivesNothingWithoutAnyOfTheList()
+    {
+        Rules.CharacterWith("Guild Pass").Sheet["Stamps"].Should().Be(0);
+
+        Rules.CharacterWith("Riders", "Guild Pass").Sheet["Stamps"].Should().Be(1);
     }
 
     [Test]

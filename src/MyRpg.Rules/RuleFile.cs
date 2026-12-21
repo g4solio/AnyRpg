@@ -368,17 +368,21 @@ internal class RuleFile : YamlFile
             .Select(line => Feature(Text(line.Key), line.Value, source))
             .ToList();
 
-    // A feature is its description alone, or a text with the condition the feature holds under:
+    // A feature is its description alone, or a text with the condition the feature holds under,
+    // and whether a layer on the character more than once lists it once:
     //   Defense: { text: You gain +1 to AC., if: WearingArmor == 1 }
     private Feature Feature(string name, YamlNode node, string source)
     {
         if (node is YamlScalarNode)
             return Feature(name, node, condition: null, source);
 
-        var options = Mapping(node, Keywords.Text, Keywords.Condition);
+        var options = Mapping(node, Keywords.Text, Keywords.Condition, Keywords.Once);
         var condition = options.Children.TryGetValue(Keywords.Condition, out var formula) ? Formula(formula) : null;
 
-        return Feature(name, Required(options, Keywords.Text), condition, source);
+        return Feature(name, Required(options, Keywords.Text), condition, source) with
+        {
+            Once = options.Children.TryGetValue(Keywords.Once, out var once) && TrueOrFalse(once),
+        };
     }
 
     // A description can hold formulas in braces, which wait for a sheet to be worked out on.

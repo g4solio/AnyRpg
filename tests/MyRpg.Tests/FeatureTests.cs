@@ -67,7 +67,26 @@ public class FeatureTests
             .DescriptionOf("Second Wind").Should().Be("Regain 1d10 hit points.");
     }
 
-    [TestCase("{ txt: Regain 1d10 hit points. }", "rules, line 5: unknown key 'txt'; expected one of: text, if.")]
+    // Each dagger says its line, but two daggers make one bonus attack: with once, it is listed with the first dagger only.
+    [TestCase("true", new[] { "Dagger", "Bonus Attack", "Dagger" })]
+    [TestCase("false", new[] { "Dagger", "Bonus Attack", "Dagger", "Bonus Attack" })]
+    public void FeatureWithOnceIsListedOnceHoweverManyCopiesOfItsLayerTheCharacterHas(string once, string[] listed)
+    {
+        var rules = Rulebook.Parse($$"""
+            name: Base
+            ---
+            name: Dagger
+            stacks: true
+            features:
+              Dagger: A stab.
+              Bonus Attack: { text: A stab with the other hand., once: {{once}} }
+            """);
+
+        rules.CharacterWith("Dagger", "Dagger").FeatureNames().Should().Equal(listed);
+    }
+
+    [TestCase("{ txt: Regain 1d10 hit points. }", "rules, line 5: unknown key 'txt'; expected one of: text, if, once.")]
+    [TestCase("{ text: Regain 1d10 hit points., once: twice }", "rules, line 5: expected true or false here.")]
     [TestCase("{ if: Level >= 2 }", "rules, line 5: 'text' is missing.")]
     [TestCase("{ text: Regain 1d10 hit points., if: Level >= }", "rules, line 5: 'Level >=' is not a valid formula.")]
     [TestCase("{ text: Regain 1d10 hit points., if: Levl >= 2 }",

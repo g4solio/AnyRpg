@@ -32,13 +32,13 @@ public record Layer(string Name, IReadOnlyList<IRule> Rules)
 
     /// <summary>
     /// The names of the layers this one needs on the character too, like a squire for a knight.
-    /// Without one, the sheet is worked out all the same, and lists it with the checks that fail.
+    /// Without one, this layer gives nothing, and the sheet lists the one missing with the checks that fail.
     /// </summary>
     public IReadOnlyList<string> Requires { get; init; } = [];
 
     /// <summary>
     /// The names of layers of which this one needs at least one on the character, like a pass any of three guilds can stamp.
-    /// Without any of them, the sheet lists them with the checks that fail. Empty, it needs none.
+    /// Without any of them, this layer gives nothing, and the sheet lists them with the checks that fail. Empty, it needs none.
     /// </summary>
     public IReadOnlyList<string> RequiresOneOf { get; init; } = [];
 

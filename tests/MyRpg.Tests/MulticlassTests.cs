@@ -82,7 +82,7 @@ public class MulticlassTests
 
         character.Remove(rules.Layer("Monk 1"));
 
-        character.Sheet["HP"].Should().Be(9, "the Monk is still the first class: its 3 + 6 for the Fighter");
+        character.Sheet["HP"].Should().Be(6, "the Monk is still the first class, and gives nothing without Monk 1: 6 for the Fighter");
         character.FailedChecks().Should().Equal("Monk as first class: Requires Monk 1");
 
         character.WithFirstClass(rules, "Fighter");

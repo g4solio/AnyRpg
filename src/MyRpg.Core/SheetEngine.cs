@@ -20,6 +20,8 @@ public static class SheetEngine
 
     public static Sheet Settle(IReadOnlyList<Layer> layers)
     {
+        // Only the layers that have what they require give lines, features and checks.
+        var giving = Giving(layers);
         var sheet = new Sheet();
         var passes = 0;
         var given = new HashSet<string>();
@@ -30,7 +32,7 @@ public static class SheetEngine
         {
             var previous = sheet;
             mistakes = new Mistakes();
-            sheet = Pass(layers, previous, mistakes);
+            sheet = Pass(giving, previous, mistakes);
             stillChanging = sheet.DifferencesWith(previous).ToList();
             // Every value any pass gave: one that shows in a single pass is a link of a chain too.
             given.UnionWith(sheet.Values);
@@ -48,8 +50,8 @@ public static class SheetEngine
             ExceptionDispatchInfo.Throw(mistakes.Failure);
 
         sheet.About = About(layers);
-        sheet.FailedChecks = FailedChecks(layers, sheet, mistakes.UndefinedReads);
-        sheet.Features = Features(layers, sheet, mistakes.UndefinedReads);
+        sheet.FailedChecks = [.. FailedChecks(giving, sheet, mistakes.UndefinedReads), .. UnmetRequirements(layers)];
+        sheet.Features = Features(giving, sheet, mistakes.UndefinedReads);
 
         // Undefined reads come before amounts that are no numbers: a value read as 0 can be what a rule divides by.
         if (mistakes.UndefinedReads.Count > 0)
@@ -185,7 +187,22 @@ public static class SheetEngine
             undefinedReads.AddRange(reader.UndefinedReads(check.Source, check.Name));
         }
 
-        return [.. failed, .. UnmetRequirements(layers)];
+        return failed;
+    }
+
+    // A layer that lacks what it requires gives nothing: no line of the sheet, so none of its counts, and no feature.
+    // Its checks are not asked: they would read what it does not give. Its parts are its own, and give nothing either.
+    // What it brings and what was picked for it are layers of their own, and give. Its choices are still asked,
+    // and what it adds to a group still offered: Character works those out from the layers.
+    // It is still on the character: it counts for a layer that requires it, and a part that waits for it joins.
+    private static List<Layer> Giving(IReadOnlyList<Layer> layers)
+    {
+        var names = layers.Select(layer => layer.Name).ToHashSet();
+        var silent = layers.Where(layer => Missing(layer, names).Any())
+            .SelectMany(layer => layer.Parts.Values.Select(part => part.Name).Prepend(layer.Name))
+            .ToHashSet();
+
+        return layers.Where(layer => !silent.Contains(layer.Name)).ToList();
     }
 
     // A layer without a layer it requires is listed after the checks, in the order of the stack: "Requires Squire".
@@ -220,12 +237,14 @@ public static class SheetEngine
 
     // Features are worked out last too, like the checks: on the settled numbers, changing none of them.
     // One whose condition does not hold is left out, and its description is not worked out.
+    // A layer that is on the character twice lists its features with each copy, but one that says once with the first copy only.
     // What a condition or a description reads that nothing defines goes to undefinedReads too.
     private static IReadOnlyList<Feature> Features(IReadOnlyList<Layer> layers, Sheet sheet, List<string> undefinedReads)
     {
         var features = new List<Feature>();
+        var once = new HashSet<Feature>();
 
-        foreach (var feature in layers.SelectMany(layer => layer.Features))
+        foreach (var feature in layers.SelectMany(layer => layer.Features).Where(feature => !feature.Once || once.Add(feature)))
         {
             var reader = new SheetReader(sheet);
 
