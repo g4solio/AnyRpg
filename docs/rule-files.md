@@ -1574,6 +1574,7 @@ The other 30 character files have the same sheet as before.
 - A mistake a character file has with both rulebooks is its own, and is printed once, as `check` prints it.
   A file with a mistake is not compared, and the others still are.
 - A fact is named by its layer and its name, like `Chain Mail, Weight`.
-- The order is not compared: a rulebook that only moves a value or a feature changes no sheet here.
+- The order is not compared: a rulebook that only moves a value, a feature or an option of a choice changes no sheet here.
+- A text is compared as the sheet prints it: one that only ends its lines another way has not changed.
 - When the paths after the two rulebook folders hold no character file: `There is no character file to compare.`
 - `diff` is read as the word, never as a folder: a rulebook folder named `diff` is written `./diff`.

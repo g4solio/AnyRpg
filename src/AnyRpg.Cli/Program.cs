@@ -115,7 +115,7 @@ public static class Program
         // Each character file is read on its own, so each one says its first mistake.
         foreach (var (file, name) in files)
         {
-            if (Read(file, name, rules, character => SheetOf(character, rules)).Mistake is not { } mistake)
+            if (Read(() => File.ReadAllText(file), name, rules, character => SheetOf(character, rules)).Mistake is not { } mistake)
                 continue;
 
             errors.WriteLine(mistake);
@@ -163,8 +163,11 @@ public static class Program
 
         foreach (var (file, name) in files)
         {
-            var was = Read(file, name, old, character => Said(character, old));
-            var @is = Read(file, name, now, character => Said(character, now));
+            // The file is read once, and its text with both rulebooks: the two sheets are of one character,
+            // whoever saves the file meanwhile. A file that cannot be opened says so once, as the same mistake.
+            var text = new Lazy<string>(() => File.ReadAllText(file));
+            var was = Read(() => text.Value, name, old, character => Said(character, old));
+            var @is = Read(() => text.Value, name, now, character => Said(character, now));
 
             if (was.Read == null || @is.Read == null)
             {
@@ -240,14 +243,15 @@ public static class Program
                 .Select(file => (file, Name: Path.GetRelativePath(path, file).Replace(Path.DirectorySeparatorChar, '/')))
                 .OrderBy(file => file.Name, StringComparer.Ordinal);
 
-    // What is read of a character file, or the first mistake of the file as the check prints it.
-    private static (T? Read, string? Mistake) Read<T>(string file, string name, Rulebook rules, Func<Character, T> read)
+    // What is read of the text of a character file, or the first mistake of the file as the check prints it.
+    // The text is asked for here, so a file that cannot be opened is answered like a mistake.
+    private static (T? Read, string? Mistake) Read<T>(Func<string> text, string name, Rulebook rules, Func<Character, T> read)
         where T : class
     {
         Character character;
         try
         {
-            character = CharacterFile.Load(file, rules);
+            character = CharacterFile.Read(text(), rules);
         }
         // Reading a character file works out no formula, so a mistake found here is in the file itself:
         // it is written again with the name the check gives the file.
@@ -284,8 +288,8 @@ public static class Program
     /// </summary>
     private record Part(string Title, bool Short, IReadOnlyList<(string Name, string Text)> Says);
 
-    // The sheet as a diff compares it, under the titles it is printed with. A fact is named by its layer,
-    // and a choice says all its lines, so options that come and go show.
+    // The sheet as a diff compares it, under the titles it is printed with. A fact is named by its layer.
+    // A text is compared as it is printed, and a choice by what its ways still ask, so options that come and go show.
     private static List<Part> Said(Character character, Rulebook rules)
     {
         var sheet = character.Sheet;
@@ -295,17 +299,26 @@ public static class Program
             new("Values", true, [.. sheet.Values.Select(value => (value, Text(sheet[value])))]),
             new("Features", false,
             [
-                .. sheet.Features.Select(feature => ($"{feature.Name} ({feature.Source})", feature.Description)),
-                .. sheet.About.SelectMany(layer => layer.Value.Select(fact => ($"{layer.Key}, {fact.Key}", fact.Value))),
+                .. sheet.Features.Select(feature => ($"{feature.Name} ({feature.Source})", Printed(feature.Description))),
+                .. sheet.About.SelectMany(layer => layer.Value.Select(fact => ($"{layer.Key}, {fact.Key}", Printed(fact.Value)))),
             ]),
             new("Still to choose", false,
             [
-                .. character.OpenChoices.Select(choice =>
-                    ($"{choice.Name}, for {choice.AskedBy}", string.Join("\n", Lines(choice, character, rules)))),
+                .. character.OpenChoices.Select(choice => ($"{choice.Name}, for {choice.AskedBy}", Asked(choice, character, rules))),
             ]),
             new("Checks that fail", false, [.. sheet.FailedChecks.Select(check => ($"{check.Name} ({check.Source})", ""))]),
         ];
     }
+
+    // A text as the sheet prints it: its lines end one way, and neither the text nor a line of it ends with spaces.
+    private static string Printed(string text) => string.Join("\n", LinesOf(text).Select(line => line.TrimEnd()));
+
+    // What a choice still asks, whatever the order the rules list its ways and their options in.
+    // The picks of an answer that no longer fits are left out: they are of the character file, the same with both rulebooks.
+    private static string Asked(Choice choice, Character character, Rulebook rules) =>
+        string.Join("\n\n", WaysOf(choice, character, rules)
+            .Select(way => string.Join("\n", way.Options.Order(StringComparer.Ordinal).Prepend($"pick {way.Picks} of")))
+            .Order(StringComparer.Ordinal));
 
     // What a part says differently, under its title, or nothing: the names of the new sheet in its order,
     // then those only the old sheet has. A name said more than once, like the feature of a layer the character
@@ -385,20 +398,25 @@ public static class Program
     private static string[] LinesOf(string text) => text.ReplaceLineEndings("\n").TrimEnd().Split('\n');
 
     // The picks of an answer that no longer fits are still on the sheet, so the first line says them.
-    // Each way lists its options, and a way after the first starts with "or".
-    // A layer the character has already is left out, as Choose would refuse it, and a way with none left says so.
+    // Each way lists its options, and a way after the first starts with "or". A way with none left says so.
     private static IEnumerable<string> Lines(Choice choice, Character character, Rulebook rules)
     {
         var picked = character.Picks(choice).Select(pick => pick.Name).ToList();
         var now = picked.Count == 0 ? "" : $" (now: {string.Join(", ", picked)})";
         var first = $"{choice.Name}, for {choice.AskedBy}{now}:";
 
-        return choice.Ways.SelectMany((way, index) => rules.Options(way)
-            .Where(option => character.CanPick(choice, option))
-            .Select(option => $"  {option.Name}")
+        return WaysOf(choice, character, rules).SelectMany((way, index) => way.Options
+            .Select(option => $"  {option}")
             .DefaultIfEmpty("  (none left)")
-            .Prepend($"{(index == 0 ? first : "or")} pick {character.PicksAsked(choice, way)} of"));
+            .Prepend($"{(index == 0 ? first : "or")} pick {way.Picks} of"));
     }
+
+    // What each way of a choice still asks: how many picks, and of which options, in the order of the rules.
+    // A layer the character has already is left out, as Choose would refuse it.
+    private static IEnumerable<(int Picks, List<string> Options)> WaysOf(Choice choice, Character character, Rulebook rules) =>
+        choice.Ways.Select(way => (
+            character.PicksAsked(choice, way),
+            rules.Options(way).Where(option => character.CanPick(choice, option)).Select(option => option.Name).ToList()));
 
     private static string[] Cells(Step step) =>
     [

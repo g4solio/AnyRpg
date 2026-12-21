@@ -900,6 +900,22 @@ public class ConsoleProgramTests
         two.Output.Lines().Should().Equal("The 2 character files have the same sheet as before.");
     }
 
+    // What a sheet prints the same is the same: a text that only ends another way, and options the rules list in another order.
+    [Test]
+    public void DiffComparesASheetAsItIsPrinted()
+    {
+        var folded = NewRules(("Block: You can stop a blow.", "Block: |\n    You can stop a blow.   \n"));
+        var text = Run("diff", _rules, folded, PartyWith(("odo.yml", Guard)));
+
+        var moved = NewRules(("name: Scout", "name: Nobody"), ("name: Smith", "name: Scout"), ("name: Nobody", "name: Smith"));
+        var options = Run("diff", _rules, moved, PartyWith(("odo.yml", Guard)));
+        var sheet = Run(moved, Path.Combine(_folder.FullName, "party", "odo.yml"));
+
+        text.Output.Lines().Should().Equal(["The character file has the same sheet as before."], "the sheet prints no line end after a text");
+        sheet.Output.Lines().Should().ContainInConsecutiveOrder(["    Smith", "    Scout", "    Rider"], "the rules list Smith first now");
+        options.Output.Lines().Should().Equal(["The character file has the same sheet as before."], "the choice offers what it did");
+    }
+
     [Test]
     public void DiffSaysWhichRulebookHasAMistake()
     {
