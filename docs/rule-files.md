@@ -1302,7 +1302,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A line with `add`, `at_most` or `times` on a value no layer starts: most likely a typo (see [Where a value starts](#where-a-value-starts)) | `Pack Mule changes 'Lod', which no layer starts.` |
 | `requires: { one_of: [] }`, a list of none | `Guild Pass requires one of an empty list.` |
 | Something in `requires` that is not `one_of`, in `{ }` | `unknown key 'any_of'; expected one of: one_of.` |
-| A second `one_of` in the list of `requires` | `Knight requires a second one_of: a list holds only one.` |
+| A second `one_of` in the list of `requires` | `Knight requires a second 'one_of': a list holds only one.` |
 | A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |
 | A layer that brings itself, directly or through the layers it brings | `Knight brings 'Squire', which leads back to Knight.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |

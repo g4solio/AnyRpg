@@ -295,7 +295,7 @@ internal class RuleFile : YamlFile
             return [];
 
         if (oneOf.Count > 1)
-            throw Problem(oneOf[1], $"{name} requires a second one_of: a list holds only one.");
+            throw Problem(oneOf[1], $"{name} requires a second '{Keywords.OneOf}': a list holds only one.");
 
         var list = Required(Mapping(oneOf[0], Keywords.OneOf), Keywords.OneOf);
         if (!Items(list).Any())

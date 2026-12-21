@@ -80,7 +80,7 @@ public class OneOfTests
             """);
 
         parsing.Should().Throw<RuleFileException>()
-            .WithMessage("rules, line 8: Guild Pass requires a second one_of: a list holds only one.");
+            .WithMessage("rules, line 8: Guild Pass requires a second 'one_of': a list holds only one.");
     }
 
     [Test]
