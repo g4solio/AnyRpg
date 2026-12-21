@@ -532,6 +532,7 @@ public class DocsTests
     private static readonly Dictionary<string, Func<Page, string>> Programs = new()
     {
         ["as most likely a typo"] = page => CSharpProgram(page.CSharp(after: "## Load the rules once"), page.CSharp(after: "as most likely a typo")),
+        ["can point at the line"] = page => CSharpProgram(page.CSharp(after: "## Load the rules once"), page.CSharp(after: "can point at the line")),
         ["## Answer choices"] = page => CSharpProgram(
             page.CSharp(after: "## Load the rules once"),
             """

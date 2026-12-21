@@ -345,7 +345,22 @@ Three kinds say more, and catching `MistakeException` catches them too:
 RuleFileException   UndefinedValueException   SheetDidNotSettleException
 ```
 
-A `RuleFileException` has no property for its file and its line: they are only in its `Message`, as above.
+A `RuleFileException` gives the parts of its `Message` apart: `FileName`, `Line` and `Problem`.
+So a program that shows the file can point at the line:
+
+```csharp
+try
+{
+    CharacterFile.Read("base: Bse", rules);
+}
+catch (RuleFileException mistake)
+{
+    Console.WriteLine(mistake.FileName);  // character
+    Console.WriteLine(mistake.Line);      // 1
+    Console.WriteLine(mistake.Problem);   // 'Bse' is no layer.
+}
+```
+
 Four members work the sheet out, so a mistake in the rules can show at any of them:
 `Sheet`, `OpenChoices`, `PicksAsked` and `Choose`. The tables call them the four of the sheet.
 

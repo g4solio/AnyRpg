@@ -18,6 +18,24 @@ public class RuleFileTests
             .WithMessage("rules, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.");
     }
 
+    // A program that points at the mistake, like an editor, does not have to cut the file and the line out of the message.
+    [Test]
+    public void MistakeGivesItsFileLineAndProblemApart()
+    {
+        var parsing = () => Rulebook.Parse("""
+            name: Dwarf
+            sheet:
+              Constitution: { ad: 2 }
+            """);
+
+        var mistake = parsing.Should().Throw<RuleFileException>().Which;
+
+        mistake.FileName.Should().Be("rules");
+        mistake.Line.Should().Be(3);
+        mistake.Problem.Should().Be("unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.");
+        mistake.Message.Should().Be($"rules, line 3: {mistake.Problem}");
+    }
+
     [Test]
     public void TwoOperationsOnOneLineAreRejected()
     {
