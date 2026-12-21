@@ -146,8 +146,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   it says its cost, weight and properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
   A melee weapon that can be thrown has a line for that, and a heavy weapon says it is too heavy for a Small creature.
   A finesse or monk weapon that uses Dexterity has a line with Strength, while Strength deals more damage, as in a rage.
-  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage,
-  and the lines of the bonus attack of a light melee weapon while another is held, thrown too if it can be, once however many copies are held.
+  A light melee weapon has the lines of the bonus attack while another is held, thrown too if it can be, with `once: true`: they show once however many copies are held.
+  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage.
   And `Unarmed Strike`, the unarmed strike of a character, which only the base rules bring.
   And `Improvised Weapon`, for anything else wielded, and `Silvered Weapon`, added next to the weapon that is silvered.
 - `equipment/adventuring-gear.yml`: the adventuring gear, with the spellcasting focuses, the component pouch and the spellbook: 94 layers in the group `Adventuring Gear`.

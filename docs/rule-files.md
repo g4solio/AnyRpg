@@ -54,6 +54,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [`if`](#conditions) | a line of `sheet`, a feature | When the line counts, or when the character has the feature. |
 | [`features`](#features) | a layer, a level, a part | What the character can do, in words. The words can hold formulas in `{ }`. |
 | [`text`](#a-feature-that-holds-only-at-times) | the long form of a feature | What the feature says. |
+| [`once`](#a-feature-listed-once) | the long form of a feature | The sheet lists the feature once, however many copies of its layer the character has. |
 | [`checks`](#checks) | a layer, a level, a part | What the rules ask of the character. |
 | [`levels`](#levels) | a layer | The layer is written level by level, like a class. |
 | [`counts`](#levels) | a layer with `levels` | The values every level adds 1 to. |
@@ -435,6 +436,39 @@ features:
 - `text` is a description like any other: its formulas in braces are not worked out while the feature is left out.
 - The long form always has a `text`. The `if` can be left out, and the feature then always holds.
 - No rule can read whether a feature is listed. When a number depends on the same thing, it says so with its own `if`.
+
+### A feature listed once
+
+A layer that [stacks](#having-the-same-layer-more-than-once) lists its features with each copy:
+a fighter with a dagger in each hand has a dagger line for each. But the two daggers make one bonus attack.
+`once: true`, in the long form, lists a feature once, however many copies of its layer the character has:
+
+```yaml
+name: Dagger
+stacks: true
+sheet:
+  LightWeapons: 1
+features:
+  Dagger: "{signed(DexterityMod + Proficiency)} to hit, 1d4{signed(DexterityMod)} piercing damage."
+  Dagger as a bonus attack:
+    text: "{signed(DexterityMod + Proficiency)} to hit, 1d4 piercing damage."
+    if: LightWeapons >= 2
+    once: true
+```
+
+```
+  the fighter          the sheet lists
+  one dagger      ==>  Dagger
+  two daggers     ==>  Dagger, Dagger as a bonus attack, Dagger
+```
+
+**Fine print**
+- `once` says how often the sheet lists the feature, and nothing more. It is no rule of the game, like once a turn or once a day:
+  say those in the `text`.
+- The feature is listed with the first copy of its layer, in the order of the stack.
+- Every copy still gives its lines of `sheet`: two daggers make `LightWeapons` 2.
+- `once` is `true` or `false`. Left out, it is `false`, and every copy lists the feature.
+- A layer on the character twice asks its [checks](#checks) once and shows its [facts](#facts-about-a-layer) once, with no keyword.
 
 ## Checks
 
@@ -1298,7 +1332,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A file that ends with `---`: take the last `---` away | `a file must not end with ---.` |
 | A list, or a single value, where `name: value` lines belong | `expected 'name: value' lines here.` |
 | Nothing, or only spaces, where a name or a value belongs | `expected a value here.` |
-| `stacks` that is not `true` or `false` | `expected true or false here.` |
+| `stacks` or `once` that is not `true` or `false` | `expected true or false here.` |
 | A level that is not a whole number from 1, or is written with a point, like `2.0` | `a level must be a whole number like 2, written without a point, starting from 1.` |
 | One level written twice, as `1` and as `01` | `level 1 is written twice.` |
 | A value that `counts` names twice | `Monk counts 'Level' twice.` |
@@ -1313,7 +1347,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | The same key twice in one place | `Duplicate key Strength` |
 | A text with a colon and a space in it, not in quotes: put the text in quotes | `While scanning a plain scalar value, found invalid mapping.` |
 | A text that starts with `{` and goes on after the `}`, not in quotes: put the text in quotes | `While parsing a block mapping, did not find expected key.` |
-| A text that is only a formula in braces, like `{Level}`, not in quotes: put it in quotes | Under `features`: `unknown key 'Level'; expected one of: text, if.` Under `about`: `expected a value here.` |
+| A text that is only a formula in braces, like `{Level}`, not in quotes: put it in quotes | Under `features`: `unknown key 'Level'; expected one of: text, if, once.` Under `about`: `expected a value here.` |
 | A `[` or `{` still open at a line indented no more than the name it is the value of, like `name: [Base` above `sheet:`: close it, or indent that line more | `a '[' or '{' above is still open here: close it, or indent this line more.` |
 | A text that starts with `!` and a tag the YAML reader cannot read, like `!<>`: put the text in quotes | `a '!' at the start of a text makes a YAML tag, and this one cannot be read: put the text in quotes.` |
 | A tab in the indentation: put spaces in its place | `While scanning a mapping, found invalid tab as indentation.` or `While scanning a plain scalar, found a tab character that violate indentation.` |

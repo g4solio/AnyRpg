@@ -237,12 +237,14 @@ public static class SheetEngine
 
     // Features are worked out last too, like the checks: on the settled numbers, changing none of them.
     // One whose condition does not hold is left out, and its description is not worked out.
+    // A layer that is on the character twice lists its features with each copy, but one that says once with the first copy only.
     // What a condition or a description reads that nothing defines goes to undefinedReads too.
     private static IReadOnlyList<Feature> Features(IReadOnlyList<Layer> layers, Sheet sheet, List<string> undefinedReads)
     {
         var features = new List<Feature>();
+        var once = new HashSet<Feature>();
 
-        foreach (var feature in layers.SelectMany(layer => layer.Features))
+        foreach (var feature in layers.SelectMany(layer => layer.Features).Where(feature => !feature.Once || once.Add(feature)))
         {
             var reader = new SheetReader(sheet);
 

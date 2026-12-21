@@ -6,6 +6,8 @@ namespace MyRpg.Core;
 /// with <see cref="Describe"/>, and the sheet lists the feature with its description worked out.
 /// A feature can hold only at times, like one that asks for no armor: the layer then says when
 /// with <see cref="Condition"/>, and the sheet lists the feature only while it holds.
+/// A layer on the character more than once lists its features with each copy. A feature can be one for all of them:
+/// the layer then says so with <see cref="Once"/>, and the sheet lists it once.
 /// </summary>
 public record Feature(string Name, string Description, string Source)
 {
@@ -14,4 +16,7 @@ public record Feature(string Name, string Description, string Source)
 
     /// <summary>Works the description out from the settled sheet. Without it the description stays as it is.</summary>
     public Func<SheetReader, string>? Describe { get; init; }
+
+    /// <summary>Whether the sheet lists the feature once, however many copies of its layer the character has.</summary>
+    public bool Once { get; init; }
 }

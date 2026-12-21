@@ -417,6 +417,7 @@ The statements come first and the record last: C# wants them in that order.
 - `ConstantRule(value, amount)` adds a fixed amount. It is how the numbers typed in reach the sheet.
 - A `Feature` takes a name, a description and its `Source`, the name of its layer: write it yourself.
   `Describe` works the description out from the settled sheet, and `Condition` says when the character has the feature.
+  `Once` lists it once however many copies of its layer the character has, as [`once`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#a-feature-listed-once) does.
 - A `Layer` holds what the keywords of a rule file say: `Requires`, `RequiresOneOf`, `Brings`, `AddsTo`, `Groups`, `Stacks`, `Choices`,
   `Features`, `Checks`, `About`, and `Parts` for its [[parts|Glossary]]. `Brings` holds layers, not names.
 - A layer made in C# is not in the rulebook, so a character file that names it does not load: `'Porter' is no layer.`
