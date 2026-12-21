@@ -70,8 +70,11 @@ checks:
 # What stops a monster or changes its speed does the same to the speeds it climbs, flies and swims at, those it has:
 # one that does not fly gets no FlySpeed of 0. A character's climbing speed follows its speed already: see base.yml.
 # The layers Exhaustion 2 and Exhaustion 5 are on every monster, whatever its ExhaustionLevel: their parts ask for the level too.
-# ponytail: spider climb raises the climbing speed to the speed that haste, slow or exhaustion has changed already,
-# and these parts change it once more: a hasted goblin under spider climb climbs 120 feet, where the rules give 60.
+# Spider climb raises the climbing speed to the speed that haste, slow or exhaustion has changed already,
+# so their parts leave ClimbSpeed alone while SpiderClimbing is there: a hasted goblin under spider climb climbs 60 feet.
+# ponytail: they leave a monster's own climbing speed alone too, where the rules change it before the spell raises it:
+# a slowed adult red dragon under spider climb climbs 40 feet, where the rules give 20.
+# A way for a raise to come after times would let these parts change ClimbSpeed first, and SpiderClimbing could go.
 with:
   Grappled:
     sheet:
@@ -105,17 +108,17 @@ with:
       SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
   Hasted:
     sheet:
-      ClimbSpeed: { times: 2, if: has(ClimbSpeed) }
+      ClimbSpeed: { times: 2, if: has(ClimbSpeed) and not has(SpiderClimbing) }
       FlySpeed: { times: 2, if: has(FlySpeed) }
       SwimSpeed: { times: 2, if: has(SwimSpeed) }
   Slowed:
     sheet:
-      ClimbSpeed: { times: 0.5, round: down, if: has(ClimbSpeed) }
+      ClimbSpeed: { times: 0.5, round: down, if: has(ClimbSpeed) and not has(SpiderClimbing) }
       FlySpeed: { times: 0.5, round: down, if: has(FlySpeed) }
       SwimSpeed: { times: 0.5, round: down, if: has(SwimSpeed) }
   Exhaustion 2:
     sheet:
-      ClimbSpeed: { times: 0.5, round: down, if: has(ClimbSpeed) and ExhaustionLevel >= 2 }
+      ClimbSpeed: { times: 0.5, round: down, if: has(ClimbSpeed) and not has(SpiderClimbing) and ExhaustionLevel >= 2 }
       FlySpeed: { times: 0.5, round: down, if: has(FlySpeed) and ExhaustionLevel >= 2 }
       SwimSpeed: { times: 0.5, round: down, if: has(SwimSpeed) and ExhaustionLevel >= 2 }
   Exhaustion 5:

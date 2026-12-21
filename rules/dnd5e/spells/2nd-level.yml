@@ -652,6 +652,8 @@ features:
 name: Under Spider Climb
 sheet:
   ClimbSpeed: { at_least: Speed }
+  # The parts of Monster for haste, slow and exhaustion read it, and leave ClimbSpeed alone: Speed has had them already.
+  SpiderClimbing: 1
 features:
   Under Spider Climb: Until the spell ends you climb as fast as you walk, also up walls and upside down along ceilings, and keep your hands free.
 ---
