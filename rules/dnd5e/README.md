@@ -72,7 +72,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
   The SRD names no DC for the saving throw against Draconic Presence: its text gives the sorcerer's spell save DC, a house ruling of this rulebook.
-- `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
+- `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and `Half Caster`, and adds half the paladin levels to `CasterLevel`.
   Its proficiencies are those of Paladin 1, which a paladin taken as a later class has too; only the first class adds heavy armor.
 - `classes/oath-of-devotion.yml`: the Paladin's sacred oath. It is in the group `Sacred Oath`, and its parts join with Paladin 3, 5, 7, 9, 13, 15, 17 and 20.
   Those of Paladin 3, 5, 9, 13 and 17 bring its oath spells, two of each spell level from 1st to 5th, which the paladin always has prepared.
@@ -103,9 +103,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/extra-attack.yml`: `Extra Attack`, which `Barbarian 5`, `Fighter 5`, `Monk 5`, `Paladin 5` and `Ranger 5` bring. A character of two of these classes has it once,
   and the attacks do not add up: the Fighter's 11th and 20th levels raise them to three and four.
 - `classes/lands-stride.yml`: `Land's Stride`, which `Ranger 8` and the Circle of the Land with `Druid 6` bring. A character who is both has it once.
+- `classes/half-caster.yml`: `Half Caster`, which `Paladin 2` and `Ranger 2` bring. Next to another class that casts, it adds half the paladin and ranger levels to `CasterLevel`
+  as the SRD does: their levels together, halved and rounded down. A paladin 3 who is a ranger 3 casts at level 3, where each class halved on its own would give 2.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
-  Where the SRD adds half the paladin and ranger levels, rounded down, this rulebook halves each of the two classes on its own:
-  a paladin 3 who is a ranger 3 casts at level 2, where the half of their 6 levels together would give 3.
 - `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
   `Eldritch Blast` adds the three invocations that need it to `Eldritch Invocation`.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
@@ -415,8 +415,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What a character casts with: `CasterLevel`, its levels in the classes that cast, and `SpellSlots1` to `SpellSlots9`,
   the slots of each spell level, which follow it. They belong to no class by name.
   The Bard, the Cleric, the Druid, the Sorcerer and the Wizard count every level in `CasterLevel`.
-  The Paladin and the Ranger add half of theirs from level 2: rounded up alone, which gives the table of the class,
-  and rounded down next to another class that casts. `CasterClasses` counts those classes, so that they can tell.
+  The Paladin and the Ranger add half of theirs from level 2: rounded up alone, which gives the table of the class.
+  Next to another class that casts, `Half Caster` adds half of `HalfCasterLevels` in their place, rounded down:
+  every paladin and ranger level, the first too. `CasterClasses` counts the classes that cast, so that they can tell.
   What follows the casting ability belongs to a class, since another class casts with another:
   the name of the class and `SpellSaveDC`, `SpellAttack`, `Cantrips`, and `SpellsPrepared` or `SpellsKnown`,
   like `WizardSpellSaveDC`, `ClericSpellsPrepared` and `BardSpellsKnown`. The Paladin and the Ranger have no cantrips.
@@ -516,6 +517,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
   A character with two classes or more needs the scores of each, as the rules say: a barbarian with Strength 12 who takes another class fails `Barbarian with another class needs Strength 13 (Barbarian 1)`.
   The sheet checks the scores as they are, where the rules ask for them only when the class is taken: a score lowered later, by the touch of a shadow or the Idiot of the deck of many things, fails the check too.
+- A paladin 1 who is a ranger 1, a wizard 1 and a cleric 1 casts at level 2, where the rules give 3: `Half Caster` comes only with `Paladin 2` or `Ranger 2`.
 - A monster follows a typed `ExhaustionLevel` only with the layer `Exhaustion` added: `Monster` does not bring it, as `Base` does.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.

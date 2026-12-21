@@ -29,7 +29,8 @@ choose:
 ---
 name: Ranger
 # A ranger casts from level 2, and only half its levels count for the spell slots: level 2 says how.
-counts: [Level, RangerLevel]
+# Its levels, the 1st too, count in HalfCasterLevels with those of the Paladin.
+counts: [Level, RangerLevel, HalfCasterLevels]
 levels:
   1:
     # The weapons, the light and medium armor and the shield, which the class gives also when it is taken later.
@@ -78,13 +79,15 @@ levels:
 
   2:
     requires: Ranger 1
-    brings: Spell Slots
+    # Half Caster, which the Paladin brings too, is in half-caster.yml.
+    brings: [Half Caster, Spell Slots]
     sheet:
       # The classes that cast with the slots of the table.
       CasterClasses: 1
       # Half the ranger levels count for the spell slots. A ranger alone rounds the half up,
-      # which gives the table of the Ranger; next to another class that casts, the rules round it down.
-      CasterLevel: if(CasterClasses <= 1, ceiling(RangerLevel / 2), floor(RangerLevel / 2))
+      # which gives the table of the Ranger; next to another class that casts, Half Caster rounds down
+      # the half of the paladin and ranger levels together.
+      CasterLevel: { add: ceiling(RangerLevel / 2), if: CasterClasses <= 1 }
       RangerSpellSaveDC: 8 + Proficiency + WisdomMod
       RangerSpellAttack: Proficiency + WisdomMod
       RangerSpellsKnown: { at_least: 2 }
