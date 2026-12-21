@@ -240,7 +240,7 @@ Put a character file in `rules/dnd5e`, and it is read as a rule file: no sheet i
 fighter.yml, line 6: this is a character file, not a rule file: keep it out of the rulebook folder.
 ```
 
-Keep characters out of the rulebook folder, like the sample in `characters/dnd5e`.
+Keep characters out of the rulebook folder, like the samples in `characters/dnd5e`.
 To start one of your own, copy `fighter.yml`, change the copy, and give its path to the command.
 [Making a character](https://github.com/g4solio/AnyRpg/blob/main/rules/dnd5e/README.md#making-a-character) in the D&D README lists what the rules offer.
 

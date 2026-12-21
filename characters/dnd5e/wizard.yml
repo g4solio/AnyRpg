@@ -1,0 +1,32 @@
+# A sample character for the D&D 5e rules: a High Elf Wizard of level 1, with a quarterstaff.
+# She travels with Borin of fighter.yml.
+# From the repository folder:
+#   dotnet run --project src/AnyRpg.Cli -- rules/dnd5e characters/dnd5e/wizard.yml
+# See docs/rule-files.md, "Character files".
+base: Base
+about:
+  Name: Ilwen
+values:
+  Strength: 8
+  Dexterity: 14
+  Constitution: 13
+  Intelligence: 16
+  Wisdom: 12
+  Charisma: 10
+layers:
+  - Wizard 1
+  - Elf
+  - Quarterstaff
+picks:
+  Base:
+    First Class: Wizard as first class
+  Wizard as first class:
+    Skills: [Arcana Proficiency, History Proficiency]
+  Wizard 1:
+    Cantrips: [Fire Bolt, Light, Mage Hand]
+    Spells: [Magic Missile, Shield Spell, Mage Armor, Sleep]
+  Elf:
+    Subrace: High Elf
+  High Elf:
+    Cantrip: Minor Illusion
+    Extra Language: Dwarvish Language
