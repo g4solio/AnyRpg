@@ -350,7 +350,7 @@ public class Character
         var waiting = apartFromParts.SelectMany(layer => layer.Parts).ToLookup(part => part.Key, part => part.Value);
 
         // A part brings no layer the character has apart from the parts. That layer keeps its place, its own parts
-        // and what waits for it wherever the part comes, so the order of the layers changes no number.
+        // and what waits for it, wherever the part comes.
         return LaidOut(layers, new Parts(waiting, Had: apartFromParts.Select(layer => layer.Name).ToHashSet()));
     }
 

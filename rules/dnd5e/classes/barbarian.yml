@@ -204,8 +204,9 @@ levels:
     requires: Barbarian 19
     sheet:
       RageUses: { at_least: unlimited }
-      Strength: { add: 4 }
-      Constitution: { add: 4 }
+      # The cap puts the 4 after the improvements of the levels before, which stop at 20: an add without a cap comes before them all.
+      Strength: { add: 4, up_to: StrengthMaximum }
+      Constitution: { add: 4, up_to: ConstitutionMaximum }
       # 4 more than the maximum would be without it: a manual read after level 20 adds its 2 on top.
       StrengthMaximum: { add: 4 }
       ConstitutionMaximum: { add: 4 }

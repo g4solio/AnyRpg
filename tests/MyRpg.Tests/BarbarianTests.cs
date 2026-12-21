@@ -136,7 +136,7 @@ public class BarbarianTests
         barbarian.Sheet["Constitution"].Should().Be(24, "20 + 4");
         barbarian.FailedChecks().Should().BeEmpty("the maximum of both is 24 now");
 
-        barbarian.Set("Strength", 21);
+        barbarian.Set("Strength", 25);
         barbarian.Set("Dexterity", 21);
         barbarian.FailedChecks().Should().Equal(
             ["Base: Strength is at most its maximum", "Base: Dexterity is at most its maximum"],
@@ -157,6 +157,27 @@ public class BarbarianTests
         barbarian.Sheet[$"{score}Maximum"].Should().Be(26);
         barbarian.FailedChecks().Should().BeEmpty();
         barbarian.DescriptionOf("Primal Champion").Should().NotContain("24", "the maximum is 26 now: the text says it adds 4");
+    }
+
+    // Primal Champion adds its 4 up to the maximum, after the improvements of the levels before it, which stop at 20.
+    // 16 and four points more, at Barbarian 4 and 8, make 20, and level 20 makes 24. A manual read after it adds 2.
+    [TestCase("Manual of Gainful Exercise", "Strength")]
+    [TestCase("Manual of Bodily Health", "Constitution")]
+    public void PrimalChampionAfterTheImprovements(string manual, string score)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var increase = rules.Layer($"{score} +1");
+        var barbarian = Barbarian(20);
+        barbarian.Set(score, 16);
+
+        barbarian.Choose(barbarian.ChoiceNamed("Ability Score Improvement", "Barbarian 4"), increase, increase);
+        barbarian.Choose(barbarian.ChoiceNamed("Ability Score Improvement", "Barbarian 8"), increase, increase);
+
+        barbarian.Sheet[score].Should().Be(24);
+
+        barbarian.With(rules, manual);
+        barbarian.Sheet[score].Should().Be(26);
+        barbarian.FailedChecks().Should().BeEmpty();
     }
 
     [Test]

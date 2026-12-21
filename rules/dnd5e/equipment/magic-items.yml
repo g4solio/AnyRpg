@@ -662,13 +662,15 @@ features:
 ---
 # A manual is a layer for good once the character has studied it: 48 hours within 6 days.
 # The book then has no magic for a century, but another copy has: it stacks.
+# Its 2 go up to the highest of the score, so that they come among the improvements in the order the character got them:
+# an add without a cap comes before them all, and the improvements stop at 20.
 name: Manual of Bodily Health
 stacks: true
 about:
   Type: Wondrous item
   Rarity: Very rare
 sheet:
-  Constitution: { add: 2 }
+  Constitution: { add: 2, up_to: ConstitutionMaximum }
   ConstitutionMaximum: { add: 2 }
 ---
 name: Manual of Gainful Exercise
@@ -677,7 +679,7 @@ about:
   Type: Wondrous item
   Rarity: Very rare
 sheet:
-  Strength: { add: 2 }
+  Strength: { add: 2, up_to: StrengthMaximum }
   StrengthMaximum: { add: 2 }
 ---
 name: Manual of Quickness of Action
@@ -686,7 +688,7 @@ about:
   Type: Wondrous item
   Rarity: Very rare
 sheet:
-  Dexterity: { add: 2 }
+  Dexterity: { add: 2, up_to: DexterityMaximum }
   DexterityMaximum: { add: 2 }
 ---
 # The armor picked reads WearingMithral: while it is 1, the armor neither slows a wearer who is not strong enough
@@ -918,7 +920,7 @@ about:
   Type: Wondrous item
   Rarity: Very rare
 sheet:
-  Intelligence: { add: 2 }
+  Intelligence: { add: 2, up_to: IntelligenceMaximum }
   IntelligenceMaximum: { add: 2 }
 ---
 name: Tome of Leadership and Influence
@@ -927,7 +929,7 @@ about:
   Type: Wondrous item
   Rarity: Very rare
 sheet:
-  Charisma: { add: 2 }
+  Charisma: { add: 2, up_to: CharismaMaximum }
   CharismaMaximum: { add: 2 }
 ---
 name: Tome of Understanding
@@ -936,7 +938,7 @@ about:
   Type: Wondrous item
   Rarity: Very rare
 sheet:
-  Wisdom: { add: 2 }
+  Wisdom: { add: 2, up_to: WisdomMaximum }
   WisdomMaximum: { add: 2 }
 ---
 name: Vorpal Sword

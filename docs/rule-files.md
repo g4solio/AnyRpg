@@ -113,7 +113,8 @@ The **sheet** is never stored. Every time something changes it is worked out aga
 - Each layer is followed by what comes with it: the layers it [brings](#layers-that-come-with-another),
   the layers picked for its choices, then the [parts](#parts-that-wait-for-another-layer) that wait for it,
   each followed in turn by what comes with it. So what the base layer asks for comes even before `Player`.
-- The order changes no number. It is the order in which the steps of a value, the features and the failed checks are listed.
+- The steps of a value, the features and the failed checks are listed in this order. The order changes a number in one case only:
+  two [adds with a cap](#adding-up-to-a-cap) on one value, where the second raises what the first left.
 
 ### Rules read each other
 
@@ -301,7 +302,7 @@ sheet:
 
 The operations are applied in the order of the table, whatever the order of the layers:
 first `add`, then `at_least`, then `at_most`, then `times`.
-An `add` with a [cap](#adding-up-to-a-cap) comes after every other `add`.
+An `add` with a [cap](#adding-up-to-a-cap) comes after every `add` without one.
 Every value starts from 0 before its first step, so a value that only `at_least` gives is never below 0.
 
 ```
@@ -334,17 +335,52 @@ sheet:
 ```
   Grit   3 --add 1 up to 5--> 4
   Grit   5 --add 1 up to 5--> 5     nothing past the cap
-  Grit   7 --add 1 up to 5--> 7     it never lowers a value
+  Grit   7 --add 1 up to 5--> 7     the cap never lowers a value
 ```
 
 `at_most: 5` would not do: it would also hold to 5 a Grit that another layer raises past it.
 
+Two adds with a cap on one value go in the order of the [stack](#the-sheet-is-worked-out-from-the-layers),
+and each raises what the one before it left. It is the one place where the order of the layers changes a number.
+A saint's medal adds 2 to Grit, up to 8:
+
+```yaml
+name: Saint's Medal
+sheet:
+  Grit: { add: 2, up_to: 8 }
+```
+
+A courier with Grit 4 who got the charm, then the medal, has Grit 7:
+
+<!-- printed by: myrpg charms courier.yml Grit, where charms holds a Base with Grit: 0, the Lucky Charm and the Saint's Medal above, and courier.yml is: base: Base, values: Grit: 4, layers: [Lucky Charm, Saint's Medal] -->
+```
+Grit 7
+  Base           add 0
+  Player         add 4
+  Lucky Charm    add 1 up to 5
+  Saint's Medal  add 2 up to 8
+```
+
+With the medal first, Grit is 6: the medal raises it past the charm's cap, and the charm adds nothing:
+
+<!-- printed by: myrpg charms courier.yml Grit, with layers: [Saint's Medal, Lucky Charm] in courier.yml -->
+```
+Grit 6
+  Base           add 0
+  Player         add 4
+  Saint's Medal  add 2 up to 8
+  Lucky Charm    add 1 up to 5
+```
+
 **Fine print**
 - An `add` with a cap comes after every `add` without one, whatever the order of the layers, and before `at_least` and `at_most`.
   So the charm adds nothing to a Grit of 4 that the hills raise to 5.
-- Two adds with a cap on one value go lowest cap first. With Grit 4, the charm and a medal with `{ add: 2, up_to: 8 }` make 5, then 7.
+- A layer names a value only once, so it gives a value one `add` with a cap at most, and a layer the character has twice
+  gives the same one with each copy. A layer made in C# can give more: they go in the order of its rules, and of the changes each rule gives.
+- A [character file](#character-files) lists the layers in the order the character got them, so the order comes back with it.
 - The cap is a formula, like the amount: `up_to: GritMaximum` follows the sheet.
-- An amount below 0 with a cap, like `{ add: -1, up_to: 5 }`, changes nothing, since a capped add never lowers a value.
+- An amount below 0 takes off, as it would without a cap: `{ add: -1, up_to: 5 }` makes a Grit of 3 a 2, and a Grit of 7 a 6.
+  The cap only stops a raise, so `up_to: unlimited` is the same as no cap.
 - `up_to` goes only with `add`.
 - The steps show the cap: `Lucky Charm  add 1 up to 5`. In C# it is `UpTo`, on the `Change` and on the `Step`.
 
@@ -684,7 +720,7 @@ name: Strength +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Strength: { add: 1 }
+  Strength: { add: 1, up_to: 20 }
 ```
 
 The choice needs no keyword for that. With six such layers, one per ability, a choice with `pick: 2` and `from: Ability Increase`
@@ -913,7 +949,7 @@ A pick can be given back, so the pick gives way:
   One the player added is not brought at all. Take the first layer off, and it comes with the next one.
 - A [part](#parts-that-wait-for-another-layer) brings such a layer only while the character has it no other way.
   When a layer that is no part brings it too, or the player added or picked it, it stays where that puts it,
-  wherever the part comes: the order of the layers changes no number.
+  wherever the part comes.
 - A choice cannot pick a layer that came with another: the player picks something else.
   When the layer that brings it comes later, the answer no longer fits and the choice is open again.
   The pick stays on the sheet until the player answers again, as for any answer that no longer fits:

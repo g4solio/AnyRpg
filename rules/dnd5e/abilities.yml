@@ -1,37 +1,38 @@
 # One point more in an ability score, as layers a choice can offer.
 # They stack, so a choice of two can take the same one twice: +2 to one ability, or +1 to two.
+# An ability score improvement raises no score past 20: a point past it adds nothing.
 name: Strength +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Strength: { add: 1 }
+  Strength: { add: 1, up_to: 20 }
 ---
 name: Dexterity +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Dexterity: { add: 1 }
+  Dexterity: { add: 1, up_to: 20 }
 ---
 name: Constitution +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Constitution: { add: 1 }
+  Constitution: { add: 1, up_to: 20 }
 ---
 name: Intelligence +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Intelligence: { add: 1 }
+  Intelligence: { add: 1, up_to: 20 }
 ---
 name: Wisdom +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Wisdom: { add: 1 }
+  Wisdom: { add: 1, up_to: 20 }
 ---
 name: Charisma +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Charisma: { add: 1 }
+  Charisma: { add: 1, up_to: 20 }

@@ -71,17 +71,20 @@ So the choice offers both, and `dwarf.yml` stays as it is:
 [Groups](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#groups) in the reference says more.
 Pick the new one: near the end of `characters/dnd5e/fighter.yml`, change `Subrace: Hill Dwarf` to `Subrace: Forge Dwarf`.
 Strength goes from 18 to 19, and the Hill Dwarf's +1 Wisdom and 4 hit points are gone.
-Add `Strength` at the end of the command: its last step is the subrace, named with the layer that asked for it:
+Add `Strength` at the end of the command: one of its steps is the subrace, named with the layer that asked for it:
 
 <!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Strength, with homebrew/forge-dwarf.yml and the Forge Dwarf picked -->
 ```
 Strength 19
   Base: Creature          add 0
   Player                  add 16
-  Fighter 4: Strength +1  add 1
-  Fighter 4: Strength +1  add 1
   Dwarf: Forge Dwarf      add 1
+  Fighter 4: Strength +1  add 1 up to 20
+  Fighter 4: Strength +1  add 1 up to 20
 ```
+
+The two `Strength +1` come last, though Fighter 4 came before the Dwarf: an ability score improvement raises a score up to 20,
+and an [`add` with a cap](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap) comes after every `add` without one.
 
 Without the line `groups`, the Dwarf does not offer it, and the character file is refused:
 
@@ -158,12 +161,13 @@ An item that goes past it raises the maximum as well, like the shipped belts of 
 ```yaml
 name: Gauntlets of the Forge
 sheet:
-  Strength: { add: 2 }
-  StrengthMaximum: { add: 2 }
+  Strength: { at_least: 21 }
+  StrengthMaximum: { at_least: 21 }
 ```
 
 Put them on: add `- Gauntlets of the Forge` at the end of `layers`. The fighter's Strength goes from 19 to 21,
-its maximum to 22, and no check fails. Delete the last line of `gauntlets.yml`, and the maximum is 20 again:
+its maximum to 21, and no check fails. Like the belts, they set the score: an `add: 2` would come before the two `Strength +1`,
+which would then stop at 20. Delete the last line of `gauntlets.yml`, and the maximum is 20 again:
 the sheet ends with `Strength is at most its maximum (Base)` under `Checks that fail`. Take the gauntlets off again.
 
 **Attunement.** A shipped item that needs it, like the Cloak of Protection, has two lines for it.

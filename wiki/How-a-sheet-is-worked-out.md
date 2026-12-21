@@ -45,7 +45,8 @@ The decisions become a stack of layers:
   Pack Mule         the layers the courier took, in the order it took them
 ```
 
-The order changes no number. It only sets the order in which the program lists steps, features and failed checks.
+The program lists steps, features and failed checks in this order.
+The order changes a number in one case only: two adds with a cap on one value, as section 4 shows.
 The exact order is in the reference's
 [The sheet is worked out from the layers](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#the-sheet-is-worked-out-from-the-layers).
 
@@ -89,7 +90,7 @@ whatever the order of the layers: first every `add`, then every `at_least`, then
 
 So the mule holds the courier to 2, even if a layer taken after the mule gave Pace +1.
 The program lists the steps of a value in this order too: by operation, and within one operation in the order of the stack.
-An `add` with a cap, like `{ add: 1, up_to: 5 }`, comes after every other `add`, the lowest cap first:
+An `add` with a cap, like `{ add: 1, up_to: 5 }`, comes after every `add` without one, and two of them go in the order of the stack:
 see [Adding up to a cap](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap).
 `times` multiplies: see [Multiplying a value](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#multiplying-a-value).
 
@@ -123,6 +124,47 @@ Each line under a value is a step: the layer, the operation, the amount, and the
 A picked layer is named with the layer that asked for it: `Base: Hill Folk`.
 In C#, `Sheet.Explain` gives the same steps, each with its `Source`, `Operation`, `Amount` and `Reads`:
 see [[Using the engine from code|Using-the-engine-from-code]].
+
+The order of the stack changes a number in one case: two adds with a cap on one value, as each raises what the one before it left.
+To see it, make a file `charms.yml` in `rules/couriers`, with a lucky charm and a saint's medal:
+
+```yaml
+name: Lucky Charm
+sheet:
+  Grit: { add: 1, up_to: 5 }
+---
+name: Saint's Medal
+sheet:
+  Grit: { add: 2, up_to: 8 }
+```
+
+In `courier.yml`, add `- Lucky Charm` and then `- Saint's Medal` under `- Pack Mule`.
+The charm raises Grit from 4 to 5, and the medal from 5 to 7:
+
+<!-- printed by: myrpg rules/couriers courier.yml Grit, with rules/couriers/charms.yml as above, and Lucky Charm, then Saint's Medal, under layers in courier.yml -->
+```
+Grit 7
+  Base             add 0
+  Base: Hill Folk  add 1
+  Player           add 3
+  Lucky Charm      add 1 up to 5
+  Saint's Medal    add 2 up to 8
+```
+
+Swap the two lines, so that the courier got the medal first. The medal raises Grit from 4 to 6, past the cap of the charm,
+and the charm adds nothing:
+
+<!-- printed by: myrpg rules/couriers courier.yml Grit, with the two charms swapped in courier.yml -->
+```
+Grit 6
+  Base             add 0
+  Base: Hill Folk  add 1
+  Player           add 3
+  Saint's Medal    add 2 up to 8
+  Lucky Charm      add 1 up to 5
+```
+
+Take the two lines out of `courier.yml` again, and delete `charms.yml`.
 
 ## 5. Checks stop nothing
 

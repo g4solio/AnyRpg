@@ -243,6 +243,36 @@ public class MagicItemTests
         character.FailedChecks().Should().BeEmpty();
     }
 
+    // Two improvements raise a score of 19 to 20 alone. A manual or a tome read after them adds its 2 on top:
+    // it goes up to the highest of the score, so it comes after them. A belt of giant strength sets the score of its giant.
+    [TestCase("Manual of Bodily Health", "Constitution", 22)]
+    [TestCase("Manual of Gainful Exercise", "Strength", 22)]
+    [TestCase("Manual of Quickness of Action", "Dexterity", 22)]
+    [TestCase("Tome of Clear Thought", "Intelligence", 22)]
+    [TestCase("Tome of Leadership and Influence", "Charisma", 22)]
+    [TestCase("Tome of Understanding", "Wisdom", 22)]
+    [TestCase("Belt of Hill Giant Strength", "Strength", 21)]
+    public void ItemAfterTwoImprovements(string item, string score, int raised)
+    {
+        var character = Plain().With(_rules, $"{score} +1").With(_rules, $"{score} +1").With(_rules, item);
+        character.Set(score, 19);
+
+        character.Sheet[score].Should().Be(raised);
+        character.FailedChecks().Should().BeEmpty();
+    }
+
+    // An improvement stops at 20 by its own words, also after a manual raised the highest Strength to 22:
+    // from 18, the manual makes 20, and Strength +1 adds nothing. The D&D README lists it with what is not modelled yet.
+    [Test]
+    public void ImprovementAfterAManualStopsAt20()
+    {
+        var character = Plain().With(_rules, "Manual of Gainful Exercise").With(_rules, "Strength +1");
+        character.Set("Strength", 18);
+
+        character.Sheet["Strength"].Should().Be(20);
+        character.Sheet["StrengthMaximum"].Should().Be(22);
+    }
+
     // The Star of the deck raises a score the player picks by 2, past 20 but not past 24, and the highest it can go with it.
     [TestCase(19, 21, 22)]
     [TestCase(20, 22, 22)]
@@ -479,6 +509,35 @@ public class MagicItemTests
 
         barbarian.Sheet["Strength"].Should().Be(24);
         barbarian.FailedChecks().Should().BeEmpty();
+    }
+
+    // The stone and the Star raise a score in the order the character got them. After the Star, the stone adds nothing past 20.
+    [TestCase("Deck of Many Things Star", "Ioun Stone of Strength", 21)]
+    [TestCase("Ioun Stone of Strength", "Deck of Many Things Star", 22)]
+    public void IounStoneAndStarOnOneScore(string first, string second, int strength)
+    {
+        var character = Plain().With(_rules, first).With(_rules, second);
+        character.Set("Strength", 19);
+
+        character.Choose(character.ChoiceNamed("Score"), _rules.Layer("Star on Strength"));
+
+        character.Sheet["Strength"].Should().Be(strength);
+        character.FailedChecks().Should().BeEmpty();
+    }
+
+    // The Star and the improvements raise a score in the order the character got them. From 18, two improvements make 20, and the Star 22.
+    // Drawn first, the Star makes 20, and the improvements add nothing past 20.
+    [TestCase("Strength +1", "Strength +1", "Deck of Many Things Star", 22)]
+    [TestCase("Deck of Many Things Star", "Strength +1", "Strength +1", 20)]
+    public void StarAndImprovementsOnOneScore(string first, string second, string third, int strength)
+    {
+        var character = Plain().With(_rules, first).With(_rules, second).With(_rules, third);
+        character.Set("Strength", 18);
+
+        character.Choose(character.ChoiceNamed("Score"), _rules.Layer("Star on Strength"));
+
+        character.Sheet["Strength"].Should().Be(strength);
+        character.FailedChecks().Should().BeEmpty();
     }
 
     // The boots double the walking speed while their heels are clicked: then the player adds Boots of Speed Clicked.
