@@ -16,15 +16,22 @@ namespace AnyRpg.Cli;
 /// <code>
 /// anyrpg check rules/dnd5e characters/dnd5e
 /// </code>
+/// With <c>diff</c> first, it says what a change to the rules does to the sheets: it takes the rulebook as it was,
+/// the rulebook as it is now, and the characters to read with both:
+/// <code>
+/// anyrpg diff old-rules rules/dnd5e characters/dnd5e
+/// </code>
 /// </summary>
 public static class Program
 {
-    // ponytail: the word is taken before the paths are, so a rulebook folder named check is written ./check.
+    // ponytail: a word is taken before the paths are, so a rulebook folder named check or diff is written ./check or ./diff.
     private const string Checking = "check";
+    private const string Comparing = "diff";
 
     private static readonly string Usage = string.Join(Environment.NewLine,
         "Usage: anyrpg <rulebook folder> <character file> [value ...]",
-        "       anyrpg check <rulebook folder> [character file or folder ...]");
+        "       anyrpg check <rulebook folder> [character file or folder ...]",
+        "       anyrpg diff <old rulebook folder> <new rulebook folder> <character file or folder ...>");
 
     // A YAML file is named either way.
     private static readonly string[] CharacterFileEndings = [".yml", ".yaml"];
@@ -39,7 +46,12 @@ public static class Program
     {
         try
         {
-            return args is [Checking, .. var paths] ? Check(paths, output, errors) : PrintSheet(args, output, errors);
+            return args switch
+            {
+                [Checking, .. var paths] => Check(paths, output, errors),
+                [Comparing, .. var paths] => Diff(paths, output, errors),
+                _ => PrintSheet(args, output, errors),
+            };
         }
         // A mistake in what a person wrote, and a folder or a file that cannot be opened, are answered
         // with their message. Anything else is a fault of this program, and keeps its stack trace.
@@ -92,13 +104,8 @@ public static class Program
             return 1;
         }
 
-        // As for a sheet: a name Windows keeps for a device is looked for before anything is read, and is no file and no folder.
-        var missing = paths.Skip(1).FirstOrDefault(path => !File.Exists(path) && !Directory.Exists(path));
-        if (missing != null)
-        {
-            errors.WriteLine($"There is no file or folder '{Path.GetFullPath(missing)}'.");
+        if (!AreThere(paths.Skip(1), errors))
             return 1;
-        }
 
         // A mistake in the rules ends the check: no character can be read without them.
         var rules = Rulebook.Load(paths[0]);
@@ -108,7 +115,7 @@ public static class Program
         // Each character file is read on its own, so each one says its first mistake.
         foreach (var (file, name) in files)
         {
-            if (MistakeIn(file, name, rules) is not { } mistake)
+            if (Read(() => File.ReadAllText(file), name, rules, character => SheetOf(character, rules)).Mistake is not { } mistake)
                 continue;
 
             errors.WriteLine(mistake);
@@ -127,6 +134,103 @@ public static class Program
         return 0;
     }
 
+    // Reads each character file with the old rules and with the new, and prints what its sheet says differently,
+    // under the titles of the sheet. A file with a mistake says it, as the check does, and is not compared.
+    private static int Diff(string[] paths, TextWriter output, TextWriter errors)
+    {
+        if (paths.Length < 3 || paths.Any(string.IsNullOrWhiteSpace) || paths.Take(2).Any(File.Exists))
+        {
+            errors.WriteLine(Usage);
+            return 1;
+        }
+
+        if (!AreThere(paths.Skip(2), errors))
+            return 1;
+
+        var old = Rules(paths[0], "old");
+        var now = Rules(paths[1], "new");
+        var files = paths.Skip(2).SelectMany(CharacterFiles).ToList();
+
+        // A folder with no character in it is most likely the wrong folder.
+        if (files.Count == 0)
+        {
+            errors.WriteLine("There is no character file to compare.");
+            return 1;
+        }
+
+        var changed = new List<Section>();
+        var mistakes = 0;
+
+        foreach (var (file, name) in files)
+        {
+            // The file is read once, and its text with both rulebooks: the two sheets are of one character,
+            // whoever saves the file meanwhile. A file that cannot be opened says so once, as the same mistake.
+            var text = new Lazy<string>(() => File.ReadAllText(file));
+            var was = Read(() => text.Value, name, old, character => Said(character, old));
+            var @is = Read(() => text.Value, name, now, character => Said(character, now));
+
+            if (was.Read == null || @is.Read == null)
+            {
+                // A mistake the file has with both rulebooks is its own, and is said once.
+                // One it has with a single rulebook says which: with the new one, the change made it.
+                if (was.Mistake == @is.Mistake)
+                    errors.WriteLine(was.Mistake);
+                else
+                    foreach (var (mistake, age) in new[] { (was.Mistake, "old"), (@is.Mistake, "new") })
+                        if (mistake != null)
+                            errors.WriteLine($"With the {age} rules: {mistake}");
+
+                mistakes++;
+                continue;
+            }
+
+            var lines = was.Read.Zip(@is.Read, Changes).SelectMany(part => part).ToList();
+            if (lines.Count > 0)
+                changed.Add(new(name, lines));
+        }
+
+        if (changed.Count > 0)
+            Print(output, changed);
+
+        // The files with nothing to say are counted, so the reader knows they were read.
+        var same = files.Count - mistakes - changed.Count;
+        if (same > 0)
+        {
+            if (changed.Count > 0)
+                output.WriteLine();
+
+            var other = same < files.Count ? "other " : "";
+            output.WriteLine(same == 1
+                ? $"The {other}character file has the same sheet as before."
+                : $"The {other}{same} character files have the same sheet as before.");
+        }
+
+        return mistakes > 0 ? 1 : 0;
+    }
+
+    // The two rulebooks of a diff have rule files of the same names, so a mistake in one says which it is in.
+    private static Rulebook Rules(string folder, string age)
+    {
+        try
+        {
+            return Rulebook.Load(folder);
+        }
+        catch (MistakeException problem)
+        {
+            throw new MistakeException($"In the {age} rules: {problem.Message}", problem);
+        }
+    }
+
+    // As for a sheet: a name Windows keeps for a device is looked for before anything is read, and is no file and no folder.
+    private static bool AreThere(IEnumerable<string> characters, TextWriter errors)
+    {
+        if (characters.FirstOrDefault(path => !File.Exists(path) && !Directory.Exists(path)) is not { } missing)
+            return true;
+
+        errors.WriteLine($"There is no file or folder '{Path.GetFullPath(missing)}'.");
+        return false;
+    }
+
     // The character files of a path, each with the name a mistake gives it. A file is named without its folder,
     // as its sheet names it. A folder stands for its .yml and .yaml files and those of its subfolders, each named
     // by its path from the folder with a / between folders, as a rule file is, and read in the order of those names:
@@ -139,43 +243,106 @@ public static class Program
                 .Select(file => (file, Name: Path.GetRelativePath(path, file).Replace(Path.DirectorySeparatorChar, '/')))
                 .OrderBy(file => file.Name, StringComparer.Ordinal);
 
-    // The first mistake of a character file, as the check prints it, or null when it has none.
-    private static string? MistakeIn(string file, string name, Rulebook rules)
+    // What is read of the text of a character file, or the first mistake of the file as the check prints it.
+    // The text is asked for here, so a file that cannot be opened is answered like a mistake.
+    private static (T? Read, string? Mistake) Read<T>(Func<string> text, string name, Rulebook rules, Func<Character, T> read)
+        where T : class
     {
         Character character;
         try
         {
-            character = CharacterFile.Load(file, rules);
+            character = CharacterFile.Read(text(), rules);
         }
         // Reading a character file works out no formula, so a mistake found here is in the file itself:
         // it is written again with the name the check gives the file.
         catch (MistakeException problem)
         {
-            return problem is RuleFileException written
+            return (null, problem is RuleFileException written
                 ? $"{name}, line {written.Line}: {written.Problem}"
-                : $"{name}: {problem.Message}";
+                : $"{name}: {problem.Message}");
         }
         // A file that cannot be opened says so with its path whole, and the check goes on with the others.
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
-            return problem.Message;
+            return (null, problem.Message);
         }
 
         try
         {
-            SheetOf(character, rules);
-            return null;
+            return (read(character), null);
         }
         // A mistake found when the sheet is worked out names no file, or the rule file of a formula,
         // whatever the character file is called: the character file goes before it.
         catch (MistakeException problem)
         {
-            return $"{name}: {problem.Message}";
+            return (null, $"{name}: {problem.Message}");
         }
     }
 
     /// <summary>A title, and the lines printed under it.</summary>
     private record Section(string Title, IReadOnlyList<string> Lines);
+
+    /// <summary>
+    /// What a sheet says under one of its titles: names, each with its text. A number is short, so a change prints it.
+    /// A text can run for lines, so a change says only that it changed.
+    /// </summary>
+    private record Part(string Title, bool Short, IReadOnlyList<(string Name, string Text)> Says);
+
+    // The sheet as a diff compares it, under the titles it is printed with. A fact is named by its layer.
+    // A text is compared as it is printed, and a choice by what its ways still ask, so options that come and go show.
+    private static List<Part> Said(Character character, Rulebook rules)
+    {
+        var sheet = character.Sheet;
+
+        return
+        [
+            new("Values", true, [.. sheet.Values.Select(value => (value, Text(sheet[value])))]),
+            new("Features", false,
+            [
+                .. sheet.Features.Select(feature => ($"{feature.Name} ({feature.Source})", Printed(feature.Description))),
+                .. sheet.About.SelectMany(layer => layer.Value.Select(fact => ($"{layer.Key}, {fact.Key}", Printed(fact.Value)))),
+            ]),
+            new("Still to choose", false,
+            [
+                .. character.OpenChoices.Select(choice => ($"{choice.Name}, for {choice.AskedBy}", Asked(choice, character, rules))),
+            ]),
+            new("Checks that fail", false, [.. sheet.FailedChecks.Select(check => ($"{check.Name} ({check.Source})", ""))]),
+        ];
+    }
+
+    // A text as the sheet prints it: its lines end one way, and neither the text nor a line of it ends with spaces.
+    private static string Printed(string text) => string.Join("\n", LinesOf(text).Select(line => line.TrimEnd()));
+
+    // What a choice still asks, whatever the order the rules list its ways and their options in.
+    // The picks of an answer that no longer fits are left out: they are of the character file, the same with both rulebooks.
+    private static string Asked(Choice choice, Character character, Rulebook rules) =>
+        string.Join("\n\n", WaysOf(choice, character, rules)
+            .Select(way => string.Join("\n", way.Options.Order(StringComparer.Ordinal).Prepend($"pick {way.Picks} of")))
+            .Order(StringComparer.Ordinal));
+
+    // What a part says differently, under its title, or nothing: the names of the new sheet in its order,
+    // then those only the old sheet has. A name said more than once, like the feature of a layer the character
+    // has twice, is compared with all it says.
+    // ponytail: the order is not compared. A rulebook that only moves a value changes no sheet here.
+    private static string[] Changes(Part old, Part now)
+    {
+        var was = old.Says.ToLookup(said => said.Name, said => said.Text);
+        var @is = now.Says.ToLookup(said => said.Name, said => said.Text);
+
+        var lines = Columns(now.Says.Select(said => said.Name).Union(old.Says.Select(said => said.Name))
+            .Where(name => !was[name].SequenceEqual(@is[name]))
+            .Select(name => new[] { name, Change(was[name].ToArray(), @is[name].ToArray(), now.Short) }));
+
+        return lines.Count == 0 ? [] : Under(now.Title, lines);
+    }
+
+    // "new, 10", "gone, was 2" and "18, was 16" for a number. "new", "gone" and "changed" for a text.
+    private static string Change(string[] old, string[] now, bool shown) => (old, now) switch
+    {
+        ([], _) => shown ? $"new, {now[0]}" : "new",
+        (_, []) => shown ? $"gone, was {old[0]}" : "gone",
+        _ => shown ? $"{now[0]}, was {old[0]}" : "changed",
+    };
 
     private static List<Section> SheetOf(Character character, Rulebook rules)
     {
@@ -231,20 +398,25 @@ public static class Program
     private static string[] LinesOf(string text) => text.ReplaceLineEndings("\n").TrimEnd().Split('\n');
 
     // The picks of an answer that no longer fits are still on the sheet, so the first line says them.
-    // Each way lists its options, and a way after the first starts with "or".
-    // A layer the character has already is left out, as Choose would refuse it, and a way with none left says so.
+    // Each way lists its options, and a way after the first starts with "or". A way with none left says so.
     private static IEnumerable<string> Lines(Choice choice, Character character, Rulebook rules)
     {
         var picked = character.Picks(choice).Select(pick => pick.Name).ToList();
         var now = picked.Count == 0 ? "" : $" (now: {string.Join(", ", picked)})";
         var first = $"{choice.Name}, for {choice.AskedBy}{now}:";
 
-        return choice.Ways.SelectMany((way, index) => rules.Options(way)
-            .Where(option => character.CanPick(choice, option))
-            .Select(option => $"  {option.Name}")
+        return WaysOf(choice, character, rules).SelectMany((way, index) => way.Options
+            .Select(option => $"  {option}")
             .DefaultIfEmpty("  (none left)")
-            .Prepend($"{(index == 0 ? first : "or")} pick {character.PicksAsked(choice, way)} of"));
+            .Prepend($"{(index == 0 ? first : "or")} pick {way.Picks} of"));
     }
+
+    // What each way of a choice still asks: how many picks, and of which options, in the order of the rules.
+    // A layer the character has already is left out, as Choose would refuse it.
+    private static IEnumerable<(int Picks, List<string> Options)> WaysOf(Choice choice, Character character, Rulebook rules) =>
+        choice.Ways.Select(way => (
+            character.PicksAsked(choice, way),
+            rules.Options(way).Where(option => character.CanPick(choice, option)).Select(option => option.Name).ToList()));
 
     private static string[] Cells(Step step) =>
     [
