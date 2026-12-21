@@ -1353,9 +1353,10 @@ When a sheet is worked out:
 | A rule gives a cap that is not a number | `Cracked Charm (Grit: add 1 up_to Sqrt(-1)) gives 'Grit' a cap that is not a number.` |
 | Two lines round one value apart, one `up` and one `down` | `Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way.` |
 | The sheet does not stop changing (see [Rules read each other](#rules-read-each-other)) | `The sheet did not settle after 20 passes. Still changing: Wits, Charm. A rule probably adds back a value it reads.` |
+| A formula that puts a yes or no where a number belongs, like `Level + (Level > 2)` | `base.yml, line 12: 'Level + (Level > 2)' cannot be worked out: a yes or no stands where a number belongs.` |
 | A formula that can be read but not worked out, like one that puts a text where a number belongs | `base.yml, line 12: 'Level + 'one'' cannot be worked out: The input string 'one' was not in a correct format.` |
 
-The last one names the file and the line of the formula, and ends with what the formula library says.
+The last two name the file and the line of the formula. The last one ends with what the formula library says.
 A formula of a check, of a `pick` and of a description is reported the same way.
 
 When the choices of a character are looked at:

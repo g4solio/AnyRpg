@@ -119,7 +119,7 @@ public class Formula
         }
     }
 
-    // A formula can be read and still fail once it has a sheet: a text where a number belongs.
+    // A formula can be read and still fail once it has a sheet: a text, or a yes or no, where a number belongs.
     // Only the formula library runs in here, so whatever it throws is a mistake in the formula.
     // An endless amount comes only from unlimited, or from a value that is unlimited: 100 / Level at level 0 is a mistake,
     // and so is signed(100 / Level).
@@ -154,6 +154,14 @@ public class Formula
                     $"'{_text}' gives an infinite amount: an endless one is written {Keywords.Unlimited}.");
 
             return read(result, CultureInfo.InvariantCulture);
+        }
+        // When the library refuses a yes or no where a number belongs, it names the kinds of .NET it was given:
+        // "True + 1: Boolean, Int64".
+        // For a text, its words name the text, so they stay.
+        catch (InvalidOperationException problem)
+        {
+            throw new RuleFileException(_file, _line,
+                $"'{_text}' cannot be worked out: a yes or no stands where a number belongs.", problem);
         }
         catch (Exception problem) when (problem is not RuleFileException)
         {

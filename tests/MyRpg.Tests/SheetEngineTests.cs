@@ -470,6 +470,26 @@ public class SheetEngineTests
         character.Invoking(c => c.Sheet).Should().Throw<RuleFileException>().WithMessage(problem);
     }
 
+    // For a yes or no the formula library names the kinds of .NET it was given: "True + 1: Boolean, Int64".
+    [TestCase("true + 1", "a yes or no stands where a number belongs.")]
+    [TestCase("Level * (Level > 2)", "a yes or no stands where a number belongs.")]
+    [TestCase("-(Level > 2)", "a yes or no stands where a number belongs.")]
+    [TestCase("Level + 'one'", "*'one'*", Description = "a text keeps the library's words, which name it")]
+    public void YesOrNoWhereANumberBelongsIsSaidInPlainWords(string formula, string ending)
+    {
+        var rules = Rulebook.Parse($"""
+            name: Base
+            sheet:
+              Level: 4
+              Luck: {formula}
+            """);
+        var character = new Character(rules.Layer("Base"));
+
+        character.Invoking(c => c.Sheet)
+            .Should().Throw<RuleFileException>()
+            .WithMessage($"rules, line 4: '{formula}' cannot be worked out: {ending}");
+    }
+
     [Test]
     public void CheckThatCannotBeWorkedOutIsReportedWithItsLine()
     {
