@@ -602,16 +602,53 @@ public class MonsterTests
         SpeedsOf(dragon).Should().Equal(speeds);
     }
 
-    // Spider climb raises the climbing speed to the speed haste has doubled, and haste doubles it once more:
-    // the goblin climbs 120 feet, where the rules give 60. The D&D README lists it with what is not modelled yet.
+    // Spider climb raises the climbing speed to the speed that haste or slow has changed already, and they leave it there:
+    // the monster climbs as fast as it walks.
+    [TestCase("Goblin", "Hasted", "Speed 60", "ClimbSpeed 60")]
+    [TestCase("Goblin", "Slowed", "Speed 15", "ClimbSpeed 15")]
+    [TestCase("Adult Red Dragon", "Hasted", "Speed 80", "ClimbSpeed 80", "FlySpeed 160")]
+    public void UnderSpiderClimbAMonsterClimbsAsFastAsItWalks(string monster, string layer, params string[] speeds)
+    {
+        var creature = new Character(_rules.Layer("Monster")).With(_rules, monster).With(_rules, "Under Spider Climb");
+
+        creature.Add(_rules.Layer(layer));
+
+        SpeedsOf(creature).Should().Equal(speeds);
+    }
+
+    // Exhausted to level 2, the goblin walks 15 feet, and climbs as much under spider climb.
     [Test]
-    public void HastedGoblinUnderSpiderClimbClimbs120Feet()
+    public void ExhaustedGoblinUnderSpiderClimbClimbs15Feet()
     {
         var goblin = new Character(_rules.Layer("Monster")).With(_rules, "Goblin").With(_rules, "Under Spider Climb");
 
-        goblin.Add(_rules.Layer("Hasted"));
+        goblin.Set("ExhaustionLevel", 2);
 
-        SpeedsOf(goblin).Should().Equal("Speed 60", "ClimbSpeed 120");
+        SpeedsOf(goblin).Should().Equal("Speed 15", "ClimbSpeed 15");
+    }
+
+    // Slow leaves the dragon's own climbing speed alone too, where the rules halve it before spider climb raises it:
+    // the dragon climbs 40 feet, where the rules give 20. The D&D README lists it with what is not modelled yet.
+    [Test]
+    public void SlowedDragonUnderSpiderClimbClimbs40Feet()
+    {
+        var dragon = new Character(_rules.Layer("Monster")).With(_rules, "Adult Red Dragon").With(_rules, "Under Spider Climb");
+
+        dragon.Add(_rules.Layer("Slowed"));
+
+        SpeedsOf(dragon).Should().Equal("Speed 20", "ClimbSpeed 40", "FlySpeed 40");
+    }
+
+    // Only a monster under spider climb has SpiderClimbing, which the parts of Monster read.
+    [Test]
+    public void OnlySpiderClimbGivesSpiderClimbing()
+    {
+        var goblin = new Character(_rules.Layer("Monster")).With(_rules, "Goblin");
+        goblin.Sheet.Defines("SpiderClimbing").Should().BeFalse();
+
+        goblin.Add(_rules.Layer("Under Spider Climb"));
+
+        goblin.Sheet["SpiderClimbing"].Should().Be(1);
     }
 
     // A monster that changes form has one form at a time, and a form needs its monster.
