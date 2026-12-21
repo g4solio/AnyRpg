@@ -62,7 +62,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
 | [`stacks`](#having-the-same-layer-more-than-once) | a layer | A character can have the layer more than once: added again, or picked more than once. |
 | [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one. |
-| [`one_of`](#one-of-a-list) | `requires` | A list of layers, any one of which will do. |
+| [`one_of`](#one-of-a-list) | `requires`, alone or in its list | A list of layers, any one of which will do. |
 | [`brings`](#layers-that-come-with-another) | a layer, a level, a part | The layers that come with this one. |
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
 | [`adds_to`](#a-group-a-layer-adds-to) | a layer, a level, a part | What the layer adds to a group, for the character that has it. |
@@ -122,7 +122,9 @@ Each rule reads the sheet of the pass before, so it can read any value, wherever
 
 - The first pass reads every value as 0, so a formula can divide by 0 there, or fail in another way.
   That is no mistake: a rule is judged on the finished sheet only.
-- A value must not be added to itself, directly or through other values, like `Stamina: { add: Stamina }`: the sheet would never stop changing.
+- A value must not be added to itself. A line whose amount or cap reads the value it changes, like `Stamina: { add: Stamina }`,
+  is refused when the rules are read. Its `if` may read the value.
+  A loop through other values is not caught: with `Wits: { add: Charm }` and `Charm: { add: Wits }` the sheet would never stop changing.
 - In each pass a change reaches one more value along a chain: Grit is 4 after the first pass, and Stamina reads that 4 in the second.
   So a chain settles in as many passes as it has values. The engine gives up on a sheet still changing
   after one pass more than it has values, at least 20 passes and at most 1000, and names the values still changing.
@@ -229,6 +231,28 @@ With StrengthMod 3 and Proficiency 2 the sheet shows `+5 to hit, 1d8+3 slashing 
 `signed` gives a text, not a number, so it goes only in a [description](#features):
 in a line of `sheet`, an `if`, a check or a pick it is refused when the rules are read.
 
+### Whether the sheet has a value
+
+`has(name)` is true when the sheet has the value of that name, and false when it has not.
+A hasted creature moves twice as fast, and flies twice as fast if it flies:
+
+```yaml
+name: Hasted
+sheet:
+  Speed: { times: 2 }
+  FlySpeed: { times: 2, if: has(FlySpeed) }
+```
+
+A creature without a `FlySpeed` gets no line for it. Without the `if`, the `times` line would give it a `FlySpeed` of 0.
+
+**Fine print**
+- Asking about a value that is not there is no mistake, where reading it would be.
+  A value is there when a layer of the character gives it: one that only lines whose `if` is false give is not.
+- When the value is there, the steps list it among the values the line reads.
+- `has` takes one name, as a formula reads it: `has(FlySpeed)`, or `has([Fly Speed])`. Anything else, like `has(Speed + 1)`, is refused when the rules are read.
+- A name that no layer of the rules gives is refused when the rules are read, as in any formula: `has(FlySped)`.
+- `has` goes in any formula: an amount, an `if`, a check, a `pick`, a description.
+
 ### An unlimited amount
 
 The word `unlimited` is an endless amount, larger than any number. A courier with a royal pass changes horses as often as they like:
@@ -251,7 +275,6 @@ shows `Changes of horse a day: unlimited.` A value that reads it is unlimited to
 - An amount, a cap or a value that is no number is a mistake: a line like `Odds: unlimited - unlimited`,
   or two lines that add `unlimited` and `-unlimited` to one value.
   Elsewhere it is not caught: a description shows `NaN`, and a check or an `if` finds it neither below, equal to nor above any number.
-- `unlimited` is a word of the formulas: do not name a value `unlimited`, as a formula reads the word, never the value.
 - In C# an unlimited amount is `double.PositiveInfinity`.
 
 ## Operations
@@ -797,8 +820,9 @@ Checks that fail
 
 **Fine print**
 - The names are names of layers, as for `requires`, and the list counts each one however it is on the character.
-- `requires` holds a list it needs all of, or `one_of`, not both. A layer that needs a squire and one of two oaths
-  is not written yet.
+- The list of `requires` can hold one `one_of`, next to the layers it needs all of. A knight needs a squire, and one of two oaths:
+  `requires: [Squire, { one_of: [Iron Oath, Silver Oath] }]`. Without either, the sheet lists both:
+  `Requires Squire (Knight)` and `Requires Iron Oath or Silver Oath (Knight)`. A second `one_of` in the list is an error when the rules are read.
 - An empty list is an error when the rules are read: nothing could meet it.
 - In C# the list is `RequiresOneOf`, on the `Layer`.
 
@@ -1266,15 +1290,19 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
 | A formula outside a description that calls `signed` | `'signed(StrengthMod)' calls 'signed', which writes a text: it goes only in a description.` |
+| A formula that gives [`has`](#whether-the-sheet-has-a-value) anything but the name of one value | `'has(Speed + 1)' calls 'has', which takes the name of one value and nothing else.` |
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
+| A line whose amount or `up_to` reads the value it changes (see [Rules read each other](#rules-read-each-other)) | `'-floor(Speed / 2)' reads 'Speed', the value its line changes.` |
 | Two layers with one name | `two layers are named 'Monk 1'; the other is at base.yml, line 3.` |
 | A layer named like a part of another | `two layers are named 'Oath with Knight'; the other is at oath.yml, line 1.` |
 | A layer named `Player` | `'Player' is the name of what the player types in, so no layer can have it.` |
+| A value named `unlimited`, in `sheet` or in `counts`: a formula would read the word, never the value | `'unlimited' is the word for an endless amount, so no value can have it.` |
 | A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
 | A layer that requires no layer, or a group | `Knight requires 'Squier', which is no layer.` |
 | A line with `add`, `at_most` or `times` on a value no layer starts: most likely a typo (see [Where a value starts](#where-a-value-starts)) | `Pack Mule changes 'Lod', which no layer starts.` |
 | `requires: { one_of: [] }`, a list of none | `Guild Pass requires one of an empty list.` |
 | Something in `requires` that is not `one_of`, in `{ }` | `unknown key 'any_of'; expected one of: one_of.` |
+| A second `one_of` in the list of `requires` | `Knight requires a second 'one_of': a list holds only one.` |
 | A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |
 | A layer that brings itself, directly or through the layers it brings | `Knight brings 'Squire', which leads back to Knight.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
@@ -1324,10 +1352,11 @@ When a sheet is worked out:
 | A value comes out as no number: two lines add `unlimited` and `-unlimited` to it | `'HorseChanges' comes out as no number: its steps add an endless amount and take one away.` |
 | A rule gives a cap that is not a number | `Cracked Charm (Grit: add 1 up_to Sqrt(-1)) gives 'Grit' a cap that is not a number.` |
 | Two lines round one value apart, one `up` and one `down` | `Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way.` |
-| The sheet does not stop changing (see [Rules read each other](#rules-read-each-other)) | `The sheet did not settle after 20 passes. Still changing: Stamina. A rule probably adds back a value it reads.` |
+| The sheet does not stop changing (see [Rules read each other](#rules-read-each-other)) | `The sheet did not settle after 20 passes. Still changing: Wits, Charm. A rule probably adds back a value it reads.` |
+| A formula that puts a yes or no where a number belongs, like `Level + (Level > 2)` | `base.yml, line 12: 'Level + (Level > 2)' cannot be worked out: a yes or no stands where a number belongs.` |
 | A formula that can be read but not worked out, like one that puts a text where a number belongs | `base.yml, line 12: 'Level + 'one'' cannot be worked out: The input string 'one' was not in a correct format.` |
 
-The last one names the file and the line of the formula, and ends with what the formula library says.
+The last two name the file and the line of the formula. The last one ends with what the formula library says.
 A formula of a check, of a `pick` and of a description is reported the same way.
 
 When the choices of a character are looked at:

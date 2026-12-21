@@ -200,24 +200,27 @@ public class SheetEngineTests
         character.Sheet.Values.Should().Equal("Strength", "Dexterity", "AC", "Ki");
     }
 
+    // A line that reads its own value is refused when the rules are read: the loop goes through another value.
     [Test]
     public void RuleThatAddsBackWhatItReadsNeverSettles()
     {
         var rules = Rulebook.Parse("""
             name: Base
             sheet:
+              Strength: 0
               Constitution: 0
             ---
             name: Greedy
             sheet:
-              Constitution: { add: Constitution + 2 }
+              Strength: { add: Constitution + 2 }
+              Constitution: { add: Strength + 2 }
             """);
         var character = new Character(rules.Layer("Base"));
         character.Add(rules.Layer("Greedy"));
 
         character.Invoking(c => c.Sheet)
             .Should().Throw<SheetDidNotSettleException>()
-            .Which.StillChanging.Should().Equal("Constitution");
+            .Which.StillChanging.Should().Equal("Strength", "Constitution");
     }
 
     [Test]
@@ -465,6 +468,26 @@ public class SheetEngineTests
         var character = new Character(rules.Layer("Base"));
 
         character.Invoking(c => c.Sheet).Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
+    // For a yes or no the formula library names the kinds of .NET it was given: "True + 1: Boolean, Int64".
+    [TestCase("true + 1", "a yes or no stands where a number belongs.")]
+    [TestCase("Level * (Level > 2)", "a yes or no stands where a number belongs.")]
+    [TestCase("-(Level > 2)", "a yes or no stands where a number belongs.")]
+    [TestCase("Level + 'one'", "*'one'*", Description = "a text keeps the library's words, which name it")]
+    public void YesOrNoWhereANumberBelongsIsSaidInPlainWords(string formula, string ending)
+    {
+        var rules = Rulebook.Parse($"""
+            name: Base
+            sheet:
+              Level: 4
+              Luck: {formula}
+            """);
+        var character = new Character(rules.Layer("Base"));
+
+        character.Invoking(c => c.Sheet)
+            .Should().Throw<RuleFileException>()
+            .WithMessage($"rules, line 4: '{formula}' cannot be worked out: {ending}");
     }
 
     [Test]

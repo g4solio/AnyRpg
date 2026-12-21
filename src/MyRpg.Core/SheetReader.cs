@@ -33,4 +33,16 @@ public class SheetReader
             return _sheet.ValueOrZero(value);
         }
     }
+
+    /// <summary>
+    /// Whether some layer gives the value. Asking counts as a read of a value that is there,
+    /// and asking about one that is not is no mistake.
+    /// </summary>
+    public bool Has(string value)
+    {
+        if (_sheet.Defines(value))
+            _reads.Add(value);
+
+        return _sheet.Defines(value);
+    }
 }

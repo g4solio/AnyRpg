@@ -64,13 +64,14 @@ like "add 1 to Grit" or "Pace at most 2". The engine builds a new sheet from tha
 So a rule sees what every other rule did, wherever its layer sits: Stamina, a line of Base,
 counts the Grit that Hill Folk and Player add further down the stack.
 
-A value must not add to itself. If a layer said `Stamina: { add: Stamina }`, Stamina would grow in every pass.
-The engine gives up and names it, and the program prints this
+A value must not add to itself. A line like `Stamina: { add: Stamina }` is refused when the rules are read,
+but a loop through another value is not. If the Pack Mule said `Wits: { add: Charm }` and `Charm: { add: Wits }`,
+each would grow the other in every pass. The engine gives up and names them, and the program prints this
 [mistake](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) in place of the sheet:
 
-<!-- printed by: myrpg rules/couriers courier.yml, with the line Stamina: { add: Stamina } added to the sheet of Pack Mule -->
+<!-- printed by: myrpg rules/couriers courier.yml, with the lines Wits: { add: Charm } and Charm: { add: Wits } added to the sheet of Pack Mule -->
 ```
-The sheet did not settle after 20 passes. Still changing: Stamina. A rule probably adds back a value it reads.
+The sheet did not settle after 20 passes. Still changing: Wits, Charm. A rule probably adds back a value it reads.
 ```
 
 When the engine gives up is in [Rules read each other](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#rules-read-each-other).

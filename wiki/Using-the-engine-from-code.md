@@ -345,7 +345,22 @@ Three kinds say more, and catching `MistakeException` catches them too:
 RuleFileException   UndefinedValueException   SheetDidNotSettleException
 ```
 
-A `RuleFileException` has no property for its file and its line: they are only in its `Message`, as above.
+A `RuleFileException` gives the parts of its `Message` apart: `FileName`, `Line` and `Problem`.
+So a program that shows the file can point at the line:
+
+```csharp
+try
+{
+    CharacterFile.Read("base: Bse", rules);
+}
+catch (RuleFileException mistake)
+{
+    Console.WriteLine(mistake.FileName);  // character
+    Console.WriteLine(mistake.Line);      // 1
+    Console.WriteLine(mistake.Problem);   // 'Bse' is no layer.
+}
+```
+
 Four members work the sheet out, so a mistake in the rules can show at any of them:
 `Sheet`, `OpenChoices`, `PicksAsked` and `Choose`. The tables call them the four of the sheet.
 
@@ -413,6 +428,7 @@ The statements come first and the record last: C# wants them in that order.
 
 - A rule reads the sheet through the `SheetReader` it is given, and answers with the changes it wants.
   It never writes to the sheet. What it reads shows in the `Reads` of its steps.
+  `Has(value)` asks whether the sheet has a value, as [`has`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#whether-the-sheet-has-a-value) does in a formula.
 - A rule must give the same answer for the same sheet, and must not add a value to itself.
 - `ConstantRule(value, amount)` adds a fixed amount. It is how the numbers typed in reach the sheet.
 - A `Feature` takes a name, a description and its `Source`, the name of its layer: write it yourself.
