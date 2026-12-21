@@ -274,22 +274,34 @@ internal class RuleFile : YamlFile
             part => ReadLayer($"{name} {Keywords.With} {Text(part.Key)}", PartContent(part.Value)));
     }
 
-    private IReadOnlyList<string> Requires(YamlNode required, string name)
+    // requires: Squire, or a list: [Squire, Oath]. The list can hold a one_of too, which RequiresOneOf reads.
+    private IReadOnlyList<string> Requires(YamlNode required, string name) =>
+        Requires(Items(required).Where(item => item is not YamlMappingNode).ToList(), name);
+
+    private IReadOnlyList<string> Requires(IReadOnlyList<YamlNode> layers, string name)
     {
-        var layers = Items(required).ToList();
         _requires.AddRange(layers.Select(layer => (name, layer)));
 
         return layers.Select(Text).ToList();
     }
 
-    // requires: { one_of: [Carters, Boatmen, Riders] }
-    private IReadOnlyList<string> RequiresOneOf(YamlMappingNode required, string name)
+    // requires: { one_of: [Carters, Boatmen, Riders] }, alone or in a list next to the layers needed all of:
+    //   requires: [Squire, { one_of: [Iron Oath, Silver Oath] }]
+    // A layer holds one list of layers any of which will do, so a list holds one one_of.
+    private IReadOnlyList<string> RequiresOneOf(YamlNode required, string name)
     {
-        var list = Required(Mapping(required, Keywords.OneOf), Keywords.OneOf);
+        var oneOf = Items(required).OfType<YamlMappingNode>().ToList();
+        if (oneOf.Count == 0)
+            return [];
+
+        if (oneOf.Count > 1)
+            throw Problem(oneOf[1], $"{name} requires a second one_of: a list holds only one.");
+
+        var list = Required(Mapping(oneOf[0], Keywords.OneOf), Keywords.OneOf);
         if (!Items(list).Any())
             throw Problem(list, $"{name} requires one of an empty list.");
 
-        return Requires(list, name);
+        return Requires(Items(list).ToList(), name);
     }
 
     // What is added can be layers and groups of another file, so the names wait like those of the choices.
@@ -338,8 +350,8 @@ internal class RuleFile : YamlFile
                 ? AddsTo(addsTo, name)
                 : new Dictionary<string, IReadOnlyList<string>>(),
             Stacks = content.Children.TryGetValue(Keywords.Stacks, out var stacks) && TrueOrFalse(stacks),
-            Requires = required is null or YamlMappingNode ? [] : Requires(required, name),
-            RequiresOneOf = required is YamlMappingNode oneOf ? RequiresOneOf(oneOf, name) : [],
+            Requires = required == null ? [] : Requires(required, name),
+            RequiresOneOf = required == null ? [] : RequiresOneOf(required, name),
             Brings = content.Children.TryGetValue(Keywords.Brings, out var brought) ? Brings(brought, name) : [],
             Parts = content.Children.TryGetValue(Keywords.With, out var parts)
                 ? Parts(parts, name)
