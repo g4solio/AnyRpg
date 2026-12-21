@@ -112,7 +112,7 @@ public class SpellEffectTests
         dwarf.FailedChecks().Should().Equal("Aided: Aid is cast with a slot of 9th level at most");
     }
 
-    // The sheet tells a size with the flag Small, which a heavy weapon and a mount read.
+    // The flag Small follows the size, and a heavy weapon and a mount read it.
     // An enlarged halfling is Medium, so its greatsword is not too heavy for it.
     [Test]
     public void EnlargedHalflingIsNoLongerSmall()
@@ -150,6 +150,49 @@ public class SpellEffectTests
         var dwarf = TestCharacters.DwarfFighter().With(_rules, "Enlarged").With(_rules, "Reduced");
 
         dwarf.FailedChecks().Should().Equal("Size Change: One size change at a time");
+    }
+
+    // One size larger or smaller, and what the character carries follows the new size: twice as much for each size past Medium,
+    // and half for a Tiny creature. Strength 19 carries 285 pounds as a Small or a Medium creature, and pushes twice that.
+    // The dwarf is Medium, the halfling Small.
+    [TestCase("Dwarf", "Enlarged", 3, 570)]
+    [TestCase("Dwarf", "Reduced", 1, 285)]
+    [TestCase("Halfling", "Enlarged", 2, 285)]
+    [TestCase("Halfling", "Reduced", 0, 142.5)]
+    public void CarryingFollowsTheNewSize(string race, string effect, int sizeCategory, double carryingCapacity)
+    {
+        var character = TestCharacters.Dnd5e("Fighter", 1).With(_rules, race);
+        character.Set("Strength", 19);
+
+        character.Add(_rules.Layer(effect));
+
+        character.Sheet["SizeCategory"].Should().Be(sizeCategory);
+        character.Sheet["CarryingCapacity"].Should().Be(carryingCapacity);
+        character.Sheet["PushDragLift"].Should().Be(2 * carryingCapacity);
+    }
+
+    // A monster changes size as a character does. Reduced, the ogre, Large, is Medium, and the adult red dragon, Huge, is Large:
+    // neither is Small. The goblin and the flying sword, Small, are Medium enlarged. Gargantuan is the largest size and Tiny
+    // the smallest: the tarrasque enlarged stays Gargantuan, and the homunculus reduced stays Tiny.
+    [TestCase("Ogre", "Reduced", 2, 0)]
+    [TestCase("Adult Red Dragon", "Reduced", 3, 0)]
+    [TestCase("Goblin", "Enlarged", 2, 0)]
+    [TestCase("Tarrasque", "Enlarged", 5, 0)]
+    [TestCase("Tarrasque", "Reduced", 4, 0)]
+    [TestCase("Homunculus", "Enlarged", 1, 1)]
+    [TestCase("Homunculus", "Reduced", 0, 1)]
+    [TestCase("Flying Sword", "Enlarged", 2, 0)]
+    [TestCase("Flying Sword", "Reduced", 0, 1)]
+    [TestCase("Hill Giant", "Enlarged", 5, 0)]
+    [TestCase("Hill Giant", "Reduced", 3, 0)]
+    public void MonsterChangesSize(string monster, string effect, int sizeCategory, int small)
+    {
+        var creature = new Character(_rules.Layer("Monster")).With(_rules, monster);
+
+        creature.Add(_rules.Layer(effect));
+
+        creature.Sheet["SizeCategory"].Should().Be(sizeCategory);
+        creature.Sheet["Small"].Should().Be(small);
     }
 
     // Haste doubles the speed and adds 2 to AC; slow halves the speed, rounded down, and takes 2 from AC and Dexterity saves.

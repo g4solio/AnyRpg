@@ -36,6 +36,15 @@ public class RaceTests
         about["Size"].Should().StartWith(race is "Halfling" or "Gnome" ? "Small" : "Medium");
     }
 
+    // The size the race says is SizeCategory too, which the rules read: 1 Small, 2 Medium.
+    [Test]
+    public void EachRaceHasTheSizeItSays([ValueSource(nameof(Races))] string race)
+    {
+        var sheet = new Character(_rules.Layer("Base")).With(_rules, race).Sheet;
+
+        sheet["SizeCategory"].Should().Be(sheet.About[race]["Size"].StartsWith("Small") ? 1 : 2);
+    }
+
     // A subrace, an ancestry or the half-elf's point more is part of its race. Alone, it fails no other check:
     // a subrace adds nothing to Races.
     [TestCase("Hill Dwarf", "Dwarf")]

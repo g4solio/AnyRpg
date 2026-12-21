@@ -10,7 +10,7 @@ sheet:
   Races: 1
   Intelligence: { add: 2 }
   Speed: { add: 25 }
-  Small: { at_least: 1 }
+  SizeCategory: { add: -1 }
   Darkvision: { at_least: 60 }
 choose:
   Subrace:

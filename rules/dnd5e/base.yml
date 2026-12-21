@@ -56,9 +56,9 @@ sheet:
   CharismaCheck: CharismaMod
 
   # In pounds. Pushing or dragging more than it can carry drops the speed to 5 feet.
-  # A Tiny creature carries half, and a Large one twice as much; no race here is either.
-  CarryingCapacity: 15 * Strength
-  PushDragLift: 30 * Strength
+  # Twice as much for each size past Medium, and half as much for a Tiny creature: see SizeCategory, in creature.yml.
+  CarryingCapacity: 15 * Strength * if(SizeCategory <= 0, 0.5, pow(2, max(0, SizeCategory - 2)))
+  PushDragLift: 2 * CarryingCapacity
 
 # What the rules ask of every character. The sheet lists the checks that do not hold.
 checks:

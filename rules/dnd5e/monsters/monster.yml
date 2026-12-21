@@ -32,8 +32,6 @@ sheet:
   # The challenge rating: 0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2.
   CR: 0
 
-  # 1 for a Small monster: the size Small raises it. A heavy weapon is too big for it, as for a Small character.
-  Small: 0
   # A monster rides no mount on its sheet: Equipment counts those of a character. A lance reads it, for its hands.
   Mounts: 0
 
@@ -66,19 +64,20 @@ checks:
   No more than one monster: Monsters <= 1
 ---
 # The sizes of a creature. A monster brings its own, which gives the die of its hit dice
-# and the space it takes in a fight.
+# and the space it takes in a fight. Creature starts SizeCategory at 2, Medium, and the other sizes move it.
 name: Tiny
 about:
   Space: 2.5 by 2.5 feet
 sheet:
   HitDie: { at_least: 4 }
+  SizeCategory: { add: -2 }
 ---
 name: Small
 about:
   Space: 5 by 5 feet
 sheet:
   HitDie: { at_least: 6 }
-  Small: { at_least: 1 }
+  SizeCategory: { add: -1 }
 ---
 name: Medium
 about:
@@ -91,18 +90,21 @@ about:
   Space: 10 by 10 feet
 sheet:
   HitDie: { at_least: 10 }
+  SizeCategory: { add: 1 }
 ---
 name: Huge
 about:
   Space: 15 by 15 feet
 sheet:
   HitDie: { at_least: 12 }
+  SizeCategory: { add: 2 }
 ---
 name: Gargantuan
 about:
   Space: 20 by 20 feet or larger
 sheet:
   HitDie: { at_least: 20 }
+  SizeCategory: { add: 3 }
 ---
 # The experience points a monster is worth, by challenge rating. Its levels follow ChallengeRow:
 # nobody adds them, and each one counts once the monster's row reaches it. Each raises ChallengeXP to its own number,

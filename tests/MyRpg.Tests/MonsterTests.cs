@@ -79,6 +79,9 @@ public class MonsterTests
     private static readonly string[] OtherSpeeds = ["climb", "fly", "swim"];
     private static readonly string[] Sights = ["blindsight", "darkvision", "truesight"];
 
+    // The sizes a stat block names, in the order SizeCategory counts them: 0 Tiny to 5 Gargantuan.
+    private static readonly string[] Sizes = ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"];
+
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
 
     [TestCaseSource(nameof(StatBlocks))]
@@ -154,6 +157,17 @@ public class MonsterTests
         sheet["PassivePerception"].Should().Be(senses["passivePerception"]);
         foreach (var sight in Sights)
             sheet.ValueOrZero(Capitalized(sight)).Should().Be(senses.GetValueOrDefault(sight), sight);
+    }
+
+    // The size its type names, like Small for a "Small humanoid (goblinoid)". A Small or a Tiny monster is Small to a heavy weapon.
+    [TestCaseSource(nameof(StatBlocks))]
+    public void Size(StatBlock block)
+    {
+        var monster = Load(block.File);
+        var size = Array.IndexOf(Sizes, monster.Layers[0].About["Type"].Split(' ')[0]);
+
+        monster.Sheet["SizeCategory"].Should().Be(size);
+        monster.Sheet["Small"].Should().Be(size <= 1 ? 1 : 0);
     }
 
     // A monster asks nothing of the player, and the console program prints it.

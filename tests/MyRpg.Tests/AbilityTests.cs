@@ -105,6 +105,24 @@ public class AbilityTests
         character.Sheet["PushDragLift"].Should().Be(390, "twice as much");
     }
 
+    // Twice as much for each size past Medium, and half for a Tiny creature: Strength 13 carries 195 pounds as a Small or a Medium one.
+    // No race is Tiny or larger than Medium, so the sizes of a monster stand in for them.
+    [TestCase("Tiny", 97.5)]
+    [TestCase("Small", 195)]
+    [TestCase("Medium", 195)]
+    [TestCase("Large", 390)]
+    [TestCase("Huge", 780)]
+    [TestCase("Gargantuan", 1560)]
+    public void SizeSaysWhatTheCharacterCarries(string size, double carried)
+    {
+        var character = new Character(_rules.Layer("Base")).With(_rules, size);
+
+        character.Set("Strength", 13);
+
+        character.Sheet["CarryingCapacity"].Should().Be(carried);
+        character.Sheet["PushDragLift"].Should().Be(2 * carried);
+    }
+
     // After a run of 10 feet a character jumps as many feet long as its Strength score, and 3 + its Strength modifier high,
     // never below 0. Climbing costs a foot more for each foot, so it climbs at half its speed, rounded down.
     // The human adds 1 to the Strength typed in, and walks 30 feet; the dwarf walks 25.

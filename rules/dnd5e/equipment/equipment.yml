@@ -26,8 +26,6 @@ sheet:
   # and for a versatile one in two hands. See weapons.yml.
   # Gear, a tool or a focus held in a hand does not count.
   Hands: 0
-  # 1 for a Small creature: the Halfling and the Gnome raise it. A heavy weapon is too big for it.
-  Small: 0
   # How many mounts the character rides, and how many lifestyles it lives: one of each at most.
   Mounts: 0
   Lifestyles: 0

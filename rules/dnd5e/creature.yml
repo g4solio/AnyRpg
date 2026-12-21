@@ -10,6 +10,12 @@ sheet:
   Wisdom: 0
   Charisma: 0
 
+  # The size: 0 Tiny, 1 Small, 2 Medium, 3 Large, 4 Huge, 5 Gargantuan. A Small race and the size of a monster
+  # move it from Medium, and so do Enlarged and Reduced.
+  SizeCategory: 2
+  # 1 for a Small or a Tiny creature: a heavy weapon is too big for it, and a mount of Medium size carries only such a rider.
+  Small: if(SizeCategory <= 1, 1, 0)
+
   # An armor raises the first to 1 while it is worn, and the shield the second while it is held.
   WearingArmor: 0
   WieldingShield: 0
