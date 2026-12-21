@@ -1,4 +1,6 @@
 # The spells of level 6 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# True seeing is followed by the layer of its effect, Under True Seeing: the player adds it while the effect lasts, like Raging.
+# The effects of the other spells are only in their words.
 # Feature texts are short summaries, not the original wording.
 # A spell is in the groups of the class lists it is on, from 6th-Level Bard Spell to 6th-Level Wizard Spell.
 # Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
@@ -330,6 +332,12 @@ about:
   Duration: 1 hour
 features:
   True Seeing: A willing creature you touch gains truesight out to 120 feet until the spell ends. Within that distance it also spots secret doors that magic conceals and can look into the Ethereal Plane.
+---
+name: Under True Seeing
+sheet:
+  Truesight: { at_least: 120 }
+features:
+  Under True Seeing: You have truesight out to 120 feet until the spell ends. Within that distance you also spot secret doors that magic conceals and can look into the Ethereal Plane.
 ---
 name: Wall of Ice
 groups: [6th-Level Wizard Spell]

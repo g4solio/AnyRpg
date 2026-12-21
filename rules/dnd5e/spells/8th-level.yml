@@ -1,4 +1,6 @@
 # The spells of level 8 of the System Reference Document 5.1, one layer each, in alphabetical order.
+# Feeblemind is followed by the layer of its effect, Under Feeblemind: the player adds it while the effect lasts, like Raging.
+# The effects of the other spells are only in their words.
 # Feature texts are short summaries, not the original wording.
 # A spell is in the groups of the class lists it is on, from 8th-Level Bard Spell to 8th-Level Wizard Spell.
 # Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
@@ -111,6 +113,15 @@ about:
   Duration: Instantaneous
 features:
   Feeblemind: A creature you can see in range takes 4d6 psychic damage and makes an Intelligence saving throw. On a failure its Intelligence and Charisma become 1, and it cannot cast spells, use magic items, understand language or communicate in a way others understand, though it still recognizes its friends and will tag along with them and even defend them. Every 30 days it makes the save again, and is cured on a success. Greater restoration, heal or wish also cure it.
+---
+# The spell is instantaneous, and its effect lasts until the creature is cured: the player takes the layer off then.
+# A score that something else raises, like the Intelligence of a headband of intellect, is 1 all the same.
+name: Under Feeblemind
+sheet:
+  Intelligence: { at_most: 1 }
+  Charisma: { at_most: 1 }
+features:
+  Under Feeblemind: Your Intelligence and Charisma are 1. You cannot cast spells, use magic items, understand language or communicate in a way others understand, but you still know your friends, follow them and even defend them. Every 30 days you make the Intelligence saving throw again, and are cured on a success. Greater restoration, heal or wish also cure you.
 ---
 name: Glibness
 groups: [8th-Level Bard Spell, 8th-Level Warlock Spell]

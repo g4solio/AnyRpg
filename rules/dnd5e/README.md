@@ -72,7 +72,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
   The SRD names no DC for the saving throw against Draconic Presence: its text gives the sorcerer's spell save DC, a house ruling of this rulebook.
-- `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
+- `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and `Half Caster`, and adds half the paladin levels to `CasterLevel`.
   Its proficiencies are those of Paladin 1, which a paladin taken as a later class has too; only the first class adds heavy armor.
 - `classes/oath-of-devotion.yml`: the Paladin's sacred oath. It is in the group `Sacred Oath`, and its parts join with Paladin 3, 5, 7, 9, 13, 15, 17 and 20.
   Those of Paladin 3, 5, 9, 13 and 17 bring its oath spells, two of each spell level from 1st to 5th, which the paladin always has prepared.
@@ -103,22 +103,28 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/extra-attack.yml`: `Extra Attack`, which `Barbarian 5`, `Fighter 5`, `Monk 5`, `Paladin 5` and `Ranger 5` bring. A character of two of these classes has it once,
   and the attacks do not add up: the Fighter's 11th and 20th levels raise them to three and four.
 - `classes/lands-stride.yml`: `Land's Stride`, which `Ranger 8` and the Circle of the Land with `Druid 6` bring. A character who is both has it once.
+- `classes/half-caster.yml`: `Half Caster`, which `Paladin 2` and `Ranger 2` bring. Next to another class that casts, it adds half the paladin and ranger levels to `CasterLevel`
+  as the SRD does: their levels together, halved and rounded down. A paladin 3 who is a ranger 3 casts at level 3, where each class halved on its own would give 2.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
-  Where the SRD adds half the paladin and ranger levels, rounded down, this rulebook halves each of the two classes on its own:
-  a paladin 3 who is a ranger 3 casts at level 2, where the half of their 6 levels together would give 3.
 - `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
   `Eldritch Blast` adds the three invocations that need it to `Eldritch Invocation`.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
   The spell shield is the layer `Shield Spell`, since `Shield` is the shield a character holds. Its feature is named `Shield`.
-  Mage armor is followed by the layer of its effect, `Under Mage Armor`, which the player adds while it lasts, like `Raging`.
-  It raises `ArmorBase` to 13 and the Dexterity modifier while no armor is worn. The invocation Armor of Shadows uses it too.
+  Longstrider, mage armor, shield and shield of faith are followed by the layers of their effects, which the player adds while they last, like `Raging`:
+  `Under Longstrider`, `Under Mage Armor`, `Shielded` and `Under Shield of Faith`.
+  `Under Mage Armor` raises `ArmorBase` to 13 and the Dexterity modifier while no armor is worn. The invocation Armor of Shadows uses it too.
   Armor put on ends the spell: the sheet lists `Mage armor ends when armor is put on (Under Mage Armor)` with the failed checks.
+  `Under Longstrider` adds 10 to `Speed`, `Shielded` adds 5 to `AC`, and `Under Shield of Faith` 2.
 - `spells/2nd-level.yml` to `spells/9th-level.yml`: the 246 spells of levels 2 to 9, one file a level, of 54, 42, 31, 37, 31, 20, 16 and 15 spells.
   Each is in the groups of the class lists it is on, `2nd-Level Bard Spell` to `9th-Level Wizard Spell`, and says the same facts as a spell of level 1.
-  Aid, enlarge/reduce, haste and slow are followed by the layers of their effects too: `Aided`, `Enlarged` and `Reduced` in `2nd-level.yml`, and `Hasted` and `Slowed` in `3rd-level.yml`.
+  Some are followed by the layers of their effects too: `Aided`, `Under Barkskin`, `Under Darkvision`, `Enlarged`, `Reduced`, `Under Pass without Trace`,
+  `Under Spider Climb` and `Under Warding Bond` in `2nd-level.yml`, `Hasted` and `Slowed` in `3rd-level.yml`, `Under True Seeing` in `6th-level.yml`
+  and `Under Feeblemind` in `8th-level.yml`.
   `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC` (a potion of speed brings it too), and `Slowed` halves `Speed`, rounded down,
   takes 2 from `AC` and `DexteritySave`, and lowers `Attacks` to 1. `Enlarged` puts `Small` at 0, and `Reduced` at 1.
   Each of the two brings `Size Change`, and the two at once fail `One size change at a time (Size Change)`.
+  `Under Barkskin` raises `AC` to 16, `Under Darkvision` raises `Darkvision` to 60, `Under Spider Climb` raises `ClimbSpeed` to `Speed`, and `Under True Seeing` raises `Truesight` to 120.
+  `Under Pass without Trace` adds 10 to `Stealth`, `Under Warding Bond` adds 1 to `AC` and every save, and `Under Feeblemind` puts `Intelligence` and `Charisma` at 1.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other: it brings its languages,
   says its age, alignment and size with `about`, and asks for its subrace with a choice.
@@ -213,8 +219,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add `Sacred Weapon` when a paladin of devotion makes the weapon it holds sacred, and take it off when that ends.
 - Add `Camouflaged` while a ranger of level 10 stays still in its camouflage, and take it off when it moves or acts.
 - Add `Pact Weapon` next to the weapon when a warlock of the Pact of the Blade makes its pact weapon appear, and take both off when it is gone.
-- Add the layer of a spell's effect while it lasts on the character, `Under Mage Armor`, `Aided`, `Enlarged`, `Reduced`, `Hasted` or `Slowed`,
-  and take it off when the spell ends. With `Aided`, type in `AidSlotLevel`, the level of the slot aid was cast with, when it is above 2nd.
+- Add the layer of a spell's effect while it lasts on the character, and take it off when the spell ends: `Under Feeblemind` when the character is cured.
+  `spells/` above lists the sixteen. Each is named `Under` and the spell, like `Under Mage Armor`, or after the spell when its name is a verb, like `Hasted` and `Shielded`.
+  With `Aided`, type in `AidSlotLevel`, the level of the slot aid was cast with, when it is above 2nd.
 - Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
   So with a cover, like `Half Cover`, while the character is behind it, and with `Fast Pace` or `Slow Pace` while the party travels at it.
   Add `Inspiration` when the GM gives it, and take it off when it is spent.
@@ -345,7 +352,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `AC`, worked out from `ArmorBase` as [Replacing a formula](../../docs/rule-files.md#replacing-a-formula) shows.
   `HP`, `Speed`, `Darkvision`, `Initiative`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit with a weapon attack.
 - `LongJump` and `HighJump`, in feet: how far a character jumps after a run of 10 feet, as far as its Strength score and as high as 3 and its Strength modifier.
-  `ClimbSpeed`, half the speed, which Second-Story Work raises to the whole. Step of the Wind and the boots of striding and springing say in words that they double or triple a jump.
+  `ClimbSpeed`, half the speed, which Second-Story Work and `Under Spider Climb` raise to the whole. Step of the Wind and the boots of striding and springing say in words that they double or triple a jump.
 - The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill, 5 less while poison or exhaustion gives a disadvantage on checks.
   A fast pace takes 5 more from `PassivePerception`: it is a penalty, not a disadvantage, so it adds up with the poison's.
 - `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
@@ -421,8 +428,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What a character casts with: `CasterLevel`, its levels in the classes that cast, and `SpellSlots1` to `SpellSlots9`,
   the slots of each spell level, which follow it. They belong to no class by name.
   The Bard, the Cleric, the Druid, the Sorcerer and the Wizard count every level in `CasterLevel`.
-  The Paladin and the Ranger add half of theirs from level 2: rounded up alone, which gives the table of the class,
-  and rounded down next to another class that casts. `CasterClasses` counts those classes, so that they can tell.
+  The Paladin and the Ranger add half of theirs from level 2: rounded up alone, which gives the table of the class.
+  Next to another class that casts, `Half Caster` adds half of `HalfCasterLevels` in their place, rounded down:
+  every paladin and ranger level, the first too. `CasterClasses` counts the classes that cast, so that they can tell.
   What follows the casting ability belongs to a class, since another class casts with another:
   the name of the class and `SpellSaveDC`, `SpellAttack`, `Cantrips`, and `SpellsPrepared` or `SpellsKnown`,
   like `WizardSpellSaveDC`, `ClericSpellsPrepared` and `BardSpellsKnown`. The Paladin and the Ranger have no cantrips.
@@ -438,7 +446,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
   of experience points, which `Experience Points` follows, and `ChallengeXP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
   `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other monster.
-  Every character has a `ClimbSpeed` and a `Darkvision` too.
+  Every character has a `ClimbSpeed` and a `Darkvision` too. `Under Spider Climb`, `Under Darkvision` and `Under True Seeing` give theirs to any creature.
   A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks. The lich's spellcaster level is its `CasterLevel` and its `Level`.
   A form raises its flag to 1 while the monster has it: `HybridForm` and `WolfForm` of the werewolf, `BatForm` and `MistForm` of the vampire.
   The hydra has `Heads`, five and the `HeadsGrown` typed in.
@@ -463,8 +471,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The swap of a spell known, answering the choice of one level again: nothing counts the swaps, so the player can answer as often as they like,
   where the rules let a bard, a ranger, a sorcerer or a warlock swap one spell when it gains a level of the class.
   Magical Secrets and Additional Magical Secrets answered again take another spell of any class, up to the levels they offer, where the rules let a bard swap only for a spell of the bard list.
-- The lasting effects of spells: only `Under Mage Armor`, `Aided`, `Enlarged`, `Reduced`, `Hasted` and `Slowed` are on the sheet.
-  The others, like shield of faith, barkskin and longstrider, are in the words of the spell, and the AC and the speed do not change.
+- The lasting effects of spells: only the sixteen layers that `spells/` lists above are on the sheet.
+  The others, like jump, the bull's strength of enhance ability and fly, are in the words of the spell, and the jumps, what the character can carry and its speeds do not change.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells, and what darkness does, are not on its sheet.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0, the halves of exhaustion and the passive scores,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
@@ -521,7 +529,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The first level lists under `Proficiencies` what every member of the class is proficient with, and the first class names what it adds, like `Heavy Armor` for the Fighter or `Weapons` for the Rogue.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
   A character with two classes or more needs the scores of each, as the rules say: a barbarian with Strength 12 who takes another class fails `Barbarian with another class needs Strength 13 (Barbarian 1)`.
-  The sheet checks the scores as they are, where the rules ask for them only when the class is taken: a score lowered later, by the touch of a shadow or the Idiot of the deck of many things, fails the check too.
+  The sheet checks the scores as they are, where the rules ask for them only when the class is taken: a score lowered later, by the touch of a shadow, feeblemind or the Idiot of the deck of many things, fails the check too.
+- A paladin 1 who is a ranger 1, a wizard 1 and a cleric 1 casts at level 2, where the rules give 3: `Half Caster` comes only with `Paladin 2` or `Ranger 2`.
 - A monster follows a typed `ExhaustionLevel` only with the layer `Exhaustion` added: `Monster` does not bring it, as `Base` does.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
