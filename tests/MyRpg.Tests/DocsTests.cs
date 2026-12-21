@@ -365,11 +365,11 @@ public class DocsTests
                     .Restore(Fighter)
                     .Change(Fighter, "  Fighter 1:\n", FourNewLines(page, left: 0) + "  Fighter 1:\n")
                     .Change(Fighter, "  - Chain Mail\n", page.Yaml(after: "### Wield a longsword and wear a shield"))),
-            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Strength 19",
-                (folder, _) => folder.Change(Fighter, "Strength: 16", "Strength: 19")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Strength 21",
+                (folder, _) => folder.Change(Fighter, "Strength: 16", "Strength: 21")),
             new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Athletics misspelled",
                 (folder, _) => folder
-                    .Change(Fighter, "Strength: 19", "Strength: 16")
+                    .Change(Fighter, "Strength: 21", "Strength: 16")
                     .Change(Fighter, "- Athletics Proficiency", "- Athletcs Proficiency")),
             new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, after a copy of fighter.yml was put in rules/dnd5e",
                 (folder, _) => folder.Restore(Fighter).Write("rules/dnd5e/fighter.yml", folder.Read(Fighter))),

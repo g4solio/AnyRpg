@@ -662,7 +662,7 @@ name: Strength +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Strength: { add: 1 }
+  Strength: { add: 1, up_to: 20 }
 ```
 
 The choice needs no keyword for that. With six such layers, one per ability, a choice with `pick: 2` and `from: Ability Increase`

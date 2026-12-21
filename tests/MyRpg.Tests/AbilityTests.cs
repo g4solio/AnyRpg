@@ -7,9 +7,9 @@ public class AbilityTests
 {
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
 
-    // What an ability score improvement offers: one point more in a score.
+    // What an ability score improvement offers: one point more in a score, up to 20.
     [Test]
-    public void AbilityIncreaseAddsOne([ValueSource(typeof(TestCharacters), nameof(TestCharacters.Abilities))] string ability)
+    public void AbilityIncreaseAddsOneUpTo20([ValueSource(typeof(TestCharacters), nameof(TestCharacters.Abilities))] string ability)
     {
         var character = new Character(_rules.Layer("Base"));
         character.Set(ability, 10);
@@ -17,6 +17,25 @@ public class AbilityTests
         character.Add(_rules.Layer($"{ability} +1"));
 
         character.Sheet[ability].Should().Be(11);
+
+        character.Set(ability, 20);
+        character.Sheet[ability].Should().Be(20);
+    }
+
+    // Strength +1 twice at Fighter 4, as the sample fighter has them. From 19 the second adds nothing past 20, and no check fails:
+    // the rules do not let the player pick it. A Strength typed in past 20 stays as it is, and fails the check.
+    [TestCase(16, 18)]
+    [TestCase(19, 20)]
+    [TestCase(21, 21, "Base: Strength is at most its maximum")]
+    public void ImprovementsGoUpTo20(int typed, int strength, params string[] failed)
+    {
+        var fighter = TestCharacters.Dnd5e("Fighter", 4);
+        fighter.Set("Strength", typed);
+
+        fighter.Choose(fighter.ChoiceNamed("Ability Score Improvement"), _rules.Layer("Strength +1"), _rules.Layer("Strength +1"));
+
+        fighter.Sheet["Strength"].Should().Be(strength);
+        fighter.FailedChecks().Should().Equal(failed);
     }
 
     // A check that uses no skill is the modifier alone: it never adds the proficiency bonus.

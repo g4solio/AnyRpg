@@ -20,7 +20,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Then expertise in each skill, in the group `Skill Expertise`. An expertise requires the proficiency in its skill: without it, the sheet lists it with the failed checks.
   Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency,
   plain or with a skill.
-- `abilities.yml`: one point more in each ability score, as layers a choice can take more than once. They share the group `Ability Increase`.
+- `abilities.yml`: one point more in each ability score, up to 20, as layers a choice can take more than once. They share the group `Ability Increase`.
 - `feats.yml`: Grappler, the one feat of the SRD, in the group `Feat`. A class offers it in place of an Ability Score Improvement.
   It needs Strength 13 or higher: without it, the sheet lists it with the failed checks, and leaves out its feature until the Strength is back.
   Feats are an optional rule: a table that plays without them adds `No Feats`, which checks that `Feats` is 0. Each feat adds 1 to it.
@@ -329,8 +329,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The Barbarian's Primal Champion adds 4 to those of Strength and Constitution, so a manual read after it adds its 2 on top. An item that sets a score above 20 raises the maximum of that score too:
   a belt or a potion of giant strength raises the highest Strength to its score, and a manual or a tome raises the highest of its score by 2.
   The Star of the deck of many things raises a score by 2 up to 24, and the highest of that score with it.
-  With an ioun stone or the belt of dwarvenkind on the same score, the two add in the order the character got them:
-  a score of 19 is 21 with the Star drawn first, as the stone raises nothing past 20, and 22 with the stone first.
+  An ability score improvement raises a score up to 20, and Primal Champion, a manual and a tome up to the highest of that score.
+  These, the Star, the ioun stones and the belt of dwarvenkind add in the order the character got them, after every add without a cap, like a race's.
+  So a score of 18 with two improvements is 22 with the Star drawn after them, and 20 with the Star drawn first, as the improvements raise nothing past 20.
+  A score of 19 is 21 with the Star drawn first, as an ioun stone raises nothing past 20, and 22 with the stone first.
   Each score is checked against its maximum: `Strength is at most its maximum` and its like.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
 - `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
@@ -506,8 +508,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
   The rules keep it after the armor comes off, until remove curse or similar magic ends it.
 - The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
-- A belt or a potion of giant strength hides a Strength the character's own improvements took past 20: while it is on, `Strength is at most its maximum` passes.
-- An ability score improvement taken after the Star can take that score past 20 with no failed check, since the Star raised its highest. The rules stop it at 20.
+- An ability score improvement that would take a score past 20: the point past 20 is dropped without a failed check, where the rules do not let the player pick it.
+- An ability score improvement taken after a manual or a tome stops at 20 too, by its own words, though the book raised the highest of that score: Strength 18, the manual, then Strength +1, is 20, where the raised highest would allow 21.
 - The cards of the deck of many things but the Star, Euryale, the Idiot and the Throne. Most of them happen in play, like those that destroy the magic items
   the character wears or carries, or give or take experience. Euryale drawn twice: the SRD does not say whether the curses add up, so the card is added once.
 - A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.
