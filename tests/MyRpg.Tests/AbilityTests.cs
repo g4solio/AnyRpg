@@ -1,6 +1,6 @@
 namespace MyRpg.Tests;
 
-/// <summary>What base.yml works out from the ability scores beyond their modifiers: the plain ability checks,
+/// <summary>What base.yml and creature.yml work out from the ability scores beyond their modifiers: the plain ability checks,
 /// the passive scores, what Strength carries, how far a character jumps and climbs, and how long it lasts without air or food.
 /// Also the layers of abilities.yml, which raise a score by one.</summary>
 public class AbilityTests
@@ -103,6 +103,24 @@ public class AbilityTests
 
         character.Sheet["CarryingCapacity"].Should().Be(195, "15 pounds for each point");
         character.Sheet["PushDragLift"].Should().Be(390, "twice as much");
+    }
+
+    // Twice as much for each size past Medium, and half for a Tiny creature: Strength 13 carries 195 pounds as a Small or a Medium one.
+    // No race is Tiny or larger than Medium, so the sizes of a monster stand in for them.
+    [TestCase("Tiny", 97.5)]
+    [TestCase("Small", 195)]
+    [TestCase("Medium", 195)]
+    [TestCase("Large", 390)]
+    [TestCase("Huge", 780)]
+    [TestCase("Gargantuan", 1560)]
+    public void SizeSaysWhatTheCharacterCarries(string size, double carried)
+    {
+        var character = new Character(_rules.Layer("Base")).With(_rules, size);
+
+        character.Set("Strength", 13);
+
+        character.Sheet["CarryingCapacity"].Should().Be(carried);
+        character.Sheet["PushDragLift"].Should().Be(2 * carried);
     }
 
     // After a run of 10 feet a character jumps as many feet long as its Strength score, and 3 + its Strength modifier high,

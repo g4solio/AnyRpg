@@ -79,6 +79,9 @@ public class MonsterTests
     private static readonly string[] OtherSpeeds = ["climb", "fly", "swim"];
     private static readonly string[] Sights = ["blindsight", "darkvision", "truesight"];
 
+    // The sizes a stat block names, in the order SizeCategory counts them: 0 Tiny to 5 Gargantuan.
+    private static readonly string[] Sizes = ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"];
+
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
 
     [TestCaseSource(nameof(StatBlocks))]
@@ -154,6 +157,17 @@ public class MonsterTests
         sheet["PassivePerception"].Should().Be(senses["passivePerception"]);
         foreach (var sight in Sights)
             sheet.ValueOrZero(Capitalized(sight)).Should().Be(senses.GetValueOrDefault(sight), sight);
+    }
+
+    // The size its type names, like Small for a "Small humanoid (goblinoid)". A Small or a Tiny monster is Small to a heavy weapon.
+    [TestCaseSource(nameof(StatBlocks))]
+    public void Size(StatBlock block)
+    {
+        var monster = Load(block.File);
+        var size = Array.IndexOf(Sizes, monster.Layers[0].About["Type"].Split(' ')[0]);
+
+        monster.Sheet["SizeCategory"].Should().Be(size);
+        monster.Sheet["Small"].Should().Be(size <= 1 ? 1 : 0);
     }
 
     // A monster asks nothing of the player, and the console program prints it.
@@ -402,6 +416,7 @@ public class MonsterTests
     [TestCase("WisdomSave")]
     [TestCase("StealthProficiency")]
     [TestCase("Stealth")]
+    [TestCase("StrengthCheck")]
     [TestCase("PassivePerception")]
     [TestCase("PassiveInvestigation")]
     [TestCase("PassiveInsight")]
@@ -433,6 +448,21 @@ public class MonsterTests
         medusa["PassivePerception"].Should().Be(14);
         medusa["PassiveInvestigation"].Should().Be(11, "10 + 1 Intelligence");
         medusa["PassiveInsight"].Should().Be(14, "10 + 4 Insight");
+    }
+
+    // A monster makes the checks that use no skill as a character does, with the modifier alone.
+    // The ogre: Strength 19 (+4). A portable ram adds 4 to break down a door, and a stone of good luck 1 to every check.
+    [Test]
+    public void OgreBreaksDownADoor()
+    {
+        var ogre = Load("ogre").With(_rules, "Portable Ram");
+        ogre.Sheet["StrengthCheck"].Should().Be(4);
+        ogre.DescriptionOf("Portable Ram").Should().StartWith("You have +8 on the Strength check");
+
+        ogre.Add(_rules.Layer("Stone of Good Luck"));
+
+        ogre.Sheet["StrengthCheck"].Should().Be(5);
+        ogre.DescriptionOf("Portable Ram").Should().StartWith("You have +9 on the Strength check");
     }
 
     // The ogre and the pit fiend are Large, and their stat blocks roll twice the dice of the weapon table:
@@ -538,6 +568,50 @@ public class MonsterTests
         sword.Sheet["FlySpeed"].Should().Be(50);
         sword.Sheet.Features.Where(feature => feature.Name.StartsWith("Longsword")).Select(feature => feature.Source)
             .Should().Equal("Flying Sword");
+    }
+
+    // What stops a monster or changes its speed does the same to the speeds it climbs, flies and swims at, and gives it none it lacks.
+    // The adult red dragon walks 40 feet, climbs 40 and flies 80; the kraken walks 20 and swims 60;
+    // the flying sword flies 50 and does not walk; the goblin only walks, 30 feet.
+    [TestCase("Adult Red Dragon", "Paralyzed", "Speed 0", "ClimbSpeed 0", "FlySpeed 0")]
+    [TestCase("Adult Red Dragon", "Hasted", "Speed 80", "ClimbSpeed 80", "FlySpeed 160")]
+    [TestCase("Adult Red Dragon", "Slowed", "Speed 20", "ClimbSpeed 20", "FlySpeed 40")]
+    [TestCase("Kraken", "Restrained", "Speed 0", "SwimSpeed 0")]
+    [TestCase("Flying Sword", "Grappled", "Speed 0", "FlySpeed 0")]
+    [TestCase("Flying Sword", "Hasted", "Speed 0", "FlySpeed 100")]
+    [TestCase("Flying Sword", "Slowed", "Speed 0", "FlySpeed 25")]
+    [TestCase("Goblin", "Hasted", "Speed 60")]
+    public void OtherSpeedsChangeAsTheSpeedDoes(string monster, string layer, params string[] speeds)
+    {
+        var creature = new Character(_rules.Layer("Monster")).With(_rules, monster);
+
+        creature.Add(_rules.Layer(layer));
+
+        SpeedsOf(creature).Should().Equal(speeds);
+    }
+
+    // Exhaustion halves the dragon's other speeds at level 2, as it halves its speed, and stops them at level 5.
+    [TestCase(2, "Speed 20", "ClimbSpeed 20", "FlySpeed 40")]
+    [TestCase(5, "Speed 0", "ClimbSpeed 0", "FlySpeed 0")]
+    public void OtherSpeedsFollowExhaustion(int level, params string[] speeds)
+    {
+        var dragon = new Character(_rules.Layer("Monster")).With(_rules, "Adult Red Dragon");
+
+        dragon.Set("ExhaustionLevel", level);
+
+        SpeedsOf(dragon).Should().Equal(speeds);
+    }
+
+    // Spider climb raises the climbing speed to the speed haste has doubled, and haste doubles it once more:
+    // the goblin climbs 120 feet, where the rules give 60. The D&D README lists it with what is not modelled yet.
+    [Test]
+    public void HastedGoblinUnderSpiderClimbClimbs120Feet()
+    {
+        var goblin = new Character(_rules.Layer("Monster")).With(_rules, "Goblin").With(_rules, "Under Spider Climb");
+
+        goblin.Add(_rules.Layer("Hasted"));
+
+        SpeedsOf(goblin).Should().Equal("Speed 60", "ClimbSpeed 120");
     }
 
     // A monster that changes form has one form at a time, and a form needs its monster.
@@ -736,6 +810,10 @@ public class MonsterTests
         Path.Combine(TestContext.CurrentContext.TestDirectory, "characters", "dnd5e", "monsters", $"{monster}.yml");
 
     private Character Load(string monster) => CharacterFile.Load(FileOf(monster), _rules);
+
+    // "Speed 40", and the other speeds the sheet has, as myrpg lists them: "ClimbSpeed 40", "FlySpeed 80".
+    private static IEnumerable<string> SpeedsOf(Character monster) =>
+        monster.Sheet.Numbers().Where(number => number.Split(' ')[0].EndsWith("Speed"));
 
     // The features of the monster itself, its forms and what it wields, by name.
     private static Dictionary<string, string> OwnFeatures(Character monster) =>

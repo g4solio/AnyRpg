@@ -251,33 +251,33 @@ features:
   Enlarge/Reduce: A creature, or an object nobody wears or carries, that you can see in range grows or shrinks until the spell ends. An unwilling creature makes a Constitution saving throw, and is not affected on a success. What a creature wears and carries changes with it, and goes back to its size when dropped. Enlarged, the target doubles in every dimension, as far as there is room, weighs eight times as much and is one size larger. It has advantage on Strength checks and saving throws, and its weapons grow and deal 1d4 more damage. Reduced, it halves in every dimension, weighs an eighth as much and is one size smaller. It has disadvantage on Strength checks and saving throws, and its weapons shrink and deal 1d4 less damage, down to at least 1.
 ---
 # A creature that enlarge/reduce enlarges: the player adds it when the spell is cast on it, and takes it off when the spell ends.
-# The sheet tells a size by a fact of the race, which no layer changes, and by the flag Small, which a heavy weapon
-# and a mount read: a Small creature enlarged is Medium, so the flag goes to 0.
-# No value tells Tiny from Medium, so a Tiny monster enlarged, which is Small, gets 0 all the same.
+# It is one size larger, and Small and CarryingCapacity follow: a Small creature enlarged is Medium, so Small goes to 0.
+# Gargantuan is the largest size, 20 by 20 feet or larger, so a Gargantuan creature grows and stays Gargantuan.
 name: Enlarged
 brings: Size Change
 sheet:
-  Small: { at_most: 0 }
+  SizeCategory: { add: 1, up_to: 5 }
   SizeChanges: 1
 features:
-  Enlarged: You are one size larger, from Medium to Large for example, twice as big in every dimension and eight times as heavy. You have advantage on Strength checks and Strength saving throws, and your weapons, grown with you, deal 1d4 more damage. Unless you were Small, you carry, push, drag and lift twice as much.
+  Enlarged: You are one size larger, from Medium to Large for example, twice as big in every dimension and eight times as heavy. You have advantage on Strength checks and Strength saving throws, and your weapons, grown with you, deal 1d4 more damage. You carry, push, drag and lift as much as a creature of your new size. A Gargantuan creature stays Gargantuan.
 ---
-# A creature that enlarge/reduce reduces. A Medium creature reduced is Small, and a Small one Tiny:
-# the flag Small is 1 for both, since a heavy weapon is too big for a Tiny creature too.
-# No value tells Large from Medium, so a Large monster reduced, which is Medium, gets 1 all the same.
+# A creature that enlarge/reduce reduces. A Medium creature reduced is Small, and a Small one Tiny.
+# Tiny is the smallest size, so a Tiny creature shrinks and stays Tiny: Size Change keeps SizeCategory at 0 or more.
 name: Reduced
 brings: Size Change
 sheet:
-  Small: { at_least: 1 }
+  SizeCategory: { add: -1 }
   SizeChanges: 1
 features:
-  Reduced: You are one size smaller, from Medium to Small for example, half as big in every dimension and an eighth as heavy. You have disadvantage on Strength checks and Strength saving throws, and your weapons, shrunk with you, deal 1d4 less damage, at least 1. Unless you were Medium, you carry, push, drag and lift half as much.
+  Reduced: You are one size smaller, from Medium to Small for example, half as big in every dimension and an eighth as heavy. You have disadvantage on Strength checks and Strength saving throws, and your weapons, shrunk with you, deal 1d4 less damage, at least 1. You carry, push, drag and lift as much as a creature of your new size. A Tiny creature stays Tiny.
 ---
 # What Enlarged and Reduced bring. The spell enlarges or reduces a creature, never both:
 # Size Change counts them, so the two at once are listed as a failed check.
 name: Size Change
 sheet:
   SizeChanges: 0
+  # No size is below Tiny.
+  SizeCategory: { at_least: 0 }
 checks:
   One size change at a time: SizeChanges <= 1
 ---

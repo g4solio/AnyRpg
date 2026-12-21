@@ -90,8 +90,6 @@ sheet:
   # 1 for who is immune to poison, like a monk of level 10.
   CannotBePoisoned: 0
   # Disadvantage on checks takes 5 from the passive scores, once: exhaustion from level 1 takes them already.
-  # A monster has no level of exhaustion, so it starts here too.
-  ExhaustionLevel: 0
   PassivePerception: { add: -5, if: ExhaustionLevel == 0 }
   PassiveInvestigation: { add: -5, if: ExhaustionLevel == 0 }
   PassiveInsight: { add: -5, if: ExhaustionLevel == 0 }
@@ -133,7 +131,7 @@ features:
   Unconscious: You cannot move or speak, and you know nothing of what goes on. You drop what you hold and fall prone. Your Strength and Dexterity saves fail. Attacks against you roll with advantage, and a hit from within 5 feet is a critical hit.
 ---
 # Exhaustion comes in six levels. The player types in ExhaustionLevel, and the character has that level and all below it.
-# The base rules bring this layer to every character: while ExhaustionLevel is 0, none of its levels counts.
+# Base brings this layer to every character, and Monster to every monster: while ExhaustionLevel is 0, none of its levels counts.
 # A long rest with food and drink lowers the level by 1, and the player types in the new one.
 # Level 1 gives disadvantage on ability checks, which takes 5 from the passive scores.
 # Levels 2 and 4 halve the speed and the hit point maximum, rounded down, after every other step. Level 5 puts the speed at 0.

@@ -9,13 +9,13 @@ The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International
 available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## What is here
-- `base.yml`: the values of a character (plain ability checks, HP, what it can carry, experience points), with those of `Creature` (abilities, saves, skills, passive scores, AC),
+- `base.yml`: the values of a character (HP, what it can carry, experience points), with those of `Creature` (abilities, saves, skills, plain ability checks, passive scores, AC),
   and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (4 more for the Strength and Constitution of a Barbarian 20),
   no more than one first class, one race and one background, and no more than six levels of exhaustion.
   It asks the player for the first class of the character, and brings `Creature`, `Weapon Attacks`, `Unarmed Strike`, `Equipment`, `Hit Dice`, `Experience` and `Exhaustion`.
   It also says how far a character jumps and how fast it climbs, how long it holds its breath and lasts without food, and that it has no more than 20 levels.
-- `creature.yml`: `Creature`, what a character and a monster both have: the six scores and their modifiers, the flags of the armor and the shield worn,
-  the initiative, the armor class, the saves, the skills and the passive scores. `Base` and `Monster` bring it.
+- `creature.yml`: `Creature`, what a character and a monster both have: the six scores and their modifiers, the size, the flags of the armor and the shield worn,
+  the initiative, the armor class, the saves, the skills, the plain ability checks and the passive scores. `Base` and `Monster` bring it.
 - `skills.yml`: proficiency in each skill, as layers a choice can offer. They share the group `Skill Proficiency`.
   Then expertise in each skill, in the group `Skill Expertise`. An expertise requires the proficiency in its skill: without it, the sheet lists it with the failed checks.
   Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency,
@@ -121,7 +121,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Under Spider Climb` and `Under Warding Bond` in `2nd-level.yml`, `Hasted` and `Slowed` in `3rd-level.yml`, `Under True Seeing` in `6th-level.yml`
   and `Under Feeblemind` in `8th-level.yml`.
   `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC` (a potion of speed brings it too), and `Slowed` halves `Speed`, rounded down,
-  takes 2 from `AC` and `DexteritySave`, and lowers `Attacks` to 1. `Enlarged` puts `Small` at 0, and `Reduced` at 1.
+  takes 2 from `AC` and `DexteritySave`, and lowers `Attacks` to 1. `Enlarged` adds 1 to `SizeCategory`, and `Reduced` takes 1.
   Each of the two brings `Size Change`, and the two at once fail `One size change at a time (Size Change)`.
   `Under Barkskin` raises `AC` to 16, `Under Darkvision` raises `Darkvision` to 60, `Under Spider Climb` raises `ClimbSpeed` to `Speed`, and `Under True Seeing` raises `Truesight` to 120.
   `Under Pass without Trace` adds 10 to `Stealth`, `Under Warding Bond` adds 1 to `AC` and every save, and `Under Feeblemind` puts `Intelligence` and `Charisma` at 1.
@@ -192,8 +192,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The classes and the races bring them.
 - `monsters/monster.yml`: `Monster`, the base layer of a monster, in place of `Base`. It has the abilities, the saves, the skills and the armor class of a character,
   with a proficiency bonus that follows the challenge rating and hit points that follow the hit dice, and it is proficient with every weapon and armor, and the shield.
-  It does not bring `Equipment`: a stat block lists all its weapons at once, so no check holds its hands to two, and it has no coins.
-  Also the six sizes, `Tiny` to `Gargantuan`, which give the die of the hit dice, and `Experience Points`, whose levels follow the challenge rating.
+  It brings `Exhaustion`, as `Base` does. It does not bring `Equipment`: a stat block lists all its weapons at once, so no check holds its hands to two, and it has no coins.
+  Also the six sizes, `Tiny` to `Gargantuan`, which give the die of the hit dice and move `SizeCategory`, and `Experience Points`, whose levels follow the challenge rating.
 - `monsters/`: 28 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
   the owlbear, the gelatinous cube, the mimic, the werewolf, the troll, the medusa, the hydra, the vampire, the adult and the ancient red dragon,
   the pit fiend, the lich, the kraken, the tarrasque, the homunculus, the flying sword, the mage, the knight, the hill giant and the mummy lord.
@@ -332,6 +332,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | `Vampire in Bat Form` | `Vampire` | speed 5 and fly 30; no multiattack and no unarmed strike |
 | `Vampire in Mist Form` | `Vampire` | speed 0 and fly 20; no action, not even a legendary one |
 
+- Type in `ExhaustionLevel` while the monster is exhausted, as for a character.
 - For the hydra, type in `HeadsGrown`: the heads it grew, less those it lost. One lost and two grown back is 1.
   With no head left, the sheet lists `The hydra dies with its last head (Hydra)` with the failed checks.
 
@@ -358,16 +359,18 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `ClimbSpeed`, half the speed, which Second-Story Work and `Under Spider Climb` raise to the whole. Step of the Wind and the boots of striding and springing say in words that they double or triple a jump.
 - The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill, 5 less while poison or exhaustion gives a disadvantage on checks.
   A fast pace takes 5 more from `PassivePerception`: it is a penalty, not a disadvantage, so it adds up with the poison's.
-- `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
+- `SizeCategory`, the size: 0 Tiny, 1 Small, 2 Medium, 3 Large, 4 Huge and 5 Gargantuan. It is 2 but for the Halfling, the Gnome and a monster of another size.
+  `Enlarged` adds 1 and `Reduced` takes 1, never past Gargantuan or below Tiny.
+- `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength, twice that for each size past Medium, and half that for a Tiny creature.
 - `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
-  `ExhaustionLevel`, typed in too: 0 for a character who is not exhausted, up to 6.
+  `ExhaustionLevel`, typed in too: 0 for a character or a monster that is not exhausted, up to 6.
   `AidSlotLevel`, typed in with `Aided`: the level of the slot aid was cast with, 2 when nothing is typed in, up to 9.
 - `HitPointRolls`, typed in with `Rolled Hit Points`: the sum of the hit dice rolled for every level after the first.
   `FixedHitPoints` and `HighestRolls`: what those levels give at the fixed value of their dice, and at their highest roll. Only a character with the table rule has these values.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
-  `Small` is 1 for a Small creature and for any creature under `Reduced`, and 0 under `Enlarged`. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
+  `Small` is 1 for a Small or a Tiny creature, by its `SizeCategory`. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
   `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take, two for a versatile weapon held in two hands.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
@@ -449,6 +452,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
   of experience points, which `Experience Points` follows, and `ChallengeXP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
   `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other monster.
+  The parts of `Monster` change its `ClimbSpeed`, `FlySpeed` and `SwimSpeed` as haste, slow, exhaustion and the conditions that hold it in place change its `Speed`.
   Every character has a `ClimbSpeed` and a `Darkvision` too. `Under Spider Climb`, `Under Darkvision` and `Under True Seeing` give theirs to any creature.
   A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks.
   The spellcaster level of the lich, the mage and the mummy lord is its `CasterLevel` and its `Level`.
@@ -484,12 +488,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The resistances, immunities and vulnerabilities of a monster are facts, with `about`.
   A disadvantage on checks that always holds, from poison or exhaustion, lowers the passive scores by 5, as the rules say, and once when both give it.
   That of a frightened character holds only while what it fears is in sight, so it lowers nothing.
-- Size: it is a fact of the race, under `about`, and a layer of a monster, `Tiny` to `Gargantuan`, which gives the die of its hit dice.
-  The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
-  `Enlarged` and `Reduced` change only `Small`, which is right for a Small or a Medium creature. A Large monster reduced, which is Medium,
-  has `Small` 1 too, and a Tiny one enlarged, which is Small, has 0. What else a size changes, like what the creature carries, is in their words.
-- Haste and slow double and halve `Speed`, the conditions that hold a creature in place put it at 0, and exhaustion halves it, then puts it at 0.
-  The `ClimbSpeed` of a character follows `Speed`. A monster's `ClimbSpeed`, `FlySpeed` and `SwimSpeed` stay as they are: a grappled adult red dragon still flies 80 feet.
+- Size: `SizeCategory` counts for heavy weapons and for the mounts that carry only a Small rider, through `Small`, and for what a character carries.
+  Nothing else reads it: a mount of Large size does not check that its rider is smaller, so an enlarged character still rides a horse on the sheet.
+  The size a race says with `about`, and the space a monster's size says, stay as they are under `Enlarged` and `Reduced`.
+- A monster under spider climb, and under haste, slow or exhaustion: spider climb raises its `ClimbSpeed` to the `Speed` these have changed, and they change it once more.
+  A hasted goblin under spider climb climbs 120 feet, where the rules give 60.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
@@ -535,7 +538,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A character with two classes or more needs the scores of each, as the rules say: a barbarian with Strength 12 who takes another class fails `Barbarian with another class needs Strength 13 (Barbarian 1)`.
   The sheet checks the scores as they are, where the rules ask for them only when the class is taken: a score lowered later, by the touch of a shadow, feeblemind or the Idiot of the deck of many things, fails the check too.
 - A paladin 1 who is a ranger 1, a wizard 1 and a cleric 1 casts at level 2, where the rules give 3: `Half Caster` comes only with `Paladin 2` or `Ranger 2`.
-- A monster follows a typed `ExhaustionLevel` only with the layer `Exhaustion` added: `Monster` does not bring it, as `Base` does.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
 - A weapon of a monster that does more than the one of the weapon table: the arrows of the medusa's longbow poison.
