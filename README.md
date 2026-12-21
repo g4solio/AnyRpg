@@ -156,3 +156,5 @@ From the repository folder, `dotnet test` builds everything and runs every test.
 MyRpg began as a fork of [MyDnD](https://github.com/enrico9034/MyDnD).
 
 MyRpg is under the [MIT licence](LICENSE).
+The D&D rules in `rules/dnd5e` include material from the System Reference Document 5.1,
+which is under the Creative Commons Attribution 4.0 licence: see [their README](rules/dnd5e/README.md).
