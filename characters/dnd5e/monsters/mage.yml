@@ -1,0 +1,9 @@
+# The mage of the System Reference Document 5.1, as its stat block gives it.
+# With a dagger, and under its mage armor: AC 15. Take Under Mage Armor off when the spell ends, for AC 12.
+# From the repository folder:
+#   dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/monsters/mage.yml
+base: Monster
+layers:
+  - Mage
+  - Dagger
+  - Under Mage Armor

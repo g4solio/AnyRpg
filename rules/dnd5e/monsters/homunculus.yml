@@ -1,0 +1,30 @@
+# The Homunculus of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+name: Homunculus
+brings: Tiny
+about:
+  Type: Tiny construct
+  Alignment: neutral
+  Damage Immunities: poison
+  Condition Immunities: charmed, poisoned
+  Languages: understands the languages of its creator, and cannot speak
+sheet:
+  Monsters: 1
+  CR: 0
+  # Challenge 0, with an attack that does harm: its bite.
+  ChallengeXP: 10
+  HitDice: 2
+  Strength: 4
+  Dexterity: 15
+  Constitution: 11
+  Intelligence: 10
+  Wisdom: 10
+  Charisma: 7
+  # Natural armor.
+  ArmorBase: { at_least: 13 }
+  Speed: 20
+  FlySpeed: 40
+  Darkvision: 60
+features:
+  Telepathic Bond: While it is on the same plane as its master, it can share what it senses with its master by magic, and the two can speak telepathically.
+  # It bites with Dexterity, and its damage is 1, with no modifier.
+  Bite: "{signed(DexterityMod + Proficiency)} to hit, 1 piercing damage. The target makes a DC {8 + Proficiency + ConstitutionMod} Constitution saving throw or is poisoned for 1 minute. Failing by 5 or more, it is poisoned for 1d10 minutes instead, and unconscious while poisoned so."

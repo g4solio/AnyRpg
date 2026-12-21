@@ -1,0 +1,52 @@
+# The Mummy Lord of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# It casts as a 10th-level spellcaster, as the lich does as an 18th, but with Wisdom: see lich.yml.
+# It brings the cleric spells it has prepared, with their own texts.
+name: Mummy Lord
+brings: [Medium, History Proficiency, Religion Proficiency,
+         Spell Slots, Sacred Flame, Thaumaturgy,
+         Command, Guiding Bolt, Shield of Faith,
+         Hold Person, Silence, Spiritual Weapon,
+         Animate Dead, Dispel Magic,
+         Divination, Guardian of Faith,
+         Contagion, Insect Plague,
+         Harm]
+about:
+  Type: Medium undead
+  Alignment: lawful evil
+  Damage Vulnerabilities: fire
+  Damage Immunities: necrotic, poison; bludgeoning, piercing and slashing from nonmagical attacks
+  Condition Immunities: charmed, exhaustion, frightened, paralyzed, poisoned
+  Languages: the languages it knew in life
+sheet:
+  Monsters: 1
+  CR: 15
+  HitDice: 13
+  Strength: 18
+  Dexterity: 10
+  Constitution: 17
+  Intelligence: 11
+  Wisdom: 18
+  Charisma: 16
+  # Natural armor.
+  ArmorBase: { at_least: 17 }
+  Speed: 20
+  Darkvision: 60
+  ConstitutionSaveProficiency: { at_least: 1 }
+  IntelligenceSaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+  CharismaSaveProficiency: { at_least: 1 }
+  CasterLevel: 10
+  Level: 10
+  # The stat block gives it a slot of 6th level for harm, which no 10th-level spellcaster has.
+  # So the slot is written as it is.
+  SpellSlots6: { at_least: 1 }
+  SpellSaveDC: 8 + Proficiency + WisdomMod
+  SpellAttack: Proficiency + WisdomMod
+features:
+  Magic Resistance: It has advantage on saving throws against spells and other magical effects.
+  Rejuvenation: While its heart is whole, a destroyed mummy lord gets a new body within 5 feet of the heart in 24 hours, with all its hit points, and is active again.
+  Spellcasting: "It is a 10th-level spellcaster and casts with Wisdom: spell save DC {SpellSaveDC}, {signed(SpellAttack)} to hit with spell attacks. Its slots are on the sheet. It has these cleric spells prepared. Cantrips, at will: sacred flame, thaumaturgy. Level 1: command, guiding bolt, shield of faith. Level 2: hold person, silence, spiritual weapon. Level 3: animate dead, dispel magic. Level 4: divination, guardian of faith. Level 5: contagion, insect plague. Level 6: harm."
+  Multiattack: It can use its Dreadful Glare, then makes one attack with its rotting fist.
+  Rotting Fist: "{signed(StrengthMod + Proficiency)} to hit, 3d6{signed(StrengthMod)} bludgeoning damage plus 6d6 necrotic damage. A creature it hits makes a DC {8 + Proficiency + ConstitutionMod} Constitution saving throw or is cursed with mummy rot: it cannot regain hit points, and its hit point maximum drops by 3d6 every 24 hours. At a maximum of 0 it dies, and its body turns to dust. Remove curse or other magic ends the curse."
+  Dreadful Glare: One creature it can see within 60 feet, if that creature can see it, makes a DC {8 + Proficiency + CharismaMod} Wisdom saving throw against this magic or is frightened until the end of the mummy lord's next turn, and paralyzed as long if it fails by 5 or more. On a success it is immune to the glare of every mummy and mummy lord for 24 hours.
+  Legendary Actions: "3 a round, one at a time, at the end of another creature's turn: a rotting fist attack, or its Dreadful Glare; blinding dust, which each creature within 5 feet resists with a DC {8 + Proficiency + CharismaMod} Constitution saving throw or is blinded until the end of its next turn; for 2, a blasphemous word, which each creature within 10 feet that is not undead and can hear it resists with a DC {8 + Proficiency + CharismaMod} Constitution saving throw or is stunned until the end of the mummy lord's next turn; for 2, negative energy, after which no creature within 60 feet, behind barriers and around corners too, regains hit points until the end of its next turn; for 2, a whirlwind of sand, as which it moves up to 60 feet and takes its form again. As a whirlwind it is immune to all damage, cannot be grappled, petrified, knocked prone, restrained or stunned, and keeps what it wears and carries."

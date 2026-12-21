@@ -1,0 +1,26 @@
+# The Knight of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# What it wears and wields are layers of its character file: plate armor, a greatsword and a heavy crossbow.
+name: Knight
+brings: Medium
+about:
+  Type: Medium humanoid (any race)
+  Alignment: any alignment
+  Languages: any one language, usually Common
+sheet:
+  Monsters: 1
+  CR: 3
+  HitDice: 8
+  Strength: 16
+  Dexterity: 11
+  Constitution: 14
+  Intelligence: 11
+  Wisdom: 11
+  Charisma: 15
+  Speed: 30
+  ConstitutionSaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+features:
+  Brave: It has advantage on saving throws against being frightened.
+  Multiattack: It makes two melee attacks.
+  Leadership: "Once between short or long rests, for 1 minute: when a creature that is not hostile to it, and that it can see within 30 feet, makes an attack roll or a saving throw, the knight can call out a command or a warning, and the creature adds a d4 to the roll if it can hear and understand the knight. A creature has only one such d4 at a time. Leadership ends early if the knight is incapacitated."
+  Parry: As a reaction, it adds 2 to its AC against one melee attack that would hit it, if it can see the attacker and wields a melee weapon.

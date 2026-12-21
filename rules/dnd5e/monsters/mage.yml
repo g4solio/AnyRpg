@@ -1,0 +1,35 @@
+# The Mage of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# It casts as a 9th-level spellcaster, with Intelligence, as the lich does as an 18th: see lich.yml.
+# It brings the spells it has prepared, with their own texts. Its dagger is a layer of its character file,
+# and so is Under Mage Armor, the effect of its mage armor: AC 15, and 12 when the spell ends.
+name: Mage
+brings: [Medium, Arcana Proficiency, History Proficiency,
+         Spell Slots, Fire Bolt, Light, Mage Hand, Prestidigitation,
+         Detect Magic, Mage Armor, Magic Missile, Shield Spell,
+         Misty Step, Suggestion,
+         Counterspell, Fireball, Fly,
+         Greater Invisibility, Ice Storm,
+         Cone of Cold]
+about:
+  Type: Medium humanoid (any race)
+  Alignment: any alignment
+  Languages: any four languages
+sheet:
+  Monsters: 1
+  CR: 6
+  HitDice: 9
+  Strength: 9
+  Dexterity: 14
+  Constitution: 11
+  Intelligence: 17
+  Wisdom: 12
+  Charisma: 11
+  Speed: 30
+  IntelligenceSaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+  CasterLevel: 9
+  Level: 9
+  SpellSaveDC: 8 + Proficiency + IntelligenceMod
+  SpellAttack: Proficiency + IntelligenceMod
+features:
+  Spellcasting: "It is a 9th-level spellcaster and casts with Intelligence: spell save DC {SpellSaveDC}, {signed(SpellAttack)} to hit with spell attacks. Its slots are on the sheet. It has these wizard spells prepared. Cantrips, at will: fire bolt, light, mage hand, prestidigitation. Level 1: detect magic, mage armor, magic missile, shield. Level 2: misty step, suggestion. Level 3: counterspell, fireball, fly. Level 4: greater invisibility, ice storm. Level 5: cone of cold."
