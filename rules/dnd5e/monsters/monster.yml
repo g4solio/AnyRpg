@@ -66,6 +66,63 @@ sheet:
 checks:
   # A layer of a monster adds its scores to those of the sheet, so two monsters on one sheet add up.
   No more than one monster: Monsters <= 1
+
+# What stops a monster or changes its speed does the same to the speeds it climbs, flies and swims at, those it has:
+# one that does not fly gets no FlySpeed of 0. A character's climbing speed follows its speed already: see base.yml.
+# The layers Exhaustion 2 and Exhaustion 5 are on every monster, whatever its ExhaustionLevel: their parts ask for the level too.
+# ponytail: spider climb raises the climbing speed to the speed that haste, slow or exhaustion has changed already,
+# and these parts change it once more: a hasted goblin under spider climb climbs 120 feet, where the rules give 60.
+with:
+  Grappled:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Paralyzed:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Petrified:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Restrained:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Stunned:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Unconscious:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Hasted:
+    sheet:
+      ClimbSpeed: { times: 2, if: has(ClimbSpeed) }
+      FlySpeed: { times: 2, if: has(FlySpeed) }
+      SwimSpeed: { times: 2, if: has(SwimSpeed) }
+  Slowed:
+    sheet:
+      ClimbSpeed: { times: 0.5, round: down, if: has(ClimbSpeed) }
+      FlySpeed: { times: 0.5, round: down, if: has(FlySpeed) }
+      SwimSpeed: { times: 0.5, round: down, if: has(SwimSpeed) }
+  Exhaustion 2:
+    sheet:
+      ClimbSpeed: { times: 0.5, round: down, if: has(ClimbSpeed) and ExhaustionLevel >= 2 }
+      FlySpeed: { times: 0.5, round: down, if: has(FlySpeed) and ExhaustionLevel >= 2 }
+      SwimSpeed: { times: 0.5, round: down, if: has(SwimSpeed) and ExhaustionLevel >= 2 }
+  Exhaustion 5:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) and ExhaustionLevel >= 5 }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) and ExhaustionLevel >= 5 }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) and ExhaustionLevel >= 5 }
 ---
 # The sizes of a creature. A monster brings its own, which gives the die of its hit dice
 # and the space it takes in a fight. Creature starts SizeCategory at 2, Medium, and the other sizes move it.

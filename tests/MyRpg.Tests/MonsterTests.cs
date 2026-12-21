@@ -570,6 +570,50 @@ public class MonsterTests
             .Should().Equal("Flying Sword");
     }
 
+    // What stops a monster or changes its speed does the same to the speeds it climbs, flies and swims at, and gives it none it lacks.
+    // The adult red dragon walks 40 feet, climbs 40 and flies 80; the kraken walks 20 and swims 60;
+    // the flying sword flies 50 and does not walk; the goblin only walks, 30 feet.
+    [TestCase("Adult Red Dragon", "Paralyzed", "Speed 0", "ClimbSpeed 0", "FlySpeed 0")]
+    [TestCase("Adult Red Dragon", "Hasted", "Speed 80", "ClimbSpeed 80", "FlySpeed 160")]
+    [TestCase("Adult Red Dragon", "Slowed", "Speed 20", "ClimbSpeed 20", "FlySpeed 40")]
+    [TestCase("Kraken", "Restrained", "Speed 0", "SwimSpeed 0")]
+    [TestCase("Flying Sword", "Grappled", "Speed 0", "FlySpeed 0")]
+    [TestCase("Flying Sword", "Hasted", "Speed 0", "FlySpeed 100")]
+    [TestCase("Flying Sword", "Slowed", "Speed 0", "FlySpeed 25")]
+    [TestCase("Goblin", "Hasted", "Speed 60")]
+    public void OtherSpeedsChangeAsTheSpeedDoes(string monster, string layer, params string[] speeds)
+    {
+        var creature = new Character(_rules.Layer("Monster")).With(_rules, monster);
+
+        creature.Add(_rules.Layer(layer));
+
+        SpeedsOf(creature).Should().Equal(speeds);
+    }
+
+    // Exhaustion halves the dragon's other speeds at level 2, as it halves its speed, and stops them at level 5.
+    [TestCase(2, "Speed 20", "ClimbSpeed 20", "FlySpeed 40")]
+    [TestCase(5, "Speed 0", "ClimbSpeed 0", "FlySpeed 0")]
+    public void OtherSpeedsFollowExhaustion(int level, params string[] speeds)
+    {
+        var dragon = new Character(_rules.Layer("Monster")).With(_rules, "Adult Red Dragon");
+
+        dragon.Set("ExhaustionLevel", level);
+
+        SpeedsOf(dragon).Should().Equal(speeds);
+    }
+
+    // Spider climb raises the climbing speed to the speed haste has doubled, and haste doubles it once more:
+    // the goblin climbs 120 feet, where the rules give 60. The D&D README lists it with what is not modelled yet.
+    [Test]
+    public void HastedGoblinUnderSpiderClimbClimbs120Feet()
+    {
+        var goblin = new Character(_rules.Layer("Monster")).With(_rules, "Goblin").With(_rules, "Under Spider Climb");
+
+        goblin.Add(_rules.Layer("Hasted"));
+
+        SpeedsOf(goblin).Should().Equal("Speed 60", "ClimbSpeed 120");
+    }
+
     // A monster that changes form has one form at a time, and a form needs its monster.
     [TestCase("werewolf", "Werewolf in Hybrid Form", "Werewolf in Wolf Form", new[] { "Werewolf: One form at a time" })]
     [TestCase("vampire", "Vampire in Bat Form", "Vampire in Mist Form", new[] { "Vampire: One form at a time" })]
@@ -766,6 +810,10 @@ public class MonsterTests
         Path.Combine(TestContext.CurrentContext.TestDirectory, "characters", "dnd5e", "monsters", $"{monster}.yml");
 
     private Character Load(string monster) => CharacterFile.Load(FileOf(monster), _rules);
+
+    // "Speed 40", and the other speeds the sheet has, as myrpg lists them: "ClimbSpeed 40", "FlySpeed 80".
+    private static IEnumerable<string> SpeedsOf(Character monster) =>
+        monster.Sheet.Numbers().Where(number => number.Split(' ')[0].EndsWith("Speed"));
 
     // The features of the monster itself, its forms and what it wields, by name.
     private static Dictionary<string, string> OwnFeatures(Character monster) =>

@@ -452,6 +452,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
   of experience points, which `Experience Points` follows, and `ChallengeXP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
   `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other monster.
+  The parts of `Monster` change its `ClimbSpeed`, `FlySpeed` and `SwimSpeed` as haste, slow, exhaustion and the conditions that hold it in place change its `Speed`.
   Every character has a `ClimbSpeed` and a `Darkvision` too. `Under Spider Climb`, `Under Darkvision` and `Under True Seeing` give theirs to any creature.
   A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks.
   The spellcaster level of the lich, the mage and the mummy lord is its `CasterLevel` and its `Level`.
@@ -490,8 +491,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Size: `SizeCategory` counts for heavy weapons and for the mounts that carry only a Small rider, through `Small`, and for what a character carries.
   Nothing else reads it: a mount of Large size does not check that its rider is smaller, so an enlarged character still rides a horse on the sheet.
   The size a race says with `about`, and the space a monster's size says, stay as they are under `Enlarged` and `Reduced`.
-- Haste and slow double and halve `Speed`, the conditions that hold a creature in place put it at 0, and exhaustion halves it, then puts it at 0.
-  The `ClimbSpeed` of a character follows `Speed`. A monster's `ClimbSpeed`, `FlySpeed` and `SwimSpeed` stay as they are: a grappled adult red dragon still flies 80 feet.
+- A monster under spider climb, and under haste, slow or exhaustion: spider climb raises its `ClimbSpeed` to the `Speed` these have changed, and they change it once more.
+  A hasted goblin under spider climb climbs 120 feet, where the rules give 60.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
