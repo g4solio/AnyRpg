@@ -156,8 +156,9 @@ public class Formula
             return read(result, CultureInfo.InvariantCulture);
         }
         // When the library refuses a yes or no where a number belongs, it names the kinds of .NET it was given:
-        // "True + 1: Boolean, Int64".
-        // For a text, its words name the text, so they stay.
+        // "True + 1: Boolean, Int64". For a text, its words name the text, so they stay.
+        // ponytail: it refuses a list where a number belongs the same way, so (1, 2) + 1 gets these words too.
+        // Tell the two apart by the library's words if a rulebook ever writes a list.
         catch (InvalidOperationException problem)
         {
             throw new RuleFileException(_file, _line,
