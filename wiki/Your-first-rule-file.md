@@ -214,6 +214,7 @@ checks:
 
 Each line of [`checks`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#checks) is a name,
 and a formula that must be true. `Homelands` starts at 0 in `Base`, and each homeland adds 1.
+A homeland you write later needs the line too: without it, the check does not count that homeland.
 Try it: in `mine/courier.yml`, change `Grit: 3` to `Grit: 5`, and run.
 
 <!-- printed by: myrpg mine/couriers mine/courier.yml, with Grit: 5 in mine/courier.yml -->
