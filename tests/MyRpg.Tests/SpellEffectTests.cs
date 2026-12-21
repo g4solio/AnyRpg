@@ -328,7 +328,7 @@ public class SpellEffectTests
     }
 
     // A climbing speed equal to the walking speed: the dwarf fighter climbs at half its 25 feet, then at all of it,
-    // and at 35 with longstrider too.
+    // at 35 with longstrider too, and at 70 hasted.
     [Test]
     public void SpiderClimbClimbsAsFastAsTheWalk()
     {
@@ -340,6 +340,9 @@ public class SpellEffectTests
 
         dwarf.Add(_rules.Layer("Under Longstrider"));
         dwarf.Sheet["ClimbSpeed"].Should().Be(35);
+
+        dwarf.Add(_rules.Layer("Hasted"));
+        dwarf.Sheet["ClimbSpeed"].Should().Be(70);
     }
 
     // A goblin has no climbing speed and no truesight: spider climb and true seeing give them.
