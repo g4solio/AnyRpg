@@ -108,10 +108,10 @@ public class ChoiceTests
     [Test]
     public void GroupOffersEveryLayerInIt()
     {
-        _rules.Options(_rogue.ChoiceNamed("Hobby")).Select(layer => layer.Name)
+        _rules.Offered(_rogue.ChoiceNamed("Hobby"))
             .Should().Equal("Stealth Training", "Arcana Training", "History Training");
 
-        _rules.Options(_rogue.ChoiceNamed("Skills")).Select(layer => layer.Name)
+        _rules.Offered(_rogue.ChoiceNamed("Skills"))
             .Should().Equal("Stealth Training", "Arcana Training");
     }
 
@@ -142,7 +142,7 @@ public class ChoiceTests
         Offered("Sorcerer").Should().Equal("Fire Bolt");
 
         IEnumerable<string> Offered(string layer) =>
-            rules.Options(rules.Layer(layer).Choices.Single()).Select(option => option.Name);
+            rules.Offered(rules.Layer(layer).Choices.Single());
     }
 
     [Test]

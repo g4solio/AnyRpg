@@ -26,7 +26,7 @@ public class HalflingTests
         halfling.Set("Charisma", 12);
         halfling.Add(rules.Layer("Halfling"));
         var subrace = halfling.ChoiceNamed("Subrace");
-        rules.Options(subrace).Select(option => option.Name).Should().Equal("Lightfoot");
+        rules.Offered(subrace).Should().Equal("Lightfoot");
 
         halfling.Choose(subrace, rules.Layer("Lightfoot"));
 

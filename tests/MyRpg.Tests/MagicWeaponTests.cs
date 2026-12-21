@@ -299,7 +299,7 @@ public class MagicWeaponTests
 
     // What the choice of the item offers.
     private IEnumerable<string> Offered(string item, string choice) =>
-        _rules.Options(_rules.Layer(item).Choices.Single(asked => asked.Name == choice)).Select(layer => layer.Name);
+        _rules.Offered(_rules.Layer(item).Choices.Single(asked => asked.Name == choice));
 
     private Character Fighter(int strength)
     {

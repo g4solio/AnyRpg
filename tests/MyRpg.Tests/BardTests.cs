@@ -145,7 +145,7 @@ public class BardTests
         var bard = Bard(5);
         var instruments = bard.ChoiceNamed("Musical Instruments");
         // In the order of the SRD's table of tools, which equipment/tools.yml follows.
-        rules.Options(instruments).Select(option => option.Name).Should().Equal(
+        rules.Offered(instruments).Should().Equal(
             "Bagpipes Proficiency", "Drum Proficiency", "Dulcimer Proficiency", "Flute Proficiency", "Lute Proficiency",
             "Lyre Proficiency", "Horn Proficiency", "Pan Flute Proficiency", "Shawm Proficiency", "Viol Proficiency");
 

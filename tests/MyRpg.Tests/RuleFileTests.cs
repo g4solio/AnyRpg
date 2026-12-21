@@ -675,7 +675,7 @@ public class RuleFileTests
 
             var rules = Rulebook.Load(folder);
 
-            rules.Options(rules.Layer("Base").Choices.Single()).Select(layer => layer.Name)
+            rules.Offered(rules.Layer("Base").Choices.Single())
                 .Should().Equal("Aardvark", "Zebra");
         }
         finally

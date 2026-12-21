@@ -50,7 +50,7 @@ public class CourierTests
         var homeland = _courier.OpenChoices.Single();
         homeland.Name.Should().Be("Homeland");
         homeland.Source.Should().Be("Base");
-        _rules.Options(homeland).Select(option => option.Name).Should().Equal("Hill Folk", "River Folk");
+        _rules.Offered(homeland).Should().Equal("Hill Folk", "River Folk");
         Steps(_courier, "Grit").Should().Equal(["Base: Add 0", "Player: Add 3"], "a choice left open stops nothing");
 
         _courier.Choose(homeland, _rules.Layer("Hill Folk"));

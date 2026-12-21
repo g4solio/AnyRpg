@@ -249,7 +249,7 @@ public class DruidTests
         var land = druid.ChoiceNamed("Land");
         druid.PicksAsked(land).Should().Be(1);
         druid.OpenChoices.Should().Contain(choice => choice.Name == "Land");
-        rules.Options(land).Select(option => option.Name).Should().Equal(Lands);
+        rules.Offered(land).Should().Equal(Lands);
 
         druid.Choose(land, rules.Layer("Forest Land"));
         druid.OpenChoices.Should().NotContain(choice => choice.Name == "Land");

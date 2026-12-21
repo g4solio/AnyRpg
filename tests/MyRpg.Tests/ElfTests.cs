@@ -28,7 +28,7 @@ public class ElfTests
         elf.Set("Intelligence", 15);
         elf.Add(rules.Layer("Elf"));
         var subrace = elf.ChoiceNamed("Subrace");
-        rules.Options(subrace).Select(option => option.Name).Should().Equal("High Elf");
+        rules.Offered(subrace).Should().Equal("High Elf");
 
         elf.Choose(subrace, rules.Layer("High Elf"));
 

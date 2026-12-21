@@ -219,7 +219,7 @@ public class BarbarianTests
     {
         var rules = TestRulebook.Dnd5e();
         var barbarian = Barbarian(3);
-        rules.Options(barbarian.ChoiceNamed("Primal Path")).Select(option => option.Name).Should().Equal("Path of the Berserker");
+        rules.Offered(barbarian.ChoiceNamed("Primal Path")).Should().Equal("Path of the Berserker");
         barbarian.FeatureNames().Should().NotContain("Frenzy", "no path is picked");
 
         Berserker(3).With(rules, "Raging").FeatureNames().Should().Contain("Frenzy").And.NotContain("Mindless Rage");

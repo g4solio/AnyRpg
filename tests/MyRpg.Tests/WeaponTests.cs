@@ -54,7 +54,7 @@ public class WeaponTests
     {
         var weapons = new Way(_ => 1, ["Simple Weapon", "Martial Weapon"]);
 
-        _rules.Options(weapons).Select(layer => layer.Name).Should().BeEquivalentTo(Table.Select(weapon => weapon.Name));
+        _rules.Offered(weapons).Should().BeEquivalentTo(Table.Select(weapon => weapon.Name));
     }
 
     [TestCaseSource(nameof(Table))]

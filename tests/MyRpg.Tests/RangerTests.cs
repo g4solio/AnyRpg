@@ -69,7 +69,7 @@ public class RangerTests
         var rules = TestRulebook.Dnd5e();
         var ranger = Ranger(6);
         var first = ranger.ChoiceNamed("Favored Enemy", "Ranger 1");
-        rules.Options(first).Select(enemy => enemy.Name).Should().BeEquivalentTo(
+        rules.Offered(first).Should().BeEquivalentTo(
             new[] { "Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemental", "Fey", "Fiend", "Giant",
                 "Humanoid", "Monstrosity", "Ooze", "Plant", "Undead" }.Select(kind => $"{kind} Favored Enemy"));
 
@@ -165,7 +165,7 @@ public class RangerTests
         var rules = TestRulebook.Dnd5e();
         var ranger = Ranger(1);
         var terrain = ranger.ChoiceNamed("Favored Terrain");
-        rules.Options(terrain).Select(option => option.Name).Should().BeEquivalentTo(
+        rules.Offered(terrain).Should().BeEquivalentTo(
             new[] { "Arctic", "Coast", "Desert", "Forest", "Grassland", "Mountain", "Swamp" }.Select(name => $"{name} Favored Terrain"));
 
         ranger.Choose(terrain, rules.Layer("Forest Favored Terrain"));
@@ -262,7 +262,7 @@ public class RangerTests
     {
         var rules = TestRulebook.Dnd5e();
 
-        rules.Options(Ranger(2).ChoiceNamed("Fighting Style")).Select(style => style.Name).Should().BeEquivalentTo(
+        rules.Offered(Ranger(2).ChoiceNamed("Fighting Style")).Should().BeEquivalentTo(
             "Archery Fighting Style", "Defense Fighting Style", "Dueling Fighting Style", "Two-Weapon Fighting Style");
     }
 

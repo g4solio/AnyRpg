@@ -224,7 +224,7 @@ public class RogueTests
     {
         var rules = TestRulebook.Dnd5e();
         var rogue = Rogue(3);
-        rules.Options(rogue.ChoiceNamed("Roguish Archetype")).Select(option => option.Name).Should().Equal("Thief");
+        rules.Offered(rogue.ChoiceNamed("Roguish Archetype")).Should().Equal("Thief");
         rogue.FeatureNames().Should().NotContain("Fast Hands", "no archetype is picked");
 
         Thief(3).FeatureNames().Should().Contain(["Fast Hands", "Second-Story Work"]).And.NotContain("Supreme Sneak");

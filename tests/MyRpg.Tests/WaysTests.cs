@@ -196,8 +196,8 @@ public class WaysTests
     {
         var oath = _rules.Layer("Knight").Choices.Single();
 
-        _rules.Options(oath).Select(option => option.Name).Should().Equal("Tough", "Quick");
-        _rules.Options(oath.Ways[1]).Select(option => option.Name).Should().Equal("Tough");
+        _rules.Offered(oath).Should().Equal("Tough", "Quick");
+        _rules.Offered(oath.Ways[1]).Should().Equal("Tough");
     }
 
     [Test]

@@ -145,7 +145,7 @@ public class WarlockTests
         Warlock(2).Choices.Should().NotContain(choice => choice.Name == "Pact Boon", "it comes at level 3");
         var warlock = Warlock(3);
         var boon = warlock.ChoiceNamed("Pact Boon");
-        rules.Options(boon).Select(option => option.Name)
+        rules.Offered(boon)
             .Should().BeEquivalentTo("Pact of the Chain", "Pact of the Blade", "Pact of the Tome");
 
         warlock.Choose(boon, rules.Layer("Pact of the Tome"));
@@ -332,7 +332,7 @@ public class WarlockTests
         warlock.Choose(warlock.ChoiceNamed("Eldritch Invocations"), rules.Layers("Book of Ancient Secrets", "Eldritch Sight"));
         var rituals = warlock.ChoiceNamed("Rituals");
 
-        rules.Options(rituals).Select(spell => spell.Name).Should().BeEquivalentTo(
+        rules.Offered(rituals).Should().BeEquivalentTo(
             "Alarm", "Comprehend Languages", "Detect Magic", "Detect Poison and Disease", "Find Familiar", "Floating Disk",
             "Identify", "Illusory Script", "Purify Food and Drink", "Speak with Animals", "Unseen Servant");
         rules.Options(rituals).Should().OnlyContain(spell => spell.About["Level"] == "1" && spell.About["School"].EndsWith("(ritual)"));
@@ -437,7 +437,7 @@ public class WarlockTests
         FiendWarlock(9).Choices.Should().NotContain(choice => choice.Name == "Fiendish Resilience");
         var warlock = FiendWarlock(10);
         var resilience = warlock.ChoiceNamed("Fiendish Resilience");
-        rules.Options(resilience).Select(option => option.Name).Should().Equal(
+        rules.Offered(resilience).Should().Equal(
             "Fiendish Resilience to Acid", "Fiendish Resilience to Bludgeoning", "Fiendish Resilience to Cold",
             "Fiendish Resilience to Fire", "Fiendish Resilience to Force", "Fiendish Resilience to Lightning",
             "Fiendish Resilience to Necrotic", "Fiendish Resilience to Piercing", "Fiendish Resilience to Poison",
