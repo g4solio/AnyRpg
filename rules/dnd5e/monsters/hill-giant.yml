@@ -1,0 +1,29 @@
+# The Hill Giant of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
+# Its greatclub is a layer of its character file. Its rock is its own: the weapon table has none.
+name: Hill Giant
+brings: [Huge, Perception Proficiency]
+about:
+  Type: Huge giant
+  Alignment: chaotic evil
+  Languages: Giant
+sheet:
+  Monsters: 1
+  CR: 5
+  HitDice: 10
+  Strength: 21
+  Dexterity: 8
+  Constitution: 19
+  Intelligence: 5
+  Wisdom: 9
+  Charisma: 6
+  # Natural armor.
+  ArmorBase: { at_least: 13 }
+  Speed: 40
+  # Its greatclub rolls three times the dice of the weapon table: 3d8.
+  WeaponDice: { at_least: 3 }
+features:
+  Multiattack: It makes two greatclub attacks.
+  # The line of the greatclub is that of the weapon table. This says what the hill giant's adds.
+  Hill Giant's Greatclub: Its greatclub has a reach of 10 feet.
+  # It throws with Strength.
+  Rock: "{signed(StrengthMod + Proficiency)} to hit, range 60/240 feet, 3d10{signed(StrengthMod)} bludgeoning damage."

@@ -45,7 +45,8 @@ sheet:
   MartialWeaponProficiency: 0
   # The martial weapons that are melee weapons. Pact Weapon raises it alone, while a warlock holds its pact weapon.
   MartialMeleeProficiency: MartialWeaponProficiency
-  # How many times a weapon rolls its dice: 2 for the weapon of a Large monster whose stat block doubles them.
+  # How many times a weapon rolls its dice: 2 for the weapon of a Large monster whose stat block doubles them,
+  # 3 for the greatclub of the hill giant, which is Huge.
   WeaponDice: 1
   # 1 while a hit with a melee weapon deals 1d8 radiant damage more: Improved Divine Smite, at Paladin 11.
   RadiantSmiteDice: 0

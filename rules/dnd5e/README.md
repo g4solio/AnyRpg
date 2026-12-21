@@ -194,10 +194,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   with a proficiency bonus that follows the challenge rating and hit points that follow the hit dice, and it is proficient with every weapon and armor, and the shield.
   It does not bring `Equipment`: a stat block lists all its weapons at once, so no check holds its hands to two, and it has no coins.
   Also the six sizes, `Tiny` to `Gargantuan`, which give the die of the hit dice, and `Experience Points`, whose levels follow the challenge rating.
-- `monsters/`: 22 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
+- `monsters/`: 28 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
   the owlbear, the gelatinous cube, the mimic, the werewolf, the troll, the medusa, the hydra, the vampire, the adult and the ancient red dragon,
-  the pit fiend, the lich, the kraken and the tarrasque. A monster is a layer that gives its numbers and brings its size and its skills.
-  Its traits and actions are features, with formulas for their attacks and their DCs. The lich and the pit fiend bring their spells too.
+  the pit fiend, the lich, the kraken, the tarrasque, the homunculus, the flying sword, the mage, the knight, the hill giant and the mummy lord.
+  A monster is a layer that gives its numbers and brings its size and its skills.
+  Its traits and actions are features, with formulas for their attacks and their DCs. The lich, the pit fiend, the mage and the mummy lord bring their spells too.
   The mimic, the werewolf and the vampire have a layer for each of their other forms, like `Werewolf in Wolf Form`, which requires the monster.
   `shadow.yml` also holds `Strength Drained`, what the touch of a shadow leaves on a creature it hits.
 
@@ -319,6 +320,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Start from the layer `Monster`, and add the layer of the monster, like `Goblin`. It gives the six scores: the player types in none.
   `characters/dnd5e/monsters` holds a file for each monster, as its stat block gives it.
 - Add the armor and the weapons its stat block names, like `Leather Armor`, `Shield`, `Scimitar` and `Shortbow` for the goblin.
+- Add the effect of a spell while it lasts on the monster, as on a character. The mage's file adds `Under Mage Armor`, for the AC 15 its stat block gives with mage armor:
+  take it off when the spell ends, for AC 12.
 - Add a form while the monster has it, and take it off again. A form requires its monster, and a monster has one form at a time:
 
 | Form | Of | What changes |
@@ -404,7 +407,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   without a positive ability modifier, unless `TwoWeaponFighting` is 1, which the Two-Weapon Fighting style gives.
   Thrown, it reads `BonusAttackThrownFinesseDamage` or `BonusAttackThrownMonkWeaponDamage`, the same from the thrown values.
   The line with Strength of a finesse or monk weapon reads `MeleeAttack` and `MeleeDamage`, while `MeleeDamage` is more than the damage of its line with Dexterity, as in a rage.
-  `WeaponDice` is how many times a weapon rolls the dice of the table: 1, and 2 for a Large monster whose stat block doubles them.
+  `WeaponDice` is how many times a weapon rolls the dice of the table: 1, 2 for a Large monster whose stat block doubles them, and 3 for the hill giant, which is Huge.
   `RadiantSmiteDice` is 1 from Paladin 11, whose Improved Divine Smite adds 1d8 radiant damage to every line of a melee weapon, and of an improvised weapon in melee.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
@@ -447,12 +450,13 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   of experience points, which `Experience Points` follows, and `ChallengeXP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
   `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other monster.
   Every character has a `ClimbSpeed` and a `Darkvision` too. `Under Spider Climb`, `Under Darkvision` and `Under True Seeing` give theirs to any creature.
-  A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks. The lich's spellcaster level is its `CasterLevel` and its `Level`.
+  A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks.
+  The spellcaster level of the lich, the mage and the mummy lord is its `CasterLevel` and its `Level`.
   A form raises its flag to 1 while the monster has it: `HybridForm` and `WolfForm` of the werewolf, `BatForm` and `MistForm` of the vampire.
   The hydra has `Heads`, five and the `HeadsGrown` typed in.
 
 ## Not modelled yet
-- The rest of the SRD, like the magic items that are not in `equipment/magic-items.yml`, and the monsters other than the 22 of `monsters/`.
+- The rest of the SRD, like the magic items that are not in `equipment/magic-items.yml`, and the monsters other than the 28 of `monsters/`.
 - A fourth attuned item: the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
   No rule can tell which of the four is the one too many.
   An item the character cannot attune to, like a holy avenger on a fighter, gives nothing of its own, as the rules say, but still counts in `Attunements`.
@@ -536,7 +540,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
 - A weapon of a monster that does more than the one of the weapon table: the arrows of the medusa's longbow poison.
   Its longbow is a feature of the medusa, not the layer of the weapon table.
-- The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the DCs to escape a grapple,
+- The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the mummy lord's slot of 6th level, the DCs to escape a grapple,
   the DCs of the kraken and the tarrasque, and the lich's DCs of 18, for which the SRD names no ability.
+  The other DCs of traits are 8, the proficiency bonus and a modifier that gives the stat block's number, though the SRD names no ability for them either.
 - The size of a form: the vampire as a bat is Tiny, and its sheet keeps Medium.
 - The curse of lycanthropy that the bite of a werewolf gives a humanoid: only described in words.

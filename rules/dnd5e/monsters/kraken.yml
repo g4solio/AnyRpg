@@ -1,6 +1,8 @@
 # The Kraken of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
 # Its DCs of 23 and 18 come from no ability: 8, its proficiency bonus of 7 and one of its modifiers give 15, 19, 20, 21, 22 or 25.
 # So they are written as they are, and so is the DC 25 of the saving throw it makes itself.
+# Its bite and tentacle are +17 to hit: Strength +10 and proficiency +7, the +10 its damage adds too.
+# Some copies of the SRD 5.1 print +7.
 name: Kraken
 brings: Gargantuan
 about:
