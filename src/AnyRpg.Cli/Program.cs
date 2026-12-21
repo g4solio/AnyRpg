@@ -106,17 +106,13 @@ public static class Program
         var mistakes = 0;
 
         // Each character file is read on its own, so each one says its first mistake.
-        foreach (var file in files)
+        foreach (var (file, name) in files)
         {
-            try
-            {
-                SheetOf(CharacterFile.Load(file, rules), rules);
-            }
-            catch (MistakeException problem)
-            {
-                errors.WriteLine(Of(Path.GetFileName(file), problem));
-                mistakes++;
-            }
+            if (MistakeIn(file, name, rules) is not { } mistake)
+                continue;
+
+            errors.WriteLine(mistake);
+            mistakes++;
         }
 
         if (mistakes > 0)
@@ -131,21 +127,52 @@ public static class Program
         return 0;
     }
 
-    // A file as it is, or the .yml and .yaml files of a folder and of its subfolders, in the order of their paths
-    // with a / between folders, so the mistakes are printed in the same order on every machine.
-    private static IEnumerable<string> CharacterFiles(string path) =>
+    // The character files of a path, each with the name a mistake gives it. A file is named without its folder,
+    // as its sheet names it. A folder stands for its .yml and .yaml files and those of its subfolders, each named
+    // by its path from the folder with a / between folders, as a rule file is, and read in the order of those names:
+    // so two files of one name in two subfolders are told apart, and the mistakes read the same on every machine.
+    private static IEnumerable<(string File, string Name)> CharacterFiles(string path) =>
         File.Exists(path)
-            ? [path]
+            ? [(path, Path.GetFileName(path))]
             : Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)
                 .Where(file => CharacterFileEndings.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase))
-                .OrderBy(file => file.Replace(Path.DirectorySeparatorChar, '/'), StringComparer.Ordinal);
+                .Select(file => (file, Name: Path.GetRelativePath(path, file).Replace(Path.DirectorySeparatorChar, '/')))
+                .OrderBy(file => file.Name, StringComparer.Ordinal);
 
-    // A mistake found when the file is read names the file already. One found when its sheet is worked out
-    // names no file, or the rule file of a formula, so the character file goes before it.
-    private static string Of(string file, MistakeException problem) =>
-        problem is RuleFileException { FileName: var named } && named == file
-            ? problem.Message
-            : $"{file}: {problem.Message}";
+    // The first mistake of a character file, as the check prints it, or null when it has none.
+    private static string? MistakeIn(string file, string name, Rulebook rules)
+    {
+        Character character;
+        try
+        {
+            character = CharacterFile.Load(file, rules);
+        }
+        // Reading a character file works out no formula, so a mistake found here is in the file itself:
+        // it is written again with the name the check gives the file.
+        catch (MistakeException problem)
+        {
+            return problem is RuleFileException written
+                ? $"{name}, line {written.Line}: {written.Problem}"
+                : $"{name}: {problem.Message}";
+        }
+        // A file that cannot be opened says so with its path whole, and the check goes on with the others.
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        {
+            return problem.Message;
+        }
+
+        try
+        {
+            SheetOf(character, rules);
+            return null;
+        }
+        // A mistake found when the sheet is worked out names no file, or the rule file of a formula,
+        // whatever the character file is called: the character file goes before it.
+        catch (MistakeException problem)
+        {
+            return $"{name}: {problem.Message}";
+        }
+    }
 
     /// <summary>A title, and the lines printed under it.</summary>
     private record Section(string Title, IReadOnlyList<string> Lines);

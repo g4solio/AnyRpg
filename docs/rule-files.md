@@ -1502,12 +1502,13 @@ The rules and 29 character files have no mistake.
 
 With a mistake, it prints the message and ends with exit code 1, so a script can tell.
 A mistake in the rules is printed alone: no character can be read without the rules.
-When the rules have none, each character file says its first mistake, so two files with a typo take one run:
+When the rules have none, each character file says its first mistake, so two files with a typo take one run.
+A file of a folder is named by its path from the folder, with a `/` between folders, as a rule file is:
 
 <!-- printed by: anyrpg check rules/dnd5e characters/dnd5e, with Hil Dwarf for Hill Dwarf in fighter.yml and Scimtar for Scimitar in monsters/goblin.yml -->
 ```
 fighter.yml, line 35: 'Hil Dwarf' is no layer.
-goblin.yml, line 10: 'Scimtar' is no layer.
+monsters/goblin.yml, line 10: 'Scimtar' is no layer.
 ```
 
 <!-- printed by: anyrpg check rules/couriers courier.yml, with the lines Wits: { add: Charm } and Charm: { add: Wits } added to the sheet of Pack Mule -->
@@ -1518,5 +1519,10 @@ A mistake found when a sheet is worked out names no character, so the file goes 
 **Fine print**
 - A check that fails and a choice still to make are on the sheet, and are no mistakes: `check` does not print them.
 - The files of a folder are read in the order of their paths, so the mistakes come in the same order on every machine.
+- A file named by itself after the rulebook folder, like `courier.yml` above, is named without its folder, as its sheet names it.
+- The mistake of a formula names its rule file and line, also when the character file has the same name:
+  `mule.yml: mule.yml, line 4: ...` is the character `mule.yml`, then line 4 of the rule file `mule.yml`.
+- A character file that cannot be opened gets what the machine says, with its path whole, and the other files are still read.
+  A folder that cannot be walked ends the check with what the machine says: no file is passed over unsaid.
 - A path after the rulebook folder that is no file and no folder gets `There is no file or folder`, with the path whole.
 - `check` is read as the word, never as a folder: a rulebook folder named `check` is written `./check`.

@@ -747,7 +747,8 @@ public class ConsoleProgramTests
             """);
         var party = PartyWith(
             ("anna.yml", "base: Base\nlayers:\n  - Sheild\n"),
-            ("odo.yml", Guard),
+            ("north/guard.yml", Guard),
+            ("south/guard.yml", "base: Base\nlayers:\n  - Shield\n  - Bots\n"),
             ("stable/mule.yml", "base: Base\nlayers:\n  - Helmet\n"));
 
         var run = Run("check", _rules, party);
@@ -755,8 +756,45 @@ public class ConsoleProgramTests
         run.ExitCode.Should().Be(1);
         run.Output.Should().BeEmpty("the files with no mistake are not counted when another has one");
         run.Errors.Lines().Should().Equal(
-            "anna.yml, line 3: 'Sheild' is no layer.",
-            "mule.yml: Helmet (Armor: add Padding) reads 'Padding', which nothing defines.");
+            [
+                "anna.yml, line 3: 'Sheild' is no layer.",
+                "south/guard.yml, line 4: 'Bots' is no layer.",
+                "stable/mule.yml: Helmet (Armor: add Padding) reads 'Padding', which nothing defines.",
+            ],
+            "a file of a folder is named by its path from the folder, so the two guards are told apart");
+    }
+
+    // The mistake of a formula names its rule file, and a character file can have the same name.
+    [Test]
+    public void CheckNamesTheCharacterBeforeAMistakeOfARuleFileOfTheSameName()
+    {
+        File.WriteAllText(Path.Combine(_rules, "mule.yml"), """
+            name: Mule
+            sheet:
+              Load: 0
+              Share: 100 / Load
+            """);
+
+        var run = Run("check", _rules, PartyWith(("mule.yml", "base: Base\nlayers:\n  - Mule\n")));
+
+        run.ExitCode.Should().Be(1);
+        run.Errors.Lines().Should().Equal(
+            "mule.yml: mule.yml, line 4: '100 / Load' gives an infinite amount: an endless one is written unlimited.");
+    }
+
+    [Test]
+    public void CheckGoesOnAfterAFileItCannotOpen()
+    {
+        var party = PartyWith(("anna.yml", Guard), ("odo.yml", "base: Base\nlayers:\n  - Sheild\n"));
+
+        // Held open with nothing shared, the file cannot be read, on Windows and on Linux alike.
+        using var held = new FileStream(Path.Combine(party, "anna.yml"), FileMode.Open, FileAccess.Read, FileShare.None);
+        var run = Run("check", _rules, party);
+
+        run.ExitCode.Should().Be(1);
+        run.Errors.Lines().Should().HaveCount(2);
+        run.Errors.Lines()[0].Should().Contain("anna.yml", "the machine says which file it could not open");
+        run.Errors.Lines()[1].Should().Be("odo.yml, line 3: 'Sheild' is no layer.");
     }
 
     [Test]
