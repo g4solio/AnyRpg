@@ -168,4 +168,15 @@ public class UnlimitedTests
 
         reading.Should().NotThrow("no layer gives a value named unlimited, and none needs to");
     }
+
+    // A formula would read the word, never the value. Unlimited, with a capital, is an ordinary name.
+    [TestCase("name: Base\nsheet:\n  Unlimited: 1\n  unlimited: 3", 4)]
+    [TestCase("name: Courier\ncounts: [Level, unlimited]\nlevels:\n  1:", 2)]
+    public void NoValueCanBeNamedUnlimited(string text, int line)
+    {
+        var reading = () => Rulebook.Parse(text);
+
+        reading.Should().Throw<RuleFileException>()
+            .WithMessage($"rules, line {line}: 'unlimited' is the word for an endless amount, so no value can have it.");
+    }
 }

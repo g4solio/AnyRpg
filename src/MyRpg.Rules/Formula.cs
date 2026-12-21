@@ -113,8 +113,6 @@ public class Formula
     // Only the formula library runs in here, so whatever it throws is a mistake in the formula.
     // An endless amount comes only from unlimited, or from a value that is unlimited: 100 / Level at level 0 is a mistake,
     // and so is signed(100 / Level).
-    // ponytail: the word wins over a value named unlimited, which no formula can then read.
-    // Refuse that name when the rules are read if a rulebook ever gives one.
     private T WorkOut<T>(SheetReader sheet, Func<object?, IFormatProvider, T> read)
     {
         var expression = Parse(_text);

@@ -190,7 +190,7 @@ internal class RuleFile : YamlFile
     {
         var counted = new HashSet<string>();
 
-        var twice = Items(counts).FirstOrDefault(value => !counted.Add(Text(value)));
+        var twice = Items(counts).FirstOrDefault(value => !counted.Add(ValueName(value)));
         if (twice != null)
             throw Problem(twice, $"{name} counts '{Text(twice)}' twice.");
 
@@ -426,12 +426,19 @@ internal class RuleFile : YamlFile
 
     private IReadOnlyList<string> Names(YamlNode node) => Items(node).Select(Text).ToList();
 
+    // A formula reads unlimited as the word for an endless amount, so a value named so could never be read.
+    // Unlimited, with a capital, is an ordinary name.
+    private string ValueName(YamlNode node) =>
+        Text(node) == Keywords.Unlimited
+            ? throw Problem(node, $"'{Keywords.Unlimited}' is the word for an endless amount, so no value can have it.")
+            : Text(node);
+
     private IReadOnlyList<FormulaRule> Rules(YamlNode sheet, string layer) =>
         Mapping(sheet).Children.Select(line => Rule(line.Key, line.Value, layer)).ToList();
 
     private FormulaRule Rule(YamlNode key, YamlNode node, string layer)
     {
-        var value = Text(key);
+        var value = ValueName(key);
         _values.Add(value);
 
         if (node is YamlScalarNode)

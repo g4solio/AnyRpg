@@ -253,7 +253,6 @@ shows `Changes of horse a day: unlimited.` A value that reads it is unlimited to
 - An amount, a cap or a value that is no number is a mistake: a line like `Odds: unlimited - unlimited`,
   or two lines that add `unlimited` and `-unlimited` to one value.
   Elsewhere it is not caught: a description shows `NaN`, and a check or an `if` finds it neither below, equal to nor above any number.
-- `unlimited` is a word of the formulas: do not name a value `unlimited`, as a formula reads the word, never the value.
 - In C# an unlimited amount is `double.PositiveInfinity`.
 
 ## Operations
@@ -1273,6 +1272,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | Two layers with one name | `two layers are named 'Monk 1'; the other is at base.yml, line 3.` |
 | A layer named like a part of another | `two layers are named 'Oath with Knight'; the other is at oath.yml, line 1.` |
 | A layer named `Player` | `'Player' is the name of what the player types in, so no layer can have it.` |
+| A value named `unlimited`, in `sheet` or in `counts`: a formula would read the word, never the value | `'unlimited' is the word for an endless amount, so no value can have it.` |
 | A part that waits for no layer | `Oath has a part with 'Knigth', which is no layer.` |
 | A layer that requires no layer, or a group | `Knight requires 'Squier', which is no layer.` |
 | A line with `add`, `at_most` or `times` on a value no layer starts: most likely a typo (see [Where a value starts](#where-a-value-starts)) | `Pack Mule changes 'Lod', which no layer starts.` |
