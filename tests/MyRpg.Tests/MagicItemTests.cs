@@ -172,7 +172,7 @@ public class MagicItemTests
     }
 
     // The score of the giant, unless the character's is higher. Above 20 the highest Strength is raised too,
-    // so the check of the base rules holds.
+    // so the check of the base rules holds. The highest an improvement takes Strength to stays 20.
     [TestCase("Belt of Hill Giant Strength", 21)]
     [TestCase("Belt of Stone Giant Strength", 23)]
     [TestCase("Belt of Frost Giant Strength", 23)]
@@ -191,6 +191,7 @@ public class MagicItemTests
 
         character.Sheet["Strength"].Should().Be(strength);
         character.Sheet["StrengthMod"].Should().Be((strength - 10) / 2);
+        character.Sheet["StrengthImprovementMaximum"].Should().Be(20);
         character.FailedChecks().Should().BeEmpty();
     }
 
@@ -221,7 +222,8 @@ public class MagicItemTests
         high.Sheet[score].Should().Be(20);
     }
 
-    // A manual or a tome raises a score and its highest by 2, for good. A second copy does it again.
+    // A manual or a tome raises a score, its highest and the highest an improvement takes it to by 2, for good.
+    // A second copy does it again.
     [TestCase("Manual of Bodily Health", "Constitution")]
     [TestCase("Manual of Gainful Exercise", "Strength")]
     [TestCase("Manual of Quickness of Action", "Dexterity")]
@@ -236,10 +238,12 @@ public class MagicItemTests
         character.With(_rules, manual);
         character.Sheet[score].Should().Be(22);
         character.Sheet[$"{score}Maximum"].Should().Be(22);
+        character.Sheet[$"{score}ImprovementMaximum"].Should().Be(22);
 
         character.With(_rules, manual);
         character.Sheet[score].Should().Be(24);
         character.Sheet[$"{score}Maximum"].Should().Be(24);
+        character.Sheet[$"{score}ImprovementMaximum"].Should().Be(24);
         character.FailedChecks().Should().BeEmpty();
     }
 
@@ -261,16 +265,69 @@ public class MagicItemTests
         character.FailedChecks().Should().BeEmpty();
     }
 
-    // An improvement stops at 20 by its own words, also after a manual raised the highest Strength to 22:
-    // from 18, the manual makes 20, and Strength +1 adds nothing. The D&D README lists it with what is not modelled yet.
-    [Test]
-    public void ImprovementAfterAManualStopsAt20()
+    // The manual raises the highest an improvement takes Strength to, so the order does not matter:
+    // from 18, the manual then Strength +1 make 20 then 21, and Strength +1 then the manual 19 then 21.
+    [TestCase("Manual of Gainful Exercise", "Strength +1", 20)]
+    [TestCase("Strength +1", "Manual of Gainful Exercise", 19)]
+    public void ImprovementAndAManualInEitherOrder(string first, string second, int between)
     {
-        var character = Plain().With(_rules, "Manual of Gainful Exercise").With(_rules, "Strength +1");
+        var character = Plain().With(_rules, first);
+        character.Set("Strength", 18);
+        character.Sheet["Strength"].Should().Be(between);
+
+        character.With(_rules, second);
+        character.Sheet["Strength"].Should().Be(21);
+        character.FailedChecks().Should().BeEmpty();
+    }
+
+    // An improvement stops at 20, and at 2 more for each manual: from 18, three improvements make 20 without a manual,
+    // 22 after one and 24 after two. Each time the third adds nothing.
+    [TestCase(20)]
+    [TestCase(22, "Manual of Gainful Exercise")]
+    [TestCase(24, "Manual of Gainful Exercise", "Manual of Gainful Exercise")]
+    public void ImprovementsAfterManuals(int strength, params string[] manuals)
+    {
+        var character = Plain();
+        character.Set("Strength", 18);
+        foreach (var manual in manuals)
+            character.With(_rules, manual);
+
+        character.With(_rules, "Strength +1").With(_rules, "Strength +1").With(_rules, "Strength +1");
+
+        character.Sheet["Strength"].Should().Be(strength);
+        character.Sheet["StrengthImprovementMaximum"].Should().Be(strength);
+        character.FailedChecks().Should().BeEmpty();
+    }
+
+    // Like a belt of giant strength, the Star raises the highest Strength, not the highest an improvement takes it to.
+    // From 19 the Star makes 21, and Strength +1 after it adds nothing and takes nothing away.
+    [Test]
+    public void ImprovementAfterTheStarAddsNothing()
+    {
+        var character = Plain().With(_rules, "Deck of Many Things Star").With(_rules, "Strength +1");
+        character.Set("Strength", 19);
+
+        character.Choose(character.ChoiceNamed("Score"), _rules.Layer("Star on Strength"));
+
+        character.Sheet["Strength"].Should().Be(21);
+        character.Sheet["StrengthMaximum"].Should().Be(22);
+        character.Sheet["StrengthImprovementMaximum"].Should().Be(20);
+        character.FailedChecks().Should().BeEmpty();
+    }
+
+    // The cap of an improvement reads the whole sheet, so one taken before a manual has the manual's 2 already.
+    // It shows only with the Star drawn before the improvement: from 18, the Star makes 20, Strength +1 21 where the rules keep 20,
+    // and the manual 23 where the rules give 22. The D&D README lists it with what is not modelled yet.
+    [Test]
+    public void ImprovementBetweenTheStarAndAManual()
+    {
+        var character = Plain()
+            .With(_rules, "Deck of Many Things Star").With(_rules, "Strength +1").With(_rules, "Manual of Gainful Exercise");
         character.Set("Strength", 18);
 
-        character.Sheet["Strength"].Should().Be(20);
-        character.Sheet["StrengthMaximum"].Should().Be(22);
+        character.Choose(character.ChoiceNamed("Score"), _rules.Layer("Star on Strength"));
+
+        character.Sheet["Strength"].Should().Be(23);
     }
 
     // The Star of the deck raises a score the player picks by 2, past 20 but not past 24, and the highest it can go with it.

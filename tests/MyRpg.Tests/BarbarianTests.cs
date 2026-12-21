@@ -180,6 +180,25 @@ public class BarbarianTests
         barbarian.FailedChecks().Should().BeEmpty();
     }
 
+    // Primal Champion raises the highest an improvement takes Strength and Constitution to by 4, as their maximum.
+    // From 18, level 20 makes 22, two improvements after it make 24, and a third adds nothing.
+    [TestCase("Strength")]
+    [TestCase("Constitution")]
+    public void ImprovementAfterPrimalChampion(string score)
+    {
+        var rules = TestRulebook.Dnd5e();
+        var barbarian = Barbarian(20);
+        barbarian.Set(score, 18);
+
+        barbarian.With(rules, $"{score} +1").With(rules, $"{score} +1");
+        barbarian.Sheet[score].Should().Be(24);
+        barbarian.Sheet[$"{score}ImprovementMaximum"].Should().Be(24);
+
+        barbarian.With(rules, $"{score} +1");
+        barbarian.Sheet[score].Should().Be(24);
+        barbarian.FailedChecks().Should().BeEmpty();
+    }
+
     [Test]
     public void AbilityScoreImprovements()
     {

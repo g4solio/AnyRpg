@@ -1,38 +1,42 @@
 # One point more in an ability score, as layers a choice can offer.
 # They stack, so a choice of two can take the same one twice: +2 to one ability, or +1 to two.
-# An ability score improvement raises no score past 20: a point past it adds nothing.
+# An ability score improvement raises a score up to its improvement maximum, in base.yml: 20, until a manual, a tome
+# or Primal Champion raises it. A point past it adds nothing.
+# ponytail: the cap reads the whole sheet, so an improvement taken before a manual or a tome has the book's 2 already.
+# It shows only with the Star drawn before the improvement: Strength 18, the Star, Strength +1, then the manual,
+# is 23, where the rules give 22.
 name: Strength +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Strength: { add: 1, up_to: 20 }
+  Strength: { add: 1, up_to: StrengthImprovementMaximum }
 ---
 name: Dexterity +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Dexterity: { add: 1, up_to: 20 }
+  Dexterity: { add: 1, up_to: DexterityImprovementMaximum }
 ---
 name: Constitution +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Constitution: { add: 1, up_to: 20 }
+  Constitution: { add: 1, up_to: ConstitutionImprovementMaximum }
 ---
 name: Intelligence +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Intelligence: { add: 1, up_to: 20 }
+  Intelligence: { add: 1, up_to: IntelligenceImprovementMaximum }
 ---
 name: Wisdom +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Wisdom: { add: 1, up_to: 20 }
+  Wisdom: { add: 1, up_to: WisdomImprovementMaximum }
 ---
 name: Charisma +1
 groups: Ability Increase
 stacks: true
 sheet:
-  Charisma: { add: 1, up_to: 20 }
+  Charisma: { add: 1, up_to: CharismaImprovementMaximum }
