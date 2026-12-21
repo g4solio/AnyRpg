@@ -26,6 +26,10 @@ public class UpToTests
         sheet:
           Grit: { add: -1, up_to: 5 }
         ---
+        name: Heavy Charm
+        sheet:
+          Grit: { add: -1, up_to: unlimited }
+        ---
         name: Curse of Doubt
         sheet:
           Grit: { at_most: 3 }
@@ -43,7 +47,7 @@ public class UpToTests
     [TestCase(3, 4)]
     [TestCase(4, 5)]
     [TestCase(5, 5, Description = "nothing past the cap")]
-    [TestCase(7, 7, Description = "it never lowers a value")]
+    [TestCase(7, 7, Description = "the cap never lowers a value")]
     public void AddStopsAtTheCap(double grit, double withTheCharm)
     {
         var courier = Rules.CharacterWith("Lucky Charm");
@@ -52,14 +56,15 @@ public class UpToTests
         courier.Sheet["Grit"].Should().Be(withTheCharm);
     }
 
-    [TestCase(3)]
-    [TestCase(7, Description = "past the cap too")]
-    public void CappedAddBelowZeroChangesNothing(double grit)
+    [TestCase("Unlucky Charm", 3, 2)]
+    [TestCase("Unlucky Charm", 7, 6, Description = "past the cap too")]
+    [TestCase("Heavy Charm", 3, 2, Description = "a cap of unlimited is no cap")]
+    public void CappedAddBelowZeroTakesOff(string charm, double grit, double withTheCharm)
     {
-        var courier = Rules.CharacterWith("Unlucky Charm");
+        var courier = Rules.CharacterWith(charm);
         courier.Set("Grit", grit);
 
-        courier.Sheet["Grit"].Should().Be(grit, "a capped add never lowers a value");
+        courier.Sheet["Grit"].Should().Be(withTheCharm, "the cap only stops a raise: 1 is taken off as without it");
     }
 
     [Test]
@@ -77,15 +82,44 @@ public class UpToTests
                 ("Lucky Charm", Operation.Add, 1, 5));
     }
 
+    [TestCase(new[] { "Lucky Charm", "Saint's Medal" }, 7, Description = "4, the charm's 1 up to 5, then the medal's 2 up to 8")]
+    [TestCase(new[] { "Saint's Medal", "Lucky Charm" }, 6, Description = "4, the medal's 2 up to 8, then nothing from the charm past 5")]
+    public void TwoCappedAddsGoInTheOrderOfTheLayers(string[] layers, double grit)
+    {
+        var courier = Rules.CharacterWith(layers);
+        courier.Set("Grit", 4);
+
+        courier.Sheet["Grit"].Should().Be(grit);
+        courier.Sheet.Explain("Grit").Select(step => step.Source).Should().Equal(["Base", "Player", .. layers]);
+    }
+
     [Test]
-    public void TwoCappedAddsGoLowestCapFirst()
+    public void SavedCharacterKeepsTheOrderOfItsCappedAdds()
     {
         var courier = Rules.CharacterWith("Saint's Medal", "Lucky Charm");
         courier.Set("Grit", 4);
 
-        courier.Sheet["Grit"].Should().Be(7, "4, the charm's 1 up to 5, then the medal's 2 up to 8; the other way it is 6");
-        courier.Sheet.Explain("Grit").Select(step => step.Source)
-            .Should().Equal("Base", "Player", "Lucky Charm", "Saint's Medal");
+        var copy = CharacterFile.Read(CharacterFile.Write(courier), Rules);
+
+        copy.Sheet["Grit"].Should().Be(6, "the file lists the medal first, as the courier got it first");
+    }
+
+    [Test]
+    public void CappedAddsOfALayerMadeInCSharpGoInTheOrderItGivesThem()
+    {
+        var sheet = SheetEngine.Settle([new Layer("Base", [new ConstantRule("Grit", 4), new MedalThenCharm()])]);
+
+        sheet["Grit"].Should().Be(6, "4, the medal's 2 up to 8, then nothing from the charm past 5");
+    }
+
+    // The saint's medal and the lucky charm, from one rule, in that order.
+    private sealed record MedalThenCharm : IRule
+    {
+        public IEnumerable<Change> Apply(SheetReader sheet) =>
+        [
+            new Change("Grit", Operation.Add, 2) { UpTo = 8 },
+            new Change("Grit", Operation.Add, 1) { UpTo = 5 },
+        ];
     }
 
     [Test]

@@ -329,6 +329,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The Barbarian's Primal Champion adds 4 to those of Strength and Constitution, so a manual read after it adds its 2 on top. An item that sets a score above 20 raises the maximum of that score too:
   a belt or a potion of giant strength raises the highest Strength to its score, and a manual or a tome raises the highest of its score by 2.
   The Star of the deck of many things raises a score by 2 up to 24, and the highest of that score with it.
+  With an ioun stone or the belt of dwarvenkind on the same score, the two add in the order the character got them:
+  a score of 19 is 21 with the Star drawn first, as the stone raises nothing past 20, and 22 with the stone first.
   Each score is checked against its maximum: `Strength is at most its maximum` and its like.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
 - `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
@@ -505,7 +507,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The rules keep it after the armor comes off, until remove curse or similar magic ends it.
 - The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
 - A belt or a potion of giant strength hides a Strength the character's own improvements took past 20: while it is on, `Strength is at most its maximum` passes.
-- An ioun stone and the Star on the same score of 19 give 22, in whatever order they came. The rules give 21 when the Star was drawn first: the stone raises nothing past 20.
 - An ability score improvement taken after the Star can take that score past 20 with no failed check, since the Star raised its highest. The rules stop it at 20.
 - The cards of the deck of many things but the Star, Euryale, the Idiot and the Throne. Most of them happen in play, like those that destroy the magic items
   the character wears or carries, or give or take experience. Euryale drawn twice: the SRD does not say whether the curses add up, so the card is added once.

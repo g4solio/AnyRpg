@@ -481,6 +481,20 @@ public class MagicItemTests
         barbarian.FailedChecks().Should().BeEmpty();
     }
 
+    // The stone and the Star raise a score in the order the character got them. After the Star, the stone adds nothing past 20.
+    [TestCase("Deck of Many Things Star", "Ioun Stone of Strength", 21)]
+    [TestCase("Ioun Stone of Strength", "Deck of Many Things Star", 22)]
+    public void IounStoneAndStarOnOneScore(string first, string second, int strength)
+    {
+        var character = Plain().With(_rules, first).With(_rules, second);
+        character.Set("Strength", 19);
+
+        character.Choose(character.ChoiceNamed("Score"), _rules.Layer("Star on Strength"));
+
+        character.Sheet["Strength"].Should().Be(strength);
+        character.FailedChecks().Should().BeEmpty();
+    }
+
     // The boots double the walking speed while their heels are clicked: then the player adds Boots of Speed Clicked.
     [TestCase("Human", 30)]
     [TestCase("Halfling", 25)]

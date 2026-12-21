@@ -14,8 +14,9 @@ public record Step(string Source, Operation Operation, double Amount, IReadOnlyC
 
     internal double ApplyTo(double total) => Operation switch
     {
-        // What fits under the cap, and never less than the value was: it never lowers one, whatever the amount.
-        Operation.Add when UpTo is { } cap => Math.Max(total, Math.Min(total + Amount, cap)),
+        // A raise stops at the cap, and a value past the cap keeps what it has: the cap lowers no value.
+        // An amount below 0 takes off, as it would without a cap.
+        Operation.Add when UpTo is { } cap => Math.Min(total + Amount, Math.Max(total, cap)),
         Operation.Add => total + Amount,
         Operation.AtLeast => Math.Max(total, Amount),
         Operation.AtMost => Math.Min(total, Amount),
