@@ -527,5 +527,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   Its longbow is a feature of the medusa, not the layer of the weapon table.
 - The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the mummy lord's slot of 6th level, the DCs to escape a grapple,
   the DCs of the kraken and the tarrasque, and the lich's DCs of 18, for which the SRD names no ability.
+  The other DCs of traits are 8, the proficiency bonus and a modifier that gives the stat block's number, though the SRD names no ability for them either.
 - The size of a form: the vampire as a bat is Tiny, and its sheet keeps Medium.
 - The curse of lycanthropy that the bite of a werewolf gives a humanoid: only described in words.
