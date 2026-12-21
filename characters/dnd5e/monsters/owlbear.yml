@@ -1,6 +1,6 @@
 # The owlbear of the System Reference Document 5.1, as its stat block gives it.
 # From the repository folder:
-#   dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/monsters/owlbear.yml
+#   dotnet run --project src/AnyRpg.Cli -- rules/dnd5e characters/dnd5e/monsters/owlbear.yml
 base: Monster
 layers:
   - Owlbear

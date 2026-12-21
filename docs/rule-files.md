@@ -18,11 +18,11 @@ features:
 ```
 
 The courier of [rules/couriers/README.md](../rules/couriers/README.md) typed in Grit 3, Wits 2 and Charm 4,
-picked Hill Folk and took the Pack Mule. As in [Getting started](https://github.com/g4solio/MyRpg/wiki/Getting-started), `myrpg` is the console program:
-`dotnet run --project src/MyRpg.Cli --`, run from the repository folder.
-Save the courier as `courier.yml` in the repository folder, and `myrpg rules/couriers courier.yml` prints its sheet:
+picked Hill Folk and took the Pack Mule. As in [Getting started](https://github.com/g4solio/AnyRpg/wiki/Getting-started), `anyrpg` is the console program:
+`dotnet run --project src/AnyRpg.Cli --`, run from the repository folder.
+Save the courier as `courier.yml` in the repository folder, and `anyrpg rules/couriers courier.yml` prints its sheet:
 
-<!-- printed by: myrpg rules/couriers courier.yml -->
+<!-- printed by: anyrpg rules/couriers courier.yml -->
 ```
 Values
   Grit       4
@@ -74,7 +74,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [Mistakes](#mistakes) | | Every message, and what it means. |
 
 Everything else in a rule file is a name the author picks: of a layer, a fact, a value, a feature, a check, a choice or a group.
-Words like layer, step and part are explained in the [Glossary](https://github.com/g4solio/MyRpg/wiki/Glossary).
+Words like layer, step and part are explained in the [Glossary](https://github.com/g4solio/AnyRpg/wiki/Glossary).
 [Files](#files) and [The idea](#the-idea) come before the keywords, and [Patterns](#patterns) after them: rules that need no keyword of their own.
 
 ## Files
@@ -87,7 +87,7 @@ Words like layer, step and part are explained in the [Glossary](https://github.c
 - Keep character files out of the folder: a character file in it is read as a rule file, and refused.
 - A message names a file from the rulebook folder, with a `/` between folders on every machine: `races/dwarf.yml`.
 
-For YAML itself, like spaces, lists and quotes, see [The YAML you need](https://github.com/g4solio/MyRpg/wiki/The-YAML-you-need).
+For YAML itself, like spaces, lists and quotes, see [The YAML you need](https://github.com/g4solio/AnyRpg/wiki/The-YAML-you-need).
 
 ## The idea
 
@@ -134,9 +134,9 @@ Each rule reads the sheet of the pass before, so it can read any value, wherever
 
 ### Every number tells where it comes from
 
-The sheet keeps the steps that made each value. `myrpg rules/couriers courier.yml Grit Stamina` prints them for the two values named after the file:
+The sheet keeps the steps that made each value. `anyrpg rules/couriers courier.yml Grit Stamina` prints them for the two values named after the file:
 
-<!-- printed by: myrpg rules/couriers courier.yml Grit Stamina -->
+<!-- printed by: anyrpg rules/couriers courier.yml Grit Stamina -->
 ```
 Grit 4
   Base             add 0
@@ -149,7 +149,7 @@ Stamina 18
 
 Each step names the layer, the operation, the amount and the values its rule reads. From top to bottom, the steps give the value.
 A picked layer is named with the layer that asked for it, `Base: Hill Folk`, and a brought layer with the layer that brings it.
-[How a sheet is worked out](https://github.com/g4solio/MyRpg/wiki/How-a-sheet-is-worked-out) follows this courier pass by pass.
+[How a sheet is worked out](https://github.com/g4solio/AnyRpg/wiki/How-a-sheet-is-worked-out) follows this courier pass by pass.
 
 ## A layer
 
@@ -321,7 +321,7 @@ sheet:
 ```
 
 Or put the formula in quotes: `ArmorBase: { at_least: "12 + min(DexterityMod, 2)" }`.
-[The YAML you need](https://github.com/g4solio/MyRpg/wiki/The-YAML-you-need) shows both forms of a line.
+[The YAML you need](https://github.com/g4solio/AnyRpg/wiki/The-YAML-you-need) shows both forms of a line.
 
 ### Adding up to a cap
 
@@ -353,7 +353,7 @@ sheet:
 
 A courier with Grit 4 who got the charm, then the medal, has Grit 7:
 
-<!-- printed by: myrpg charms courier.yml Grit, where charms holds a Base with Grit: 0, the Lucky Charm and the Saint's Medal above, and courier.yml is: base: Base, values: Grit: 4, layers: [Lucky Charm, Saint's Medal] -->
+<!-- printed by: anyrpg charms courier.yml Grit, where charms holds a Base with Grit: 0, the Lucky Charm and the Saint's Medal above, and courier.yml is: base: Base, values: Grit: 4, layers: [Lucky Charm, Saint's Medal] -->
 ```
 Grit 7
   Base           add 0
@@ -364,7 +364,7 @@ Grit 7
 
 With the medal first, Grit is 6: the medal raises it past the charm's cap, and the charm adds nothing:
 
-<!-- printed by: myrpg charms courier.yml Grit, with layers: [Saint's Medal, Lucky Charm] in courier.yml -->
+<!-- printed by: anyrpg charms courier.yml Grit, with layers: [Saint's Medal, Lucky Charm] in courier.yml -->
 ```
 Grit 6
   Base           add 0
@@ -545,7 +545,7 @@ checks:
 A check stops nothing. The player can still type the number or take the layer, and the sheet is worked out
 all the same. It lists the checks that do not hold, each with the layer that asks it. With Strength 22 typed in:
 
-<!-- printed by: myrpg checks strong.yml, where checks holds the Base above and strong.yml is: base: Base, values: Strength: 22 -->
+<!-- printed by: anyrpg checks strong.yml, where checks holds the Base above and strong.yml is: base: Base, values: Strength: 22 -->
 ```
 Values
   Strength  22
@@ -757,7 +757,7 @@ choose:
 With two boons the courier has two choices, and answers each on its own: one boon can give Mighty and the other Swift.
 A message and the console program name the second copy `Boon (2)`, the third `Boon (3)`:
 
-<!-- printed by: myrpg boons courier.yml, where boons holds a Base, the Boon above, Mighty and Swift, and courier.yml is: base: Base, layers: [Boon, Boon], picks: Boon: [{ Gift: Mighty }]; the end of what it prints -->
+<!-- printed by: anyrpg boons courier.yml, where boons holds a Base, the Boon above, Mighty and Swift, and courier.yml is: base: Base, layers: [Boon, Boon], picks: Boon: [{ Gift: Mighty }]; the end of what it prints -->
 ```
 Still to choose
   Gift, for Boon (2): pick 1 of
@@ -823,7 +823,7 @@ The console program prints every way of an open choice, and a way after the firs
 An answer that no longer fits, or that mixes two ways, is read from a [character file](#character-files) as it is,
 and its picks are shown after `now`:
 
-<!-- printed by: myrpg mule mule.yml, where mule holds the four layers above and mule.yml is: base: Mule, picks: Mule: Load: [Tent, Rope] -->
+<!-- printed by: anyrpg mule mule.yml, where mule holds the four layers above and mule.yml is: base: Mule, picks: Mule: Load: [Tent, Rope] -->
 ```
 Still to choose
   Load, for Mule (now: Tent, Rope): pick 3 of
@@ -860,7 +860,7 @@ A character can have the Knight without the Squire, and the sheet is worked out 
 But then the Knight gives nothing: none of its lines of `sheet` and none of its features, so the sheet has no Charge.
 It lists the missing layer with the checks that fail, with the layer that requires it:
 
-<!-- printed by: myrpg knight knight.yml, where knight holds Base, Squire and the Knight above, and knight.yml is: base: Base, layers: [Knight] -->
+<!-- printed by: anyrpg knight knight.yml, where knight holds Base, Squire and the Knight above, and knight.yml is: base: Base, layers: [Knight] -->
 ```
 Checks that fail
   Requires Squire (Knight)
@@ -897,7 +897,7 @@ requires: { one_of: [Carters, Boatmen, Riders] }
 A courier of the Boatmen meets it, and so does a courier of two guilds. For a courier of none the pass gives nothing,
 and the sheet has a failed check that names the list:
 
-<!-- printed by: myrpg guilds courier.yml, where guilds holds Base, the guilds Carters, Boatmen and Riders, and the Guild Pass above, and courier.yml is: base: Base, layers: [Guild Pass] -->
+<!-- printed by: anyrpg guilds courier.yml, where guilds holds Base, the guilds Carters, Boatmen and Riders, and the Guild Pass above, and courier.yml is: base: Base, layers: [Guild Pass] -->
 ```
 Checks that fail
   Requires Carters, Boatmen or Riders (Guild Pass)
@@ -1142,7 +1142,7 @@ features:
 
 The console program prints the facts with the first feature of the layer, or alone when the layer has none:
 
-<!-- printed by: myrpg cloak cloak.yml, where cloak holds the Grey Cloak and a Base with Level: 0 and Stealth: 0, and cloak.yml is: base: Base, values: Level: 3, layers: [Grey Cloak] -->
+<!-- printed by: anyrpg cloak cloak.yml, where cloak holds the Grey Cloak and a Base with Level: 0 and Stealth: 0, and cloak.yml is: base: Base, values: Level: 3, layers: [Grey Cloak] -->
 ```
 Values
   Level    3
@@ -1282,7 +1282,7 @@ checks:
 ```
 
 A house rule that changes a layer of the rulebook can wait for it in a [part](#parts-that-wait-for-another-layer):
-[Change a rule](https://github.com/g4solio/MyRpg/wiki/Change-a-rule) shows how.
+[Change a rule](https://github.com/g4solio/AnyRpg/wiki/Change-a-rule) shows how.
 
 ## Character files
 
@@ -1358,7 +1358,7 @@ Keep the file outside the rulebook folder, as [Files](#files) says. The reposito
 A mistake is reported as soon as the engine can see it: most when the rules are read, the rest when a sheet is worked out,
 the choices of a character are looked at, or a character file is read.
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with ad for add in Constitution of rules/dnd5e/races/dwarf.yml -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with ad for add in Constitution of rules/dnd5e/races/dwarf.yml -->
 When the rules are read, a mistake names the file, from the rulebook folder with a `/` between folders on every machine,
 and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.`
 
@@ -1452,7 +1452,7 @@ When the choices of a character are looked at:
 | A `pick` formula reads a value no layer of the character gives | `Cleric 1 (Spells) reads 'DomainSpells', which nothing defines.` |
 | A `pick` formula gives a number that is not whole, or below 0 | `Cleric 1 asks for 0.5 Spells: the number of picks must be a whole number, starting from 0.` |
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Hil Dwarf for Hill Dwarf -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with Hil Dwarf for Hill Dwarf -->
 When a character file is read, a mistake names the file, without its folder, and the line.
 With `Hil Dwarf` for `Hill Dwarf` in [characters/dnd5e/fighter.yml](../characters/dnd5e/fighter.yml): `fighter.yml, line 35: 'Hil Dwarf' is no layer.`
 
@@ -1474,10 +1474,10 @@ a file that ends with `---` and YAML that cannot be read. These are its own:
 The console program prints a mistake as its message alone, with no sheet, and ends with exit code 1.
 It has messages of its own. A path is named whole, as the machine writes it:
 
-<!-- printed by: myrpg; myrpg courier.yml rules/couriers; myrpg rules/couriers courier.yml Nope; myrpg rules/courier courier.yml; myrpg rules/couriers curier.yml; all from C:\Code\MyRpg -->
+<!-- printed by: anyrpg; anyrpg courier.yml rules/couriers; anyrpg rules/couriers courier.yml Nope; anyrpg rules/courier courier.yml; anyrpg rules/couriers curier.yml; all from C:\Code\AnyRpg -->
 | The problem | What it prints |
 |---|---|
-| A rulebook folder or a character file left out, or given in the other's place | `Usage: myrpg <rulebook folder> <character file> [value ...]` |
+| A rulebook folder or a character file left out, or given in the other's place | `Usage: anyrpg <rulebook folder> <character file> [value ...]` |
 | A value named after the file that the sheet does not have | `The sheet has no value named 'Nope'.` |
-| A rulebook folder that cannot be opened | `Could not find a part of the path 'C:\Code\MyRpg\rules\courier'.` |
-| A character file that is not there, or a name Windows keeps for a device, like `CON` | `There is no file 'C:\Code\MyRpg\curier.yml'.` |
+| A rulebook folder that cannot be opened | `Could not find a part of the path 'C:\Code\AnyRpg\rules\courier'.` |
+| A character file that is not there, or a name Windows keeps for a device, like `CON` | `There is no file 'C:\Code\AnyRpg\curier.yml'.` |

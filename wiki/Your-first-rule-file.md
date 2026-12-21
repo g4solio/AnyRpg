@@ -4,21 +4,21 @@ Each numbered section changes a YAML file and runs the console program. There is
 
 ## What you will make, and what you need
 
-You need only what [[Getting started|Getting-started]] sets up: the `MyRpg` folder and the .NET SDK.
+You need only what [[Getting started|Getting-started]] sets up: the `AnyRpg` folder and the .NET SDK.
 If YAML is new to you, read [[The YAML you need|The-YAML-you-need]] first.
 
 The rules of a game are a rulebook: a folder of `.yml` files, its rule files. A character is one more file: what the player decided.
 The console program reads both, and prints the sheet the rules work out.
-Run every command from the `MyRpg` folder. As in Getting started, `myrpg` is short for `dotnet run --project src/MyRpg.Cli --`:
+Run every command from the `AnyRpg` folder. As in Getting started, `anyrpg` is short for `dotnet run --project src/AnyRpg.Cli --`:
 type the long form.
 
 ```
-myrpg <rulebook folder> <character file>
+anyrpg <rulebook folder> <character file>
 ```
 
 ## Where the files go
 
-Inside the `MyRpg` folder, make a folder `mine`, and in it a folder `couriers`. By the end they hold:
+Inside the `AnyRpg` folder, make a folder `mine`, and in it a folder `couriers`. By the end they hold:
 
 ```
   mine/couriers/     the rule files: base.yml, homelands.yml, gear.yml
@@ -53,8 +53,8 @@ sheet:
   Pace: 3
 ```
 
-- A layer has a [`name`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#a-layer).
-  Under [`sheet`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#values),
+- A layer has a [`name`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#a-layer).
+  Under [`sheet`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#values),
   each line names a value on the left, and says on the right what to do to it.
 - A bare formula, like `3` or `10 + Grit * 2`, adds to the value. The base layer comes first, so that is where the value starts.
 - `Stamina` and `Load` read `Grit`. Whatever changes `Grit` later, they follow.
@@ -63,7 +63,7 @@ sheet:
 
 ## 2. Work out a sheet
 
-Make `mine/courier.yml`, a [character file](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#character-files).
+Make `mine/courier.yml`, a [character file](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#character-files).
 `base` names the layer the courier starts from, and `values` holds the numbers the player typed in:
 
 ```yaml
@@ -74,9 +74,9 @@ values:
   Charm: 4
 ```
 
-Run `myrpg mine/couriers mine/courier.yml`:
+Run `anyrpg mine/couriers mine/courier.yml`:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml -->
 ```
 Values
   Grit     3
@@ -107,9 +107,9 @@ at the end of `mine/courier.yml`, and run again. Grit is 4 now, Stamina 18, Load
 and a new section, `Features`, lists Sure-Footed.
 
 To see where a number comes from, put its name at the end of the command.
-Run `myrpg mine/couriers mine/courier.yml Grit Stamina`:
+Run `anyrpg mine/couriers mine/courier.yml Grit Stamina`:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml Grit Stamina -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml Grit Stamina -->
 ```
 Grit 4
   Base       add 0
@@ -120,9 +120,9 @@ Stamina 18
   Base  add 18  reads Grit
 ```
 
-- [`{ add: 1 }`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#operations) adds 1.
+- [`{ add: 1 }`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#operations) adds 1.
   `at_least`, `at_most` and `times` are the other operations: the mule uses one in section 6.
-- [`features`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#features) holds what the character can do,
+- [`features`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#features) holds what the character can do,
   in words. The sheet prints each with the layer that gives it.
 - Each line under a value is a step: the layer, the operation, the amount, and the values its rule reads.
   `Player` is the layer of the numbers typed in.
@@ -163,7 +163,7 @@ choose:
 The homeland is picked now, not added: in `mine/courier.yml`, delete the line `layers: [Hill Folk]`, and run.
 The values are those of section 2 again, and the sheet ends with:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml (its last lines) -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml (its last lines) -->
 ```
 Still to choose
   Homeland, for Base: pick 1 of
@@ -179,9 +179,9 @@ picks:
     Homeland: Hill Folk
 ```
 
-The sheet is the one of section 3 again, with nothing left to choose. Run `myrpg mine/couriers mine/courier.yml Grit` again:
+The sheet is the one of section 3 again, with nothing left to choose. Run `anyrpg mine/couriers mine/courier.yml Grit` again:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml Grit -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml Grit -->
 ```
 Grit 4
   Base             add 0
@@ -189,8 +189,8 @@ Grit 4
   Player           add 3
 ```
 
-- [`groups`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#groups) puts a layer in a group.
-  Under [`choose`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#choices), `Homeland:` names the choice.
+- [`groups`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#groups) puts a layer in a group.
+  Under [`choose`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#choices), `Homeland:` names the choice.
   `pick` says how many layers the player picks, and `from` out of what: a group, here `Homeland`, or layers by name.
 - Under `picks`, the answer goes under the layer that asks, then the name of the choice.
 - A picked layer comes right after the layer that asked for it, here even before `Player`.
@@ -201,7 +201,7 @@ Grit 4
 
 The game says that no score goes above 5, and that a courier has one homeland.
 `pick: 1` asks for one, but a second can still come under `layers`, as Hill Folk did in section 3.
-So the homelands are [counted](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#flags-and-counts):
+So the homelands are [counted](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#flags-and-counts):
 in `mine/couriers/homelands.yml`, add the line `Homelands: 1` at the end of the `sheet` of each homeland.
 Then in `mine/couriers/base.yml`, between `Pace: 3` and `choose:`, add:
 
@@ -212,12 +212,12 @@ checks:
   One homeland: Homelands <= 1
 ```
 
-Each line of [`checks`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#checks) is a name,
+Each line of [`checks`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#checks) is a name,
 and a formula that must be true. `Homelands` starts at 0 in `Base`, and each homeland adds 1.
 A homeland you write later needs the line too: without it, the check does not count that homeland.
 Try it: in `mine/courier.yml`, change `Grit: 3` to `Grit: 5`, and run.
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml, with Grit: 5 in mine/courier.yml -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml, with Grit: 5 in mine/courier.yml -->
 ```
 Values
   Grit       6
@@ -255,9 +255,9 @@ features:
 ```
 
 In `mine/courier.yml`, add the line `layers: [Pack Mule]` above `picks:`. Load is now 10, and Stubborn joins the features.
-Run `myrpg mine/couriers mine/courier.yml Pace`:
+Run `anyrpg mine/couriers mine/courier.yml Pace`:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml Pace -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml Pace -->
 ```
 Pace 2
   Base             add 3
@@ -281,17 +281,17 @@ Make each of these typos in turn, run, and put the line back before the next.
 
 In the `Stamina` line of `mine/couriers/base.yml`, write `Grt` for `Grit`: `Stamina: 10 + Grt * 2`.
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml, with Stamina: 10 + Grt * 2 in base.yml -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml, with Stamina: 10 + Grt * 2 in base.yml -->
 ```
 base.yml, line 9: '10 + Grt * 2' reads 'Grt', which no layer defines.
 ```
 
-That line is all `myrpg` prints: no sheet. A formula reads only values that start in a layer,
+That line is all `anyrpg` prints: no sheet. A formula reads only values that start in a layer,
 so a typo in a name it reads shows as soon as the rules are read, with the file and the line.
 
 In the `Grit` line of `mine/couriers/homelands.yml`, write `ad` for `add`: `Grit: { ad: 1 }`.
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml, with Grit: { ad: 1 } in homelands.yml -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml, with Grit: { ad: 1 } in homelands.yml -->
 ```
 homelands.yml, line 4: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.
 ```
@@ -300,7 +300,7 @@ A mistake in the shape of a file shows the same way, with the words that belong 
 
 Now write `Grt` on the left of that line: `Grt: { add: 1 }`.
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml, with Grt: { add: 1 } in homelands.yml -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml, with Grt: { add: 1 } in homelands.yml -->
 ```
 homelands.yml, line 4: Hill Folk changes 'Grt', which no layer starts.
 ```
@@ -309,7 +309,7 @@ The left of a line names the value it changes, and `{ add: 1 }` changes a value 
 A bare formula starts a value, so `Grt: 1` would be no mistake: the sheet would have a new value, `Grt`, at the end of `Values`.
 
 ```
-  the typo                    what myrpg does
+  the typo                    what anyrpg does
   --------------------------  ---------------------------------------------
   right: 10 + Grt * 2         refuses the rules, with the file and the line
   left:  Grt: { add: 1 }      refuses the rules, with the file and the line
@@ -317,7 +317,7 @@ A bare formula starts a value, so `Grt: 1` would be no mistake: the sheet would 
 ```
 
 After a change, read the names under `Values`: one you did not mean is a typo.
-The [reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) lists every message.
+The [reference](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#mistakes) lists every message.
 
 ## What you wrote
 
@@ -336,17 +336,17 @@ picks:
 
 It holds what the player decided, and no number the rules work out. Change a rule, and the next sheet follows it.
 
-The repository holds the same three rule files, in [rules/couriers](https://github.com/g4solio/MyRpg/tree/main/rules/couriers):
-`myrpg rules/couriers mine/courier.yml` prints the same sheet as your files.
+The repository holds the same three rule files, in [rules/couriers](https://github.com/g4solio/AnyRpg/tree/main/rules/couriers):
+`anyrpg rules/couriers mine/courier.yml` prints the same sheet as your files.
 
 ## Where next
 
 - [[Writing a class|Writing-a-class]] gives these couriers levels, the next thing most games need.
 - [[How a sheet is worked out|How-a-sheet-is-worked-out]]: why Stamina followed the hills, pass by pass, on this game.
-- Keywords this game did not need, in the [rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md):
-  - [`if`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#conditions): a line that counts only at times.
-  - [Braces in a feature](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#features): a number in the words.
-  - [`about`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#facts-about-a-layer): facts about a layer.
-  - [`stacks`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#having-the-same-layer-more-than-once):
+- Keywords this game did not need, in the [rule file reference](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md):
+  - [`if`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#conditions): a line that counts only at times.
+  - [Braces in a feature](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#features): a number in the words.
+  - [`about`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#facts-about-a-layer): facts about a layer.
+  - [`stacks`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#having-the-same-layer-more-than-once):
     a layer a character can have more than once.
-- To load the rules and read a sheet from C#: [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md).
+- To load the rules and read a sheet from C#: [Using the engine from code](https://github.com/g4solio/AnyRpg/blob/main/docs/using-the-engine-from-code.md).

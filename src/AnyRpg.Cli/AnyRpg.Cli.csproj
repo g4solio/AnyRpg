@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The name of the command. -->
+    <AssemblyName>anyrpg</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AnyRpg.Rules\AnyRpg.Rules.csproj" />
+  </ItemGroup>
+
+</Project>

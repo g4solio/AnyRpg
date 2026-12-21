@@ -10,8 +10,8 @@ This page adds one to the courier game of [[Your first rule file|Your-first-rule
 ```
 
 You need the files that Your first rule file leaves in `mine`. The Rider goes in one new file, `mine/couriers/callings.yml`,
-and the three rule files you have do not change. As there, run every command from the `MyRpg` folder,
-and `myrpg` is short for `dotnet run --project src/MyRpg.Cli --`.
+and the three rule files you have do not change. As there, run every command from the `AnyRpg` folder,
+and `anyrpg` is short for `dotnet run --project src/AnyRpg.Cli --`.
 
 <!-- The rulebook of this page is rules/couriers, plus mine/couriers/callings.yml as each section leaves it. -->
 
@@ -33,16 +33,16 @@ levels:
   3:
 ```
 
-- [`levels`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#levels) makes a layer of each level,
+- [`levels`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#levels) makes a layer of each level,
   named after it: `Rider 1`, `Rider 2`, `Rider 3`. Under each level go `sheet`, `features`, and the `requires` and `choose`
   of sections 2 and 4. The `with` of section 5 goes on a layer, not in a level.
 - `counts` names the value that every level adds 1 to. `RiderLevel` is your name for it: the engine has no level of its own.
 - A level can be empty, like `3:` for now.
 
 A courier takes a level like any other layer. In `mine/courier.yml`, add the line `layers: [Rider 1, Rider 2]` above `picks:`.
-Run `myrpg mine/couriers mine/courier.yml RiderLevel`:
+Run `anyrpg mine/couriers mine/courier.yml RiderLevel`:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml RiderLevel -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml RiderLevel -->
 ```
 RiderLevel 2
   Rider 1  add 1
@@ -60,7 +60,7 @@ unless `Base` started it at 0 first: `RiderLevel: 0`.
 
 The engine does not put levels in order: a courier can have `Rider 3` without `Rider 2`.
 A level that needs the one before says so, with
-[`requires`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#a-layer-that-requires-another).
+[`requires`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#a-layer-that-requires-another).
 Levels 2 and 3 become:
 
 ```yaml
@@ -74,7 +74,7 @@ Levels 2 and 3 become:
 
 Try it: in `mine/courier.yml`, make the line `layers: [Rider 1, Rider 3]`, and run. The sheet is printed all the same, and ends with:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml (its last lines) -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml (its last lines) -->
 ```
 Checks that fail
   Requires Rider 2 (Rider 3)
@@ -99,16 +99,16 @@ A Rider who travels light rides longer. Level 1 becomes:
         if: Load <= 6
 ```
 
-- In the words of a feature, [a formula in braces](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#features),
+- In the words of a feature, [a formula in braces](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#features),
   like `{RiderLevel}`, is worked out on the finished sheet and written in its place.
-- An [`if`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#conditions) on a line of `sheet` says when the line counts.
-  [On a feature](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#a-feature-that-holds-only-at-times)
+- An [`if`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#conditions) on a line of `sheet` says when the line counts.
+  [On a feature](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#a-feature-that-holds-only-at-times)
   it says when the courier has the feature, and the words go under `text`.
   Give both the same `if`, so that the number and the words agree.
 
 Run it. Load is 6, so the line and the feature both hold:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml -->
 ```
 Values
   Grit        4
@@ -133,9 +133,9 @@ Stamina is 18 and 2 more, and Travel Light says 2. Level 1 holds both, yet reads
 it reads `RiderLevel` once every level has added to it, Rider 2 too.
 
 Now put the mule on: make the line `layers: [Rider 1, Rider 2, Pack Mule]`. Load is 10, so neither holds.
-Run it, and `Travel Light` is gone from the features. Run `myrpg mine/couriers mine/courier.yml Stamina`, and Rider 1 adds nothing:
+Run it, and `Travel Light` is gone from the features. Run `anyrpg mine/couriers mine/courier.yml Stamina`, and Rider 1 adds nothing:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml Stamina -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml Stamina -->
 ```
 Stamina 18
   Base  add 18  reads Grit
@@ -145,7 +145,7 @@ Take the mule off again: `layers: [Rider 1, Rider 2]`.
 
 ## 4. A choice at a level
 
-At level 2 a Rider picks a route to know well. A level asks a [choice](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#choices)
+At level 2 a Rider picks a route to know well. A level asks a [choice](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#choices)
 like any layer. Level 2 becomes:
 
 ```yaml
@@ -176,7 +176,7 @@ features:
 
 Run it, and the sheet ends with the open choice:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml (its last lines) -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml (its last lines) -->
 ```
 Still to choose
   Route, for Rider 2: pick 1 of
@@ -199,7 +199,7 @@ Run it: `Still to choose` is gone, and the features end with `Goat Tracks (High 
 ## 5. Parts that wait
 
 High Pass should give more once the courier is a Rider 3. Under
-[`with`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#parts-that-wait-for-another-layer),
+[`with`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#parts-that-wait-for-another-layer),
 a layer keeps a part that waits for another layer. Add one to High Pass, at the end of `callings.yml`:
 
 ```yaml
@@ -218,9 +218,9 @@ with:
 ```
 
 Run it: nothing changes, since the courier has no Rider 3. Now make the line `layers: [Rider 1, Rider 2, Rider 3]`,
-and run `myrpg mine/couriers mine/courier.yml Pace`:
+and run `anyrpg mine/couriers mine/courier.yml Pace`:
 
-<!-- printed by: myrpg mine/couriers mine/courier.yml Pace -->
+<!-- printed by: anyrpg mine/couriers mine/courier.yml Pace -->
 ```
 Pace 6
   Base                    add 3
@@ -243,18 +243,18 @@ This is how a subclass is written: picked once, at one level, and growing with t
   with               a part of High Pass that waits for Rider 3
 ```
 
-What this calling did not need, in the [rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md):
+What this calling did not need, in the [rule file reference](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md):
 
-- [`follows`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#levels-that-follow-a-value): levels nobody adds, read off a value, like pay by rank.
-- [`brings`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#layers-that-come-with-another): layers that come with another, like a horse with Rider 1.
-- [`stacks`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#having-the-same-layer-more-than-once): a layer a character can have more than once.
-- [`adds_to`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#a-group-a-layer-adds-to): a level that puts more on offer, like a third route at Rider 3.
-- [More than one way to answer](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#more-than-one-way-to-answer):
+- [`follows`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#levels-that-follow-a-value): levels nobody adds, read off a value, like pay by rank.
+- [`brings`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#layers-that-come-with-another): layers that come with another, like a horse with Rider 1.
+- [`stacks`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#having-the-same-layer-more-than-once): a layer a character can have more than once.
+- [`adds_to`](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#a-group-a-layer-adds-to): a level that puts more on offer, like a third route at Rider 3.
+- [More than one way to answer](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#more-than-one-way-to-answer):
   a choice that takes three small things, or one big one.
 
-The [D&D classes](https://github.com/g4solio/MyRpg/tree/main/rules/dnd5e/classes) are the same keywords on a large game.
-Start with [the Fighter](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/classes/fighter.yml)
-and its subclass, [the Champion](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/classes/champion.yml).
-The [D&D README](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md) says what else the D&D rules hold.
+The [D&D classes](https://github.com/g4solio/AnyRpg/tree/main/rules/dnd5e/classes) are the same keywords on a large game.
+Start with [the Fighter](https://github.com/g4solio/AnyRpg/blob/main/rules/dnd5e/classes/fighter.yml)
+and its subclass, [the Champion](https://github.com/g4solio/AnyRpg/blob/main/rules/dnd5e/classes/champion.yml).
+The [D&D README](https://github.com/g4solio/AnyRpg/blob/main/rules/dnd5e/README.md) says what else the D&D rules hold.
 
 Next, [[How a sheet is worked out|How-a-sheet-is-worked-out]] follows the engine on a courier, pass by pass.
