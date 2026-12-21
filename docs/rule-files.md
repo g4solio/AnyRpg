@@ -1477,7 +1477,7 @@ It has messages of its own. A path is named whole, as the machine writes it:
 <!-- printed by: anyrpg; anyrpg courier.yml rules/couriers; anyrpg rules/couriers courier.yml Nope; anyrpg rules/courier courier.yml; anyrpg rules/couriers curier.yml; all from C:\Code\AnyRpg -->
 | The problem | What it prints |
 |---|---|
-| A rulebook folder or a character file left out, or given in the other's place | `Usage: anyrpg <rulebook folder> <character file> [value ...]`, and under it `anyrpg check <rulebook folder> [character file or folder ...]` |
+| A rulebook folder or a character file left out, or given in the other's place | `Usage: anyrpg <rulebook folder> <character file> [value ...]`, and under it `anyrpg check <rulebook folder> [character file or folder ...]` and `anyrpg diff <old rulebook folder> <new rulebook folder> <character file or folder ...>` |
 | A value named after the file that the sheet does not have | `The sheet has no value named 'Nope'.` |
 | A rulebook folder that cannot be opened | `Could not find a part of the path 'C:\Code\AnyRpg\rules\courier'.` |
 | A character file that is not there, or a name Windows keeps for a device, like `CON` | `There is no file 'C:\Code\AnyRpg\curier.yml'.` |
@@ -1526,3 +1526,54 @@ A mistake found when a sheet is worked out names no character, so the file goes 
   A folder that cannot be walked ends the check with what the machine says: no file is passed over unsaid.
 - A path after the rulebook folder that is no file and no folder gets `There is no file or folder`, with the path whole.
 - `check` is read as the word, never as a folder: a rulebook folder named `check` is written `./check`.
+
+### Comparing two rulebooks
+
+`anyrpg diff` says what a change to the rules does to the characters.
+It takes the rulebook as it was, the rulebook as it is now, and the characters to read with both: files or folders, as for `check`.
+Here `tougher-dwarves` is a copy of `rules/dnd5e` where the Hill Dwarf gets 2 hit points a level, not 1:
+
+<!-- printed by: anyrpg diff rules/dnd5e tougher-dwarves characters/dnd5e, where tougher-dwarves is a copy of rules/dnd5e with HP: { add: 2 * Level } in the Hill Dwarf and 2 for each 1 in its Dwarven Toughness -->
+```
+cleric.yml
+  Values
+    HP  23, was 21
+  Features
+    Long Rest (Hit Dice)            changed
+    Dwarven Toughness (Hill Dwarf)  changed
+
+fighter.yml
+  Values
+    HP  48, was 44
+  Features
+    Long Rest (Hit Dice)            changed
+    Dwarven Toughness (Hill Dwarf)  changed
+
+The other 30 character files have the same sheet as before.
+```
+
+A character whose sheet changes is named as `check` names it, with what the sheet says differently under the titles of the sheet.
+A value says its number, and the number it was. A feature, a fact about a layer and a choice still to make say `new`, `gone` or `changed`.
+A check that fails says `new`, and one that no longer fails says `gone`.
+Long Rest is here because its text follows the sheet: it names the hit points. To read a text that changed, print the sheet with each rulebook.
+
+A change can break a character file. That is a mistake the file has with the new rules alone, and it says so.
+Here `stout-dwarves` is a copy of `rules/dnd5e` where the Hill Dwarf is named Stout Dwarf:
+
+<!-- printed by: anyrpg diff rules/dnd5e stout-dwarves characters/dnd5e, where stout-dwarves is a copy of rules/dnd5e with name: Stout Dwarf for name: Hill Dwarf -->
+```
+With the new rules: cleric.yml, line 33: 'Hill Dwarf' is no layer.
+With the new rules: fighter.yml, line 35: 'Hill Dwarf' is no layer.
+The other 30 character files have the same sheet as before.
+```
+
+**Fine print**
+- The old rulebook is any folder that holds the rules as they were: a copy made before the change, or another checkout of the repository.
+- A sheet that changes is no mistake. `diff` ends with exit code 0 when every file was compared, and with 1 after a mistake.
+- A mistake in a rulebook is printed alone, after `In the old rules:` or `In the new rules:`. No character can be read without the rules.
+- A mistake a character file has with both rulebooks is its own, and is printed once, as `check` prints it.
+  A file with a mistake is not compared, and the others still are.
+- A fact is named by its layer and its name, like `Chain Mail, Weight`.
+- The order is not compared: a rulebook that only moves a value or a feature changes no sheet here.
+- When the paths after the two rulebook folders hold no character file: `There is no character file to compare.`
+- `diff` is read as the word, never as a folder: a rulebook folder named `diff` is written `./diff`.

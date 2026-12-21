@@ -141,7 +141,7 @@ The [wiki home](https://github.com/g4solio/AnyRpg/wiki) leads to every page.
 |---|---|
 | [src/AnyRpg.Core](src/AnyRpg.Core) | The engine: characters, layers, and the sheet worked out from them. No dependencies. |
 | [src/AnyRpg.Rules](src/AnyRpg.Rules) | Reads rule files into layers, and writes and reads a character as a file, with YamlDotNet and NCalc. |
-| [src/AnyRpg.Cli](src/AnyRpg.Cli) | The console program `anyrpg`: it prints the sheet of a character kept in a file, and with [`check`](docs/rule-files.md#checking-a-rulebook) it says whether a rulebook and its characters have a mistake. |
+| [src/AnyRpg.Cli](src/AnyRpg.Cli) | The console program `anyrpg`: it prints the sheet of a character kept in a file, with [`check`](docs/rule-files.md#checking-a-rulebook) it says whether a rulebook and its characters have a mistake, and with [`diff`](docs/rule-files.md#comparing-two-rulebooks) what a change to the rules does to their sheets. |
 | [rules/dnd5e](rules/dnd5e) | The D&D 5e rulebook, from the SRD 5.1. Its [README](rules/dnd5e/README.md) says what it holds. |
 | [rules/couriers](rules/couriers) | The courier game: a tiny rulebook made up for the wiki tutorials, with nothing of D&D in it. |
 | [characters/dnd5e](characters/dnd5e) | Character files for the D&D rules: Borin, the fighter above, and the three who travel with him, a cleric, a rogue and a wizard. In [monsters](characters/dnd5e/monsters), a file for each monster of the rules. |

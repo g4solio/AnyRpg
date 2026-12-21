@@ -23,6 +23,7 @@ public class ConsoleProgramTests
     [
         "Usage: anyrpg <rulebook folder> <character file> [value ...]",
         "       anyrpg check <rulebook folder> [character file or folder ...]",
+        "       anyrpg diff <old rulebook folder> <new rulebook folder> <character file or folder ...>",
     ];
 
     private DirectoryInfo _folder = null!;
@@ -824,6 +825,161 @@ public class ConsoleProgramTests
     }
 
     [Test]
+    public void DiffPrintsTheValuesOfASheetThatChange()
+    {
+        File.WriteAllText(Path.Combine(_rules, "lantern.yml"), "name: Lantern\nsheet:\n  Light: 20\n");
+        var now = NewRules(("Armor: { add: 2 }", "Armor: { add: 3 }"), ("Light: 20", "Glow: 20"));
+        var party = PartyWith(
+            ("anna.yml", "base: Base\nlayers:\n  - Shield\n  - Lantern\n"),
+            ("stable/mule.yml", "base: Base"));
+
+        var run = Run("diff", _rules, now, party);
+
+        run.ExitCode.Should().Be(0, "a sheet that changes is no mistake");
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal("""
+            anna.yml
+              Values
+                Armor  8, was 7
+                Glow   new, 20
+                Light  gone, was 20
+
+            The other character file has the same sheet as before.
+            """.Lines());
+    }
+
+    [Test]
+    public void DiffSaysWhichTextsOfASheetChange()
+    {
+        var now = NewRules(
+            ("name: Shield", "name: Shield\nabout:\n  Weight: 6 lb"),
+            ("You can stop a blow.", "You can stop two blows."),
+            ("Speed: { at_least: 40 }", "Speed: { at_least: 40 }\nfeatures:\n  Stride: You walk far."),
+            ("pick: 2", "pick: 1"),
+            ("Strength is at most 20: Strength <= 20", "Strength is at most 15: Strength <= 15"));
+
+        var run = Run("diff", _rules, now, PartyWith(("odo.yml", Guard)));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal("""
+            odo.yml
+              Features
+                Block (Shield)  changed
+                Stride (Boots)  new
+                Shield, Weight  new
+              Still to choose
+                Callings, for Base  changed
+              Checks that fail
+                Strength is at most 15 (Base)  new
+                Strength is at most 20 (Base)  gone
+            """.Lines());
+    }
+
+    // The feature of a layer the character has twice is on the sheet twice, under one name.
+    [Test]
+    public void DiffSaysOnceAFeatureTheSheetListsTwice()
+    {
+        File.WriteAllText(Path.Combine(_rules, "charm.yml"), "name: Charm\nstacks: true\nfeatures:\n  Luck: You reroll a 1.\n");
+        var now = NewRules(("You reroll a 1.", "You reroll a 2."));
+
+        var run = Run("diff", _rules, now, PartyWith(("odo.yml", "base: Base\nlayers: [Charm, Charm]\n")));
+
+        run.Output.Lines().Should().Equal("odo.yml", "  Features", "    Luck (Charm)  changed");
+    }
+
+    [Test]
+    public void DiffOfRulesThatChangeNoSheetCountsTheFiles()
+    {
+        var now = NewRules(("Armor: { add: 2 }", "Armor: { add: 3 }"));
+
+        var one = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+        var two = Run("diff", _rules, now, PartyWith(("ox.yml", "base: Base")));
+
+        one.ExitCode.Should().Be(0);
+        one.Output.Lines().Should().Equal("The character file has the same sheet as before.");
+        two.Output.Lines().Should().Equal("The 2 character files have the same sheet as before.");
+    }
+
+    [Test]
+    public void DiffSaysWhichRulebookHasAMistake()
+    {
+        const string mistake = "base.yml, line 25: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.";
+        var now = NewRules(("Armor: { add: 2 }", "Armor: { ad: 2 }"));
+        var party = PartyWith(("odo.yml", Guard));
+
+        var forward = Run("diff", _rules, now, party);
+        var back = Run("diff", now, _rules, party);
+
+        forward.ExitCode.Should().Be(1);
+        forward.Output.Should().BeEmpty("no character can be read without the rules");
+        forward.Errors.Lines().Should().Equal($"In the new rules: {mistake}");
+        back.Errors.Lines().Should().Equal($"In the old rules: {mistake}");
+    }
+
+    [Test]
+    public void DiffSaysTheMistakeOfACharacterFileAndGoesOn()
+    {
+        var now = NewRules(("name: Shield", "name: Buckler"));
+        var party = PartyWith(
+            ("anna.yml", "base: Base\nlayers:\n  - Sheild\n"),
+            ("odo.yml", Guard),
+            ("stable/mule.yml", "base: Base"));
+
+        var run = Run("diff", _rules, now, party);
+
+        run.ExitCode.Should().Be(1);
+        run.Errors.Lines().Should().Equal(
+            [
+                "anna.yml, line 3: 'Sheild' is no layer.",
+                "With the new rules: odo.yml, line 8: 'Shield' is no layer.",
+            ],
+            "a mistake a file has with both rulebooks is its own, and one it has with the new rulebook the change made");
+        run.Output.Lines().Should().Equal("The other character file has the same sheet as before.");
+    }
+
+    [Test]
+    public void DiffOfCharactersThatAreNotThereIsAMistake()
+    {
+        var nobody = Path.Combine(_folder.FullName, "nobody.yml");
+
+        var missing = Run("diff", _rules, _rules, nobody);
+        var none = Run("diff", _rules, _rules, PartyWith(("notes.txt", "Odo owes the smith two coins.")));
+
+        missing.ExitCode.Should().Be(1);
+        missing.Errors.Lines().Should().Equal($"There is no file or folder '{nobody}'.");
+        none.ExitCode.Should().Be(1);
+        none.Errors.Lines().Should().Equal("There is no character file to compare.");
+    }
+
+    [Test]
+    public void DiffWithoutTwoRulebookFoldersAndACharacterPrintsHowToCallIt()
+    {
+        var nothing = Run("diff");
+        var nobody = Run("diff", _rules, _rules);
+        var file = Run("diff", _rules, CharacterFileWith(Guard), PartyWith());
+        var empty = Run("diff", _rules, _rules, " ");
+
+        nothing.ExitCode.Should().Be(1);
+        nothing.Errors.Lines().Should().Equal(Usage);
+        nobody.Errors.Lines().Should().Equal(Usage, "a diff is of characters");
+        file.Errors.Lines().Should().Equal(Usage, "a file is no rulebook folder");
+        empty.Errors.Lines().Should().Equal(Usage, "an empty path is no path");
+    }
+
+    [Test]
+    public void RulebookOfTheRepositoryChangesNoSheetAgainstItself()
+    {
+        var folder = TestContext.CurrentContext.TestDirectory;
+        var rules = Path.Combine(folder, "rules", "dnd5e");
+
+        var run = Run("diff", rules, rules, Path.Combine(folder, "characters", "dnd5e"));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().ContainSingle()
+            .Which.Should().EndWith(" character files have the same sheet as before.");
+    }
+
+    [Test]
     public void RulebooksAndCharactersOfTheRepositoryHaveNoMistake()
     {
         var folder = TestContext.CurrentContext.TestDirectory;
@@ -885,6 +1041,18 @@ public class ConsoleProgramTests
         var file = Path.Combine(_folder.FullName, "character.yml");
         File.WriteAllText(file, yaml);
         return file;
+    }
+
+    // The rules as they are now, in a second folder: each text of the rule files with another in its place.
+    private string NewRules(params (string Text, string With)[] changes)
+    {
+        var folder = _folder.CreateSubdirectory("new rules").FullName;
+
+        foreach (var file in Directory.GetFiles(_rules))
+            File.WriteAllText(Path.Combine(folder, Path.GetFileName(file)),
+                changes.Aggregate(File.ReadAllText(file), (text, change) => text.Replace(change.Text, change.With)));
+
+        return folder;
     }
 
     // A folder of character files, each at its path from the folder.

@@ -242,6 +242,7 @@ public class DocsTests
     }
 
     private const string Fighter = "characters/dnd5e/fighter.yml";
+    private const string Goblin = "characters/dnd5e/monsters/goblin.yml";
     private const string Dwarf = "rules/dnd5e/races/dwarf.yml";
     private const string ForgeDwarf = "rules/dnd5e/homebrew/forge-dwarf.yml";
     private const string Cloak = "rules/dnd5e/homebrew/cloak.yml";
@@ -321,9 +322,20 @@ public class DocsTests
             new("anyrpg check rules/dnd5e characters/dnd5e, with Hil Dwarf for Hill Dwarf in fighter.yml and Scimtar for Scimitar in monsters/goblin.yml",
                 (folder, _) => folder
                     .Change(Fighter, "Subrace: Hill Dwarf", "Subrace: Hil Dwarf")
-                    .Change("characters/dnd5e/monsters/goblin.yml", "  - Scimitar\n", "  - Scimtar\n")),
+                    .Change(Goblin, "  - Scimitar\n", "  - Scimtar\n")),
             new("anyrpg check rules/couriers courier.yml, with the lines Wits: { add: Charm } and Charm: { add: Wits } added to the sheet of Pack Mule",
                 (folder, _) => folder.Change("rules/couriers/gear.yml", "sheet:\n", "sheet:\n  Wits: { add: Charm }\n  Charm: { add: Wits }\n")),
+            new("anyrpg diff rules/dnd5e tougher-dwarves characters/dnd5e, where tougher-dwarves is a copy of rules/dnd5e with HP: { add: 2 * Level } in the Hill Dwarf and 2 for each 1 in its Dwarven Toughness",
+                (folder, _) => folder
+                    .Restore(Fighter)
+                    .Restore(Goblin)
+                    .Copy("rules/dnd5e", "tougher-dwarves")
+                    .Change("tougher-dwarves/races/dwarf.yml", "  HP: { add: Level }\n", "  HP: { add: 2 * Level }\n")
+                    .Change("tougher-dwarves/races/dwarf.yml", "increases by 1, and by 1 more", "increases by 2, and by 2 more")),
+            new("anyrpg diff rules/dnd5e stout-dwarves characters/dnd5e, where stout-dwarves is a copy of rules/dnd5e with name: Stout Dwarf for name: Hill Dwarf",
+                (folder, _) => folder
+                    .Copy("rules/dnd5e", "stout-dwarves")
+                    .Change("stout-dwarves/races/dwarf.yml", "name: Hill Dwarf", "name: Stout Dwarf")),
         ],
 
         ["wiki/Change-a-rule.md"] =
@@ -718,18 +730,27 @@ public class DocsTests
 
         public AnyRpgFolder Append(string file, string text) => Write(file, Read(file) + text);
 
+        /// <summary>Copies a folder, with all in it, to another.</summary>
+        public AnyRpgFolder Copy(string folder, string to)
+        {
+            foreach (var file in Directory.GetFiles(Full(folder), "*", SearchOption.AllDirectories))
+                Write(Path.Combine(to, Path.GetRelativePath(Full(folder), file)), File.ReadAllText(file));
+
+            return this;
+        }
+
         /// <summary>Puts back the file as the repository has it.</summary>
         public AnyRpgFolder Restore(string file) => Write(file, File.ReadAllText(Path.Combine(Repository, file)));
 
         /// <summary>
         /// What anyrpg prints, run from this folder: its paths start here, and its errors are printed too.
-        /// The paths are the first two words, or every word after check.
+        /// The paths are the first two words, or every word after check or diff.
         /// </summary>
         public string Anyrpg(string[] arguments)
         {
             var printed = new StringWriter();
-            var checking = arguments is ["check", ..];
-            Program.Run(arguments.Select((text, index) => (checking ? index > 0 : index < 2) ? Full(text) : text).ToArray(), printed, printed);
+            var allPaths = arguments is ["check" or "diff", ..];
+            Program.Run(arguments.Select((text, index) => (allPaths ? index > 0 : index < 2) ? Full(text) : text).ToArray(), printed, printed);
             return printed.ToString();
         }
 
