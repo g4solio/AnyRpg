@@ -113,6 +113,7 @@ public static class Program
 
     // The picks of an answer that no longer fits are still on the sheet, so the first line says them.
     // Each way lists its options, and a way after the first starts with "or".
+    // A layer the character has already is left out, as Choose would refuse it, and a way with none left says so.
     private static IEnumerable<string> Lines(Choice choice, Character character, Rulebook rules)
     {
         var picked = character.Picks(choice).Select(pick => pick.Name).ToList();
@@ -120,7 +121,9 @@ public static class Program
         var first = $"{choice.Name}, for {choice.AskedBy}{now}:";
 
         return choice.Ways.SelectMany((way, index) => rules.Options(way)
+            .Where(option => character.CanPick(choice, option))
             .Select(option => $"  {option.Name}")
+            .DefaultIfEmpty("  (none left)")
             .Prepend($"{(index == 0 ? first : "or")} pick {character.PicksAsked(choice, way)} of"));
     }
 

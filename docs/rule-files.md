@@ -547,6 +547,9 @@ In the steps of a value a picked layer is shown with the layer that asked for it
 
 A choice left open stops nothing: the sheet is worked out without it, and the console program lists it under `Still to choose`.
 It lists the options in the order of the files, by their path from the rulebook folder, and then as each file writes them.
+It leaves out a layer the character has already and cannot have twice, since a pick of it would be refused:
+see [Having the same layer more than once](#having-the-same-layer-more-than-once).
+When no option is left, it lists `(none left)`.
 
 **Fine print**
 - The player must pick exactly as many layers as the choice asks now, all on offer, and each only once unless it stacks (see below).
@@ -663,7 +666,6 @@ A message and the console program name the second copy `Boon (2)`, the third `Bo
 ```
 Still to choose
   Gift, for Boon (2): pick 1 of
-    Mighty
     Swift
 ```
 

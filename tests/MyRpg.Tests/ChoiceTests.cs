@@ -265,6 +265,23 @@ public class ChoiceTests
     }
 
     [Test]
+    public void LayerTheCharacterHasAlreadyCannotBePicked()
+    {
+        _rogue.Add(_rules.Layer("Arcana Training"));
+        _rogue.Choose(_rogue.ChoiceNamed("Hobby"), _rules.Layer("Stealth Training"));
+
+        CanBePicked("Hobby").Should().Equal(
+            ["Stealth Training", "History Training"], "Hobby can be answered again with its own pick, and Arcana Training was added");
+        CanBePicked("Skills").Should().BeEmpty("Hobby holds Stealth Training");
+
+        IEnumerable<string> CanBePicked(string name)
+        {
+            var choice = _rogue.ChoiceNamed(name);
+            return _rules.Options(choice).Where(option => _rogue.CanPick(choice, option)).Select(option => option.Name);
+        }
+    }
+
+    [Test]
     public void LayerAddedAgainDoesNotHoldALayerAddedInTheMeantime()
     {
         var history = _rules.Layer("History Training");

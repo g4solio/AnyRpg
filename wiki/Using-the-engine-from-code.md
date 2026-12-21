@@ -180,6 +180,7 @@ rules.Options(fromLayer).Count();      // 0
 | `PicksAsked(choice, way)` | How many layers a way asks for now. It can follow the sheet, like one more for each level. |
 | `Choose(choice, picks)` | Answers the choice with the layers picked. Choosing again replaces the answer. |
 | `Picks(choice)` | The layers picked for the choice so far. Empty if it was never answered. |
+| `CanPick(choice, layer)` | Whether the layer can be picked for the choice without the character having it twice. `Choose` refuses any other. |
 
 A `Choice` has a `Name`, a `Source`, which is the layer that asks it, and `Ways`, its [[ways|Glossary]] to answer it: most often one.
 Two layers can ask choices of one name, like the Ability Score Improvement of Monk 4 and of Monk 8: the `Source` tells them apart.

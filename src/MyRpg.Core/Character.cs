@@ -200,6 +200,14 @@ public class Character
     /// <summary>The layers picked for the choice so far.</summary>
     public IEnumerable<Layer> Picks(Choice choice) => _picks.GetValueOrDefault(KeyOf(choice), []);
 
+    /// <summary>
+    /// Whether the layer can be picked for the choice without the character having it twice, as <see cref="Choose"/> asks it.
+    /// A layer that stacks always can. Any other can when the character does not have it already: added, brought by one of its layers,
+    /// or picked for another choice. A pick of this choice can be picked again. Whether the choice offers the layer is not asked here.
+    /// </summary>
+    public bool CanPick(Choice choice, Layer layer) =>
+        layer.Stacks || (!Added(layer) && Bringer(layer) == null && ChoiceHolding(layer, apartFrom: choice) == null);
+
     // The question that counts is the one the character's layers ask, not the copy the caller holds.
     private Choice Asked(Choice choice) =>
         Choices.FirstOrDefault(other => KeyOf(other) == KeyOf(choice))
@@ -445,12 +453,8 @@ public class Character
     private bool AnswerFits(Choice choice)
     {
         var picks = Picks(choice).ToList();
-        return FitsAWay(choice, picks) && picks.All(pick => pick.Stacks || IsOnlyIn(choice, pick));
+        return FitsAWay(choice, picks) && picks.All(pick => CanPick(choice, pick));
     }
-
-    // Whether the character has the pick through this choice alone.
-    private bool IsOnlyIn(Choice choice, Layer pick) =>
-        !Added(pick) && Bringer(pick) == null && ChoiceHolding(pick, apartFrom: choice) == null;
 
     // The base layer and the layers the player added: not the picks.
     private bool Added(Layer layer) => _layers.Prepend(BaseLayer).Any(added => added.Name == layer.Name);

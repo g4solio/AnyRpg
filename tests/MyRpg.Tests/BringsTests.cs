@@ -150,6 +150,8 @@ public class BringsTests
 
         _character.Invoking(character => character.Choose(studies, _rules.Layer("Lore Training")))
             .Should().Throw<ArgumentException>().WithMessage("'Lore Training' already comes with Scribe.");
+        _character.CanPick(studies, _rules.Layer("Lore Training")).Should().BeFalse();
+        _character.CanPick(studies, _rules.Layer("Watch Training")).Should().BeTrue();
 
         _character.Choose(studies, _rules.Layer("Watch Training"));
         _character.OpenChoices.Should().BeEmpty();
