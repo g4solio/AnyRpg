@@ -136,7 +136,7 @@ monk.Remove(rules.Layer("Leather Armor"));
 | `Set(value, amount)` | Types in a number, like an ability score. |
 | `Describe(name, text)` | Writes a text about the character, like its name. No rule reads it. |
 | `Add(layer)` | Gives the character a layer: a race, a class level, an item. |
-| `Remove(layer)` | Takes off the last layer of that name that `Add` gave. |
+| `Remove(layer)` | Takes off the last layer of that name that `Add` gave, with the answers to its choices. |
 | `BaseLayer`, `About`, `Entered`, `Layers` | What the members above keep: the base layer, the texts of `Describe`, the numbers of `Set`, the layers of `Add`. |
 
 `Set`:
@@ -180,6 +180,7 @@ rules.Options(fromLayer).Count();      // 0
 | `PicksAsked(choice, way)` | How many layers a way asks for now. It can follow the sheet, like one more for each level. |
 | `Choose(choice, picks)` | Answers the choice with the layers picked. Choosing again replaces the answer. |
 | `Picks(choice)` | The layers picked for the choice so far. Empty if it was never answered. |
+| `CanPick(choice, layer)` | Whether the layer can be picked for the choice without the character having it twice. `Choose` refuses any other. |
 
 A `Choice` has a `Name`, a `Source`, which is the layer that asks it, and `Ways`, its [[ways|Glossary]] to answer it: most often one.
 Two layers can ask choices of one name, like the Ability Score Improvement of Monk 4 and of Monk 8: the `Source` tells them apart.
@@ -301,7 +302,7 @@ picks:
 
 - The file keeps no sheet. A character read from it has the layers of the rulebook given to `Load` or `Read`,
   and works its sheet out from them when the sheet is first read: change a rule, load the rules and the file again,
-  and every saved character follows. An answer kept for a layer that was taken off is not written.
+  and every saved character follows.
 - Keep the file out of the rulebook folder: `Rulebook.Load` reads every `.yml` and `.yaml` file there as rules.
 - [Character files](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#character-files) describes the file.
 

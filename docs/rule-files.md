@@ -641,12 +641,15 @@ In the steps of a value a picked layer is shown with the layer that asked for it
 
 A choice left open stops nothing: the sheet is worked out without it, and the console program lists it under `Still to choose`.
 It lists the options in the order of the files, by their path from the rulebook folder, and then as each file writes them.
+It leaves out a layer the character has already and cannot have twice, since a pick of it would be refused:
+see [Having the same layer more than once](#having-the-same-layer-more-than-once).
+When no option is left, it lists `(none left)`.
 
 **Fine print**
 - The player must pick exactly as many layers as the choice asks now, all on offer, and each only once unless it stacks (see below).
   A choice of several ways takes an answer that fits one of them whole.
 - A picked layer can ask a choice of its own, like a feat that grants a skill.
-- A pick may not lead back to the layer that asked for it, directly or through the layers it picked.
+- A pick may not lead back to the layer that asked for it, directly or through the layers it picked, or their parts.
 - A name in `from` that is no layer, no group and no group a layer [adds to](#a-group-a-layer-adds-to)
   is an error when the rules are read.
 
@@ -728,14 +731,13 @@ is an ability score improvement: +2 to one ability is the same layer twice, +1 t
 
 **Fine print**
 - A layer that another layer brings is not refused, unless it is picked: see [Layers that come with another](#layers-that-come-with-another).
-  Nor is an answer that a [character file](#character-files) keeps, or that comes back with a layer taken off and added again.
+  Nor is an answer that a [character file](#character-files) keeps.
   Then every choice that holds the layer is open, and until the player answers again the sheet has the layer twice.
 - Answering the same choice again is fine: the new answer replaces the old one and lets go of what it held.
 - A layer that stacks can go to as many choices as ask for it, and be added as often as the player likes.
   How many are too many is a rule of the game: a check counts them (see [Flags and counts](#flags-and-counts)).
-- Answers are kept for a layer that is taken off. One can come back holding a layer the character got
-  another way in the meantime. Then every choice that holds the layer is open again,
-  and the player says which one changes, or takes off the layer that was added.
+- A layer taken off takes the answers to its choices with it, and those of the layers it picked:
+  added again, it asks its choices again. An answer that another layer of the character still asks stays.
 
 ### Each copy answers its own choices
 
@@ -758,7 +760,6 @@ A message and the console program name the second copy `Boon (2)`, the third `Bo
 ```
 Still to choose
   Gift, for Boon (2): pick 1 of
-    Mighty
     Swift
 ```
 
@@ -956,7 +957,7 @@ A pick can be given back, so the pick gives way:
   until then the layer counts twice, once as the pick and once as brought.
 - A layer that stacks is brought every time: `brings: [Coin, Coin]` is two coins, on top of those the character has.
 - The names are names of layers: no group, no formula. One that is no layer is an error when the rules are read.
-- A layer cannot bring itself, directly or through the layers it brings: that is an error when the rules are read.
+- A layer cannot bring itself, directly or through the layers it brings and their parts: that is an error when the rules are read.
   A pick that brings back the layer that asked for it is refused, like one that leads back through a choice.
 - A brought layer is not written in a [character file](#character-files): it comes back with the layer that brings it.
 
@@ -1000,10 +1001,11 @@ A layer that requires another gives nothing without it too, but it is wrong with
   [stacks](#having-the-same-layer-more-than-once): a `Purse` with a part for `Coin` gives it once to a character with two coins.
   A layer that stacks and is on the character twice has each of its parts twice, as it has its sheet twice.
 - A part waits for a layer, not for a number. "From character level 5" is still an `if` on a line of the sheet.
-- A part waits for a layer the player added, or picked for the choice of a layer, or that one of those brings.
-  It does not wait for another part, nor for a layer that a part brings or that was picked for the choice of a part.
-- A layer that a part brings, or that was picked for the choice of a part, comes with its own choices,
-  but with none of its own parts.
+- A part waits for a layer however it came: added by the player, picked, brought, or with another part.
+  A layer that a part brings, or that was picked for the choice of a part, comes with its own choices and its own parts.
+- A part may not lead back to its own layer, through the layers it brings or picks, or their parts:
+  each copy of the layer has the part, so it would join again and again. In a rule file that is an error
+  when the rules are read, like a [layer that brings itself](#layers-that-come-with-another). A pick that does it is refused.
 - A part that names no layer is an error when the rules are read.
 
 ## A group a layer adds to
@@ -1349,7 +1351,6 @@ Keep the file outside the rulebook folder, as [Files](#files) says. The reposito
   - a value no layer gives;
   - an answer to a choice no layer of the character asks;
   - a pick its choice can never take, whatever the layers of the rules add to its groups.
-- An answer kept for a layer that was taken off is not written.
 
 ## Mistakes
 
@@ -1388,7 +1389,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | Something in `requires` that is not `one_of`, in `{ }` | `unknown key 'any_of'; expected one of: one_of.` |
 | A second `one_of` in the list of `requires` | `Knight requires a second 'one_of': a list holds only one.` |
 | A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |
-| A layer that brings itself, directly or through the layers it brings | `Knight brings 'Squire', which leads back to Knight.` |
+| A layer that brings itself, directly or through the layers it brings and their parts | `Knight brings 'Squire', which leads back to Knight.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
 | `adds_to` a group that no choice offers, by name or through a chain of groups it is added to | `Priest 1 adds to 'Prayer Bok', which no choice offers.` |
 | `adds_to` a name that is no layer and no group | `Priest 1 adds 'First Prayr' to Prayer Book, which is no layer and no group.` |
@@ -1478,4 +1479,4 @@ It has messages of its own. A path is named whole, as the machine writes it:
 | A rulebook folder or a character file left out, or given in the other's place | `Usage: myrpg <rulebook folder> <character file> [value ...]` |
 | A value named after the file that the sheet does not have | `The sheet has no value named 'Nope'.` |
 | A rulebook folder that cannot be opened | `Could not find a part of the path 'C:\Code\MyRpg\rules\courier'.` |
-| A character file that cannot be opened | `Could not find file 'C:\Code\MyRpg\curier.yml'.` |
+| A character file that is not there, or a name Windows keeps for a device, like `CON` | `There is no file 'C:\Code\MyRpg\curier.yml'.` |

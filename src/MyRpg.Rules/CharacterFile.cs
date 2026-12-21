@@ -93,8 +93,9 @@ public static class CharacterFile
     // The picks of each choice, by the layer that asks and then by the name of the choice.
     // Each copy of a layer that stacks answers its own: with more than one copy, the layer has a list
     // with an entry for each, {} for one not answered yet. With one copy, its entry goes without the list.
-    // ponytail: only the choices the character's layers ask now are written; an answer kept for a layer
-    // that was taken off is not. Let Character list every answer it keeps if a game needs those saved.
+    // ponytail: only the choices the character's layers ask now are written; the answers of a layer that its choice
+    // let go are not, though Character keeps them for when it is picked again. Let Character list every answer it keeps
+    // if a game needs those saved.
     private static OrderedDictionary<string, object> PicksByLayer(Character character)
     {
         var byLayer = new OrderedDictionary<string, object>();

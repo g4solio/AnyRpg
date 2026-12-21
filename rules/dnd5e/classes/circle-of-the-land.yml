@@ -6,8 +6,6 @@ groups: Druid Circle
 choose:
   # The land where the character became a druid, which gives the circle spells. It comes with the circle:
   # the rules give the circle's features at 2nd, 6th, 10th and 14th level, and Circle Spells has no level of its own.
-  # The circle asks for it, not its part of Druid 2: a layer picked for the choice of a part
-  # gets none of its own parts, and the spells of a land wait in parts.
   Land:
     pick: 1
     from: Land

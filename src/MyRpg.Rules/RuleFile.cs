@@ -106,7 +106,8 @@ internal class RuleFile : YamlFile
     }
 
     /// <summary>
-    /// Refuses a layer that brings itself, directly or through the layers it brings: laying it out would never end.
+    /// Refuses a layer that brings itself, directly or through the layers it brings and their parts:
+    /// laying it out would never end.
     /// It looks at what the layers bring, so it waits until every file has given its layers theirs.
     /// </summary>
     public void RefuseLayersThatBringThemselves(IReadOnlyDictionary<string, Layer> layers)
@@ -133,8 +134,11 @@ internal class RuleFile : YamlFile
     }
 
     // A layer already looked at is not followed again, so a loop that the layer is no part of ends too.
+    // A layer leads to its parts too: each copy of a layer has its parts, so a part that brings back its own layer
+    // would join once more each time the stack is laid out.
     private static bool LeadsTo(Layer layer, string name, HashSet<string> seen) =>
-        layer.Name == name || (seen.Add(layer.Name) && layer.Brings.Any(brought => LeadsTo(brought, name, seen)));
+        layer.Name == name
+        || (seen.Add(layer.Name) && layer.Brings.Concat(layer.Parts.Values).Any(next => LeadsTo(next, name, seen)));
 
     private IEnumerable<(Layer, long)> LayersOf(YamlNode document)
     {
