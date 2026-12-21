@@ -32,6 +32,124 @@ public class RequiresTests
             requires: Oath
         """);
 
+    // A knight without a squire: the Knight gives nothing of its own, and what comes with it gives all the same.
+    private readonly Rulebook _knights = Rulebook.Parse("""
+        name: Base
+        sheet:
+          Renown: 0
+          Riding: 0
+        ---
+        name: Squire
+        ---
+        name: Banner
+        sheet:
+          Renown: { add: 1 }
+        ---
+        name: Pony
+        ---
+        name: Warhorse
+        sheet:
+          Riding: { add: 5 }
+        ---
+        name: Knight
+        requires: Squire
+        about:
+          Motto: Faith and steel
+        brings: Banner
+        sheet:
+          Renown: { add: 2 }
+        features:
+          Charge: You charge on horseback.
+        checks:
+          Knight needs Renown 5: Renown >= 5
+        choose:
+          Mount:
+            pick: 1
+            from: Steed
+        adds_to:
+          Steed: Warhorse
+        with:
+          Pony:
+            sheet:
+              Riding: { add: 1 }
+            features:
+              Jousting: You joust on a pony.
+        ---
+        name: Herald
+        with:
+          Knight:
+            sheet:
+              Renown: { add: 3 }
+        ---
+        name: Lance
+        requires: Knight
+        sheet:
+          Renown: { add: 1 }
+        """);
+
+    [Test]
+    public void LayerGivesNothingWhileWhatItRequiresIsNotThere()
+    {
+        var character = _knights.CharacterWith("Knight");
+
+        character.Sheet.Explain("Renown").Select(step => step.Source).Should().Equal(["Base", "Knight: Banner"], "no line of the Knight");
+        character.FeatureNames().Should().BeEmpty();
+        character.FailedChecks().Should().Equal("Knight: Requires Squire");
+
+        character.Add(_knights.Layer("Squire"));
+        character.Sheet.Explain("Renown").Select(step => step.Source).Should().Equal("Base", "Knight", "Knight: Banner");
+        character.FeatureNames().Should().Equal("Charge");
+    }
+
+    [Test]
+    public void WhatComesWithTheLayerStays()
+    {
+        var character = _knights.CharacterWith("Knight");
+
+        character.OpenChoices.Select(choice => choice.Name).Should().Equal(["Mount"], "its choice is still asked");
+        character.Choose(character.ChoiceNamed("Mount"), _knights.Layer("Warhorse"));
+
+        character.Sheet["Riding"].Should().Be(5, "the pick gives, and what the Knight adds to Steed is still offered");
+        character.Sheet["Renown"].Should().Be(1, "the Banner it brings gives too");
+        character.Sheet.About["Knight"]["Motto"].Should().Be("Faith and steel");
+    }
+
+    // They would read what the layer does not give.
+    [Test]
+    public void ChecksOfTheLayerAreNotAskedWhileItGivesNothing()
+    {
+        var character = _knights.CharacterWith("Knight");
+
+        character.FailedChecks().Should().Equal("Knight: Requires Squire");
+
+        character.Add(_knights.Layer("Squire"));
+        character.FailedChecks().Should().Equal("Knight: Knight needs Renown 5");
+    }
+
+    // A part is the layer's own: it joins, and gives nothing either.
+    [Test]
+    public void PartsOfTheLayerGiveNothingEither()
+    {
+        var character = _knights.CharacterWith("Knight", "Pony");
+
+        character.Sheet["Riding"].Should().Be(0);
+        character.FeatureNames().Should().BeEmpty();
+
+        character.Add(_knights.Layer("Squire"));
+        character.Sheet["Riding"].Should().Be(1);
+        character.FeatureNames().Should().Equal("Charge", "Jousting");
+    }
+
+    // The Knight is on the character, though it gives nothing: what waits for it joins, and what requires it has it.
+    [Test]
+    public void LayerThatGivesNothingIsStillOnTheCharacter()
+    {
+        var character = _knights.CharacterWith("Knight", "Herald", "Lance");
+
+        character.Sheet["Renown"].Should().Be(5, "1 from the Banner, 3 from the Herald with Knight, 1 from the Lance");
+        character.FailedChecks().Should().Equal("Knight: Requires Squire");
+    }
+
     [Test]
     public void LayerIsListedWhileWhatItRequiresIsNotThere()
     {
@@ -74,15 +192,18 @@ public class RequiresTests
             ---
             name: Knight
             requires: Squire
+            ---
+            name: Herald
             checks:
-              Knight needs Renown 1: Renown >= 1
+              Herald needs Renown 1: Renown >= 1
             """);
         var character = new Character(rules.Layer("Base"));
         character.Add(rules.Layer("Paladin"));
         character.Add(rules.Layer("Knight"));
+        character.Add(rules.Layer("Herald"));
 
         character.FailedChecks().Should().Equal(
-            "Knight: Knight needs Renown 1",
+            "Herald: Herald needs Renown 1",
             "Paladin: Requires Squire",
             "Paladin: Requires Oath",
             "Knight: Requires Squire");
@@ -141,6 +262,30 @@ public class RequiresTests
         character.Add(rules.Layer("Squire 3"));
 
         character.FailedChecks().Should().Equal("Squire 3: Requires Squire 2");
+    }
+
+    // What a level counts is a line of the level: a level after a gap adds 1 to nothing.
+    [Test]
+    public void LevelThatLacksTheOneBeforeCountsNothing()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            ---
+            name: Squire
+            counts: SquireLevel
+            levels:
+              1:
+              2:
+                requires: Squire 1
+              3:
+                requires: Squire 2
+            """);
+        var character = rules.CharacterWith("Squire 1", "Squire 3");
+
+        character.Sheet["SquireLevel"].Should().Be(1);
+
+        character.Add(rules.Layer("Squire 2"));
+        character.Sheet["SquireLevel"].Should().Be(3);
     }
 
     [TestCase("name: Knight\nrequires: Squier", "rules, line 5: Knight requires 'Squier', which is no layer.")]

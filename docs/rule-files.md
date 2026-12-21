@@ -61,7 +61,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [`pick`, `from`](#choices) | a choice, or each of its [ways](#more-than-one-way-to-answer) | How many layers, as a number or a [formula](#how-many-to-pick), and out of which. |
 | [`groups`](#groups) | a layer | The groups a choice can offer the layer by. |
 | [`stacks`](#having-the-same-layer-more-than-once) | a layer | A character can have the layer more than once: added again, or picked more than once. |
-| [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one. |
+| [`requires`](#a-layer-that-requires-another) | a layer, a level, a part | The layers the character needs to have this one: without them, it gives nothing. |
 | [`one_of`](#one-of-a-list) | `requires` | A list of layers, any one of which will do. |
 | [`brings`](#layers-that-come-with-another) | a layer, a level, a part | The layers that come with this one. |
 | [`with`](#parts-that-wait-for-another-layer) | a layer | Parts of the layer that wait for another layer. |
@@ -473,7 +473,7 @@ checks:
 - A check reads the finished sheet and changes none of its numbers.
 - A check that reads a value no layer gives is an error, like any other formula.
 - A layer that stacks and is on the character twice asks its checks once.
-- A layer without a layer it [requires](#a-layer-that-requires-another) is listed with the checks that fail too.
+- A layer without a layer it [requires](#a-layer-that-requires-another) is listed with the checks that fail too, and its own checks are not asked.
 
 ## Levels
 
@@ -518,6 +518,7 @@ levels:
 - The engine does not put levels in order by itself: a character can have `Monk 3` without `Monk 2`.
   A level that needs the one before it says so, with `requires: Monk 2` in level 3,
   and the sheet of a character with `Monk 1` and `Monk 3` then lists `Requires Monk 2 (Monk 3)` under `Checks that fail`.
+  Until `Monk 2` is there, `Monk 3` gives nothing, not even its count: `MonkLevel` is 1.
   The D&D rules write it in every level from 2. A level that adds nothing else is written with only that line.
 
 ## Choices
@@ -756,9 +757,12 @@ A layer can name the layers a character needs to have it, with `requires`: one n
 ```yaml
 name: Knight
 requires: Squire            # or a list: [Squire, Oath]
+features:
+  Charge: You charge on horseback.
 ```
 
 A character can have the Knight without the Squire, and the sheet is worked out all the same.
+But then the Knight gives nothing: none of its lines of `sheet` and none of its features, so the sheet has no Charge.
 It lists the missing layer with the checks that fail, with the layer that requires it:
 
 <!-- printed by: myrpg knight knight.yml, where knight holds Base, Squire and the Knight above, and knight.yml is: base: Base, layers: [Knight] -->
@@ -767,16 +771,24 @@ Checks that fail
   Requires Squire (Knight)
 ```
 
+Once the Squire is there, the Knight gives its lines and its features.
+
 **Fine print**
 - A required layer counts however it is on the character: as the base layer, added by the player,
   picked for a choice, or brought by another layer.
 - The order does not matter: the Knight can come before the Squire.
 - Nothing is refused. A requirement can break later, when a layer is taken off or a choice is answered again,
   so the sheet says what is wrong, and a saved character always loads.
+- A layer that gives nothing asks none of its own [checks](#checks): they would read what it does not give.
+  Its [parts](#parts-that-wait-for-another-layer) are its own, and give nothing either,
+  and a [level](#levels) adds nothing to what it `counts`.
+- What comes with it stays: the layers it [brings](#layers-that-come-with-another), its choices and what was picked for them,
+  and its [facts](#facts-about-a-layer). What it [adds to a group](#a-group-a-layer-adds-to) is still offered, as its choices are still asked.
+- It is still on the character: it counts for a layer that requires it, and a part that waits for it joins.
 - The names are names of layers: no group, no formula. One that is no layer is an error when the rules are read.
 - A layer that stacks and is on the character twice is listed once.
 - A missing layer is listed after the checks that are formulas, in the order of the stack.
-- A requirement on a number, like Strength 13, stays a check.
+- A requirement on a number, like Strength 13, stays a [check](#checks): the layer gives all the same.
 
 ### One of a list
 
@@ -787,7 +799,8 @@ name: Guild Pass
 requires: { one_of: [Carters, Boatmen, Riders] }
 ```
 
-A courier of the Boatmen meets it, and so does a courier of two guilds. A courier of none gets a failed check that names the list:
+A courier of the Boatmen meets it, and so does a courier of two guilds. For a courier of none the pass gives nothing,
+and the sheet has a failed check that names the list:
 
 <!-- printed by: myrpg guilds courier.yml, where guilds holds Base, the guilds Carters, Boatmen and Riders, and the Guild Pass above, and courier.yml is: base: Base, layers: [Guild Pass] -->
 ```
@@ -812,7 +825,8 @@ brings: [Insight Proficiency, Religion Proficiency]
 ```
 
 The brought layers are on the character as long as the layer is, right after it. The player answers nothing:
-it is what a choice would be with nothing to choose. [`requires`](#a-layer-that-requires-another) only says that a layer is missing.
+it is what a choice would be with nothing to choose. [`requires`](#a-layer-that-requires-another) adds no layer:
+without the one it names, the layer that requires it gives nothing.
 
 ```
   the character      the stack                     the steps of InsightProficiency
@@ -882,7 +896,7 @@ with:
 This is how a subclass is written: the Monk asks for its tradition once, at level 3, and it grows as the Monk gains levels.
 
 `requires` says something else. A part waits: it adds what it holds once the other layer is there, and says nothing while it is not.
-A layer that requires another is wrong without it, and the sheet lists it with the checks that fail.
+A layer that requires another gives nothing without it too, but it is wrong without it: the sheet lists it with the checks that fail.
 
 **Fine print**
 - A part holds `about`, `sheet`, `features`, `checks`, `choose`, `requires`, `brings` and `adds_to`, like a level of a class.
@@ -1153,7 +1167,7 @@ With the Monk of [Levels](#levels), a character who starts as a monk and takes a
 
 - The first class is what the player says it is. The engine does not work it out from the order of the levels.
 - [`requires`](#a-layer-that-requires-another) tells when the picked class has no first level on the character:
-  the sheet lists `Requires Monk 1 (Monk as first class)`.
+  the sheet lists `Requires Monk 1 (Monk as first class)`, and the first class gives nothing until the level is there.
 - The choice picks one first class. Another one can still be added to the character without being picked,
   so the D&D rules count the first classes in a value and check that there is no more than one.
 - In the steps of a value the layer shows with the layer that asked for it: `Base: Monk as first class`.

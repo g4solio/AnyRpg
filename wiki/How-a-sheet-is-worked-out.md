@@ -143,6 +143,7 @@ One that does not hold is listed with the layer that asks it.
 A layer asks its checks only while it is on the character: a check of the Pack Mule would count only while the courier has the mule.
 A layer that another [requires](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#a-layer-that-requires-another)
 and the character lacks is listed here too, after the checks: a Knight without a Squire shows `Requires Squire (Knight)`.
+Unlike a check, that stops something: until the Squire is there, the Knight gives nothing, no step and no feature.
 
 ## 6. Features and choices
 

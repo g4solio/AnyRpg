@@ -545,7 +545,8 @@ brings: Attunement
 sheet:
   Intelligence: { at_least: 19 }
 ---
-# Only a paladin can attune to it, or a thief with Use Magic Device: without either, the sheet lists them.
+# Only a paladin can attune to it, or a thief with Use Magic Device: without either, it gives nothing of its own,
+# and the sheet lists them.
 name: Holy Avenger
 about:
   Type: Weapon (any sword)
