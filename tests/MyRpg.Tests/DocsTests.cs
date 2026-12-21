@@ -518,6 +518,8 @@ public class DocsTests
                 (folder, page) => folder.Append(Courier, page.Yaml(after: "Answer it at the end of `mine/courier.yml`"))),
             new("myrpg mine/couriers mine/courier.yml, with Grit: 5 in mine/courier.yml",
                 (folder, page) => folder
+                    .Change(Homelands, "  Pace: { add: 1 }\n", "  Pace: { add: 1 }\n  Homelands: 1\n")
+                    .Change(Homelands, "  Charm: { add: 1 }\n", "  Charm: { add: 1 }\n  Homelands: 1\n")
                     .Change(Base, "choose:", page.Yaml(after: "## 5. A check") + "choose:")
                     .Change(Courier, "Grit: 3", "Grit: 5")),
             new("myrpg mine/couriers mine/courier.yml Pace",

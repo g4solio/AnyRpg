@@ -9,8 +9,10 @@ sheet:
   Stamina: 10 + Grit * 2
   Load: 2 + Grit
   Pace: 3
+  Homelands: 0
 checks:
   Scores are at most 5: Grit <= 5 and Wits <= 5 and Charm <= 5
+  One homeland: Homelands <= 1
 choose:
   Homeland:
     pick: 1
