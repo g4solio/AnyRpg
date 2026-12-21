@@ -1,6 +1,7 @@
 # The spells of level 1 of the System Reference Document 5.1, one layer each, in alphabetical order.
-# Mage armor is followed by the layer of its effect, Under Mage Armor: the player adds it while the effect lasts, like Raging.
-# The effects of the other spells are only in their words.
+# Longstrider, mage armor, shield and shield of faith are followed by the layers of their effects,
+# Under Longstrider, Under Mage Armor, Shielded and Under Shield of Faith:
+# the player adds one while the effect lasts, like Raging. The effects of the other spells are only in their words.
 # Feature texts are short summaries, not the original wording.
 # A spell is in the groups of the class lists it is on, from 1st-Level Bard Spell to 1st-Level Wizard Spell.
 # Its level comes first in its facts, so that a sheet with spells of several levels tells which slot each one takes.
@@ -450,6 +451,12 @@ about:
 features:
   Longstrider: The speed of a creature you touch is 10 feet higher until the spell ends. Each slot level above 1st adds one more creature.
 ---
+name: Under Longstrider
+sheet:
+  Speed: { add: 10 }
+features:
+  Under Longstrider: Your speed is 10 feet higher until the spell ends.
+---
 name: Mage Armor
 groups: [1st-Level Sorcerer Spell, 1st-Level Wizard Spell]
 about:
@@ -535,6 +542,13 @@ about:
 features:
   Shield: A barrier of force you cannot see gives you +5 to AC until the start of your next turn, also against the attack that hit you, and magic missile deals you no damage.
 ---
+# The effect of the spell shield, on its caster. Shield is the shield a creature holds, so the effect is named Shielded.
+name: Shielded
+sheet:
+  AC: { add: 5 }
+features:
+  Shielded: You have +5 to AC until the start of your next turn, also against the attack that hit you, and magic missile deals you no damage.
+---
 name: Shield of Faith
 groups: [1st-Level Cleric Spell, 1st-Level Paladin Spell]
 about:
@@ -546,6 +560,12 @@ about:
   Duration: Concentration, up to 10 minutes
 features:
   Shield of Faith: A shimmering field gives a creature of your choice in range +2 to AC until the spell ends.
+---
+name: Under Shield of Faith
+sheet:
+  AC: { add: 2 }
+features:
+  Under Shield of Faith: A shimmering field gives you +2 to AC until the spell ends.
 ---
 name: Silent Image
 groups: [1st-Level Bard Spell, 1st-Level Sorcerer Spell, 1st-Level Wizard Spell]

@@ -503,8 +503,8 @@ sheet:
   Strength: { at_least: 19 }
 ---
 # Who sees in the dark already sees 60 feet farther. Each race that does sees 60 feet, and so does who wears
-# a belt of dwarvenkind. They raise Darkvision with at_least, which comes after every add: an add of 60
-# would be lost under it, so each part says the sum.
+# a belt of dwarvenkind or is under the spell darkvision. They raise Darkvision with at_least, which comes
+# after every add: an add of 60 would be lost under it, so each part says the sum.
 name: Goggles of Night
 about:
   Type: Wondrous item
@@ -531,6 +531,9 @@ with:
     sheet:
       Darkvision: { at_least: 120 }
   Belt of Dwarvenkind:
+    sheet:
+      Darkvision: { at_least: 120 }
+  Under Darkvision:
     sheet:
       Darkvision: { at_least: 120 }
 features:
