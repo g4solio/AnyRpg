@@ -1,5 +1,5 @@
 # The Hill Giant of the System Reference Document 5.1. Feature texts are short summaries, not the original wording.
-# Its greatclub is a layer of its character file. Its rock is its own: no weapon of the table throws one.
+# Its greatclub is a layer of its character file. Its rock is its own: the weapon table has none.
 name: Hill Giant
 brings: [Huge, Perception Proficiency]
 about:
