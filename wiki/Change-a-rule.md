@@ -79,8 +79,8 @@ Strength 19
   Base: Creature          add 0
   Player                  add 16
   Dwarf: Forge Dwarf      add 1
-  Fighter 4: Strength +1  add 1 up to 20
-  Fighter 4: Strength +1  add 1 up to 20
+  Fighter 4: Strength +1  add 1 up to 20  reads StrengthImprovementMaximum
+  Fighter 4: Strength +1  add 1 up to 20  reads StrengthImprovementMaximum
 ```
 
 The two `Strength +1` come last, though Fighter 4 came before the Dwarf: an ability score improvement raises a score up to 20,
