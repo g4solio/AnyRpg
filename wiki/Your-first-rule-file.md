@@ -1,5 +1,5 @@
 This page writes the rules of a tiny game from nothing: a few values, two homelands to choose from,
-a rule every courier must keep, and an item. It is no game you know, so what you see is the engine alone.
+two rules every courier must keep, and an item. It is no game you know, so what you see is the engine alone.
 Each numbered section changes a YAML file and runs the console program. There is no C# here.
 
 ## What you will make, and what you need
@@ -199,25 +199,33 @@ Grit 4
 
 ## 5. A check
 
-The game says that no score goes above 5. In `mine/couriers/base.yml`, between `Pace: 3` and `choose:`, add:
+The game says that no score goes above 5, and that a courier has one homeland.
+`pick: 1` asks for one, but a second can still come under `layers`, as Hill Folk did in section 3.
+So the homelands are [counted](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#flags-and-counts):
+in `mine/couriers/homelands.yml`, add the line `Homelands: 1` at the end of the `sheet` of each homeland.
+Then in `mine/couriers/base.yml`, between `Pace: 3` and `choose:`, add:
 
 ```yaml
+  Homelands: 0
 checks:
   Scores are at most 5: Grit <= 5 and Wits <= 5 and Charm <= 5
+  One homeland: Homelands <= 1
 ```
 
 Each line of [`checks`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#checks) is a name,
-and a formula that must be true. Try it: in `mine/courier.yml`, change `Grit: 3` to `Grit: 5`, and run.
+and a formula that must be true. `Homelands` starts at 0 in `Base`, and each homeland adds 1.
+Try it: in `mine/courier.yml`, change `Grit: 3` to `Grit: 5`, and run.
 
 <!-- printed by: myrpg mine/couriers mine/courier.yml, with Grit: 5 in mine/courier.yml -->
 ```
 Values
-  Grit     6
-  Wits     2
-  Charm    4
-  Stamina  22
-  Load     8
-  Pace     4
+  Grit       6
+  Wits       2
+  Charm      4
+  Stamina    22
+  Load       8
+  Pace       4
+  Homelands  1
 
 Features
   Sure-Footed (Hill Folk)
@@ -229,6 +237,7 @@ Checks that fail
 
 The hills add 1 to the 5 typed in, and the check reads the finished sheet. It stops nothing: Grit is still 6,
 and the sheet names the check that fails and the layer that asks it. The player and the table decide what to do.
+A second homeland under `layers` makes `Homelands` 2, and `One homeland` fails the same way.
 Change Grit back to 3.
 
 ## 6. An item
@@ -339,4 +348,4 @@ The repository holds the same three rule files, in [rules/couriers](https://gith
   - [`about`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#facts-about-a-layer): facts about a layer.
   - [`stacks`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#having-the-same-layer-more-than-once):
     a layer a character can have more than once.
-- To load the rules and read a sheet from C#: [[Using the engine from code|Using-the-engine-from-code]].
+- To load the rules and read a sheet from C#: [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md).

@@ -8,6 +8,7 @@ This page is for whoever changes the README, `docs/` or the wiki: the owner, a c
 |---|---|---|
 | [README.md](../README.md) | The front page: what MyRpg does, one sheet, one rule changed, which page is whose. | GitHub shows it first. |
 | [docs/rule-files.md](rule-files.md) | The reference: every keyword, every mistake, the character file. | Code and tests cite it, and it changes in the same pull request as the code. |
+| [docs/using-the-engine-from-code.md](using-the-engine-from-code.md) | The C# guide: load a rulebook, keep a character, read its sheet. | It names the members of the code, and it changes in the same pull request as the code. |
 | `rules/<game>/README.md` | What a rulebook holds, and how its values are named. | It sits next to the rule files. |
 | [wiki/](../wiki) | Pages that teach, each on an example. | They are read in order; the reference is looked up. |
 
@@ -27,7 +28,7 @@ Code comments do too, and pages link to these headings. So rename a heading only
 ## Conventions
 
 - A wiki page's file name is words joined by hyphens, in sentence case, with no punctuation:
-  `Using-the-engine-from-code.md` shows as "Using the engine from code". Hence "from code", not "from C#".
+  `How-a-sheet-is-worked-out.md` shows as "How a sheet is worked out".
 - A wiki page starts with its first sentence, not with a `#` title: GitHub shows the page name above it. `Home.md` is the exception.
 - A link between wiki pages is `[[Your first rule file|Your-first-rule-file]]`: the words shown, then the file name without `.md`.
   Never put one in a table: its `|` splits the cell.
@@ -75,7 +76,7 @@ A picture, from Your first rule file, under the printout of Pace:
 It is not output. It draws an idea in the program's words, with arrows, and has no comment.
 
 A C# example is compiled and run before it is pasted, in a console program that references `src/MyRpg.Rules`,
-as [Using the engine from code](https://github.com/g4solio/MyRpg/wiki/Using-the-engine-from-code) sets one up.
+as [Using the engine from code](using-the-engine-from-code.md) sets one up.
 What it prints gets a comment too: `<!-- printed by: dotnet run, in MySheet, with the Program.cs above -->`.
 
 ## Keeping it true

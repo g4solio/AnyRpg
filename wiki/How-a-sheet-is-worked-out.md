@@ -11,8 +11,8 @@ A layer is anything a character can have. These are the courier's:
 
 | Layer | What it does |
 |---|---|
-| Base | Grit, Wits and Charm start at 0. Stamina is 10 + Grit * 2, Load is 2 + Grit, Pace is 3. It checks that no score is above 5, and asks for a Homeland. |
-| Hill Folk | A homeland: Grit +1, Pace +1. |
+| Base | Grit, Wits and Charm start at 0. Stamina is 10 + Grit * 2, Load is 2 + Grit, Pace is 3, Homelands is 0. It checks that no score is above 5 and that Homelands is at most 1, and asks for a Homeland. |
+| Hill Folk | A homeland: Grit +1, Pace +1, Homelands +1. |
 | Pack Mule | An item: Load +4, and Pace at most 2. |
 
 The player typed in Grit 3, Wits 2 and Charm 4, picked Hill Folk as the homeland, and took the mule.
@@ -123,7 +123,7 @@ Each line under a value is a step: the layer, the operation, the amount, and the
 `add 18` is `10 + Grit * 2` worked out with Grit 4.
 A picked layer is named with the layer that asked for it: `Base: Hill Folk`.
 In C#, `Sheet.Explain` gives the same steps, each with its `Source`, `Operation`, `Amount` and `Reads`:
-see [[Using the engine from code|Using-the-engine-from-code]].
+see [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md).
 
 The order of the stack changes a number in one case: two adds with a cap on one value, as each raises what the one before it left.
 To see it, make a file `charms.yml` in `rules/couriers`, with a lucky charm and a saint's medal:
@@ -174,7 +174,7 @@ The program prints the sheet all the same. Here the `...` marks lines left out:
 <!-- printed by: myrpg rules/couriers courier.yml, with Grit 5 in place of 3 -->
 ```
 Values
-  Grit     6
+  Grit       6
   ...
 
 Checks that fail

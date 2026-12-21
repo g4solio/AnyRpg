@@ -117,6 +117,7 @@ Values
   Stamina     20
   Load        6
   Pace        5
+  Homelands   1
   RiderLevel  2
 
 Features

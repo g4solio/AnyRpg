@@ -432,7 +432,7 @@ public class DocsTests
         ],
 
         // The C# examples run as the page runs them: as the Program.cs of a console program next to the MyRpg folder.
-        ["wiki/Using-the-engine-from-code.md"] =
+        ["docs/using-the-engine-from-code.md"] =
         [
             new("dotnet run, in MySheet, with the Program.cs above")
             {
@@ -518,6 +518,8 @@ public class DocsTests
                 (folder, page) => folder.Append(Courier, page.Yaml(after: "Answer it at the end of `mine/courier.yml`"))),
             new("myrpg mine/couriers mine/courier.yml, with Grit: 5 in mine/courier.yml",
                 (folder, page) => folder
+                    .Change(Homelands, "  Pace: { add: 1 }\n", "  Pace: { add: 1 }\n  Homelands: 1\n")
+                    .Change(Homelands, "  Charm: { add: 1 }\n", "  Charm: { add: 1 }\n  Homelands: 1\n")
                     .Change(Base, "choose:", page.Yaml(after: "## 5. A check") + "choose:")
                     .Change(Courier, "Grit: 3", "Grit: 5")),
             new("myrpg mine/couriers mine/courier.yml Pace",
@@ -538,7 +540,7 @@ public class DocsTests
         ],
     };
 
-    private const string UsingTheEngine = "wiki/Using-the-engine-from-code.md";
+    private const string UsingTheEngine = "docs/using-the-engine-from-code.md";
 
     /// <summary>
     /// The C# examples of Using the engine from code with no printout, by the words their block follows,

@@ -25,12 +25,13 @@ Save the courier as `courier.yml` in the repository folder, and `myrpg rules/cou
 <!-- printed by: myrpg rules/couriers courier.yml -->
 ```
 Values
-  Grit     4
-  Wits     2
-  Charm    4
-  Stamina  18
-  Load     10
-  Pace     2
+  Grit       4
+  Wits       2
+  Charm      4
+  Stamina    18
+  Load       10
+  Pace       2
+  Homelands  1
 
 Features
   Sure-Footed (Hill Folk)

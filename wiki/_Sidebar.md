@@ -16,7 +16,7 @@
 
 **Write C#**
 
-- [[Using the engine from code|Using-the-engine-from-code]]
+- [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md)
 
 **Look up**
 
