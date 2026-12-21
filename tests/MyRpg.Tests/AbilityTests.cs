@@ -1,6 +1,6 @@
 namespace MyRpg.Tests;
 
-/// <summary>What base.yml works out from the ability scores beyond their modifiers: the plain ability checks,
+/// <summary>What base.yml and creature.yml work out from the ability scores beyond their modifiers: the plain ability checks,
 /// the passive scores, what Strength carries, how far a character jumps and climbs, and how long it lasts without air or food.
 /// Also the layers of abilities.yml, which raise a score by one.</summary>
 public class AbilityTests

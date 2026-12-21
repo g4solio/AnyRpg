@@ -2,8 +2,8 @@
 # A monster's character file starts from it, with base: Monster, and adds the layer of the monster,
 # like Goblin, with the armor and the weapons the stat block names: see characters/dnd5e/monsters.
 #
-# A monster has much of what a character has: the six abilities, the saving throws, the skills, the armor class,
-# and the same armor and weapons. Those lines are in Creature, which Base brings too: see creature.yml.
+# A monster has much of what a character has: the six abilities, the saving throws, the skills, the plain ability checks,
+# the armor class, and the same armor and weapons. Those lines are in Creature, which Base brings too: see creature.yml.
 # What only a character has is left out: levels and classes, a race and a background, the first class,
 # the highest score of 20, and the unarmed strike, since a stat block lists every attack the monster has.
 # Equipment is left out too, with its coins and its checks: a stat block lists every weapon at once, more than two hands hold.

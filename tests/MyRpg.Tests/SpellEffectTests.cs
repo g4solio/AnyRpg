@@ -344,9 +344,11 @@ public class SpellEffectTests
 
     // A goblin has no climbing speed and no truesight: spider climb and true seeing give them.
     // A vampire sees 120 feet in the dark, and keeps it under darkvision.
+    // The lich makes Intelligence checks at +5, and at -5 under feeblemind.
     [TestCase("Goblin", "Under Spider Climb", "ClimbSpeed", 30)]
     [TestCase("Goblin", "Under True Seeing", "Truesight", 120)]
     [TestCase("Vampire", "Under Darkvision", "Darkvision", 120)]
+    [TestCase("Lich", "Under Feeblemind", "IntelligenceCheck", -5)]
     public void EffectOnAMonster(string monster, string effect, string value, int expected)
     {
         var creature = new Character(_rules.Layer("Monster")).With(_rules, monster);

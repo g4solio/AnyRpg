@@ -9,13 +9,13 @@ The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International
 available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## What is here
-- `base.yml`: the values of a character (plain ability checks, HP, what it can carry, experience points), with those of `Creature` (abilities, saves, skills, passive scores, AC),
+- `base.yml`: the values of a character (HP, what it can carry, experience points), with those of `Creature` (abilities, saves, skills, plain ability checks, passive scores, AC),
   and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (4 more for the Strength and Constitution of a Barbarian 20),
   no more than one first class, one race and one background, and no more than six levels of exhaustion.
   It asks the player for the first class of the character, and brings `Creature`, `Weapon Attacks`, `Unarmed Strike`, `Equipment`, `Hit Dice`, `Experience` and `Exhaustion`.
   It also says how far a character jumps and how fast it climbs, how long it holds its breath and lasts without food, and that it has no more than 20 levels.
 - `creature.yml`: `Creature`, what a character and a monster both have: the six scores and their modifiers, the size, the flags of the armor and the shield worn,
-  the initiative, the armor class, the saves, the skills and the passive scores. `Base` and `Monster` bring it.
+  the initiative, the armor class, the saves, the skills, the plain ability checks and the passive scores. `Base` and `Monster` bring it.
 - `skills.yml`: proficiency in each skill, as layers a choice can offer. They share the group `Skill Proficiency`.
   Then expertise in each skill, in the group `Skill Expertise`. An expertise requires the proficiency in its skill: without it, the sheet lists it with the failed checks.
   Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency,

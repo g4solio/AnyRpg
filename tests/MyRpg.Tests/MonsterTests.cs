@@ -416,6 +416,7 @@ public class MonsterTests
     [TestCase("WisdomSave")]
     [TestCase("StealthProficiency")]
     [TestCase("Stealth")]
+    [TestCase("StrengthCheck")]
     [TestCase("PassivePerception")]
     [TestCase("PassiveInvestigation")]
     [TestCase("PassiveInsight")]
@@ -447,6 +448,21 @@ public class MonsterTests
         medusa["PassivePerception"].Should().Be(14);
         medusa["PassiveInvestigation"].Should().Be(11, "10 + 1 Intelligence");
         medusa["PassiveInsight"].Should().Be(14, "10 + 4 Insight");
+    }
+
+    // A monster makes the checks that use no skill as a character does, with the modifier alone.
+    // The ogre: Strength 19 (+4). A portable ram adds 4 to break down a door, and a stone of good luck 1 to every check.
+    [Test]
+    public void OgreBreaksDownADoor()
+    {
+        var ogre = Load("ogre").With(_rules, "Portable Ram");
+        ogre.Sheet["StrengthCheck"].Should().Be(4);
+        ogre.DescriptionOf("Portable Ram").Should().StartWith("You have +8 on the Strength check");
+
+        ogre.Add(_rules.Layer("Stone of Good Luck"));
+
+        ogre.Sheet["StrengthCheck"].Should().Be(5);
+        ogre.DescriptionOf("Portable Ram").Should().StartWith("You have +9 on the Strength check");
     }
 
     // The ogre and the pit fiend are Large, and their stat blocks roll twice the dice of the weapon table:
