@@ -134,6 +134,173 @@ public class PartTests
         character.Sheet["Gold"].Should().Be(2);
     }
 
+    // Oath picks the horse in a part, and Pact brings it in one: either way the saddlebags wait for it.
+    private const string RulesWithAHorseThatComesWithAPart = """
+        name: Base
+        sheet:
+          Load: 6
+        ---
+        name: Rider
+        ---
+        name: Oath
+        with:
+          Rider:
+            choose:
+              Mount:
+                pick: 1
+                from: Horse
+        ---
+        name: Pact
+        with:
+          Rider:
+            brings: Horse
+        ---
+        name: Horse
+        ---
+        name: Saddlebags
+        with:
+          Horse:
+            sheet:
+              Load: { add: 2 }
+        """;
+
+    [Test]
+    public void PartWaitsForALayerPickedForTheChoiceOfAPart()
+    {
+        var rules = Rulebook.Parse(RulesWithAHorseThatComesWithAPart);
+        var character = rules.CharacterWith("Rider", "Oath", "Saddlebags");
+        character.Sheet["Load"].Should().Be(6, "the saddlebags wait for the horse");
+
+        character.Choose(character.OpenChoices.Single(), rules.Layer("Horse"));
+
+        character.Sheet["Load"].Should().Be(8, "6 + 2 with the horse");
+        character.Sheet.Explain("Load").Select(step => step.Source).Should().Equal("Base", "Saddlebags with Horse");
+    }
+
+    [Test]
+    public void PartWaitsForALayerThatAPartBrings()
+    {
+        var rules = Rulebook.Parse(RulesWithAHorseThatComesWithAPart);
+        var character = rules.CharacterWith("Rider", "Pact", "Saddlebags");
+
+        character.Sheet["Load"].Should().Be(8, "6 + 2 with the horse");
+        character.Sheet.Explain("Load").Select(step => step.Source).Should().Equal("Base", "Saddlebags with Horse");
+    }
+
+    // Each part brings a layer whose own part waits for Knight: the stack is laid out until no more parts join.
+    [Test]
+    public void PartsOfLayersThatCameWithPartsJoinThreeLevelsDeep()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            sheet:
+              Rank: 0
+            ---
+            name: Knight
+            ---
+            name: Oath
+            with:
+              Knight:
+                brings: Squire
+                sheet:
+                  Rank: { add: 1 }
+            ---
+            name: Squire
+            with:
+              Knight:
+                brings: Page
+                sheet:
+                  Rank: { add: 10 }
+            ---
+            name: Page
+            with:
+              Knight:
+                sheet:
+                  Rank: { add: 100 }
+            """);
+        var character = rules.CharacterWith("Knight", "Oath");
+
+        character.Sheet["Rank"].Should().Be(111);
+        character.Sheet.Explain("Rank").Select(step => step.Source).Should().Equal(
+            "Base", "Oath with Knight", "Squire with Knight", "Page with Knight");
+    }
+
+    [Test]
+    public void PartThatBringsItsOwnLayerIsReportedWhenTheRulesAreRead()
+    {
+        var parsing = () => Rulebook.Parse("""
+            name: Coin
+            stacks: true
+            with:
+              Purse:
+                brings: Coin
+            ---
+            name: Purse
+            """);
+
+        parsing.Should().Throw<RuleFileException>()
+            .WithMessage("rules, line 5: Coin with Purse brings 'Coin', which leads back to Coin with Purse.");
+    }
+
+    // Each copy of Mirror has the part again, so a part that picked its own layer would join again in every layout.
+    [Test]
+    public void PartThatPicksItsOwnLayerIsRejected()
+    {
+        const string loop = "Mirror with Rider cannot pick 'Mirror' for Reflection: it leads back to Mirror with Rider.";
+        var rules = Rulebook.Parse("""
+            name: Base
+            ---
+            name: Rider
+            ---
+            name: Mirror
+            groups: Glass
+            with:
+              Rider:
+                choose:
+                  Reflection:
+                    pick: 1
+                    from: Glass
+            ---
+            name: Window
+            groups: Glass
+            """);
+        var character = rules.CharacterWith("Rider", "Mirror");
+        var reflection = character.OpenChoices.Single();
+
+        character.Invoking(c => c.Choose(reflection, rules.Layer("Mirror")))
+            .Should().Throw<ArgumentException>().WithMessage(loop);
+        character.Invoking(c => c.Restore(reflection, rules.Layer("Mirror")))
+            .Should().Throw<ArgumentException>().WithMessage(loop, "a saved file cannot make the loop either");
+
+        character.Choose(reflection, rules.Layer("Window"));
+        character.OpenChoices.Should().BeEmpty("the character still works after the refusals");
+    }
+
+    // A part joins once, after the first copy of the layer it waits for, so this ends with one coin more.
+    [Test]
+    public void PartThatBringsTheLayerItWaitsForJoinsOnce()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            sheet:
+              Gold: 0
+            ---
+            name: Coin
+            stacks: true
+            sheet:
+              Gold: { add: 1 }
+            ---
+            name: Purse
+            with:
+              Coin:
+                brings: Coin
+            """);
+        var character = rules.CharacterWith("Purse", "Coin");
+
+        character.Sheet["Gold"].Should().Be(2);
+        character.Sheet.Explain("Gold").Select(step => step.Source).Should().Equal("Base", "Coin", "Purse with Coin: Coin");
+    }
+
     [Test]
     public void PartThatWaitsForNoLayerIsReportedWhenTheRulesAreRead()
     {

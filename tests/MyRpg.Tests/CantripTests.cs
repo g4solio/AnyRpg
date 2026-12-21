@@ -32,7 +32,7 @@ public class CantripTests
     {
         var caster = TestCharacters.Dnd5e(className, 1);
 
-        _rules.Options(caster.ChoiceNamed("Cantrips")).Select(option => option.Name).Should().BeEquivalentTo(cantrips);
+        _rules.Offered(caster.ChoiceNamed("Cantrips")).Should().BeEquivalentTo(cantrips);
     }
 
     [Test]
@@ -231,7 +231,7 @@ public class CantripTests
 
         book.Name.Should().Be("Cantrips");
         warlock.PicksAsked(book).Should().Be(3);
-        _rules.Options(book).Select(option => option.Name).Should()
+        _rules.Offered(book).Should()
             .OnlyHaveUniqueItems("Mending is on five lists, and is still one cantrip")
             .And.BeEquivalentTo(AllCantrips, "the lists of all the classes hold every cantrip");
 

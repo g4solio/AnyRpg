@@ -69,7 +69,7 @@ public class RangerTests
         var rules = TestRulebook.Dnd5e();
         var ranger = Ranger(6);
         var first = ranger.ChoiceNamed("Favored Enemy", "Ranger 1");
-        rules.Options(first).Select(enemy => enemy.Name).Should().BeEquivalentTo(
+        rules.Offered(first).Should().BeEquivalentTo(
             new[] { "Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemental", "Fey", "Fiend", "Giant",
                 "Humanoid", "Monstrosity", "Ooze", "Plant", "Undead" }.Select(kind => $"{kind} Favored Enemy"));
 
@@ -165,7 +165,7 @@ public class RangerTests
         var rules = TestRulebook.Dnd5e();
         var ranger = Ranger(1);
         var terrain = ranger.ChoiceNamed("Favored Terrain");
-        rules.Options(terrain).Select(option => option.Name).Should().BeEquivalentTo(
+        rules.Offered(terrain).Should().BeEquivalentTo(
             new[] { "Arctic", "Coast", "Desert", "Forest", "Grassland", "Mountain", "Swamp" }.Select(name => $"{name} Favored Terrain"));
 
         ranger.Choose(terrain, rules.Layer("Forest Favored Terrain"));
@@ -262,7 +262,7 @@ public class RangerTests
     {
         var rules = TestRulebook.Dnd5e();
 
-        rules.Options(Ranger(2).ChoiceNamed("Fighting Style")).Select(style => style.Name).Should().BeEquivalentTo(
+        rules.Offered(Ranger(2).ChoiceNamed("Fighting Style")).Should().BeEquivalentTo(
             "Archery Fighting Style", "Defense Fighting Style", "Dueling Fighting Style", "Two-Weapon Fighting Style");
     }
 
@@ -289,7 +289,7 @@ public class RangerTests
         ranger.FailedChecks().Should().BeEmpty();
     }
 
-    // As a rage without the Barbarian: below Ranger 10 the layer adds nothing, and the sheet lists the level missing.
+    // As a rage without the Barbarian: below Ranger 10 the layer gives nothing, and the sheet lists the level missing.
     [Test]
     public void CamouflageComesAtLevel10()
     {
@@ -299,7 +299,7 @@ public class RangerTests
         ranger.Add(TestRulebook.Dnd5e().Layer("Camouflaged"));
 
         ranger.Sheet["Stealth"].Should().Be(3, "the 10 comes with Hide in Plain Sight");
-        ranger.DescriptionOf("Camouflage").Should().StartWith("Your Dexterity (Stealth) checks add 0 ");
+        ranger.FeatureNames().Should().NotContain("Camouflage");
         ranger.FailedChecks().Should().Equal("Camouflaged: Requires Ranger 10");
     }
 

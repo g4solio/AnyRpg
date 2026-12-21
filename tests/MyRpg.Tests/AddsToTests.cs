@@ -136,7 +136,7 @@ public class AddsToTests
         priest.Add(rules.Layer("Priest 1"));
         priest.Add(rules.Layer("Hermitage"));
 
-        rules.Options(priest.ChoiceNamed("Prayers")).Select(option => option.Name).Should().Equal("Blessing", "Ward", "Vigil");
+        rules.Offered(priest.ChoiceNamed("Prayers")).Should().Equal("Blessing", "Ward", "Vigil");
     }
 
     // A program can walk the choices and answer them on the way: what it walks stays as it was read.
@@ -149,7 +149,7 @@ public class AddsToTests
         priest.Choose(priest.ChoiceNamed("Order"), _rules.Layer("Hermit"));
         priest.Choose(priest.ChoiceNamed("Prayers"), _rules.Layer("Blessing"), _rules.Layer("Vigil"));
 
-        _rules.Options(choices.Single(choice => choice.Name == "Prayers")).Select(option => option.Name)
+        _rules.Offered(choices.Single(choice => choice.Name == "Prayers"))
             .Should().Equal(["Blessing", "Ward"], "Hermit was not picked yet when the choices were read");
     }
 
@@ -180,7 +180,7 @@ public class AddsToTests
         var spell = character.ChoiceNamed("Spell");
 
         character.OpenChoices.Select(choice => choice.Name).Should().Equal("Spell");
-        rules.Options(spell).Select(option => option.Name).Should().Equal("Spark");
+        rules.Offered(spell).Should().Equal("Spark");
         character.Invoking(c => c.Choose(spell, rules.Layer("Wish")))
             .Should().Throw<ArgumentException>().WithMessage("Base does not offer 'Wish' for Spell.");
     }
@@ -204,5 +204,5 @@ public class AddsToTests
     private Character Priest(int level) => new Character(_rules.Layer("Base")).WithLevels(_rules, "Priest", level);
 
     private IEnumerable<string> Offered(Character priest) =>
-        _rules.Options(priest.ChoiceNamed("Prayers")).Select(option => option.Name);
+        _rules.Offered(priest.ChoiceNamed("Prayers"));
 }

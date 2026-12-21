@@ -130,7 +130,7 @@ makes this same change, and goes on to a new subrace, a magic item and the house
 - **You write the rules of a game**: [Your first rule file](https://github.com/g4solio/MyRpg/wiki/Your-first-rule-file)
   writes a tiny game from nothing, and [Writing a class](https://github.com/g4solio/MyRpg/wiki/Writing-a-class) gives it levels.
   The [rule file reference](docs/rule-files.md) says exactly what every keyword, like `sheet` or `add`, does.
-- **You write C#**: [Using the engine from code](https://github.com/g4solio/MyRpg/wiki/Using-the-engine-from-code)
+- **You write C#**: [Using the engine from code](docs/using-the-engine-from-code.md)
   loads a rulebook, keeps a character, reads its sheet and handles mistakes.
 
 The [wiki home](https://github.com/g4solio/MyRpg/wiki) leads to every page.
@@ -146,7 +146,7 @@ The [wiki home](https://github.com/g4solio/MyRpg/wiki) leads to every page.
 | [rules/couriers](rules/couriers) | The courier game: a tiny rulebook made up for the wiki tutorials, with nothing of D&D in it. |
 | [characters/dnd5e](characters/dnd5e) | Character files for the D&D rules, like Borin, the fighter above, and in [monsters](characters/dnd5e/monsters) a file for each monster of the rules. |
 | [tests/MyRpg.Tests](tests/MyRpg.Tests) | The tests of the engine, of the console program, of both rulebooks as they ship, and of the printouts in the docs. |
-| [docs](docs) | The [rule file reference](docs/rule-files.md), and [how the docs are written](docs/writing-the-docs.md). |
+| [docs](docs) | The [rule file reference](docs/rule-files.md), the [C# guide](docs/using-the-engine-from-code.md), and [how the docs are written](docs/writing-the-docs.md). |
 | [wiki](wiki) | The pages of the [wiki](https://github.com/g4solio/MyRpg/wiki), written here and published from here. |
 
 ## Build and test
@@ -154,3 +154,5 @@ The [wiki home](https://github.com/g4solio/MyRpg/wiki) leads to every page.
 From the repository folder, `dotnet test` builds everything and runs every test.
 
 MyRpg began as a fork of [MyDnD](https://github.com/enrico9034/MyDnD).
+
+MyRpg is under the [MIT licence](LICENSE).

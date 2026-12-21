@@ -9,18 +9,18 @@ The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International
 available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 ## What is here
-- `base.yml`: the values of a character (plain ability checks, HP, what it can carry, experience points), with those of `Creature` (abilities, saves, skills, passive scores, AC),
+- `base.yml`: the values of a character (HP, what it can carry, experience points), with those of `Creature` (abilities, saves, skills, plain ability checks, passive scores, AC),
   and the checks every character has to keep: no ability score above its maximum, 20 unless something raises it (4 more for the Strength and Constitution of a Barbarian 20),
   no more than one first class, one race and one background, and no more than six levels of exhaustion.
   It asks the player for the first class of the character, and brings `Creature`, `Weapon Attacks`, `Unarmed Strike`, `Equipment`, `Hit Dice`, `Experience` and `Exhaustion`.
   It also says how far a character jumps and how fast it climbs, how long it holds its breath and lasts without food, and that it has no more than 20 levels.
-- `creature.yml`: `Creature`, what a character and a monster both have: the six scores and their modifiers, the flags of the armor and the shield worn,
-  the initiative, the armor class, the saves, the skills and the passive scores. `Base` and `Monster` bring it.
+- `creature.yml`: `Creature`, what a character and a monster both have: the six scores and their modifiers, the size, the flags of the armor and the shield worn,
+  the initiative, the armor class, the saves, the skills, the plain ability checks and the passive scores. `Base` and `Monster` bring it.
 - `skills.yml`: proficiency in each skill, as layers a choice can offer. They share the group `Skill Proficiency`.
   Then expertise in each skill, in the group `Skill Expertise`. An expertise requires the proficiency in its skill: without it, the sheet lists it with the failed checks.
   Also `Half Proficiency`, which Jack of All Trades and Remarkable Athlete both bring: it adds the better of their halves to Strength, Dexterity and Constitution checks without proficiency,
   plain or with a skill.
-- `abilities.yml`: one point more in each ability score, as layers a choice can take more than once. They share the group `Ability Increase`.
+- `abilities.yml`: one point more in each ability score, up to 20, as layers a choice can take more than once. They share the group `Ability Increase`.
 - `feats.yml`: Grappler, the one feat of the SRD, in the group `Feat`. A class offers it in place of an Ability Score Improvement.
   It needs Strength 13 or higher: without it, the sheet lists it with the failed checks, and leaves out its feature until the Strength is back.
   Feats are an optional rule: a table that plays without them adds `No Feats`, which checks that `Feats` is 0. Each feat adds 1 to it.
@@ -72,7 +72,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/sorcerer.yml`: the Sorcerer, levels 1 to 20, and `Sorcerer as first class`. It casts like the Wizard. Also the eight metamagic options, in the group `Metamagic`.
 - `classes/draconic-bloodline.yml`: the Sorcerer's origin. It is in the group `Sorcerous Origin`, and its parts join with Sorcerer 1, 6, 14 and 18. Also the ten dragons it descends from, in the group `Dragon Ancestor`.
   The SRD names no DC for the saving throw against Draconic Presence: its text gives the sorcerer's spell save DC, a house ruling of this rulebook.
-- `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and adds half the paladin levels to `CasterLevel`.
+- `classes/paladin.yml`: the Paladin, levels 1 to 20, and `Paladin as first class`. It casts from level 2, which brings `Spell Slots` and `Half Caster`, and adds half the paladin levels to `CasterLevel`.
   Its proficiencies are those of Paladin 1, which a paladin taken as a later class has too; only the first class adds heavy armor.
 - `classes/oath-of-devotion.yml`: the Paladin's sacred oath. It is in the group `Sacred Oath`, and its parts join with Paladin 3, 5, 7, 9, 13, 15, 17 and 20.
   Those of Paladin 3, 5, 9, 13 and 17 bring its oath spells, two of each spell level from 1st to 5th, which the paladin always has prepared.
@@ -103,22 +103,28 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `classes/extra-attack.yml`: `Extra Attack`, which `Barbarian 5`, `Fighter 5`, `Monk 5`, `Paladin 5` and `Ranger 5` bring. A character of two of these classes has it once,
   and the attacks do not add up: the Fighter's 11th and 20th levels raise them to three and four.
 - `classes/lands-stride.yml`: `Land's Stride`, which `Ranger 8` and the Circle of the Land with `Druid 6` bring. A character who is both has it once.
+- `classes/half-caster.yml`: `Half Caster`, which `Paladin 2` and `Ranger 2` bring. Next to another class that casts, it adds half the paladin and ranger levels to `CasterLevel`
+  as the SRD does: their levels together, halved and rounded down. A paladin 3 who is a ranger 3 casts at level 3, where each class halved on its own would give 2.
 - `spell-slots.yml`: the spell slots, in one table for every class that casts. Its levels follow `CasterLevel`: nobody adds them, and each one counts once the character casts at that level.
-  Where the SRD adds half the paladin and ranger levels, rounded down, this rulebook halves each of the two classes on its own:
-  a paladin 3 who is a ranger 3 casts at level 2, where the half of their 6 levels together would give 3.
 - `spells/cantrips.yml`: the 24 cantrips, each in the groups of the class lists it is on, `Bard Cantrip` to `Wizard Cantrip`. Each says its school, casting time, range, components and duration with `about`. Also `Cantrip Dice`, which the cantrips whose damage grows with the character level bring.
   `Eldritch Blast` adds the three invocations that need it to `Eldritch Invocation`.
 - `spells/1st-level.yml`: the 49 spells of level 1, each in the groups of the class lists it is on, `1st-Level Bard Spell` to `1st-Level Wizard Spell`. Each says its level, school, casting time, range, components and duration with `about`: a ritual says so in its school, concentration in its duration.
   The spell shield is the layer `Shield Spell`, since `Shield` is the shield a character holds. Its feature is named `Shield`.
-  Mage armor is followed by the layer of its effect, `Under Mage Armor`, which the player adds while it lasts, like `Raging`.
-  It raises `ArmorBase` to 13 and the Dexterity modifier while no armor is worn. The invocation Armor of Shadows uses it too.
+  Longstrider, mage armor, shield and shield of faith are followed by the layers of their effects, which the player adds while they last, like `Raging`:
+  `Under Longstrider`, `Under Mage Armor`, `Shielded` and `Under Shield of Faith`.
+  `Under Mage Armor` raises `ArmorBase` to 13 and the Dexterity modifier while no armor is worn. The invocation Armor of Shadows uses it too.
   Armor put on ends the spell: the sheet lists `Mage armor ends when armor is put on (Under Mage Armor)` with the failed checks.
+  `Under Longstrider` adds 10 to `Speed`, `Shielded` adds 5 to `AC`, and `Under Shield of Faith` 2.
 - `spells/2nd-level.yml` to `spells/9th-level.yml`: the 246 spells of levels 2 to 9, one file a level, of 54, 42, 31, 37, 31, 20, 16 and 15 spells.
   Each is in the groups of the class lists it is on, `2nd-Level Bard Spell` to `9th-Level Wizard Spell`, and says the same facts as a spell of level 1.
-  Aid, enlarge/reduce, haste and slow are followed by the layers of their effects too: `Aided`, `Enlarged` and `Reduced` in `2nd-level.yml`, and `Hasted` and `Slowed` in `3rd-level.yml`.
+  Some are followed by the layers of their effects too: `Aided`, `Under Barkskin`, `Under Darkvision`, `Enlarged`, `Reduced`, `Under Pass without Trace`,
+  `Under Spider Climb` and `Under Warding Bond` in `2nd-level.yml`, `Hasted` and `Slowed` in `3rd-level.yml`, `Under True Seeing` in `6th-level.yml`
+  and `Under Feeblemind` in `8th-level.yml`.
   `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC` (a potion of speed brings it too), and `Slowed` halves `Speed`, rounded down,
-  takes 2 from `AC` and `DexteritySave`, and lowers `Attacks` to 1. `Enlarged` puts `Small` at 0, and `Reduced` at 1.
+  takes 2 from `AC` and `DexteritySave`, and lowers `Attacks` to 1. `Enlarged` adds 1 to `SizeCategory`, and `Reduced` takes 1.
   Each of the two brings `Size Change`, and the two at once fail `One size change at a time (Size Change)`.
+  `Under Barkskin` raises `AC` to 16, `Under Darkvision` raises `Darkvision` to 60, `Under Spider Climb` raises `ClimbSpeed` to `Speed`, and `Under True Seeing` raises `Truesight` to 120.
+  `Under Pass without Trace` adds 10 to `Stealth`, `Under Warding Bond` adds 1 to `AC` and every save, and `Under Feeblemind` puts `Intelligence` and `Charisma` at 1.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other: it brings its languages,
   says its age, alignment and size with `about`, and asks for its subrace with a choice.
@@ -146,8 +152,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   it says its cost, weight and properties with `about`, and its attack and damage in a feature. A weapon held in one hand stacks, one in each hand.
   A melee weapon that can be thrown has a line for that, and a heavy weapon says it is too heavy for a Small creature.
   A finesse or monk weapon that uses Dexterity has a line with Strength, while Strength deals more damage, as in a rage.
-  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage,
-  and the lines of the bonus attack of a light melee weapon while another is held, thrown too if it can be, once however many copies are held.
+  A light melee weapon has the lines of the bonus attack while another is held, thrown too if it can be, with `once: true`: they show once however many copies are held.
+  Also `Weapon Attacks`, which the base rules bring, and the base of a monster: what each kind of weapon adds to its attack and damage.
   And `Unarmed Strike`, the unarmed strike of a character, which only the base rules bring.
   And `Improvised Weapon`, for anything else wielded, and `Silvered Weapon`, added next to the weapon that is silvered.
 - `equipment/adventuring-gear.yml`: the adventuring gear, with the spellcasting focuses, the component pouch and the spellbook: 94 layers in the group `Adventuring Gear`.
@@ -179,18 +185,20 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A monk casts from level 18: Empty Body casts astral projection.
   One that only some can attune to requires one of them, or `Use Magic Device`: the holy avenger `Paladin 1`,
   the robe of the archmagi and the staff of power `Sorcerer 1`, `Warlock 1` or `Wizard 1`, and a wand of the war mage `Spellcaster`.
-  Who has none of them fails `Requires Paladin 1 or Use Magic Device (Holy Avenger)` and its like.
+  Who has none of them fails `Requires Paladin 1 or Use Magic Device (Holy Avenger)` and its like, and the item gives nothing of its own:
+  the sword of a holy avenger is a plain sword, the staff of power a plain quarterstaff.
   A magic weapon or armor of a kind the player picks asks which one it is, and the one picked comes with it.
 - `weapon-proficiencies.yml`: proficiency with the simple weapons, with the martial weapons, and with each weapon a class or a race names on its own.
   The classes and the races bring them.
 - `monsters/monster.yml`: `Monster`, the base layer of a monster, in place of `Base`. It has the abilities, the saves, the skills and the armor class of a character,
   with a proficiency bonus that follows the challenge rating and hit points that follow the hit dice, and it is proficient with every weapon and armor, and the shield.
-  It does not bring `Equipment`: a stat block lists all its weapons at once, so no check holds its hands to two, and it has no coins.
-  Also the six sizes, `Tiny` to `Gargantuan`, which give the die of the hit dice, and `Experience Points`, whose levels follow the challenge rating.
-- `monsters/`: 22 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
+  It brings `Exhaustion`, as `Base` does. It does not bring `Equipment`: a stat block lists all its weapons at once, so no check holds its hands to two, and it has no coins.
+  Also the six sizes, `Tiny` to `Gargantuan`, which give the die of the hit dice and move `SizeCategory`, and `Experience Points`, whose levels follow the challenge rating.
+- `monsters/`: 28 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
   the owlbear, the gelatinous cube, the mimic, the werewolf, the troll, the medusa, the hydra, the vampire, the adult and the ancient red dragon,
-  the pit fiend, the lich, the kraken and the tarrasque. A monster is a layer that gives its numbers and brings its size and its skills.
-  Its traits and actions are features, with formulas for their attacks and their DCs. The lich and the pit fiend bring their spells too.
+  the pit fiend, the lich, the kraken, the tarrasque, the homunculus, the flying sword, the mage, the knight, the hill giant and the mummy lord.
+  A monster is a layer that gives its numbers and brings its size and its skills.
+  Its traits and actions are features, with formulas for their attacks and their DCs. The lich, the pit fiend, the mage and the mummy lord bring their spells too.
   The mimic, the werewolf and the vampire have a layer for each of their other forms, like `Werewolf in Wolf Form`, which requires the monster.
   `shadow.yml` also holds `Strength Drained`, what the touch of a shadow leaves on a creature it hits.
 
@@ -200,7 +208,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add a race, `Dwarf`, `Elf`, `Halfling`, `Human`, `Dragonborn`, `Gnome`, `Half-Elf`, `Half-Orc` or `Tiefling`,
   a background, `Acolyte` or `Custom Background`, and the levels of each class in order: `Monk 1`, `Monk 2`, and so on.
   The classes are `Barbarian`, `Bard`, `Cleric`, `Druid`, `Fighter`, `Monk`, `Paladin`, `Ranger`, `Rogue`, `Sorcerer`, `Warlock` and `Wizard`.
-  Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Requires Fighter 2 (Fighter 3)`.
+  Every level from 2 requires the one before it: a character with `Fighter 1` and `Fighter 3` fails `Requires Fighter 2 (Fighter 3)`,
+  and `Fighter 3` gives nothing, not even its level, until `Fighter 2` is there.
 - Add an armor or a shield while it is worn, and take it off again.
 - Add a weapon while it is wielded, like `Longsword` or `Light Crossbow`, and take it off again. Add one held in each hand twice.
 - Add the gear and the tools the character carries, like `Backpack` or `Thieves' Tools`, once for each it carries.
@@ -211,8 +220,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Add `Sacred Weapon` when a paladin of devotion makes the weapon it holds sacred, and take it off when that ends.
 - Add `Camouflaged` while a ranger of level 10 stays still in its camouflage, and take it off when it moves or acts.
 - Add `Pact Weapon` next to the weapon when a warlock of the Pact of the Blade makes its pact weapon appear, and take both off when it is gone.
-- Add the layer of a spell's effect while it lasts on the character, `Under Mage Armor`, `Aided`, `Enlarged`, `Reduced`, `Hasted` or `Slowed`,
-  and take it off when the spell ends. With `Aided`, type in `AidSlotLevel`, the level of the slot aid was cast with, when it is above 2nd.
+- Add the layer of a spell's effect while it lasts on the character, and take it off when the spell ends: `Under Feeblemind` when the character is cured.
+  `spells/` above lists the sixteen. Each is named `Under` and the spell, like `Under Mage Armor`, or after the spell when its name is a verb, like `Hasted` and `Shielded`.
+  With `Aided`, type in `AidSlotLevel`, the level of the slot aid was cast with, when it is above 2nd.
 - Add a condition while it lasts, like `Prone` or `Grappled`, and take it off when it ends.
   So with a cover, like `Half Cover`, while the character is behind it, and with `Fast Pace` or `Slow Pace` while the party travels at it.
   Add `Inspiration` when the GM gives it, and take it off when it is spent.
@@ -310,6 +320,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Start from the layer `Monster`, and add the layer of the monster, like `Goblin`. It gives the six scores: the player types in none.
   `characters/dnd5e/monsters` holds a file for each monster, as its stat block gives it.
 - Add the armor and the weapons its stat block names, like `Leather Armor`, `Shield`, `Scimitar` and `Shortbow` for the goblin.
+- Add the effect of a spell while it lasts on the monster, as on a character. The mage's file adds `Under Mage Armor`, for the AC 15 its stat block gives with mage armor:
+  take it off when the spell ends, for AC 12.
 - Add a form while the monster has it, and take it off again. A form requires its monster, and a monster has one form at a time:
 
 | Form | Of | What changes |
@@ -320,6 +332,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | `Vampire in Bat Form` | `Vampire` | speed 5 and fly 30; no multiattack and no unarmed strike |
 | `Vampire in Mist Form` | `Vampire` | speed 0 and fly 20; no action, not even a legendary one |
 
+- Type in `ExhaustionLevel` while the monster is exhausted, as for a character.
 - For the hydra, type in `HeadsGrown`: the heads it grew, less those it lost. One lost and two grown back is 1.
   With no head left, the sheet lists `The hydra dies with its last head (Hydra)` with the failed checks.
 
@@ -329,6 +342,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The Barbarian's Primal Champion adds 4 to those of Strength and Constitution, so a manual read after it adds its 2 on top. An item that sets a score above 20 raises the maximum of that score too:
   a belt or a potion of giant strength raises the highest Strength to its score, and a manual or a tome raises the highest of its score by 2.
   The Star of the deck of many things raises a score by 2 up to 24, and the highest of that score with it.
+  An ability score improvement raises a score up to 20, and Primal Champion, a manual and a tome up to the highest of that score.
+  These, the Star, the ioun stones and the belt of dwarvenkind add in the order the character got them, after every add without a cap, like a race's.
+  So a score of 18 with two improvements is 22 with the Star drawn after them, and 20 with the Star drawn first, as the improvements raise nothing past 20.
+  A score of 19 is 21 with the Star drawn first, as an ioun stone raises nothing past 20, and 22 with the stone first.
   Each score is checked against its maximum: `Strength is at most its maximum` and its like.
 - The plain ability checks, which use no skill: `StrengthCheck` to `CharismaCheck`. Each is the modifier, and what Jack of All Trades or Remarkable Athlete adds.
 - `Level`, and the levels of each class: its name and `Level`, like `MonkLevel` and `PaladinLevel`. Each class says with `counts` that its levels add to both.
@@ -339,19 +356,21 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - `AC`, worked out from `ArmorBase` as [Replacing a formula](../../docs/rule-files.md#replacing-a-formula) shows.
   `HP`, `Speed`, `Darkvision`, `Initiative`, `Attacks`, and `CriticalOn`: the lowest roll of the d20 that is a critical hit with a weapon attack.
 - `LongJump` and `HighJump`, in feet: how far a character jumps after a run of 10 feet, as far as its Strength score and as high as 3 and its Strength modifier.
-  `ClimbSpeed`, half the speed, which Second-Story Work raises to the whole. Step of the Wind and the boots of striding and springing say in words that they double or triple a jump.
+  `ClimbSpeed`, half the speed, which Second-Story Work and `Under Spider Climb` raise to the whole. Step of the Wind and the boots of striding and springing say in words that they double or triple a jump.
 - The passive scores `PassivePerception`, `PassiveInvestigation` and `PassiveInsight`: 10 and the skill, 5 less while poison or exhaustion gives a disadvantage on checks.
   A fast pace takes 5 more from `PassivePerception`: it is a penalty, not a disadvantage, so it adds up with the poison's.
-- `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength.
+- `SizeCategory`, the size: 0 Tiny, 1 Small, 2 Medium, 3 Large, 4 Huge and 5 Gargantuan. It is 2 but for the Halfling, the Gnome and a monster of another size.
+  `Enlarged` adds 1 and `Reduced` takes 1, never past Gargantuan or below Tiny.
+- `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength, twice that for each size past Medium, and half that for a Tiny creature.
 - `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
-  `ExhaustionLevel`, typed in too: 0 for a character who is not exhausted, up to 6.
+  `ExhaustionLevel`, typed in too: 0 for a character or a monster that is not exhausted, up to 6.
   `AidSlotLevel`, typed in with `Aided`: the level of the slot aid was cast with, 2 when nothing is typed in, up to 9.
 - `HitPointRolls`, typed in with `Rolled Hit Points`: the sum of the hit dice rolled for every level after the first.
   `FixedHitPoints` and `HighestRolls`: what those levels give at the fixed value of their dice, and at their highest roll. Only a character with the table rule has these values.
 - Flags and counts: `WearingArmor` is 1 while an armor is worn, `WieldingShield` is 1 while the shield is held,
   `WearingHeavyArmor` is 1 while a heavy armor is worn,
   `SlowedByHeavyArmor` is 1 for who heavy armor slows, `Classes`, `FirstClasses`, `Races`, `Backgrounds` and `Feats` count the classes, the first classes, the races, the backgrounds and the feats.
-  `Small` is 1 for a Small creature and for any creature under `Reduced`, and 0 under `Enlarged`. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
+  `Small` is 1 for a Small or a Tiny creature, by its `SizeCategory`. `NeedsNoFoodOrWater` is 1 for who needs neither, a monk from level 15: the base rules then leave out Food and Water.
   `Armors`, `Mounts` and `Lifestyles` count the suits of armor worn, the mounts ridden and the lifestyles lived,
   and `Hands` the hands the weapons and the shield take, two for a versatile weapon held in two hands.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
@@ -391,7 +410,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   without a positive ability modifier, unless `TwoWeaponFighting` is 1, which the Two-Weapon Fighting style gives.
   Thrown, it reads `BonusAttackThrownFinesseDamage` or `BonusAttackThrownMonkWeaponDamage`, the same from the thrown values.
   The line with Strength of a finesse or monk weapon reads `MeleeAttack` and `MeleeDamage`, while `MeleeDamage` is more than the damage of its line with Dexterity, as in a rage.
-  `WeaponDice` is how many times a weapon rolls the dice of the table: 1, and 2 for a Large monster whose stat block doubles them.
+  `WeaponDice` is how many times a weapon rolls the dice of the table: 1, 2 for a Large monster whose stat block doubles them, and 3 for the hill giant, which is Huge.
   `RadiantSmiteDice` is 1 from Paladin 11, whose Improved Divine Smite adds 1d8 radiant damage to every line of a melee weapon, and of an improvised weapon in melee.
 - What the classes and their subclasses add: `KiPoints`, `KiSaveDC`, `MartialArtsDie` (the sides of the die: 4 is a d4),
   `UnarmoredMovement`, `SlowFallReduction`, `WholenessOfBodyHealing`, `TranquilityDC`,
@@ -415,8 +434,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What a character casts with: `CasterLevel`, its levels in the classes that cast, and `SpellSlots1` to `SpellSlots9`,
   the slots of each spell level, which follow it. They belong to no class by name.
   The Bard, the Cleric, the Druid, the Sorcerer and the Wizard count every level in `CasterLevel`.
-  The Paladin and the Ranger add half of theirs from level 2: rounded up alone, which gives the table of the class,
-  and rounded down next to another class that casts. `CasterClasses` counts those classes, so that they can tell.
+  The Paladin and the Ranger add half of theirs from level 2: rounded up alone, which gives the table of the class.
+  Next to another class that casts, `Half Caster` adds half of `HalfCasterLevels` in their place, rounded down:
+  every paladin and ranger level, the first too. `CasterClasses` counts the classes that cast, so that they can tell.
   What follows the casting ability belongs to a class, since another class casts with another:
   the name of the class and `SpellSaveDC`, `SpellAttack`, `Cantrips`, and `SpellsPrepared` or `SpellsKnown`,
   like `WizardSpellSaveDC`, `ClericSpellsPrepared` and `BardSpellsKnown`. The Paladin and the Ranger have no cantrips.
@@ -432,15 +452,18 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - What a monster has: `CR`, its challenge rating (0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2), `ChallengeRow`, its row in the table
   of experience points, which `Experience Points` follows, and `ChallengeXP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
   `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other monster.
-  Every character has a `ClimbSpeed` and a `Darkvision` too.
-  A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks. The lich's spellcaster level is its `CasterLevel` and its `Level`.
+  The parts of `Monster` change its `ClimbSpeed`, `FlySpeed` and `SwimSpeed` as haste, slow, exhaustion and the conditions that hold it in place change its `Speed`.
+  Every character has a `ClimbSpeed` and a `Darkvision` too. `Under Spider Climb`, `Under Darkvision` and `Under True Seeing` give theirs to any creature.
+  A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks.
+  The spellcaster level of the lich, the mage and the mummy lord is its `CasterLevel` and its `Level`.
   A form raises its flag to 1 while the monster has it: `HybridForm` and `WolfForm` of the werewolf, `BatForm` and `MistForm` of the vampire.
   The hydra has `Heads`, five and the `HeadsGrown` typed in.
 
 ## Not modelled yet
-- The rest of the SRD, like the magic items that are not in `equipment/magic-items.yml`, and the monsters other than the 22 of `monsters/`.
-- A magic item on a character who cannot attune to it, like a holy avenger on a fighter or a fourth attuned item:
-  the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
+- The rest of the SRD, like the magic items that are not in `equipment/magic-items.yml`, and the monsters other than the 28 of `monsters/`.
+- A fourth attuned item: the sheet lists the failed check, and the item still gives what it gives, where the rules say it gives nothing.
+  No rule can tell which of the four is the one too many.
+  An item the character cannot attune to, like a holy avenger on a fighter, gives nothing of its own, as the rules say, but still counts in `Attunements`.
 - The two spells a wizard masters with Spell Mastery: which ones is not on the sheet.
 - The spellbook of a wizard: the Spellcasting feature says how many spells it holds, and Spells picks the spells prepared from the whole wizard list,
   as if every one were in the book.
@@ -456,8 +479,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The swap of a spell known, answering the choice of one level again: nothing counts the swaps, so the player can answer as often as they like,
   where the rules let a bard, a ranger, a sorcerer or a warlock swap one spell when it gains a level of the class.
   Magical Secrets and Additional Magical Secrets answered again take another spell of any class, up to the levels they offer, where the rules let a bard swap only for a spell of the bard list.
-- The lasting effects of spells: only `Under Mage Armor`, `Aided`, `Enlarged`, `Reduced`, `Hasted` and `Slowed` are on the sheet.
-  The others, like shield of faith, barkskin and longstrider, are in the words of the spell, and the AC and the speed do not change.
+- The lasting effects of spells: only the sixteen layers that `spells/` lists above are on the sheet.
+  The others, like jump, the bull's strength of enhance ability and fly, are in the words of the spell, and the jumps, what the character can carry and its speeds do not change.
 - The two spells of a tiefling after thaumaturgy, hellish rebuke and darkness, are features from character level 3 and 5, not the layers of the spells: the facts of the spells, and what darkness does, are not on its sheet.
 - Advantage and disadvantage on rolls, a roll that fails by itself, and resistance to damage: only described in words. So is what a condition does, but for a speed of 0, the halves of exhaustion and the passive scores,
   and what an armor worn without proficiency, a heavy weapon in the hands of a Small creature, or the Stealth of some armors costs: the sheet says it in a feature, and its numbers do not change.
@@ -465,12 +488,11 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The resistances, immunities and vulnerabilities of a monster are facts, with `about`.
   A disadvantage on checks that always holds, from poison or exhaustion, lowers the passive scores by 5, as the rules say, and once when both give it.
   That of a frightened character holds only while what it fears is in sight, so it lowers nothing.
-- Size: it is a fact of the race, under `about`, and a layer of a monster, `Tiny` to `Gargantuan`, which gives the die of its hit dice.
-  The Halfling, the Gnome and the size `Small` raise `Small` too, which counts for heavy weapons and for the mounts that carry only a Small rider, and for nothing else.
-  `Enlarged` and `Reduced` change only `Small`, which is right for a Small or a Medium creature. A Large monster reduced, which is Medium,
-  has `Small` 1 too, and a Tiny one enlarged, which is Small, has 0. What else a size changes, like what the creature carries, is in their words.
-- Haste and slow double and halve `Speed`, the conditions that hold a creature in place put it at 0, and exhaustion halves it, then puts it at 0.
-  The `ClimbSpeed` of a character follows `Speed`. A monster's `ClimbSpeed`, `FlySpeed` and `SwimSpeed` stay as they are: a grappled adult red dragon still flies 80 feet.
+- Size: `SizeCategory` counts for heavy weapons and for the mounts that carry only a Small rider, through `Small`, and for what a character carries.
+  Nothing else reads it: a mount of Large size does not check that its rider is smaller, so an enlarged character still rides a horse on the sheet.
+  The size a race says with `about`, and the space a monster's size says, stay as they are under `Enlarged` and `Reduced`.
+- A monster under spider climb, and under haste, slow or exhaustion: spider climb raises its `ClimbSpeed` to the `Speed` these have changed, and they change it once more.
+  A hasted goblin under spider climb climbs 120 feet, where the rules give 60.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
@@ -504,9 +526,8 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - The curse of the armor of vulnerability: only described in words, and it goes when the layer of the armor goes.
   The rules keep it after the armor comes off, until remove curse or similar magic ends it.
 - The charges of an item: how many it holds is a fact, with `about`. How many are left changes in play, and a character does not keep it.
-- A belt or a potion of giant strength hides a Strength the character's own improvements took past 20: while it is on, `Strength is at most its maximum` passes.
-- An ioun stone and the Star on the same score of 19 give 22, in whatever order they came. The rules give 21 when the Star was drawn first: the stone raises nothing past 20.
-- An ability score improvement taken after the Star can take that score past 20 with no failed check, since the Star raised its highest. The rules stop it at 20.
+- An ability score improvement that would take a score past 20: the point past 20 is dropped without a failed check, where the rules do not let the player pick it.
+- An ability score improvement taken after a manual or a tome stops at 20 too, by its own words, though the book raised the highest of that score: Strength 18, the manual, then Strength +1, is 20, where the raised highest would allow 21.
 - The cards of the deck of many things but the Star, Euryale, the Idiot and the Throne. Most of them happen in play, like those that destroy the magic items
   the character wears or carries, or give or take experience. Euryale drawn twice: the SRD does not say whether the curses add up, so the card is added once.
 - A druid with a shield of metal: a shield says nothing of what it is made of, so only the words of the `Proficiencies` of Druid 1 say that it uses none.
@@ -515,13 +536,14 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The first level lists under `Proficiencies` what every member of the class is proficient with, and the first class names what it adds, like `Heavy Armor` for the Fighter or `Weapons` for the Rogue.
   The Bard, the Ranger and the Rogue ask a class taken later for one skill, and the Bard for a musical instrument too. The Monk asks only the first class for its tool or instrument.
   A character with two classes or more needs the scores of each, as the rules say: a barbarian with Strength 12 who takes another class fails `Barbarian with another class needs Strength 13 (Barbarian 1)`.
-  The sheet checks the scores as they are, where the rules ask for them only when the class is taken: a score lowered later, by the touch of a shadow or the Idiot of the deck of many things, fails the check too.
-- A monster follows a typed `ExhaustionLevel` only with the layer `Exhaustion` added: `Monster` does not bring it, as `Base` does.
+  The sheet checks the scores as they are, where the rules ask for them only when the class is taken: a score lowered later, by the touch of a shadow, feeblemind or the Idiot of the deck of many things, fails the check too.
+- A paladin 1 who is a ranger 1, a wizard 1 and a cleric 1 casts at level 2, where the rules give 3: `Half Caster` comes only with `Paladin 2` or `Ranger 2`.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
 - A weapon of a monster that does more than the one of the weapon table: the arrows of the medusa's longbow poison.
   Its longbow is a feature of the medusa, not the layer of the weapon table.
-- The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the DCs to escape a grapple,
+- The numbers of a stat block that no formula gives are written as they are: the lich's Arcana +18, the mummy lord's slot of 6th level, the DCs to escape a grapple,
   the DCs of the kraken and the tarrasque, and the lich's DCs of 18, for which the SRD names no ability.
+  The other DCs of traits are 8, the proficiency bonus and a modifier that gives the stat block's number, though the SRD names no ability for them either.
 - The size of a form: the vampire as a bat is Tiny, and its sheet keeps Medium.
 - The curse of lycanthropy that the bite of a werewolf gives a humanoid: only described in words.

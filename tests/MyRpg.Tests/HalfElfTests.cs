@@ -31,7 +31,7 @@ public class HalfElfTests
         halfElf.Set(second, 13);
         halfElf.Add(rules.Layer("Half-Elf"));
         var increase = halfElf.ChoiceNamed("Ability Score Increase");
-        rules.Options(increase).Select(option => option.Name).Should().Equal(
+        rules.Offered(increase).Should().Equal(
             ["Half-Elf Strength +1", "Half-Elf Dexterity +1", "Half-Elf Constitution +1",
              "Half-Elf Intelligence +1", "Half-Elf Wisdom +1"],
             "any ability but Charisma");

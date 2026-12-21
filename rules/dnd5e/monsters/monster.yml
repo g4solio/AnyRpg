@@ -2,8 +2,8 @@
 # A monster's character file starts from it, with base: Monster, and adds the layer of the monster,
 # like Goblin, with the armor and the weapons the stat block names: see characters/dnd5e/monsters.
 #
-# A monster has much of what a character has: the six abilities, the saving throws, the skills, the armor class,
-# and the same armor and weapons. Those lines are in Creature, which Base brings too: see creature.yml.
+# A monster has much of what a character has: the six abilities, the saving throws, the skills, the plain ability checks,
+# the armor class, and the same armor and weapons. Those lines are in Creature, which Base brings too: see creature.yml.
 # What only a character has is left out: levels and classes, a race and a background, the first class,
 # the highest score of 20, and the unarmed strike, since a stat block lists every attack the monster has.
 # Equipment is left out too, with its coins and its checks: a stat block lists every weapon at once, more than two hands hold.
@@ -25,15 +25,17 @@ brings:
   - Heavy Armor Proficiency
   - Shield Proficiency
   - Experience Points
+  - Exhaustion
 sheet:
   # Every monster adds 1. Its forms, like the wolf of a werewolf, add nothing.
   Monsters: 0
 
+  # Typed in while the monster is exhausted, from 1 to 6: see Exhaustion, in conditions.yml.
+  ExhaustionLevel: 0
+
   # The challenge rating: 0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2.
   CR: 0
 
-  # 1 for a Small monster: the size Small raises it. A heavy weapon is too big for it, as for a Small character.
-  Small: 0
   # A monster rides no mount on its sheet: Equipment counts those of a character. A lance reads it, for its hands.
   Mounts: 0
 
@@ -64,21 +66,79 @@ sheet:
 checks:
   # A layer of a monster adds its scores to those of the sheet, so two monsters on one sheet add up.
   No more than one monster: Monsters <= 1
+
+# What stops a monster or changes its speed does the same to the speeds it climbs, flies and swims at, those it has:
+# one that does not fly gets no FlySpeed of 0. A character's climbing speed follows its speed already: see base.yml.
+# The layers Exhaustion 2 and Exhaustion 5 are on every monster, whatever its ExhaustionLevel: their parts ask for the level too.
+# ponytail: spider climb raises the climbing speed to the speed that haste, slow or exhaustion has changed already,
+# and these parts change it once more: a hasted goblin under spider climb climbs 120 feet, where the rules give 60.
+with:
+  Grappled:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Paralyzed:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Petrified:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Restrained:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Stunned:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Unconscious:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) }
+  Hasted:
+    sheet:
+      ClimbSpeed: { times: 2, if: has(ClimbSpeed) }
+      FlySpeed: { times: 2, if: has(FlySpeed) }
+      SwimSpeed: { times: 2, if: has(SwimSpeed) }
+  Slowed:
+    sheet:
+      ClimbSpeed: { times: 0.5, round: down, if: has(ClimbSpeed) }
+      FlySpeed: { times: 0.5, round: down, if: has(FlySpeed) }
+      SwimSpeed: { times: 0.5, round: down, if: has(SwimSpeed) }
+  Exhaustion 2:
+    sheet:
+      ClimbSpeed: { times: 0.5, round: down, if: has(ClimbSpeed) and ExhaustionLevel >= 2 }
+      FlySpeed: { times: 0.5, round: down, if: has(FlySpeed) and ExhaustionLevel >= 2 }
+      SwimSpeed: { times: 0.5, round: down, if: has(SwimSpeed) and ExhaustionLevel >= 2 }
+  Exhaustion 5:
+    sheet:
+      ClimbSpeed: { at_most: 0, if: has(ClimbSpeed) and ExhaustionLevel >= 5 }
+      FlySpeed: { at_most: 0, if: has(FlySpeed) and ExhaustionLevel >= 5 }
+      SwimSpeed: { at_most: 0, if: has(SwimSpeed) and ExhaustionLevel >= 5 }
 ---
 # The sizes of a creature. A monster brings its own, which gives the die of its hit dice
-# and the space it takes in a fight.
+# and the space it takes in a fight. Creature starts SizeCategory at 2, Medium, and the other sizes move it.
 name: Tiny
 about:
   Space: 2.5 by 2.5 feet
 sheet:
   HitDie: { at_least: 4 }
+  SizeCategory: { add: -2 }
 ---
 name: Small
 about:
   Space: 5 by 5 feet
 sheet:
   HitDie: { at_least: 6 }
-  Small: { at_least: 1 }
+  SizeCategory: { add: -1 }
 ---
 name: Medium
 about:
@@ -91,18 +151,21 @@ about:
   Space: 10 by 10 feet
 sheet:
   HitDie: { at_least: 10 }
+  SizeCategory: { add: 1 }
 ---
 name: Huge
 about:
   Space: 15 by 15 feet
 sheet:
   HitDie: { at_least: 12 }
+  SizeCategory: { add: 2 }
 ---
 name: Gargantuan
 about:
   Space: 20 by 20 feet or larger
 sheet:
   HitDie: { at_least: 20 }
+  SizeCategory: { add: 3 }
 ---
 # The experience points a monster is worth, by challenge rating. Its levels follow ChallengeRow:
 # nobody adds them, and each one counts once the monster's row reaches it. Each raises ChallengeXP to its own number,

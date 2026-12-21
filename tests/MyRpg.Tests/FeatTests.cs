@@ -11,7 +11,7 @@ public class FeatTests
         var fighter = TestCharacters.Dnd5e("Fighter", 4);
         fighter.Set("Strength", 13);
         var improvement = fighter.ChoiceNamed("Ability Score Improvement");
-        _rules.Options(improvement).Select(option => option.Name)
+        _rules.Offered(improvement)
             .Should().Contain(["Strength +1", "Charisma +1", "Grappler"]);
 
         fighter.Choose(improvement, _rules.Layer("Grappler"));

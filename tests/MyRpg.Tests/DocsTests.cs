@@ -273,6 +273,12 @@ public class DocsTests
             new("myrpg rules/couriers courier.yml",
                 (folder, _) => folder.Write("courier.yml", Page.Read("rules/couriers/README.md").Yaml(after: "## A courier"))),
             new("myrpg rules/couriers courier.yml Grit Stamina"),
+            new("myrpg charms courier.yml Grit, where charms holds a Base with Grit: 0, the Lucky Charm and the Saint's Medal above, and courier.yml is: base: Base, values: Grit: 4, layers: [Lucky Charm, Saint's Medal]",
+                (folder, page) => folder
+                    .Write("charms/charms.yml", "name: Base\nsheet:\n  Grit: 0\n---\n" + page.Yaml(after: "### Adding up to a cap") + "---\n" + page.Yaml(after: "A saint's medal adds 2"))
+                    .Write("courier.yml", "base: Base\nvalues:\n  Grit: 4\nlayers: [Lucky Charm, Saint's Medal]\n")),
+            new("myrpg charms courier.yml Grit, with layers: [Saint's Medal, Lucky Charm] in courier.yml",
+                (folder, _) => folder.Change("courier.yml", "[Lucky Charm, Saint's Medal]", "[Saint's Medal, Lucky Charm]")),
             new("myrpg checks strong.yml, where checks holds the Base above and strong.yml is: base: Base, values: Strength: 22",
                 (folder, page) => folder
                     .Write("checks/base.yml", page.Yaml(after: "## Checks"))
@@ -301,7 +307,7 @@ public class DocsTests
                 (folder, _) => folder.Change(Dwarf, "Constitution: { add: 2 }", "Constitution: { ad: 2 }")),
             new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Hil Dwarf for Hill Dwarf",
                 (folder, _) => folder.Restore(Dwarf).Change(Fighter, "Subrace: Hill Dwarf", "Subrace: Hil Dwarf")),
-            // The courier of the first printout again: the boons and the guild pass wrote courier.yml over it.
+            // The courier of the first printout again: the charms, the boons and the guild pass wrote courier.yml over it.
             new(Paths, (folder, _) => folder
                 .Restore(Fighter)
                 .Write("courier.yml", Page.Read("rules/couriers/README.md").Yaml(after: "## A courier")))
@@ -359,11 +365,11 @@ public class DocsTests
                     .Restore(Fighter)
                     .Change(Fighter, "  Fighter 1:\n", FourNewLines(page, left: 0) + "  Fighter 1:\n")
                     .Change(Fighter, "  - Chain Mail\n", page.Yaml(after: "### Wield a longsword and wear a shield"))),
-            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Strength 19",
-                (folder, _) => folder.Change(Fighter, "Strength: 16", "Strength: 19")),
+            new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Strength 21",
+                (folder, _) => folder.Change(Fighter, "Strength: 16", "Strength: 21")),
             new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Athletics misspelled",
                 (folder, _) => folder
-                    .Change(Fighter, "Strength: 19", "Strength: 16")
+                    .Change(Fighter, "Strength: 21", "Strength: 16")
                     .Change(Fighter, "- Athletics Proficiency", "- Athletcs Proficiency")),
             new("myrpg rules/dnd5e characters/dnd5e/fighter.yml, after a copy of fighter.yml was put in rules/dnd5e",
                 (folder, _) => folder.Restore(Fighter).Write("rules/dnd5e/fighter.yml", folder.Read(Fighter))),
@@ -387,14 +393,23 @@ public class DocsTests
 
         ["wiki/How-a-sheet-is-worked-out.md"] =
         [
-            new("myrpg rules/couriers courier.yml, with the line Stamina: { add: Stamina } added to the sheet of Pack Mule",
+            new("myrpg rules/couriers courier.yml, with the lines Wits: { add: Charm } and Charm: { add: Wits } added to the sheet of Pack Mule",
                 (folder, page) => folder
                     .Write("courier.yml", page.Yaml(after: "That is all the courier keeps"))
-                    .Change("rules/couriers/gear.yml", "sheet:\n", "sheet:\n  Stamina: { add: Stamina }\n")),
+                    .Change("rules/couriers/gear.yml", "sheet:\n", "sheet:\n  Wits: { add: Charm }\n  Charm: { add: Wits }\n")),
             new("myrpg rules/couriers courier.yml Stamina Load Pace",
                 (folder, _) => folder.Restore("rules/couriers/gear.yml")),
+            new("myrpg rules/couriers courier.yml Grit, with rules/couriers/charms.yml as above, and Lucky Charm, then Saint's Medal, under layers in courier.yml",
+                (folder, page) => folder
+                    .Write("rules/couriers/charms.yml", page.Yaml(after: "make a file `charms.yml`"))
+                    .Change("courier.yml", "  - Pack Mule\n", "  - Pack Mule\n  - Lucky Charm\n  - Saint's Medal\n")),
+            new("myrpg rules/couriers courier.yml Grit, with the two charms swapped in courier.yml",
+                (folder, _) => folder.Change("courier.yml", "  - Lucky Charm\n  - Saint's Medal\n", "  - Saint's Medal\n  - Lucky Charm\n")),
+            // The page deletes charms.yml too. That changes nothing printed once no charm is on the courier, so it stays here.
             new("myrpg rules/couriers courier.yml, with Grit 5 in place of 3",
-                (folder, _) => folder.Change("courier.yml", "Grit: 3", "Grit: 5")),
+                (folder, _) => folder
+                    .Change("courier.yml", "  - Saint's Medal\n  - Lucky Charm\n", "")
+                    .Change("courier.yml", "Grit: 3", "Grit: 5")),
         ],
 
         ["wiki/The-YAML-you-need.md"] =
@@ -417,7 +432,7 @@ public class DocsTests
         ],
 
         // The C# examples run as the page runs them: as the Program.cs of a console program next to the MyRpg folder.
-        ["wiki/Using-the-engine-from-code.md"] =
+        ["docs/using-the-engine-from-code.md"] =
         [
             new("dotnet run, in MySheet, with the Program.cs above")
             {
@@ -503,6 +518,8 @@ public class DocsTests
                 (folder, page) => folder.Append(Courier, page.Yaml(after: "Answer it at the end of `mine/courier.yml`"))),
             new("myrpg mine/couriers mine/courier.yml, with Grit: 5 in mine/courier.yml",
                 (folder, page) => folder
+                    .Change(Homelands, "  Pace: { add: 1 }\n", "  Pace: { add: 1 }\n  Homelands: 1\n")
+                    .Change(Homelands, "  Charm: { add: 1 }\n", "  Charm: { add: 1 }\n  Homelands: 1\n")
                     .Change(Base, "choose:", page.Yaml(after: "## 5. A check") + "choose:")
                     .Change(Courier, "Grit: 3", "Grit: 5")),
             new("myrpg mine/couriers mine/courier.yml Pace",
@@ -523,7 +540,7 @@ public class DocsTests
         ],
     };
 
-    private const string UsingTheEngine = "wiki/Using-the-engine-from-code.md";
+    private const string UsingTheEngine = "docs/using-the-engine-from-code.md";
 
     /// <summary>
     /// The C# examples of Using the engine from code with no printout, by the words their block follows,
@@ -532,6 +549,7 @@ public class DocsTests
     private static readonly Dictionary<string, Func<Page, string>> Programs = new()
     {
         ["as most likely a typo"] = page => CSharpProgram(page.CSharp(after: "## Load the rules once"), page.CSharp(after: "as most likely a typo")),
+        ["can point at the line"] = page => CSharpProgram(page.CSharp(after: "## Load the rules once"), page.CSharp(after: "can point at the line")),
         ["## Answer choices"] = page => CSharpProgram(
             page.CSharp(after: "## Load the rules once"),
             """

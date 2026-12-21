@@ -30,7 +30,8 @@ features:
 ---
 name: Paladin
 # A paladin casts from level 2, and only half its levels count for the spell slots: level 2 says how.
-counts: [Level, PaladinLevel]
+# Its levels, the 1st too, count in HalfCasterLevels with those of the Ranger.
+counts: [Level, PaladinLevel, HalfCasterLevels]
 levels:
   1:
     # The weapons, the light and medium armor and the shield, which the class gives also when it is taken later.
@@ -52,13 +53,15 @@ levels:
 
   2:
     requires: Paladin 1
-    brings: Spell Slots
+    # Half Caster, which the Ranger brings too, is in half-caster.yml.
+    brings: [Half Caster, Spell Slots]
     sheet:
       # The classes that cast with the slots of the table.
       CasterClasses: 1
       # Half the paladin levels count for the spell slots. A paladin alone rounds the half up,
-      # which gives the table of the Paladin; next to another class that casts, the rules round it down.
-      CasterLevel: if(CasterClasses <= 1, ceiling(PaladinLevel / 2), floor(PaladinLevel / 2))
+      # which gives the table of the Paladin; next to another class that casts, Half Caster rounds down
+      # the half of the paladin and ranger levels together.
+      CasterLevel: { add: ceiling(PaladinLevel / 2), if: CasterClasses <= 1 }
       PaladinSpellSaveDC: 8 + Proficiency + CharismaMod
       PaladinSpellAttack: Proficiency + CharismaMod
       PaladinSpellsPrepared: max(1, CharismaMod + floor(PaladinLevel / 2))

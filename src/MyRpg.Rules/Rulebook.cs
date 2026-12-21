@@ -54,12 +54,18 @@ public class Rulebook
     /// Reads every .yml and .yaml file of the folder and of its subfolders, in the order of their paths from the folder,
     /// so a choice offers its layers in the same order on every machine.
     /// </summary>
-    public static Rulebook Load(string folder) =>
-        new(Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+    public static Rulebook Load(string folder)
+    {
+        // "C:" alone is the current folder of drive C, as Windows reads it. Walked as given,
+        // the files of its subfolders would be named from C:\, so the folder is made whole first.
+        var whole = Path.GetFullPath(folder);
+
+        return new(Directory.EnumerateFiles(whole, "*", SearchOption.AllDirectories)
             .Where(IsRuleFile)
-            .OrderBy(file => NameOf(file, folder), StringComparer.Ordinal)
-            .Select(file => new RuleFile(File.ReadAllText(file), NameOf(file, folder)))
+            .OrderBy(file => NameOf(file, whole), StringComparer.Ordinal)
+            .Select(file => new RuleFile(File.ReadAllText(file), NameOf(file, whole)))
             .ToList());
+    }
 
     private static bool IsRuleFile(string file) =>
         RuleFiles.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase);

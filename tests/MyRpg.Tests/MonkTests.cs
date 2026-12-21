@@ -197,7 +197,7 @@ public class MonkTests
         var rules = TestRulebook.Dnd5e();
         var monk = Monk(5);
         var tradition = monk.ChoiceNamed("Monastic Tradition");
-        rules.Options(tradition).Select(option => option.Name).Should().Equal("Way of the Open Hand");
+        rules.Offered(tradition).Should().Equal("Way of the Open Hand");
 
         monk.Choose(tradition, rules.Layer("Way of the Open Hand"));
 

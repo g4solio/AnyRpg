@@ -26,7 +26,7 @@ public class DragonbornTests
         var dragonborn = new Character(rules.Layer("Base"));
         dragonborn.Add(rules.Layer("Dragonborn"));
         var ancestry = dragonborn.ChoiceNamed("Draconic Ancestry");
-        rules.Options(ancestry).Select(option => option.Name).Should().Equal(
+        rules.Offered(ancestry).Should().Equal(
             "Black Dragon Ancestry", "Blue Dragon Ancestry", "Brass Dragon Ancestry", "Bronze Dragon Ancestry",
             "Copper Dragon Ancestry", "Gold Dragon Ancestry", "Green Dragon Ancestry", "Red Dragon Ancestry",
             "Silver Dragon Ancestry", "White Dragon Ancestry");

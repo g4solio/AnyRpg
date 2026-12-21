@@ -80,7 +80,8 @@ Checks that fail
   Requires Rider 2 (Rider 3)
 ```
 
-Like a check, `requires` stops nothing. The courier keeps Rider 3, `RiderLevel` is still 2, and the sheet says what is wrong.
+The courier keeps Rider 3, but Rider 3 gives nothing without Rider 2: it adds nothing to `RiderLevel`, which is 1,
+and the sheet says what is wrong.
 Make the line `layers: [Rider 1, Rider 2]` again.
 
 ## 3. A feature that follows the sheet
@@ -116,6 +117,7 @@ Values
   Stamina     20
   Load        6
   Pace        5
+  Homelands   1
   RiderLevel  2
 
 Features

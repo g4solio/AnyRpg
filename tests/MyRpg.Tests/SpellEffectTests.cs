@@ -1,12 +1,17 @@
 namespace MyRpg.Tests;
 
 /// <summary>
-/// Mage armor, aid, enlarge/reduce, haste and slow, in spells/: each is followed by the layer of its effect,
-/// which the player adds while the effect lasts, like Raging.
+/// The spells in spells/ that are followed by the layer of their effect, like mage armor, haste and shield of faith.
+/// The player adds the layer while the effect lasts, like Raging.
 /// </summary>
 public class SpellEffectTests
 {
-    private static readonly string[] Effects = ["Under Mage Armor", "Aided", "Enlarged", "Reduced", "Hasted", "Slowed"];
+    private static readonly string[] Effects =
+    [
+        "Under Longstrider", "Under Mage Armor", "Shielded", "Under Shield of Faith",
+        "Aided", "Under Barkskin", "Under Darkvision", "Enlarged", "Reduced", "Under Pass without Trace", "Under Spider Climb", "Under Warding Bond",
+        "Hasted", "Slowed", "Under True Seeing", "Under Feeblemind",
+    ];
 
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
 
@@ -107,7 +112,7 @@ public class SpellEffectTests
         dwarf.FailedChecks().Should().Equal("Aided: Aid is cast with a slot of 9th level at most");
     }
 
-    // The sheet tells a size with the flag Small, which a heavy weapon and a mount read.
+    // The flag Small follows the size, and a heavy weapon and a mount read it.
     // An enlarged halfling is Medium, so its greatsword is not too heavy for it.
     [Test]
     public void EnlargedHalflingIsNoLongerSmall()
@@ -145,6 +150,49 @@ public class SpellEffectTests
         var dwarf = TestCharacters.DwarfFighter().With(_rules, "Enlarged").With(_rules, "Reduced");
 
         dwarf.FailedChecks().Should().Equal("Size Change: One size change at a time");
+    }
+
+    // One size larger or smaller, and what the character carries follows the new size: twice as much for each size past Medium,
+    // and half for a Tiny creature. Strength 19 carries 285 pounds as a Small or a Medium creature, and pushes twice that.
+    // The dwarf is Medium, the halfling Small.
+    [TestCase("Dwarf", "Enlarged", 3, 570)]
+    [TestCase("Dwarf", "Reduced", 1, 285)]
+    [TestCase("Halfling", "Enlarged", 2, 285)]
+    [TestCase("Halfling", "Reduced", 0, 142.5)]
+    public void CarryingFollowsTheNewSize(string race, string effect, int sizeCategory, double carryingCapacity)
+    {
+        var character = TestCharacters.Dnd5e("Fighter", 1).With(_rules, race);
+        character.Set("Strength", 19);
+
+        character.Add(_rules.Layer(effect));
+
+        character.Sheet["SizeCategory"].Should().Be(sizeCategory);
+        character.Sheet["CarryingCapacity"].Should().Be(carryingCapacity);
+        character.Sheet["PushDragLift"].Should().Be(2 * carryingCapacity);
+    }
+
+    // A monster changes size as a character does. Reduced, the ogre, Large, is Medium, and the adult red dragon, Huge, is Large:
+    // neither is Small. The goblin and the flying sword, Small, are Medium enlarged. Gargantuan is the largest size and Tiny
+    // the smallest: the tarrasque enlarged stays Gargantuan, and the homunculus reduced stays Tiny.
+    [TestCase("Ogre", "Reduced", 2, 0)]
+    [TestCase("Adult Red Dragon", "Reduced", 3, 0)]
+    [TestCase("Goblin", "Enlarged", 2, 0)]
+    [TestCase("Tarrasque", "Enlarged", 5, 0)]
+    [TestCase("Tarrasque", "Reduced", 4, 0)]
+    [TestCase("Homunculus", "Enlarged", 1, 1)]
+    [TestCase("Homunculus", "Reduced", 0, 1)]
+    [TestCase("Flying Sword", "Enlarged", 2, 0)]
+    [TestCase("Flying Sword", "Reduced", 0, 1)]
+    [TestCase("Hill Giant", "Enlarged", 5, 0)]
+    [TestCase("Hill Giant", "Reduced", 3, 0)]
+    public void MonsterChangesSize(string monster, string effect, int sizeCategory, int small)
+    {
+        var creature = new Character(_rules.Layer("Monster")).With(_rules, monster);
+
+        creature.Add(_rules.Layer(effect));
+
+        creature.Sheet["SizeCategory"].Should().Be(sizeCategory);
+        creature.Sheet["Small"].Should().Be(small);
     }
 
     // Haste doubles the speed and adds 2 to AC; slow halves the speed, rounded down, and takes 2 from AC and Dexterity saves.
@@ -221,6 +269,143 @@ public class SpellEffectTests
     {
         TestCharacters.DwarfFighter().With(_rules, "Hasted").DescriptionOf("Hasted")
             .Should().Contain("advantage on Dexterity saving throws").And.Contain("one more action");
+    }
+
+    // The dwarf fighter with Dexterity 14 (+2): AC 12, speed 25 and Stealth +2.
+    [TestCase("Under Shield of Faith", "AC", 14)]
+    [TestCase("Shielded", "AC", 17)]
+    [TestCase("Under Longstrider", "Speed", 35)]
+    [TestCase("Under Pass without Trace", "Stealth", 12)]
+    public void EffectAddsToAValue(string effect, string value, int raised)
+    {
+        var dwarf = DwarfFighter(dexterity: 14);
+
+        dwarf.Add(_rules.Layer(effect));
+
+        dwarf.Sheet[value].Should().Be(raised);
+    }
+
+    // Barkskin is a floor under the AC, not a bonus: a shield takes the 12 of the dwarf fighter to 14, which is raised to 16.
+    // Chain mail and a shield give 18, which stays.
+    [TestCase(new string[0], 16)]
+    [TestCase(new[] { "Shield" }, 16)]
+    [TestCase(new[] { "Chain Mail", "Shield" }, 18)]
+    public void BarkskinRaisesTheACTo16(string[] armor, int ac)
+    {
+        var dwarf = DwarfFighter(dexterity: 14);
+        foreach (var layer in armor)
+            dwarf.Add(_rules.Layer(layer));
+
+        dwarf.Add(_rules.Layer("Under Barkskin"));
+
+        dwarf.Sheet["AC"].Should().Be(ac);
+    }
+
+    // The hide armor of an ogre, with its Dexterity of 8 (-1), gives AC 11.
+    [Test]
+    public void BarkskinOnAnOgreInHideArmor()
+    {
+        var ogre = new Character(_rules.Layer("Monster")).With(_rules, "Ogre").With(_rules, "Hide Armor");
+        ogre.Sheet["AC"].Should().Be(11);
+
+        ogre.Add(_rules.Layer("Under Barkskin"));
+
+        ogre.Sheet["AC"].Should().Be(16);
+    }
+
+    // Darkvision out to 60 feet, for a human who has none and a dwarf who has as much.
+    // Goggles of night add 60 feet to it, as to the darkvision of a race.
+    [TestCase("Human")]
+    [TestCase("Dwarf")]
+    public void DarkvisionSeesOutTo60Feet(string race)
+    {
+        var character = TestCharacters.Dnd5e("Fighter", 1).With(_rules, race).With(_rules, "Under Darkvision");
+        character.Sheet["Darkvision"].Should().Be(60);
+
+        character.Add(_rules.Layer("Goggles of Night"));
+
+        character.Sheet["Darkvision"].Should().Be(120);
+    }
+
+    // A climbing speed equal to the walking speed: the dwarf fighter climbs at half its 25 feet, then at all of it,
+    // and at 35 with longstrider too.
+    [Test]
+    public void SpiderClimbClimbsAsFastAsTheWalk()
+    {
+        var dwarf = TestCharacters.DwarfFighter();
+        dwarf.Sheet["ClimbSpeed"].Should().Be(12);
+
+        dwarf.Add(_rules.Layer("Under Spider Climb"));
+        dwarf.Sheet["ClimbSpeed"].Should().Be(25);
+
+        dwarf.Add(_rules.Layer("Under Longstrider"));
+        dwarf.Sheet["ClimbSpeed"].Should().Be(35);
+    }
+
+    // A goblin has no climbing speed and no truesight: spider climb and true seeing give them.
+    // A vampire sees 120 feet in the dark, and keeps it under darkvision.
+    // The lich makes Intelligence checks at +5, and at -5 under feeblemind.
+    [TestCase("Goblin", "Under Spider Climb", "ClimbSpeed", 30)]
+    [TestCase("Goblin", "Under True Seeing", "Truesight", 120)]
+    [TestCase("Vampire", "Under Darkvision", "Darkvision", 120)]
+    [TestCase("Lich", "Under Feeblemind", "IntelligenceCheck", -5)]
+    public void EffectOnAMonster(string monster, string effect, string value, int expected)
+    {
+        var creature = new Character(_rules.Layer("Monster")).With(_rules, monster);
+
+        creature.Add(_rules.Layer(effect));
+
+        creature.Sheet[value].Should().Be(expected);
+    }
+
+    // The dwarf fighter has no truesight.
+    [Test]
+    public void TrueSeeingGivesTruesightOutTo120Feet()
+    {
+        var dwarf = TestCharacters.DwarfFighter();
+        dwarf.Sheet.Defines("Truesight").Should().BeFalse();
+
+        dwarf.Add(_rules.Layer("Under True Seeing"));
+
+        dwarf.Sheet["Truesight"].Should().Be(120);
+    }
+
+    // 1 more to AC, and to each of the six saving throws.
+    [Test]
+    public void WardingBondAdds1ToACAndEverySave()
+    {
+        var dwarf = DwarfFighter(dexterity: 14);
+        var before = dwarf.Sheet;
+
+        dwarf.Add(_rules.Layer("Under Warding Bond"));
+
+        dwarf.Sheet["AC"].Should().Be(13);
+        foreach (var save in TestCharacters.Abilities.Select(ability => $"{ability}Save"))
+            dwarf.Sheet[save].Should().Be(before[save] + 1, save);
+    }
+
+    // The two scores are 1, whatever raised them: the 19 of a headband of intellect too.
+    [Test]
+    public void FeeblemindPutsIntelligenceAndCharismaAt1()
+    {
+        var dwarf = TestCharacters.DwarfFighter().With(_rules, "Headband of Intellect");
+        dwarf.Set("Charisma", 14);
+        dwarf.Sheet["Intelligence"].Should().Be(19);
+
+        dwarf.Add(_rules.Layer("Under Feeblemind"));
+
+        dwarf.Sheet["Intelligence"].Should().Be(1);
+        dwarf.Sheet["Charisma"].Should().Be(1);
+        dwarf.Sheet["IntelligenceMod"].Should().Be(-5);
+        dwarf.FailedChecks().Should().BeEmpty();
+    }
+
+    [TestCase("Shielded", "until the start of your next turn")]
+    [TestCase("Under Warding Bond", "resistance to all damage")]
+    [TestCase("Under Feeblemind", "cannot cast spells")]
+    public void EffectSaysWhatTheSheetDoesNot(string effect, string words)
+    {
+        TestCharacters.DwarfFighter().With(_rules, effect).DescriptionOf(effect).Should().Contain(words);
     }
 
     private static Character DwarfFighter(int dexterity)

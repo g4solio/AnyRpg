@@ -106,7 +106,8 @@ internal class RuleFile : YamlFile
     }
 
     /// <summary>
-    /// Refuses a layer that brings itself, directly or through the layers it brings: laying it out would never end.
+    /// Refuses a layer that brings itself, directly or through the layers it brings and their parts:
+    /// laying it out would never end.
     /// It looks at what the layers bring, so it waits until every file has given its layers theirs.
     /// </summary>
     public void RefuseLayersThatBringThemselves(IReadOnlyDictionary<string, Layer> layers)
@@ -133,8 +134,11 @@ internal class RuleFile : YamlFile
     }
 
     // A layer already looked at is not followed again, so a loop that the layer is no part of ends too.
+    // A layer leads to its parts too: each copy of a layer has its parts, so a part that brings back its own layer
+    // would join once more each time the stack is laid out.
     private static bool LeadsTo(Layer layer, string name, HashSet<string> seen) =>
-        layer.Name == name || (seen.Add(layer.Name) && layer.Brings.Any(brought => LeadsTo(brought, name, seen)));
+        layer.Name == name
+        || (seen.Add(layer.Name) && layer.Brings.Concat(layer.Parts.Values).Any(next => LeadsTo(next, name, seen)));
 
     private IEnumerable<(Layer, long)> LayersOf(YamlNode document)
     {
@@ -194,7 +198,7 @@ internal class RuleFile : YamlFile
         if (twice != null)
             throw Problem(twice, $"{name} counts '{Text(twice)}' twice.");
 
-        return Names(counts);
+        return Items(counts).Select(ValueName).ToList();
     }
 
     // Every level becomes a layer of its own, which adds 1 to each value the file says its levels count in.
@@ -274,22 +278,34 @@ internal class RuleFile : YamlFile
             part => ReadLayer($"{name} {Keywords.With} {Text(part.Key)}", PartContent(part.Value)));
     }
 
-    private IReadOnlyList<string> Requires(YamlNode required, string name)
+    // requires: Squire, or a list: [Squire, Oath]. The list can hold a one_of too, which RequiresOneOf reads.
+    private IReadOnlyList<string> Requires(YamlNode required, string name) =>
+        Requires(Items(required).Where(item => item is not YamlMappingNode).ToList(), name);
+
+    private IReadOnlyList<string> Requires(IReadOnlyList<YamlNode> layers, string name)
     {
-        var layers = Items(required).ToList();
         _requires.AddRange(layers.Select(layer => (name, layer)));
 
         return layers.Select(Text).ToList();
     }
 
-    // requires: { one_of: [Carters, Boatmen, Riders] }
-    private IReadOnlyList<string> RequiresOneOf(YamlMappingNode required, string name)
+    // requires: { one_of: [Carters, Boatmen, Riders] }, alone or in a list next to the layers needed all of:
+    //   requires: [Squire, { one_of: [Iron Oath, Silver Oath] }]
+    // A layer holds one list of layers any of which will do, so a list holds one one_of.
+    private IReadOnlyList<string> RequiresOneOf(YamlNode required, string name)
     {
-        var list = Required(Mapping(required, Keywords.OneOf), Keywords.OneOf);
+        var oneOf = Items(required).OfType<YamlMappingNode>().ToList();
+        if (oneOf.Count == 0)
+            return [];
+
+        if (oneOf.Count > 1)
+            throw Problem(oneOf[1], $"{name} requires a second '{Keywords.OneOf}': a list holds only one.");
+
+        var list = Required(Mapping(oneOf[0], Keywords.OneOf), Keywords.OneOf);
         if (!Items(list).Any())
             throw Problem(list, $"{name} requires one of an empty list.");
 
-        return Requires(list, name);
+        return Requires(Items(list).ToList(), name);
     }
 
     // What is added can be layers and groups of another file, so the names wait like those of the choices.
@@ -338,8 +354,8 @@ internal class RuleFile : YamlFile
                 ? AddsTo(addsTo, name)
                 : new Dictionary<string, IReadOnlyList<string>>(),
             Stacks = content.Children.TryGetValue(Keywords.Stacks, out var stacks) && TrueOrFalse(stacks),
-            Requires = required is null or YamlMappingNode ? [] : Requires(required, name),
-            RequiresOneOf = required is YamlMappingNode oneOf ? RequiresOneOf(oneOf, name) : [],
+            Requires = required == null ? [] : Requires(required, name),
+            RequiresOneOf = required == null ? [] : RequiresOneOf(required, name),
             Brings = content.Children.TryGetValue(Keywords.Brings, out var brought) ? Brings(brought, name) : [],
             Parts = content.Children.TryGetValue(Keywords.With, out var parts)
                 ? Parts(parts, name)
@@ -356,17 +372,21 @@ internal class RuleFile : YamlFile
             .Select(line => Feature(Text(line.Key), line.Value, source))
             .ToList();
 
-    // A feature is its description alone, or a text with the condition the feature holds under:
+    // A feature is its description alone, or a text with the condition the feature holds under,
+    // and whether a layer on the character more than once lists it once:
     //   Defense: { text: You gain +1 to AC., if: WearingArmor == 1 }
     private Feature Feature(string name, YamlNode node, string source)
     {
         if (node is YamlScalarNode)
             return Feature(name, node, condition: null, source);
 
-        var options = Mapping(node, Keywords.Text, Keywords.Condition);
+        var options = Mapping(node, Keywords.Text, Keywords.Condition, Keywords.Once);
         var condition = options.Children.TryGetValue(Keywords.Condition, out var formula) ? Formula(formula) : null;
 
-        return Feature(name, Required(options, Keywords.Text), condition, source);
+        return Feature(name, Required(options, Keywords.Text), condition, source) with
+        {
+            Once = options.Children.TryGetValue(Keywords.Once, out var once) && TrueOrFalse(once),
+        };
     }
 
     // A description can hold formulas in braces, which wait for a sheet to be worked out on.
@@ -426,18 +446,25 @@ internal class RuleFile : YamlFile
 
     private IReadOnlyList<string> Names(YamlNode node) => Items(node).Select(Text).ToList();
 
+    // A formula reads unlimited as the word for an endless amount, so a value named so could never be read.
+    // Unlimited, with a capital, is an ordinary name.
+    private string ValueName(YamlNode node) =>
+        Text(node) == Keywords.Unlimited
+            ? throw Problem(node, $"'{Keywords.Unlimited}' is the word for an endless amount, so no value can have it.")
+            : Text(node);
+
     private IReadOnlyList<FormulaRule> Rules(YamlNode sheet, string layer) =>
         Mapping(sheet).Children.Select(line => Rule(line.Key, line.Value, layer)).ToList();
 
     private FormulaRule Rule(YamlNode key, YamlNode node, string layer)
     {
-        var value = Text(key);
+        var value = ValueName(key);
         _values.Add(value);
 
         if (node is YamlScalarNode)
         {
             _started.Add(value);
-            return new FormulaRule(value, Operation.Add, Formula(node));
+            return new FormulaRule(value, Operation.Add, Amount(node, value));
         }
 
         var options = Mapping(node, Keywords.Line);
@@ -464,11 +491,25 @@ internal class RuleFile : YamlFile
         if (round != null && operation != Operation.Times)
             throw Problem(round, $"'{Keywords.Round}' goes only with '{Keywords.Times}'.");
 
-        return new FormulaRule(value, operation, Formula(amount), condition)
+        return new FormulaRule(value, operation, Amount(amount, value), condition)
         {
-            UpTo = cap == null ? null : Formula(cap),
+            UpTo = cap == null ? null : Amount(cap, value),
             Round = round == null ? null : Rounding(round),
         };
+    }
+
+    // A line reads the sheet of the pass before, so an amount or a cap that reads the value of its own line
+    // reads back its own change: Speed: { add: -floor(Speed / 2) } stops at 20 where 15 is meant,
+    // and Stamina: { add: Stamina } never stops. Its if may read the value: Guard: { at_least: 6, if: Guard > 0 }.
+    // ponytail: only a line that reads its own value directly is refused. One that reads it through other values,
+    // like Speed: { add: -Half } with Half: floor(Speed / 2), can still stop at a wrong number.
+    // Follow what the values read if a rulebook ever writes such a loop.
+    private Formula Amount(YamlNode node, string value)
+    {
+        var formula = Formula(node);
+        formula.RefuseReads(value);
+
+        return formula;
     }
 
     private Rounding Rounding(YamlNode node) =>

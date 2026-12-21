@@ -60,11 +60,27 @@ public class MonsterTests
             "Str +17, Dex +7, Con +14, Int +13, Wis +11", "", "truesight 120 ft., passive Perception 14"),
         new("tarrasque", "30", 155000, 9, 25, 676, [30, 11, 30, 3, 11, 11], "40 ft.", "Int +5, Wis +9, Cha +9", "",
             "blindsight 120 ft., passive Perception 10"),
+        new("homunculus", "0", 10, 2, 13, 5, [4, 15, 11, 10, 10, 7], "20 ft., fly 40 ft.", "", "",
+            "darkvision 60 ft., passive Perception 10"),
+        new("flying-sword", "1/4", 50, 2, 17, 17, [12, 15, 11, 1, 5, 1], "0 ft., fly 50 ft.", "Dex +4", "",
+            "blindsight 60 ft., passive Perception 7"),
+        // The AC of 15 the stat block gives with mage armor: the mage's character file adds Under Mage Armor.
+        new("mage", "6", 2300, 3, 15, 40, [9, 14, 11, 17, 12, 11], "30 ft.", "Int +6, Wis +4", "Arcana +6, History +6",
+            "passive Perception 11"),
+        new("knight", "3", 700, 2, 18, 52, [16, 11, 14, 11, 11, 15], "30 ft.", "Con +4, Wis +2", "",
+            "passive Perception 10"),
+        new("hill-giant", "5", 1800, 3, 13, 105, [21, 8, 19, 5, 9, 6], "40 ft.", "", "Perception +2",
+            "passive Perception 12"),
+        new("mummy-lord", "15", 13000, 5, 17, 97, [18, 10, 17, 11, 18, 16], "20 ft.", "Con +8, Int +5, Wis +9, Cha +8",
+            "History +5, Religion +5", "darkvision 60 ft., passive Perception 14"),
     ];
 
     // The speeds a stat block can list after the walking one, and the ways to see it can list before the passive Perception.
     private static readonly string[] OtherSpeeds = ["climb", "fly", "swim"];
     private static readonly string[] Sights = ["blindsight", "darkvision", "truesight"];
+
+    // The sizes a stat block names, in the order SizeCategory counts them: 0 Tiny to 5 Gargantuan.
+    private static readonly string[] Sizes = ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"];
 
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
 
@@ -143,6 +159,17 @@ public class MonsterTests
             sheet.ValueOrZero(Capitalized(sight)).Should().Be(senses.GetValueOrDefault(sight), sight);
     }
 
+    // The size its type names, like Small for a "Small humanoid (goblinoid)". A Small or a Tiny monster is Small to a heavy weapon.
+    [TestCaseSource(nameof(StatBlocks))]
+    public void Size(StatBlock block)
+    {
+        var monster = Load(block.File);
+        var size = Array.IndexOf(Sizes, monster.Layers[0].About["Type"].Split(' ')[0]);
+
+        monster.Sheet["SizeCategory"].Should().Be(size);
+        monster.Sheet["Small"].Should().Be(size <= 1 ? 1 : 0);
+    }
+
     // A monster asks nothing of the player, and the console program prints it.
     [TestCaseSource(nameof(StatBlocks))]
     public void SheetIsWhole(StatBlock block)
@@ -161,7 +188,8 @@ public class MonsterTests
     // What the attacks and the saving throws of a stat block say, with the numbers the sheet works them out to.
     // An attack reads the modifier of the ability it uses and the proficiency bonus; a DC reads 8, the proficiency bonus
     // and the modifier of the ability it comes from. A number no formula gives, like the DC to escape a grapple, is written.
-    // The weapons of the ogre and the pit fiend's mace are in LargeMonsterRollsTwiceTheDiceOfItsWeapon.
+    // The weapons of the ogre and the pit fiend's mace are in LargeMonsterRollsTwiceTheDiceOfItsWeapon,
+    // and the hill giant's greatclub in HillGiantRollsThreeTimesTheDiceOfItsGreatclub.
     [TestCase("goblin", "Scimitar", "+4 to hit, 1d6+2 slashing damage.")]
     [TestCase("goblin", "Shortbow", "+4 to hit, 1d6+2 piercing damage.")]
     [TestCase("kobold", "Dagger", "+4 to hit, 1d4+2 piercing damage.")]
@@ -225,6 +253,19 @@ public class MonsterTests
     [TestCase("tarrasque", "Horns", "+19 to hit, reach 10 feet, 4d10+10 piercing damage.")]
     [TestCase("tarrasque", "Tail", "+19 to hit, reach 20 feet, 4d6+10 bludgeoning damage. A creature it hits makes a DC 20 Strength")]
     [TestCase("tarrasque", "Frightful Presence", "DC 17 Wisdom saving throw")]
+    [TestCase("homunculus", "Bite", "+4 to hit, 1 piercing damage. The target makes a DC 10 Constitution saving throw")]
+    [TestCase("flying-sword", "Longsword", "+3 to hit, 1d8+1 slashing damage.")]
+    [TestCase("mage", "Spellcasting", "spell save DC 14, +6 to hit with spell attacks")]
+    [TestCase("mage", "Dagger", "+5 to hit, 1d4+2 piercing damage.")]
+    [TestCase("knight", "Greatsword", "+5 to hit, 2d6+3 slashing damage.")]
+    [TestCase("knight", "Heavy Crossbow", "+2 to hit, 1d10+0 piercing damage.")]
+    [TestCase("hill-giant", "Hill Giant's Greatclub", "a reach of 10 feet")]
+    [TestCase("hill-giant", "Rock", "+8 to hit, range 60/240 feet, 3d10+5 bludgeoning damage.")]
+    [TestCase("mummy-lord", "Spellcasting", "spell save DC 17, +9 to hit with spell attacks")]
+    [TestCase("mummy-lord", "Rotting Fist", "+9 to hit, 3d6+4 bludgeoning damage plus 6d6 necrotic damage. A creature it hits makes a DC 16 Constitution")]
+    [TestCase("mummy-lord", "Dreadful Glare", "DC 16 Wisdom saving throw")]
+    [TestCase("mummy-lord", "Legendary Actions", "DC 16 Constitution saving throw or is blinded")]
+    [TestCase("mummy-lord", "Legendary Actions", "DC 16 Constitution saving throw or is stunned")]
     public void FeatureSays(string file, string feature, string text)
     {
         OwnFeatures(Load(file)).Should().ContainKey(feature).WhoseValue.Should().Contain(text);
@@ -291,6 +332,19 @@ public class MonsterTests
         monster.Sheet["HP"].Should().Be(hitPoints);
     }
 
+    // The homunculus is Tiny, with a d4 for each hit die. Challenge 0 gives no experience points,
+    // or 10 to a monster with an attack that does harm: the homunculus says so itself, for its bite.
+    [Test]
+    public void HomunculusIsTinyAndWorthTenExperiencePoints()
+    {
+        var homunculus = Load("homunculus").Sheet;
+
+        homunculus["HitDie"].Should().Be(4);
+        homunculus["CR"].Should().Be(0);
+        homunculus["ChallengeXP"].Should().Be(10);
+        homunculus.Explain("ChallengeXP").Select(step => step.Source).Should().Equal("Monster", "Homunculus");
+    }
+
     // A monster wears and wields the layers a character does: without its shield the goblin has the AC of its leather armor.
     [Test]
     public void GoblinPutsItsShieldDown()
@@ -315,6 +369,22 @@ public class MonsterTests
         Load("orc").Sheet["Small"].Should().Be(0, "an orc is Medium");
     }
 
+    // The knight wears plate armor, a heavy armor no other monster wears: AC 18, whatever its Dexterity.
+    // Its Strength of 16 is enough for it. At Strength 14 the plate slows it by 10 feet, as it slows a character.
+    [Test]
+    public void KnightWearsPlateArmor()
+    {
+        var knight = Load("knight");
+
+        knight.Sheet["AC"].Should().Be(18);
+        knight.Sheet["WearingHeavyArmor"].Should().Be(1);
+        knight.Sheet["Speed"].Should().Be(30);
+
+        knight.Set("Strength", -2);
+
+        knight.Sheet["Speed"].Should().Be(20);
+    }
+
     // The layer of a monster adds its scores, so two monsters on one sheet add up, and the sheet says so.
     [Test]
     public void OneMonsterOnASheet()
@@ -326,7 +396,7 @@ public class MonsterTests
     }
 
     // A monster has only the attacks of its stat block: the unarmed strike of a character is not one of them.
-    // Of the 22, only the vampire strikes unarmed, with its own.
+    // Of the 28, only the vampire strikes unarmed, with its own.
     [TestCaseSource(nameof(StatBlocks))]
     public void NoUnarmedStrikeButItsOwn(StatBlock block)
     {
@@ -346,6 +416,7 @@ public class MonsterTests
     [TestCase("WisdomSave")]
     [TestCase("StealthProficiency")]
     [TestCase("Stealth")]
+    [TestCase("StrengthCheck")]
     [TestCase("PassivePerception")]
     [TestCase("PassiveInvestigation")]
     [TestCase("PassiveInsight")]
@@ -379,6 +450,21 @@ public class MonsterTests
         medusa["PassiveInsight"].Should().Be(14, "10 + 4 Insight");
     }
 
+    // A monster makes the checks that use no skill as a character does, with the modifier alone.
+    // The ogre: Strength 19 (+4). A portable ram adds 4 to break down a door, and a stone of good luck 1 to every check.
+    [Test]
+    public void OgreBreaksDownADoor()
+    {
+        var ogre = Load("ogre").With(_rules, "Portable Ram");
+        ogre.Sheet["StrengthCheck"].Should().Be(4);
+        ogre.DescriptionOf("Portable Ram").Should().StartWith("You have +8 on the Strength check");
+
+        ogre.Add(_rules.Layer("Stone of Good Luck"));
+
+        ogre.Sheet["StrengthCheck"].Should().Be(5);
+        ogre.DescriptionOf("Portable Ram").Should().StartWith("You have +9 on the Strength check");
+    }
+
     // The ogre and the pit fiend are Large, and their stat blocks roll twice the dice of the weapon table:
     // they wield the weapons of the table, whose lines read WeaponDice, as the stat blocks give them.
     // The ogre's javelin is its line in melee and its line thrown.
@@ -393,6 +479,17 @@ public class MonsterTests
         monster.Sheet["WeaponDice"].Should().Be(2);
         monster.Sheet.Features.Single(given => given.Name == feature).Source.Should().Be(weapon);
         monster.DescriptionOf(feature).Should().Be(line);
+    }
+
+    // The hill giant is Huge, and its stat block rolls three times the dice of the weapon table: 3d8 for its greatclub.
+    [Test]
+    public void HillGiantRollsThreeTimesTheDiceOfItsGreatclub()
+    {
+        var giant = Load("hill-giant");
+
+        giant.Sheet["WeaponDice"].Should().Be(3);
+        giant.Sheet.Features.Single(given => given.Name == "Greatclub").Source.Should().Be("Greatclub");
+        giant.DescriptionOf("Greatclub").Should().Be("+8 to hit, 3d8+5 bludgeoning damage.");
     }
 
     // The werewolf in each of its forms: only its armor class changes, and its speed as a wolf.
@@ -458,6 +555,63 @@ public class MonsterTests
 
         vampire.Add(_rules.Layer("Vampire in Bat Form"));
         vampire.DescriptionOf("Legendary Actions").Should().EndWith("opportunity attacks; or a bite, which costs 2.");
+    }
+
+    // The flying sword does not walk: a walking speed of 0, beside a flying speed of 50.
+    // Its longsword is its own, with no line in two hands: no hand holds it.
+    [Test]
+    public void FlyingSwordOnlyFlies()
+    {
+        var sword = Load("flying-sword");
+
+        sword.Sheet["Speed"].Should().Be(0);
+        sword.Sheet["FlySpeed"].Should().Be(50);
+        sword.Sheet.Features.Where(feature => feature.Name.StartsWith("Longsword")).Select(feature => feature.Source)
+            .Should().Equal("Flying Sword");
+    }
+
+    // What stops a monster or changes its speed does the same to the speeds it climbs, flies and swims at, and gives it none it lacks.
+    // The adult red dragon walks 40 feet, climbs 40 and flies 80; the kraken walks 20 and swims 60;
+    // the flying sword flies 50 and does not walk; the goblin only walks, 30 feet.
+    [TestCase("Adult Red Dragon", "Paralyzed", "Speed 0", "ClimbSpeed 0", "FlySpeed 0")]
+    [TestCase("Adult Red Dragon", "Hasted", "Speed 80", "ClimbSpeed 80", "FlySpeed 160")]
+    [TestCase("Adult Red Dragon", "Slowed", "Speed 20", "ClimbSpeed 20", "FlySpeed 40")]
+    [TestCase("Kraken", "Restrained", "Speed 0", "SwimSpeed 0")]
+    [TestCase("Flying Sword", "Grappled", "Speed 0", "FlySpeed 0")]
+    [TestCase("Flying Sword", "Hasted", "Speed 0", "FlySpeed 100")]
+    [TestCase("Flying Sword", "Slowed", "Speed 0", "FlySpeed 25")]
+    [TestCase("Goblin", "Hasted", "Speed 60")]
+    public void OtherSpeedsChangeAsTheSpeedDoes(string monster, string layer, params string[] speeds)
+    {
+        var creature = new Character(_rules.Layer("Monster")).With(_rules, monster);
+
+        creature.Add(_rules.Layer(layer));
+
+        SpeedsOf(creature).Should().Equal(speeds);
+    }
+
+    // Exhaustion halves the dragon's other speeds at level 2, as it halves its speed, and stops them at level 5.
+    [TestCase(2, "Speed 20", "ClimbSpeed 20", "FlySpeed 40")]
+    [TestCase(5, "Speed 0", "ClimbSpeed 0", "FlySpeed 0")]
+    public void OtherSpeedsFollowExhaustion(int level, params string[] speeds)
+    {
+        var dragon = new Character(_rules.Layer("Monster")).With(_rules, "Adult Red Dragon");
+
+        dragon.Set("ExhaustionLevel", level);
+
+        SpeedsOf(dragon).Should().Equal(speeds);
+    }
+
+    // Spider climb raises the climbing speed to the speed haste has doubled, and haste doubles it once more:
+    // the goblin climbs 120 feet, where the rules give 60. The D&D README lists it with what is not modelled yet.
+    [Test]
+    public void HastedGoblinUnderSpiderClimbClimbs120Feet()
+    {
+        var goblin = new Character(_rules.Layer("Monster")).With(_rules, "Goblin").With(_rules, "Under Spider Climb");
+
+        goblin.Add(_rules.Layer("Hasted"));
+
+        SpeedsOf(goblin).Should().Equal("Speed 60", "ClimbSpeed 120");
     }
 
     // A monster that changes form has one form at a time, and a form needs its monster.
@@ -576,6 +730,50 @@ public class MonsterTests
         lich.DescriptionOf("Legendary Actions").Should().Contain("DC 18 Wisdom saving throw").And.Contain("DC 18 Constitution saving throw");
     }
 
+    // The mage casts as a 9th-level spellcaster, with Intelligence: the slots of the table, and cantrips of that level.
+    [Test]
+    public void MageCastsAsANinthLevelSpellcaster()
+    {
+        var mage = Load("mage");
+
+        mage.Sheet.SpellSlots().Should().Equal(4, 3, 3, 3, 1);
+        mage.Sheet["SpellSaveDC"].Should().Be(14);
+        mage.Sheet["SpellAttack"].Should().Be(6);
+        mage.DescriptionOf("Fire Bolt").Should().Contain("2d10 fire damage");
+    }
+
+    // The mage's AC is 15 under the mage armor its character file adds: 13 and its Dexterity.
+    // When the spell ends it is 12, 10 and its Dexterity, as its stat block gives it without mage armor.
+    [Test]
+    public void MageArmorGivesTheMageItsArmorClass()
+    {
+        var mage = Load("mage");
+        mage.Sheet["AC"].Should().Be(15);
+
+        mage.Remove(_rules.Layer("Under Mage Armor"));
+
+        mage.Sheet["AC"].Should().Be(12);
+        mage.FailedChecks().Should().BeEmpty();
+    }
+
+    // The mummy lord casts its cleric spells as a 10th-level spellcaster, with Wisdom: its spell save DC and its spell attack
+    // follow its Wisdom, and its Intelligence changes neither. Its slots are those of the table, and the slot of 6th level its stat block gives.
+    [Test]
+    public void MummyLordCastsWithWisdom()
+    {
+        var mummyLord = Load("mummy-lord");
+        mummyLord.Sheet.SpellSlots().Should().Equal(4, 3, 3, 3, 2, 1);
+        mummyLord.Sheet["SpellSaveDC"].Should().Be(17);
+        mummyLord.Sheet["SpellAttack"].Should().Be(9);
+        mummyLord.DescriptionOf("Sacred Flame").Should().Contain("2d8 radiant damage");
+
+        mummyLord.Set("Intelligence", 10);
+        mummyLord.Set("Wisdom", 2);
+
+        mummyLord.Sheet["SpellSaveDC"].Should().Be(18);
+        mummyLord.Sheet["SpellAttack"].Should().Be(10);
+    }
+
     // A shadow drains the Strength of a fighter, one layer for each point. With none left, the fighter dies.
     [Test]
     public void ShadowDrainsStrength()
@@ -612,6 +810,10 @@ public class MonsterTests
         Path.Combine(TestContext.CurrentContext.TestDirectory, "characters", "dnd5e", "monsters", $"{monster}.yml");
 
     private Character Load(string monster) => CharacterFile.Load(FileOf(monster), _rules);
+
+    // "Speed 40", and the other speeds the sheet has, as myrpg lists them: "ClimbSpeed 40", "FlySpeed 80".
+    private static IEnumerable<string> SpeedsOf(Character monster) =>
+        monster.Sheet.Numbers().Where(number => number.Split(' ')[0].EndsWith("Speed"));
 
     // The features of the monster itself, its forms and what it wields, by name.
     private static Dictionary<string, string> OwnFeatures(Character monster) =>

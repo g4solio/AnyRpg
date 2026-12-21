@@ -45,7 +45,7 @@ public class LanguageTests
     {
         var character = new Character(_rules.Layer("Base")).With(_rules, background);
         var choice = character.ChoiceNamed(choiceName);
-        var offered = _rules.Options(choice).Select(option => option.Name).ToList();
+        var offered = _rules.Offered(choice).ToList();
         offered.Should().Contain(["Common Language", "Orc Language"]).And.NotContain(["Celestial Language", "Deep Speech Language"]);
 
         character.Invoking(c => c.Choose(choice, _rules.Layer("Celestial Language"), _rules.Layer("Elvish Language")))

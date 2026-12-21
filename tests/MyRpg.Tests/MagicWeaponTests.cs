@@ -75,6 +75,7 @@ public class MagicWeaponTests
     }
 
     // The bonus each magic weapon gives to attack and damage rolls. It is in words: the line of the weapon does not add it.
+    // A thief of Rogue 13 can attune to every one of them, with Use Magic Device.
     [TestCase("Weapon +1", "+1 to attack and damage rolls with this weapon.")]
     [TestCase("Weapon +2", "+2 to attack and damage rolls with this weapon.")]
     [TestCase("Weapon +3", "+3 to attack and damage rolls with this weapon.")]
@@ -84,9 +85,9 @@ public class MagicWeaponTests
     [TestCase("Staff of Power", "+2 to attack and damage rolls with the staff")]
     public void BonusOfAMagicWeapon(string item, string bonus)
     {
-        var fighter = Fighter(strength: 16).With(_rules, item);
+        var thief = TestCharacters.Thief(13).With(_rules, item);
 
-        fighter.DescriptionOf(item).Should().StartWith(bonus);
+        thief.DescriptionOf(item).Should().StartWith(bonus);
     }
 
     // A weapon held in one hand stacks: a plain longsword in one hand, a magic one in the other.
@@ -127,8 +128,8 @@ public class MagicWeaponTests
         paladin.FeatureNames().Should().Contain(["Holy Avenger", "Longsword"]);
     }
 
-    // Who is no paladin, nor a thief with Use Magic Device, cannot attune to it: the sheet lists what is missing.
-    // Like any check, that one stops nothing: the sword still gives its aura.
+    // Who is no paladin, nor a thief with Use Magic Device, cannot attune to it: the sheet lists what is missing,
+    // and the item gives nothing of its own. The sword picked and the attunement it brings stay.
     [Test]
     public void HolyAvengerOnAFighter()
     {
@@ -136,8 +137,10 @@ public class MagicWeaponTests
         fighter.Choose(fighter.ChoiceNamed("Sword"), _rules.Layer("Longsword"));
 
         fighter.FailedChecks().Should().Equal("Holy Avenger: Requires Paladin 1 or Use Magic Device");
-        fighter.DescriptionOf("Holy Aura").Should().Contain("within 10 feet");
+        fighter.Sheet.Defines("HolyAuraRange").Should().BeFalse();
+        fighter.FeatureNames().Should().NotContain(["Holy Avenger", "Holy Aura"]);
         fighter.DescriptionOf("Longsword").Should().Be("+5 to hit, 1d8+3 slashing damage.");
+        fighter.Sheet["Attunements"].Should().Be(1);
     }
 
     // A thief who attunes to it with Use Magic Device has the aura of 10 feet: only a paladin's grows.
@@ -296,7 +299,7 @@ public class MagicWeaponTests
 
     // What the choice of the item offers.
     private IEnumerable<string> Offered(string item, string choice) =>
-        _rules.Options(_rules.Layer(item).Choices.Single(asked => asked.Name == choice)).Select(layer => layer.Name);
+        _rules.Offered(_rules.Layer(item).Choices.Single(asked => asked.Name == choice));
 
     private Character Fighter(int strength)
     {

@@ -58,6 +58,21 @@ public class CopyAnswersTests
     }
 
     [Test]
+    public void CopyTakenOffForgetsOnlyItsOwnAnswer()
+    {
+        var courier = Rules.CharacterWith("Boon", "Boon");
+        courier.Choose(courier.Choices.First(), Rules.Layer("Mighty"));
+        courier.Choose(courier.Choices.Last(), Rules.Layer("Swift"));
+
+        courier.Remove(Rules.Layer("Boon"));
+        courier.Add(Rules.Layer("Boon"));
+
+        courier.Picks(courier.Choices.First()).Select(pick => pick.Name)
+            .Should().Equal(["Mighty"], "the first boon still asks for its gift");
+        courier.OpenChoices.Select(choice => choice.AskedBy).Should().Equal(["Boon (2)"], "the second boon asks again");
+    }
+
+    [Test]
     public void CopyNotAnsweredYetIsOpen()
     {
         var courier = Rules.CharacterWith("Boon", "Boon");

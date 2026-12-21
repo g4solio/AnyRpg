@@ -206,10 +206,10 @@ Put the shield back.
 
 ### Break a rule
 
-Under `values`, set `Strength` to 19 in place of 16. The two `Strength +1` picked at Fighter 4 add 2, so Strength is 21,
-and the base rules allow 20 at most. The sheet ends with:
+Under `values`, set `Strength` to 21 in place of 16. The base rules allow 20 at most,
+and the two `Strength +1` picked at Fighter 4 add nothing past 20, so Strength stays 21. The sheet ends with:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Strength 19 -->
+<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the skills answered, the Longsword and Shield added, and Strength 21 -->
 ```
 Checks that fail
   Strength is at most its maximum (Base)
@@ -248,4 +248,4 @@ To start one of your own, copy `fighter.yml`, change the copy, and give its path
 
 - **You play or run a game**: show a house rule or a homebrew item on the sheet, in [[Change a rule|Change-a-rule]].
 - **You write the rules of a game**: write a tiny game from nothing, in [[Your first rule file|Your-first-rule-file]].
-- **You write C#**: use the engine from a program, in [[Using the engine from code|Using-the-engine-from-code]].
+- **You write C#**: use the engine from a program, in [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md).

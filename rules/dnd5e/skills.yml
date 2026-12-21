@@ -91,7 +91,7 @@ sheet:
   SurvivalProficiency: { at_least: 1 }
 ---
 # Expertise in each skill: twice the proficiency bonus, for a skill the character is proficient in.
-# Each requires its proficiency, so the sheet lists an expertise without it among the failed checks.
+# Each requires its proficiency: an expertise without it gives nothing, and the sheet lists it among the failed checks.
 name: Acrobatics Expertise
 groups: Skill Expertise
 requires: Acrobatics Proficiency

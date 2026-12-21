@@ -18,6 +18,24 @@ public class RuleFileTests
             .WithMessage("rules, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.");
     }
 
+    // A program that points at the mistake, like an editor, does not have to cut the file and the line out of the message.
+    [Test]
+    public void MistakeGivesItsFileLineAndProblemApart()
+    {
+        var parsing = () => Rulebook.Parse("""
+            name: Dwarf
+            sheet:
+              Constitution: { ad: 2 }
+            """);
+
+        var mistake = parsing.Should().Throw<RuleFileException>().Which;
+
+        mistake.FileName.Should().Be("rules");
+        mistake.Line.Should().Be(3);
+        mistake.Problem.Should().Be("unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.");
+        mistake.Message.Should().Be($"rules, line 3: {mistake.Problem}");
+    }
+
     [Test]
     public void TwoOperationsOnOneLineAreRejected()
     {
@@ -92,6 +110,34 @@ public class RuleFileTests
             ---
             name: Rogue
             {content}
+            """);
+
+        parsing.Should().Throw<RuleFileException>().WithMessage(problem);
+    }
+
+    // A line reads the sheet of the pass before, so it would read back its own change. Its if may read the value:
+    // see SheetEngineTests.ValueThatReadsItselfWithoutAddingToItselfSettles.
+    [TestCase("Speed: { add: -floor(Speed / 2) }",
+        "rules, line 7: '-floor(Speed / 2)' reads 'Speed', the value its line changes.")]
+    [TestCase("Speed: Speed + 5",
+        "rules, line 7: 'Speed + 5' reads 'Speed', the value its line changes.",
+        Description = "a bare formula is an add")]
+    [TestCase("Speed: { add: 5, up_to: Speed + 10 }",
+        "rules, line 7: 'Speed + 10' reads 'Speed', the value its line changes.",
+        Description = "in the cap")]
+    [TestCase("Speed:\n    times: if(Speed > 20, 0.5, 1)",
+        "rules, line 8: 'if(Speed > 20, 0.5, 1)' reads 'Speed', the value its line changes.",
+        Description = "in the long form")]
+    public void LineThatReadsTheValueItChangesIsRejected(string line, string problem)
+    {
+        var parsing = () => Rulebook.Parse($$"""
+            name: Base
+            sheet:
+              Speed: 30
+            ---
+            name: Tired
+            sheet:
+              {{line}}
             """);
 
         parsing.Should().Throw<RuleFileException>().WithMessage(problem);
@@ -582,6 +628,32 @@ public class RuleFileTests
         }
     }
 
+    // "C:" alone is the current folder of drive C. The test takes the drive its folder is on, and makes that folder the current one.
+    [Test]
+    [Platform("Win", Reason = "only Windows has a current folder for each drive")]
+    public void DriveAloneIsTheCurrentFolderOfThatDrive()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+        var drive = Path.GetPathRoot(folder)!.TrimEnd('\\');
+        var current = Environment.CurrentDirectory;
+
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder, "races"));
+            File.WriteAllText(Path.Combine(folder, "races", "dwarf.yml"), "name: Dwarf");
+            Environment.CurrentDirectory = folder;
+
+            var rules = Rulebook.Load(drive);
+
+            rules.Layer("Dwarf").Name.Should().Be("Dwarf", "the files of a subfolder are read from the current folder, not from the root of the drive");
+        }
+        finally
+        {
+            Environment.CurrentDirectory = current;
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     // A machine hands out the files of a folder in an order of its own, so they are read by their path from the folder.
     [Test]
     public void OptionsComeInTheOrderOfTheFilesByName()
@@ -603,7 +675,7 @@ public class RuleFileTests
 
             var rules = Rulebook.Load(folder);
 
-            rules.Options(rules.Layer("Base").Choices.Single()).Select(layer => layer.Name)
+            rules.Offered(rules.Layer("Base").Choices.Single())
                 .Should().Equal("Aardvark", "Zebra");
         }
         finally

@@ -26,7 +26,7 @@ public class GnomeTests
         gnome.Set("Constitution", 12);
         gnome.Add(rules.Layer("Gnome"));
         var subrace = gnome.ChoiceNamed("Subrace");
-        rules.Options(subrace).Select(option => option.Name).Should().Equal("Rock Gnome");
+        rules.Offered(subrace).Should().Equal("Rock Gnome");
 
         gnome.Choose(subrace, rules.Layer("Rock Gnome"));
 

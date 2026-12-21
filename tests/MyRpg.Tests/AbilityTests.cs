@@ -1,15 +1,15 @@
 namespace MyRpg.Tests;
 
-/// <summary>What base.yml works out from the ability scores beyond their modifiers: the plain ability checks,
+/// <summary>What base.yml and creature.yml work out from the ability scores beyond their modifiers: the plain ability checks,
 /// the passive scores, what Strength carries, how far a character jumps and climbs, and how long it lasts without air or food.
 /// Also the layers of abilities.yml, which raise a score by one.</summary>
 public class AbilityTests
 {
     private readonly Rulebook _rules = TestRulebook.Dnd5e();
 
-    // What an ability score improvement offers: one point more in a score.
+    // What an ability score improvement offers: one point more in a score, up to 20.
     [Test]
-    public void AbilityIncreaseAddsOne([ValueSource(typeof(TestCharacters), nameof(TestCharacters.Abilities))] string ability)
+    public void AbilityIncreaseAddsOneUpTo20([ValueSource(typeof(TestCharacters), nameof(TestCharacters.Abilities))] string ability)
     {
         var character = new Character(_rules.Layer("Base"));
         character.Set(ability, 10);
@@ -17,6 +17,25 @@ public class AbilityTests
         character.Add(_rules.Layer($"{ability} +1"));
 
         character.Sheet[ability].Should().Be(11);
+
+        character.Set(ability, 20);
+        character.Sheet[ability].Should().Be(20);
+    }
+
+    // Strength +1 twice at Fighter 4, as the sample fighter has them. From 19 the second adds nothing past 20, and no check fails:
+    // the rules do not let the player pick it. A Strength typed in past 20 stays as it is, and fails the check.
+    [TestCase(16, 18)]
+    [TestCase(19, 20)]
+    [TestCase(21, 21, "Base: Strength is at most its maximum")]
+    public void ImprovementsGoUpTo20(int typed, int strength, params string[] failed)
+    {
+        var fighter = TestCharacters.Dnd5e("Fighter", 4);
+        fighter.Set("Strength", typed);
+
+        fighter.Choose(fighter.ChoiceNamed("Ability Score Improvement"), _rules.Layer("Strength +1"), _rules.Layer("Strength +1"));
+
+        fighter.Sheet["Strength"].Should().Be(strength);
+        fighter.FailedChecks().Should().Equal(failed);
     }
 
     // A check that uses no skill is the modifier alone: it never adds the proficiency bonus.
@@ -84,6 +103,24 @@ public class AbilityTests
 
         character.Sheet["CarryingCapacity"].Should().Be(195, "15 pounds for each point");
         character.Sheet["PushDragLift"].Should().Be(390, "twice as much");
+    }
+
+    // Twice as much for each size past Medium, and half for a Tiny creature: Strength 13 carries 195 pounds as a Small or a Medium one.
+    // No race is Tiny or larger than Medium, so the sizes of a monster stand in for them.
+    [TestCase("Tiny", 97.5)]
+    [TestCase("Small", 195)]
+    [TestCase("Medium", 195)]
+    [TestCase("Large", 390)]
+    [TestCase("Huge", 780)]
+    [TestCase("Gargantuan", 1560)]
+    public void SizeSaysWhatTheCharacterCarries(string size, double carried)
+    {
+        var character = new Character(_rules.Layer("Base")).With(_rules, size);
+
+        character.Set("Strength", 13);
+
+        character.Sheet["CarryingCapacity"].Should().Be(carried);
+        character.Sheet["PushDragLift"].Should().Be(2 * carried);
     }
 
     // After a run of 10 feet a character jumps as many feet long as its Strength score, and 3 + its Strength modifier high,

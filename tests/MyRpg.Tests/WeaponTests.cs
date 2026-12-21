@@ -54,7 +54,7 @@ public class WeaponTests
     {
         var weapons = new Way(_ => 1, ["Simple Weapon", "Martial Weapon"]);
 
-        _rules.Options(weapons).Select(layer => layer.Name).Should().BeEquivalentTo(Table.Select(weapon => weapon.Name));
+        _rules.Offered(weapons).Should().BeEquivalentTo(Table.Select(weapon => weapon.Name));
     }
 
     [TestCaseSource(nameof(Table))]
@@ -240,7 +240,8 @@ public class WeaponTests
         withADagger.FailedChecks().Should().BeEmpty();
     }
 
-    // Each dagger says its line, but the bonus attack is one, made with the dagger in the other hand: its lines show once.
+    // Each dagger says its line, but the bonus attack is one, made with the dagger in the other hand: its lines show once,
+    // as the dagger's own.
     [Test]
     public void TwoDaggersEachSayTheirLine()
     {
@@ -250,8 +251,9 @@ public class WeaponTests
         fighter.Sheet.Features.Where(feature => feature.Name == "Dagger").Select(feature => feature.Description)
             .Should().Equal(["+5 to hit, 1d4+3 piercing damage.", "+5 to hit, 1d4+3 piercing damage."],
                 "Dueling counts for one weapon alone");
-        fighter.FeatureNames().Where(name => name.EndsWith(" as a bonus attack"))
-            .Should().Equal("Dagger as a bonus attack", "Dagger thrown as a bonus attack");
+        fighter.Sheet.Features.Where(feature => feature.Name.EndsWith(" as a bonus attack"))
+            .Select(feature => $"{feature.Name} ({feature.Source})")
+            .Should().Equal("Dagger as a bonus attack (Dagger)", "Dagger thrown as a bonus attack (Dagger)");
     }
 
     // Neither rolls a die, so a low score could take more away than there is.

@@ -129,7 +129,7 @@ public class PaladinTests
     {
         var rules = TestRulebook.Dnd5e();
 
-        rules.Options(Paladin(2).ChoiceNamed("Fighting Style")).Select(style => style.Name).Should().BeEquivalentTo(
+        rules.Offered(Paladin(2).ChoiceNamed("Fighting Style")).Should().BeEquivalentTo(
             "Defense Fighting Style", "Dueling Fighting Style", "Great Weapon Fighting Style", "Protection Fighting Style");
     }
 

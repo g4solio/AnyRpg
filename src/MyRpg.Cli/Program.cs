@@ -33,6 +33,14 @@ public static class Program
             return 1;
         }
 
+        // Windows keeps names like CON, COM1 and NUL for its devices, and reading one can wait for ever.
+        // So the character file is looked for before anything is read, and named whole, as .NET names a folder it cannot find.
+        if (!File.Exists(args[1]))
+        {
+            errors.WriteLine($"There is no file '{Path.GetFullPath(args[1])}'.");
+            return 1;
+        }
+
         try
         {
             var rules = Rulebook.Load(args[0]);
@@ -113,6 +121,7 @@ public static class Program
 
     // The picks of an answer that no longer fits are still on the sheet, so the first line says them.
     // Each way lists its options, and a way after the first starts with "or".
+    // A layer the character has already is left out, as Choose would refuse it, and a way with none left says so.
     private static IEnumerable<string> Lines(Choice choice, Character character, Rulebook rules)
     {
         var picked = character.Picks(choice).Select(pick => pick.Name).ToList();
@@ -120,7 +129,9 @@ public static class Program
         var first = $"{choice.Name}, for {choice.AskedBy}{now}:";
 
         return choice.Ways.SelectMany((way, index) => rules.Options(way)
+            .Where(option => character.CanPick(choice, option))
             .Select(option => $"  {option.Name}")
+            .DefaultIfEmpty("  (none left)")
             .Prepend($"{(index == 0 ? first : "or")} pick {character.PicksAsked(choice, way)} of"));
     }
 

@@ -1,7 +1,10 @@
+# Using the engine from code
+
 The engine is a C# library. This page shows what a program does with it: load a rulebook, keep a character,
 read its sheet and handle mistakes. A rulebook is a folder of YAML rule files, and each file holds layers: a race, a class level, an item.
 A character keeps what the player decided: its layers, the numbers typed in, the choices answered. Its sheet is worked out from them.
-[[How a sheet is worked out|How-a-sheet-is-worked-out]] has the model behind it, and the [[Glossary]] has the words.
+[How a sheet is worked out](https://github.com/g4solio/MyRpg/wiki/How-a-sheet-is-worked-out) has the model behind it,
+and the [Glossary](https://github.com/g4solio/MyRpg/wiki/Glossary) has the words.
 
 ## Build and test
 
@@ -90,7 +93,7 @@ there, give the full path of `rules/dnd5e` as the first argument of the program.
 | `MyRpg.Cli` | `myrpg`, the console program that prints the sheet of a character file. | `MyRpg.Rules` |
 
 Each project has the namespace of its name. The console program is one file,
-[Program.cs](https://github.com/g4solio/MyRpg/blob/main/src/MyRpg.Cli/Program.cs), and it uses only what this page shows.
+[Program.cs](../src/MyRpg.Cli/Program.cs), and it uses only what this page shows.
 
 ## Load the rules once
 
@@ -136,7 +139,7 @@ monk.Remove(rules.Layer("Leather Armor"));
 | `Set(value, amount)` | Types in a number, like an ability score. |
 | `Describe(name, text)` | Writes a text about the character, like its name. No rule reads it. |
 | `Add(layer)` | Gives the character a layer: a race, a class level, an item. |
-| `Remove(layer)` | Takes off the last layer of that name that `Add` gave. |
+| `Remove(layer)` | Takes off the last layer of that name that `Add` gave, with the answers to its choices. |
 | `BaseLayer`, `About`, `Entered`, `Layers` | What the members above keep: the base layer, the texts of `Describe`, the numbers of `Set`, the layers of `Add`. |
 
 `Set`:
@@ -155,8 +158,8 @@ CharacterFile.Read(CharacterFile.Write(lucky), rules);  // throws: character, li
 So a value that only a rule written in C# reads, or that is only shown, needs its line in a layer of the rule files, like `Luck: 0`.
 
 `Describe` again replaces the text, and an empty text takes it away.
-`Add` refuses a layer the character has already, added or picked, unless the layer [[stacks|Glossary]].
-It takes a layer that another one [[brought|Glossary]]: the character has it once all the same.
+`Add` refuses a layer the character has already, added or picked, unless the layer [stacks](https://github.com/g4solio/MyRpg/wiki/Glossary).
+It takes a layer that another one [brought](https://github.com/g4solio/MyRpg/wiki/Glossary): the character has it once all the same.
 `Remove` does not take off a picked layer: answer its choice again.
 
 ## Answer choices
@@ -180,10 +183,11 @@ rules.Options(fromLayer).Count();      // 0
 | `PicksAsked(choice, way)` | How many layers a way asks for now. It can follow the sheet, like one more for each level. |
 | `Choose(choice, picks)` | Answers the choice with the layers picked. Choosing again replaces the answer. |
 | `Picks(choice)` | The layers picked for the choice so far. Empty if it was never answered. |
+| `CanPick(choice, layer)` | Whether the layer can be picked for the choice without the character having it twice. `Choose` refuses any other. |
 
-A `Choice` has a `Name`, a `Source`, which is the layer that asks it, and `Ways`, its [[ways|Glossary]] to answer it: most often one.
+A `Choice` has a `Name`, a `Source`, which is the layer that asks it, and `Ways`, its [ways](https://github.com/g4solio/MyRpg/wiki/Glossary) to answer it: most often one.
 Two layers can ask choices of one name, like the Ability Score Improvement of Monk 4 and of Monk 8: the `Source` tells them apart.
-Each copy of a layer that [stacks](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#each-copy-answers-its-own-choices)
+Each copy of a layer that [stacks](rule-files.md#each-copy-answers-its-own-choices)
 asks its own choices, with its own answers: their `Copy` tells them apart, from 0.
 `AskedBy` names the layer that asks as messages do: `Boon`, and `Boon (2)` for the second copy.
 A `Way` has `From`, the names of the layers and groups it offers, and `Pick`, the formula behind `PicksAsked`.
@@ -212,8 +216,8 @@ while (monk.OpenChoices.FirstOrDefault() is { } choice)
   Its message is written for the player, so a program can show it and ask again: `Monk as first class asks for 2 Skills, not 1.`
 - A choice left open stops nothing: the sheet is worked out without it.
 
-When an answer fits is in [Choices](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#choices)
-and [More than one way to answer](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#more-than-one-way-to-answer).
+When an answer fits is in [Choices](rule-files.md#choices)
+and [More than one way to answer](rule-files.md#more-than-one-way-to-answer).
 
 ## Read the sheet
 
@@ -249,11 +253,11 @@ Fighter 1: Defense Fighting Style: Add 1
 - A value is a `double`, and so is the `Amount` of a step. Print them with `CultureInfo.InvariantCulture`, as `myrpg` does,
   so that 1.5 is `1.5` on every machine.
 - `Operation.Add`, `AtLeast`, `AtMost` and `Times` are `add`, `at_least`, `at_most` and `times` in a rule file:
-  see [Operations](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#operations).
-  The `UpTo` of a step is the cap of an add, its [`up_to`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap),
-  and its `Round` says how a `times` [rounds](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#multiplying-a-value) the value.
+  see [Operations](rule-files.md#operations).
+  The `UpTo` of a step is the cap of an add, its [`up_to`](rule-files.md#adding-up-to-a-cap),
+  and its `Round` says how a `times` [rounds](rule-files.md#multiplying-a-value) the value.
   Both are null on a step that has none.
-  An [unlimited](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#an-unlimited-amount) amount is `double.PositiveInfinity`.
+  An [unlimited](rule-files.md#an-unlimited-amount) amount is `double.PositiveInfinity`.
 - The `Source` of a step of a picked or brought layer names the layer it came with too: `Fighter 1: Defense Fighting Style`.
   The `Source` of a feature or of a check is the layer alone, as `sheet.About` names it.
   A number typed in has the `Source` `Player`, which is `Character.Player`.
@@ -301,9 +305,9 @@ picks:
 
 - The file keeps no sheet. A character read from it has the layers of the rulebook given to `Load` or `Read`,
   and works its sheet out from them when the sheet is first read: change a rule, load the rules and the file again,
-  and every saved character follows. An answer kept for a layer that was taken off is not written.
+  and every saved character follows.
 - Keep the file out of the rulebook folder: `Rulebook.Load` reads every `.yml` and `.yaml` file there as rules.
-- [Character files](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#character-files) describes the file.
+- [Character files](rule-files.md#character-files) describes the file.
 
 ## Handle mistakes
 
@@ -345,7 +349,22 @@ Three kinds say more, and catching `MistakeException` catches them too:
 RuleFileException   UndefinedValueException   SheetDidNotSettleException
 ```
 
-A `RuleFileException` has no property for its file and its line: they are only in its `Message`, as above.
+A `RuleFileException` gives the parts of its `Message` apart: `FileName`, `Line` and `Problem`.
+So a program that shows the file can point at the line:
+
+```csharp
+try
+{
+    CharacterFile.Read("base: Bse", rules);
+}
+catch (RuleFileException mistake)
+{
+    Console.WriteLine(mistake.FileName);  // character
+    Console.WriteLine(mistake.Line);      // 1
+    Console.WriteLine(mistake.Problem);   // 'Bse' is no layer.
+}
+```
+
 Four members work the sheet out, so a mistake in the rules can show at any of them:
 `Sheet`, `OpenChoices`, `PicksAsked` and `Choose`. The tables call them the four of the sheet.
 
@@ -357,8 +376,8 @@ Four members work the sheet out, so a mistake in the rules can show at any of th
 | `MistakeException` | the four of the sheet | A rule gives an amount or a cap that is not a number, or a value comes out as none. Two lines round one value apart. A choice asks for a number of picks that is not whole, or is below 0. |
 
 When the engine gives up on a sheet that keeps changing is in
-[Rules read each other](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#rules-read-each-other).
-[Mistakes](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) lists every message.
+[Rules read each other](rule-files.md#rules-read-each-other).
+[Mistakes](rule-files.md#mistakes) lists every message.
 
 Other problems come as the usual exceptions of .NET:
 
@@ -377,7 +396,7 @@ and ends with exit code 1. Any other exception is a fault of the program, and ke
 
 A `Layer` is a name and a list of rules, and a rule can be written in C#: for a number a formula says badly,
 like one read from a table. This program gives a courier of
-[rules/couriers](https://github.com/g4solio/MyRpg/tree/main/rules/couriers) a layer made in C#:
+[rules/couriers](../rules/couriers) a layer made in C#:
 
 ```csharp
 using MyRpg.Core;
@@ -413,12 +432,14 @@ The statements come first and the record last: C# wants them in that order.
 
 - A rule reads the sheet through the `SheetReader` it is given, and answers with the changes it wants.
   It never writes to the sheet. What it reads shows in the `Reads` of its steps.
+  `Has(value)` asks whether the sheet has a value, as [`has`](rule-files.md#whether-the-sheet-has-a-value) does in a formula.
 - A rule must give the same answer for the same sheet, and must not add a value to itself.
 - `ConstantRule(value, amount)` adds a fixed amount. It is how the numbers typed in reach the sheet.
 - A `Feature` takes a name, a description and its `Source`, the name of its layer: write it yourself.
   `Describe` works the description out from the settled sheet, and `Condition` says when the character has the feature.
+  `Once` lists it once however many copies of its layer the character has, as [`once`](rule-files.md#a-feature-listed-once) does.
 - A `Layer` holds what the keywords of a rule file say: `Requires`, `RequiresOneOf`, `Brings`, `AddsTo`, `Groups`, `Stacks`, `Choices`,
-  `Features`, `Checks`, `About`, and `Parts` for its [[parts|Glossary]]. `Brings` holds layers, not names.
+  `Features`, `Checks`, `About`, and `Parts` for its [parts](https://github.com/g4solio/MyRpg/wiki/Glossary). `Brings` holds layers, not names.
 - A layer made in C# is not in the rulebook, so a character file that names it does not load: `'Porter' is no layer.`
   Take it off before `CharacterFile.Write`, and add it again after `Load`.
 - `SheetEngine.Settle(layers)` works out a sheet from a list of layers, without a character, and throws what `Sheet` throws.

@@ -1,0 +1,11 @@
+# The paladin and ranger levels in the spell slots of a character with two classes that cast,
+# by the multiclassing rules of the System Reference Document 5.1.
+# Paladin 2 and Ranger 2 bring it, so a character of both classes has it once.
+# The rules add the paladin and ranger levels together, then halve them, rounded down:
+# a paladin 3 who is a ranger 3 casts at level 3, where each class halved on its own would give 2.
+# With one class that casts, that class rounds its own half up instead, which gives the table of the class.
+# ponytail: it comes with Paladin 2 or Ranger 2. A paladin 1 who is a ranger 1 next to two classes that cast,
+# like a wizard and a cleric, gets nothing for those 2 levels, where the rules give 1.
+name: Half Caster
+sheet:
+  CasterLevel: { add: floor(HalfCasterLevels / 2), if: CasterClasses >= 2 }

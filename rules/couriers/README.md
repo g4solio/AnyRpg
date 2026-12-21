@@ -8,7 +8,7 @@ It is no game you know, on purpose. It has no classes, no levels and no ability 
 so what works here the engine does on its own, with nothing of D&D in it.
 
 ## What is here
-- `base.yml`: the values every courier has, the check every courier has to keep, no score above 5,
+- `base.yml`: the values every courier has, the checks every courier has to keep, no score above 5 and one homeland,
   and the choice of a homeland.
 - `homelands.yml`: the two homelands, `Hill Folk` and `River Folk`. They share the group `Homeland`.
 - `gear.yml`: the `Pack Mule`, an item. It is a layer the courier has while the mule travels with them.
@@ -26,6 +26,7 @@ so what works here the engine does on its own, with nothing of D&D in it.
 | `Stamina` | How long a courier can ride. | `10 + Grit * 2` |
 | `Load` | How many parcels they carry. | `2 + Grit`, and 4 more with the mule. |
 | `Pace` | How many leagues they cover in a day. | 3, and 1 more for the hills. At most 2 with the mule. |
+| `Homelands` | How many homelands they have. | 0, and 1 more for each homeland. |
 
 ## A courier
 
@@ -45,7 +46,7 @@ picks:
 ```
 
 ```
-  Grit 4   Wits 2   Charm 4   Stamina 18   Load 10   Pace 2
+  Grit 4   Wits 2   Charm 4   Stamina 18   Load 10   Pace 2   Homelands 1
   features: Sure-Footed, from Hill Folk; Stubborn, from Pack Mule
 ```
 

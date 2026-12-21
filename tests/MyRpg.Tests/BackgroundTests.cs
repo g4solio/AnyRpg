@@ -81,9 +81,9 @@ public class BackgroundTests
         custom.PicksAsked(custom.ChoiceNamed("Tools or Languages")).Should().Be(2);
         custom.PicksAsked(custom.ChoiceNamed("Feature")).Should().Be(1);
         _rules.Options(custom.ChoiceNamed("Skills")).Should().HaveCount(18, "any skill");
-        _rules.Options(custom.ChoiceNamed("Tools or Languages")).Select(option => option.Name)
+        _rules.Offered(custom.ChoiceNamed("Tools or Languages"))
             .Should().Contain(["Thieves' Tools Proficiency", "Lute Proficiency", "Water Vehicles Proficiency", "Dwarvish Language"]);
-        _rules.Options(custom.ChoiceNamed("Feature")).Select(option => option.Name).Should().Equal("Shelter of the Faithful");
+        _rules.Offered(custom.ChoiceNamed("Feature")).Should().Equal("Shelter of the Faithful");
     }
 
     [Test]

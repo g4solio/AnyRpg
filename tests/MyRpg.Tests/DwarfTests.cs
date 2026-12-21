@@ -26,7 +26,7 @@ public class DwarfTests
         dwarf.Set("Wisdom", 12);
         dwarf.Add(rules.Layer("Dwarf"));
         var subrace = dwarf.ChoiceNamed("Subrace");
-        rules.Options(subrace).Select(option => option.Name).Should().Equal("Hill Dwarf");
+        rules.Offered(subrace).Should().Equal("Hill Dwarf");
 
         dwarf.Sheet["HP"].Should().Be(31, "10 + 2 levels * 6 + 3 levels * 3 Constitution");
 
@@ -44,7 +44,7 @@ public class DwarfTests
         var dwarf = TestCharacters.Dnd5e("Fighter", 1);
         dwarf.Add(rules.Layer("Dwarf"));
         var tool = dwarf.ChoiceNamed("Tool Proficiency");
-        rules.Options(tool).Select(option => option.Name)
+        rules.Offered(tool)
             .Should().Equal("Brewer's Supplies Proficiency", "Mason's Tools Proficiency", "Smith's Tools Proficiency");
 
         dwarf.Choose(tool, rules.Layer("Smith's Tools Proficiency"));

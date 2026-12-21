@@ -383,7 +383,7 @@ public class HigherLevelSpellTests
         var choice = new Choice("Spells", [new Way(_ => 1, groups)], "any class");
         var listed = Spells.Where(row => (int)row[1] == level).Select(row => (string)row[0]).ToList();
 
-        _rules.Options(choice).Select(spell => spell.Name).Should().BeEquivalentTo(listed);
+        _rules.Offered(choice).Should().BeEquivalentTo(listed);
         listed.Should().HaveCount(count, "the SRD has that many spells of the level");
     }
 
@@ -522,7 +522,7 @@ public class HigherLevelSpellTests
 
         warlock.PicksAsked(arcanum).Should().Be(1);
         Listed("Warlock", spellLevel).Should().HaveCount(count, "the SRD lists that many of the level for the warlock");
-        _rules.Options(arcanum).Select(spell => spell.Name).Should().BeEquivalentTo(Listed("Warlock", spellLevel));
+        _rules.Offered(arcanum).Should().BeEquivalentTo(Listed("Warlock", spellLevel));
         warlock.Choices.Count(choice => choice.Name == "Mystic Arcanum").Should().Be(spellLevel - 5, "one for each arcanum so far");
     }
 
@@ -622,7 +622,7 @@ public class HigherLevelSpellTests
         Offered(Fiend(20)).Should().BeEquivalentTo(ListedUpTo("Warlock", 5).Concat(FiendSpells.Values.SelectMany(spells => spells)));
 
         var warlock = Fiend(11);
-        _rules.Options(ArcanumOf(warlock, 11)!).Select(spell => spell.Name).Should().BeEquivalentTo(Listed("Warlock", 6),
+        _rules.Offered(ArcanumOf(warlock, 11)!).Should().BeEquivalentTo(Listed("Warlock", 6),
             "the arcanum is a spell of the warlock list, which the Fiend adds none of 6th level to");
     }
 
@@ -664,7 +664,7 @@ public class HigherLevelSpellTests
 
     // A class that knows its spells asks for them level by level, and each of those choices offers the same list.
     private List<string> Offered(Character caster) =>
-        _rules.Options(caster.Choices.First(choice => choice.Name == "Spells")).Select(spell => spell.Name).ToList();
+        _rules.Offered(caster.Choices.First(choice => choice.Name == "Spells")).ToList();
 
     private static Choice? ArcanumOf(Character warlock, int level) =>
         warlock.Choices.SingleOrDefault(choice => choice.Name == "Mystic Arcanum" && choice.Source == $"Warlock {level}");

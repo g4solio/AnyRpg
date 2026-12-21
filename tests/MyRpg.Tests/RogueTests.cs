@@ -141,7 +141,7 @@ public class RogueTests
 
         rogue.FailedChecks().Should().Equal(
             ["Arcana Expertise: Requires Arcana Proficiency"], "Stealth is picked now, Arcana is not a skill of the Rogue");
-        rogue.Sheet["ArcanaProficiency"].Should().Be(2, "a requirement stops nothing: the sheet says what is wrong");
+        rogue.Sheet["ArcanaProficiency"].Should().Be(0, "an expertise without its proficiency gives nothing: the sheet says what is wrong");
     }
 
     [Test]
@@ -224,7 +224,7 @@ public class RogueTests
     {
         var rules = TestRulebook.Dnd5e();
         var rogue = Rogue(3);
-        rules.Options(rogue.ChoiceNamed("Roguish Archetype")).Select(option => option.Name).Should().Equal("Thief");
+        rules.Offered(rogue.ChoiceNamed("Roguish Archetype")).Should().Equal("Thief");
         rogue.FeatureNames().Should().NotContain("Fast Hands", "no archetype is picked");
 
         Thief(3).FeatureNames().Should().Contain(["Fast Hands", "Second-Story Work"]).And.NotContain("Supreme Sneak");

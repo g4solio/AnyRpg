@@ -59,7 +59,7 @@ public class ChoiceTests
     }
 
     [Test]
-    public void AnswersComeBackWithALayerThatWasTakenOff()
+    public void AnswersLeaveWithALayerThatIsTakenOff()
     {
         _rogue.Choose(_rogue.ChoiceNamed("Hobby"), _rules.Layer("History Training"));
 
@@ -70,17 +70,48 @@ public class ChoiceTests
 
         _rogue.Add(_rules.Layer("Rogue"));
 
-        _rogue.Sheet["History"].Should().Be(2, "the answer was kept");
-        _rogue.OpenChoices.Select(choice => choice.Name).Should().Equal("Skills");
+        _rogue.Sheet["History"].Should().Be(0, "the answer went with the Rogue, as a character file does not keep it");
+        _rogue.OpenChoices.Select(choice => choice.Name).Should().Equal("Skills", "Hobby");
+    }
+
+    [Test]
+    public void AnswersOfWhatALayerPickedLeaveWithIt()
+    {
+        var rules = Rulebook.Parse("""
+            name: Base
+            ---
+            name: Human
+            choose:
+              Feat:
+                pick: 1
+                from: Skilled
+            ---
+            name: Skilled
+            choose:
+              Skill:
+                pick: 1
+                from: Stealth Training
+            ---
+            name: Stealth Training
+            """);
+        var human = rules.CharacterWith("Human");
+        human.Choose(human.ChoiceNamed("Feat"), rules.Layer("Skilled"));
+        human.Choose(human.ChoiceNamed("Skill"), rules.Layer("Stealth Training"));
+
+        human.Remove(rules.Layer("Human"));
+        human.Add(rules.Layer("Human"));
+        human.Choose(human.ChoiceNamed("Feat"), rules.Layer("Skilled"));
+
+        human.OpenChoices.Select(choice => choice.Name).Should().Equal(["Skill"], "the feat asks its question again");
     }
 
     [Test]
     public void GroupOffersEveryLayerInIt()
     {
-        _rules.Options(_rogue.ChoiceNamed("Hobby")).Select(layer => layer.Name)
+        _rules.Offered(_rogue.ChoiceNamed("Hobby"))
             .Should().Equal("Stealth Training", "Arcana Training", "History Training");
 
-        _rules.Options(_rogue.ChoiceNamed("Skills")).Select(layer => layer.Name)
+        _rules.Offered(_rogue.ChoiceNamed("Skills"))
             .Should().Equal("Stealth Training", "Arcana Training");
     }
 
@@ -111,7 +142,7 @@ public class ChoiceTests
         Offered("Sorcerer").Should().Equal("Fire Bolt");
 
         IEnumerable<string> Offered(string layer) =>
-            rules.Options(rules.Layer(layer).Choices.Single()).Select(option => option.Name);
+            rules.Offered(rules.Layer(layer).Choices.Single());
     }
 
     [Test]
@@ -234,7 +265,24 @@ public class ChoiceTests
     }
 
     [Test]
-    public void AnswerThatComesBackHoldingALayerAddedInTheMeantimeIsOpen()
+    public void LayerTheCharacterHasAlreadyCannotBePicked()
+    {
+        _rogue.Add(_rules.Layer("Arcana Training"));
+        _rogue.Choose(_rogue.ChoiceNamed("Hobby"), _rules.Layer("Stealth Training"));
+
+        CanBePicked("Hobby").Should().Equal(
+            ["Stealth Training", "History Training"], "Hobby can be answered again with its own pick, and Arcana Training was added");
+        CanBePicked("Skills").Should().BeEmpty("Hobby holds Stealth Training");
+
+        IEnumerable<string> CanBePicked(string name)
+        {
+            var choice = _rogue.ChoiceNamed(name);
+            return _rules.Options(choice).Where(option => _rogue.CanPick(choice, option)).Select(option => option.Name);
+        }
+    }
+
+    [Test]
+    public void LayerAddedAgainDoesNotHoldALayerAddedInTheMeantime()
     {
         var history = _rules.Layer("History Training");
         _rogue.Choose(_rogue.ChoiceNamed("Skills"), _rules.Layer("Stealth Training"), _rules.Layer("Arcana Training"));
@@ -245,15 +293,16 @@ public class ChoiceTests
         _rogue.Add(_rules.Layer("Rogue"));
 
         _rogue.OpenChoices.Select(choice => choice.Name).Should().Equal(
-            ["Hobby"], "the character has History Training twice, and the player says which one goes");
-        _rogue.Sheet["History"].Should().Be(4, "the pick stays until the player answers again");
+            ["Skills", "Hobby"], "the Rogue asks its choices again");
+        _rogue.Sheet["History"].Should().Be(2, "the character has History Training once, as it was added");
 
-        _rogue.Remove(history);
-        _rogue.OpenChoices.Should().BeEmpty();
+        _rogue.Invoking(rogue => rogue.Choose(rogue.ChoiceNamed("Hobby"), history))
+            .Should().Throw<ArgumentException>()
+            .WithMessage("'History Training' is already on the character, and it does not stack.");
     }
 
     [Test]
-    public void AnswerThatComesBackHoldingALayerPickedElsewhereIsOpen()
+    public void LayerAddedAgainDoesNotHoldALayerPickedElsewhereInTheMeantime()
     {
         var rules = Rulebook.Parse("""
             name: Base
@@ -291,8 +340,8 @@ public class ChoiceTests
         character.Add(rules.Layer("Rogue"));
 
         character.OpenChoices.Select(choice => choice.Name).Should().Equal(
-            ["Study", "Hobby"], "both hold History Training, and the player says which one changes");
-        character.Sheet["History"].Should().Be(4, "the picks stay until the player answers again");
+            ["Hobby"], "the Rogue asks again, and Study keeps History Training");
+        character.Sheet["History"].Should().Be(2, "the character has History Training once, as Study picked it");
 
         character.Choose(character.ChoiceNamed("Hobby"), rules.Layer("Arcana Training"));
         character.OpenChoices.Should().BeEmpty();

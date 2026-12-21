@@ -27,7 +27,7 @@
 #
 # A versatile weapon has one more line, in two hands.
 # The line with Strength has a lower attack than the one with Dexterity, so it shows only while it deals more damage.
-# The lines of the bonus attack are in Weapon Attacks, which waits for each light weapon: two daggers show them once.
+# Each dagger shows its lines, but two daggers make one bonus attack: its lines say once: true, so they show once.
 
 # How every creature attacks with a weapon: Base and Monster bring it.
 name: Weapon Attacks
@@ -45,7 +45,8 @@ sheet:
   MartialWeaponProficiency: 0
   # The martial weapons that are melee weapons. Pact Weapon raises it alone, while a warlock holds its pact weapon.
   MartialMeleeProficiency: MartialWeaponProficiency
-  # How many times a weapon rolls its dice: 2 for the weapon of a Large monster whose stat block doubles them.
+  # How many times a weapon rolls its dice: 2 for the weapon of a Large monster whose stat block doubles them,
+  # 3 for the greatclub of the hill giant, which is Huge.
   WeaponDice: 1
   # 1 while a hit with a melee weapon deals 1d8 radiant damage more: Improved Divine Smite, at Paladin 11.
   RadiantSmiteDice: 0
@@ -94,53 +95,6 @@ with:
   Paladin 11:
     sheet:
       RadiantSmiteDice: { at_least: 1 }
-
-  # The bonus attack with a light melee weapon, while the other hand holds one too. Each part waits for its weapon
-  # and joins after its first copy only: two daggers make one bonus attack, and show its lines once.
-  Club:
-    features:
-      Club as a bonus attack:
-        text: "{signed(MonkWeaponAttack + ClubProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} bludgeoning damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
-        if: LightMeleeWeapons >= 2
-  Dagger:
-    features:
-      Dagger as a bonus attack:
-        text: "{signed(FinesseAttack + DaggerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackFinesseDamage)} piercing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
-        if: LightMeleeWeapons >= 2
-      Dagger thrown as a bonus attack:
-        text: "{signed(ThrownFinesseAttack + DaggerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackThrownFinesseDamage)} piercing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
-        if: LightMeleeWeapons >= 2
-  Handaxe:
-    features:
-      Handaxe as a bonus attack:
-        text: "{signed(MonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, {WeaponDice}d{max(6, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
-        if: LightMeleeWeapons >= 2
-      Handaxe thrown as a bonus attack:
-        text: "{signed(ThrownMonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, {WeaponDice}d{max(6, MonkWeaponDie)}{signed(BonusAttackThrownMonkWeaponDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
-        if: LightMeleeWeapons >= 2
-  Light Hammer:
-    features:
-      Light Hammer as a bonus attack:
-        text: "{signed(MonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} bludgeoning damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
-        if: LightMeleeWeapons >= 2
-      Light Hammer thrown as a bonus attack:
-        text: "{signed(ThrownMonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackThrownMonkWeaponDamage)} bludgeoning damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
-        if: LightMeleeWeapons >= 2
-  Sickle:
-    features:
-      Sickle as a bonus attack:
-        text: "{signed(MonkWeaponAttack + SickleProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
-        if: LightMeleeWeapons >= 2
-  Scimitar:
-    features:
-      Scimitar as a bonus attack:
-        text: "{signed(FinesseAttack + ScimitarProficiency * Proficiency)} to hit, {WeaponDice}d6{signed(BonusAttackFinesseDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
-        if: LightMeleeWeapons >= 2
-  Shortsword:
-    features:
-      Shortsword as a bonus attack:
-        text: "{signed(FinesseAttack + ShortswordProficiency * Proficiency)} to hit, {WeaponDice}d{max(6, MonkWeaponDie)}{signed(BonusAttackFinesseDamage)} piercing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
-        if: LightMeleeWeapons >= 2
 ---
 # The unarmed strike of a character. Base brings it; a monster has only the attacks of its stat block.
 name: Unarmed Strike
@@ -170,6 +124,10 @@ features:
   Club with Strength:
     text: "{signed(MeleeAttack + ClubProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(MeleeDamage + OneHandedDamage)} bludgeoning damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
     if: MeleeDamage > MonkWeaponDamage
+  Club as a bonus attack:
+    text: "{signed(MonkWeaponAttack + ClubProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} bludgeoning damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+    if: LightMeleeWeapons >= 2
+    once: true
 ---
 name: Dagger
 groups: [Simple Weapon, Simple Melee Weapon]
@@ -190,6 +148,14 @@ features:
     text: "{signed(MeleeAttack + DaggerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(MeleeDamage + OneHandedDamage)} piercing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
     if: MeleeDamage > FinesseDamage
   Dagger thrown: "{signed(ThrownFinesseAttack + DaggerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(ThrownFinesseDamage + OneHandedDamage)} piercing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+  Dagger as a bonus attack:
+    text: "{signed(FinesseAttack + DaggerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackFinesseDamage)} piercing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+    if: LightMeleeWeapons >= 2
+    once: true
+  Dagger thrown as a bonus attack:
+    text: "{signed(ThrownFinesseAttack + DaggerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackThrownFinesseDamage)} piercing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+    if: LightMeleeWeapons >= 2
+    once: true
 ---
 name: Greatclub
 groups: [Simple Weapon, Simple Melee Weapon]
@@ -224,6 +190,14 @@ features:
     text: "{signed(MeleeAttack + HandaxeProficiency * Proficiency)} to hit, {WeaponDice}d{max(6, MonkWeaponDie)}{signed(MeleeDamage + OneHandedDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
     if: MeleeDamage > MonkWeaponDamage
   Handaxe thrown: "{signed(ThrownMonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, {WeaponDice}d{max(6, MonkWeaponDie)}{signed(ThrownMonkWeaponDamage + OneHandedDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+  Handaxe as a bonus attack:
+    text: "{signed(MonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, {WeaponDice}d{max(6, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+    if: LightMeleeWeapons >= 2
+    once: true
+  Handaxe thrown as a bonus attack:
+    text: "{signed(ThrownMonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, {WeaponDice}d{max(6, MonkWeaponDie)}{signed(BonusAttackThrownMonkWeaponDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+    if: LightMeleeWeapons >= 2
+    once: true
 ---
 name: Javelin
 groups: [Simple Weapon, Simple Melee Weapon]
@@ -263,6 +237,14 @@ features:
     text: "{signed(MeleeAttack + LightHammerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(MeleeDamage + OneHandedDamage)} bludgeoning damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
     if: MeleeDamage > MonkWeaponDamage
   Light Hammer thrown: "{signed(ThrownMonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(ThrownMonkWeaponDamage + OneHandedDamage)} bludgeoning damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+  Light Hammer as a bonus attack:
+    text: "{signed(MonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} bludgeoning damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+    if: LightMeleeWeapons >= 2
+    once: true
+  Light Hammer thrown as a bonus attack:
+    text: "{signed(ThrownMonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackThrownMonkWeaponDamage)} bludgeoning damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+    if: LightMeleeWeapons >= 2
+    once: true
 ---
 name: Mace
 groups: [Simple Weapon, Simple Melee Weapon]
@@ -321,6 +303,10 @@ features:
   Sickle with Strength:
     text: "{signed(MeleeAttack + SickleProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(MeleeDamage + OneHandedDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
     if: MeleeDamage > MonkWeaponDamage
+  Sickle as a bonus attack:
+    text: "{signed(MonkWeaponAttack + SickleProficiency * Proficiency)} to hit, {WeaponDice}d{max(4, MonkWeaponDie)}{signed(BonusAttackMonkWeaponDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+    if: LightMeleeWeapons >= 2
+    once: true
 ---
 name: Spear
 groups: [Simple Weapon, Simple Melee Weapon]
@@ -614,6 +600,10 @@ features:
   Scimitar with Strength:
     text: "{signed(MeleeAttack + ScimitarProficiency * Proficiency)} to hit, {WeaponDice}d6{signed(MeleeDamage + OneHandedDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
     if: MeleeDamage > FinesseDamage
+  Scimitar as a bonus attack:
+    text: "{signed(FinesseAttack + ScimitarProficiency * Proficiency)} to hit, {WeaponDice}d6{signed(BonusAttackFinesseDamage)} slashing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+    if: LightMeleeWeapons >= 2
+    once: true
 ---
 name: Shortsword
 groups: [Martial Weapon, Martial Melee Weapon]
@@ -633,6 +623,10 @@ features:
   Shortsword with Strength:
     text: "{signed(MeleeAttack + ShortswordProficiency * Proficiency)} to hit, {WeaponDice}d{max(6, MonkWeaponDie)}{signed(MeleeDamage + OneHandedDamage)} piercing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
     if: MeleeDamage > FinesseDamage
+  Shortsword as a bonus attack:
+    text: "{signed(FinesseAttack + ShortswordProficiency * Proficiency)} to hit, {WeaponDice}d{max(6, MonkWeaponDie)}{signed(BonusAttackFinesseDamage)} piercing damage{if(RadiantSmiteDice > 0, ' plus 1d8 radiant damage', '')}."
+    if: LightMeleeWeapons >= 2
+    once: true
 ---
 name: Trident
 groups: [Martial Weapon, Martial Melee Weapon]

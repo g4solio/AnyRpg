@@ -186,6 +186,20 @@ public class CharacterFileTests
             .Should().Equal(["Bless", "Light"], "the earlier picks stay until the player answers again");
     }
 
+    // The file writes only the answers the character's layers ask, so a layer taken off takes its answers with it.
+    [Test]
+    public void LayerTakenOffAndAddedAgainAsksWhatItWouldAfterASave()
+    {
+        _priest.Remove(_rules.Layer("Priest 1"));
+        var copy = CharacterFile.Read(CharacterFile.Write(_priest), _rules);
+
+        _priest.Add(_rules.Layer("Priest 1"));
+        copy.Add(_rules.Layer("Priest 1"));
+
+        Open(_priest).Should().Equal(Open(copy)).And.Equal("Priest 1: Prayers", "Priest 1: Calling");
+        (_priest.Sheet["Stealth"], copy.Sheet["Stealth"]).Should().Be((0, 0), "Scout and its training went with Priest 1");
+    }
+
     [Test]
     public void AnswerHoldingALayerTheCharacterAlsoListsIsReadAsItIs()
     {

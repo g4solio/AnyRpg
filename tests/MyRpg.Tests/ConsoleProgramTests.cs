@@ -275,7 +275,7 @@ public class ConsoleProgramTests
             choose:
               Gift:
                 pick: 1
-                from: [Scout]
+                from: [Scout, Smith]
             """);
 
         var run = Run(_rules, CharacterFileWith("""
@@ -288,7 +288,44 @@ public class ConsoleProgramTests
 
         run.Output.Lines().Should().ContainInConsecutiveOrder("""
               Gift, for Boon (2): pick 1 of
+                Smith
+            """.Lines(), "the first boon picked Scout");
+    }
+
+    [Test]
+    public void OptionTheCharacterHasAlreadyIsLeftOut()
+    {
+        var run = Run(_rules, CharacterFileWith("""
+            base: Base
+            layers:
+              - Scout
+            """));
+
+        run.Output.Lines().Should().ContainInConsecutiveOrder("""
+            Still to choose
+              Callings, for Base: pick 2 of
+                Smith
+                Rider
+            """.Lines(), "a second Scout would be refused");
+    }
+
+    [Test]
+    public void WayWithNoOptionLeftSaysSo()
+    {
+        var run = Run(SquireRules(), CharacterFileWith("""
+            base: Base
+            layers:
+              - Squire
+              - Knight
+            """));
+
+        run.Output.Lines().Should().ContainInConsecutiveOrder("""
+              Training, for Squire: pick 2 of
                 Scout
+                Smith
+                Rider
+              or pick 1 of
+                (none left)
             """.Lines());
     }
 
@@ -565,10 +602,23 @@ public class ConsoleProgramTests
     [Test]
     public void FileThatIsNotThereIsAMistake()
     {
-        var run = Run(_rules, Path.Combine(_folder.FullName, "nobody.yml"));
+        var nobody = Path.Combine(_folder.FullName, "nobody.yml");
+
+        var run = Run(_rules, nobody);
 
         run.ExitCode.Should().Be(1);
-        run.Errors.Lines().Should().ContainSingle().Which.Should().Contain("nobody.yml");
+        run.Errors.Lines().Should().Equal($"There is no file '{nobody}'.");
+    }
+
+    // NUL is a device of Windows, like CON. The test takes NUL: read, it ends at once, where CON waits for what is typed in.
+    [Test]
+    public void DeviceIsNoCharacterFile()
+    {
+        var run = Run(_rules, "NUL");
+
+        run.ExitCode.Should().Be(1);
+        run.Output.Should().BeEmpty();
+        run.Errors.Lines().Should().Equal($"There is no file '{Path.GetFullPath("NUL")}'.");
     }
 
     [Test]

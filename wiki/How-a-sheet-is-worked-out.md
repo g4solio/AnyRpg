@@ -11,8 +11,8 @@ A layer is anything a character can have. These are the courier's:
 
 | Layer | What it does |
 |---|---|
-| Base | Grit, Wits and Charm start at 0. Stamina is 10 + Grit * 2, Load is 2 + Grit, Pace is 3. It checks that no score is above 5, and asks for a Homeland. |
-| Hill Folk | A homeland: Grit +1, Pace +1. |
+| Base | Grit, Wits and Charm start at 0. Stamina is 10 + Grit * 2, Load is 2 + Grit, Pace is 3, Homelands is 0. It checks that no score is above 5 and that Homelands is at most 1, and asks for a Homeland. |
+| Hill Folk | A homeland: Grit +1, Pace +1, Homelands +1. |
 | Pack Mule | An item: Load +4, and Pace at most 2. |
 
 The player typed in Grit 3, Wits 2 and Charm 4, picked Hill Folk as the homeland, and took the mule.
@@ -45,7 +45,8 @@ The decisions become a stack of layers:
   Pack Mule         the layers the courier took, in the order it took them
 ```
 
-The order changes no number. It only sets the order in which the program lists steps, features and failed checks.
+The program lists steps, features and failed checks in this order.
+The order changes a number in one case only: two adds with a cap on one value, as section 4 shows.
 The exact order is in the reference's
 [The sheet is worked out from the layers](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#the-sheet-is-worked-out-from-the-layers).
 
@@ -64,13 +65,14 @@ like "add 1 to Grit" or "Pace at most 2". The engine builds a new sheet from tha
 So a rule sees what every other rule did, wherever its layer sits: Stamina, a line of Base,
 counts the Grit that Hill Folk and Player add further down the stack.
 
-A value must not add to itself. If a layer said `Stamina: { add: Stamina }`, Stamina would grow in every pass.
-The engine gives up and names it, and the program prints this
+A value must not add to itself. A line like `Stamina: { add: Stamina }` is refused when the rules are read,
+but a loop through another value is not. If the Pack Mule said `Wits: { add: Charm }` and `Charm: { add: Wits }`,
+each would grow the other in every pass. The engine gives up and names them, and the program prints this
 [mistake](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) in place of the sheet:
 
-<!-- printed by: myrpg rules/couriers courier.yml, with the line Stamina: { add: Stamina } added to the sheet of Pack Mule -->
+<!-- printed by: myrpg rules/couriers courier.yml, with the lines Wits: { add: Charm } and Charm: { add: Wits } added to the sheet of Pack Mule -->
 ```
-The sheet did not settle after 20 passes. Still changing: Stamina. A rule probably adds back a value it reads.
+The sheet did not settle after 20 passes. Still changing: Wits, Charm. A rule probably adds back a value it reads.
 ```
 
 When the engine gives up is in [Rules read each other](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#rules-read-each-other).
@@ -88,7 +90,7 @@ whatever the order of the layers: first every `add`, then every `at_least`, then
 
 So the mule holds the courier to 2, even if a layer taken after the mule gave Pace +1.
 The program lists the steps of a value in this order too: by operation, and within one operation in the order of the stack.
-An `add` with a cap, like `{ add: 1, up_to: 5 }`, comes after every other `add`, the lowest cap first:
+An `add` with a cap, like `{ add: 1, up_to: 5 }`, comes after every `add` without one, and two of them go in the order of the stack:
 see [Adding up to a cap](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap).
 `times` multiplies: see [Multiplying a value](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#multiplying-a-value).
 
@@ -121,7 +123,48 @@ Each line under a value is a step: the layer, the operation, the amount, and the
 `add 18` is `10 + Grit * 2` worked out with Grit 4.
 A picked layer is named with the layer that asked for it: `Base: Hill Folk`.
 In C#, `Sheet.Explain` gives the same steps, each with its `Source`, `Operation`, `Amount` and `Reads`:
-see [[Using the engine from code|Using-the-engine-from-code]].
+see [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md).
+
+The order of the stack changes a number in one case: two adds with a cap on one value, as each raises what the one before it left.
+To see it, make a file `charms.yml` in `rules/couriers`, with a lucky charm and a saint's medal:
+
+```yaml
+name: Lucky Charm
+sheet:
+  Grit: { add: 1, up_to: 5 }
+---
+name: Saint's Medal
+sheet:
+  Grit: { add: 2, up_to: 8 }
+```
+
+In `courier.yml`, add `- Lucky Charm` and then `- Saint's Medal` under `- Pack Mule`.
+The charm raises Grit from 4 to 5, and the medal from 5 to 7:
+
+<!-- printed by: myrpg rules/couriers courier.yml Grit, with rules/couriers/charms.yml as above, and Lucky Charm, then Saint's Medal, under layers in courier.yml -->
+```
+Grit 7
+  Base             add 0
+  Base: Hill Folk  add 1
+  Player           add 3
+  Lucky Charm      add 1 up to 5
+  Saint's Medal    add 2 up to 8
+```
+
+Swap the two lines, so that the courier got the medal first. The medal raises Grit from 4 to 6, past the cap of the charm,
+and the charm adds nothing:
+
+<!-- printed by: myrpg rules/couriers courier.yml Grit, with the two charms swapped in courier.yml -->
+```
+Grit 6
+  Base             add 0
+  Base: Hill Folk  add 1
+  Player           add 3
+  Saint's Medal    add 2 up to 8
+  Lucky Charm      add 1 up to 5
+```
+
+Take the two lines out of `courier.yml` again, and delete `charms.yml`.
 
 ## 5. Checks stop nothing
 
@@ -131,7 +174,7 @@ The program prints the sheet all the same. Here the `...` marks lines left out:
 <!-- printed by: myrpg rules/couriers courier.yml, with Grit 5 in place of 3 -->
 ```
 Values
-  Grit     6
+  Grit       6
   ...
 
 Checks that fail
@@ -143,6 +186,7 @@ One that does not hold is listed with the layer that asks it.
 A layer asks its checks only while it is on the character: a check of the Pack Mule would count only while the courier has the mule.
 A layer that another [requires](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#a-layer-that-requires-another)
 and the character lacks is listed here too, after the checks: a Knight without a Squire shows `Requires Squire (Knight)`.
+Unlike a check, that stops something: until the Squire is there, the Knight gives nothing, no step and no feature.
 
 ## 6. Features and choices
 

@@ -22,4 +22,10 @@ public static class TestRulebook
 
     /// <summary>The layers of these names, to pick several at once.</summary>
     public static Layer[] Layers(this Rulebook rules, params string[] names) => names.Select(rules.Layer).ToArray();
+
+    /// <summary>The names of the layers a choice offers, in the order it offers them.</summary>
+    public static IEnumerable<string> Offered(this Rulebook rules, Choice choice) => rules.Options(choice).Select(option => option.Name);
+
+    /// <summary>The names of the layers one way of a choice offers, in the order it offers them.</summary>
+    public static IEnumerable<string> Offered(this Rulebook rules, Way way) => rules.Options(way).Select(option => option.Name);
 }

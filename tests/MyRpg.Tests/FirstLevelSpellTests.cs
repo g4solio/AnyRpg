@@ -91,7 +91,7 @@ public class FirstLevelSpellTests
             .Select(className => $"1st-Level {className} Spell").ToList();
         var choice = new Choice("Spells", [new Way(_ => 1, groups)], "any class");
 
-        _rules.Options(choice).Select(spell => spell.Name).Should()
+        _rules.Offered(choice).Should()
             .BeEquivalentTo(Spells.Select(row => LayerOf((string)row[0])));
     }
 
@@ -109,7 +109,7 @@ public class FirstLevelSpellTests
         var listed = Spells.Where(row => ((string)row[6]).Split(", ").Contains(className))
             .Select(row => LayerOf((string)row[0])).ToList();
 
-        var offered = _rules.Options(TestCharacters.Caster(className, level).ChoiceNamed("Spells")).Select(spell => spell.Name);
+        var offered = _rules.Offered(TestCharacters.Caster(className, level).ChoiceNamed("Spells"));
 
         offered.Should().BeEquivalentTo(listed);
         listed.Should().HaveCount(count, "the SRD lists that many of level 1 for the class");
@@ -180,7 +180,7 @@ public class FirstLevelSpellTests
 
         warlock.Choose(warlock.ChoiceNamed("Otherworldly Patron"), _rules.Layer("The Fiend"));
 
-        _rules.Options(warlock.ChoiceNamed("Spells")).Select(spell => spell.Name)
+        _rules.Offered(warlock.ChoiceNamed("Spells"))
             .Should().HaveCount(9).And.Contain(["Burning Hands", "Command"]);
         warlock.Choose(warlock.ChoiceNamed("Spells"), _rules.Layers("Burning Hands", "Command"));
         warlock.OpenChoices.Should().NotContain(choice => choice.Name == "Spells");
