@@ -602,10 +602,23 @@ public class ConsoleProgramTests
     [Test]
     public void FileThatIsNotThereIsAMistake()
     {
-        var run = Run(_rules, Path.Combine(_folder.FullName, "nobody.yml"));
+        var nobody = Path.Combine(_folder.FullName, "nobody.yml");
+
+        var run = Run(_rules, nobody);
 
         run.ExitCode.Should().Be(1);
-        run.Errors.Lines().Should().ContainSingle().Which.Should().Contain("nobody.yml");
+        run.Errors.Lines().Should().Equal($"There is no file '{nobody}'.");
+    }
+
+    // NUL is a device of Windows, like CON. The test takes NUL: read, it ends at once, where CON waits for what is typed in.
+    [Test]
+    public void DeviceIsNoCharacterFile()
+    {
+        var run = Run(_rules, "NUL");
+
+        run.ExitCode.Should().Be(1);
+        run.Output.Should().BeEmpty();
+        run.Errors.Lines().Should().Equal($"There is no file '{Path.GetFullPath("NUL")}'.");
     }
 
     [Test]

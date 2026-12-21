@@ -1366,4 +1366,4 @@ It has messages of its own. A path is named whole, as the machine writes it:
 | A rulebook folder or a character file left out, or given in the other's place | `Usage: myrpg <rulebook folder> <character file> [value ...]` |
 | A value named after the file that the sheet does not have | `The sheet has no value named 'Nope'.` |
 | A rulebook folder that cannot be opened | `Could not find a part of the path 'C:\Code\MyRpg\rules\courier'.` |
-| A character file that cannot be opened | `Could not find file 'C:\Code\MyRpg\curier.yml'.` |
+| A character file that is not there, or a name Windows keeps for a device, like `CON` | `There is no file 'C:\Code\MyRpg\curier.yml'.` |
