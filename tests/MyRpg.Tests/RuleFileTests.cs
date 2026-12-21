@@ -117,12 +117,16 @@ public class RuleFileTests
 
     // A line reads the sheet of the pass before, so it would read back its own change. Its if may read the value:
     // see SheetEngineTests.ValueThatReadsItselfWithoutAddingToItselfSettles.
-    [TestCase("Speed: { add: -floor(Speed / 2) }", "rules, line 7: '-floor(Speed / 2)' reads 'Speed', the value its line changes.")]
-    [TestCase("Speed: Speed + 5", "rules, line 7: 'Speed + 5' reads 'Speed', the value its line changes.",
+    [TestCase("Speed: { add: -floor(Speed / 2) }",
+        "rules, line 7: '-floor(Speed / 2)' reads 'Speed', the value its line changes.")]
+    [TestCase("Speed: Speed + 5",
+        "rules, line 7: 'Speed + 5' reads 'Speed', the value its line changes.",
         Description = "a bare formula is an add")]
-    [TestCase("Speed: { add: 5, up_to: Speed + 10 }", "rules, line 7: 'Speed + 10' reads 'Speed', the value its line changes.",
+    [TestCase("Speed: { add: 5, up_to: Speed + 10 }",
+        "rules, line 7: 'Speed + 10' reads 'Speed', the value its line changes.",
         Description = "in the cap")]
-    [TestCase("Speed:\n    times: if(Speed > 20, 0.5, 1)", "rules, line 8: 'if(Speed > 20, 0.5, 1)' reads 'Speed', the value its line changes.",
+    [TestCase("Speed:\n    times: if(Speed > 20, 0.5, 1)",
+        "rules, line 8: 'if(Speed > 20, 0.5, 1)' reads 'Speed', the value its line changes.",
         Description = "in the long form")]
     public void LineThatReadsTheValueItChangesIsRejected(string line, string problem)
     {
