@@ -582,6 +582,32 @@ public class RuleFileTests
         }
     }
 
+    // "C:" alone is the current folder of drive C. The test takes the drive its folder is on, and makes that folder the current one.
+    [Test]
+    [Platform("Win", Reason = "only Windows has a current folder for each drive")]
+    public void DriveAloneIsTheCurrentFolderOfThatDrive()
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+        var drive = Path.GetPathRoot(folder)!.TrimEnd('\\');
+        var current = Environment.CurrentDirectory;
+
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder, "races"));
+            File.WriteAllText(Path.Combine(folder, "races", "dwarf.yml"), "name: Dwarf");
+            Environment.CurrentDirectory = folder;
+
+            var rules = Rulebook.Load(drive);
+
+            rules.Layer("Dwarf").Name.Should().Be("Dwarf", "the files of a subfolder are read from the current folder, not from the root of the drive");
+        }
+        finally
+        {
+            Environment.CurrentDirectory = current;
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     // A machine hands out the files of a folder in an order of its own, so they are read by their path from the folder.
     [Test]
     public void OptionsComeInTheOrderOfTheFilesByName()
