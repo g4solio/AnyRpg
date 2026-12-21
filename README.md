@@ -144,7 +144,7 @@ The [wiki home](https://github.com/g4solio/AnyRpg/wiki) leads to every page.
 | [src/AnyRpg.Cli](src/AnyRpg.Cli) | The console program `anyrpg`: it prints the sheet of a character kept in a file, and with [`check`](docs/rule-files.md#checking-a-rulebook) it says whether a rulebook and its characters have a mistake. |
 | [rules/dnd5e](rules/dnd5e) | The D&D 5e rulebook, from the SRD 5.1. Its [README](rules/dnd5e/README.md) says what it holds. |
 | [rules/couriers](rules/couriers) | The courier game: a tiny rulebook made up for the wiki tutorials, with nothing of D&D in it. |
-| [characters/dnd5e](characters/dnd5e) | Character files for the D&D rules, like Borin, the fighter above, and in [monsters](characters/dnd5e/monsters) a file for each monster of the rules. |
+| [characters/dnd5e](characters/dnd5e) | Character files for the D&D rules: Borin, the fighter above, and the three who travel with him, a cleric, a rogue and a wizard. In [monsters](characters/dnd5e/monsters), a file for each monster of the rules. |
 | [tests/AnyRpg.Tests](tests/AnyRpg.Tests) | The tests of the engine, of the console program, of both rulebooks as they ship, and of the printouts in the docs. |
 | [docs](docs) | The [rule file reference](docs/rule-files.md), the [C# guide](docs/using-the-engine-from-code.md), and [how the docs are written](docs/writing-the-docs.md). |
 | [wiki](wiki) | The pages of the [wiki](https://github.com/g4solio/AnyRpg/wiki), written here and published from here. |

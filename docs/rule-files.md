@@ -1332,7 +1332,7 @@ picks:
 The sheet is not in the file: it is worked out from the file with the rules the file is read with,
 so change a rule, and every saved character follows.
 
-Keep the file outside the rulebook folder, as [Files](#files) says. The repository keeps its sample in [characters/dnd5e](../characters/dnd5e), next to [rules/dnd5e](../rules/dnd5e).
+Keep the file outside the rulebook folder, as [Files](#files) says. The repository keeps its samples in [characters/dnd5e](../characters/dnd5e), next to [rules/dnd5e](../rules/dnd5e).
 
 **Fine print**
 - A text under `about` is kept and shown, and no rule reads it: the sheet is the same with it or without it.
@@ -1492,12 +1492,12 @@ The rules have no mistake.
 ```
 
 After the rulebook folder go the characters to read with it: files, or folders.
-A folder stands for every `.yml` and `.yaml` file in it and in its subfolders, so this reads Borin and every monster.
+A folder stands for every `.yml` and `.yaml` file in it and in its subfolders, so this reads Borin, the three who travel with him, and every monster.
 Each is read as if its sheet were printed, so a mistake that shows only when a sheet is worked out is found too:
 
 <!-- printed by: anyrpg check rules/dnd5e characters/dnd5e -->
 ```
-The rules and 29 character files have no mistake.
+The rules and 32 character files have no mistake.
 ```
 
 With a mistake, it prints the message and ends with exit code 1, so a script can tell.
