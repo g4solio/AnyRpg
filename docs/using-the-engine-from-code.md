@@ -3,16 +3,16 @@
 The engine is a C# library. This page shows what a program does with it: load a rulebook, keep a character,
 read its sheet and handle mistakes. A rulebook is a folder of YAML rule files, and each file holds layers: a race, a class level, an item.
 A character keeps what the player decided: its layers, the numbers typed in, the choices answered. Its sheet is worked out from them.
-[How a sheet is worked out](https://github.com/g4solio/MyRpg/wiki/How-a-sheet-is-worked-out) has the model behind it,
-and the [Glossary](https://github.com/g4solio/MyRpg/wiki/Glossary) has the words.
+[How a sheet is worked out](https://github.com/g4solio/AnyRpg/wiki/How-a-sheet-is-worked-out) has the model behind it,
+and the [Glossary](https://github.com/g4solio/AnyRpg/wiki/Glossary) has the words.
 
 ## Build and test
 
 You need git and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```
-git clone https://github.com/g4solio/MyRpg.git
-cd MyRpg
+git clone https://github.com/g4solio/AnyRpg.git
+cd AnyRpg
 dotnet test
 ```
 
@@ -21,22 +21,22 @@ Every test passes. They work out sheets from made-up rules and from the rulebook
 ## A first program
 
 There is no NuGet package yet: a program references the project.
-Next to the `MyRpg` folder, make a console program and reference `MyRpg.Rules`, which references `MyRpg.Core`:
+Next to the `AnyRpg` folder, make a console program and reference `AnyRpg.Rules`, which references `AnyRpg.Core`:
 
 ```
 cd ..
 dotnet new console -o MySheet
 cd MySheet
-dotnet add reference ../MyRpg/src/MyRpg.Rules/MyRpg.Rules.csproj
+dotnet add reference ../AnyRpg/src/AnyRpg.Rules/AnyRpg.Rules.csproj
 ```
 
 Replace the content of `Program.cs` with:
 
 ```csharp
-using MyRpg.Core;
-using MyRpg.Rules;
+using AnyRpg.Core;
+using AnyRpg.Rules;
 
-var rules = Rulebook.Load(args.Length > 0 ? args[0] : "../MyRpg/rules/dnd5e");
+var rules = Rulebook.Load(args.Length > 0 ? args[0] : "../AnyRpg/rules/dnd5e");
 
 var monk = new Character(rules.Layer("Base"));
 monk.Set("Dexterity", 16);
@@ -68,7 +68,7 @@ Still to choose: Skills, for Monk as first class
 Still to choose: Tool or Instrument, for Monk as first class
 ```
 
-`../MyRpg/rules/dnd5e` starts from the folder the program runs in: `MySheet`, with `dotnet run`.
+`../AnyRpg/rules/dnd5e` starts from the folder the program runs in: `MySheet`, with `dotnet run`.
 An IDE often runs it in `bin/Debug/net10.0`, where that path leads nowhere:
 there, give the full path of `rules/dnd5e` as the first argument of the program.
 
@@ -88,16 +88,16 @@ there, give the full path of `rules/dnd5e` as the first argument of the program.
 
 | Project | What it holds | References |
 |---|---|---|
-| `MyRpg.Core` | The engine: `Character`, `Layer`, `Sheet`, `SheetEngine` and `MistakeException`. It knows no YAML. | nothing |
-| `MyRpg.Rules` | `Rulebook`, which reads rule files into layers, and `CharacterFile`, which writes and reads a character. | `MyRpg.Core`, YamlDotNet, NCalc |
-| `MyRpg.Cli` | `myrpg`, the console program that prints the sheet of a character file. | `MyRpg.Rules` |
+| `AnyRpg.Core` | The engine: `Character`, `Layer`, `Sheet`, `SheetEngine` and `MistakeException`. It knows no YAML. | nothing |
+| `AnyRpg.Rules` | `Rulebook`, which reads rule files into layers, and `CharacterFile`, which writes and reads a character. | `AnyRpg.Core`, YamlDotNet, NCalc |
+| `AnyRpg.Cli` | `anyrpg`, the console program that prints the sheet of a character file. | `AnyRpg.Rules` |
 
 Each project has the namespace of its name. The console program is one file,
-[Program.cs](../src/MyRpg.Cli/Program.cs), and it uses only what this page shows.
+[Program.cs](../src/AnyRpg.Cli/Program.cs), and it uses only what this page shows.
 
 ## Load the rules once
 
-From here on, run the program from the `MyRpg` folder with `dotnet run --project ../MySheet`, so its paths start there.
+From here on, run the program from the `AnyRpg` folder with `dotnet run --project ../MySheet`, so its paths start there.
 
 ```csharp
 var rules = Rulebook.Load("rules/dnd5e");
@@ -158,8 +158,8 @@ CharacterFile.Read(CharacterFile.Write(lucky), rules);  // throws: character, li
 So a value that only a rule written in C# reads, or that is only shown, needs its line in a layer of the rule files, like `Luck: 0`.
 
 `Describe` again replaces the text, and an empty text takes it away.
-`Add` refuses a layer the character has already, added or picked, unless the layer [stacks](https://github.com/g4solio/MyRpg/wiki/Glossary).
-It takes a layer that another one [brought](https://github.com/g4solio/MyRpg/wiki/Glossary): the character has it once all the same.
+`Add` refuses a layer the character has already, added or picked, unless the layer [stacks](https://github.com/g4solio/AnyRpg/wiki/Glossary).
+It takes a layer that another one [brought](https://github.com/g4solio/AnyRpg/wiki/Glossary): the character has it once all the same.
 `Remove` does not take off a picked layer: answer its choice again.
 
 ## Answer choices
@@ -185,7 +185,7 @@ rules.Options(fromLayer).Count();      // 0
 | `Picks(choice)` | The layers picked for the choice so far. Empty if it was never answered. |
 | `CanPick(choice, layer)` | Whether the layer can be picked for the choice without the character having it twice. `Choose` refuses any other. |
 
-A `Choice` has a `Name`, a `Source`, which is the layer that asks it, and `Ways`, its [ways](https://github.com/g4solio/MyRpg/wiki/Glossary) to answer it: most often one.
+A `Choice` has a `Name`, a `Source`, which is the layer that asks it, and `Ways`, its [ways](https://github.com/g4solio/AnyRpg/wiki/Glossary) to answer it: most often one.
 Two layers can ask choices of one name, like the Ability Score Improvement of Monk 4 and of Monk 8: the `Source` tells them apart.
 Each copy of a layer that [stacks](rule-files.md#each-copy-answers-its-own-choices)
 asks its own choices, with its own answers: their `Copy` tells them apart, from 0.
@@ -234,7 +234,7 @@ foreach (var step in sheet.Explain("AC"))
 var properties = sheet.About["Longsword"]["Properties"];  // Versatile (1d10)
 ```
 
-<!-- printed by: the code above, run from the MyRpg folder -->
+<!-- printed by: the code above, run from the AnyRpg folder -->
 ```
 Base: Creature: Add 16
 Fighter 1: Defense Fighting Style: Add 1
@@ -250,7 +250,7 @@ Fighter 1: Defense Fighting Style: Add 1
 | `sheet.FailedChecks` | The checks that fail, then each layer that a layer of the character requires and the character lacks, and each list it needs one of: `Name` and `Source`. |
 | `sheet.About` | The facts of each layer of the character that has any, by the name of the layer. |
 
-- A value is a `double`, and so is the `Amount` of a step. Print them with `CultureInfo.InvariantCulture`, as `myrpg` does,
+- A value is a `double`, and so is the `Amount` of a step. Print them with `CultureInfo.InvariantCulture`, as `anyrpg` does,
   so that 1.5 is `1.5` on every machine.
 - `Operation.Add`, `AtLeast`, `AtMost` and `Times` are `add`, `at_least`, `at_most` and `times` in a rule file:
   see [Operations](rule-files.md#operations).
@@ -261,7 +261,7 @@ Fighter 1: Defense Fighting Style: Add 1
 - The `Source` of a step of a picked or brought layer names the layer it came with too: `Fighter 1: Defense Fighting Style`.
   The `Source` of a feature or of a check is the layer alone, as `sheet.About` names it.
   A number typed in has the `Source` `Player`, which is `Character.Player`.
-- `myrpg` prints a failed check as `Name (Source)`: `Strength is at most its maximum (Base)`, or `Requires Squire (Knight)`.
+- `anyrpg` prints a failed check as `Name (Source)`: `Strength is at most its maximum (Base)`, or `Requires Squire (Knight)`.
 - A character works its sheet out the first time it is read after a change, and keeps it until the next
   `Set`, `Add`, `Remove`, `Choose` or `Restore`. Do not share one character between threads.
 
@@ -329,7 +329,7 @@ catch (MistakeException mistake)
 
 With `Stealh Proficiency` in `monk.yml`, it prints:
 
-<!-- printed by: the code above, run from the MyRpg folder, with Stealth Proficiency written Stealh Proficiency in monk.yml -->
+<!-- printed by: the code above, run from the AnyRpg folder, with Stealth Proficiency written Stealh Proficiency in monk.yml -->
 ```
 monk.yml, line 15: 'Stealh Proficiency' is no layer.
 ```
@@ -389,7 +389,7 @@ Other problems come as the usual exceptions of .NET:
 | `ArgumentException` | `Set`, `Describe`, `Add`, `Remove`, `Choose`, `Restore` | A change the character refuses, like a second copy of a layer that does not stack. |
 | whatever it throws | the four of the sheet | A rule written in C# that fails. |
 
-`myrpg` catches `MistakeException`, `IOException` and `UnauthorizedAccessException`, prints the message alone,
+`anyrpg` catches `MistakeException`, `IOException` and `UnauthorizedAccessException`, prints the message alone,
 and ends with exit code 1. Any other exception is a fault of the program, and keeps its stack trace.
 
 ## Layers written in C#
@@ -399,8 +399,8 @@ like one read from a table. This program gives a courier of
 [rules/couriers](../rules/couriers) a layer made in C#:
 
 ```csharp
-using MyRpg.Core;
-using MyRpg.Rules;
+using AnyRpg.Core;
+using AnyRpg.Rules;
 
 var rules = Rulebook.Load("rules/couriers");
 var parcels = new Dictionary<int, double> { [1] = 4, [2] = 5, [3] = 7, [4] = 8, [5] = 10 };
@@ -439,7 +439,7 @@ The statements come first and the record last: C# wants them in that order.
   `Describe` works the description out from the settled sheet, and `Condition` says when the character has the feature.
   `Once` lists it once however many copies of its layer the character has, as [`once`](rule-files.md#a-feature-listed-once) does.
 - A `Layer` holds what the keywords of a rule file say: `Requires`, `RequiresOneOf`, `Brings`, `AddsTo`, `Groups`, `Stacks`, `Choices`,
-  `Features`, `Checks`, `About`, and `Parts` for its [parts](https://github.com/g4solio/MyRpg/wiki/Glossary). `Brings` holds layers, not names.
+  `Features`, `Checks`, `About`, and `Parts` for its [parts](https://github.com/g4solio/AnyRpg/wiki/Glossary). `Brings` holds layers, not names.
 - A layer made in C# is not in the rulebook, so a character file that names it does not load: `'Porter' is no layer.`
   Take it off before `CharacterFile.Write`, and add it again after `Load`.
 - `SheetEngine.Settle(layers)` works out a sheet from a list of layers, without a character, and throws what `Sheet` throws.

@@ -2,7 +2,7 @@ The rules of D&D are the `.yml` files in `rules/dnd5e` and its subfolders. To ch
 every number that depends on it follows.
 
 This page does that to the sample fighter, a dwarf: it gives a race a trait, adds a subrace and a magic item, and writes the house rules of a table.
-As in [[Getting started|Getting-started]], `myrpg` stands for `dotnet run --project src/MyRpg.Cli --`.
+As in [[Getting started|Getting-started]], `anyrpg` stands for `dotnet run --project src/AnyRpg.Cli --`.
 Each printout is of the fighter as it ships, with the changes of this page made so far.
 If you changed the fighter in Getting started, take those changes out first.
 If YAML is new to you, read [[The YAML you need|The-YAML-you-need]] first.
@@ -32,7 +32,7 @@ So that the sheet says it in words too, add a line at the end of its `features`,
 Print the sheet again. Under `Values`, `Initiative` goes from 1 to 2, and `Stout Heart (Dwarf)` joins the features.
 Add `Initiative` at the end of the command to see where the 2 comes from:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, with Initiative and Stout Heart added to races/dwarf.yml -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, with Initiative and Stout Heart added to races/dwarf.yml -->
 ```
 Initiative 2
   Base: Creature  add 1  reads DexterityMod
@@ -41,13 +41,13 @@ Initiative 2
 
 `Creature`, which the base layer brings, gives the Dexterity modifier, 1, and the dwarf adds 1.
 A line of `sheet` must use the name the rules use: `Initiative`, not `Init`. `Values` holds every name, and
-[How the values are named](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md#how-the-values-are-named)
+[How the values are named](https://github.com/g4solio/AnyRpg/blob/main/rules/dnd5e/README.md#how-the-values-are-named)
 in the D&D README says what each one is.
 
 ## Add a subrace
 
 The SRD has one dwarf subrace, the Hill Dwarf. A new one needs no change to `dwarf.yml`.
-Make a folder `homebrew` in `rules/dnd5e` for what your table adds: `myrpg` reads it with the rest.
+Make a folder `homebrew` in `rules/dnd5e` for what your table adds: `anyrpg` reads it with the rest.
 In it, make a file `forge-dwarf.yml`:
 
 ```yaml
@@ -68,12 +68,12 @@ So the choice offers both, and `dwarf.yml` stays as it is:
                                              Forge Dwarf   homebrew/forge-dwarf.yml
 ```
 
-[Groups](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#groups) in the reference says more.
+[Groups](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#groups) in the reference says more.
 Pick the new one: near the end of `characters/dnd5e/fighter.yml`, change `Subrace: Hill Dwarf` to `Subrace: Forge Dwarf`.
 Strength goes from 18 to 19, and the Hill Dwarf's +1 Wisdom and 4 hit points are gone.
 Add `Strength` at the end of the command: one of its steps is the subrace, named with the layer that asked for it:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Strength, with homebrew/forge-dwarf.yml and the Forge Dwarf picked -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml Strength, with homebrew/forge-dwarf.yml and the Forge Dwarf picked -->
 ```
 Strength 19
   Base: Creature          add 0
@@ -84,11 +84,11 @@ Strength 19
 ```
 
 The two `Strength +1` come last, though Fighter 4 came before the Dwarf: an ability score improvement raises a score up to 20,
-and an [`add` with a cap](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap) comes after every `add` without one.
+and an [`add` with a cap](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#adding-up-to-a-cap) comes after every `add` without one.
 
 Without the line `groups`, the Dwarf does not offer it, and the character file is refused:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the Forge Dwarf picked and its groups line taken out -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with the Forge Dwarf picked and its groups line taken out -->
 ```
 fighter.yml, line 35: Dwarf does not offer 'Forge Dwarf' for Subrace.
 ```
@@ -115,10 +115,10 @@ features:
   Mountain's Mantle: While you wear it, you gain +1 to AC and to every saving throw. Your AC is {AC}.
 ```
 
-- `about` holds [facts](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#facts-about-a-layer) about the item.
+- `about` holds [facts](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#facts-about-a-layer) about the item.
   The sheet shows them, and no rule reads them.
 - The six saving throws are `StrengthSave` to `CharismaSave`, as How the values are named says.
-- `{AC}` is a [formula](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#features): the sheet writes the AC in its place.
+- `{AC}` is a [formula](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#features): the sheet writes the AC in its place.
 
 The cloak does what the shipped Cloak of Protection does, without the attunement:
 copying an item and changing it is the quickest way to make one.
@@ -126,7 +126,7 @@ copying an item and changing it is the quickest way to make one.
 Put the cloak on: in `fighter.yml`, add the line `- Cloak of the Mountain` at the end of `layers`.
 AC goes from 17 to 18, every save goes up by 1, and the cloak ends the features, its facts first:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with the Forge Dwarf, homebrew/cloak.yml, and Cloak of the Mountain under layers -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with the Forge Dwarf, homebrew/cloak.yml, and Cloak of the Mountain under layers -->
 ```
 Features
   ...
@@ -142,7 +142,7 @@ To take it off, you would delete the line. Keep it on for now.
 
 **Add to `AC`, not to `ArmorBase`.** Put the cloak's +1 on `ArmorBase` instead, and AC stays 17. The steps of `ArmorBase` show why:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml ArmorBase, with the Forge Dwarf and the cloak, its AC line changed to ArmorBase -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml ArmorBase, with the Forge Dwarf and the cloak, its AC line changed to ArmorBase -->
 ```
 ArmorBase 16
   Cloak of the Mountain  add 1
@@ -152,7 +152,7 @@ ArmorBase 16
 Every `add` comes before an `at_least`: the cloak makes `ArmorBase` 1, then the chain mail raises it to 16.
 `ArmorBase` is what the armor alone gives: 16 for chain mail, 10 + the Dexterity modifier without armor.
 `AC` is `ArmorBase` plus what adds on top, like a shield or the cloak.
-[Replacing a formula](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#replacing-a-formula) in the reference shows how the armors are written.
+[Replacing a formula](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#replacing-a-formula) in the reference shows how the armors are written.
 Put the +1 back on `AC`.
 
 **A score above 20 needs its maximum raised too.** The base rules check that Strength is no higher than `StrengthMaximum`, 20.
@@ -172,7 +172,7 @@ the sheet ends with `Strength is at most its maximum (Base)` under `Checks that 
 
 **Attunement.** A shipped item that needs it, like the Cloak of Protection, has two lines for it.
 `Attunement: Required`, under `about`, is for the sheet to show. `brings: Attunement` counts the item: a fourth one fails a check.
-Copy both into yours. [What is here](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md#what-is-here) in the D&D README lists the magic items.
+Copy both into yours. [What is here](https://github.com/g4solio/AnyRpg/blob/main/rules/dnd5e/README.md#what-is-here) in the D&D README lists the magic items.
 
 ## Keep house rules apart from the SRD files
 
@@ -193,17 +193,17 @@ with:
       Stout Heart: You add 1 to your initiative.
 ```
 
-- Under `with`, a [part](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#parts-that-wait-for-another-layer)
+- Under `with`, a [part](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#parts-that-wait-for-another-layer)
   waits for a layer. The part `Dwarf` joins a character who has the Dwarf, and nobody else.
   A part can wait for a class level, a subrace or an armor too: `Fighter 1`, `Hill Dwarf`, `Chain Mail`.
 - The check is outside the parts, so it holds for every character with the layer. A check stops nothing:
   a fighter who takes `Wizard 1` too still gets a sheet, with `One class only (Our Table)` under `Checks that fail`.
-  See [Rules a table plays by](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#rules-a-table-plays-by).
+  See [Rules a table plays by](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#rules-a-table-plays-by).
 
 Every character of the table takes the layer: in `fighter.yml`, add the line `- Our Table` at the end of `layers`.
 Ask for `Initiative` again: the trait is back, now from the part:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, with races/dwarf.yml as it ships, the Forge Dwarf, the cloak, and homebrew/our-table.yml under layers -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, with races/dwarf.yml as it ships, the Forge Dwarf, the cloak, and homebrew/our-table.yml under layers -->
 ```
 Initiative 2
   Base: Creature        add 1  reads DexterityMod
@@ -215,19 +215,19 @@ Initiative 2
 **A typo in the name on the left of a line is caught only when the line changes a value.**
 `{ add: 1 }` changes a value some layer starts, so `Initative: { add: 1 }` is refused when the rules are read:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Initiative line written Initative -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Initiative line written Initative -->
 ```
 homebrew/our-table.yml, line 8: Our Table with Dwarf changes 'Initative', which no layer starts.
 ```
 
-A formula alone, like `Initative: 1`, starts a value, and so does an `at_least`: such a typo is no mistake to `myrpg`,
+A formula alone, like `Initative: 1`, starts a value, and so does an `at_least`: such a typo is no mistake to `anyrpg`,
 and `Values` has one name more, near its end.
 When a number does not move, look near the end of `Values`, or ask for the value by name: its steps show who adds to it.
 A typo in a formula, on the right, is caught when the rules are read.
 
-**Put a text in quotes when it holds `: `.** Write the text of Stout Heart as `Initiative: +1 for every dwarf.`, and `myrpg` prints only this:
+**Put a text in quotes when it holds `: `.** Write the text of Stout Heart as `Initiative: +1 for every dwarf.`, and `anyrpg` prints only this:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Stout Heart text changed to Initiative: +1 for every dwarf. -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Stout Heart text changed to Initiative: +1 for every dwarf. -->
 ```
 homebrew/our-table.yml, line 10: While scanning a plain scalar value, found invalid mapping.
 ```
@@ -236,8 +236,8 @@ homebrew/our-table.yml, line 10: While scanning a plain scalar value, found inva
 
 **Never end a file with `---`**: [[The YAML you need|The-YAML-you-need]] shows what goes wrong, and the rest of the YAML these files use.
 **Keep character files out of `rules/dnd5e`**, where every `.yml` file is read as rules:
-see [where to keep your characters](https://github.com/g4solio/MyRpg/wiki/Getting-started#where-to-keep-your-characters).
-[Mistakes](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#mistakes) in the reference has every message.
+see [where to keep your characters](https://github.com/g4solio/AnyRpg/wiki/Getting-started#where-to-keep-your-characters).
+[Mistakes](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#mistakes) in the reference has every message.
 
 When you are done, take your changes out of `fighter.yml`. It is a shipped file too: the other pages start from it as it ships,
 and an update of the rules can change it. Keep the characters of your table in copies.
@@ -245,5 +245,5 @@ and an update of the rules can change it. Keep the characters of your table in c
 ## Next
 
 - Why the steps come in the order they do: [[How a sheet is worked out|How-a-sheet-is-worked-out]].
-- Every word a rule file can use: the [rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md).
+- Every word a rule file can use: the [rule file reference](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md).
 - A game of your own, from nothing: [[Your first rule file|Your-first-rule-file]].

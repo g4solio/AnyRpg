@@ -1,8 +1,8 @@
 # The courier game
 
-A tiny game made up for MyRpg. Couriers carry letters across a windy country.
-The wiki tutorial [Your first rule file](https://github.com/g4solio/MyRpg/wiki/Your-first-rule-file) writes these files from nothing, section by section,
-and [How a sheet is worked out](https://github.com/g4solio/MyRpg/wiki/How-a-sheet-is-worked-out) follows the engine on them.
+A tiny game made up for AnyRpg. Couriers carry letters across a windy country.
+The wiki tutorial [Your first rule file](https://github.com/g4solio/AnyRpg/wiki/Your-first-rule-file) writes these files from nothing, section by section,
+and [How a sheet is worked out](https://github.com/g4solio/AnyRpg/wiki/How-a-sheet-is-worked-out) follows the engine on them.
 
 It is no game you know, on purpose. It has no classes, no levels and no ability modifiers,
 so what works here the engine does on its own, with nothing of D&D in it.
@@ -52,5 +52,5 @@ picks:
 
 ## Keeping it true
 - These files are the game as the tutorial leaves it at its end, in What you wrote. Change them together with the two wiki pages.
-- [CourierTests](../../tests/MyRpg.Tests/CourierTests.cs) plays the tutorial on these files:
+- [CourierTests](../../tests/AnyRpg.Tests/CourierTests.cs) plays the tutorial on these files:
   the numbers the two pages print are the numbers it asserts.

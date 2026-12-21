@@ -16,11 +16,11 @@
 
 **Write C#**
 
-- [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md)
+- [Using the engine from code](https://github.com/g4solio/AnyRpg/blob/main/docs/using-the-engine-from-code.md)
 
 **Look up**
 
 - [[Glossary]]
-- [Rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md)
-- [The D&D README](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md)
-- [The repository](https://github.com/g4solio/MyRpg#readme)
+- [Rule file reference](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md)
+- [The D&D README](https://github.com/g4solio/AnyRpg/blob/main/rules/dnd5e/README.md)
+- [The repository](https://github.com/g4solio/AnyRpg#readme)

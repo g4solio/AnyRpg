@@ -1,6 +1,6 @@
 # D&D 5e rules
 
-The rule files in this folder translate parts of the System Reference Document 5.1 for MyRpg.
+The rule files in this folder translate parts of the System Reference Document 5.1 for AnyRpg.
 Feature descriptions are short summaries, not the original text.
 
 This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC

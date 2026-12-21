@@ -37,7 +37,7 @@ jobs:
         dotnet-version: 10.0.x
     # A filter that matches no test fails too, say after DocsTests is renamed: the pages are not published untested.
     - name: Test the docs
-      run: dotnet test --filter "FullyQualifiedName~MyRpg.Tests.DocsTests" -- RunConfiguration.TreatNoTestsAsError=true
+      run: dotnet test --filter "FullyQualifiedName~AnyRpg.Tests.DocsTests" -- RunConfiguration.TreatNoTestsAsError=true
     - name: Publish the wiki
       env:
         TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -53,5 +53,5 @@ jobs:
         fi
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git commit -m "Publish the wiki from MyRpg ${GITHUB_SHA}"
+        git commit -m "Publish the wiki from AnyRpg ${GITHUB_SHA}"
         git push

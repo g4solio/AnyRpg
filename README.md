@@ -1,6 +1,6 @@
-# MyRpg
+# AnyRpg
 
-MyRpg works out a character sheet from the rules of a game and the decisions of a player.
+AnyRpg works out a character sheet from the rules of a game and the decisions of a player.
 The rules are plain YAML files. The engine is written in C#, and knows no game of its own.
 
 ## How rules look
@@ -35,19 +35,19 @@ gets a Constitution of 0 + 14 + 2 = 16, and a ConstitutionMod of 3.
 ## Print a sheet
 
 You need a copy of this repository and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
-[Getting started](https://github.com/g4solio/MyRpg/wiki/Getting-started) shows how to get both.
+[Getting started](https://github.com/g4solio/AnyRpg/wiki/Getting-started) shows how to get both.
 From the repository folder, run:
 
 ```
-dotnet run --project src/MyRpg.Cli -- rules/dnd5e characters/dnd5e/fighter.yml
+dotnet run --project src/AnyRpg.Cli -- rules/dnd5e characters/dnd5e/fighter.yml
 ```
 
 `--` hands the rest of the line to the program: a rulebook, which is a folder of rule files, then a [character file](docs/rule-files.md#character-files).
-From here on, and in the wiki, `myrpg` stands for `dotnet run --project src/MyRpg.Cli --`.
+From here on, and in the wiki, `anyrpg` stands for `dotnet run --project src/AnyRpg.Cli --`.
 
 The character is Borin, a dwarf fighter of level 4. Here `...` stands for the lines left out:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml -->
 ```
 About
   Name  Borin Flintbeard
@@ -72,9 +72,9 @@ Still to choose
     ...
 ```
 
-Add value names at the end of the command to see where they come from, like `myrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase`:
+Add value names at the end of the command to see where they come from, like `anyrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase`:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml AC ArmorBase -->
 ```
 AC 17
   Base: Creature                     add 16  reads ArmorBase
@@ -102,9 +102,9 @@ sheet:
   Initiative: { add: 1 }
 ```
 
-Before, `myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative` printed:
+Before, `anyrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative` printed:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative -->
 ```
 Initiative 1
   Base: Creature  add 1  reads DexterityMod
@@ -112,49 +112,49 @@ Initiative 1
 
 Now it prints:
 
-<!-- printed by: myrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, after adding "Initiative: { add: 1 }" under "Speed: { add: 25 }" in rules/dnd5e/races/dwarf.yml -->
+<!-- printed by: anyrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, after adding "Initiative: { add: 1 }" under "Speed: { add: 25 }" in rules/dnd5e/races/dwarf.yml -->
 ```
 Initiative 2
   Base: Creature  add 1  reads DexterityMod
   Dwarf           add 1
 ```
 
-Take the line out again: [Change a rule](https://github.com/g4solio/MyRpg/wiki/Change-a-rule) starts from the Dwarf as it ships,
+Take the line out again: [Change a rule](https://github.com/g4solio/AnyRpg/wiki/Change-a-rule) starts from the Dwarf as it ships,
 makes this same change, and goes on to a new subrace, a magic item and the house rules of a table.
 
 ## Where to go
 
-- **You play or run a game**: [Getting started](https://github.com/g4solio/MyRpg/wiki/Getting-started)
-  explains the sheet above and changes the character. Then [Change a rule](https://github.com/g4solio/MyRpg/wiki/Change-a-rule)
+- **You play or run a game**: [Getting started](https://github.com/g4solio/AnyRpg/wiki/Getting-started)
+  explains the sheet above and changes the character. Then [Change a rule](https://github.com/g4solio/AnyRpg/wiki/Change-a-rule)
   puts a house rule or a homebrew item on the sheet, with no C#.
-- **You write the rules of a game**: [Your first rule file](https://github.com/g4solio/MyRpg/wiki/Your-first-rule-file)
-  writes a tiny game from nothing, and [Writing a class](https://github.com/g4solio/MyRpg/wiki/Writing-a-class) gives it levels.
+- **You write the rules of a game**: [Your first rule file](https://github.com/g4solio/AnyRpg/wiki/Your-first-rule-file)
+  writes a tiny game from nothing, and [Writing a class](https://github.com/g4solio/AnyRpg/wiki/Writing-a-class) gives it levels.
   The [rule file reference](docs/rule-files.md) says exactly what every keyword, like `sheet` or `add`, does.
 - **You write C#**: [Using the engine from code](docs/using-the-engine-from-code.md)
   loads a rulebook, keeps a character, reads its sheet and handles mistakes.
 
-The [wiki home](https://github.com/g4solio/MyRpg/wiki) leads to every page.
+The [wiki home](https://github.com/g4solio/AnyRpg/wiki) leads to every page.
 
 ## What is here
 
 | Folder | What it holds |
 |---|---|
-| [src/MyRpg.Core](src/MyRpg.Core) | The engine: characters, layers, and the sheet worked out from them. No dependencies. |
-| [src/MyRpg.Rules](src/MyRpg.Rules) | Reads rule files into layers, and writes and reads a character as a file, with YamlDotNet and NCalc. |
-| [src/MyRpg.Cli](src/MyRpg.Cli) | The console program `myrpg`: it prints the sheet of a character kept in a file. |
+| [src/AnyRpg.Core](src/AnyRpg.Core) | The engine: characters, layers, and the sheet worked out from them. No dependencies. |
+| [src/AnyRpg.Rules](src/AnyRpg.Rules) | Reads rule files into layers, and writes and reads a character as a file, with YamlDotNet and NCalc. |
+| [src/AnyRpg.Cli](src/AnyRpg.Cli) | The console program `anyrpg`: it prints the sheet of a character kept in a file. |
 | [rules/dnd5e](rules/dnd5e) | The D&D 5e rulebook, from the SRD 5.1. Its [README](rules/dnd5e/README.md) says what it holds. |
 | [rules/couriers](rules/couriers) | The courier game: a tiny rulebook made up for the wiki tutorials, with nothing of D&D in it. |
 | [characters/dnd5e](characters/dnd5e) | Character files for the D&D rules, like Borin, the fighter above, and in [monsters](characters/dnd5e/monsters) a file for each monster of the rules. |
-| [tests/MyRpg.Tests](tests/MyRpg.Tests) | The tests of the engine, of the console program, of both rulebooks as they ship, and of the printouts in the docs. |
+| [tests/AnyRpg.Tests](tests/AnyRpg.Tests) | The tests of the engine, of the console program, of both rulebooks as they ship, and of the printouts in the docs. |
 | [docs](docs) | The [rule file reference](docs/rule-files.md), the [C# guide](docs/using-the-engine-from-code.md), and [how the docs are written](docs/writing-the-docs.md). |
-| [wiki](wiki) | The pages of the [wiki](https://github.com/g4solio/MyRpg/wiki), written here and published from here. |
+| [wiki](wiki) | The pages of the [wiki](https://github.com/g4solio/AnyRpg/wiki), written here and published from here. |
 
 ## Build and test
 
 From the repository folder, `dotnet test` builds everything and runs every test.
 
-MyRpg began as a fork of [MyDnD](https://github.com/enrico9034/MyDnD).
+AnyRpg began as a fork of [MyDnD](https://github.com/enrico9034/MyDnD).
 
-MyRpg is under the [MIT licence](LICENSE).
+AnyRpg is under the [MIT licence](LICENSE).
 The D&D rules in `rules/dnd5e` include material from the System Reference Document 5.1,
 which is under the Creative Commons Attribution 4.0 licence: see [their README](rules/dnd5e/README.md).

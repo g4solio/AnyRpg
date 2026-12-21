@@ -1,6 +1,6 @@
-# MyRpg
+# AnyRpg
 
-MyRpg works out a character sheet from the rules of a game and the decisions of a player.
+AnyRpg works out a character sheet from the rules of a game and the decisions of a player.
 The rules are plain YAML files that anyone can read and write. The engine that applies them is written in C#.
 It began as a fork of [MyDnD](https://github.com/enrico9034/MyDnD), and it is no longer tied to one game.
 
@@ -21,14 +21,14 @@ It began as a fork of [MyDnD](https://github.com/enrico9034/MyDnD), and it is no
 
 - It rolls no dice and plays no turns. The sheet shows the character as it is now:
   a condition, a rage or an armor is a layer the character has while it lasts.
-- It has no editor and no graphical app. One console program, `myrpg`, prints the sheet of a character kept in a file.
+- It has no editor and no graphical app. One console program, `anyrpg`, prints the sheet of a character kept in a file.
 
 ## The rulebooks
 
-A rulebook is a folder of rule files: the rules of one game. Two come with MyRpg:
+A rulebook is a folder of rule files: the rules of one game. Two come with AnyRpg:
 
-- **D&D 5e**, from the SRD 5.1. [Its README](https://github.com/g4solio/MyRpg/blob/main/rules/dnd5e/README.md) says what it holds.
-- **The courier game**, tiny and made up, for the tutorials: [rules/couriers](https://github.com/g4solio/MyRpg/tree/main/rules/couriers).
+- **D&D 5e**, from the SRD 5.1. [Its README](https://github.com/g4solio/AnyRpg/blob/main/rules/dnd5e/README.md) says what it holds.
+- **The courier game**, tiny and made up, for the tutorials: [rules/couriers](https://github.com/g4solio/AnyRpg/tree/main/rules/couriers).
 
 ## Where to start
 
@@ -36,9 +36,9 @@ A rulebook is a folder of rule files: the rules of one game. Two come with MyRpg
   Then [[Change a rule|Change-a-rule]] puts a house rule or a homebrew item on it.
 - **You write the rules of a game**: [[Getting started|Getting-started]] gets the program running.
   Then [[Your first rule file|Your-first-rule-file]] writes a tiny game, and [[Writing a class|Writing-a-class]] gives it levels.
-  Neither needs C#. Keep the [rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md) at hand:
+  Neither needs C#. Keep the [rule file reference](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md) at hand:
   it says what every keyword does.
-- **You write C#**: [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md) loads a rulebook, keeps a character and reads its sheet.
+- **You write C#**: [Using the engine from code](https://github.com/g4solio/AnyRpg/blob/main/docs/using-the-engine-from-code.md) loads a rulebook, keeps a character and reads its sheet.
 
 A word you do not know is in the [[Glossary]].
-A page you want to fix is in the [`wiki` folder](https://github.com/g4solio/MyRpg/tree/main/wiki) of the repository: change it there, by pull request. The wiki is published from it, and cannot be edited here.
+A page you want to fix is in the [`wiki` folder](https://github.com/g4solio/AnyRpg/tree/main/wiki) of the repository: change it there, by pull request. The wiki is published from it, and cannot be edited here.
