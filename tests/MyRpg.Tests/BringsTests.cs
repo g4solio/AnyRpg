@@ -301,7 +301,7 @@ public class BringsTests
         """;
 
     [Test]
-    public void LayerThatOnlyAPartBringsComesWithNoPartsOfItsOwn()
+    public void LayerThatOnlyAPartBringsComesWithItsOwnParts()
     {
         var rules = Rulebook.Parse(RulesWithAPartThatBrings);
         var character = new Character(rules.Layer("Base"));
@@ -310,7 +310,8 @@ public class BringsTests
             character.Add(rules.Layer(layer));
 
         character.Sheet.Explain("Lore").Select(step => step.Source).Should().Equal(
-            ["Base", "Monastery with Bell: Lore Training"], "no part waits for a layer that came with a part");
+            ["Base", "Monastery with Bell: Lore Training", "Chronicle with Lore Training", "Lore Training with Bell"],
+            "a part waits for a layer that came with a part, and that layer has its own parts");
     }
 
     [Test]

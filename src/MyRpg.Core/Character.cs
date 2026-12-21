@@ -347,11 +347,30 @@ public class Character
 
         // Laid out a first time without the parts, to find them: a part can wait for a layer that comes before its own.
         var apartFromParts = LaidOut(layers, NoParts);
-        var waiting = apartFromParts.SelectMany(layer => layer.Parts).ToLookup(part => part.Key, part => part.Value);
+        var stack = apartFromParts;
+        var waiting = new List<KeyValuePair<string, Layer>>();
 
-        // A part brings no layer the character has apart from the parts. That layer keeps its place, its own parts
-        // and what waits for it wherever the part comes, so the order of the layers changes no number.
-        return LaidOut(layers, new Parts(waiting, Had: apartFromParts.Select(layer => layer.Name).ToHashSet()));
+        // A layer that came with a part can have parts of its own, found only once that part is laid out.
+        // So the layers are laid out again until no more parts are found, each new part after those found before.
+        // This ends, as no layer leads back to itself through a part: the rules refuse one that brings it back,
+        // and the character a pick that does (see LeadsTo).
+        while (true)
+        {
+            var found = stack.SelectMany(layer => layer.Parts).ToList();
+            foreach (var part in waiting)
+                found.Remove(part);
+
+            if (found.Count == 0)
+                return stack;
+
+            waiting.AddRange(found);
+
+            // A part brings no layer the character has apart from the parts. That layer keeps its place, its own parts
+            // and what waits for it wherever the part comes, so the order of the layers changes no number.
+            stack = LaidOut(layers, new Parts(
+                waiting.ToLookup(part => part.Key, part => part.Value),
+                Had: apartFromParts.Select(layer => layer.Name).ToHashSet()));
+        }
     }
 
     // The parts that wait for each layer, and the layers no part brings again:
@@ -379,8 +398,6 @@ public class Character
     // A layer, then what comes with it, then the parts that wait for it, each with what comes with it in turn.
     // The layers are met in the order of the stack, so the copies of a layer are counted as ChoicesIn counts them.
     // This ends because no answer is kept that leads back to the layer that asked.
-    // ponytail: a part waits for a layer the player added or picked, or that one of those brought, not for another part
-    // nor for a layer that came with a part. Lay the parts out again until nothing joins if a rule needs that.
     private IEnumerable<Layer> WithWhatFollows(Layer layer, Parts parts, HashSet<string> had, Dictionary<string, int> copies)
     {
         var copy = CopyOf(layer, copies);
@@ -389,7 +406,7 @@ public class Character
         [
             layer,
             .. ComingWith(layer, copy, had).SelectMany(next => WithWhatFollows(next, parts, had, copies)),
-            .. parts.JoiningAfter(layer).SelectMany(part => WithWhatFollows(part, NoParts, parts.Had, copies)),
+            .. parts.JoiningAfter(layer).SelectMany(part => WithWhatFollows(part, parts, parts.Had, copies)),
         ];
     }
 
@@ -403,10 +420,12 @@ public class Character
 
     // A layer already looked at is not followed again: many layers can bring the same one.
     // Every copy of a layer counts: what any of them picked comes with the layer.
+    // Its parts count too, joined or not: each copy of a layer has its parts, so a part that leads back
+    // to its own layer would join once more each time the stack is laid out.
     private bool LeadsTo(Layer layer, string name, HashSet<string> seen) =>
         layer.Name == name
         || (seen.Add(layer.Name)
-            && layer.Brings.Concat(PicksOfEveryCopy(layer)).Any(next => LeadsTo(next, name, seen)));
+            && layer.Brings.Concat(layer.Parts.Values).Concat(PicksOfEveryCopy(layer)).Any(next => LeadsTo(next, name, seen)));
 
     private IEnumerable<Layer> PicksOfEveryCopy(Layer layer) =>
         _picks.Where(answer => layer.Choices.Any(choice => (choice.Source, choice.Name) == (answer.Key.Source, answer.Key.Name)))

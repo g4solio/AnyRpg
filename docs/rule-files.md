@@ -552,7 +552,7 @@ It lists the options in the order of the files, by their path from the rulebook 
 - The player must pick exactly as many layers as the choice asks now, all on offer, and each only once unless it stacks (see below).
   A choice of several ways takes an answer that fits one of them whole.
 - A picked layer can ask a choice of its own, like a feat that grants a skill.
-- A pick may not lead back to the layer that asked for it, directly or through the layers it picked.
+- A pick may not lead back to the layer that asked for it, directly or through the layers it picked, or their parts.
 - A name in `from` that is no layer, no group and no group a layer [adds to](#a-group-a-layer-adds-to)
   is an error when the rules are read.
 
@@ -848,7 +848,7 @@ A pick can be given back, so the pick gives way:
   until then the layer counts twice, once as the pick and once as brought.
 - A layer that stacks is brought every time: `brings: [Coin, Coin]` is two coins, on top of those the character has.
 - The names are names of layers: no group, no formula. One that is no layer is an error when the rules are read.
-- A layer cannot bring itself, directly or through the layers it brings: that is an error when the rules are read.
+- A layer cannot bring itself, directly or through the layers it brings and their parts: that is an error when the rules are read.
   A pick that brings back the layer that asked for it is refused, like one that leads back through a choice.
 - A brought layer is not written in a [character file](#character-files): it comes back with the layer that brings it.
 
@@ -892,10 +892,11 @@ A layer that requires another is wrong without it, and the sheet lists it with t
   [stacks](#having-the-same-layer-more-than-once): a `Purse` with a part for `Coin` gives it once to a character with two coins.
   A layer that stacks and is on the character twice has each of its parts twice, as it has its sheet twice.
 - A part waits for a layer, not for a number. "From character level 5" is still an `if` on a line of the sheet.
-- A part waits for a layer the player added, or picked for the choice of a layer, or that one of those brings.
-  It does not wait for another part, nor for a layer that a part brings or that was picked for the choice of a part.
-- A layer that a part brings, or that was picked for the choice of a part, comes with its own choices,
-  but with none of its own parts.
+- A part waits for a layer however it came: added by the player, picked, brought, or with another part.
+  A layer that a part brings, or that was picked for the choice of a part, comes with its own choices and its own parts.
+- A part may not lead back to its own layer, through the layers it brings or picks, or their parts:
+  each copy of the layer has the part, so it would join again and again. In a rule file that is an error
+  when the rules are read, like a [layer that brings itself](#layers-that-come-with-another). A pick that does it is refused.
 - A part that names no layer is an error when the rules are read.
 
 ## A group a layer adds to
@@ -1276,7 +1277,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | `requires: { one_of: [] }`, a list of none | `Guild Pass requires one of an empty list.` |
 | Something in `requires` that is not `one_of`, in `{ }` | `unknown key 'any_of'; expected one of: one_of.` |
 | A layer that brings no layer, or a group | `Acolyte brings 'Insigt Proficiency', which is no layer.` |
-| A layer that brings itself, directly or through the layers it brings | `Knight brings 'Squire', which leads back to Knight.` |
+| A layer that brings itself, directly or through the layers it brings and their parts | `Knight brings 'Squire', which leads back to Knight.` |
 | A choice that offers no layer and no group | `Rogue offers 'Stelth Training' for Skills, which is no layer and no group.` |
 | `adds_to` a group that no choice offers, by name or through a chain of groups it is added to | `Priest 1 adds to 'Prayer Bok', which no choice offers.` |
 | `adds_to` a name that is no layer and no group | `Priest 1 adds 'First Prayr' to Prayer Book, which is no layer and no group.` |
