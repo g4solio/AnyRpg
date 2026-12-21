@@ -10,7 +10,8 @@ namespace MyRpg.Rules;
 /// <summary>
 /// A formula from a rule file, like "10 + DexterityMod" or "Level >= 2".
 /// It gives a number, a yes or a no, or what a text says in its place.
-/// Names are values of the sheet; floor, ceiling, min, max and the like are available, and in a description signed.
+/// Names are values of the sheet, and has(Name) asks whether the sheet has one;
+/// floor, ceiling, min, max and the like are available, and in a description signed.
 /// The word unlimited is an endless amount, larger than any number: the one way a formula gives one.
 /// It keeps the file and the line it is written at, to name them when something is wrong with it.
 /// </summary>
@@ -19,9 +20,12 @@ public class Formula
     // A number with its sign written, as a text: signed(3) is "+3", signed(-1) is "-1", signed(0) is "+0".
     private const string Signed = "signed";
 
-    // floor, ceiling, min, max and the like, and signed, in whatever case they are written.
+    // Whether the sheet has a value: has(FlySpeed) is true when some layer gives FlySpeed.
+    private const string Has = "has";
+
+    // floor, ceiling, min, max and the like, signed and has, in whatever case they are written.
     private static readonly HashSet<string> Functions =
-        new(BuiltInFunctionHelper.GetBuiltInFunctionNames().Append(Signed), StringComparer.OrdinalIgnoreCase);
+        new(BuiltInFunctionHelper.GetBuiltInFunctionNames().Append(Signed).Append(Has), StringComparer.OrdinalIgnoreCase);
 
     private readonly string _text;
     private readonly string _file;
@@ -50,8 +54,14 @@ public class Formula
         if (signed != null && !inText)
             throw new RuleFileException(file, line, $"'{text}' calls '{signed}', which writes a text: it goes only in a description.");
 
-        // Last, since only a function that exists has a count to check.
-        foreach (var call in calls)
+        // has looks for a name on the sheet and never works it out, so it takes one name: has(Speed + 1) is a mistake.
+        var has = calls.FirstOrDefault(call => IsHas(call) && call.Parameters is not [Identifier]);
+        if (has != null)
+            throw new RuleFileException(file, line,
+                $"'{text}' calls '{has.Identifier.Name}', which takes the name of one value and nothing else.");
+
+        // Last, since only a function that exists has a count to check. The library does not know has, checked above.
+        foreach (var call in calls.Where(call => !IsHas(call)))
             RefuseWrongCount(call);
     }
 
@@ -127,6 +137,12 @@ public class Formula
         // This runs after signed has written its number, and signed writes an endless one unlimited.
         expression.EvaluateFunction += (_, call) =>
             infinite |= call.Result is string written && written.EndsWith(Keywords.Unlimited);
+        // has asks the sheet about the name it is given, and never reads a value that is not there.
+        expression.EvaluateFunction += (name, call) =>
+        {
+            if (name.Equals(Has, StringComparison.OrdinalIgnoreCase))
+                call.Result = sheet.Has(((Identifier)call.Parameters[0]).Name);
+        };
 
         try
         {
@@ -157,6 +173,8 @@ public class Formula
 
         return expression;
     }
+
+    private static bool IsHas(Function call) => call.Identifier.Name.Equals(Has, StringComparison.OrdinalIgnoreCase);
 
     // Only a number below 0 takes a minus: -0 is written +0. An endless amount is written +unlimited, as the sheet writes it.
     private static void WriteSigned(string name, FunctionEventArgs call)

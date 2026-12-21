@@ -231,6 +231,28 @@ With StrengthMod 3 and Proficiency 2 the sheet shows `+5 to hit, 1d8+3 slashing 
 `signed` gives a text, not a number, so it goes only in a [description](#features):
 in a line of `sheet`, an `if`, a check or a pick it is refused when the rules are read.
 
+### Whether the sheet has a value
+
+`has(name)` is true when the sheet has the value of that name, and false when it has not.
+A hasted creature moves twice as fast, and flies twice as fast if it flies:
+
+```yaml
+name: Hasted
+sheet:
+  Speed: { times: 2 }
+  FlySpeed: { times: 2, if: has(FlySpeed) }
+```
+
+A creature without a `FlySpeed` gets no line for it. Without the `if`, the `times` line would give it a `FlySpeed` of 0.
+
+**Fine print**
+- Asking about a value that is not there is no mistake, where reading it would be.
+  A value is there when a layer of the character gives it: one that only lines whose `if` is false give is not.
+- When the value is there, the steps list it among the values the line reads.
+- `has` takes one name, as a formula reads it: `has(FlySpeed)`, or `has([Fly Speed])`. Anything else, like `has(Speed + 1)`, is refused when the rules are read.
+- A name that no layer of the rules gives is refused when the rules are read, as in any formula: `has(FlySped)`.
+- `has` goes in any formula: an amount, an `if`, a check, a `pick`, a description.
+
 ### An unlimited amount
 
 The word `unlimited` is an endless amount, larger than any number. A courier with a royal pass changes horses as often as they like:
@@ -1268,6 +1290,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A formula that calls a function that does not exist | `'flor(Level / 2)' calls 'flor', which is no function.` |
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
 | A formula outside a description that calls `signed` | `'signed(StrengthMod)' calls 'signed', which writes a text: it goes only in a description.` |
+| A formula that gives [`has`](#whether-the-sheet-has-a-value) anything but the name of one value | `'has(Speed + 1)' calls 'has', which takes the name of one value and nothing else.` |
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
 | A line whose amount or `up_to` reads the value it changes (see [Rules read each other](#rules-read-each-other)) | `'-floor(Speed / 2)' reads 'Speed', the value its line changes.` |
 | Two layers with one name | `two layers are named 'Monk 1'; the other is at base.yml, line 3.` |

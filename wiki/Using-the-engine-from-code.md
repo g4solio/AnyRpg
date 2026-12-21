@@ -413,6 +413,7 @@ The statements come first and the record last: C# wants them in that order.
 
 - A rule reads the sheet through the `SheetReader` it is given, and answers with the changes it wants.
   It never writes to the sheet. What it reads shows in the `Reads` of its steps.
+  `Has(value)` asks whether the sheet has a value, as [`has`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#whether-the-sheet-has-a-value) does in a formula.
 - A rule must give the same answer for the same sheet, and must not add a value to itself.
 - `ConstantRule(value, amount)` adds a fixed amount. It is how the numbers typed in reach the sheet.
 - A `Feature` takes a name, a description and its `Source`, the name of its layer: write it yourself.
