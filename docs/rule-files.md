@@ -634,14 +634,13 @@ is an ability score improvement: +2 to one ability is the same layer twice, +1 t
 
 **Fine print**
 - A layer that another layer brings is not refused, unless it is picked: see [Layers that come with another](#layers-that-come-with-another).
-  Nor is an answer that a [character file](#character-files) keeps, or that comes back with a layer taken off and added again.
+  Nor is an answer that a [character file](#character-files) keeps.
   Then every choice that holds the layer is open, and until the player answers again the sheet has the layer twice.
 - Answering the same choice again is fine: the new answer replaces the old one and lets go of what it held.
 - A layer that stacks can go to as many choices as ask for it, and be added as often as the player likes.
   How many are too many is a rule of the game: a check counts them (see [Flags and counts](#flags-and-counts)).
-- Answers are kept for a layer that is taken off. One can come back holding a layer the character got
-  another way in the meantime. Then every choice that holds the layer is open again,
-  and the player says which one changes, or takes off the layer that was added.
+- A layer taken off takes the answers to its choices with it, and those of the layers it picked:
+  added again, it asks its choices again. An answer that another layer of the character still asks stays.
 
 ### Each copy answers its own choices
 
@@ -1242,7 +1241,6 @@ Keep the file outside the rulebook folder, as [Files](#files) says. The reposito
   - a value no layer gives;
   - an answer to a choice no layer of the character asks;
   - a pick its choice can never take, whatever the layers of the rules add to its groups.
-- An answer kept for a layer that was taken off is not written.
 
 ## Mistakes
 

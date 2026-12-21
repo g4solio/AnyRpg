@@ -151,7 +151,8 @@ public class Character
 
     /// <summary>
     /// Takes off a layer the character got with <see cref="Add"/>: an armor put down, an effect that ended.
-    /// The answers to its choices are kept, and count again if the layer comes back.
+    /// The answers that no layer asks once it is off go with it, as a character file does not keep them either:
+    /// added again, the layer asks its choices again. An answer that another layer still asks stays.
     /// </summary>
     public void Remove(Layer layer)
     {
@@ -159,8 +160,14 @@ public class Character
         if (last < 0)
             throw new ArgumentException($"'{layer.Name}' was not added to the character, so it cannot be taken off.");
 
+        // Only what the layer takes away: an answer that no layer asked before stays as it was.
+        var asked = AsWritten.Select(KeyOf).ToList();
         _layers.RemoveAt(last);
         _sheet = null;
+
+        var stillAsked = AsWritten.Select(KeyOf).ToHashSet();
+        foreach (var gone in asked.Where(key => !stillAsked.Contains(key)))
+            _picks.Remove(gone);
     }
 
     /// <summary>
@@ -431,8 +438,9 @@ public class Character
         _picks.Where(answer => layer.Choices.Any(choice => (choice.Source, choice.Name) == (answer.Key.Source, answer.Key.Name)))
             .SelectMany(answer => answer.Value);
 
-    // Add and Choose stop a second copy of a layer that does not stack, but answers are kept for a layer
-    // taken off: one can come back holding a layer that was added, or picked for another choice, in the meantime.
+    // Add and Choose stop a second copy of a layer that does not stack, but a saved character can hold one.
+    // So can a layer picked again after its choice let it go: its own answers were kept, and one can come back
+    // holding a layer that was added, or picked for another choice, in the meantime.
     // And a layer the player adds can bring a layer that an answer holds.
     private bool AnswerFits(Choice choice)
     {
