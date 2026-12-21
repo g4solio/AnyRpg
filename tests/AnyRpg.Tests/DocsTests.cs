@@ -160,8 +160,9 @@ public class DocsTests
             return missing.Count == 0 ? null : $"the words of the page quote what the program no longer prints: {string.Join(", ", missing)}";
         }
 
+        // A line the program starts with spaces, like the second way of its Usage, is quoted without them.
         var words = Squeezed(string.Join("\n", printout.Words));
-        var unsaid = printed.Where(text => text.Length > 0 && !words.Contains(Squeezed(text))).ToList();
+        var unsaid = printed.Where(text => text.Length > 0 && !words.Contains(Squeezed(text.Trim()))).ToList();
         return unsaid.Count == 0 ? null : $"the words under the comment do not say what the program prints: {string.Join(", ", unsaid)}";
     }
 
@@ -315,6 +316,14 @@ public class DocsTests
                 // A path is named whole, so the page has the folder it was printed in, as Windows writes it.
                 Run = (folder, _) => Anyrpg(folder, Paths).Replace(folder.FullName, @"C:\Code\AnyRpg").Replace('/', '\\'),
             },
+            new("anyrpg check rules/couriers"),
+            new("anyrpg check rules/dnd5e characters/dnd5e"),
+            new("anyrpg check rules/dnd5e characters/dnd5e, with Hil Dwarf for Hill Dwarf in fighter.yml and Scimtar for Scimitar in monsters/goblin.yml",
+                (folder, _) => folder
+                    .Change(Fighter, "Subrace: Hill Dwarf", "Subrace: Hil Dwarf")
+                    .Change("characters/dnd5e/monsters/goblin.yml", "  - Scimitar\n", "  - Scimtar\n")),
+            new("anyrpg check rules/couriers courier.yml, with the lines Wits: { add: Charm } and Charm: { add: Wits } added to the sheet of Pack Mule",
+                (folder, _) => folder.Change("rules/couriers/gear.yml", "sheet:\n", "sheet:\n  Wits: { add: Charm }\n  Charm: { add: Wits }\n")),
         ],
 
         ["wiki/Change-a-rule.md"] =
@@ -712,11 +721,15 @@ public class DocsTests
         /// <summary>Puts back the file as the repository has it.</summary>
         public AnyRpgFolder Restore(string file) => Write(file, File.ReadAllText(Path.Combine(Repository, file)));
 
-        /// <summary>What anyrpg prints, run from this folder: its two paths start here, and its errors are printed too.</summary>
+        /// <summary>
+        /// What anyrpg prints, run from this folder: its paths start here, and its errors are printed too.
+        /// The paths are the first two words, or every word after check.
+        /// </summary>
         public string Anyrpg(string[] arguments)
         {
             var printed = new StringWriter();
-            Program.Run(arguments.Select((text, index) => index < 2 ? Full(text) : text).ToArray(), printed, printed);
+            var checking = arguments is ["check", ..];
+            Program.Run(arguments.Select((text, index) => (checking ? index > 0 : index < 2) ? Full(text) : text).ToArray(), printed, printed);
             return printed.ToString();
         }
 

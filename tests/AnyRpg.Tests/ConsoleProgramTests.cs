@@ -19,6 +19,12 @@ public class ConsoleProgramTests
           - Boots
         """;
 
+    private static readonly string[] Usage =
+    [
+        "Usage: anyrpg <rulebook folder> <character file> [value ...]",
+        "       anyrpg check <rulebook folder> [character file or folder ...]",
+    ];
+
     private DirectoryInfo _folder = null!;
     private string _rules = null!;
 
@@ -648,7 +654,7 @@ public class ConsoleProgramTests
         var run = Run(_rules);
 
         run.ExitCode.Should().Be(1);
-        run.Errors.Lines().Should().Equal("Usage: anyrpg <rulebook folder> <character file> [value ...]");
+        run.Errors.Lines().Should().Equal(Usage);
     }
 
     [TestCase("")]
@@ -659,7 +665,7 @@ public class ConsoleProgramTests
         var noCharacter = Run(_rules, empty);
 
         noRulebook.ExitCode.Should().Be(1);
-        noRulebook.Errors.Lines().Should().Equal("Usage: anyrpg <rulebook folder> <character file> [value ...]");
+        noRulebook.Errors.Lines().Should().Equal(Usage);
         noCharacter.Errors.Lines().Should().Equal(noRulebook.Errors.Lines());
     }
 
@@ -673,9 +679,161 @@ public class ConsoleProgramTests
         var twoFiles = Run(character, character);
 
         swapped.ExitCode.Should().Be(1);
-        swapped.Errors.Lines().Should().Equal("Usage: anyrpg <rulebook folder> <character file> [value ...]");
+        swapped.Errors.Lines().Should().Equal(Usage);
         twoFolders.Errors.Lines().Should().Equal(swapped.Errors.Lines(), "a folder is no character file");
         twoFiles.Errors.Lines().Should().Equal(swapped.Errors.Lines(), "a file is no rulebook folder");
+    }
+
+    [Test]
+    public void CheckSaysTheRulesAndTheCharactersHaveNoMistake()
+    {
+        var party = PartyWith(("odo.yml", Guard), ("stable/mule.yml", "base: Base"));
+
+        var run = Run("check", _rules, party);
+
+        run.ExitCode.Should().Be(0, "a check that fails and a choice still open are on the sheet, and are no mistakes");
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal("The rules and 2 character files have no mistake.");
+    }
+
+    [Test]
+    public void CheckOfTheRulesAloneNamesNoCharacter()
+    {
+        var run = Run("check", _rules);
+
+        run.ExitCode.Should().Be(0);
+        run.Output.Lines().Should().Equal("The rules have no mistake.");
+    }
+
+    [Test]
+    public void CheckTakesFilesAndFolders()
+    {
+        var party = PartyWith(("odo.yml", Guard), ("notes.txt", "Odo owes the smith two coins."));
+
+        var run = Run("check", _rules, CharacterFileWith("base: Base"), party);
+
+        run.Errors.Should().BeEmpty("only the .yml and .yaml files of a folder are character files");
+        run.Output.Lines().Should().Equal("The rules and 2 character files have no mistake.");
+    }
+
+    [Test]
+    public void CheckPrintsAMistakeOfTheRulesAndReadsNoCharacter()
+    {
+        File.WriteAllText(Path.Combine(_rules, "helmet.yml"), """
+            name: Helmet
+            sheet:
+              Armor: { ad: 1 }
+            """);
+
+        var run = Run("check", _rules, PartyWith(("odo.yml", "base: Bse")));
+
+        run.ExitCode.Should().Be(1);
+        run.Output.Should().BeEmpty();
+        run.Errors.Lines().Should().Equal(
+            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.");
+    }
+
+    [Test]
+    public void CheckPrintsTheMistakeOfEachCharacterFile()
+    {
+        File.WriteAllText(Path.Combine(_rules, "helmet.yml"), """
+            name: Helmet
+            sheet:
+              Armor: { add: Padding }
+            ---
+            name: Lining
+            sheet:
+              Padding: 1
+            """);
+        var party = PartyWith(
+            ("anna.yml", "base: Base\nlayers:\n  - Sheild\n"),
+            ("north/guard.yml", Guard),
+            ("south/guard.yml", "base: Base\nlayers:\n  - Shield\n  - Bots\n"),
+            ("stable/mule.yml", "base: Base\nlayers:\n  - Helmet\n"));
+
+        var run = Run("check", _rules, party);
+
+        run.ExitCode.Should().Be(1);
+        run.Output.Should().BeEmpty("the files with no mistake are not counted when another has one");
+        run.Errors.Lines().Should().Equal(
+            [
+                "anna.yml, line 3: 'Sheild' is no layer.",
+                "south/guard.yml, line 4: 'Bots' is no layer.",
+                "stable/mule.yml: Helmet (Armor: add Padding) reads 'Padding', which nothing defines.",
+            ],
+            "a file of a folder is named by its path from the folder, so the two guards are told apart");
+    }
+
+    // The mistake of a formula names its rule file, and a character file can have the same name.
+    [Test]
+    public void CheckNamesTheCharacterBeforeAMistakeOfARuleFileOfTheSameName()
+    {
+        File.WriteAllText(Path.Combine(_rules, "mule.yml"), """
+            name: Mule
+            sheet:
+              Load: 0
+              Share: 100 / Load
+            """);
+
+        var run = Run("check", _rules, PartyWith(("mule.yml", "base: Base\nlayers:\n  - Mule\n")));
+
+        run.ExitCode.Should().Be(1);
+        run.Errors.Lines().Should().Equal(
+            "mule.yml: mule.yml, line 4: '100 / Load' gives an infinite amount: an endless one is written unlimited.");
+    }
+
+    [Test]
+    public void CheckGoesOnAfterAFileItCannotOpen()
+    {
+        var party = PartyWith(("anna.yml", Guard), ("odo.yml", "base: Base\nlayers:\n  - Sheild\n"));
+
+        // Held open with nothing shared, the file cannot be read, on Windows and on Linux alike.
+        using var held = new FileStream(Path.Combine(party, "anna.yml"), FileMode.Open, FileAccess.Read, FileShare.None);
+        var run = Run("check", _rules, party);
+
+        run.ExitCode.Should().Be(1);
+        run.Errors.Lines().Should().HaveCount(2);
+        run.Errors.Lines()[0].Should().Contain("anna.yml", "the machine says which file it could not open");
+        run.Errors.Lines()[1].Should().Be("odo.yml, line 3: 'Sheild' is no layer.");
+    }
+
+    [Test]
+    public void CheckOfAPathThatIsNotThereIsAMistake()
+    {
+        var nobody = Path.Combine(_folder.FullName, "nobody.yml");
+
+        var missing = Run("check", _rules, nobody);
+        var device = Run("check", _rules, "NUL");
+
+        missing.ExitCode.Should().Be(1);
+        missing.Errors.Lines().Should().Equal($"There is no file or folder '{nobody}'.");
+        device.Errors.Lines().Should().Equal($"There is no file or folder '{Path.GetFullPath("NUL")}'.");
+    }
+
+    [Test]
+    public void CheckWithNoRulebookFolderPrintsHowToCallIt()
+    {
+        var nothing = Run("check");
+        var file = Run("check", CharacterFileWith(Guard));
+        var empty = Run("check", _rules, " ");
+
+        nothing.ExitCode.Should().Be(1);
+        nothing.Errors.Lines().Should().Equal(Usage);
+        file.Errors.Lines().Should().Equal(Usage, "a file is no rulebook folder");
+        empty.Errors.Lines().Should().Equal(Usage, "an empty path is no path");
+    }
+
+    [Test]
+    public void RulebooksAndCharactersOfTheRepositoryHaveNoMistake()
+    {
+        var folder = TestContext.CurrentContext.TestDirectory;
+
+        var dnd = Run("check", Path.Combine(folder, "rules", "dnd5e"), Path.Combine(folder, "characters", "dnd5e"));
+        var couriers = Run("check", Path.Combine(folder, "rules", "couriers"));
+
+        dnd.Errors.Should().BeEmpty();
+        dnd.ExitCode.Should().Be(0);
+        couriers.Output.Lines().Should().Equal("The rules have no mistake.");
     }
 
     [Test]
@@ -727,5 +885,20 @@ public class ConsoleProgramTests
         var file = Path.Combine(_folder.FullName, "character.yml");
         File.WriteAllText(file, yaml);
         return file;
+    }
+
+    // A folder of character files, each at its path from the folder.
+    private string PartyWith(params (string File, string Yaml)[] characters)
+    {
+        var party = _folder.CreateSubdirectory("party").FullName;
+
+        foreach (var (file, yaml) in characters)
+        {
+            var path = Path.Combine(party, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, yaml);
+        }
+
+        return party;
     }
 }
