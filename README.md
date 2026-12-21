@@ -154,3 +154,5 @@ The [wiki home](https://github.com/g4solio/MyRpg/wiki) leads to every page.
 From the repository folder, `dotnet test` builds everything and runs every test.
 
 MyRpg began as a fork of [MyDnD](https://github.com/enrico9034/MyDnD).
+
+MyRpg is under the [MIT licence](LICENSE).
