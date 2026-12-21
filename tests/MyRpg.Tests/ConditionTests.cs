@@ -165,7 +165,7 @@ public class ConditionTests
         dwarf.Sheet["PassiveInvestigation"].Should().Be(10 + change);
     }
 
-    // A monster has no exhaustion, so poison alone takes the 5 from its passive Perception.
+    // Poison takes the 5 from the passive Perception of a monster too, and exhaustion with it takes them once, as on a character.
     // The goblin: Wisdom 8 (-1) and no Perception, passive Perception 9.
     [Test]
     public void PoisonLowersThePassivePerceptionOfAMonster()
@@ -177,6 +177,10 @@ public class ConditionTests
 
         goblin.Sheet["PassivePerception"].Should().Be(4);
         goblin.FailedChecks().Should().BeEmpty();
+
+        goblin.Set("ExhaustionLevel", 1);
+
+        goblin.Sheet["PassivePerception"].Should().Be(4);
     }
 
     // Creature gives a monster passive Investigation and Insight too, so poison lowers all three, as on a character.
@@ -242,6 +246,29 @@ public class ConditionTests
         dwarf.Sheet.Features.Where(feature => feature.Source.StartsWith("Exhaustion")).Select(feature => feature.Name)
             .Should().Equal(features);
         dwarf.Sheet["Speed"].Should().Be(speed);
+    }
+
+    // A monster has the levels of exhaustion typed in too, as a character has: Monster brings Exhaustion, as Base does.
+    // The adult red dragon: speed 40, 256 hit points and passive Perception 23.
+    [TestCase(0, new string[0], 40, 256, 23)]
+    [TestCase(2, new[] { "Disadvantage on Checks", "Speed Halved" }, 20, 256, 18)]
+    [TestCase(3, new[] { "Disadvantage on Checks", "Speed Halved", "Disadvantage on Attacks and Saves" }, 20, 256, 18)]
+    [TestCase(4, new[] { "Disadvantage on Checks", "Speed Halved", "Disadvantage on Attacks and Saves",
+                         "Hit Point Maximum Halved" }, 20, 128, 18)]
+    [TestCase(5, new[] { "Disadvantage on Checks", "Speed Halved", "Disadvantage on Attacks and Saves",
+                         "Hit Point Maximum Halved", "Speed 0" }, 0, 128, 18)]
+    public void MonsterFollowsTheLevelOfExhaustionTypedIn(int level, string[] features, int speed, int hitPoints, int passivePerception)
+    {
+        var dragon = new Character(_rules.Layer("Monster")).With(_rules, "Adult Red Dragon");
+
+        dragon.Set("ExhaustionLevel", level);
+
+        dragon.Sheet.Features.Where(feature => feature.Source.StartsWith("Exhaustion")).Select(feature => feature.Name)
+            .Should().Equal(features);
+        dragon.Sheet["Speed"].Should().Be(speed);
+        dragon.Sheet["HP"].Should().Be(hitPoints);
+        dragon.Sheet["PassivePerception"].Should().Be(passivePerception);
+        dragon.FailedChecks().Should().BeEmpty();
     }
 
     [Test]

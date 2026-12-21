@@ -25,9 +25,13 @@ brings:
   - Heavy Armor Proficiency
   - Shield Proficiency
   - Experience Points
+  - Exhaustion
 sheet:
   # Every monster adds 1. Its forms, like the wolf of a werewolf, add nothing.
   Monsters: 0
+
+  # Typed in while the monster is exhausted, from 1 to 6: see Exhaustion, in conditions.yml.
+  ExhaustionLevel: 0
 
   # The challenge rating: 0.125 is 1/8, 0.25 is 1/4 and 0.5 is 1/2.
   CR: 0

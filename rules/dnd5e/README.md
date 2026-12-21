@@ -192,7 +192,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   The classes and the races bring them.
 - `monsters/monster.yml`: `Monster`, the base layer of a monster, in place of `Base`. It has the abilities, the saves, the skills and the armor class of a character,
   with a proficiency bonus that follows the challenge rating and hit points that follow the hit dice, and it is proficient with every weapon and armor, and the shield.
-  It does not bring `Equipment`: a stat block lists all its weapons at once, so no check holds its hands to two, and it has no coins.
+  It brings `Exhaustion`, as `Base` does. It does not bring `Equipment`: a stat block lists all its weapons at once, so no check holds its hands to two, and it has no coins.
   Also the six sizes, `Tiny` to `Gargantuan`, which give the die of the hit dice and move `SizeCategory`, and `Experience Points`, whose levels follow the challenge rating.
 - `monsters/`: 28 monsters, one file each: the goblin, the kobold, the orc, the skeleton, the zombie, the shadow, the swarm of rats, the ogre,
   the owlbear, the gelatinous cube, the mimic, the werewolf, the troll, the medusa, the hydra, the vampire, the adult and the ancient red dragon,
@@ -332,6 +332,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 | `Vampire in Bat Form` | `Vampire` | speed 5 and fly 30; no multiattack and no unarmed strike |
 | `Vampire in Mist Form` | `Vampire` | speed 0 and fly 20; no action, not even a legendary one |
 
+- Type in `ExhaustionLevel` while the monster is exhausted, as for a character.
 - For the hydra, type in `HeadsGrown`: the heads it grew, less those it lost. One lost and two grown back is 1.
   With no head left, the sheet lists `The hydra dies with its last head (Hydra)` with the failed checks.
 
@@ -362,7 +363,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Enlarged` adds 1 and `Reduced` takes 1, never past Gargantuan or below Tiny.
 - `CarryingCapacity` and `PushDragLift`, in pounds: 15 and 30 times the Strength, twice that for each size past Medium, and half that for a Tiny creature.
 - `XP`, the experience points the player types in, and `XPForLevel`, what the level of the character needs.
-  `ExhaustionLevel`, typed in too: 0 for a character who is not exhausted, up to 6.
+  `ExhaustionLevel`, typed in too: 0 for a character or a monster that is not exhausted, up to 6.
   `AidSlotLevel`, typed in with `Aided`: the level of the slot aid was cast with, 2 when nothing is typed in, up to 9.
 - `HitPointRolls`, typed in with `Rolled Hit Points`: the sum of the hit dice rolled for every level after the first.
   `FixedHitPoints` and `HighestRolls`: what those levels give at the fixed value of their dice, and at their highest roll. Only a character with the table rule has these values.
@@ -536,7 +537,6 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   A character with two classes or more needs the scores of each, as the rules say: a barbarian with Strength 12 who takes another class fails `Barbarian with another class needs Strength 13 (Barbarian 1)`.
   The sheet checks the scores as they are, where the rules ask for them only when the class is taken: a score lowered later, by the touch of a shadow, feeblemind or the Idiot of the deck of many things, fails the check too.
 - A paladin 1 who is a ranger 1, a wizard 1 and a cleric 1 casts at level 2, where the rules give 3: `Half Caster` comes only with `Paladin 2` or `Ranger 2`.
-- A monster follows a typed `ExhaustionLevel` only with the layer `Exhaustion` added: `Monster` does not bring it, as `Base` does.
 - What happens to a monster in a fight: the hit points it has left, a recharge, the uses of a day, the legendary actions it has spent.
   The sheet has its full hit points. The bite of the swarm of rats says at how many hit points it starts to bite for less, and the hydra's heads are typed in.
 - A weapon of a monster that does more than the one of the weapon table: the arrows of the medusa's longbow poison.
