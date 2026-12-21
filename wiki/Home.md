@@ -38,7 +38,7 @@ A rulebook is a folder of rule files: the rules of one game. Two come with MyRpg
   Then [[Your first rule file|Your-first-rule-file]] writes a tiny game, and [[Writing a class|Writing-a-class]] gives it levels.
   Neither needs C#. Keep the [rule file reference](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md) at hand:
   it says what every keyword does.
-- **You write C#**: [[Using the engine from code|Using-the-engine-from-code]] loads a rulebook, keeps a character and reads its sheet.
+- **You write C#**: [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md) loads a rulebook, keeps a character and reads its sheet.
 
 A word you do not know is in the [[Glossary]].
 A page you want to fix is in the [`wiki` folder](https://github.com/g4solio/MyRpg/tree/main/wiki) of the repository: change it there, by pull request. The wiki is published from it, and cannot be edited here.

@@ -123,7 +123,7 @@ Each line under a value is a step: the layer, the operation, the amount, and the
 `add 18` is `10 + Grit * 2` worked out with Grit 4.
 A picked layer is named with the layer that asked for it: `Base: Hill Folk`.
 In C#, `Sheet.Explain` gives the same steps, each with its `Source`, `Operation`, `Amount` and `Reads`:
-see [[Using the engine from code|Using-the-engine-from-code]].
+see [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md).
 
 The order of the stack changes a number in one case: two adds with a cap on one value, as each raises what the one before it left.
 To see it, make a file `charms.yml` in `rules/couriers`, with a lucky charm and a saint's medal:

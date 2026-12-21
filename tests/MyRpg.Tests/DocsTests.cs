@@ -432,7 +432,7 @@ public class DocsTests
         ],
 
         // The C# examples run as the page runs them: as the Program.cs of a console program next to the MyRpg folder.
-        ["wiki/Using-the-engine-from-code.md"] =
+        ["docs/using-the-engine-from-code.md"] =
         [
             new("dotnet run, in MySheet, with the Program.cs above")
             {
@@ -540,7 +540,7 @@ public class DocsTests
         ],
     };
 
-    private const string UsingTheEngine = "wiki/Using-the-engine-from-code.md";
+    private const string UsingTheEngine = "docs/using-the-engine-from-code.md";
 
     /// <summary>
     /// The C# examples of Using the engine from code with no printout, by the words their block follows,

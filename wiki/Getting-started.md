@@ -248,4 +248,4 @@ To start one of your own, copy `fighter.yml`, change the copy, and give its path
 
 - **You play or run a game**: show a house rule or a homebrew item on the sheet, in [[Change a rule|Change-a-rule]].
 - **You write the rules of a game**: write a tiny game from nothing, in [[Your first rule file|Your-first-rule-file]].
-- **You write C#**: use the engine from a program, in [[Using the engine from code|Using-the-engine-from-code]].
+- **You write C#**: use the engine from a program, in [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md).

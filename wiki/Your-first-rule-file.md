@@ -348,4 +348,4 @@ The repository holds the same three rule files, in [rules/couriers](https://gith
   - [`about`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#facts-about-a-layer): facts about a layer.
   - [`stacks`](https://github.com/g4solio/MyRpg/blob/main/docs/rule-files.md#having-the-same-layer-more-than-once):
     a layer a character can have more than once.
-- To load the rules and read a sheet from C#: [[Using the engine from code|Using-the-engine-from-code]].
+- To load the rules and read a sheet from C#: [Using the engine from code](https://github.com/g4solio/MyRpg/blob/main/docs/using-the-engine-from-code.md).
