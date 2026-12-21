@@ -190,11 +190,11 @@ internal class RuleFile : YamlFile
     {
         var counted = new HashSet<string>();
 
-        var twice = Items(counts).FirstOrDefault(value => !counted.Add(ValueName(value)));
+        var twice = Items(counts).FirstOrDefault(value => !counted.Add(Text(value)));
         if (twice != null)
             throw Problem(twice, $"{name} counts '{Text(twice)}' twice.");
 
-        return Names(counts);
+        return Items(counts).Select(ValueName).ToList();
     }
 
     // Every level becomes a layer of its own, which adds 1 to each value the file says its levels count in.
