@@ -123,7 +123,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `Aided` adds 5 to `HP` for each slot level from the 2nd, `Hasted` doubles `Speed` and adds 2 to `AC` (a potion of speed brings it too), and `Slowed` halves `Speed`, rounded down,
   takes 2 from `AC` and `DexteritySave`, and lowers `Attacks` to 1. `Enlarged` adds 1 to `SizeCategory`, and `Reduced` takes 1.
   Each of the two brings `Size Change`, and the two at once fail `One size change at a time (Size Change)`.
-  `Under Barkskin` raises `AC` to 16, `Under Darkvision` raises `Darkvision` to 60, `Under Spider Climb` raises `ClimbSpeed` to `Speed`, and `Under True Seeing` raises `Truesight` to 120.
+  `Under Barkskin` raises `AC` to 16, `Under Darkvision` raises `Darkvision` to 60, `Under Spider Climb` raises `ClimbSpeed` to `Speed` and `SpiderClimbing` to 1, and `Under True Seeing` raises `Truesight` to 120.
   `Under Pass without Trace` adds 10 to `Stealth`, `Under Warding Bond` adds 1 to `AC` and every save, and `Under Feeblemind` puts `Intelligence` and `Charisma` at 1.
 - `fighting-styles.yml`: the six fighting styles, as layers a choice can offer. They share the group `Fighting Style`.
 - `races/dwarf.yml`: the Dwarf and its subrace, the Hill Dwarf. A race is a layer like any other: it brings its languages,
@@ -376,6 +376,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   `WearingMetal` is 1 while an armor of metal is worn, and `WearingMithral` while the armor worn is mithral: a medium or heavy armor that slows or hinders Stealth reads it, and starts it at 0.
 - `Covers` counts the covers the character is behind, and `Paces` the travel paces it travels at. Only a character with a cover or a pace has them.
   `SizeChanges` counts `Enlarged` and `Reduced`, and only a creature under one of them has it.
+  `SpiderClimbing` is 1 under `Under Spider Climb`, and only a creature under it has it: the parts of `Monster` read it.
 - `Raging` is 1 while a barbarian rages: the layer `Raging` raises it, and what holds only in a rage, like Relentless Rage, reads it.
   `BardIsFirstClass`, `RangerIsFirstClass` and `RogueIsFirstClass` are 1 when that class is the first class: its first level reads them to ask only a class taken later for one skill, and the Bard for a musical instrument too.
   These start at 0 with the first level of their class.
@@ -453,6 +454,7 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
   of experience points, which `Experience Points` follows, and `ChallengeXP`, what it is worth. `HitDice`, how many it has, and `HitDie`, the sides of one, which its size gives.
   `Monsters` counts the monsters. `ClimbSpeed`, `FlySpeed`, `SwimSpeed`, `Blindsight`, `Darkvision` and `Truesight` are on a monster that has them, and on no other monster.
   The parts of `Monster` change its `ClimbSpeed`, `FlySpeed` and `SwimSpeed` as haste, slow, exhaustion and the conditions that hold it in place change its `Speed`.
+  Haste, slow and exhaustion leave its `ClimbSpeed` alone while `SpiderClimbing` is 1: spider climb raises it to the `Speed` they have changed already.
   Every character has a `ClimbSpeed` and a `Darkvision` too. `Under Spider Climb`, `Under Darkvision` and `Under True Seeing` give theirs to any creature.
   A monster that casts has `SpellSaveDC`, and `SpellAttack` when it makes spell attacks.
   The spellcaster level of the lich, the mage and the mummy lord is its `CasterLevel` and its `Level`.
@@ -491,8 +493,9 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - Size: `SizeCategory` counts for heavy weapons and for the mounts that carry only a Small rider, through `Small`, and for what a character carries.
   Nothing else reads it: a mount of Large size does not check that its rider is smaller, so an enlarged character still rides a horse on the sheet.
   The size a race says with `about`, and the space a monster's size says, stay as they are under `Enlarged` and `Reduced`.
-- A monster under spider climb, and under haste, slow or exhaustion: spider climb raises its `ClimbSpeed` to the `Speed` these have changed, and they change it once more.
-  A hasted goblin under spider climb climbs 120 feet, where the rules give 60.
+- A monster that climbs by itself, under spider climb: haste, slow and exhaustion leave its own climbing speed alone, where the rules change it before the spell raises it to the `Speed`.
+  So slowed or exhausted it keeps its own climbing speed, where the rules halve it: a slowed adult red dragon under spider climb climbs 40 feet, where the rules give 20.
+  A way for a raise to come after `times` would mend it, without `SpiderClimbing`.
 - What happens in play: the hit points a character has left, temporary hit points, death saves, the hit dice spent and the uses of a feature spent.
   The player keeps count.
 - How long a rage lasts, and what ends it: the player takes `Raging` off. A barbarian who falls unconscious, with `Unconscious`, lists
