@@ -122,7 +122,9 @@ Each rule reads the sheet of the pass before, so it can read any value, wherever
 
 - The first pass reads every value as 0, so a formula can divide by 0 there, or fail in another way.
   That is no mistake: a rule is judged on the finished sheet only.
-- A value must not be added to itself, directly or through other values, like `Stamina: { add: Stamina }`: the sheet would never stop changing.
+- A value must not be added to itself. A line whose amount or cap reads the value it changes, like `Stamina: { add: Stamina }`,
+  is refused when the rules are read. Its `if` may read the value.
+  A loop through other values is not caught: with `Wits: { add: Charm }` and `Charm: { add: Wits }` the sheet would never stop changing.
 - In each pass a change reaches one more value along a chain: Grit is 4 after the first pass, and Stamina reads that 4 in the second.
   So a chain settles in as many passes as it has values. The engine gives up on a sheet still changing
   after one pass more than it has values, at least 20 passes and at most 1000, and names the values still changing.
@@ -1267,6 +1269,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A formula that gives a function the wrong count of numbers | `'max(Level)' cannot be worked out: Max() takes exactly 2 arguments` |
 | A formula outside a description that calls `signed` | `'signed(StrengthMod)' calls 'signed', which writes a text: it goes only in a description.` |
 | A formula that reads a value no layer of the rules gives | `'10 + Dexterty' reads 'Dexterty', which no layer defines.` |
+| A line whose amount or `up_to` reads the value it changes (see [Rules read each other](#rules-read-each-other)) | `'-floor(Speed / 2)' reads 'Speed', the value its line changes.` |
 | Two layers with one name | `two layers are named 'Monk 1'; the other is at base.yml, line 3.` |
 | A layer named like a part of another | `two layers are named 'Oath with Knight'; the other is at oath.yml, line 1.` |
 | A layer named `Player` | `'Player' is the name of what the player types in, so no layer can have it.` |
@@ -1324,7 +1327,7 @@ When a sheet is worked out:
 | A value comes out as no number: two lines add `unlimited` and `-unlimited` to it | `'HorseChanges' comes out as no number: its steps add an endless amount and take one away.` |
 | A rule gives a cap that is not a number | `Cracked Charm (Grit: add 1 up_to Sqrt(-1)) gives 'Grit' a cap that is not a number.` |
 | Two lines round one value apart, one `up` and one `down` | `Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way.` |
-| The sheet does not stop changing (see [Rules read each other](#rules-read-each-other)) | `The sheet did not settle after 20 passes. Still changing: Stamina. A rule probably adds back a value it reads.` |
+| The sheet does not stop changing (see [Rules read each other](#rules-read-each-other)) | `The sheet did not settle after 20 passes. Still changing: Wits, Charm. A rule probably adds back a value it reads.` |
 | A formula that can be read but not worked out, like one that puts a text where a number belongs | `base.yml, line 12: 'Level + 'one'' cannot be worked out: The input string 'one' was not in a correct format.` |
 
 The last one names the file and the line of the formula, and ends with what the formula library says.

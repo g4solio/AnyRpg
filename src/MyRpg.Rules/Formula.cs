@@ -86,6 +86,13 @@ public class Formula
             throw new RuleFileException(_file, _line, $"'{_text}' reads '{unknown}', which no layer defines.");
     }
 
+    /// <summary>Refuses the formula if it reads the value its line changes. Every branch is looked at.</summary>
+    internal void RefuseReads(string value)
+    {
+        if (Parse(_text).GetParameterNames().Contains(value))
+            throw new RuleFileException(_file, _line, $"'{_text}' reads '{value}', the value its line changes.");
+    }
+
     // Only the formula library knows how many numbers a function takes, so it is asked:
     // it works the call out with 1 in every place, where nothing but the count can be wrong.
     private void RefuseWrongCount(Function call)

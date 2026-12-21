@@ -200,24 +200,27 @@ public class SheetEngineTests
         character.Sheet.Values.Should().Equal("Strength", "Dexterity", "AC", "Ki");
     }
 
+    // A line that reads its own value is refused when the rules are read: the loop goes through another value.
     [Test]
     public void RuleThatAddsBackWhatItReadsNeverSettles()
     {
         var rules = Rulebook.Parse("""
             name: Base
             sheet:
+              Strength: 0
               Constitution: 0
             ---
             name: Greedy
             sheet:
-              Constitution: { add: Constitution + 2 }
+              Strength: { add: Constitution + 2 }
+              Constitution: { add: Strength + 2 }
             """);
         var character = new Character(rules.Layer("Base"));
         character.Add(rules.Layer("Greedy"));
 
         character.Invoking(c => c.Sheet)
             .Should().Throw<SheetDidNotSettleException>()
-            .Which.StillChanging.Should().Equal("Constitution");
+            .Which.StillChanging.Should().Equal("Strength", "Constitution");
     }
 
     [Test]

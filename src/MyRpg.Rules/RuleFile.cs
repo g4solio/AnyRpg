@@ -437,7 +437,7 @@ internal class RuleFile : YamlFile
         if (node is YamlScalarNode)
         {
             _started.Add(value);
-            return new FormulaRule(value, Operation.Add, Formula(node));
+            return new FormulaRule(value, Operation.Add, Amount(node, value));
         }
 
         var options = Mapping(node, Keywords.Line);
@@ -464,11 +464,25 @@ internal class RuleFile : YamlFile
         if (round != null && operation != Operation.Times)
             throw Problem(round, $"'{Keywords.Round}' goes only with '{Keywords.Times}'.");
 
-        return new FormulaRule(value, operation, Formula(amount), condition)
+        return new FormulaRule(value, operation, Amount(amount, value), condition)
         {
-            UpTo = cap == null ? null : Formula(cap),
+            UpTo = cap == null ? null : Amount(cap, value),
             Round = round == null ? null : Rounding(round),
         };
+    }
+
+    // A line reads the sheet of the pass before, so an amount or a cap that reads the value of its own line
+    // reads back its own change: Speed: { add: -floor(Speed / 2) } stops at 20 where 15 is meant,
+    // and Stamina: { add: Stamina } never stops. Its if may read the value: Guard: { at_least: 6, if: Guard > 0 }.
+    // ponytail: only a line that reads its own value directly is refused. One that reads it through other values,
+    // like Speed: { add: -Half } with Half: floor(Speed / 2), can still stop at a wrong number.
+    // Follow what the values read if a rulebook ever writes such a loop.
+    private Formula Amount(YamlNode node, string value)
+    {
+        var formula = Formula(node);
+        formula.RefuseReads(value);
+
+        return formula;
     }
 
     private Rounding Rounding(YamlNode node) =>

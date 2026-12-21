@@ -387,10 +387,10 @@ public class DocsTests
 
         ["wiki/How-a-sheet-is-worked-out.md"] =
         [
-            new("myrpg rules/couriers courier.yml, with the line Stamina: { add: Stamina } added to the sheet of Pack Mule",
+            new("myrpg rules/couriers courier.yml, with the lines Wits: { add: Charm } and Charm: { add: Wits } added to the sheet of Pack Mule",
                 (folder, page) => folder
                     .Write("courier.yml", page.Yaml(after: "That is all the courier keeps"))
-                    .Change("rules/couriers/gear.yml", "sheet:\n", "sheet:\n  Stamina: { add: Stamina }\n")),
+                    .Change("rules/couriers/gear.yml", "sheet:\n", "sheet:\n  Wits: { add: Charm }\n  Charm: { add: Wits }\n")),
             new("myrpg rules/couriers courier.yml Stamina Load Pace",
                 (folder, _) => folder.Restore("rules/couriers/gear.yml")),
             new("myrpg rules/couriers courier.yml, with Grit 5 in place of 3",
