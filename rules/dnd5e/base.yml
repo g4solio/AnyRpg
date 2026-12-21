@@ -22,6 +22,14 @@ sheet:
   IntelligenceMaximum: 20
   WisdomMaximum: 20
   CharismaMaximum: 20
+  # The highest an ability score improvement raises each score to, where the maximum is the highest the score can be.
+  # A manual, a tome and Primal Champion raise both. A belt of giant strength and the Star of the deck raise only the maximum.
+  StrengthImprovementMaximum: 20
+  DexterityImprovementMaximum: 20
+  ConstitutionImprovementMaximum: 20
+  IntelligenceImprovementMaximum: 20
+  WisdomImprovementMaximum: 20
+  CharismaImprovementMaximum: 20
 
   # Entered by the player: the experience points the character has earned.
   XP: 0

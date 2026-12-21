@@ -204,12 +204,15 @@ levels:
     requires: Barbarian 19
     sheet:
       RageUses: { at_least: unlimited }
-      # The cap puts the 4 after the improvements of the levels before, which stop at 20: an add without a cap comes before them all.
+      # The cap puts the 4 after the improvements of the levels before, and after an ioun stone got earlier: an add without a cap comes before them all.
       Strength: { add: 4, up_to: StrengthMaximum }
       Constitution: { add: 4, up_to: ConstitutionMaximum }
       # 4 more than the maximum would be without it: a manual read after level 20 adds its 2 on top.
       StrengthMaximum: { add: 4 }
       ConstitutionMaximum: { add: 4 }
+      # So does the highest an improvement takes them to.
+      StrengthImprovementMaximum: { add: 4 }
+      ConstitutionImprovementMaximum: { add: 4 }
     features:
       Primal Champion: Your Strength and Constitution increase by 4, and the highest each can go increases by 4 too.
 ---
