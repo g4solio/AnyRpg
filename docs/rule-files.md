@@ -1578,3 +1578,24 @@ The other 30 character files have the same sheet as before.
 - A text is compared as the sheet prints it: one that only ends its lines another way has not changed.
 - When the paths after the two rulebook folders hold no character file: `There is no character file to compare.`
 - `diff` is read as the word, never as a folder: a rulebook folder named `diff` is written `./diff`.
+
+### Mistakes as you type
+
+The folder [schemas](../schemas) holds a JSON Schema for rule files and one for character files:
+a description of the shape of a file, which the YAML support of an editor reads. The files themselves stay YAML.
+With a schema, the editor marks a key that is no keyword as it is typed, completes the keywords,
+and says what a keyword does when the mouse is over it.
+
+[Zed](https://zed.dev) reads [.zed/settings.json](../.zed/settings.json) when it opens the repository folder, and needs nothing more:
+the files under `rules` follow the first schema, and those under `characters` the second.
+Another editor takes the same two files, wherever it is told which schema a YAML file follows.
+
+**Fine print**
+- A schema says the shape of a file: which keywords go where, and what follows each.
+  A name that is no layer, a formula that reads a value nothing gives and a pick its choice does not offer
+  are found by [`check`](#checking-a-rulebook).
+- A value of several words, like `Sleight of Hand`, is marked, though the engine reads it: no formula can read such a value.
+- `true`, `false` and a number under `values` are written without quotes: in quotes the engine reads them, and the schema marks them as texts.
+- A rulebook or a character kept in another folder is not covered: add its folder next to the two in `.zed/settings.json`.
+- Nothing is marked in a copy of the repository kept under a folder whose name starts with a dot, like `.claude/worktrees`:
+  the YAML support of the editor does not look into such folders.

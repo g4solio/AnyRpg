@@ -1,0 +1,17 @@
+// Zed reads this file for the folder it opens. It tells Zed's YAML support which schema each YAML file follows,
+// so a key that is no keyword is marked as it is typed, and a keyword says what it does when the mouse is over it.
+// The schemas say the shape of a file only: a name that is no layer and a wrong formula are found by anyrpg check.
+{
+  "lsp": {
+    "yaml-language-server": {
+      "settings": {
+        "yaml": {
+          "schemas": {
+            "./schemas/rule-file.schema.json": ["rules/**/*.yml", "rules/**/*.yaml"],
+            "./schemas/character-file.schema.json": ["characters/**/*.yml", "characters/**/*.yaml"]
+          }
+        }
+      }
+    }
+  }
+}
