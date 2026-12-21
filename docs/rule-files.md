@@ -1477,7 +1477,46 @@ It has messages of its own. A path is named whole, as the machine writes it:
 <!-- printed by: anyrpg; anyrpg courier.yml rules/couriers; anyrpg rules/couriers courier.yml Nope; anyrpg rules/courier courier.yml; anyrpg rules/couriers curier.yml; all from C:\Code\AnyRpg -->
 | The problem | What it prints |
 |---|---|
-| A rulebook folder or a character file left out, or given in the other's place | `Usage: anyrpg <rulebook folder> <character file> [value ...]` |
+| A rulebook folder or a character file left out, or given in the other's place | `Usage: anyrpg <rulebook folder> <character file> [value ...]`, and under it `anyrpg check <rulebook folder> [character file or folder ...]` |
 | A value named after the file that the sheet does not have | `The sheet has no value named 'Nope'.` |
 | A rulebook folder that cannot be opened | `Could not find a part of the path 'C:\Code\AnyRpg\rules\courier'.` |
 | A character file that is not there, or a name Windows keeps for a device, like `CON` | `There is no file 'C:\Code\AnyRpg\curier.yml'.` |
+
+### Checking a rulebook
+
+`anyrpg check` prints no sheet. It reads a rulebook and says whether it has a mistake:
+
+<!-- printed by: anyrpg check rules/couriers -->
+```
+The rules have no mistake.
+```
+
+After the rulebook folder go the characters to read with it: files, or folders.
+A folder stands for every `.yml` and `.yaml` file in it and in its subfolders, so this reads Borin and every monster.
+Each is read as if its sheet were printed, so a mistake that shows only when a sheet is worked out is found too:
+
+<!-- printed by: anyrpg check rules/dnd5e characters/dnd5e -->
+```
+The rules and 29 character files have no mistake.
+```
+
+With a mistake, it prints the message and ends with exit code 1, so a script can tell.
+A mistake in the rules is printed alone: no character can be read without the rules.
+When the rules have none, each character file says its first mistake, so two files with a typo take one run:
+
+<!-- printed by: anyrpg check rules/dnd5e characters/dnd5e, with Hil Dwarf for Hill Dwarf in fighter.yml and Scimtar for Scimitar in monsters/goblin.yml -->
+```
+fighter.yml, line 35: 'Hil Dwarf' is no layer.
+goblin.yml, line 10: 'Scimtar' is no layer.
+```
+
+<!-- printed by: anyrpg check rules/couriers courier.yml, with the lines Wits: { add: Charm } and Charm: { add: Wits } added to the sheet of Pack Mule -->
+A mistake found when a sheet is worked out names no character, so the file goes before it. With the loop of
+[Rules read each other](#rules-read-each-other) in the Pack Mule:
+`courier.yml: The sheet did not settle after 20 passes. Still changing: Wits, Charm. A rule probably adds back a value it reads.`
+
+**Fine print**
+- A check that fails and a choice still to make are on the sheet, and are no mistakes: `check` does not print them.
+- The files of a folder are read in the order of their paths, so the mistakes come in the same order on every machine.
+- A path after the rulebook folder that is no file and no folder gets `There is no file or folder`, with the path whole.
+- `check` is read as the word, never as a folder: a rulebook folder named `check` is written `./check`.
