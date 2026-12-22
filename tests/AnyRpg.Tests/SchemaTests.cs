@@ -34,7 +34,7 @@ public class SchemaTests
     [TestCase("name: Manual\nsheet:\n  Strength: { add: 2, up_to: 20 }\n  Speed: { times: 0.5, round: down }\n  Grit: { at_least: 1 }\n  Load: { at_most: 9, if: Grit > 0 }")]
     [TestCase("name: Squire\nchoose:\n  Training:\n    - pick: 2\n      from: Calling\n    - pick: Level\n      from: [Knight, Page]")]
     [TestCase("name: Priest\nadds_to:\n  Prayer Book: []\nbrings: Robe\ngroups: Calling")]
-    [TestCase("name: Monk\ncounts: [Level, MonkLevel]\nlevels:\n  1:\n    sheet:\n      Ki: 0\n  2:\n  03:\n    with: 1")]
+    [TestCase("name: Monk\ncounts: [Level, MonkLevel]\nlevels:\n  1:\n    sheet:\n      Ki: 0\n  +2:\n  03:\n    with: 1")]
     [TestCase("name: Rank\nfollows: Renown\nlevels:\n  5:\n    sheet:\n      Pay: 2\n    features:\n      Salute: They salute you.")]
     [TestCase("name: 1984\nabout:\n  Pages: 328\n  Banned: true")]
     public void RuleFileThatTheEngineReadsFitsTheSchema(string yaml)
@@ -150,6 +150,8 @@ public class SchemaTests
         YamlMappingNode lines => new JsonObject(lines.Children.Select(line =>
             KeyValuePair.Create(((YamlScalarNode)line.Key).Value!, Json(line.Value)))),
         YamlSequenceNode items => new JsonArray([.. items.Children.Select(Json)]),
+        // A tag like !!str says what a text is, whatever it looks like. No file has one, and one stops the test.
+        YamlScalarNode { Tag.IsEmpty: false } tagged => throw new NotSupportedException($"The test reads no tag of YAML: {tagged.Tag}."),
         YamlScalarNode { Style: ScalarStyle.Plain, Value: var text } => Plain(text!),
         YamlScalarNode text => JsonValue.Create(text.Value),
         _ => throw new NotSupportedException($"The test reads no {node.NodeType} of YAML."),

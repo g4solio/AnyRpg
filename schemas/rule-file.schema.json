@@ -35,7 +35,7 @@
       "type": "object",
       "markdownDescription": "**levels**: the layer is written level by level, like a class. Every level becomes a layer of its own: `Monk 2`. Next to it go only `name`, `counts` and `follows`.",
       "propertyNames": {
-        "pattern": "^0*[1-9][0-9]*$",
+        "pattern": "^\\+?0*[1-9][0-9]*$",
         "errorMessage": "a level must be a whole number like 2, written without a point, starting from 1."
       },
       "additionalProperties": { "$ref": "#/definitions/part" }

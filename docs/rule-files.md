@@ -1594,8 +1594,11 @@ Another editor takes the same two files, wherever it is told which schema a YAML
 - A schema says the shape of a file: which keywords go where, and what follows each.
   A name that is no layer, a formula that reads a value nothing gives and a pick its choice does not offer
   are found by [`check`](#checking-a-rulebook).
-- A value of several words, like `Sleight of Hand`, is marked, though the engine reads it: no formula can read such a value.
-- `true`, `false` and a number under `values` are written without quotes: in quotes the engine reads them, and the schema marks them as texts.
+- A value of several words, like `Sleight of Hand`, is marked, since a name is written as one word.
+  The engine reads it, and a formula reads it between square brackets.
+- The schema follows the way this page writes things. Three spellings the engine reads too are marked:
+  `true`, `false` or a number under `values` in quotes; a text that is only `null` or `~`, which the engine takes as that word;
+  and `""` for a level or a part with nothing in it.
 - A rulebook or a character kept in another folder is not covered: add its folder next to the two in `.zed/settings.json`.
 - Nothing is marked in a copy of the repository kept under a folder whose name starts with a dot, like `.claude/worktrees`:
   the YAML support of the editor does not look into such folders.
