@@ -1,0 +1,270 @@
+using AnyRpg.Studio;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+
+namespace AnyRpg.Tests;
+
+/// <summary>
+/// The studio: what it reads of a rulebook and its characters, and what its window shows of them.
+/// The window is opened with no screen, and picked through as a person would pick through it.
+/// </summary>
+public class StudioTests
+{
+    private static HeadlessUnitTestSession _screen = null!;
+    private DirectoryInfo _folder = null!;
+
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+
+    [OneTimeSetUp]
+    public void OpenScreen() => _screen = HeadlessUnitTestSession.StartNew(typeof(StudioTests));
+
+    [OneTimeTearDown]
+    public void CloseScreen() => _screen.Dispose();
+
+    [SetUp]
+    public void MakeFolder()
+    {
+        _folder = Directory.CreateTempSubdirectory("anyrpg-tests");
+
+        Write("rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3");
+        Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 1 }\nfeatures:\n  Hard Head: Keeps the rain off.");
+        Write("party/ada.yml", "base: Base\nabout:\n  Name: Ada\nvalues:\n  Grit: 2\nlayers: [Helmet]");
+        Write("party/bo.yml", "base: Base\nabout:\n  Name: Bo\nvalues:\n  Grit: 1");
+    }
+
+    [TearDown]
+    public void RemoveFolder() => _folder.Delete(recursive: true);
+
+    [Test]
+    public void PartyHasTheSheetOfEachCharacterAsTheConsolePrintsIt()
+    {
+        var party = Party.Load(In("rules"), [In("party")]);
+
+        party.Mistakes.Should().BeEmpty();
+        party.Members.Select(member => member.Name).Should().Equal("ada.yml", "bo.yml");
+        party.Members[0].Sheet.Should().BeEquivalentTo(new (string, string[])[]
+        {
+            ("About", ["Name  Ada"]),
+            ("Values", ["Grit   2", "Armor  13", "Pace   3"]),
+            ("Features", ["Hard Head (Helmet)", "  Keeps the rain off."]),
+            ("Still to choose", []),
+            ("Checks that fail", []),
+        });
+        party.Members[0].Steps("Armor").Should().BeEquivalentTo(("Armor 13", new[] { "Base    add 12  reads Grit", "Helmet  add 1" }));
+    }
+
+    [Test]
+    public void PartyOfTheRepositoryHasNoMistake()
+    {
+        var folder = TestContext.CurrentContext.TestDirectory;
+        var party = Party.Load(Path.Combine(folder, "rules", "dnd5e"), [Path.Combine(folder, "characters", "dnd5e")]);
+
+        party.Mistakes.Should().BeEmpty();
+        party.Members.Select(member => member.Name).Should().StartWith(["cleric.yml", "fighter.yml"]);
+        party.Members.Should().OnlyContain(member => member.Mistake == null);
+    }
+
+    // As the check of the console: the first mistake of each rule file, and no character.
+    [Test]
+    public void MistakeOfTheRulesLeavesNoCharacter()
+    {
+        Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { ad: 1 }");
+        Write("rules/visor.yml", "name: Visor\ncounts: Level");
+
+        var party = Party.Load(In("rules"), [In("party")]);
+
+        party.Members.Should().BeEmpty();
+        party.Mistakes.Should().Equal(
+            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.",
+            "visor.yml, line 2: 'counts' goes only next to 'levels'.");
+    }
+
+    [Test]
+    public void CharacterFileWithAMistakeSaysItAndTheOthersAreRead()
+    {
+        Write("party/bo.yml", "base: Base\nlayers: [Helmt]");
+
+        var party = Party.Load(In("rules"), [In("party")]);
+
+        party.Mistakes.Should().BeEmpty();
+        party.Members.Select(member => member.Mistake).Should().Equal(null, "bo.yml, line 2: 'Helmt' is no layer.");
+        party.Members[1].Character.Should().BeNull();
+    }
+
+    [Test]
+    public void PathThatIsNotThereSaysSo()
+    {
+        Party.Load(In("rules"), [In("nobody")]).Mistakes.Should().Equal($"There is no file or folder '{In("nobody")}'.");
+        Party.Load(In("no-rules"), [In("party")]).Mistakes.Should().ContainSingle().Which.Should().Contain(In("no-rules"));
+    }
+
+    [Test]
+    public void WindowShowsThePartyTheSheetOfTheOnePickedAndTheStepsOfAValue() => OnScreen(async window =>
+    {
+        await window.Read();
+
+        var party = Get<ListBox>(window, "Party");
+        party.Items.Cast<Member>().Select(member => member.Name).Should().Equal("ada.yml", "bo.yml");
+        // The first character is picked when the window opens.
+        party.SelectedIndex.Should().Be(0);
+        Lines(window, "Sheet").Should().Equal("About", "Name  Ada", "Values", "Features", "Hard Head (Helmet)\n  Keeps the rain off.");
+        Rows(window).Should().Equal("Grit   2", "Armor  13", "Pace   3");
+        Lines(window, "Why").Should().Equal("Pick a value of the sheet to see its steps.");
+
+        Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+        Lines(window, "Why").Should().Equal("Armor 13", "Base    add 12  reads Grit\nHelmet  add 1", "Reads");
+        Reads(window).Select(read => read.Content).Should().Equal("Grit");
+
+        // The value a step read leads to its own steps.
+        Reads(window).Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        Get<ListBox>(window, "Values").SelectedIndex.Should().Be(0);
+        Lines(window, "Why").Should().Equal("Grit 2", "Base    add 0\nPlayer  add 2");
+
+        // The value stays picked from one character to the next.
+        party.SelectedIndex = 1;
+
+        Rows(window).Should().Equal("Grit   1", "Armor  11", "Pace   3");
+        Lines(window, "Why").Should().Equal("Grit 1", "Base    add 0\nPlayer  add 1");
+    });
+
+    [Test]
+    public void FindBoxLeavesOutTheValuesItDoesNotName() => OnScreen(async window =>
+    {
+        await window.Read();
+        Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+        Get<TextBox>(window, "Find").Text = "p";
+
+        Rows(window).Should().Equal("Pace   3");
+        // The steps of the value picked stay, and a value a step read is picked whatever the box hides.
+        Lines(window, "Why")[0].Should().Be("Armor 13");
+
+        Reads(window).Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        Get<TextBox>(window, "Find").Text.Should().BeEmpty();
+        Rows(window).Should().Equal("Grit   2", "Armor  13", "Pace   3");
+        Get<ListBox>(window, "Values").SelectedIndex.Should().Be(0);
+    });
+
+    [Test]
+    public void WindowFollowsAFileThatIsSaved() => OnScreen(async window =>
+    {
+        await window.Read();
+        Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+        // Nothing is clicked: the window is told by the folder.
+        Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 4 }");
+
+        await Until(() => Rows(window).Contains("Armor  16"));
+        // What was picked stays picked.
+        Lines(window, "Why").Should().Equal("Armor 16", "Base    add 12  reads Grit\nHelmet  add 4", "Reads");
+
+        Write("party/cy.yml", "base: Base\nabout:\n  Name: Cy");
+
+        await Until(() => Get<ListBox>(window, "Party").ItemCount == 3);
+        Get<ListBox>(window, "Party").SelectedIndex.Should().Be(0);
+    });
+
+    [Test]
+    public void WindowKeepsTheSheetsWhileTheRulesHaveAMistake() => OnScreen(async window =>
+    {
+        await window.Read();
+        Get<SelectableTextBlock>(window, "Mistakes").IsEffectivelyVisible.Should().BeFalse();
+
+        Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { ad: 4 }");
+        await window.Read();
+
+        Get<SelectableTextBlock>(window, "Mistakes").IsEffectivelyVisible.Should().BeTrue();
+        Get<SelectableTextBlock>(window, "Mistakes").Text.Should().Be(
+            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.\n\n" +
+            "The sheets are as they were before.");
+        Rows(window).Should().Equal("Grit   2", "Armor  13", "Pace   3");
+
+        Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 4 }");
+        await window.Read();
+
+        Get<SelectableTextBlock>(window, "Mistakes").IsEffectivelyVisible.Should().BeFalse();
+        Rows(window).Should().Equal("Grit   2", "Armor  16", "Pace   3");
+    });
+
+    [Test]
+    public void CharacterWithAMistakeShowsItWhereItsSheetWouldBe() => OnScreen(async window =>
+    {
+        Write("party/ada.yml", "base: Base\nlayers: [Helmt]");
+        await window.Read();
+
+        Lines(window, "Sheet").Should().Equal("ada.yml, line 2: 'Helmt' is no layer.");
+        Lines(window, "Why").Should().BeEmpty();
+
+        Get<ListBox>(window, "Party").SelectedIndex = 1;
+
+        Rows(window).Should().Equal("Grit   1", "Armor  11", "Pace   3");
+    });
+
+    [Test]
+    public void WindowStartedWithoutItsPathsSaysHowToStartIt() => _screen.Dispatch(() =>
+    {
+        var window = new StudioWindow([In("rules")]);
+        window.Show();
+
+        Get<SelectableTextBlock>(window, "Mistakes").Text.Should().Be(
+            "Start the studio with a rulebook folder and the characters to show:\n" +
+            "  anyrpg-studio <rulebook folder> <character file or folder ...>");
+        Get<ListBox>(window, "Party").ItemCount.Should().Be(0);
+
+        window.Close();
+    }, CancellationToken.None).GetAwaiter().GetResult();
+
+    // Opens the window on the folder of the test, on the thread of the screen, and closes it after.
+    private void OnScreen(Func<StudioWindow, Task> look) => _screen.Dispatch(async () =>
+    {
+        var window = new StudioWindow([In("rules"), In("party")]);
+        window.Show();
+
+        try
+        {
+            await look(window);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        return true;
+    }, CancellationToken.None).GetAwaiter().GetResult();
+
+    // A save reaches the window by itself, a moment later: a machine that is busy gets ten seconds.
+    private static async Task Until(Func<bool> shown)
+    {
+        for (var waited = 0; !shown() && waited < 200; waited++)
+            await Task.Delay(50);
+
+        shown().Should().BeTrue("the window follows a save");
+    }
+
+    private static T Get<T>(StudioWindow window, string name) where T : Control =>
+        window.GetLogicalDescendants().OfType<T>().First(control => control.Name == name);
+
+    // The texts of a pane, from the top. The rows of the values are a list of their own: see Rows.
+    private static List<string?> Lines(StudioWindow window, string pane) =>
+        Get<StackPanel>(window, pane).Children.OfType<TextBlock>().Select(text => text.Text).ToList();
+
+    private static List<string> Rows(StudioWindow window) =>
+        Get<ListBox>(window, "Values").Items.Select(row => row!.ToString()!).ToList();
+
+    private static List<Button> Reads(StudioWindow window) =>
+        Get<StackPanel>(window, "Why").Children.OfType<WrapPanel>().SelectMany(links => links.Children.OfType<Button>()).ToList();
+
+    private string In(string path) => Path.Combine(_folder.FullName, path);
+
+    private void Write(string file, string text)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(In(file))!);
+        File.WriteAllText(In(file), text);
+    }
+}

@@ -9,6 +9,7 @@ This page is for whoever changes the README, `docs/` or the wiki: the owner, a c
 | [README.md](../README.md) | The front page: what AnyRpg does, one sheet, one rule changed, which page is whose. | GitHub shows it first. |
 | [docs/rule-files.md](rule-files.md) | The reference: every keyword, every mistake, the character file. | Code and tests cite it, and it changes in the same pull request as the code. |
 | [docs/using-the-engine-from-code.md](using-the-engine-from-code.md) | The C# guide: load a rulebook, keep a character, read its sheet. | It names the members of the code, and it changes in the same pull request as the code. |
+| [docs/the-studio.md](the-studio.md) | The studio: how to start it, and what its window shows. | It changes in the same pull request as the window. |
 | `rules/<game>/README.md` | What a rulebook holds, and how its values are named. | It sits next to the rule files. |
 | [wiki/](../wiki) | Pages that teach, each on an example. | They are read in order; the reference is looked up. |
 

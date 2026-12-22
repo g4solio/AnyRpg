@@ -33,6 +33,9 @@ public static class Program
         "       anyrpg check <rulebook folder> [character file or folder ...]",
         "       anyrpg diff <old rulebook folder> <new rulebook folder> <character file or folder ...>");
 
+    // The title of the values of a sheet. Each line under it is of one value, in the order of the sheet.
+    internal const string Values = "Values";
+
     // A YAML file is named either way.
     private static readonly string[] CharacterFileEndings = [".yml", ".yaml"];
 
@@ -108,17 +111,10 @@ public static class Program
             return 1;
 
         // A mistake in the rules ends the check: no character can be read without them.
-        // Reading the rules stops at their first mistake, so the folder is read once more for the first of each file.
-        // Should the folder change between the two readings and the second find none, the first mistake is still said.
-        Rulebook rules;
-        try
+        if (RulesOf(paths[0], out var written) is not { } rules)
         {
-            rules = Rulebook.Load(paths[0]);
-        }
-        catch (RuleFileException first)
-        {
-            foreach (var mistake in Rulebook.Mistakes(paths[0]).DefaultIfEmpty(first))
-                errors.WriteLine(mistake.Message);
+            foreach (var mistake in written)
+                errors.WriteLine(mistake);
 
             return 1;
         }
@@ -222,6 +218,23 @@ public static class Program
         return mistakes > 0 ? 1 : 0;
     }
 
+    // The rules of a folder, or the first mistake of each of its rule files.
+    // Reading the rules stops at their first mistake, so the folder is read once more for the first of each file.
+    // Should the folder change between the two readings and the second find none, the first mistake is still said.
+    internal static Rulebook? RulesOf(string folder, out IReadOnlyList<string> mistakes)
+    {
+        mistakes = [];
+        try
+        {
+            return Rulebook.Load(folder);
+        }
+        catch (RuleFileException first)
+        {
+            mistakes = [.. Rulebook.Mistakes(folder).DefaultIfEmpty(first).Select(mistake => mistake.Message)];
+            return null;
+        }
+    }
+
     // The two rulebooks of a diff have rule files of the same names, so a mistake in one says which it is in.
     private static Rulebook Rules(string folder, string age)
     {
@@ -236,7 +249,7 @@ public static class Program
     }
 
     // As for a sheet: a name Windows keeps for a device is looked for before anything is read, and is no file and no folder.
-    private static bool AreThere(IEnumerable<string> characters, TextWriter errors)
+    internal static bool AreThere(IEnumerable<string> characters, TextWriter errors)
     {
         if (characters.FirstOrDefault(path => !File.Exists(path) && !Directory.Exists(path)) is not { } missing)
             return true;
@@ -249,7 +262,7 @@ public static class Program
     // as its sheet names it. A folder stands for its .yml and .yaml files and those of its subfolders, each named
     // by its path from the folder with a / between folders, as a rule file is, and read in the order of those names:
     // so two files of one name in two subfolders are told apart, and the mistakes read the same on every machine.
-    private static IEnumerable<(string File, string Name)> CharacterFiles(string path) =>
+    internal static IEnumerable<(string File, string Name)> CharacterFiles(string path) =>
         File.Exists(path)
             ? [(path, Path.GetFileName(path))]
             : Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)
@@ -259,7 +272,7 @@ public static class Program
 
     // What is read of the text of a character file, or the first mistake of the file as the check prints it.
     // The text is asked for here, so a file that cannot be opened is answered like a mistake.
-    private static (T? Read, string? Mistake) Read<T>(Func<string> text, string name, Rulebook rules, Func<Character, T> read)
+    internal static (T? Read, string? Mistake) Read<T>(Func<string> text, string name, Rulebook rules, Func<Character, T> read)
         where T : class
     {
         Character character;
@@ -294,7 +307,7 @@ public static class Program
     }
 
     /// <summary>A title, and the lines printed under it.</summary>
-    private record Section(string Title, IReadOnlyList<string> Lines);
+    internal record Section(string Title, IReadOnlyList<string> Lines);
 
     /// <summary>
     /// What a sheet says under one of its titles: names, each with its text. A number is short, so a change prints it.
@@ -310,7 +323,7 @@ public static class Program
 
         return
         [
-            new("Values", true, [.. sheet.Values.Select(value => (value, Text(sheet[value])))]),
+            new(Values, true, [.. sheet.Values.Select(value => (value, Text(sheet[value])))]),
             new("Features", false,
             [
                 .. sheet.Features.Select(feature => ($"{feature.Name} ({feature.Source})", Printed(feature.Description))),
@@ -358,14 +371,14 @@ public static class Program
         _ => shown ? $"{now[0]}, was {old[0]}" : "changed",
     };
 
-    private static List<Section> SheetOf(Character character, Rulebook rules)
+    internal static List<Section> SheetOf(Character character, Rulebook rules)
     {
         var sheet = character.Sheet;
 
         return
         [
             new("About", Table(character.About)),
-            new("Values", Columns(sheet.Values.Select(value => new[] { value, Text(sheet[value]) }))),
+            new(Values, Columns(sheet.Values.Select(value => new[] { value, Text(sheet[value]) }))),
             new("Features", FeaturesOf(sheet)),
             new("Still to choose", character.OpenChoices.SelectMany(choice => Lines(choice, character, rules)).ToList()),
             new("Checks that fail", sheet.FailedChecks.Select(check => $"{check.Name} ({check.Source})").ToList()),
@@ -373,7 +386,7 @@ public static class Program
     }
 
     // A value the sheet does not have is a mistake of whoever typed its name, answered like one in a file.
-    private static Section StepsOf(Sheet sheet, string value) =>
+    internal static Section StepsOf(Sheet sheet, string value) =>
         sheet.Defines(value)
             ? new($"{value} {Text(sheet[value])}", Columns(sheet.Explain(value).Select(Cells)))
             : throw new MistakeException($"The sheet has no value named '{value}'.");

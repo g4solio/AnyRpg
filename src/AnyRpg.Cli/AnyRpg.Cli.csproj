@@ -10,4 +10,9 @@
     <ProjectReference Include="..\AnyRpg.Rules\AnyRpg.Rules.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The studio shows what the console prints, so it prints with the console's own code. -->
+    <InternalsVisibleTo Include="anyrpg-studio" />
+  </ItemGroup>
+
 </Project>

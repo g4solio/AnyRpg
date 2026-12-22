@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- The packages of Avalonia send a record of each build to their makers (Avalonia.BuildServices: a random id
+       of the machine, the name of the project hashed, the system, which tool ran the build).
+       Its target runs only while this property names a product, so no build of this repository sends one.
+       Take this away to send them. -->
+  <PropertyGroup>
+    <UsedAvaloniaProducts />
+  </PropertyGroup>
+
+</Project>
