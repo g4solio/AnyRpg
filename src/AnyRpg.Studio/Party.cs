@@ -33,23 +33,25 @@ internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<string> Mista
 /// <summary>
 /// One character file, under the name the check gives it: its sheet as the console prints it, title by title,
 /// or the first mistake of the file. The lines under <see cref="Program.Values"/> are of one value each,
-/// in the order of the sheet.
+/// in the order of the sheet. Two files can go by one name, so it is the file that tells a character from another.
 /// </summary>
 internal record Member(
+    string File,
     string Name,
     Character? Character,
     IReadOnlyList<(string Title, IReadOnlyList<string> Lines)> Sheet,
     string? Mistake)
 {
     public static Member Read(string file, string name, Rules.Rulebook rules) =>
-        Program.Read(() => File.ReadAllText(file), name, rules, character => new Member(
+        Program.Read(() => System.IO.File.ReadAllText(file), name, rules, character => new Member(
+            file,
             name,
             character,
             [.. Program.SheetOf(character, rules).Select(Printed)],
             null)) switch
         {
             ({ } member, _) => member,
-            (_, var mistake) => new(name, null, [], mistake),
+            (_, var mistake) => new(file, name, null, [], mistake),
         };
 
     // What a screen reader says of the row of the character.

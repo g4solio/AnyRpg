@@ -29,7 +29,9 @@ internal class StudioWindow : Window
     private static readonly IBrush Edge = new SolidColorBrush(Color.Parse("#30808080"));
 
     private readonly string[] _paths;
-    private readonly List<FileSystemWatcher> _watchers = [];
+    private readonly Dictionary<string, FileSystemWatcher> _watchers = [];
+    private IReadOnlyList<string> _unfollowed = [];
+    private bool _closed;
 
     // An editor saves a file in several steps, and a search and replace saves many files: they are read once, after a pause.
     private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(250);
@@ -116,7 +118,14 @@ internal class StudioWindow : Window
             return;
         }
 
-        Follow(paths);
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            foreach (var watcher in _watchers.Values)
+                watcher.Dispose();
+        };
+
+        Follow();
         _ = Read();
     }
 
@@ -127,12 +136,23 @@ internal class StudioWindow : Window
     internal async Task Read()
     {
         var reading = ++_reading;
-        var party = await Task.Run(() => Party.Load(_paths[0], _paths[1..]));
+        Party party;
 
-        if (reading < _shown)
+        try
+        {
+            party = await Task.Run(() => Party.Load(_paths[0], _paths[1..]));
+        }
+        // A fault of the program, and no mistake of a file. Nothing waits for a reading, so it is said here or nowhere.
+        catch (Exception fault)
+        {
+            party = new([], [$"The files could not be read. {fault.GetType()}: {fault.Message}"]);
+        }
+
+        if (_closed || reading < _shown)
             return;
 
         _shown = reading;
+        Follow();
         Show(party);
     }
 
@@ -140,16 +160,17 @@ internal class StudioWindow : Window
     private void Show(Party party)
     {
         var kept = party.Mistakes.Count > 0 && _members.Count > 0 ? ["", "The sheets are as they were before."] : Array.Empty<string>();
-        ((SelectableTextBlock)_mistakes.Child!).Text = string.Join("\n", party.Mistakes.Concat(kept));
-        _mistakes.IsVisible = party.Mistakes.Count > 0;
+        string[] said = [string.Join("\n", party.Mistakes.Concat(kept)), string.Join("\n", _unfollowed)];
+        ((SelectableTextBlock)_mistakes.Child!).Text = string.Join("\n\n", said.Where(part => part != ""));
+        _mistakes.IsVisible = said.Any(part => part != "");
 
         if (party.Mistakes.Count > 0)
             return;
 
-        var picked = (_party.SelectedItem as Member)?.Name;
+        var picked = (_party.SelectedItem as Member)?.File;
         _members = party.Members;
         _party.ItemsSource = _members;
-        _party.SelectedItem = _members.FirstOrDefault(member => member.Name == picked) ?? _members.FirstOrDefault();
+        _party.SelectedItem = _members.FirstOrDefault(member => member.File == picked) ?? _members.FirstOrDefault();
     }
 
     private void ShowSheet()
@@ -245,30 +266,52 @@ internal class StudioWindow : Window
     }
 
     // Watches the rulebook folder and each character file or folder, so a save shows without a click.
-    private void Follow(string[] paths)
+    // Called again after each reading: a folder made after the window opened is watched as a folder from then on.
+    private void Follow()
     {
-        foreach (var path in paths)
+        var unfollowed = new List<string>();
+
+        foreach (var path in _paths)
         {
-            // A file is watched through its folder: an editor often saves by writing a new file over the old one.
-            var folder = Directory.Exists(path) ? path : Path.GetDirectoryName(Path.GetFullPath(path));
-            if (!Directory.Exists(folder))
+            var whole = Directory.Exists(path);
+            if (_watchers.TryGetValue(path, out var was) && was.IncludeSubdirectories == whole)
                 continue;
 
-            var watcher = Directory.Exists(path)
-                ? new FileSystemWatcher(folder) { IncludeSubdirectories = true }
-                : new FileSystemWatcher(folder, Path.GetFileName(path));
+            was?.Dispose();
+            _watchers.Remove(path);
+            FileSystemWatcher? watcher = null;
 
-            watcher.Changed += (_, _) => Saved();
-            watcher.Created += (_, _) => Saved();
-            watcher.Deleted += (_, _) => Saved();
-            watcher.Renamed += (_, _) => Saved();
-            // So many files changed at once that the watcher lost count, as when git changes branch: all is read again.
-            watcher.Error += (_, _) => Saved();
-            watcher.EnableRaisingEvents = true;
-            _watchers.Add(watcher);
+            try
+            {
+                // A file is watched through its folder: an editor often saves by writing a new file over the old one.
+                // So is a path with nothing at it, until a file or a folder is made there.
+                var place = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+                var folder = whole ? place : Path.GetDirectoryName(place);
+                if (!Directory.Exists(folder))
+                    continue;
+
+                watcher = whole
+                    ? new FileSystemWatcher(folder) { IncludeSubdirectories = true }
+                    : new FileSystemWatcher(folder, Path.GetFileName(place));
+
+                watcher.Changed += (_, _) => Saved();
+                watcher.Created += (_, _) => Saved();
+                watcher.Deleted += (_, _) => Saved();
+                watcher.Renamed += (_, _) => Saved();
+                // So many files changed at once that the watcher lost count, as when git changes branch: all is read again.
+                watcher.Error += (_, _) => Saved();
+                watcher.EnableRaisingEvents = true;
+                _watchers[path] = watcher;
+            }
+            // A system can refuse one more folder to watch. The window opens all the same, and says what it does not follow.
+            catch (Exception problem) when (problem is IOException or ArgumentException or UnauthorizedAccessException)
+            {
+                watcher?.Dispose();
+                unfollowed.Add($"Changes to '{path}' are not followed: {problem.Message}");
+            }
         }
 
-        Closed += (_, _) => _watchers.ForEach(watcher => watcher.Dispose());
+        _unfollowed = unfollowed;
     }
 
     // Called from a thread of the watcher: the pause is counted on the thread of the window.

@@ -66,13 +66,16 @@ the `AC` of each character of a party takes one click each.
 ## It follows the files
 
 Save a rule file or a character file, and the window reads everything again a moment later.
-Nothing is clicked, and the character and the value picked stay picked. A new character file in a folder shows too.
+Nothing is clicked, and the character and the value picked stay picked. A new character file in a folder shows too,
+and so does a folder that is made after the window opened.
 
 - **A mistake in the rules.** The top of the window has the first mistake of each rule file, as `anyrpg check` prints them.
   No sheet can be worked out meanwhile, so the sheets stay as they were read before, and the window says so.
   They follow again with the first save that has no mistake.
 - **A mistake in a character file.** That character says `has a mistake` in the list, and its mistake is where its sheet would be.
   The other characters are read.
+- **A folder that cannot be watched.** A system can refuse one more folder to watch.
+  The window opens all the same and shows the sheets, and its top says which path it does not follow.
 
 ## What it does not do yet
 

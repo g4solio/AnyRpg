@@ -206,6 +206,65 @@ public class StudioTests
         Rows(window).Should().Equal("Grit   1", "Armor  11", "Pace   3");
     });
 
+    // Two files can have one name: a file named alone goes by its name without its folder, and so does one of another folder.
+    [Test]
+    public void CharacterPickedStaysPickedNextToAnotherOfItsName() => OnScreen(async window =>
+    {
+        await window.Read();
+
+        var party = Get<ListBox>(window, "Party");
+        party.Items.Cast<Member>().Select(member => member.Name).Should().Equal("ada.yml", "bo.yml", "ada.yml");
+        party.SelectedIndex = 2;
+        Rows(window).Should().Equal("Grit   5", "Armor  15", "Pace   3");
+
+        await window.Read();
+
+        party.SelectedIndex.Should().Be(2);
+        Rows(window).Should().Equal("Grit   5", "Armor  15", "Pace   3");
+    }, "party", Written("other/ada.yml", "base: Base\nvalues:\n  Grit: 5"));
+
+    [Test]
+    public void FolderMadeAfterTheWindowOpenedIsFollowed() => OnScreen(async window =>
+    {
+        await window.Read();
+        Get<SelectableTextBlock>(window, "Mistakes").Text.Should().Be($"There is no file or folder '{In("later")}'.");
+
+        Write("later/cy.yml", "base: Base\nvalues:\n  Grit: 3");
+
+        await Until(() => Get<ListBox>(window, "Party").ItemCount == 1);
+        Rows(window).Should().Equal("Grit   3", "Armor  13", "Pace   3");
+
+        // The folder is there now, so a save deep in it is followed, as in a folder the window was started with.
+        Write("later/deep/dy.yml", "base: Base\nvalues:\n  Grit: 1");
+
+        var party = Get<ListBox>(window, "Party");
+        await Until(() => party.ItemCount == 2);
+        party.SelectedItem = party.Items.Cast<Member>().Single(member => member.Name.EndsWith("dy.yml"));
+        Rows(window).Should().Equal("Grit   1", "Armor  11", "Pace   3");
+
+        Write("later/deep/dy.yml", "base: Base\nvalues:\n  Grit: 4");
+
+        await Until(() => Rows(window).Contains("Grit   4"));
+    }, "later");
+
+    // No path of a person has a null character in it. It stands here for what a system can refuse:
+    // one more folder to watch, or a read that fails in a way no mistake of a file does.
+    [Test]
+    public void WindowOpensAndSaysSoWhenAPathCannotBeWatchedOrRead() => _screen.Dispatch(async () =>
+    {
+        var window = new StudioWindow([In("rules\0"), In("party")]);
+        window.Show();
+        await window.Read();
+
+        var said = Get<SelectableTextBlock>(window, "Mistakes").Text;
+        said.Should().Contain("System.ArgumentException", "a fault of the reading is said, with what it is");
+        said.Should().Contain("are not followed: ", "a path that cannot be watched is said");
+        Get<SelectableTextBlock>(window, "Mistakes").IsEffectivelyVisible.Should().BeTrue();
+
+        window.Close();
+        return true;
+    }, CancellationToken.None).GetAwaiter().GetResult();
+
     [Test]
     public void WindowStartedWithoutItsPathsSaysHowToStartIt() => _screen.Dispatch(() =>
     {
@@ -220,10 +279,11 @@ public class StudioTests
         window.Close();
     }, CancellationToken.None).GetAwaiter().GetResult();
 
-    // Opens the window on the folder of the test, on the thread of the screen, and closes it after.
-    private void OnScreen(Func<StudioWindow, Task> look) => _screen.Dispatch(async () =>
+    // Opens the window on the rules of the test and on its party, or on the characters named,
+    // on the thread of the screen, and closes it after.
+    private void OnScreen(Func<StudioWindow, Task> look, params string[] characters) => _screen.Dispatch(async () =>
     {
-        var window = new StudioWindow([In("rules"), In("party")]);
+        var window = new StudioWindow([In("rules"), .. characters.DefaultIfEmpty("party").Select(In)]);
         window.Show();
 
         try
@@ -266,5 +326,12 @@ public class StudioTests
     {
         Directory.CreateDirectory(Path.GetDirectoryName(In(file))!);
         File.WriteAllText(In(file), text);
+    }
+
+    // Writes a file before the window opens, and gives its name back as a path to open the window on.
+    private string Written(string file, string text)
+    {
+        Write(file, text);
+        return file;
     }
 }
