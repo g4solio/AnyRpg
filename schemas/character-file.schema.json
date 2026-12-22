@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "markdownDescription": "A character: what the player decided, and no number the rules work out. See docs/rule-files.md, \"Character files\".",
+  "type": "object",
+  "required": ["base"],
+  "additionalProperties": false,
+  "properties": {
+    "base": {
+      "$ref": "#/definitions/text",
+      "markdownDescription": "**base**: the name of the base layer. Always written."
+    },
+    "about": {
+      "type": "object",
+      "markdownDescription": "**about**: what the player wrote about the character, as `name: text`: its name, its story. The player picks the names, and no rule reads them.",
+      "additionalProperties": { "$ref": "#/definitions/text" }
+    },
+    "values": {
+      "type": "object",
+      "markdownDescription": "**values**: the numbers the player typed in, by the name of the value.\n\n```yaml\nvalues:\n  Strength: 16\n```",
+      "additionalProperties": {
+        "type": "number",
+        "errorMessage": "expected a number here."
+      }
+    },
+    "layers": {
+      "$ref": "#/definitions/names",
+      "markdownDescription": "**layers**: the layers the character got, in the order it got them. A layer that stacks is written once for each time the character has it. A layer picked for a choice is not here: it is under `picks`."
+    },
+    "picks": {
+      "type": "object",
+      "markdownDescription": "**picks**: the answers to choices: the layer that asks, then the name of the choice, then the layer picked or a list of them. A layer the character has more than once holds a list, with the answers of each copy.\n\n```yaml\npicks:\n  Fighter 1:\n    Fighting Style: Defense Fighting Style\n```",
+      "additionalProperties": {
+        "type": ["object", "array"],
+        "items": { "$ref": "#/definitions/answers" },
+        "if": { "type": "object" },
+        "then": { "$ref": "#/definitions/answers" }
+      }
+    }
+  },
+  "definitions": {
+    "text": {
+      "type": ["string", "number", "boolean"],
+      "pattern": "\\S"
+    },
+    "names": {
+      "type": ["string", "number", "boolean", "array"],
+      "pattern": "\\S",
+      "items": { "$ref": "#/definitions/text" }
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/names" }
+    }
+  }
+}

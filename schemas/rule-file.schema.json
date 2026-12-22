@@ -1,0 +1,312 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "markdownDescription": "A layer: its name, and what it does. A file holds one layer, or several with a `---` between them. See docs/rule-files.md.",
+  "type": "object",
+  "required": ["name"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "$ref": "#/definitions/text",
+      "markdownDescription": "**name**: the name of the layer. No two layers of a rulebook share a name."
+    },
+    "groups": {
+      "$ref": "#/definitions/names",
+      "markdownDescription": "**groups**: the groups a choice can offer the layer by. One name, or a list.\n\n```yaml\ngroups: [Wizard Spell, Sorcerer Spell]\n```"
+    },
+    "adds_to": { "$ref": "#/definitions/addsTo" },
+    "stacks": {
+      "type": "boolean",
+      "markdownDescription": "**stacks**: a character can have the layer more than once: added again, or picked more than once. `true` or `false`.",
+      "errorMessage": "expected true or false here."
+    },
+    "requires": { "$ref": "#/definitions/requires" },
+    "brings": { "$ref": "#/definitions/brings" },
+    "about": { "$ref": "#/definitions/about" },
+    "sheet": { "$ref": "#/definitions/sheet" },
+    "features": { "$ref": "#/definitions/features" },
+    "checks": { "$ref": "#/definitions/checks" },
+    "choose": { "$ref": "#/definitions/choose" },
+    "with": {
+      "type": "object",
+      "markdownDescription": "**with**: parts of the layer that wait for another layer. Each key is the name of the layer a part waits for.\n\n```yaml\nwith:\n  Monk 6:\n    sheet:\n      WholenessOfBodyHealing: 3 * MonkLevel\n```",
+      "additionalProperties": { "$ref": "#/definitions/part" }
+    },
+    "levels": {
+      "type": "object",
+      "markdownDescription": "**levels**: the layer is written level by level, like a class. Every level becomes a layer of its own: `Monk 2`. Next to it go only `name`, `counts` and `follows`.",
+      "propertyNames": {
+        "pattern": "^\\+?0*[1-9][0-9]*$",
+        "errorMessage": "a level must be a whole number like 2, written without a point, starting from 1."
+      },
+      "additionalProperties": { "$ref": "#/definitions/part" }
+    },
+    "counts": {
+      "$ref": "#/definitions/names",
+      "markdownDescription": "**counts**: the values every level adds 1 to. Goes only next to `levels`.\n\n```yaml\ncounts: [Level, MonkLevel]\n```"
+    },
+    "follows": {
+      "$ref": "#/definitions/text",
+      "markdownDescription": "**follows**: the value the levels follow. Nobody adds such levels: each one counts once the value reaches it. Goes only next to `levels`, never with `counts`."
+    }
+  },
+  "dependencies": {
+    "counts": {
+      "required": ["levels"],
+      "errorMessage": "'counts' goes only next to 'levels'."
+    },
+    "follows": {
+      "required": ["levels"],
+      "errorMessage": "'follows' goes only next to 'levels'."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["levels"] },
+      "then": {
+        "propertyNames": {
+          "enum": ["name", "levels", "counts", "follows"],
+          "errorMessage": "next to 'levels' go only 'name', 'counts' and 'follows'; everything else goes inside a level."
+        }
+      }
+    },
+    {
+      "if": { "required": ["follows"] },
+      "then": {
+        "errorMessage": "levels that follow a value count nothing: 'follows' and 'counts' do not go together.",
+        "properties": {
+          "counts": false,
+          "levels": {
+            "additionalProperties": {
+              "type": ["null", "object"],
+              "propertyNames": {
+                "enum": ["sheet", "features"],
+                "errorMessage": "a level that follows a value holds only sheet and features."
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "text": {
+      "type": ["string", "number", "boolean"],
+      "pattern": "\\S"
+    },
+    "names": {
+      "type": ["string", "number", "boolean", "array"],
+      "pattern": "\\S",
+      "items": { "$ref": "#/definitions/text" }
+    },
+    "atLeastOneName": {
+      "type": ["string", "number", "boolean", "array"],
+      "pattern": "\\S",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/text" }
+    },
+    "formula": { "$ref": "#/definitions/text" },
+    "requires": {
+      "markdownDescription": "**requires**: the layers the character needs to have this one. One name, or a list. `{ one_of: [...] }` is a list any one of which will do. Nothing is refused: the sheet lists the missing layer with the checks that fail.\n\n```yaml\nrequires: [Squire, { one_of: [Iron Oath, Silver Oath] }]\n```",
+      "type": ["string", "number", "boolean", "object", "array"],
+      "pattern": "\\S",
+      "items": { "$ref": "#/definitions/required" },
+      "if": { "type": "object" },
+      "then": { "$ref": "#/definitions/anyOne" }
+    },
+    "required": {
+      "type": ["string", "number", "boolean", "object"],
+      "pattern": "\\S",
+      "if": { "type": "object" },
+      "then": { "$ref": "#/definitions/anyOne" }
+    },
+    "anyOne": {
+      "additionalProperties": false,
+      "required": ["one_of"],
+      "properties": {
+        "one_of": {
+          "$ref": "#/definitions/atLeastOneName",
+          "markdownDescription": "**one_of**: the character needs one layer of this list, whichever. A `requires` holds one such list."
+        }
+      }
+    },
+    "brings": {
+      "$ref": "#/definitions/names",
+      "markdownDescription": "**brings**: the layers that come with this one, right after it. One name, or a list."
+    },
+    "addsTo": {
+      "type": "object",
+      "markdownDescription": "**adds_to**: what the layer adds to a group, for the character that has it.\n\n```yaml\nadds_to:\n  Cleric Spell List: 1st-Level Cleric Spell\n```",
+      "additionalProperties": { "$ref": "#/definitions/names" }
+    },
+    "about": {
+      "type": "object",
+      "markdownDescription": "**about**: facts about the layer itself, as `name: text`, like the range of a spell. They are shown, and no rule reads them. A fact is a text, never a number.",
+      "additionalProperties": { "$ref": "#/definitions/text" }
+    },
+    "sheet": {
+      "type": "object",
+      "markdownDescription": "**sheet**: what the layer does to the values of the sheet. A bare formula starts the value, and is short for `add`.\n\n```yaml\nsheet:\n  Constitution: { add: 2 }\n  Speed: { add: -10, if: Strength < 13 }\n```",
+      "propertyNames": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "errorMessage": "a value is one word, of letters, digits and _, that does not start with a digit: SleightOfHand, not Sleight of Hand."
+      },
+      "additionalProperties": { "$ref": "#/definitions/line" }
+    },
+    "line": {
+      "type": ["string", "number", "boolean", "object"],
+      "pattern": "\\S",
+      "if": { "type": "object" },
+      "then": { "$ref": "#/definitions/change" }
+    },
+    "change": {
+      "additionalProperties": false,
+      "properties": {
+        "add": {
+          "$ref": "#/definitions/formula",
+          "markdownDescription": "**add**: adds the amount. Applied first, whatever the order of the layers."
+        },
+        "up_to": {
+          "$ref": "#/definitions/formula",
+          "markdownDescription": "**up_to**: the most this `add` can raise the value to. A value already higher stays as it is. Goes only with `add`.\n\n```yaml\nStrength: { add: 2, up_to: 20 }\n```"
+        },
+        "at_least": {
+          "$ref": "#/definitions/formula",
+          "markdownDescription": "**at_least**: raises the value to the amount, if it is lower. Applied after every `add`."
+        },
+        "at_most": {
+          "$ref": "#/definitions/formula",
+          "markdownDescription": "**at_most**: lowers the value to the amount, if it is higher."
+        },
+        "times": {
+          "$ref": "#/definitions/formula",
+          "markdownDescription": "**times**: multiplies the value by the amount. Applied last.\n\n```yaml\nSpeed: { times: 0.5, round: down }\n```"
+        },
+        "round": {
+          "enum": ["up", "down"],
+          "errorMessage": "expected up or down here.",
+          "markdownDescription": "**round**: how the value is rounded after `times`: `up` or `down`. Goes only with `times`."
+        },
+        "if": {
+          "$ref": "#/definitions/formula",
+          "markdownDescription": "**if**: the line counts only while the formula is true."
+        }
+      },
+      "dependencies": {
+        "add": {
+          "properties": {
+            "at_least": false,
+            "at_most": false,
+            "times": false
+          },
+          "errorMessage": "expected exactly one of: add, at_least, at_most, times."
+        },
+        "at_least": {
+          "properties": {
+            "at_most": false,
+            "times": false
+          },
+          "errorMessage": "expected exactly one of: add, at_least, at_most, times."
+        },
+        "at_most": {
+          "properties": { "times": false },
+          "errorMessage": "expected exactly one of: add, at_least, at_most, times."
+        },
+        "up_to": {
+          "required": ["add"],
+          "errorMessage": "'up_to' goes only with 'add'."
+        },
+        "round": {
+          "required": ["times"],
+          "errorMessage": "'round' goes only with 'times'."
+        }
+      },
+      "if": {
+        "properties": {
+          "add": false,
+          "at_least": false,
+          "at_most": false
+        }
+      },
+      "then": {
+        "required": ["times"],
+        "errorMessage": "expected exactly one of: add, at_least, at_most, times."
+      }
+    },
+    "features": {
+      "type": "object",
+      "markdownDescription": "**features**: what the character can do, in words, as `name: text`. The words can hold formulas in `{ }`.\n\n```yaml\nfeatures:\n  Second Wind: Regain 1d10 + {FighterLevel} hit points.\n  Defense: { text: You gain +1 to AC., if: WearingArmor == 1 }\n```",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "object"],
+        "pattern": "\\S",
+        "if": { "type": "object" },
+        "then": { "$ref": "#/definitions/feature" }
+      }
+    },
+    "feature": {
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": {
+          "$ref": "#/definitions/text",
+          "markdownDescription": "**text**: what the feature says."
+        },
+        "if": {
+          "$ref": "#/definitions/formula",
+          "markdownDescription": "**if**: the sheet lists the feature only while the formula is true."
+        },
+        "once": {
+          "type": "boolean",
+          "markdownDescription": "**once**: the sheet lists the feature once, however many copies of the layer the character has. `true` or `false`.",
+          "errorMessage": "expected true or false here."
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "markdownDescription": "**checks**: what the rules ask of the character, as `name: formula`. A check stops nothing: the sheet lists the ones that fail.",
+      "additionalProperties": { "$ref": "#/definitions/formula" }
+    },
+    "way": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pick", "from"],
+      "properties": {
+        "pick": {
+          "markdownDescription": "**pick**: how many layers to pick: a number from 1, or a formula. Always written, even when it is 1.",
+          "type": ["integer", "string"],
+          "minimum": 1,
+          "pattern": "\\S"
+        },
+        "from": {
+          "$ref": "#/definitions/atLeastOneName",
+          "markdownDescription": "**from**: what is on offer: names of layers or of groups. One name, or a list."
+        }
+      }
+    },
+    "choose": {
+      "type": "object",
+      "markdownDescription": "**choose**: what the player picks. Each choice is one way to answer it, or a list of ways.\n\n```yaml\nchoose:\n  Skills:\n    pick: 2\n    from: Skill Proficiency\n```",
+      "additionalProperties": {
+        "type": ["object", "array"],
+        "minItems": 1,
+        "items": { "$ref": "#/definitions/way" },
+        "if": { "type": "object" },
+        "then": { "$ref": "#/definitions/way" }
+      }
+    },
+    "part": {
+      "type": ["null", "object"],
+      "additionalProperties": false,
+      "properties": {
+        "adds_to": { "$ref": "#/definitions/addsTo" },
+        "requires": { "$ref": "#/definitions/requires" },
+        "brings": { "$ref": "#/definitions/brings" },
+        "about": { "$ref": "#/definitions/about" },
+        "sheet": { "$ref": "#/definitions/sheet" },
+        "features": { "$ref": "#/definitions/features" },
+        "checks": { "$ref": "#/definitions/checks" },
+        "choose": { "$ref": "#/definitions/choose" }
+      }
+    }
+  }
+}
