@@ -734,6 +734,30 @@ public class ConsoleProgramTests
             "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.");
     }
 
+    // Reading the rules stops at their first mistake. The check says the first of each rule file.
+    [Test]
+    public void CheckPrintsTheFirstMistakeOfEachRuleFile()
+    {
+        File.WriteAllText(Path.Combine(_rules, "helmet.yml"), """
+            name: Helmet
+            sheet:
+              Armor: { ad: 1 }
+              Speed: { ad: 1 }
+            """);
+        File.WriteAllText(Path.Combine(_rules, "visor.yml"), """
+            name: Visor
+            stacks: often
+            """);
+
+        var run = Run("check", _rules, PartyWith(("odo.yml", "base: Bse")));
+
+        run.ExitCode.Should().Be(1);
+        run.Output.Should().BeEmpty();
+        run.Errors.Lines().Should().Equal(
+            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.",
+            "visor.yml, line 2: expected true or false here.");
+    }
+
     [Test]
     public void CheckPrintsTheMistakeOfEachCharacterFile()
     {

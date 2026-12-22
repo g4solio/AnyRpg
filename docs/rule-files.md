@@ -1501,8 +1501,16 @@ The rules and 32 character files have no mistake.
 ```
 
 With a mistake, it prints the message and ends with exit code 1, so a script can tell.
-A mistake in the rules is printed alone: no character can be read without the rules.
-When the rules have none, each character file says its first mistake, so two files with a typo take one run.
+Each rule file says its first mistake, so two files with a typo take one run.
+The mistakes of the rules are printed alone: no character can be read without the rules.
+
+<!-- printed by: anyrpg check rules/dnd5e characters/dnd5e, with ad for add in Constitution of races/dwarf.yml and in Dexterity of races/elf.yml -->
+```
+races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.
+races/elf.yml, line 12: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.
+```
+
+When the rules have none, each character file says its first mistake in the same way.
 A file of a folder is named by its path from the folder, with a `/` between folders, as a rule file is:
 
 <!-- printed by: anyrpg check rules/dnd5e characters/dnd5e, with Hil Dwarf for Hill Dwarf in fighter.yml and Scimtar for Scimitar in monsters/goblin.yml -->
@@ -1519,6 +1527,10 @@ A mistake found when a sheet is worked out names no character, so the file goes 
 **Fine print**
 - A check that fails and a choice still to make are on the sheet, and are no mistakes: `check` does not print them.
 - The files of a folder are read in the order of their paths, so the mistakes come in the same order on every machine.
+- What rule files share, the names of layers, groups and values, is checked once each rule file can be read.
+  A file that cannot be read gives no layer and no value, so every file that names one would have a mistake that is none.
+  A name written wrong in another file shows in the run after.
+- Only `check` goes on after a mistake of the rules: a sheet and [`diff`](#comparing-two-rulebooks) print the first, and stop.
 - A file named by itself after the rulebook folder, like `courier.yml` above, is named without its folder, as its sheet names it.
 - The mistake of a formula names its rule file and line, also when the character file has the same name:
   `mule.yml: mule.yml, line 4: ...` is the character `mule.yml`, then line 4 of the rule file `mule.yml`.

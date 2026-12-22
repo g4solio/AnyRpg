@@ -17,8 +17,14 @@ public class Rulebook
     // Every layer that can add to a group: the layers, and their parts.
     private readonly List<Layer> _adding;
 
-    private Rulebook(IReadOnlyList<RuleFile> files)
+    // The mistakes found so far, when they are listed and not thrown.
+    private readonly List<RuleFileException>? _mistakes;
+
+    // With a list, a mistake does not end the reading: it joins the list, and what is read is of no use as rules.
+    private Rulebook(IReadOnlyList<RuleFile> files, List<RuleFileException>? mistakes = null)
     {
+        _mistakes = mistakes;
+
         // When two layers have one name, the mistake says where both are written: the other can be in any file,
         // and the name of a level or of a part is written nowhere whole, so searching for it may not find it.
         var written = new Dictionary<string, string>();
@@ -26,19 +32,23 @@ public class Rulebook
         foreach (var file in files)
         foreach (var (layer, line) in file.Layers)
         {
-            if (layer.Name == Character.Player)
-                throw new RuleFileException(file.FileName, line,
-                    $"'{Character.Player}' is the name of what the player types in, so no layer can have it.");
-
-            // A part is on the sheet under a name of its own, "Knight with Squire", which no layer can have either.
-            foreach (var name in layer.Parts.Values.Select(part => part.Name).Prepend(layer.Name))
+            Within(file, () =>
             {
-                if (!written.TryAdd(name, $"{file.FileName}, line {line}"))
+                if (layer.Name == Character.Player)
                     throw new RuleFileException(file.FileName, line,
-                        $"two layers are named '{name}'; the other is at {written[name]}.");
-            }
+                        $"'{Character.Player}' is the name of what the player types in, so no layer can have it.");
 
-            _layers.Add(layer.Name, layer);
+                // A part is on the sheet under a name of its own, "Knight with Squire", which no layer can have either.
+                foreach (var name in layer.Parts.Values.Select(part => part.Name).Prepend(layer.Name))
+                {
+                    if (!written.TryAdd(name, $"{file.FileName}, line {line}"))
+                        throw new RuleFileException(file.FileName, line,
+                            $"two layers are named '{name}'; the other is at {written[name]}.");
+                }
+            });
+
+            // When the mistakes are listed, the first layer of a name stays, so the files that name it have no mistake.
+            _layers.TryAdd(layer.Name, layer);
         }
 
         _values = files.SelectMany(file => file.Values).ToHashSet();
@@ -54,17 +64,74 @@ public class Rulebook
     /// Reads every .yml and .yaml file of the folder and of its subfolders, in the order of their paths from the folder,
     /// so a choice offers its layers in the same order on every machine.
     /// </summary>
-    public static Rulebook Load(string folder)
+    public static Rulebook Load(string folder) =>
+        new(Texts(folder).Select(file => new RuleFile(file.Text, file.Name)).ToList());
+
+    /// <summary>
+    /// The mistakes of the rule files of a folder: the first of each file that has one, in the order of the files.
+    /// None when <see cref="Load"/> reads the folder. Load stops at the first mistake of all,
+    /// so three files with a typo take three runs; here they take one.
+    /// <para>
+    /// A file that cannot be read gives no layer and no value, so each file that names one of them
+    /// would have a mistake that is none. So what the files share, the names of layers, groups and values,
+    /// is checked only once each file can be read alone.
+    /// </para>
+    /// </summary>
+    public static IReadOnlyList<RuleFileException> Mistakes(string folder)
+    {
+        var mistakes = new List<RuleFileException>();
+        var files = new List<RuleFile>();
+
+        foreach (var (text, name) in Texts(folder))
+        {
+            try
+            {
+                files.Add(new RuleFile(text, name));
+            }
+            catch (RuleFileException mistake)
+            {
+                mistakes.Add(mistake);
+            }
+        }
+
+        if (mistakes.Count > 0)
+            return mistakes;
+
+        // Read for its mistakes only.
+        _ = new Rulebook(files, mistakes);
+
+        // They were found check by check: here they are put in the order of the files.
+        return files.SelectMany(file => mistakes.Where(mistake => mistake.FileName == file.FileName)).ToList();
+    }
+
+    // The text of each rule file of the folder, with the name a mistake gives it.
+    private static IEnumerable<(string Text, string Name)> Texts(string folder)
     {
         // "C:" alone is the current folder of drive C, as Windows reads it. Walked as given,
         // the files of its subfolders would be named from C:\, so the folder is made whole first.
         var whole = Path.GetFullPath(folder);
 
-        return new(Directory.EnumerateFiles(whole, "*", SearchOption.AllDirectories)
+        return Directory.EnumerateFiles(whole, "*", SearchOption.AllDirectories)
             .Where(IsRuleFile)
             .OrderBy(file => NameOf(file, whole), StringComparer.Ordinal)
-            .Select(file => new RuleFile(File.ReadAllText(file), NameOf(file, whole)))
-            .ToList());
+            .Select(file => (File.ReadAllText(file), NameOf(file, whole)));
+    }
+
+    // Runs a check of one file. When the mistakes are listed, the first of a file is kept and the file is checked no further:
+    // what it would say next may only follow from the first.
+    private void Within(RuleFile file, Action check)
+    {
+        if (_mistakes?.Any(mistake => mistake.FileName == file.FileName) == true)
+            return;
+
+        try
+        {
+            check();
+        }
+        catch (RuleFileException mistake) when (_mistakes != null)
+        {
+            _mistakes.Add(mistake);
+        }
     }
 
     private static bool IsRuleFile(string file) =>
@@ -111,18 +178,19 @@ public class Rulebook
         var offered = Way.Widened(files.SelectMany(file => file.Offered), _adding).ToHashSet();
 
         foreach (var file in files)
-            file.RefuseUnknownNames(layers, layersAndGroups, offered);
+            Within(file, () => file.RefuseUnknownNames(layers, layersAndGroups, offered));
     }
 
     // A layer can bring a layer of another file, so this waits until every file is read too.
     // A loop can go through many files, so it is looked for once every layer has what it brings.
     private void Bring(IReadOnlyList<RuleFile> files)
     {
+        // A file with a mistake may bring a name that is no layer, so it brings nothing.
         foreach (var file in files)
-            file.Bring(_layers);
+            Within(file, () => file.Bring(_layers));
 
         foreach (var file in files)
-            file.RefuseLayersThatBringThemselves(_layers);
+            Within(file, () => file.RefuseLayersThatBringThemselves(_layers));
     }
 
     // A formula can read a value another file gives, and a line can change a value another file starts,
@@ -131,13 +199,19 @@ public class Rulebook
     private void RefuseUnknownValues(IReadOnlyList<RuleFile> files)
     {
         foreach (var file in files)
-            file.RefuseLevelsThatFollowNoValue(_values);
+            Within(file, () => file.RefuseLevelsThatFollowNoValue(_values));
 
-        foreach (var formula in files.SelectMany(file => file.Formulas))
-            formula.RefuseReadsOutside(_values);
+        foreach (var file in files)
+        {
+            Within(file, () =>
+            {
+                foreach (var formula in file.Formulas)
+                    formula.RefuseReadsOutside(_values);
+            });
+        }
 
         var started = files.SelectMany(file => file.Started).ToHashSet();
         foreach (var file in files)
-            file.RefuseValuesNothingStarts(started);
+            Within(file, () => file.RefuseValuesNothingStarts(started));
     }
 }
