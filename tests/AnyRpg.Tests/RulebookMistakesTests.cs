@@ -68,17 +68,30 @@ public class RulebookMistakesTests
             "e-ring.yml, line 3: 'Luck' reads 'Luck', which no layer defines.");
     }
 
-    // A file with a mistake brings nothing, and the files that bring its layers are still checked for a loop.
+    // A file with a mistake still brings the layers that are there, so a file that brings itself through it says so.
     [Test]
-    public void LayerThatBringsItselfIsFoundNextToAFileWithAnotherMistake()
+    public void LayerThatBringsItselfThroughAFileWithAnotherMistakeIsFound()
     {
         Write("base.yml", "name: Base");
-        Write("cloak.yml", "name: Cloak\nbrings: Hood\nrequires: Sqire");
-        Write("hood.yml", "name: Hood\nbrings: Scarf\n---\nname: Scarf\nbrings: Hood");
+        Write("cloak.yml", "name: Cloak\nbrings: [Scraf, Hood]");
+        Write("hood.yml", "name: Hood\nbrings: Cloak");
 
         Mistakes().Should().Equal(
-            "cloak.yml, line 3: Cloak requires 'Sqire', which is no layer.",
-            "hood.yml, line 2: Hood brings 'Scarf', which leads back to Hood.");
+            "cloak.yml, line 2: Cloak brings 'Scraf', which is no layer.",
+            "hood.yml, line 2: Hood brings 'Cloak', which leads back to Hood.");
+    }
+
+    // The second Base is said, and the Knight under it still counts as written: a third file cannot write it again.
+    [Test]
+    public void LayerOfAFileWithAMistakeCannotBeNamedAgain()
+    {
+        Write("a.yml", "name: Base");
+        Write("b.yml", "name: Base\n---\nname: Knight");
+        Write("c.yml", "name: Knight");
+
+        Mistakes().Should().Equal(
+            "b.yml, line 1: two layers are named 'Base'; the other is at a.yml, line 1.",
+            "c.yml, line 1: two layers are named 'Knight'; the other is at b.yml, line 3.");
     }
 
     [TestCase("dnd5e")]

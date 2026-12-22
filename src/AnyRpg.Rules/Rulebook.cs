@@ -37,15 +37,16 @@ public class Rulebook
                 if (layer.Name == Character.Player)
                     throw new RuleFileException(file.FileName, line,
                         $"'{Character.Player}' is the name of what the player types in, so no layer can have it.");
-
-                // A part is on the sheet under a name of its own, "Knight with Squire", which no layer can have either.
-                foreach (var name in layer.Parts.Values.Select(part => part.Name).Prepend(layer.Name))
-                {
-                    if (!written.TryAdd(name, $"{file.FileName}, line {line}"))
-                        throw new RuleFileException(file.FileName, line,
-                            $"two layers are named '{name}'; the other is at {written[name]}.");
-                }
             });
+
+            // A part is on the sheet under a name of its own, "Knight with Squire", which no layer can have either.
+            // Each name is kept whatever its file said before, so a later file that writes it again still says so.
+            foreach (var name in layer.Parts.Values.Select(part => part.Name).Prepend(layer.Name))
+            {
+                if (!written.TryAdd(name, $"{file.FileName}, line {line}"))
+                    Within(file, () => throw new RuleFileException(file.FileName, line,
+                        $"two layers are named '{name}'; the other is at {written[name]}."));
+            }
 
             // When the mistakes are listed, the first layer of a name stays, so the files that name it have no mistake.
             _layers.TryAdd(layer.Name, layer);
@@ -185,9 +186,8 @@ public class Rulebook
     // A loop can go through many files, so it is looked for once every layer has what it brings.
     private void Bring(IReadOnlyList<RuleFile> files)
     {
-        // A file with a mistake may bring a name that is no layer, so it brings nothing.
         foreach (var file in files)
-            Within(file, () => file.Bring(_layers));
+            file.Bring(_layers);
 
         foreach (var file in files)
             Within(file, () => file.RefuseLayersThatBringThemselves(_layers));
