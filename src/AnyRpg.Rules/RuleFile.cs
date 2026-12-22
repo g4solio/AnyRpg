@@ -98,11 +98,18 @@ internal class RuleFile : YamlFile
             throw Problem(name, $"{layer} adds '{Text(name)}' to {Text(group)}, which is no layer and no group.");
     }
 
-    /// <summary>Gives every layer of the file the layers it brings, once the layers of every file are known.</summary>
+    /// <summary>
+    /// Gives every layer of the file the layers it brings, once the layers of every file are known.
+    /// A name that is no layer brings nothing: the file has said so, when the mistakes are listed,
+    /// and the layers it does bring still count for a file that brings itself through them.
+    /// </summary>
     public void Bring(IReadOnlyDictionary<string, Layer> layers)
     {
         foreach (var (_, name, brought) in _brings)
-            brought.Add(layers[Text(name)]);
+        {
+            if (layers.TryGetValue(Text(name), out var layer))
+                brought.Add(layer);
+        }
     }
 
     /// <summary>

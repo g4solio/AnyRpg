@@ -108,7 +108,21 @@ public static class Program
             return 1;
 
         // A mistake in the rules ends the check: no character can be read without them.
-        var rules = Rulebook.Load(paths[0]);
+        // Reading the rules stops at their first mistake, so the folder is read once more for the first of each file.
+        // Should the folder change between the two readings and the second find none, the first mistake is still said.
+        Rulebook rules;
+        try
+        {
+            rules = Rulebook.Load(paths[0]);
+        }
+        catch (RuleFileException first)
+        {
+            foreach (var mistake in Rulebook.Mistakes(paths[0]).DefaultIfEmpty(first))
+                errors.WriteLine(mistake.Message);
+
+            return 1;
+        }
+
         var files = paths.Skip(1).SelectMany(CharacterFiles).ToList();
         var mistakes = 0;
 

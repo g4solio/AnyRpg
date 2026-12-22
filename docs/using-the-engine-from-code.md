@@ -113,6 +113,7 @@ var tiny = Rulebook.Parse("""
 |---|---|
 | `Rulebook.Load(folder)` | Reads every `.yml` and `.yaml` file of the folder and of its subfolders. |
 | `Rulebook.Parse(yaml)` | Reads rules held in a string. |
+| `Rulebook.Mistakes(folder)` | The first mistake of each rule file of the folder, as a list of `RuleFileException`, where `Load` stops at the first of all. Empty when `Load` reads the folder. It is what `anyrpg check` prints. |
 | `rules.Layer(name)` | The layer of that name. A `KeyNotFoundException` if there is none. |
 | `rules.Options(choice)` | The layers a choice offers, in any of its ways, each once. |
 | `rules.Options(way)` | The layers one way of a choice offers. |
@@ -383,8 +384,8 @@ Other problems come as the usual exceptions of .NET:
 
 | Exception | Thrown by | When |
 |---|---|---|
-| `IOException` | `Rulebook.Load`, `CharacterFile.Load` | A folder or a file that is not there, or cannot be read. |
-| `UnauthorizedAccessException` | `Rulebook.Load`, `CharacterFile.Load` | A folder or a file the program may not open. |
+| `IOException` | `Rulebook.Load` and `Mistakes`, `CharacterFile.Load` | A folder or a file that is not there, or cannot be read. |
+| `UnauthorizedAccessException` | `Rulebook.Load` and `Mistakes`, `CharacterFile.Load` | A folder or a file the program may not open. |
 | `KeyNotFoundException` | `sheet[value]`, `rules.Layer(name)` | A name that is not there. |
 | `ArgumentException` | `Set`, `Describe`, `Add`, `Remove`, `Choose`, `Restore` | A change the character refuses, like a second copy of a layer that does not stack. |
 | whatever it throws | the four of the sheet | A rule written in C# that fails. |

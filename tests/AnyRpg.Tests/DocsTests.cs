@@ -244,6 +244,7 @@ public class DocsTests
     private const string Fighter = "characters/dnd5e/fighter.yml";
     private const string Goblin = "characters/dnd5e/monsters/goblin.yml";
     private const string Dwarf = "rules/dnd5e/races/dwarf.yml";
+    private const string Elf = "rules/dnd5e/races/elf.yml";
     private const string ForgeDwarf = "rules/dnd5e/homebrew/forge-dwarf.yml";
     private const string Cloak = "rules/dnd5e/homebrew/cloak.yml";
     private const string OurTable = "rules/dnd5e/homebrew/our-table.yml";
@@ -319,8 +320,14 @@ public class DocsTests
             },
             new("anyrpg check rules/couriers"),
             new("anyrpg check rules/dnd5e characters/dnd5e"),
+            new("anyrpg check rules/dnd5e characters/dnd5e, with ad for add in Constitution of races/dwarf.yml and in Dexterity of races/elf.yml",
+                (folder, _) => folder
+                    .Change(Dwarf, "Constitution: { add: 2 }", "Constitution: { ad: 2 }")
+                    .Change(Elf, "Dexterity: { add: 2 }", "Dexterity: { ad: 2 }")),
             new("anyrpg check rules/dnd5e characters/dnd5e, with Hil Dwarf for Hill Dwarf in fighter.yml and Scimtar for Scimitar in monsters/goblin.yml",
                 (folder, _) => folder
+                    .Restore(Dwarf)
+                    .Restore(Elf)
                     .Change(Fighter, "Subrace: Hill Dwarf", "Subrace: Hil Dwarf")
                     .Change(Goblin, "  - Scimitar\n", "  - Scimtar\n")),
             new("anyrpg check rules/couriers courier.yml, with the lines Wits: { add: Charm } and Charm: { add: Wits } added to the sheet of Pack Mule",
