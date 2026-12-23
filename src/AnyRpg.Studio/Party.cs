@@ -28,6 +28,50 @@ internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<string> Mista
             return new([], [problem.Message]);
         }
     }
+
+    /// <summary>
+    /// The party with what the save changed: each character whose sheet says something else than before is marked with it.
+    /// A save that changes no sheet leaves the marks of the save before it, so saving a note takes nothing away.
+    /// A character file with a mistake keeps what its sheet last said, for the save that mends it to be compared with,
+    /// and the mark it had, which it shows again when it is mended as it was.
+    /// </summary>
+    public Party After(IReadOnlyList<Member> before)
+    {
+        // ponytail: each character looks for itself among those before. A party is tens of files, not thousands.
+        Member? Before(Member member) => before.FirstOrDefault(was => was.File == member.File);
+
+        var marked = Members.Select(member => member.Character == null
+            ? member with { Said = Before(member)?.Said ?? [] }
+            : member with { Kept = Change.Between(Before(member), member) }).ToList();
+
+        if (marked.All(member => member.Kept == null))
+            marked = [.. marked.Select(member => member with { Kept = Before(member)?.Kept })];
+
+        return this with { Members = marked };
+    }
+}
+
+/// <summary>
+/// What a save changed on a sheet: the lines <c>anyrpg diff</c> prints of it,
+/// and each value that is new or another number, with the number it was, if it was there.
+/// </summary>
+internal record Change(IReadOnlyList<string> Lines, IReadOnlyDictionary<string, string?> Was)
+{
+    // A file that is new has nothing before it to be compared with.
+    public static Change? Between(Member? was, Member now)
+    {
+        if (was == null || was.Said.Count == 0)
+            return null;
+
+        // As the console prints them: no line ends with the spaces that line up a column.
+        var parts = was.Said.Zip(now.Said).ToList();
+        var lines = parts.SelectMany(part => Program.Changes(part.First, part.Second)).Select(line => line.TrimEnd()).ToList();
+
+        return lines.Count == 0 ? null : new(lines, parts
+            .Where(part => part.Second.Title == Program.Values)
+            .SelectMany(part => Program.Changed(part.First, part.Second))
+            .ToDictionary(value => value.Name, value => value.Was.FirstOrDefault()));
+    }
 }
 
 /// <summary>
@@ -40,22 +84,31 @@ internal record Member(
     string Name,
     Character? Character,
     IReadOnlyList<(string Title, IReadOnlyList<string> Lines)> Sheet,
+    IReadOnlyList<Program.Part> Said,
     string? Mistake)
 {
+    /// <summary>What the last save changed on the sheet, or nothing. A file with a mistake shows its mistake, and no mark.</summary>
+    public Change? Changed => Character == null ? null : Kept;
+
+    /// <summary>The mark, kept while a mistake of the file hides it.</summary>
+    public Change? Kept { get; init; }
+
     public static Member Read(string file, string name, Rules.Rulebook rules) =>
         Program.Read(() => System.IO.File.ReadAllText(file), name, rules, character => new Member(
             file,
             name,
             character,
             [.. Program.SheetOf(character, rules).Select(Printed)],
+            // The file itself can be what was saved, so what it alone says is compared too.
+            Program.Said(character, rules, file: true),
             null)) switch
         {
             ({ } member, _) => member,
-            (_, var mistake) => new(file, name, null, [], mistake),
+            (_, var mistake) => new(file, name, null, [], [], mistake),
         };
 
     // What a screen reader says of the row of the character.
-    public override string ToString() => Name;
+    public override string ToString() => Changed == null ? Name : $"{Name}, changed";
 
     /// <summary>The value picked, with what it comes to, and under it the steps that make it, as the console prints them.</summary>
     public (string Title, IReadOnlyList<string> Lines) Steps(string value) => Printed(Program.StepsOf(Character!.Sheet, value));

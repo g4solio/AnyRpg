@@ -313,15 +313,19 @@ public static class Program
     /// What a sheet says under one of its titles: names, each with its text. A number is short, so a change prints it.
     /// A text can run for lines, so a change says only that it changed.
     /// </summary>
-    private record Part(string Title, bool Short, IReadOnlyList<(string Name, string Text)> Says);
+    internal record Part(string Title, bool Short, IReadOnlyList<(string Name, string Text)> Says);
 
     // The sheet as a diff compares it, under the titles it is printed with. A fact is named by its layer.
     // A text is compared as it is printed, and a choice by what its ways still ask, so options that come and go show.
-    private static List<Part> Said(Character character, Rulebook rules)
+    // A diff reads one character file with two rulebooks, so what the file alone says is the same on both sides
+    // and is left out: the facts about the character, and the picks of an answer that no longer fits.
+    // The studio compares two saves of the file as well, and asks for them with file.
+    internal static List<Part> Said(Character character, Rulebook rules, bool file = false)
     {
         var sheet = character.Sheet;
+        string Picked(Choice choice) => file ? $"\n\nnow {string.Join(", ", character.Picks(choice).Select(pick => pick.Name))}" : "";
 
-        return
+        List<Part> parts =
         [
             new(Values, true, [.. sheet.Values.Select(value => (value, Text(sheet[value])))]),
             new("Features", false,
@@ -331,10 +335,12 @@ public static class Program
             ]),
             new("Still to choose", false,
             [
-                .. character.OpenChoices.Select(choice => ($"{choice.Name}, for {choice.AskedBy}", Asked(choice, character, rules))),
+                .. character.OpenChoices.Select(choice => ($"{choice.Name}, for {choice.AskedBy}", Asked(choice, character, rules) + Picked(choice))),
             ]),
             new("Checks that fail", false, [.. sheet.FailedChecks.Select(check => ($"{check.Name} ({check.Source})", ""))]),
         ];
+
+        return file ? [new("About", true, [.. character.About.Select(fact => (fact.Key, Printed(fact.Value)))]), .. parts] : parts;
     }
 
     // A text as the sheet prints it: its lines end one way, and neither the text nor a line of it ends with spaces.
@@ -351,25 +357,37 @@ public static class Program
     // then those only the old sheet has. A name said more than once, like the feature of a layer the character
     // has twice, is compared with all it says.
     // ponytail: the order is not compared. A rulebook that only moves a value changes no sheet here.
-    private static string[] Changes(Part old, Part now)
+    internal static string[] Changes(Part old, Part now)
     {
-        var was = old.Says.ToLookup(said => said.Name, said => said.Text);
-        var @is = now.Says.ToLookup(said => said.Name, said => said.Text);
-
-        var lines = Columns(now.Says.Select(said => said.Name).Union(old.Says.Select(said => said.Name))
-            .Where(name => !was[name].SequenceEqual(@is[name]))
-            .Select(name => new[] { name, Change(was[name].ToArray(), @is[name].ToArray(), now.Short) }));
+        var lines = Columns(Changed(old, now).Select(change => new[] { change.Name, Change(change.Was, change.Is, now.Short) }));
 
         return lines.Count == 0 ? [] : Under(now.Title, lines);
     }
 
-    // "new, 10", "gone, was 2" and "18, was 16" for a number. "new", "gone" and "changed" for a text.
-    private static string Change(string[] old, string[] now, bool shown) => (old, now) switch
+    // The names a part says something else of, each with all it said before and all it says now.
+    internal static List<(string Name, string[] Was, string[] Is)> Changed(Part old, Part now)
     {
-        ([], _) => shown ? $"new, {now[0]}" : "new",
-        (_, []) => shown ? $"gone, was {old[0]}" : "gone",
-        _ => shown ? $"{now[0]}, was {old[0]}" : "changed",
-    };
+        var was = old.Says.ToLookup(said => said.Name, said => said.Text);
+        var @is = now.Says.ToLookup(said => said.Name, said => said.Text);
+
+        return [.. now.Says.Select(said => said.Name).Union(old.Says.Select(said => said.Name))
+            .Where(name => !was[name].SequenceEqual(@is[name]))
+            .Select(name => (name, was[name].ToArray(), @is[name].ToArray()))];
+    }
+
+    // "new, 10", "gone, was 2" and "18, was 16" for a number. "new", "gone" and "changed" for a text,
+    // and for whatever runs for lines, where it is shown or not.
+    private static string Change(string[] old, string[] now, bool shown)
+    {
+        shown &= !old.Concat(now).Any(text => text.Contains('\n'));
+
+        return (old, now) switch
+        {
+            ([], _) => shown ? $"new, {now[0]}" : "new",
+            (_, []) => shown ? $"gone, was {old[0]}" : "gone",
+            _ => shown ? $"{now[0]}, was {old[0]}" : "changed",
+        };
+    }
 
     internal static List<Section> SheetOf(Character character, Rulebook rules)
     {

@@ -1,8 +1,8 @@
 # The studio
 
 The studio is a window on a rulebook and its characters. You write the rule files in your editor, and the studio shows what they come to:
-the characters, the sheet of the one you pick, and the steps behind a value. It reads the files again each time you save one.
-It changes no file.
+the characters, the sheet of the one you pick, and the steps behind a value. It reads the files again each time you save one,
+and marks what the save changed. It changes no file.
 
 This page writes `anyrpg` for `dotnet run --project src/AnyRpg.Cli --`, and `anyrpg-studio` for `dotnet run --project src/AnyRpg.Studio --`,
 both run from the repository folder.
@@ -77,19 +77,61 @@ and so does a folder that is made after the window opened.
 - **A folder that cannot be watched.** A system can refuse one more folder to watch.
   The window opens all the same and shows the sheets, and its top says which path it does not follow.
 
+## It marks what a save changed
+
+After a save, the window compares each sheet with the sheet before that save, and marks what is different.
+Give the Hill Dwarf 2 hit points a level, not 1, in `rules/dnd5e/races/dwarf.yml`, and save:
+
+```
++----------------------+--------------------------------------+
+| cleric.yml           | Changed by the last save             |
+| Sister Maren         |   Values                             |
+| [changed]            |     HP  23, was 21                   |
+|                      |   Features                           |
+| fighter.yml          |     Long Rest (Hit Dice)  changed    |
+| Borin Flintbeard     |                                      |
+| [changed]            | Values                               |
+|                      |   ...                                |
+| monsters/goblin.yml  |   HP     23, was 21                  |
+| ...                  |   Speed  25                          |
++----------------------+--------------------------------------+
+```
+
+- **In the list**, each character whose sheet changed says `changed`. The 30 others here say nothing: the save did not touch them.
+- **At the top of the sheet** is what [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) prints of that character:
+  a value with its number and the number it was, and a feature, a fact or a choice with `new`, `gone` or `changed`.
+- **On the sheet**, the row of a value that changed says what it was, and the row of a new value says `new`.
+
+The marks are of one save. The next save that changes a sheet takes their place, on every character.
+A save that changes no sheet, like one that adds a comment, leaves them.
+
+**Fine print**
+- When the window opens, nothing is marked.
+- The sheets are compared, not the files. A rule moved to another file, with every sheet as it was, marks nothing.
+- What a character file alone says is compared too: its `about`, and the picks of an answer that does not fit.
+  A fact of several lines says `changed`, and not the two texts.
+- Saves that come within a moment of each other are read once, and marked as one save.
+- While the rules have a mistake the sheets stay as they were, so the save that mends the rules is compared with the sheets before the mistake.
+  A character file with a mistake is compared the same way, with its last sheet.
+  The mark it had is not on show meanwhile, and is back when the file is mended as it was.
+- A character file that is new has no sheet before it, and is not marked.
+
 ## What it does not do yet
 
-- It does not say what a save changed. [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) does, between two folders.
+- It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
+- It does not say which step of a value a save changed.
 - It does not say the file and the line a step is written at.
 - It opens no folder from the window: it shows what it was started with.
 
 ## For whoever changes it
 
 The window is in [src/AnyRpg.Studio](../src/AnyRpg.Studio), and it is drawn with [Avalonia](https://avaloniaui.net), light or dark as the system is.
-It prints a sheet with the code of the console program, so the two say a sheet the same way.
+It prints a sheet with the code of the console program, and what a save changed with the code of `anyrpg diff`,
+so the two say them the same way.
 
 [StudioTests](../tests/AnyRpg.Tests/StudioTests.cs) opens the window with no screen and picks through it, as `dotnet test` runs.
-To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark, into pictures next to the built tests:
+To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark,
+as it opens and after a save, into pictures next to the built tests:
 
 ```
 dotnet test --filter Name=PicturesOfTheWindow
