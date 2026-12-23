@@ -123,6 +123,7 @@ public static class SheetEngine
                 {
                     UpTo = change.UpTo,
                     Round = change.Round,
+                    At = rule.At,
                 };
                 sheet.Add(change.Value, step);
 

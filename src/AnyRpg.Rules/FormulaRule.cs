@@ -17,6 +17,9 @@ public record FormulaRule(string Value, Operation Operation, Formula Amount, For
     /// <summary>How the value is rounded, as the line writes it after <c>round</c>: see <see cref="Change.Round"/>.</summary>
     public Rounding? Round { get; init; }
 
+    /// <summary>The file and the line the name of the value is written at.</summary>
+    public Place? At { get; init; }
+
     public IEnumerable<Change> Apply(SheetReader sheet)
     {
         if (Reached != null && !Reached(sheet))

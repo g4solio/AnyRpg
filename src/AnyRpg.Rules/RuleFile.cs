@@ -186,7 +186,10 @@ internal class RuleFile : YamlFile
         _values.UnionWith(counted);
         _started.UnionWith(counted);
 
-        return Levels(name, levels, counted).Select(level => (level, nameNode.Start.Line));
+        // The word counts, and not what it holds: a list written under it starts on the next line.
+        var written = layer.Children.Keys.FirstOrDefault(key => Text(key) == Keywords.Counts);
+
+        return Levels(name, levels, counted, written == null ? null : PlaceOf(written)).Select(level => (level, nameNode.Start.Line));
     }
 
     // Every file of the rulebook folder is read as rules, a character file kept there too.
@@ -209,11 +212,12 @@ internal class RuleFile : YamlFile
     }
 
     // Every level becomes a layer of its own, which adds 1 to each value the file says its levels count in.
-    private IEnumerable<Layer> Levels(string name, YamlNode node, IReadOnlyList<string> counts)
+    // Each level counts where the file says what its levels count: that one place is of them all.
+    private IEnumerable<Layer> Levels(string name, YamlNode node, IReadOnlyList<string> counts, Place? at)
     {
         var levels = ByNumber(node);
         var topLevel = levels.Keys.DefaultIfEmpty().Max();
-        IRule[] counters = [.. counts.Select(value => new ConstantRule(value, 1))];
+        IRule[] counters = [.. counts.Select(value => new ConstantRule(value, 1) { At = at })];
 
         // A level the file skips still counts as a level.
         for (var level = 1; level <= topLevel; level++)
@@ -471,7 +475,7 @@ internal class RuleFile : YamlFile
         if (node is YamlScalarNode)
         {
             _started.Add(value);
-            return new FormulaRule(value, Operation.Add, Amount(node, value));
+            return new FormulaRule(value, Operation.Add, Amount(node, value)) { At = PlaceOf(key) };
         }
 
         var options = Mapping(node, Keywords.Line);
@@ -502,6 +506,7 @@ internal class RuleFile : YamlFile
         {
             UpTo = cap == null ? null : Amount(cap, value),
             Round = round == null ? null : Rounding(round),
+            At = PlaceOf(key),
         };
     }
 
@@ -518,6 +523,8 @@ internal class RuleFile : YamlFile
 
         return formula;
     }
+
+    private Place PlaceOf(YamlNode node) => new(FileName, node.Start.Line);
 
     private Rounding Rounding(YamlNode node) =>
         Keywords.Roundings.TryGetValue(Text(node), out var rounding)

@@ -260,9 +260,19 @@ internal class StudioWindow : Window
 
         var (title, lines) = ((Member)_party.SelectedItem).Steps(_value);
         _why.Children.Add(new SelectableTextBlock { Text = title, FontSize = 22, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 8) });
-        _why.Children.Add(Text(string.Join("\n", lines)));
+        var steps = character.Sheet.Explain(_value);
 
-        var reads = character.Sheet.Explain(_value).SelectMany(step => step.Reads).Distinct().ToList();
+        // Under each step, the file and the line its rule is written at. A step no rule file writes has none,
+        // like what the player enters, which is in the character file.
+        foreach (var (line, step) in lines.Zip(steps))
+        {
+            _why.Children.Add(Text(line));
+
+            if (step.At != null)
+                _why.Children.Add(new SelectableTextBlock { Text = $"{step.At}", FontFamily = Console, FontSize = 12, Opacity = 0.7, Margin = new Thickness(16, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
+        }
+
+        var reads = steps.SelectMany(step => step.Reads).Distinct().ToList();
         if (reads.Count == 0)
             return;
 
