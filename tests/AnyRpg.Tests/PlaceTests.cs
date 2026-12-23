@@ -50,6 +50,16 @@ public class PlaceTests
         StepsOf(character, "Armor").Should().Equal("Base: rules, line 4", "Guard 1: rules, line 18");
     }
 
+    // A list written under counts starts on the line after it: the place is still the line of the word.
+    [Test]
+    public void StepOfALevelSaysTheLineOfCountsWhenItsListIsWrittenUnderIt()
+    {
+        var rules = Rulebook.Parse("name: Base\nsheet:\n  Level: 0\n---\nname: Guard\ncounts:\n  - Level\nlevels:\n  1:");
+        var character = CharacterFile.Read("base: Base\nlayers: [Guard 1]", rules);
+
+        StepsOf(character, "Level").Should().Equal("Base: rules, line 3", "Guard 1: rules, line 6");
+    }
+
     // What the player enters is of the character, and a rule made in C# is written in no file.
     [Test]
     public void StepOfWhatThePlayerEntersAndOfARuleMadeInCodeHasNoPlace()

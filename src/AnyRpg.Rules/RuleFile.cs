@@ -186,7 +186,10 @@ internal class RuleFile : YamlFile
         _values.UnionWith(counted);
         _started.UnionWith(counted);
 
-        return Levels(name, levels, counted, counts == null ? null : PlaceOf(counts)).Select(level => (level, nameNode.Start.Line));
+        // The word counts, and not what it holds: a list written under it starts on the next line.
+        var written = layer.Children.Keys.FirstOrDefault(key => Text(key) == Keywords.Counts);
+
+        return Levels(name, levels, counted, written == null ? null : PlaceOf(written)).Select(level => (level, nameNode.Start.Line));
     }
 
     // Every file of the rulebook folder is read as rules, a character file kept there too.
