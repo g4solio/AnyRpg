@@ -317,11 +317,15 @@ public static class Program
 
     // The sheet as a diff compares it, under the titles it is printed with. A fact is named by its layer.
     // A text is compared as it is printed, and a choice by what its ways still ask, so options that come and go show.
-    internal static List<Part> Said(Character character, Rulebook rules)
+    // A diff reads one character file with two rulebooks, so what the file alone says is the same on both sides
+    // and is left out: the facts about the character, and the picks of an answer that no longer fits.
+    // The studio compares two saves of the file as well, and asks for them with file.
+    internal static List<Part> Said(Character character, Rulebook rules, bool file = false)
     {
         var sheet = character.Sheet;
+        string Picked(Choice choice) => file ? $"\n\nnow {string.Join(", ", character.Picks(choice).Select(pick => pick.Name))}" : "";
 
-        return
+        List<Part> parts =
         [
             new(Values, true, [.. sheet.Values.Select(value => (value, Text(sheet[value])))]),
             new("Features", false,
@@ -331,10 +335,12 @@ public static class Program
             ]),
             new("Still to choose", false,
             [
-                .. character.OpenChoices.Select(choice => ($"{choice.Name}, for {choice.AskedBy}", Asked(choice, character, rules))),
+                .. character.OpenChoices.Select(choice => ($"{choice.Name}, for {choice.AskedBy}", Asked(choice, character, rules) + Picked(choice))),
             ]),
             new("Checks that fail", false, [.. sheet.FailedChecks.Select(check => ($"{check.Name} ({check.Source})", ""))]),
         ];
+
+        return file ? [new("About", true, [.. character.About.Select(fact => (fact.Key, Printed(fact.Value)))]), .. parts] : parts;
     }
 
     // A text as the sheet prints it: its lines end one way, and neither the text nor a line of it ends with spaces.
@@ -369,13 +375,19 @@ public static class Program
             .Select(name => (name, was[name].ToArray(), @is[name].ToArray()))];
     }
 
-    // "new, 10", "gone, was 2" and "18, was 16" for a number. "new", "gone" and "changed" for a text.
-    private static string Change(string[] old, string[] now, bool shown) => (old, now) switch
+    // "new, 10", "gone, was 2" and "18, was 16" for a number. "new", "gone" and "changed" for a text,
+    // and for whatever runs for lines, where it is shown or not.
+    private static string Change(string[] old, string[] now, bool shown)
     {
-        ([], _) => shown ? $"new, {now[0]}" : "new",
-        (_, []) => shown ? $"gone, was {old[0]}" : "gone",
-        _ => shown ? $"{now[0]}, was {old[0]}" : "changed",
-    };
+        shown &= !old.Concat(now).Any(text => text.Contains('\n'));
+
+        return (old, now) switch
+        {
+            ([], _) => shown ? $"new, {now[0]}" : "new",
+            (_, []) => shown ? $"gone, was {old[0]}" : "gone",
+            _ => shown ? $"{now[0]}, was {old[0]}" : "changed",
+        };
+    }
 
     internal static List<Section> SheetOf(Character character, Rulebook rules)
     {

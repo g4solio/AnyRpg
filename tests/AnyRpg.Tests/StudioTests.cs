@@ -264,6 +264,81 @@ public class StudioTests
         mended.Members[1].Changed!.Lines.Should().Equal("Values", "  Grit   3, was 1", "  Armor  13, was 11");
     }
 
+    // A file read half written has a mistake for a moment. The mark it had is not on show meanwhile, and is not lost.
+    [Test]
+    public void MarkOfACharacterComesBackWhenItsFileIsMendedAsItWas()
+    {
+        Party Saved(Party before) => Party.Load(In("rules"), [In("party")]).After(before.Members);
+        const string ada = "base: Base\nabout:\n  Name: Ada\nvalues:\n  Grit: 2\nlayers: [Helmet]";
+
+        var opened = Party.Load(In("rules"), [In("party")]);
+        SaveHelmet("add: 4");
+        var marked = Saved(opened);
+
+        Write("party/ada.yml", "base: Base\nlayers: [Helmt]");
+        var broken = Saved(marked);
+        Write("party/ada.yml", ada);
+        var mended = Saved(broken);
+
+        broken.Members[0].Should().Match<Member>(member => member.Mistake != null && member.Changed == null);
+        mended.Members[0].Changed!.Lines.Should().Equal("Values", "  Armor  16, was 13");
+
+        // A save that changes a sheet while the file is broken takes the place of every mark, the hidden one too.
+        Write("party/ada.yml", "base: Base\nlayers: [Helmt]");
+        broken = Saved(mended);
+        Write("party/bo.yml", "base: Base\nabout:\n  Name: Bo\nvalues:\n  Grit: 3");
+        var other = Saved(broken);
+        Write("party/ada.yml", ada);
+        mended = Saved(other);
+
+        mended.Members.Select(member => member.ToString()).Should().Equal("ada.yml", "bo.yml, changed");
+    }
+
+    // The sheet prints no space at the end of a text, so a save that only adds one changes no sheet.
+    [Test]
+    public void SaveThatChangesNothingTheSheetPrintsLeavesTheMarks()
+    {
+        var opened = Party.Load(In("rules"), [In("party")]);
+        SaveHelmet("add: 4");
+        var marked = Party.Load(In("rules"), [In("party")]).After(opened.Members);
+
+        Write("party/bo.yml", "base: Base\nabout:\n  Name: \"Bo \"\nvalues:\n  Grit: 1");
+        var after = Party.Load(In("rules"), [In("party")]).After(marked.Members);
+
+        after.Members.Select(member => member.ToString()).Should().Equal("ada.yml, changed", "bo.yml");
+    }
+
+    // An answer that does not fit is on the sheet with its picks, and a save of the character file can change them alone.
+    [Test]
+    public void PicksOfAnAnswerThatDoesNotFitAreComparedToo()
+    {
+        Write("rules/guide.yml", "name: Guide\nchoose:\n  Role:\n    pick: 2\n    from: Role\n---\nname: Scout\ngroups: Role\n---\nname: Envoy\ngroups: Role");
+        Write("guides/cy.yml", "base: Base\nlayers: [Guide]\npicks:\n  Guide:\n    Role: [Scout]");
+        var before = Party.Load(In("rules"), [In("guides")]);
+        before.Members[0].Sheet.Single(part => part.Title == "Still to choose").Lines[0].Should().Be("Role, for Guide (now: Scout): pick 2 of");
+
+        Write("guides/cy.yml", "base: Base\nlayers: [Guide]\npicks:\n  Guide:\n    Role: [Envoy]");
+        var after = Party.Load(In("rules"), [In("guides")]).After(before.Members);
+
+        after.Members[0].Sheet.Single(part => part.Title == "Still to choose").Lines[0].Should().Be("Role, for Guide (now: Envoy): pick 2 of");
+        after.Members[0].Changed!.Lines.Should().Equal("Still to choose", "  Role, for Guide  changed");
+    }
+
+    // A fact about a character can run for lines: such a change says that it changed, and not the two texts.
+    [Test]
+    public void FactOfSeveralLinesSaysOnlyThatItChanged()
+    {
+        var before = Party.Load(In("rules"), [In("party")]);
+        Write("party/bo.yml", "base: Base\nabout:\n  Name: Bo\n  Past: |\n    A smith.\n    Then a guard.\nvalues:\n  Grit: 1");
+
+        var after = Party.Load(In("rules"), [In("party")]).After(before.Members);
+        Write("party/bo.yml", "base: Base\nabout:\n  Name: Bo\n  Past: |\n    A smith.\n    Then a thief.\nvalues:\n  Grit: 1");
+        var again = Party.Load(In("rules"), [In("party")]).After(after.Members);
+
+        after.Members[1].Changed!.Lines.Should().Equal("About", "  Past  new");
+        again.Members[1].Changed!.Lines.Should().Equal("About", "  Past  changed");
+    }
+
     [Test]
     public void ValueThatIsNewSaysSoOnItsRowAndOneThatIsGoneIsNamedAtTheTop() => OnScreen(async window =>
     {

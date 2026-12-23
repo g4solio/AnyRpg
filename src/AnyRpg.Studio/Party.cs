@@ -32,7 +32,8 @@ internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<string> Mista
     /// <summary>
     /// The party with what the save changed: each character whose sheet says something else than before is marked with it.
     /// A save that changes no sheet leaves the marks of the save before it, so saving a note takes nothing away.
-    /// A character file with a mistake keeps what its sheet last said, for the save that mends it to be compared with.
+    /// A character file with a mistake keeps what its sheet last said, for the save that mends it to be compared with,
+    /// and the mark it had, which it shows again when it is mended as it was.
     /// </summary>
     public Party After(IReadOnlyList<Member> before)
     {
@@ -41,10 +42,10 @@ internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<string> Mista
 
         var marked = Members.Select(member => member.Character == null
             ? member with { Said = Before(member)?.Said ?? [] }
-            : member with { Changed = Change.Between(Before(member), member) }).ToList();
+            : member with { Kept = Change.Between(Before(member), member) }).ToList();
 
-        if (marked.All(member => member.Changed == null))
-            marked = [.. marked.Select(member => member with { Changed = member.Character == null ? null : Before(member)?.Changed })];
+        if (marked.All(member => member.Kept == null))
+            marked = [.. marked.Select(member => member with { Kept = Before(member)?.Kept })];
 
         return this with { Members = marked };
     }
@@ -86,8 +87,11 @@ internal record Member(
     IReadOnlyList<Program.Part> Said,
     string? Mistake)
 {
-    /// <summary>What the last save changed on the sheet, or nothing.</summary>
-    public Change? Changed { get; init; }
+    /// <summary>What the last save changed on the sheet, or nothing. A file with a mistake shows its mistake, and no mark.</summary>
+    public Change? Changed => Character == null ? null : Kept;
+
+    /// <summary>The mark, kept while a mistake of the file hides it.</summary>
+    public Change? Kept { get; init; }
 
     public static Member Read(string file, string name, Rules.Rulebook rules) =>
         Program.Read(() => System.IO.File.ReadAllText(file), name, rules, character => new Member(
@@ -95,9 +99,8 @@ internal record Member(
             name,
             character,
             [.. Program.SheetOf(character, rules).Select(Printed)],
-            // The diff of the console compares one file with two rulebooks, so what the file says about the character
-            // is the same on both sides. Here the file itself can be what was saved.
-            [new("About", true, [.. character.About.Select(fact => (fact.Key, fact.Value))]), .. Program.Said(character, rules)],
+            // The file itself can be what was saved, so what it alone says is compared too.
+            Program.Said(character, rules, file: true),
             null)) switch
         {
             ({ } member, _) => member,

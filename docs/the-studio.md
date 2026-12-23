@@ -108,9 +108,12 @@ A save that changes no sheet, like one that adds a comment, leaves them.
 **Fine print**
 - When the window opens, nothing is marked.
 - The sheets are compared, not the files. A rule moved to another file, with every sheet as it was, marks nothing.
-- What a character file says under `about` is compared too.
+- What a character file alone says is compared too: its `about`, and the picks of an answer that does not fit.
+  A fact of several lines says `changed`, and not the two texts.
+- Saves that come within a moment of each other are read once, and marked as one save.
 - While the rules have a mistake the sheets stay as they were, so the save that mends the rules is compared with the sheets before the mistake.
   A character file with a mistake is compared the same way, with its last sheet.
+  The mark it had is not on show meanwhile, and is back when the file is mended as it was.
 - A character file that is new has no sheet before it, and is not marked.
 
 ## What it does not do yet
