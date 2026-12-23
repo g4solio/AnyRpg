@@ -10,7 +10,7 @@ namespace AnyRpg.Tests;
 
 /// <summary>
 /// Draws the window of the studio with no screen, on the rules and the characters of the repository,
-/// and says where the pictures are. Run it by name:
+/// as it opens and after a save, and says where the pictures are. Run it by name:
 /// <code>
 /// dotnet test --filter Name=PicturesOfTheWindow
 /// </code>
@@ -46,6 +46,42 @@ public class StudioPicture
             Draw(window, ThemeVariant.Dark, "studio-dark.png");
 
             window.Close();
+
+            // A save, on a copy of the files: the Hill Dwarf gets 2 hit points a level, not 1.
+            var copy = Directory.CreateTempSubdirectory("anyrpg-picture").FullName;
+            foreach (var file in Directory.EnumerateFiles(folder, "*.yml", SearchOption.AllDirectories))
+            {
+                var to = Path.Combine(copy, Path.GetRelativePath(folder, file));
+                Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                File.Copy(file, to);
+            }
+
+            window = new StudioWindow([Path.Combine(copy, "rules", "dnd5e"), Path.Combine(copy, "characters", "dnd5e")]);
+            window.Show();
+            await window.Read();
+
+            var dwarf = Path.Combine(copy, "rules", "dnd5e", "races", "dwarf.yml");
+            File.WriteAllText(dwarf, File.ReadAllText(dwarf).Replace("HP: { add: Level }", "HP: { add: 2 * Level }"));
+            await window.Read();
+
+            values = window.GetLogicalDescendants().OfType<ListBox>().First(list => list.Name == "Values");
+            values.SelectedItem = values.Items.First(row => row!.ToString()!.StartsWith("HP "));
+
+            Draw(window, ThemeVariant.Light, "studio-changed-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-changed-dark.png");
+
+            window.Close();
+
+            // The save set off a reading of its own, which can still have a file open, and Windows deletes no open file.
+            // The folder is among the temporary ones of the system, so then it stays.
+            try
+            {
+                Directory.Delete(copy, recursive: true);
+            }
+            catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+            {
+            }
+
             return true;
         }, CancellationToken.None).GetAwaiter().GetResult();
     }

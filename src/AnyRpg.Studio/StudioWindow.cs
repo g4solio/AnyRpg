@@ -12,7 +12,7 @@ namespace AnyRpg.Studio;
 /// <summary>
 /// The window of the studio. Left, the characters. Middle, the sheet of the one picked, as the console prints it.
 /// Right, the steps behind the value picked on the sheet, and the values those steps read: each leads to its own steps.
-/// The files are read again whenever one of them is saved, and the window keeps what was picked.
+/// The files are read again whenever one of them is saved: the window keeps what was picked, and marks what the save changed.
 /// </summary>
 internal class StudioWindow : Window
 {
@@ -24,6 +24,9 @@ internal class StudioWindow : Window
     private static readonly FontFamily Console = new("Cascadia Mono,Consolas,Menlo,DejaVu Sans Mono,monospace");
 
     private static readonly IBrush Wrong = new SolidColorBrush(Color.Parse("#E5484D"));
+
+    // What the last save changed: a tint under the text, so the text reads as well on a light window as on a dark one.
+    private static readonly IBrush Marked = new SolidColorBrush(Color.Parse("#40F5A524"));
 
     // A grey that shows on a light window and on a dark one.
     private static readonly IBrush Edge = new SolidColorBrush(Color.Parse("#30808080"));
@@ -79,12 +82,24 @@ internal class StudioWindow : Window
                 member.Character is { } character
                     ? new TextBlock { Text = string.Join(", ", character.About.Values), Opacity = 0.7, TextTrimming = TextTrimming.CharacterEllipsis, IsVisible = character.About.Count > 0 }
                     : new TextBlock { Text = "has a mistake", Foreground = Wrong },
+                new Border
+                {
+                    Background = Marked,
+                    CornerRadius = new CornerRadius(3),
+                    Padding = new Thickness(6, 0),
+                    Margin = new Thickness(0, 3, 0, 0),
+                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
+                    IsVisible = member.Changed != null,
+                    Child = new TextBlock { Text = "changed", FontSize = 12 },
+                },
             },
         });
         _party.Styles.Add(Rows(new Thickness(12, 6)));
 
         // A row of a console is as high as its text.
         _values.Styles.Add(Rows(new Thickness(8, 2)));
+        _values.ItemTemplate = new FuncDataTemplate<Row>((row, _) =>
+            row == null ? null : new TextBlock { Text = row.Line, Background = row.Changed ? Marked : null });
 
         _party.SelectionChanged += (_, _) => ShowSheet();
         // The property and not the TextChanged of the box, which comes a moment after the text.
@@ -168,7 +183,7 @@ internal class StudioWindow : Window
             return;
 
         var picked = (_party.SelectedItem as Member)?.File;
-        _members = party.Members;
+        _members = party.After(_members).Members;
         _party.ItemsSource = _members;
         _party.SelectedItem = _members.FirstOrDefault(member => member.File == picked) ?? _members.FirstOrDefault();
     }
@@ -186,6 +201,14 @@ internal class StudioWindow : Window
         if (member.Mistake != null)
             _sheet.Children.Add(Text(member.Mistake, Wrong));
 
+        if (member.Changed is { } changed)
+        {
+            var lines = Text(string.Join("\n", changed.Lines));
+            lines.Name = "Changed";
+            _sheet.Children.Add(Heading("Changed by the last save"));
+            _sheet.Children.Add(new Border { Background = Marked, CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 8), Child = lines });
+        }
+
         foreach (var (title, lines) in member.Sheet.Where(part => part.Lines.Count > 0))
         {
             _sheet.Children.Add(Heading(title));
@@ -200,11 +223,16 @@ internal class StudioWindow : Window
     }
 
     // The lines of the values, each with the name of its value, less those the find box leaves out.
+    // A value the last save changed says what it was, as the diff of the console does.
     private void ShowValues()
     {
         var member = _party.SelectedItem as Member;
         var lines = member?.Sheet.FirstOrDefault(part => part.Title == Program.Values).Lines ?? [];
-        var rows = (member?.Character?.Sheet.Values ?? []).Zip(lines, (value, line) => new Row(value, line))
+        var changed = member?.Changed?.Was;
+        var rows = (member?.Character?.Sheet.Values ?? [])
+            .Zip(lines, (value, line) => changed != null && changed.TryGetValue(value, out var was)
+                ? new Row(value, $"{line}, {(was == null ? "new" : $"was {was}")}", true)
+                : new Row(value, line))
             .Where(row => row.Value.Contains(_find.Text ?? "", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
@@ -349,8 +377,8 @@ internal class StudioWindow : Window
         return block;
     }
 
-    /// <summary>A line of the values, and the value it is of.</summary>
-    private record Row(string Value, string Line)
+    /// <summary>A line of the values, the value it is of, and whether the last save changed it.</summary>
+    private record Row(string Value, string Line, bool Changed = false)
     {
         public override string ToString() => Line;
     }

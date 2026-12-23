@@ -160,7 +160,7 @@ public class StudioTests
         // Nothing is clicked: the window is told by the folder.
         Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 4 }");
 
-        await Until(() => Rows(window).Contains("Armor  16"));
+        await Until(() => Rows(window).Contains("Armor  16, was 13"));
         // What was picked stays picked.
         Lines(window, "Why").Should().Equal("Armor 16", "Base    add 12  reads Grit\nHelmet  add 4", "Reads");
 
@@ -189,7 +189,7 @@ public class StudioTests
         await window.Read();
 
         Get<SelectableTextBlock>(window, "Mistakes").IsEffectivelyVisible.Should().BeFalse();
-        Rows(window).Should().Equal("Grit   2", "Armor  16", "Pace   3");
+        Rows(window).Should().Equal("Grit   2", "Armor  16, was 13", "Pace   3");
     });
 
     [Test]
@@ -204,6 +204,122 @@ public class StudioTests
         Get<ListBox>(window, "Party").SelectedIndex = 1;
 
         Rows(window).Should().Equal("Grit   1", "Armor  11", "Pace   3");
+    });
+
+    // The helmet of the test, as a save leaves it: with what it adds to the armor, and what its feature says.
+    private void SaveHelmet(string armor, string keepsOff = "rain") =>
+        Write("rules/helmet.yml", $"name: Helmet\nsheet:\n  Armor: {{ {armor} }}\nfeatures:\n  Hard Head: Keeps the {keepsOff} off.");
+
+    // What `anyrpg diff` prints of a character, between the files before a save and after it.
+    [Test]
+    public void PartyAfterASaveSaysWhatChangedOnEachSheetAsTheDiffOfTheConsoleDoes()
+    {
+        var before = Party.Load(In("rules"), [In("party")]);
+        SaveHelmet("add: 4", keepsOff: "hail");
+
+        var after = Party.Load(In("rules"), [In("party")]).After(before.Members);
+
+        // Bo wears no helmet.
+        after.Members.Select(member => member.ToString()).Should().Equal("ada.yml, changed", "bo.yml");
+        after.Members[0].Changed!.Lines.Should().Equal("Values", "  Armor  16, was 13", "Features", "  Hard Head (Helmet)  changed");
+        after.Members[0].Changed!.Was.Should().Equal(new Dictionary<string, string?> { ["Armor"] = "13" });
+        after.Members[1].Changed.Should().BeNull();
+    }
+
+    [Test]
+    public void SaveThatChangesNoSheetLeavesTheMarksAndTheNextThatDoesTakesTheirPlace()
+    {
+        Party Saved(Party before) => Party.Load(In("rules"), [In("party")]).After(before.Members);
+
+        var opened = Party.Load(In("rules"), [In("party")]);
+        SaveHelmet("add: 4");
+        var first = Saved(opened);
+
+        Write("rules/base.yml", "# A note.\nname: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3");
+        var second = Saved(first);
+
+        second.Members.Select(member => member.ToString()).Should().Equal("ada.yml, changed", "bo.yml");
+        second.Members[0].Changed!.Lines.Should().Equal("Values", "  Armor  16, was 13");
+
+        // Bo is saved: the mark of Ada goes, though her sheet is as the save of the helmet left it.
+        Write("party/bo.yml", "base: Base\nabout:\n  Name: Bo the Bold\nvalues:\n  Grit: 3");
+        var third = Saved(second);
+
+        third.Members.Select(member => member.ToString()).Should().Equal("ada.yml", "bo.yml, changed");
+        third.Members[1].Changed!.Lines.Should().Equal("About", "  Name  Bo the Bold, was Bo", "Values", "  Grit   3, was 1", "  Armor  13, was 11");
+    }
+
+    // A file with a mistake says its mistake and has no mark. The save that mends it is compared with its last sheet:
+    // a file is often read half written, and that must not lose what the save changed.
+    [Test]
+    public void CharacterThatHadAMistakeIsComparedWithItsSheetBeforeTheMistake()
+    {
+        var opened = Party.Load(In("rules"), [In("party")]);
+        Write("party/bo.yml", "base: Base\nlayers: [Helmt]");
+        var broken = Party.Load(In("rules"), [In("party")]).After(opened.Members);
+        Write("party/bo.yml", "base: Base\nabout:\n  Name: Bo\nvalues:\n  Grit: 3");
+        var mended = Party.Load(In("rules"), [In("party")]).After(broken.Members);
+
+        broken.Members[1].Should().Match<Member>(bo => bo.Mistake != null && bo.Changed == null);
+        mended.Members[1].Changed!.Lines.Should().Equal("Values", "  Grit   3, was 1", "  Armor  13, was 11");
+    }
+
+    [Test]
+    public void ValueThatIsNewSaysSoOnItsRowAndOneThatIsGoneIsNamedAtTheTop() => OnScreen(async window =>
+    {
+        await window.Read();
+
+        Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 1 }\n  Shine: 5");
+        await window.Read();
+
+        Changed(window).Should().Be("Values\n  Shine  new, 5\nFeatures\n  Hard Head (Helmet)  gone");
+        Rows(window).Should().Equal("Grit   2", "Armor  13", "Pace   3", "Shine  5, new");
+
+        Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 1 }");
+        await window.Read();
+
+        Changed(window).Should().Be("Values\n  Shine  gone, was 5");
+        Rows(window).Should().Equal("Grit   2", "Armor  13", "Pace   3");
+    });
+
+    [Test]
+    public void WindowMarksTheCharactersAndTheValuesASaveChanged() => OnScreen(async window =>
+    {
+        await window.Read();
+
+        var party = Get<ListBox>(window, "Party");
+        Changed(window).Should().BeNull("nothing is marked when the window opens");
+        Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+        SaveHelmet("add: 4");
+        await window.Read();
+
+        party.Items.Select(member => member!.ToString()).Should().Equal("ada.yml, changed", "bo.yml");
+        Changed(window).Should().Be("Values\n  Armor  16, was 13");
+        Rows(window).Should().Equal("Grit   2", "Armor  16, was 13", "Pace   3");
+        Lines(window, "Why")[0].Should().Be("Armor 16", "the value picked stays picked, though its row says more than before");
+
+        // Bo, whom the save did not touch.
+        party.SelectedIndex = 1;
+        Changed(window).Should().BeNull();
+        Rows(window).Should().Equal("Grit   1", "Armor  11", "Pace   3");
+    });
+
+    // While the rules have a mistake the sheets stay as they were, so they are what the next sheets are compared with.
+    [Test]
+    public void SaveThatMendsAMistakeIsComparedWithTheSheetsBeforeTheMistake() => OnScreen(async window =>
+    {
+        await window.Read();
+
+        SaveHelmet("ad: 4");
+        await window.Read();
+        Changed(window).Should().BeNull();
+
+        SaveHelmet("add: 4");
+        await window.Read();
+
+        Get<SelectableTextBlock>(window, "Mistakes").IsEffectivelyVisible.Should().BeFalse();
+        Rows(window).Should().Equal("Grit   2", "Armor  16, was 13", "Pace   3");
     });
 
     // Two files can have one name: a file named alone goes by its name without its folder, and so does one of another folder.
@@ -244,7 +360,7 @@ public class StudioTests
 
         Write("later/deep/dy.yml", "base: Base\nvalues:\n  Grit: 4");
 
-        await Until(() => Rows(window).Contains("Grit   4"));
+        await Until(() => Rows(window).Contains("Grit   4, was 1"));
     }, "later");
 
     // No path of a person has a null character in it. It stands here for what a system can refuse:
@@ -316,6 +432,10 @@ public class StudioTests
 
     private static List<string> Rows(StudioWindow window) =>
         Get<ListBox>(window, "Values").Items.Select(row => row!.ToString()!).ToList();
+
+    // What the top of the sheet says the last save changed, or nothing when it says nothing.
+    private static string? Changed(StudioWindow window) =>
+        window.GetLogicalDescendants().OfType<SelectableTextBlock>().FirstOrDefault(text => text.Name == "Changed")?.Text;
 
     private static List<Button> Reads(StudioWindow window) =>
         Get<StackPanel>(window, "Why").Children.OfType<WrapPanel>().SelectMany(links => links.Children.OfType<Button>()).ToList();

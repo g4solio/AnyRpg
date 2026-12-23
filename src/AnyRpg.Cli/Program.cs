@@ -313,11 +313,11 @@ public static class Program
     /// What a sheet says under one of its titles: names, each with its text. A number is short, so a change prints it.
     /// A text can run for lines, so a change says only that it changed.
     /// </summary>
-    private record Part(string Title, bool Short, IReadOnlyList<(string Name, string Text)> Says);
+    internal record Part(string Title, bool Short, IReadOnlyList<(string Name, string Text)> Says);
 
     // The sheet as a diff compares it, under the titles it is printed with. A fact is named by its layer.
     // A text is compared as it is printed, and a choice by what its ways still ask, so options that come and go show.
-    private static List<Part> Said(Character character, Rulebook rules)
+    internal static List<Part> Said(Character character, Rulebook rules)
     {
         var sheet = character.Sheet;
 
@@ -351,16 +351,22 @@ public static class Program
     // then those only the old sheet has. A name said more than once, like the feature of a layer the character
     // has twice, is compared with all it says.
     // ponytail: the order is not compared. A rulebook that only moves a value changes no sheet here.
-    private static string[] Changes(Part old, Part now)
+    internal static string[] Changes(Part old, Part now)
+    {
+        var lines = Columns(Changed(old, now).Select(change => new[] { change.Name, Change(change.Was, change.Is, now.Short) }));
+
+        return lines.Count == 0 ? [] : Under(now.Title, lines);
+    }
+
+    // The names a part says something else of, each with all it said before and all it says now.
+    internal static List<(string Name, string[] Was, string[] Is)> Changed(Part old, Part now)
     {
         var was = old.Says.ToLookup(said => said.Name, said => said.Text);
         var @is = now.Says.ToLookup(said => said.Name, said => said.Text);
 
-        var lines = Columns(now.Says.Select(said => said.Name).Union(old.Says.Select(said => said.Name))
+        return [.. now.Says.Select(said => said.Name).Union(old.Says.Select(said => said.Name))
             .Where(name => !was[name].SequenceEqual(@is[name]))
-            .Select(name => new[] { name, Change(was[name].ToArray(), @is[name].ToArray(), now.Short) }));
-
-        return lines.Count == 0 ? [] : Under(now.Title, lines);
+            .Select(name => (name, was[name].ToArray(), @is[name].ToArray()))];
     }
 
     // "new, 10", "gone, was 2" and "18, was 16" for a number. "new", "gone" and "changed" for a text.
