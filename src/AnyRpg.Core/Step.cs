@@ -12,6 +12,9 @@ public record Step(string Source, Operation Operation, double Amount, IReadOnlyC
     /// <summary>How the value is rounded, as the change gave it: see <see cref="Change.Round"/>.</summary>
     public Rounding? Round { get; init; }
 
+    /// <summary>Where the rule that asked for the step is written, when it was read from a file: see <see cref="IRule.At"/>.</summary>
+    public Place? At { get; init; }
+
     internal double ApplyTo(double total) => Operation switch
     {
         // A raise stops at the cap, and a value past the cap keeps what it has: the cap lowers no value.

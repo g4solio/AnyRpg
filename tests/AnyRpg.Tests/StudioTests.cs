@@ -116,20 +116,23 @@ public class StudioTests
 
         Get<ListBox>(window, "Values").SelectedIndex = 1;
 
-        Lines(window, "Why").Should().Equal("Armor 13", "Base    add 12  reads Grit\nHelmet  add 1", "Reads");
+        // Under each step, the file and the line it is written at.
+        Lines(window, "Why").Should().Equal(
+            "Armor 13", "Base    add 12  reads Grit", "base.yml, line 4", "Helmet  add 1", "helmet.yml, line 3", "Reads");
         Reads(window).Select(read => read.Content).Should().Equal("Grit");
 
         // The value a step read leads to its own steps.
         Reads(window).Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
         Get<ListBox>(window, "Values").SelectedIndex.Should().Be(0);
-        Lines(window, "Why").Should().Equal("Grit 2", "Base    add 0\nPlayer  add 2");
+        // What the player enters is written in no rule file.
+        Lines(window, "Why").Should().Equal("Grit 2", "Base    add 0", "base.yml, line 3", "Player  add 2");
 
         // The value stays picked from one character to the next.
         party.SelectedIndex = 1;
 
         Rows(window).Should().Equal("Grit   1", "Armor  11", "Pace   3");
-        Lines(window, "Why").Should().Equal("Grit 1", "Base    add 0\nPlayer  add 1");
+        Lines(window, "Why").Should().Equal("Grit 1", "Base    add 0", "base.yml, line 3", "Player  add 1");
     });
 
     [Test]
@@ -151,6 +154,19 @@ public class StudioTests
         Get<ListBox>(window, "Values").SelectedIndex.Should().Be(0);
     });
 
+    // A line that moves in its file changes no number, and the place under its step still follows it.
+    [Test]
+    public void PlaceOfAStepFollowsALineThatMovesInItsFile() => OnScreen(async window =>
+    {
+        await window.Read();
+        Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+        Write("rules/helmet.yml", "# A helmet.\nname: Helmet\nsheet:\n  Armor: { add: 1 }\nfeatures:\n  Hard Head: Keeps the rain off.");
+
+        await Until(() => Lines(window, "Why").Contains("helmet.yml, line 4"));
+        Changed(window).Should().BeNull("no sheet says anything else");
+    });
+
     [Test]
     public void WindowFollowsAFileThatIsSaved() => OnScreen(async window =>
     {
@@ -162,7 +178,8 @@ public class StudioTests
 
         await Until(() => Rows(window).Contains("Armor  16, was 13"));
         // What was picked stays picked.
-        Lines(window, "Why").Should().Equal("Armor 16", "Base    add 12  reads Grit\nHelmet  add 4", "Reads");
+        Lines(window, "Why").Should().Equal(
+            "Armor 16", "Base    add 12  reads Grit", "base.yml, line 4", "Helmet  add 4", "helmet.yml, line 3", "Reads");
 
         Write("party/cy.yml", "base: Base\nabout:\n  Name: Cy");
 

@@ -246,7 +246,7 @@ Fighter 1: Defense Fighting Style: Add 1
 | `sheet[value]` | The number. A `KeyNotFoundException` if no layer gives the value. |
 | `sheet.Defines(value)` | Whether a layer gives the value. A value that a class gives from some level on is not there before it. |
 | `sheet.Values` | The names of the values, in the order the layers first give them. |
-| `sheet.Explain(value)` | The steps of the value, in the order they are applied: `Source`, `Operation`, `Amount` and `Reads`. Empty if no layer gives the value. |
+| `sheet.Explain(value)` | The steps of the value, in the order they are applied: `Source`, `Operation`, `Amount`, `Reads` and `At`. Empty if no layer gives the value. |
 | `sheet.Features` | What the character can do: `Name`, `Description` and `Source`. The formulas of a description are worked out: the fighter can `regain 1d10 + 4 hit points`. A feature whose `if` is false is not listed. |
 | `sheet.FailedChecks` | The checks that fail, then each layer that a layer of the character requires and the character lacks, and each list it needs one of: `Name` and `Source`. |
 | `sheet.About` | The facts of each layer of the character that has any, by the name of the layer. |
@@ -260,6 +260,9 @@ Fighter 1: Defense Fighting Style: Add 1
   Both are null on a step that has none.
   An [unlimited](rule-files.md#an-unlimited-amount) amount is `double.PositiveInfinity`.
 - The `Source` of a step of a picked or brought layer names the layer it came with too: `Fighter 1: Defense Fighting Style`.
+- The `At` of a step is where its rule is written: `At.File`, the rule file by the name a mistake gives it, and `At.Line`.
+  It prints as a mistake starts, `equipment/armor.yml, line 265`. It is null for a number typed in with `Set`,
+  and for a rule made in C# that says no place.
   The `Source` of a feature or of a check is the layer alone, as `sheet.About` names it.
   A number typed in has the `Source` `Player`, which is `Character.Player`.
 - `anyrpg` prints a failed check as `Name (Source)`: `Strength is at most its maximum (Base)`, or `Requires Squire (Knight)`.
@@ -436,6 +439,8 @@ The statements come first and the record last: C# wants them in that order.
   `Has(value)` asks whether the sheet has a value, as [`has`](rule-files.md#whether-the-sheet-has-a-value) does in a formula.
 - A rule must give the same answer for the same sheet, and must not add a value to itself.
 - `ConstantRule(value, amount)` adds a fixed amount. It is how the numbers typed in reach the sheet.
+- A rule can say where it is written with a property `At`, a `Place` of a file and a line. Its steps then say it too.
+  Without one, they say none.
 - A `Feature` takes a name, a description and its `Source`, the name of its layer: write it yourself.
   `Describe` works the description out from the settled sheet, and `Condition` says when the character has the feature.
   `Once` lists it once however many copies of its layer the character has, as [`once`](rule-files.md#a-feature-listed-once) does.

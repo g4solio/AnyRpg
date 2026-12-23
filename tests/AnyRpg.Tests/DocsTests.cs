@@ -16,6 +16,19 @@ namespace AnyRpg.Tests;
 [Parallelizable(ParallelScope.Children)]
 public class DocsTests
 {
+    // The picture of the studio's page has the file and the line of two steps, and no printout plays a picture:
+    // a line added above one of them in its rule file moves it.
+    [Test]
+    public void PlacesOnThePageOfTheStudioAreWhereTheRulesAreWrittenToday()
+    {
+        var rules = Rules.Rulebook.Load(Path.Combine(Repository, "rules", "dnd5e"));
+        var cleric = Rules.CharacterFile.Load(Path.Combine(Repository, "characters", "dnd5e", "cleric.yml"), rules);
+        var page = File.ReadAllText(Path.Combine(Repository, "docs", "the-studio.md"));
+
+        foreach (var step in cleric.Sheet.Explain("AC"))
+            page.Should().Contain($"{step.At}");
+    }
+
     [TestCaseSource(nameof(Printouts))]
     public void PrintoutIsWhatTheProgramPrints(string file, int line)
     {

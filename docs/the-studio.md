@@ -1,7 +1,8 @@
 # The studio
 
 The studio is a window on a rulebook and its characters. You write the rule files in your editor, and the studio shows what they come to:
-the characters, the sheet of the one you pick, and the steps behind a value. It reads the files again each time you save one,
+the characters, the sheet of the one you pick, and the steps behind a value, each with the file and the line it is written at.
+It reads the files again each time you save one,
 and marks what the save changed. It changes no file.
 
 This page writes `anyrpg` for `dotnet run --project src/AnyRpg.Cli --`, and `anyrpg-studio` for `dotnet run --project src/AnyRpg.Studio --`,
@@ -25,12 +26,12 @@ With the D&D rules and the characters of the repository, and `AC` clicked on the
 +----------------------+-------------------------------+-------------------------------------------+
 | cleric.yml           | About                         | AC 18                                     |
 | Sister Maren         |   Name  Sister Maren          |   Base: Creature  add 16  reads ArmorBase |
-|                      |                               |   Shield          add 2                   |
-| fighter.yml          | Values                        |                                           |
-| Borin Flintbeard     |   [ Find a value          ]   | Reads                                     |
-|                      |   ...                         |   [ ArmorBase ]                           |
-| monsters/goblin.yml  |   Attacks  1                  |                                           |
-| ...                  |   AC       18    <- clicked   |                                           |
+|                      |                               |     creature.yml, line 42                 |
+| fighter.yml          | Values                        |   Shield          add 2                   |
+| Borin Flintbeard     |   [ Find a value          ]   |     equipment/armor.yml, line 265         |
+|                      |   ...                         |                                           |
+| monsters/goblin.yml  |   Attacks  1                  | Reads                                     |
+| ...                  |   AC       18    <- clicked   |   [ ArmorBase ]                           |
 |                      |   ...                         |                                           |
 |                      | Features                      |                                           |
 |                      |   ...                         |                                           |
@@ -51,6 +52,12 @@ AC 18
   Base: Creature  add 16  reads ArmorBase
   Shield          add 2
 ```
+
+Under each step, the window says where the step is written: the rule file, by the name a mistake gives it, and the line.
+`equipment/armor.yml, line 265` is the line `AC: { add: 2 }` of the Shield. Add a line above it and save, and the window says line 266.
+
+- A level that counts in a value says the line of its `counts`, which the file writes once for all the levels.
+- The step `Player`, what the character file enters, says no place: it is written in no rule file.
 
 Under the steps, `Reads` has a button for each value a step read. A click picks that value, so one click on `ArmorBase` says where the 16 comes from:
 
@@ -120,7 +127,8 @@ A save that changes no sheet, like one that adds a comment, leaves them.
 
 - It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
 - It does not say which step of a value a save changed.
-- It does not say the file and the line a step is written at.
+- It says where a step is written, and not where a feature, a choice or a check is.
+- A click on the place of a step does not open the file. It is text, to read or to copy.
 - It opens no folder from the window: it shows what it was started with.
 
 ## For whoever changes it

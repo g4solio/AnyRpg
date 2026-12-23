@@ -18,4 +18,7 @@ namespace AnyRpg.Core;
 public interface IRule
 {
     IEnumerable<Change> Apply(SheetReader sheet);
+
+    /// <summary>Where the rule is written, for a rule read from a file. A rule made in C# is written in none.</summary>
+    Place? At => null;
 }
