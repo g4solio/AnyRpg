@@ -7,10 +7,13 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AnyRpg.Cli\AnyRpg.Cli.csproj" />
     <ProjectReference Include="..\..\src\AnyRpg.Rules\AnyRpg.Rules.csproj" />
+    <ProjectReference Include="..\..\src\AnyRpg.Studio\AnyRpg.Studio.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- FluentAssertions 8 changed to a paid license; 7.x is the last Apache-2.0 line. -->
+    <!-- Opens the window of the studio with no screen, so its tests run on any machine. -->
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
     <PackageReference Include="FluentAssertions" Version="7.2.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="NUnit" Version="5.0.0" />

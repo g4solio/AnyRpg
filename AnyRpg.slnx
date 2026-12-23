@@ -3,6 +3,7 @@
     <Project Path="src/AnyRpg.Cli/AnyRpg.Cli.csproj" />
     <Project Path="src/AnyRpg.Core/AnyRpg.Core.csproj" />
     <Project Path="src/AnyRpg.Rules/AnyRpg.Rules.csproj" />
+    <Project Path="src/AnyRpg.Studio/AnyRpg.Studio.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AnyRpg.Tests/AnyRpg.Tests.csproj" />

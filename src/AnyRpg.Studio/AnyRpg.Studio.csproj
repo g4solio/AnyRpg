@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- A window, and no console behind it on Windows. -->
+    <OutputType>WinExe</OutputType>
+    <!-- The name of the program. -->
+    <AssemblyName>anyrpg-studio</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The studio shows what the console prints, so it prints with the console's own code. -->
+    <ProjectReference Include="..\AnyRpg.Cli\AnyRpg.Cli.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AnyRpg.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+  </ItemGroup>
+
+</Project>

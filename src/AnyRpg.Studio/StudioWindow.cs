@@ -1,0 +1,357 @@
+using AnyRpg.Cli;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
+
+namespace AnyRpg.Studio;
+
+/// <summary>
+/// The window of the studio. Left, the characters. Middle, the sheet of the one picked, as the console prints it.
+/// Right, the steps behind the value picked on the sheet, and the values those steps read: each leads to its own steps.
+/// The files are read again whenever one of them is saved, and the window keeps what was picked.
+/// </summary>
+internal class StudioWindow : Window
+{
+    private const string Usage =
+        "Start the studio with a rulebook folder and the characters to show:\n" +
+        "  anyrpg-studio <rulebook folder> <character file or folder ...>";
+
+    // The sheet is lined up with spaces, as in a console: every letter has to be as wide as the next.
+    private static readonly FontFamily Console = new("Cascadia Mono,Consolas,Menlo,DejaVu Sans Mono,monospace");
+
+    private static readonly IBrush Wrong = new SolidColorBrush(Color.Parse("#E5484D"));
+
+    // A grey that shows on a light window and on a dark one.
+    private static readonly IBrush Edge = new SolidColorBrush(Color.Parse("#30808080"));
+
+    private readonly string[] _paths;
+    private readonly Dictionary<string, FileSystemWatcher> _watchers = [];
+    private IReadOnlyList<string> _unfollowed = [];
+    private bool _closed;
+
+    // An editor saves a file in several steps, and a search and replace saves many files: they are read once, after a pause.
+    private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(250);
+    private int _saves;
+
+    private readonly Border _mistakes = new()
+    {
+        Background = new SolidColorBrush(Color.Parse("#33E5484D")),
+        Padding = new Thickness(16, 10),
+        IsVisible = false,
+        Child = new SelectableTextBlock { Name = "Mistakes", FontFamily = Console, TextWrapping = TextWrapping.Wrap },
+    };
+
+    private readonly ListBox _party = new() { Name = "Party" };
+    private readonly StackPanel _sheet = new() { Name = "Sheet", Margin = new Thickness(16, 4, 16, 16) };
+    private readonly TextBox _find = new() { Name = "Find", PlaceholderText = "Find a value", Margin = new Thickness(0, 0, 0, 4) };
+    private readonly ListBox _values = new() { Name = "Values", FontFamily = Console, Background = Brushes.Transparent };
+    private readonly StackPanel _why = new() { Name = "Why", Margin = new Thickness(16, 4, 16, 16) };
+
+    private IReadOnlyList<Member> _members = [];
+    private int _reading;
+    private int _shown;
+
+    // What is picked is kept by name, so it stays picked when the files are read again and from one character to the next.
+    private string? _value;
+    private bool _filling;
+
+    public StudioWindow(string[] paths)
+    {
+        _paths = paths;
+        Title = "AnyRpg Studio";
+        Width = 1280;
+        Height = 800;
+
+        AutomationProperties.SetName(_party, "Characters");
+        AutomationProperties.SetName(_find, "Find a value");
+        AutomationProperties.SetName(_values, "Values");
+
+        // A row that is being emptied, when the files are read again, is built once more with no character.
+        _party.ItemTemplate = new FuncDataTemplate<Member>((member, _) => member == null ? null : new StackPanel
+        {
+            Children =
+            {
+                new TextBlock { Text = member.Name, FontWeight = FontWeight.SemiBold },
+                member.Character is { } character
+                    ? new TextBlock { Text = string.Join(", ", character.About.Values), Opacity = 0.7, TextTrimming = TextTrimming.CharacterEllipsis, IsVisible = character.About.Count > 0 }
+                    : new TextBlock { Text = "has a mistake", Foreground = Wrong },
+            },
+        });
+        _party.Styles.Add(Rows(new Thickness(12, 6)));
+
+        // A row of a console is as high as its text.
+        _values.Styles.Add(Rows(new Thickness(8, 2)));
+
+        _party.SelectionChanged += (_, _) => ShowSheet();
+        // The property and not the TextChanged of the box, which comes a moment after the text.
+        _find.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBox.TextProperty)
+                ShowValues();
+        };
+        _values.SelectionChanged += (_, _) =>
+        {
+            if (_filling)
+                return;
+
+            _value = (_values.SelectedItem as Row)?.Value;
+            ShowWhy();
+        };
+
+        var panes = new Grid { ColumnDefinitions = new ColumnDefinitions("260,Auto,*,Auto,460") };
+        Place(panes, 0, _party);
+        Place(panes, 1, new GridSplitter { Width = 5, Background = Edge });
+        Place(panes, 2, new ScrollViewer { Content = _sheet });
+        Place(panes, 3, new GridSplitter { Width = 5, Background = Edge });
+        Place(panes, 4, new ScrollViewer { Content = _why });
+
+        DockPanel.SetDock(_mistakes, Dock.Top);
+        Content = new DockPanel { Children = { _mistakes, panes } };
+
+        if (paths.Length < 2 || paths.Any(string.IsNullOrWhiteSpace))
+        {
+            Show(new Party([], [Usage]));
+            return;
+        }
+
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            foreach (var watcher in _watchers.Values)
+                watcher.Dispose();
+        };
+
+        Follow();
+        _ = Read();
+    }
+
+    /// <summary>
+    /// Reads the files again and shows them. Two readings can end in either order:
+    /// the one that started earlier is not shown over the one that started later.
+    /// </summary>
+    internal async Task Read()
+    {
+        var reading = ++_reading;
+        Party party;
+
+        try
+        {
+            party = await Task.Run(() => Party.Load(_paths[0], _paths[1..]));
+        }
+        // A fault of the program, and no mistake of a file. Nothing waits for a reading, so it is said here or nowhere.
+        catch (Exception fault)
+        {
+            party = new([], [$"The files could not be read. {fault.GetType()}: {fault.Message}"]);
+        }
+
+        if (_closed || reading < _shown)
+            return;
+
+        _shown = reading;
+        Follow();
+        Show(party);
+    }
+
+    // While the rules have a mistake no sheet can be worked out, so the sheets stay as they were read before it.
+    private void Show(Party party)
+    {
+        var kept = party.Mistakes.Count > 0 && _members.Count > 0 ? ["", "The sheets are as they were before."] : Array.Empty<string>();
+        string[] said = [string.Join("\n", party.Mistakes.Concat(kept)), string.Join("\n", _unfollowed)];
+        ((SelectableTextBlock)_mistakes.Child!).Text = string.Join("\n\n", said.Where(part => part != ""));
+        _mistakes.IsVisible = said.Any(part => part != "");
+
+        if (party.Mistakes.Count > 0)
+            return;
+
+        var picked = (_party.SelectedItem as Member)?.File;
+        _members = party.Members;
+        _party.ItemsSource = _members;
+        _party.SelectedItem = _members.FirstOrDefault(member => member.File == picked) ?? _members.FirstOrDefault();
+    }
+
+    private void ShowSheet()
+    {
+        _sheet.Children.Clear();
+
+        if (_party.SelectedItem is not Member member)
+        {
+            ShowWhy();
+            return;
+        }
+
+        if (member.Mistake != null)
+            _sheet.Children.Add(Text(member.Mistake, Wrong));
+
+        foreach (var (title, lines) in member.Sheet.Where(part => part.Lines.Count > 0))
+        {
+            _sheet.Children.Add(Heading(title));
+
+            if (title == Program.Values)
+                _sheet.Children.AddRange([_find, _values]);
+            else
+                _sheet.Children.Add(Text(string.Join("\n", lines)));
+        }
+
+        ShowValues();
+    }
+
+    // The lines of the values, each with the name of its value, less those the find box leaves out.
+    private void ShowValues()
+    {
+        var member = _party.SelectedItem as Member;
+        var lines = member?.Sheet.FirstOrDefault(part => part.Title == Program.Values).Lines ?? [];
+        var rows = (member?.Character?.Sheet.Values ?? []).Zip(lines, (value, line) => new Row(value, line))
+            .Where(row => row.Value.Contains(_find.Text ?? "", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        _filling = true;
+        _values.ItemsSource = rows;
+        _values.SelectedItem = rows.FirstOrDefault(row => row.Value == _value);
+        _filling = false;
+
+        ShowWhy();
+    }
+
+    private void ShowWhy()
+    {
+        _why.Children.Clear();
+
+        // A character with a mistake has no sheet to pick from.
+        if ((_party.SelectedItem as Member)?.Character is not { } character)
+            return;
+
+        if (_value == null || !character.Sheet.Defines(_value))
+        {
+            _why.Children.Add(new TextBlock { Text = "Pick a value of the sheet to see its steps.", Opacity = 0.7, Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap });
+            return;
+        }
+
+        var (title, lines) = ((Member)_party.SelectedItem).Steps(_value);
+        _why.Children.Add(new SelectableTextBlock { Text = title, FontSize = 22, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 8) });
+        _why.Children.Add(Text(string.Join("\n", lines)));
+
+        var reads = character.Sheet.Explain(_value).SelectMany(step => step.Reads).Distinct().ToList();
+        if (reads.Count == 0)
+            return;
+
+        // Each value a step read has steps of its own: a click goes to them.
+        _why.Children.Add(Heading("Reads"));
+        var links = new WrapPanel();
+        foreach (var read in reads)
+        {
+            var link = new Button { Content = read, Margin = new Thickness(0, 0, 6, 6) };
+            link.Click += (_, _) => Pick(read);
+            links.Children.Add(link);
+        }
+
+        _why.Children.Add(links);
+    }
+
+    // Picks a value by its name, whatever the find box hides.
+    private void Pick(string value)
+    {
+        _value = value;
+
+        if (string.IsNullOrEmpty(_find.Text))
+            ShowValues();
+        else
+            _find.Text = "";
+
+        if (_values.SelectedItem is { } row)
+            _values.ScrollIntoView(row);
+    }
+
+    // Watches the rulebook folder and each character file or folder, so a save shows without a click.
+    // Called again after each reading: a folder made after the window opened is watched as a folder from then on.
+    private void Follow()
+    {
+        var unfollowed = new List<string>();
+
+        foreach (var path in _paths)
+        {
+            var whole = Directory.Exists(path);
+            if (_watchers.TryGetValue(path, out var was) && was.IncludeSubdirectories == whole)
+                continue;
+
+            was?.Dispose();
+            _watchers.Remove(path);
+            FileSystemWatcher? watcher = null;
+
+            try
+            {
+                // A file is watched through its folder: an editor often saves by writing a new file over the old one.
+                // So is a path with nothing at it, until a file or a folder is made there.
+                var place = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+                var folder = whole ? place : Path.GetDirectoryName(place);
+                if (!Directory.Exists(folder))
+                    continue;
+
+                watcher = whole
+                    ? new FileSystemWatcher(folder) { IncludeSubdirectories = true }
+                    : new FileSystemWatcher(folder, Path.GetFileName(place));
+
+                watcher.Changed += (_, _) => Saved();
+                watcher.Created += (_, _) => Saved();
+                watcher.Deleted += (_, _) => Saved();
+                watcher.Renamed += (_, _) => Saved();
+                // So many files changed at once that the watcher lost count, as when git changes branch: all is read again.
+                watcher.Error += (_, _) => Saved();
+                watcher.EnableRaisingEvents = true;
+                _watchers[path] = watcher;
+            }
+            // A system can refuse one more folder to watch. The window opens all the same, and says what it does not follow.
+            catch (Exception problem) when (problem is IOException or ArgumentException or UnauthorizedAccessException)
+            {
+                watcher?.Dispose();
+                unfollowed.Add($"Changes to '{path}' are not followed: {problem.Message}");
+            }
+        }
+
+        _unfollowed = unfollowed;
+    }
+
+    // Called from a thread of the watcher: the pause is counted on the thread of the window.
+    private void Saved() => Dispatcher.UIThread.Post(async () =>
+    {
+        var save = ++_saves;
+        await Task.Delay(Pause);
+
+        if (save == _saves)
+            await Read();
+    });
+
+    private static void Place(Grid grid, int column, Control control)
+    {
+        Grid.SetColumn(control, column);
+        grid.Children.Add(control);
+    }
+
+    // The rows of a list, closer together than the look of the system puts them.
+    private static Style Rows(Thickness padding) => new(row => row.OfType<ListBoxItem>())
+    {
+        Setters = { new Setter(PaddingProperty, padding), new Setter(MinHeightProperty, 0.0) },
+    };
+
+    private static TextBlock Heading(string title) =>
+        new() { Text = title, FontWeight = FontWeight.SemiBold, Opacity = 0.7, Margin = new Thickness(0, 16, 0, 6) };
+
+    // Text of the console: lined up, and it can be selected and copied.
+    private static SelectableTextBlock Text(string text, IBrush? colour = null)
+    {
+        var block = new SelectableTextBlock { Text = text, FontFamily = Console, TextWrapping = TextWrapping.Wrap };
+        if (colour != null)
+            block.Foreground = colour;
+
+        return block;
+    }
+
+    /// <summary>A line of the values, and the value it is of.</summary>
+    private record Row(string Value, string Line)
+    {
+        public override string ToString() => Line;
+    }
+}

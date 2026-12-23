@@ -130,6 +130,7 @@ makes this same change, and goes on to a new subrace, a magic item and the house
 - **You write the rules of a game**: [Your first rule file](https://github.com/g4solio/AnyRpg/wiki/Your-first-rule-file)
   writes a tiny game from nothing, and [Writing a class](https://github.com/g4solio/AnyRpg/wiki/Writing-a-class) gives it levels.
   The [rule file reference](docs/rule-files.md) says exactly what every keyword, like `sheet` or `add`, does.
+  While you write, [the studio](docs/the-studio.md) is a window with the sheets of your characters, and it follows each save.
 - **You write C#**: [Using the engine from code](docs/using-the-engine-from-code.md)
   loads a rulebook, keeps a character, reads its sheet and handles mistakes.
 
@@ -142,12 +143,13 @@ The [wiki home](https://github.com/g4solio/AnyRpg/wiki) leads to every page.
 | [src/AnyRpg.Core](src/AnyRpg.Core) | The engine: characters, layers, and the sheet worked out from them. No dependencies. |
 | [src/AnyRpg.Rules](src/AnyRpg.Rules) | Reads rule files into layers, and writes and reads a character as a file, with YamlDotNet and NCalc. |
 | [src/AnyRpg.Cli](src/AnyRpg.Cli) | The console program `anyrpg`: it prints the sheet of a character kept in a file, with [`check`](docs/rule-files.md#checking-a-rulebook) it says whether a rulebook and its characters have a mistake, and with [`diff`](docs/rule-files.md#comparing-two-rulebooks) what a change to the rules does to their sheets. |
+| [src/AnyRpg.Studio](src/AnyRpg.Studio) | [The studio](docs/the-studio.md), the program `anyrpg-studio`: a window with the characters, the sheet of the one picked and the steps behind a value, that reads the files again when one is saved. Drawn with Avalonia. |
 | [rules/dnd5e](rules/dnd5e) | The D&D 5e rulebook, from the SRD 5.1. Its [README](rules/dnd5e/README.md) says what it holds. |
 | [rules/couriers](rules/couriers) | The courier game: a tiny rulebook made up for the wiki tutorials, with nothing of D&D in it. |
 | [characters/dnd5e](characters/dnd5e) | Character files for the D&D rules: Borin, the fighter above, and the three who travel with him, a cleric, a rogue and a wizard. In [monsters](characters/dnd5e/monsters), a file for each monster of the rules. |
 | [schemas](schemas) | A JSON Schema for rule files and one for character files, so an editor [marks a wrong key as it is typed](docs/rule-files.md#mistakes-as-you-type). [.zed/settings.json](.zed/settings.json) gives them to Zed. |
-| [tests/AnyRpg.Tests](tests/AnyRpg.Tests) | The tests of the engine, of the console program, of both rulebooks as they ship, of the schemas, and of the printouts in the docs. |
-| [docs](docs) | The [rule file reference](docs/rule-files.md), the [C# guide](docs/using-the-engine-from-code.md), and [how the docs are written](docs/writing-the-docs.md). |
+| [tests/AnyRpg.Tests](tests/AnyRpg.Tests) | The tests of the engine, of the console program, of the studio, of both rulebooks as they ship, of the schemas, and of the printouts in the docs. |
+| [docs](docs) | The [rule file reference](docs/rule-files.md), the [C# guide](docs/using-the-engine-from-code.md), [the studio](docs/the-studio.md), and [how the docs are written](docs/writing-the-docs.md). |
 | [wiki](wiki) | The pages of the [wiki](https://github.com/g4solio/AnyRpg/wiki), written here and published from here. |
 
 ## Build and test
