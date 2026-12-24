@@ -58,6 +58,16 @@ public class EditorTests
         editor.Start("/my rules/base.yml", 4).ArgumentList.Should().Equal("--goto", "/my rules/base.yml:4", "--reuse");
     }
 
+    [Test]
+    public void FileWhoseNameHasTheWordOfTheLineInItKeepsItsName()
+    {
+        Program("mine" + Exe);
+
+        var (editor, _) = Editor.Find("mine {file}:{line}", _folder.FullName);
+
+        editor!.Start("/rules/{line}/base.yml", 4).ArgumentList.Should().Equal("/rules/{line}/base.yml:4");
+    }
+
     // The folder of these tests has a space in its name, as Program Files does.
     [Test]
     public void ProgramNamedWithItsFolderInQuotesIsFoundThere()
