@@ -106,6 +106,9 @@ The fine print:
   name its `Code.exe`, with its folder.
 - A variable whose program is not found is said at the top of the window, and the places stay text.
 - An editor that does not start is said under what you clicked.
+- While the rules have a mistake, the sheets are those of before it, and so are the places on them.
+  A line added above a rule since then leaves its place one line short, and the click goes where the place says.
+  The mistake at the top is read from the files as they are now, and opens at its line.
 - A mistake found while a sheet is worked out is of no line of the character file. A click on it opens the rule it blames:
   when two layers round one value two ways, the line of the second. Its text says the character and what is wrong, as `anyrpg check` prints it.
 - A mistake that names no line stays text: a file or a folder that is not there, and a mistake of a sheet with no rule to blame.
