@@ -246,11 +246,28 @@ internal class StudioWindow : Window
 
             if (title == Program.Values)
                 _sheet.Children.AddRange([_find, _values]);
+            else if (member.Written.GetValueOrDefault(title) is { } things && things.Any(thing => thing.At != null))
+                ShowThings(lines, things);
             else
                 _sheet.Children.Add(Text(string.Join("\n", lines)));
         }
 
         ShowValues();
+    }
+
+    // A feature, a choice or a check, each with the place it is written at under its lines, as a step has it.
+    private void ShowThings(IReadOnlyList<string> lines, IReadOnlyList<(int Lines, AnyRpg.Core.Place? At)> things)
+    {
+        var from = 0;
+
+        foreach (var (count, at) in things)
+        {
+            _sheet.Children.Add(Text(string.Join("\n", lines.Skip(from).Take(count))));
+            from += count;
+
+            if (at != null)
+                _sheet.Children.Add(Written(at));
+        }
     }
 
     // The lines of the values, each with the name of its value, less those the find box leaves out.
@@ -345,7 +362,8 @@ internal class StudioWindow : Window
     private static SelectableTextBlock Under(string mark) =>
         new() { Text = mark, FontFamily = Console, FontSize = 12, Margin = new Thickness(16, 0, 0, 2) };
 
-    // The place of a step: a link that opens it when there is an editor to open it in, and text to read or copy when there is none.
+    // The place of a step, or of a thing of the sheet: a link that opens it when there is an editor to open it in,
+    // and text to read or copy when there is none.
     // The rulebook names a file from its folder.
     private Control Written(AnyRpg.Core.Place at)
     {

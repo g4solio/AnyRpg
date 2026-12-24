@@ -65,8 +65,13 @@ public class Rulebook
     /// Reads every .yml and .yaml file of the folder and of its subfolders, in the order of their paths from the folder,
     /// so a choice offers its layers in the same order on every machine.
     /// </summary>
-    public static Rulebook Load(string folder) =>
-        new(Texts(folder).Select(file => new RuleFile(file.Text, file.Name)).ToList());
+    /// <param name="folder">The folder of the rules.</param>
+    /// <param name="read">
+    /// Gives the text of a file from its whole path, for a program that has a newer text than the disk,
+    /// like an editor with a file not saved yet. Without it the files are read from the disk.
+    /// </param>
+    public static Rulebook Load(string folder, Func<string, string>? read = null) =>
+        new(Texts(folder, read).Select(file => new RuleFile(file.Text, file.Name)).ToList());
 
     /// <summary>
     /// The mistakes of the rule files of a folder: the first of each file that has one, in the order of the files.
@@ -78,12 +83,14 @@ public class Rulebook
     /// is checked only once each file can be read alone.
     /// </para>
     /// </summary>
-    public static IReadOnlyList<RuleFileException> Mistakes(string folder)
+    /// <param name="folder">The folder of the rules.</param>
+    /// <param name="read">Gives the text of a file from its whole path, as for <see cref="Load"/>.</param>
+    public static IReadOnlyList<RuleFileException> Mistakes(string folder, Func<string, string>? read = null)
     {
         var mistakes = new List<RuleFileException>();
         var files = new List<RuleFile>();
 
-        foreach (var (text, name) in Texts(folder))
+        foreach (var (text, name) in Texts(folder, read))
         {
             try
             {
@@ -106,7 +113,8 @@ public class Rulebook
     }
 
     // The text of each rule file of the folder, with the name a mistake gives it.
-    private static IEnumerable<(string Text, string Name)> Texts(string folder)
+    // ponytail: the files are those of the disk, so a file an editor has not saved once yet is not read. List them too if it matters.
+    private static IEnumerable<(string Text, string Name)> Texts(string folder, Func<string, string>? read)
     {
         // "C:" alone is the current folder of drive C, as Windows reads it. Walked as given,
         // the files of its subfolders would be named from C:\, so the folder is made whole first.
@@ -115,7 +123,7 @@ public class Rulebook
         return Directory.EnumerateFiles(whole, "*", SearchOption.AllDirectories)
             .Where(IsRuleFile)
             .OrderBy(file => NameOf(file, whole), StringComparer.Ordinal)
-            .Select(file => (File.ReadAllText(file), NameOf(file, whole)));
+            .Select(file => ((read ?? File.ReadAllText)(file), NameOf(file, whole)));
     }
 
     // Runs a check of one file. When the mistakes are listed, the first of a file is kept and the file is checked no further:

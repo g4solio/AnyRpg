@@ -21,17 +21,26 @@ namespace AnyRpg.Cli;
 /// <code>
 /// anyrpg diff old-rules rules/dnd5e characters/dnd5e
 /// </code>
+/// With <c>lsp</c> first, it is the <see cref="LanguageServer"/> an editor starts, to mark what the check finds as it is typed:
+/// <code>
+/// anyrpg lsp rules/dnd5e characters/dnd5e
+/// </code>
 /// </summary>
 public static class Program
 {
     // ponytail: a word is taken before the paths are, so a rulebook folder named check or diff is written ./check or ./diff.
     private const string Checking = "check";
     private const string Comparing = "diff";
+    private const string Serving = "lsp";
+
+    // How long nothing is typed before the language server checks: a check takes the whole rulebook and every character.
+    private static readonly TimeSpan Quiet = TimeSpan.FromMilliseconds(300);
 
     private static readonly string Usage = string.Join(Environment.NewLine,
         "Usage: anyrpg <rulebook folder> <character file> [value ...]",
         "       anyrpg check <rulebook folder> [character file or folder ...]",
-        "       anyrpg diff <old rulebook folder> <new rulebook folder> <character file or folder ...>");
+        "       anyrpg diff <old rulebook folder> <new rulebook folder> <character file or folder ...>",
+        "       anyrpg lsp <rulebook folder> [character file or folder ...]");
 
     // The title of the values of a sheet. Each line under it is of one value, in the order of the sheet.
     internal const string Values = "Values";
@@ -53,6 +62,7 @@ public static class Program
             {
                 [Checking, .. var paths] => Check(paths, output, errors),
                 [Comparing, .. var paths] => Diff(paths, output, errors),
+                [Serving, .. var paths] => Serve(paths, errors),
                 _ => PrintSheet(args, output, errors),
             };
         }
@@ -63,6 +73,22 @@ public static class Program
             errors.WriteLine(problem.Message);
             return 1;
         }
+    }
+
+    // The language server talks with the editor that started it on the input and the output of the program, in bytes,
+    // so nothing else is written there. Its paths are read from the folder the editor has open.
+    private static int Serve(string[] paths, TextWriter errors)
+    {
+        if (paths.Length == 0 || paths.Any(string.IsNullOrWhiteSpace))
+        {
+            errors.WriteLine(Usage);
+            return 1;
+        }
+
+        using var input = new BufferedStream(Console.OpenStandardInput());
+        using var output = Console.OpenStandardOutput();
+
+        return new LanguageServer(paths, input, output, errors, Quiet).Run();
     }
 
     private static int PrintSheet(string[] args, TextWriter output, TextWriter errors)
@@ -221,16 +247,17 @@ public static class Program
     // The rules of a folder, or the first mistake of each of its rule files.
     // Reading the rules stops at their first mistake, so the folder is read once more for the first of each file.
     // Should the folder change between the two readings and the second find none, the first mistake is still said.
-    internal static Rulebook? RulesOf(string folder, out IReadOnlyList<RuleFileException> mistakes)
+    // A program with a newer text of a file than the disk gives it with read, from the whole path of the file.
+    internal static Rulebook? RulesOf(string folder, out IReadOnlyList<RuleFileException> mistakes, Func<string, string>? read = null)
     {
         mistakes = [];
         try
         {
-            return Rulebook.Load(folder);
+            return Rulebook.Load(folder, read);
         }
         catch (RuleFileException first)
         {
-            mistakes = [.. Rulebook.Mistakes(folder).DefaultIfEmpty(first)];
+            mistakes = [.. Rulebook.Mistakes(folder, read).DefaultIfEmpty(first)];
             return null;
         }
     }
@@ -272,8 +299,10 @@ public static class Program
 
     // What is read of the text of a character file, or the first mistake of the file as the check prints it.
     // The text is asked for here, so a file that cannot be opened is answered like a mistake.
-    // The line is of a mistake written in the file itself, for a program that goes to it.
-    internal static (T? Read, string? Mistake, long? Line) Read<T>(Func<string> text, string name, Rulebook rules, Func<Character, T> read)
+    // The line is where the mistake is written, for a program that goes to it: in the character file itself,
+    // or in the rule file named, by the name the rulebook gives it, when the mistake is of a rule.
+    internal static (T? Read, string? Mistake, long? Line, string? RuleFile) Read<T>(
+        Func<string> text, string name, Rulebook rules, Func<Character, T> read)
         where T : class
     {
         Character character;
@@ -286,30 +315,44 @@ public static class Program
         catch (MistakeException problem)
         {
             return problem is RuleFileException written
-                ? (null, $"{name}, line {written.Line}: {written.Problem}", written.Line)
-                : (null, $"{name}: {problem.Message}", null);
+                ? (null, $"{name}, line {written.Line}: {written.Problem}", written.Line, null)
+                : (null, $"{name}: {problem.Message}", null, null);
         }
         // A file that cannot be opened says so with its path whole, and the check goes on with the others.
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
-            return (null, problem.Message, null);
+            return (null, problem.Message, null, null);
         }
 
         try
         {
-            return (read(character), null, null);
+            return (read(character), null, null, null);
         }
         // A mistake found when the sheet is worked out names no file, or the rule file of a formula,
         // whatever the character file is called: the character file goes before it.
-        // ponytail: it has no line here, though a formula has one in its rule file. Give it when a program wants to go there.
+        // The rule it blames, when it knows one, is where a program goes: the message is printed as it is.
         catch (MistakeException problem)
         {
-            return (null, $"{name}: {problem.Message}", null);
+            return (null, $"{name}: {problem.Message}", problem.At?.Line, problem.At?.File);
         }
     }
 
     /// <summary>A title, and the lines printed under it.</summary>
-    internal record Section(string Title, IReadOnlyList<string> Lines);
+    internal record Section(string Title, IReadOnlyList<string> Lines)
+    {
+        /// <summary>
+        /// The things under the title, in the order of the lines: how many lines each one takes, and where it is written.
+        /// A feature, a choice or a check is a thing. The console prints the lines and no place: a program that goes there reads these.
+        /// </summary>
+        public IReadOnlyList<(int Lines, Place? At)> Things { get; init; } = [];
+    }
+
+    private static Section Things(string title, IEnumerable<(IReadOnlyList<string> Lines, Place? At)> things)
+    {
+        var all = things.ToList();
+
+        return new(title, [.. all.SelectMany(thing => thing.Lines)]) { Things = [.. all.Select(thing => (thing.Lines.Count, thing.At))] };
+    }
 
     /// <summary>
     /// What a sheet says under one of its titles: names, each with its text. A number is short, so a change prints it.
@@ -399,9 +442,9 @@ public static class Program
         [
             new("About", Table(character.About)),
             new(Values, Columns(sheet.Values.Select(value => new[] { value, Text(sheet[value]) }))),
-            new("Features", FeaturesOf(sheet)),
-            new("Still to choose", character.OpenChoices.SelectMany(choice => Lines(choice, character, rules)).ToList()),
-            new("Checks that fail", sheet.FailedChecks.Select(check => $"{check.Name} ({check.Source})").ToList()),
+            Things("Features", FeaturesOf(sheet)),
+            Things("Still to choose", character.OpenChoices.Select(choice => (Listed(Lines(choice, character, rules)), choice.At))),
+            Things("Checks that fail", sheet.FailedChecks.Select(check => (Listed([$"{check.Name} ({check.Source})"]), check.At))),
         ];
     }
 
@@ -413,22 +456,25 @@ public static class Program
 
     // The facts about a layer are printed once, above the text of its first feature.
     // A layer with facts and no feature on the sheet, like a rope, comes after the features.
-    private static List<string> FeaturesOf(Sheet sheet)
+    private static List<(IReadOnlyList<string> Lines, Place? At)> FeaturesOf(Sheet sheet)
     {
         var facts = new OrderedDictionary<string, IReadOnlyDictionary<string, string>>(sheet.About);
-        var lines = new List<string>();
+        var things = new List<(IReadOnlyList<string>, Place?)>();
 
         foreach (var feature in sheet.Features)
         {
             var about = facts.Remove(feature.Source, out var found) ? Table(found) : [];
-            lines.AddRange(Under($"{feature.Name} ({feature.Source})", about.Concat(LinesOf(feature.Description))));
+            things.Add((Under($"{feature.Name} ({feature.Source})", about.Concat(LinesOf(feature.Description))), feature.At));
         }
 
+        // ponytail: the facts of a layer say no place: a layer keeps none. Give it one when a click should go to a rope.
         foreach (var (layer, about) in facts)
-            lines.AddRange(Under(layer, Table(about)));
+            things.Add((Under(layer, Table(about)), null));
 
-        return lines;
+        return things;
     }
+
+    private static IReadOnlyList<string> Listed(IEnumerable<string> lines) => [.. lines];
 
     private static string[] Under(string name, IEnumerable<string> lines) =>
         [name, .. lines.Select(line => $"  {line}")];

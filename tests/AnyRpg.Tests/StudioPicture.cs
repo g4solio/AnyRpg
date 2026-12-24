@@ -46,6 +46,12 @@ public class StudioPicture
             Draw(window, ThemeVariant.Light, "studio-light.png");
             Draw(window, ThemeVariant.Dark, "studio-dark.png");
 
+            // Few values left on the list, so the features under them are in view, each with its place.
+            window.GetLogicalDescendants().OfType<TextBox>().First().Text = "Armor";
+
+            Draw(window, ThemeVariant.Light, "studio-features-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-features-dark.png");
+
             window.Close();
 
             // A save, on a copy of the files: the Hill Dwarf gets 2 hit points a level, not 1.

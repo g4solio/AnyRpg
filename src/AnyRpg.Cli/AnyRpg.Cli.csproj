@@ -13,6 +13,8 @@
   <ItemGroup>
     <!-- The studio shows what the console prints, so it prints with the console's own code. -->
     <InternalsVisibleTo Include="anyrpg-studio" />
+    <!-- The tests talk with the language server as an editor does, with no program started. -->
+    <InternalsVisibleTo Include="AnyRpg.Tests" />
   </ItemGroup>
 
 </Project>

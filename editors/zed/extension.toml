@@ -1,0 +1,14 @@
+# The Zed extension that starts the language server of AnyRpg for YAML files.
+# Zed builds it when you install it as a dev extension: see docs/rule-files.md, "The mistakes the engine finds".
+id = "anyrpg"
+name = "AnyRpg"
+version = "0.0.1"
+schema_version = 1
+authors = ["The AnyRpg contributors"]
+description = "Marks the mistakes of AnyRpg rule files and character files as they are typed."
+repository = "https://github.com/g4solio/AnyRpg"
+
+# The name of the language is the one Zed gives its own YAML support.
+[language_servers.anyrpg]
+name = "AnyRpg"
+languages = ["YAML"]

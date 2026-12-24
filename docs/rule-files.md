@@ -1477,7 +1477,7 @@ It has messages of its own. A path is named whole, as the machine writes it:
 <!-- printed by: anyrpg; anyrpg courier.yml rules/couriers; anyrpg rules/couriers courier.yml Nope; anyrpg rules/courier courier.yml; anyrpg rules/couriers curier.yml; all from C:\Code\AnyRpg -->
 | The problem | What it prints |
 |---|---|
-| A rulebook folder or a character file left out, or given in the other's place | `Usage: anyrpg <rulebook folder> <character file> [value ...]`, and under it `anyrpg check <rulebook folder> [character file or folder ...]` and `anyrpg diff <old rulebook folder> <new rulebook folder> <character file or folder ...>` |
+| A rulebook folder or a character file left out, or given in the other's place | `Usage: anyrpg <rulebook folder> <character file> [value ...]`, and under it `anyrpg check <rulebook folder> [character file or folder ...]`, `anyrpg diff <old rulebook folder> <new rulebook folder> <character file or folder ...>` and `anyrpg lsp <rulebook folder> [character file or folder ...]` |
 | A value named after the file that the sheet does not have | `The sheet has no value named 'Nope'.` |
 | A rulebook folder that cannot be opened | `Could not find a part of the path 'C:\Code\AnyRpg\rules\courier'.` |
 | A character file that is not there, or a name Windows keeps for a device, like `CON` | `There is no file 'C:\Code\AnyRpg\curier.yml'.` |
@@ -1614,3 +1614,45 @@ Another editor takes the same two files, wherever it is told which schema a YAML
 - A rulebook or a character kept in another folder is not covered: add its folder next to the two in `.zed/settings.json`.
 - Nothing is marked in a copy of the repository kept under a folder whose name starts with a dot, like `.claude/worktrees`:
   the YAML support of the editor does not look into such folders.
+
+### The mistakes the engine finds
+
+A schema knows the shape of a file, and no more. `anyrpg lsp` is a language server: a program the editor starts and talks with,
+which marks what [`check`](#checking-a-rulebook) finds, at its line, as you type it and before you save. It takes what `check` takes:
+
+```
+anyrpg lsp <rulebook folder> [character file or folder ...]
+```
+
+Misspell a value in the Hill Dwarf, `HP: { add: Levle }`, and half a second later line 37 of `races/dwarf.yml` is marked:
+`'Levle' reads 'Levle', which no layer defines.` Mend it, and the mark goes.
+
+- The first mistake of each rule file is marked, and the first of each character file, as `check` prints them.
+- A mistake found when a sheet is worked out is marked on the rule it blames. It is marked once, and says whose sheet it is on:
+  `cleric.yml and 3 more`, then what is wrong.
+- What is checked is the text the editor has, saved or not. A file that is not open is read from the disk.
+- The folders are read from the folder the editor has open.
+
+**In Zed**
+
+Zed starts a language server it does not know through an extension. The one for `anyrpg lsp` is in [editors/zed](../editors/zed):
+a few lines that tell Zed which program to start. To install it:
+
+1. Install Rust with [rustup](https://rustup.rs). Zed builds the extension with it.
+2. Build the console program, which Zed starts: `dotnet build`.
+3. In Zed, run `zed: install dev extension`, and pick the folder `editors/zed`.
+
+[.zed/settings.json](../.zed/settings.json) says the program and its folders, under `lsp`, `anyrpg`, `binary`:
+the console program as `dotnet build` leaves it, the D&D rulebook and its characters. For another rulebook, change the folders there.
+
+**Fine print**
+- The server is tested as an editor talks with it. The extension is not yet tried in Zed: it was written with no Zed and no Rust at hand.
+  Take this line away once it starts there.
+- If the server does not start, Zed keeps what it said with its language server logs. The settings name `anyrpg.dll` from the repository
+  folder: write its whole path if Zed starts the program from another folder.
+- It marks mistakes, and no more: it completes no word and goes to no name. The help on a keyword stays with the schema.
+- One server reads one rulebook, the one of the settings.
+- A file another program changes is read again at the next thing you type or save in the editor.
+- A file not saved once yet is not checked: the files are those of the disk, each with the text the editor has of it.
+- `lsp` is read as the word, never as a folder: a rulebook folder named `lsp` is written `./lsp`.
+- Started with no folder, it prints how to call it and ends.

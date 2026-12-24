@@ -20,5 +20,6 @@ public class RuleFileException : MistakeException
         FileName = file;
         Line = line;
         Problem = problem;
+        At = new Place(file, line);
     }
 }

@@ -19,4 +19,7 @@ public record Feature(string Name, string Description, string Source)
 
     /// <summary>Whether the sheet lists the feature once, however many copies of its layer the character has.</summary>
     public bool Once { get; init; }
+
+    /// <summary>Where the feature is written, when a file writes it.</summary>
+    public Place? At { get; init; }
 }

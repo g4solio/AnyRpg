@@ -60,6 +60,18 @@ A click on the place [opens the file at that line](#opening-a-place-in-your-edit
 - A level that counts in a value says the line of its `counts`, which the file writes once for all the levels.
 - The step `Player`, what the character file enters, says no place: it is written in no rule file.
 
+On the sheet, a feature, a choice still to make and a check that fails say their place the same way, each under its own lines:
+
+```
+Long Rest (Hit Dice)
+  A long rest is at least 8 hours of sleep, ...
+    hit-dice.yml, line 12
+```
+
+- The place is the line of the name: `Long Rest:` in `rules/dnd5e/hit-dice.yml`.
+- The facts of a layer with no feature, like a rope, say no place. Neither does a layer the character lacks,
+  which is listed with the checks that fail.
+
 Under the steps, `Reads` has a button for each value a step read. A click picks that value, so one click on `ArmorBase` says where the 16 comes from:
 
 <!-- printed by: anyrpg rules/dnd5e characters/dnd5e/cleric.yml ArmorBase -->
@@ -73,7 +85,7 @@ the `AC` of each character of a party takes one click each.
 
 ## Opening a place in your editor
 
-A click on the place under a step opens the rule file at that line.
+A click on the place under a step opens the rule file at that line, and so does the place under a feature, a choice or a check.
 A mistake that names its file and its line opens the same way, a rule file or a character file:
 break the Shield as `AC: { ad: 2 }`, and a click on the mistake, which starts `equipment/armor.yml, line 265: unknown key 'ad'`, goes to line 265.
 
@@ -93,8 +105,9 @@ The fine print:
   name its `Code.exe`, with its folder.
 - A variable whose program is not found is said at the top of the window, and the places stay text.
 - An editor that does not start is said under what you clicked.
-- A mistake that names no line stays text: a file or a folder that is not there,
-  and a mistake found while a sheet is worked out, which is of no line of the character file.
+- A mistake found while a sheet is worked out is of no line of the character file. A click on it opens the rule it blames:
+  when two layers round one value two ways, the line of the second. Its text says the character and what is wrong, as `anyrpg check` prints it.
+- A mistake that names no line stays text: a file or a folder that is not there, and a mistake of a sheet with no rule to blame.
 
 ## It follows the files
 
@@ -168,7 +181,6 @@ A save that changes no sheet, like one that adds a comment, leaves them.
 ## What it does not do yet
 
 - It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
-- It says where a step is written, and not where a feature, a choice or a check is.
 - It opens no folder from the window: it shows what it was started with.
 
 ## For whoever changes it
