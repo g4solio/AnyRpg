@@ -1638,18 +1638,21 @@ Misspell a value in the Hill Dwarf, `HP: { add: Levle }`, and half a second late
 Zed starts a language server it does not know through an extension. The one for `anyrpg lsp` is in [editors/zed](../editors/zed):
 a few lines that tell Zed which program to start. To install it:
 
-1. Install Rust with [rustup](https://rustup.rs). Zed builds the extension with it.
+1. Install Rust with [rustup](https://rustup.rs). Zed builds the extension with it. On Windows, Rust needs the linker of
+   Visual Studio too: in Visual Studio Installer, add "Desktop development with C++".
 2. Build the console program, which Zed starts: `dotnet build`.
-3. In Zed, run `zed: install dev extension`, and pick the folder `editors/zed`.
+3. Start Zed again if it was open while Rust was installed: it looks for Rust where it did when it started.
+4. In Zed, run `zed: install dev extension`, and pick the folder `editors/zed`.
 
 [.zed/settings.json](../.zed/settings.json) says the program and its folders, under `lsp`, `anyrpg`, `binary`:
 the console program as `dotnet build` leaves it, the D&D rulebook and its characters. For another rulebook, change the folders there.
 
 **Fine print**
-- The server is tested as an editor talks with it. The extension is not yet tried in Zed: it was written with no Zed and no Rust at hand.
-  Take this line away once it starts there.
-- If the server does not start, Zed keeps what it said with its language server logs. The settings name `anyrpg.dll` from the repository
-  folder: write its whole path if Zed starts the program from another folder.
+- The server is tested as an editor talks with it. The extension has no test: it was tried by hand, in Zed 1.33 on Windows.
+- If the install fails, `zed: open log` says why. `running rustc: program not found` is step 3, and
+  `linker link.exe not found` is the linker of step 1.
+- Zed starts the program in the folder it has open, and the settings name `anyrpg.dll` from there. If the server does not start,
+  Zed keeps what it said with its language server logs.
 - It marks mistakes, and no more: it completes no word and goes to no name. The help on a keyword stays with the schema.
 - One server reads one rulebook, the one of the settings.
 - A file another program changes is read again at the next thing you type or save in the editor.
