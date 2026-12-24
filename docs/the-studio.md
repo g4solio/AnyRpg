@@ -55,6 +55,7 @@ AC 18
 
 Under each step, the window says where the step is written: the rule file, by the name a mistake gives it, and the line.
 `equipment/armor.yml, line 265` is the line `AC: { add: 2 }` of the Shield. Add a line above it and save, and the window says line 266.
+A click on the place [opens the file at that line](#opening-a-place-in-your-editor) in your editor.
 
 - A level that counts in a value says the line of its `counts`, which the file writes once for all the levels.
 - The step `Player`, what the character file enters, says no place: it is written in no rule file.
@@ -70,6 +71,31 @@ ArmorBase 16
 What is picked stays picked. Click another character, and the window shows the same value on its sheet:
 the `AC` of each character of a party takes one click each.
 
+## Opening a place in your editor
+
+A click on the place under a step opens the rule file at that line.
+A mistake that names its file and its line opens the same way, a rule file or a character file:
+break the Shield as `AC: { ad: 2 }`, and a click on the mistake, which starts `equipment/armor.yml, line 265: unknown key 'ad'`, goes to line 265.
+
+- With [Zed](https://zed.dev) installed, there is nothing to set: the studio runs `zed` with the file and the line.
+- For another editor, set the variable `ANYRPG_EDITOR` to its command before you start the studio,
+  with `{file}` and `{line}` where the place goes. For VS Code it is `code -g {file}:{line}`.
+- With no Zed and no variable, the place is text, to read or to copy.
+
+The fine print:
+
+- The first word of the command is the program, and the rest is what the program takes.
+  A program in a folder with a space in its name goes in quotes: `"C:\Program Files\An Editor\edit.exe" {file}:{line}`.
+- The variable comes before Zed: with both, the studio runs what the variable says.
+- The program is looked for in the folders of the `PATH`, unless the command names its folder.
+- On Windows the program has to be a `.exe` or a `.com`. A `.cmd` or a `.bat` is not started:
+  `cmd.exe` runs those, and reads a file named `a&b.yml` as two commands. The `code` of VS Code is a `.cmd` there:
+  name its `Code.exe`, with its folder.
+- A variable whose program is not found is said at the top of the window, and the places stay text.
+- An editor that does not start is said under what you clicked.
+- A mistake that names no line stays text: a file or a folder that is not there,
+  and a mistake found while a sheet is worked out, which is of no line of the character file.
+
 ## It follows the files
 
 Save a rule file or a character file, and the window reads everything again a moment later.
@@ -77,6 +103,7 @@ Nothing is clicked, and the character and the value picked stay picked. A new ch
 and so does a folder that is made after the window opened.
 
 - **A mistake in the rules.** The top of the window has the first mistake of each rule file, as `anyrpg check` prints them.
+  A click on one [opens it in your editor](#opening-a-place-in-your-editor).
   No sheet can be worked out meanwhile, so the sheets stay as they were read before, and the window says so.
   They follow again with the first save that has no mistake.
 - **A mistake in a character file.** That character says `has a mistake` in the list, and its mistake is where its sheet would be.
@@ -108,6 +135,18 @@ Give the Hill Dwarf 2 hit points a level, not 1, in `rules/dnd5e/races/dwarf.yml
 - **At the top of the sheet** is what [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) prints of that character:
   a value with its number and the number it was, and a feature, a fact or a choice with `new`, `gone` or `changed`.
 - **On the sheet**, the row of a value that changed says what it was, and the row of a new value says `new`.
+- **In the steps** of a value, the step that changed says what it was. Click `HP`, and the step of the Hill Dwarf is the one marked:
+
+  ```
+  HP 23
+    Base                         add 6   reads ConstitutionMod, Level
+    Base: Cleric as first class  add 3
+    Cleric 1                     add 10  reads ClericLevel
+    Dwarf: Hill Dwarf            add 4   reads Level
+      was add 2
+  ```
+
+  A step the save brought says `new`. A step it took away comes after the others, and says `gone`.
 
 The marks are of one save. The next save that changes a sheet takes their place, on every character.
 A save that changes no sheet, like one that adds a comment, leaves them.
@@ -115,6 +154,9 @@ A save that changes no sheet, like one that adds a comment, leaves them.
 **Fine print**
 - When the window opens, nothing is marked.
 - The sheets are compared, not the files. A rule moved to another file, with every sheet as it was, marks nothing.
+  The steps are compared when a sheet changed: a rule moved to another layer, with every sheet as it was, marks no step.
+- A step is told from the others by its layer, the first thing its line says. A layer that gets another name is one step gone and one new.
+- A step that reads a value the save changed is marked too: its rule is written as it was, and it comes to another number.
 - What a character file alone says is compared too: its `about`, and the picks of an answer that does not fit.
   A fact of several lines says `changed`, and not the two texts.
 - Saves that come within a moment of each other are read once, and marked as one save.
@@ -126,9 +168,7 @@ A save that changes no sheet, like one that adds a comment, leaves them.
 ## What it does not do yet
 
 - It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
-- It does not say which step of a value a save changed.
 - It says where a step is written, and not where a feature, a choice or a check is.
-- A click on the place of a step does not open the file. It is text, to read or to copy.
 - It opens no folder from the window: it shows what it was started with.
 
 ## For whoever changes it
@@ -139,7 +179,7 @@ so the two say them the same way.
 
 [StudioTests](../tests/AnyRpg.Tests/StudioTests.cs) opens the window with no screen and picks through it, as `dotnet test` runs.
 To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark,
-as it opens and after a save, into pictures next to the built tests:
+as it opens, after a save and after a save with a mistake, into pictures next to the built tests:
 
 ```
 dotnet test --filter Name=PicturesOfTheWindow

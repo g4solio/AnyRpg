@@ -31,7 +31,8 @@ public class StudioPicture
         screen.Dispatch(async () =>
         {
             var folder = TestContext.CurrentContext.TestDirectory;
-            var window = new StudioWindow([Path.Combine(folder, "rules", "dnd5e"), Path.Combine(folder, "characters", "dnd5e")]);
+            // With an editor, as on a machine that has one: the places under the steps are drawn as links. It opens nothing here.
+            var window = new StudioWindow([Path.Combine(folder, "rules", "dnd5e"), Path.Combine(folder, "characters", "dnd5e")], (_, _) => { });
             window.Show();
             await window.Read();
 
@@ -56,7 +57,7 @@ public class StudioPicture
                 File.Copy(file, to);
             }
 
-            window = new StudioWindow([Path.Combine(copy, "rules", "dnd5e"), Path.Combine(copy, "characters", "dnd5e")]);
+            window = new StudioWindow([Path.Combine(copy, "rules", "dnd5e"), Path.Combine(copy, "characters", "dnd5e")], (_, _) => { });
             window.Show();
             await window.Read();
 
@@ -69,6 +70,13 @@ public class StudioPicture
 
             Draw(window, ThemeVariant.Light, "studio-changed-light.png");
             Draw(window, ThemeVariant.Dark, "studio-changed-dark.png");
+
+            // A save with a mistake in a rule file: it is said at the top, as a link to its line.
+            File.WriteAllText(dwarf, File.ReadAllText(dwarf).Replace("HP: { add: 2 * Level }", "HP: { ad: 2 * Level }"));
+            await window.Read();
+
+            Draw(window, ThemeVariant.Light, "studio-mistake-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-mistake-dark.png");
 
             window.Close();
 
