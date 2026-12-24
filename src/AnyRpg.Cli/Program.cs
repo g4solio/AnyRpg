@@ -114,7 +114,7 @@ public static class Program
         if (RulesOf(paths[0], out var written) is not { } rules)
         {
             foreach (var mistake in written)
-                errors.WriteLine(mistake);
+                errors.WriteLine(mistake.Message);
 
             return 1;
         }
@@ -221,7 +221,7 @@ public static class Program
     // The rules of a folder, or the first mistake of each of its rule files.
     // Reading the rules stops at their first mistake, so the folder is read once more for the first of each file.
     // Should the folder change between the two readings and the second find none, the first mistake is still said.
-    internal static Rulebook? RulesOf(string folder, out IReadOnlyList<string> mistakes)
+    internal static Rulebook? RulesOf(string folder, out IReadOnlyList<RuleFileException> mistakes)
     {
         mistakes = [];
         try
@@ -230,7 +230,7 @@ public static class Program
         }
         catch (RuleFileException first)
         {
-            mistakes = [.. Rulebook.Mistakes(folder).DefaultIfEmpty(first).Select(mistake => mistake.Message)];
+            mistakes = [.. Rulebook.Mistakes(folder).DefaultIfEmpty(first)];
             return null;
         }
     }
@@ -272,7 +272,8 @@ public static class Program
 
     // What is read of the text of a character file, or the first mistake of the file as the check prints it.
     // The text is asked for here, so a file that cannot be opened is answered like a mistake.
-    internal static (T? Read, string? Mistake) Read<T>(Func<string> text, string name, Rulebook rules, Func<Character, T> read)
+    // The line is of a mistake written in the file itself, for a program that goes to it.
+    internal static (T? Read, string? Mistake, long? Line) Read<T>(Func<string> text, string name, Rulebook rules, Func<Character, T> read)
         where T : class
     {
         Character character;
@@ -284,25 +285,26 @@ public static class Program
         // it is written again with the name the check gives the file.
         catch (MistakeException problem)
         {
-            return (null, problem is RuleFileException written
-                ? $"{name}, line {written.Line}: {written.Problem}"
-                : $"{name}: {problem.Message}");
+            return problem is RuleFileException written
+                ? (null, $"{name}, line {written.Line}: {written.Problem}", written.Line)
+                : (null, $"{name}: {problem.Message}", null);
         }
         // A file that cannot be opened says so with its path whole, and the check goes on with the others.
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
-            return (null, problem.Message);
+            return (null, problem.Message, null);
         }
 
         try
         {
-            return (read(character), null);
+            return (read(character), null, null);
         }
         // A mistake found when the sheet is worked out names no file, or the rule file of a formula,
         // whatever the character file is called: the character file goes before it.
+        // ponytail: it has no line here, though a formula has one in its rule file. Give it when a program wants to go there.
         catch (MistakeException problem)
         {
-            return (null, $"{name}: {problem.Message}");
+            return (null, $"{name}: {problem.Message}", null);
         }
     }
 
@@ -463,7 +465,8 @@ public static class Program
             character.PicksAsked(choice, way),
             rules.Options(way).Where(option => character.CanPick(choice, option)).Select(option => option.Name).ToList()));
 
-    private static string[] Cells(Step step) =>
+    // What is printed of a step: its layer, what it does, and what it read.
+    internal static string[] Cells(Step step) =>
     [
         step.Source,
         What(step),

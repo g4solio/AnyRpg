@@ -68,6 +68,7 @@ public class StudioTests
     }
 
     // As the check of the console: the first mistake of each rule file, and no character.
+    // Each has the file and the line to go to.
     [Test]
     public void MistakeOfTheRulesLeavesNoCharacter()
     {
@@ -78,8 +79,8 @@ public class StudioTests
 
         party.Members.Should().BeEmpty();
         party.Mistakes.Should().Equal(
-            "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.",
-            "visor.yml, line 2: 'counts' goes only next to 'levels'.");
+            new Mistake("helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.", Path.Combine(In("rules"), "helmet.yml"), 3),
+            new Mistake("visor.yml, line 2: 'counts' goes only next to 'levels'.", Path.Combine(In("rules"), "visor.yml"), 2));
     }
 
     [Test]
@@ -90,15 +91,18 @@ public class StudioTests
         var party = Party.Load(In("rules"), [In("party")]);
 
         party.Mistakes.Should().BeEmpty();
-        party.Members.Select(member => member.Mistake).Should().Equal(null, "bo.yml, line 2: 'Helmt' is no layer.");
+        party.Members.Select(member => member.Mistake).Should().Equal(
+            null, new Mistake("bo.yml, line 2: 'Helmt' is no layer.", Path.Combine(In("party"), "bo.yml"), 2));
         party.Members[1].Character.Should().BeNull();
     }
 
     [Test]
     public void PathThatIsNotThereSaysSo()
     {
-        Party.Load(In("rules"), [In("nobody")]).Mistakes.Should().Equal($"There is no file or folder '{In("nobody")}'.");
-        Party.Load(In("no-rules"), [In("party")]).Mistakes.Should().ContainSingle().Which.Should().Contain(In("no-rules"));
+        // A path that is not there is no place to go to.
+        Party.Load(In("rules"), [In("nobody")]).Mistakes.Should().Equal(new Mistake($"There is no file or folder '{In("nobody")}'."));
+        Party.Load(In("no-rules"), [In("party")]).Mistakes.Should().ContainSingle()
+            .Which.Should().Match<Mistake>(mistake => mistake.Text.Contains(In("no-rules")) && mistake.File == null);
     }
 
     [Test]
@@ -177,9 +181,11 @@ public class StudioTests
         Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 4 }");
 
         await Until(() => Rows(window).Contains("Armor  16, was 13"));
-        // What was picked stays picked.
+        // What was picked stays picked, and the step the save changed says what it was.
         Lines(window, "Why").Should().Equal(
-            "Armor 16", "Base    add 12  reads Grit", "base.yml, line 4", "Helmet  add 4", "helmet.yml, line 3", "Reads");
+            "Armor 16", "Base    add 12  reads Grit", "base.yml, line 4", "Helmet  add 4", "was add 1", "helmet.yml, line 3", "Reads");
+        Get<StackPanel>(window, "Why").Children.OfType<TextBlock>().Where(text => text.Background != null).Select(text => text.Text)
+            .Should().Equal(["Helmet  add 4"], "the step that changed is tinted, as the row of its value is");
 
         Write("party/cy.yml", "base: Base\nabout:\n  Name: Cy");
 
@@ -279,6 +285,70 @@ public class StudioTests
 
         broken.Members[1].Should().Match<Member>(bo => bo.Mistake != null && bo.Changed == null);
         mended.Members[1].Changed!.Lines.Should().Equal("Values", "  Grit   3, was 1", "  Armor  13, was 11");
+        // And so are its steps.
+        mended.Members[1].Stepped("Grit").Marks.Should().Equal(null, "was add 1");
+    }
+
+    [Test]
+    public void StepsOfAValueSayWhichOfThemASaveChangedAndWhichIsNew()
+    {
+        var before = Party.Load(In("rules"), [In("party")]).Members;
+        SaveHelmet("add: 4");
+        Write("party/bo.yml", "base: Base\nabout:\n  Name: Bo\nvalues:\n  Grit: 1\nlayers: [Helmet]");
+        var after = Party.Load(In("rules"), [In("party")]).After(before).Members;
+
+        // Ada had the helmet, and Bo gets it with this save.
+        after[0].Stepped("Armor").Should().BeEquivalentTo((new[] { null, "was add 1" }, Array.Empty<string>()));
+        after[1].Stepped("Armor").Should().BeEquivalentTo((new[] { null, "new" }, Array.Empty<string>()));
+        // The steps of a value that are as they were say nothing.
+        after[0].Stepped("Grit").Should().BeEquivalentTo((new string?[] { null, null }, Array.Empty<string>()));
+    }
+
+    [Test]
+    public void StepThatASaveTookAwayIsSaidAfterTheSteps()
+    {
+        var before = Party.Load(In("rules"), [In("party")]).Members;
+        Write("party/ada.yml", "base: Base\nabout:\n  Name: Ada\nvalues:\n  Grit: 2");
+        var ada = Party.Load(In("rules"), [In("party")]).After(before).Members[0];
+
+        ada.Stepped("Armor").Should().BeEquivalentTo((new string?[] { null }, new[] { "Helmet  add 1" }));
+    }
+
+    [Test]
+    public void WindowSaysTheStepASaveTookAwayAfterTheStepsOfTheValue() => OnScreen(async window =>
+    {
+        await window.Read();
+        Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+        // Ada takes the helmet off.
+        Write("party/ada.yml", "base: Base\nabout:\n  Name: Ada\nvalues:\n  Grit: 2");
+
+        await Until(() => Rows(window).Contains("Armor  12, was 13"));
+        Lines(window, "Why").Should().Equal("Armor 12", "Base  add 12  reads Grit", "base.yml, line 4", "Helmet  add 1", "gone", "Reads");
+    });
+
+    // Armor reads Grit: its own rule is as it was, and its step still comes to another number.
+    [Test]
+    public void StepThatReadsAValueTheSaveChangedSaysWhatItWas()
+    {
+        var before = Party.Load(In("rules"), [In("party")]).Members;
+        Write("party/ada.yml", "base: Base\nabout:\n  Name: Ada\nvalues:\n  Grit: 3\nlayers: [Helmet]");
+        var ada = Party.Load(In("rules"), [In("party")]).After(before).Members[0];
+
+        ada.Stepped("Armor").Marks.Should().Equal("was add 12", null);
+        ada.Stepped("Grit").Marks.Should().Equal(null, "was add 2");
+    }
+
+    // A character the last save did not change has no step to mark.
+    [Test]
+    public void StepsOfACharacterTheSaveDidNotChangeSayNothing()
+    {
+        var before = Party.Load(In("rules"), [In("party")]).Members;
+        SaveHelmet("add: 4");
+        var bo = Party.Load(In("rules"), [In("party")]).After(before).Members[1];
+
+        bo.Changed.Should().BeNull();
+        bo.Stepped("Armor").Should().BeEquivalentTo((new string?[] { null }, Array.Empty<string>()));
     }
 
     // A file read half written has a mistake for a moment. The mark it had is not on show meanwhile, and is not lost.
@@ -487,11 +557,132 @@ public class StudioTests
         window.Close();
     }, CancellationToken.None).GetAwaiter().GetResult();
 
+    [Test]
+    public void ClickOnThePlaceOfAStepOpensItsFileAtItsLineInTheEditor()
+    {
+        var opened = new List<(string File, long Line)>();
+
+        WithEditor((file, line) => opened.Add((file, line)), null, async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+            // The places are links now, and no longer among the texts.
+            Lines(window, "Why").Should().Equal("Armor 13", "Base    add 12  reads Grit", "Helmet  add 1", "Reads");
+            Places(window).Select(Said).Should().Equal("base.yml, line 4", "helmet.yml, line 3");
+
+            Places(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        });
+
+        opened.Should().Equal((Path.GetFullPath(In("rules/helmet.yml")), 3));
+    }
+
+    [Test]
+    public void ClickOnAMistakeOfTheRulesOpensItsFileAtItsLineInTheEditor()
+    {
+        var opened = new List<(string File, long Line)>();
+
+        WithEditor((file, line) => opened.Add((file, line)), null, async window =>
+        {
+            await window.Read();
+            Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { ad: 1 }");
+            Write("rules/visor.yml", "name: Visor\ncounts: Level");
+            await window.Read();
+
+            // Each mistake is a link, and under them is what names no place.
+            Mistakes(window).Select(Said).Should().Equal(
+                "helmet.yml, line 3: unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.",
+                "visor.yml, line 2: 'counts' goes only next to 'levels'.");
+            Get<SelectableTextBlock>(window, "Mistakes").Text.Should().Be("The sheets are as they were before.");
+
+            Mistakes(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            // Mended, the links go with the mistakes.
+            Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 1 }");
+            Write("rules/visor.yml", "name: Visor");
+            await window.Read();
+
+            Mistakes(window).Should().BeEmpty();
+            Get<SelectableTextBlock>(window, "Mistakes").IsEffectivelyVisible.Should().BeFalse();
+        });
+
+        opened.Should().Equal((Path.GetFullPath(In("rules/visor.yml")), 2));
+    }
+
+    [Test]
+    public void ClickOnTheMistakeOfACharacterFileOpensThatFileAtItsLine()
+    {
+        var opened = new List<(string File, long Line)>();
+
+        WithEditor((file, line) => opened.Add((file, line)), null, async window =>
+        {
+            Write("party/bo.yml", "base: Base\nlayers: [Helmt]");
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+
+            var mistake = Get<StackPanel>(window, "Sheet").Children.OfType<HyperlinkButton>().Single();
+            Said(mistake).Should().Be("bo.yml, line 2: 'Helmt' is no layer.");
+
+            mistake.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        });
+
+        opened.Should().Equal((Path.GetFullPath(In("party/bo.yml")), 2));
+    }
+
+    // With no editor a mistake is text, as it was: the tests above this one read it so.
+    [Test]
+    public void MistakeThatNamesNoPlaceStaysTextWithAnEditor() =>
+        WithEditor((_, _) => { }, null, async window =>
+        {
+            Directory.Delete(In("party"), recursive: true);
+            await window.Read();
+
+            Mistakes(window).Should().BeEmpty();
+            Get<SelectableTextBlock>(window, "Mistakes").Text.Should().StartWith($"There is no file or folder '{In("party")}'.");
+        });
+
+    [Test]
+    public void EditorThatDoesNotStartIsSaidUnderTheStepThatWasClicked() =>
+        WithEditor((_, _) => throw new InvalidOperationException("No such program."), null, async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+            // Twice: it is said once.
+            Places(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Places(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            Lines(window, "Why").Should().Equal(
+                "Armor 13", "Base    add 12  reads Grit", "The editor did not start. No such program.", "Helmet  add 1", "Reads");
+        });
+
+    [Test]
+    public void WindowSaysWhyThereIsNoEditorWhenOneWasAskedFor() =>
+        WithEditor(null, "ANYRPG_EDITOR is 'nosuch', and its program was not found.", async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+            Get<SelectableTextBlock>(window, "Mistakes").Text.Should().Be("ANYRPG_EDITOR is 'nosuch', and its program was not found.");
+            Get<SelectableTextBlock>(window, "Mistakes").IsEffectivelyVisible.Should().BeTrue();
+            // The places stay text, and the sheets are shown.
+            Places(window).Should().BeEmpty();
+            Lines(window, "Why").Should().Contain("helmet.yml, line 3");
+        });
+
     // Opens the window on the rules of the test and on its party, or on the characters named,
     // on the thread of the screen, and closes it after.
-    private void OnScreen(Func<StudioWindow, Task> look, params string[] characters) => _screen.Dispatch(async () =>
+    private void OnScreen(Func<StudioWindow, Task> look, params string[] characters) =>
+        Look(() => new StudioWindow([In("rules"), .. characters.DefaultIfEmpty("party").Select(In)]), look);
+
+    // The same, with what the program gives the window of the editor it found: how to open a place, or why it cannot.
+    private void WithEditor(Action<string, long>? open, string? noEditor, Func<StudioWindow, Task> look) =>
+        Look(() => new StudioWindow([In("rules"), In("party")], open, noEditor), look);
+
+    // The window is made on the thread of the screen, as every part of it has to be.
+    private static void Look(Func<StudioWindow> make, Func<StudioWindow, Task> look) => _screen.Dispatch(async () =>
     {
-        var window = new StudioWindow([In("rules"), .. characters.DefaultIfEmpty("party").Select(In)]);
+        var window = make();
         window.Show();
 
         try
@@ -521,6 +712,17 @@ public class StudioTests
     // The texts of a pane, from the top. The rows of the values are a list of their own: see Rows.
     private static List<string?> Lines(StudioWindow window, string pane) =>
         Get<StackPanel>(window, pane).Children.OfType<TextBlock>().Select(text => text.Text).ToList();
+
+    // The places under the steps that a click opens.
+    private static List<HyperlinkButton> Places(StudioWindow window) =>
+        Get<StackPanel>(window, "Why").Children.OfType<HyperlinkButton>().ToList();
+
+    // The mistakes at the top of the window that a click opens.
+    private static List<HyperlinkButton> Mistakes(StudioWindow window) =>
+        Get<StackPanel>(window, "Places").Children.OfType<HyperlinkButton>().ToList();
+
+    // What a link says.
+    private static string? Said(HyperlinkButton link) => ((TextBlock)link.Content!).Text;
 
     private static List<string> Rows(StudioWindow window) =>
         Get<ListBox>(window, "Values").Items.Select(row => row!.ToString()!).ToList();

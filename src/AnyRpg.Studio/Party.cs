@@ -1,5 +1,7 @@
 using AnyRpg.Cli;
 using AnyRpg.Core;
+// The steps of each value of a sheet, as the console prints them: the layer of each step, and what it does.
+using StepsOfValues = System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IReadOnlyList<(string Source, string What)>>;
 
 namespace AnyRpg.Studio;
 
@@ -7,7 +9,7 @@ namespace AnyRpg.Studio;
 /// The characters the studio shows, read with the rules as the check of the console reads them.
 /// A mistake of the rules, or a folder that cannot be opened, leaves no character: the mistakes are all there is.
 /// </summary>
-internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<string> Mistakes)
+internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<Mistake> Mistakes)
 {
     public static Party Load(string rules, IReadOnlyList<string> characters)
     {
@@ -15,25 +17,26 @@ internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<string> Mista
         {
             var missing = new StringWriter();
             if (!Program.AreThere(characters, missing))
-                return new([], [missing.ToString().Trim()]);
+                return new([], [new(missing.ToString().Trim())]);
 
+            // A rule file is named from the folder of the rules.
             if (Program.RulesOf(rules, out var mistakes) is not { } book)
-                return new([], mistakes);
+                return new([], [.. mistakes.Select(mistake => new Mistake(mistake.Message, Path.Combine(rules, mistake.FileName), mistake.Line))]);
 
             return new([.. characters.SelectMany(Program.CharacterFiles).Select(file => Member.Read(file.File, file.Name, book))], []);
         }
         // What the console answers with its message is answered here the same way.
         catch (Exception problem) when (problem is MistakeException or IOException or UnauthorizedAccessException)
         {
-            return new([], [problem.Message]);
+            return new([], [new(problem.Message)]);
         }
     }
 
     /// <summary>
     /// The party with what the save changed: each character whose sheet says something else than before is marked with it.
     /// A save that changes no sheet leaves the marks of the save before it, so saving a note takes nothing away.
-    /// A character file with a mistake keeps what its sheet last said, for the save that mends it to be compared with,
-    /// and the mark it had, which it shows again when it is mended as it was.
+    /// A character file with a mistake keeps what its sheet last said and the steps it had, for the save that mends it
+    /// to be compared with, and the mark it had, which it shows again when it is mended as it was.
     /// </summary>
     public Party After(IReadOnlyList<Member> before)
     {
@@ -41,7 +44,7 @@ internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<string> Mista
         Member? Before(Member member) => before.FirstOrDefault(was => was.File == member.File);
 
         var marked = Members.Select(member => member.Character == null
-            ? member with { Said = Before(member)?.Said ?? [] }
+            ? member with { Said = Before(member)?.Said ?? [], Explained = Before(member)?.Explained ?? member.Explained }
             : member with { Kept = Change.Between(Before(member), member) }).ToList();
 
         if (marked.All(member => member.Kept == null))
@@ -52,11 +55,25 @@ internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<string> Mista
 }
 
 /// <summary>
+/// A mistake as the check of the console prints it, and the file and the line it is written at when it names them:
+/// a place to go to. A file or a folder that is not there is a mistake with no place.
+/// </summary>
+internal record Mistake(string Text, string? File = null, long Line = 0);
+
+/// <summary>
 /// What a save changed on a sheet: the lines <c>anyrpg diff</c> prints of it,
 /// and each value that is new or another number, with the number it was, if it was there.
 /// </summary>
 internal record Change(IReadOnlyList<string> Lines, IReadOnlyDictionary<string, string?> Was)
 {
+    /// <summary>
+    /// The steps before the save, of each value whose steps are not the same after it.
+    /// ponytail: a later save that moves a step and changes nothing the sheet says is no change, as it is none to the marks.
+    /// The steps marked before are then compared with those before the marked save, and a value only that save moved says nothing.
+    /// Compare the steps on their own if that ever misleads.
+    /// </summary>
+    public StepsOfValues Stepped { get; init; } = new Dictionary<string, IReadOnlyList<(string, string)>>();
+
     // A file that is new has nothing before it to be compared with.
     public static Change? Between(Member? was, Member now)
     {
@@ -67,10 +84,21 @@ internal record Change(IReadOnlyList<string> Lines, IReadOnlyDictionary<string, 
         var parts = was.Said.Zip(now.Said).ToList();
         var lines = parts.SelectMany(part => Program.Changes(part.First, part.Second)).Select(line => line.TrimEnd()).ToList();
 
-        return lines.Count == 0 ? null : new(lines, parts
+        if (lines.Count == 0)
+            return null;
+
+        // A value that is new had no step before.
+        IReadOnlyList<(string, string)> Before(string value) => was.Explained.GetValueOrDefault(value) ?? [];
+
+        return new(lines, parts
             .Where(part => part.Second.Title == Program.Values)
             .SelectMany(part => Program.Changed(part.First, part.Second))
-            .ToDictionary(value => value.Name, value => value.Was.FirstOrDefault()));
+            .ToDictionary(value => value.Name, value => value.Was.FirstOrDefault()))
+        {
+            Stepped = now.Explained
+                .Where(value => !value.Value.SequenceEqual(Before(value.Key)))
+                .ToDictionary(value => value.Key, value => Before(value.Key)),
+        };
     }
 }
 
@@ -85,13 +113,16 @@ internal record Member(
     Character? Character,
     IReadOnlyList<(string Title, IReadOnlyList<string> Lines)> Sheet,
     IReadOnlyList<Program.Part> Said,
-    string? Mistake)
+    Mistake? Mistake)
 {
     /// <summary>What the last save changed on the sheet, or nothing. A file with a mistake shows its mistake, and no mark.</summary>
     public Change? Changed => Character == null ? null : Kept;
 
     /// <summary>The mark, kept while a mistake of the file hides it.</summary>
     public Change? Kept { get; init; }
+
+    /// <summary>The steps of each value of the sheet. A file with a mistake keeps those it had, as it keeps what its sheet said.</summary>
+    public StepsOfValues Explained { get; init; } = new Dictionary<string, IReadOnlyList<(string, string)>>();
 
     public static Member Read(string file, string name, Rules.Rulebook rules) =>
         Program.Read(() => System.IO.File.ReadAllText(file), name, rules, character => new Member(
@@ -101,10 +132,15 @@ internal record Member(
             [.. Program.SheetOf(character, rules).Select(Printed)],
             // The file itself can be what was saved, so what it alone says is compared too.
             Program.Said(character, rules, file: true),
-            null)) switch
+            null)
         {
-            ({ } member, _) => member,
-            (_, var mistake) => new(file, name, null, [], [], mistake),
+            Explained = character.Sheet.Values.ToDictionary(
+                value => value,
+                value => (IReadOnlyList<(string, string)>)[.. character.Sheet.Explain(value).Select(Program.Cells).Select(cells => (cells[0], cells[1]))]),
+        }) switch
+        {
+            ({ } member, _, _) => member,
+            (_, var mistake, var line) => new(file, name, null, [], [], new Mistake(mistake!, line == null ? null : file, line ?? 0)),
         };
 
     // What a screen reader says of the row of the character.
@@ -112,6 +148,37 @@ internal record Member(
 
     /// <summary>The value picked, with what it comes to, and under it the steps that make it, as the console prints them.</summary>
     public (string Title, IReadOnlyList<string> Lines) Steps(string value) => Printed(Program.StepsOf(Character!.Sheet, value));
+
+    /// <summary>
+    /// What the last save did to the steps of a value: for each step, in their order, <c>new</c>, what it was, or nothing.
+    /// After them, the steps that are gone.
+    /// </summary>
+    public (IReadOnlyList<string?> Marks, IReadOnlyList<string> Gone) Stepped(string value)
+    {
+        var now = Explained[value];
+
+        if (Changed?.Stepped.GetValueOrDefault(value) is not { } before)
+            return ([.. now.Select(_ => (string?)null)], []);
+
+        // A step is told from the others by its layer. Of a layer the character has twice, the first step is the first.
+        var left = before.ToList();
+        var marks = now.Select(step =>
+        {
+            var index = left.FindIndex(was => was.Source == step.Source);
+            if (index < 0)
+                return "new";
+
+            var was = left[index];
+            left.RemoveAt(index);
+
+            return was.What == step.What ? null : $"was {was.What}";
+        }).ToList();
+
+        // Lined up under the steps that are there, as the console lines up its columns.
+        var width = now.Select(step => step.Source.Length).DefaultIfEmpty().Max();
+
+        return (marks, [.. left.Select(step => $"{step.Source.PadRight(width)}  {step.What}")]);
+    }
 
     // As the console prints them: no line ends with the spaces that line up a column.
     private static (string, IReadOnlyList<string>) Printed(Program.Section part) =>

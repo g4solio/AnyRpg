@@ -12,6 +12,7 @@ namespace AnyRpg.Studio;
 /// <summary>
 /// The window of the studio. Left, the characters. Middle, the sheet of the one picked, as the console prints it.
 /// Right, the steps behind the value picked on the sheet, and the values those steps read: each leads to its own steps.
+/// Under a step is the place it is written at, which a click opens in the editor when the window was given one.
 /// The files are read again whenever one of them is saved: the window keeps what was picked, and marks what the save changed.
 /// </summary>
 internal class StudioWindow : Window
@@ -32,6 +33,12 @@ internal class StudioWindow : Window
     private static readonly IBrush Edge = new SolidColorBrush(Color.Parse("#30808080"));
 
     private readonly string[] _paths;
+
+    // Opens a file at a line in the editor. Without it, the place of a step is text.
+    private readonly Action<string, long>? _open;
+
+    // Why there is no editor, when one was asked for.
+    private readonly string? _noEditor;
     private readonly Dictionary<string, FileSystemWatcher> _watchers = [];
     private IReadOnlyList<string> _unfollowed = [];
     private bool _closed;
@@ -45,7 +52,14 @@ internal class StudioWindow : Window
         Background = new SolidColorBrush(Color.Parse("#33E5484D")),
         Padding = new Thickness(16, 10),
         IsVisible = false,
-        Child = new SelectableTextBlock { Name = "Mistakes", FontFamily = Console, TextWrapping = TextWrapping.Wrap },
+        Child = new StackPanel
+        {
+            Children =
+            {
+                new StackPanel { Name = "Places" },
+                new SelectableTextBlock { Name = "Mistakes", FontFamily = Console, TextWrapping = TextWrapping.Wrap },
+            },
+        },
     };
 
     private readonly ListBox _party = new() { Name = "Party" };
@@ -62,9 +76,11 @@ internal class StudioWindow : Window
     private string? _value;
     private bool _filling;
 
-    public StudioWindow(string[] paths)
+    public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
     {
         _paths = paths;
+        _open = open;
+        _noEditor = noEditor;
         Title = "AnyRpg Studio";
         Width = 1280;
         Height = 800;
@@ -129,7 +145,7 @@ internal class StudioWindow : Window
 
         if (paths.Length < 2 || paths.Any(string.IsNullOrWhiteSpace))
         {
-            Show(new Party([], [Usage]));
+            Show(new Party([], [new(Usage)]));
             return;
         }
 
@@ -160,7 +176,7 @@ internal class StudioWindow : Window
         // A fault of the program, and no mistake of a file. Nothing waits for a reading, so it is said here or nowhere.
         catch (Exception fault)
         {
-            party = new([], [$"The files could not be read. {fault.GetType()}: {fault.Message}"]);
+            party = new([], [new($"The files could not be read. {fault.GetType()}: {fault.Message}")]);
         }
 
         if (_closed || reading < _shown)
@@ -174,10 +190,23 @@ internal class StudioWindow : Window
     // While the rules have a mistake no sheet can be worked out, so the sheets stay as they were read before it.
     private void Show(Party party)
     {
+        // A mistake that names its file and its line is a link when there is an editor: a click opens the file there.
+        var places = _open == null ? [] : party.Mistakes.Where(mistake => mistake.File != null).ToList();
+        var links = (StackPanel)((StackPanel)_mistakes.Child!).Children[0];
+        links.Children.Clear();
+        links.Children.AddRange(places.Select(mistake => Link(mistake.Text, mistake.File!, mistake.Line, new Thickness(0, 0, 0, 6), AsTheWindow)));
+
         var kept = party.Mistakes.Count > 0 && _members.Count > 0 ? ["", "The sheets are as they were before."] : Array.Empty<string>();
-        string[] said = [string.Join("\n", party.Mistakes.Concat(kept)), string.Join("\n", _unfollowed)];
-        ((SelectableTextBlock)_mistakes.Child!).Text = string.Join("\n\n", said.Where(part => part != ""));
-        _mistakes.IsVisible = said.Any(part => part != "");
+        string[] said =
+        [
+            string.Join("\n", party.Mistakes.Except(places).Select(mistake => mistake.Text).Concat(kept)).Trim('\n'),
+            string.Join("\n", _unfollowed),
+            _noEditor ?? "",
+        ];
+        var text = (SelectableTextBlock)((StackPanel)_mistakes.Child!).Children[1];
+        text.Text = string.Join("\n\n", said.Where(part => part != ""));
+        text.IsVisible = text.Text != "";
+        _mistakes.IsVisible = places.Count > 0 || text.IsVisible;
 
         if (party.Mistakes.Count > 0)
             return;
@@ -198,8 +227,10 @@ internal class StudioWindow : Window
             return;
         }
 
-        if (member.Mistake != null)
-            _sheet.Children.Add(Text(member.Mistake, Wrong));
+        if (member.Mistake is { } mistake)
+            _sheet.Children.Add(_open != null && mistake.File != null
+                ? Link(mistake.Text, mistake.File, mistake.Line, new Thickness(0, 0, 0, 6), said => said.Foreground = Wrong)
+                : Text(mistake.Text, Wrong));
 
         if (member.Changed is { } changed)
         {
@@ -258,18 +289,30 @@ internal class StudioWindow : Window
             return;
         }
 
-        var (title, lines) = ((Member)_party.SelectedItem).Steps(_value);
+        var member = (Member)_party.SelectedItem;
+        var (title, lines) = member.Steps(_value);
         _why.Children.Add(new SelectableTextBlock { Text = title, FontSize = 22, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 8) });
         var steps = character.Sheet.Explain(_value);
+        var (marks, gone) = member.Stepped(_value);
 
-        // Under each step, the file and the line its rule is written at. A step no rule file writes has none,
-        // like what the player enters, which is in the character file.
-        foreach (var (line, step) in lines.Zip(steps))
+        // Under each step, what the last save did to it, and the file and the line its rule is written at.
+        // A step no rule file writes has no place, like what the player enters, which is in the character file.
+        foreach (var ((line, step), mark) in lines.Zip(steps).Zip(marks))
         {
-            _why.Children.Add(Text(line));
+            _why.Children.Add(Step(line, mark));
+
+            if (mark != null)
+                _why.Children.Add(Under(mark));
 
             if (step.At != null)
-                _why.Children.Add(new SelectableTextBlock { Text = $"{step.At}", FontFamily = Console, FontSize = 12, Opacity = 0.7, Margin = new Thickness(16, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
+                _why.Children.Add(Written(step.At));
+        }
+
+        // A step the save took away is no step of the value now: it is said after them.
+        foreach (var step in gone)
+        {
+            _why.Children.Add(Step(step, "gone"));
+            _why.Children.Add(Under("gone"));
         }
 
         var reads = steps.SelectMany(step => step.Reads).Distinct().ToList();
@@ -287,6 +330,65 @@ internal class StudioWindow : Window
         }
 
         _why.Children.Add(links);
+    }
+
+    // A step, tinted as the rows of the values are when the last save changed it.
+    private static SelectableTextBlock Step(string line, string? mark)
+    {
+        var step = Text(line);
+        step.Background = mark == null ? null : Marked;
+
+        return step;
+    }
+
+    // What the save did to the step above it.
+    private static SelectableTextBlock Under(string mark) =>
+        new() { Text = mark, FontFamily = Console, FontSize = 12, Margin = new Thickness(16, 0, 0, 2) };
+
+    // The place of a step: a link that opens it when there is an editor to open it in, and text to read or copy when there is none.
+    // The rulebook names a file from its folder.
+    private Control Written(AnyRpg.Core.Place at)
+    {
+        var margin = new Thickness(16, 0, 0, 6);
+
+        return _open == null
+            ? new SelectableTextBlock { Text = $"{at}", FontFamily = Console, FontSize = 12, Opacity = 0.7, Margin = margin, TextWrapping = TextWrapping.Wrap }
+            : Link($"{at}", Path.Combine(_paths[0], at.File), at.Line, margin, said => said.FontSize = 12);
+    }
+
+    // The colour of the text of the window, light or dark as the window is, and still so when the look changes.
+    private void AsTheWindow(TextBlock said) => said.Bind(TextBlock.ForegroundProperty, this.GetObservable(ForegroundProperty));
+
+    // A text that opens a file at a line in the editor when it is clicked. There is an editor wherever one is made.
+    // It is underlined, and blue as a link is unless its look says otherwise: on the tint of the mistakes blue reads badly,
+    // so a mistake keeps the colour it has as text.
+    private HyperlinkButton Link(string text, string file, long line, Thickness margin, Action<TextBlock> look)
+    {
+        var said = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, TextDecorations = TextDecorations.Underline };
+        look(said);
+
+        var link = new HyperlinkButton { Content = said, FontFamily = Console, Padding = new Thickness(0), Margin = margin };
+        AutomationProperties.SetName(link, text);
+        ToolTip.SetTip(link, "Open in the editor");
+        var failed = false;
+
+        link.Click += (_, _) =>
+        {
+            try
+            {
+                _open!(Path.GetFullPath(file), line);
+            }
+            // An editor that does not start is said under what was clicked, once.
+            catch (Exception fault)
+            {
+                if (!failed && link.Parent is Panel around)
+                    around.Children.Insert(around.Children.IndexOf(link) + 1, Text($"The editor did not start. {fault.Message}", Wrong));
+
+                failed = true;
+            }
+        };
+
+        return link;
     }
 
     // Picks a value by its name, whatever the find box hides.

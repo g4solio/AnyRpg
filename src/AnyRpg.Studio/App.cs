@@ -23,7 +23,10 @@ internal class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow = new StudioWindow(desktop.Args ?? []);
+        {
+            var (editor, problem) = Editor.Find();
+            desktop.MainWindow = new StudioWindow(desktop.Args ?? [], editor == null ? null : editor.Open, problem);
+        }
 
         base.OnFrameworkInitializationCompleted();
     }
