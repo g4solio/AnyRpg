@@ -77,10 +77,11 @@ A click on the place under a step opens the rule file at that line.
 A mistake that names its file and its line opens the same way, a rule file or a character file:
 break the Shield as `AC: { ad: 2 }`, and a click on the mistake, which starts `equipment/armor.yml, line 265: unknown key 'ad'`, goes to line 265.
 
-- With [Zed](https://zed.dev) installed, there is nothing to set: the studio runs `zed` with the file and the line.
+- With [Zed](https://zed.dev) installed and its `zed` command on the `PATH`, there is nothing to set:
+  the studio runs `zed` with the file and the line. Type `zed` in a terminal to see: if it is not found there, the studio does not find it either.
 - For another editor, set the variable `ANYRPG_EDITOR` to its command before you start the studio,
   with `{file}` and `{line}` where the place goes. For VS Code it is `code -g {file}:{line}`.
-- With no Zed and no variable, the place is text, to read or to copy.
+- With no `zed` on the `PATH` and no variable, the place is text, to read or to copy.
 
 The fine print:
 

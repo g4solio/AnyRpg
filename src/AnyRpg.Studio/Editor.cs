@@ -72,8 +72,9 @@ internal sealed record Editor(string Program, IReadOnlyList<string> Takes)
         // No shell in between: each part reaches the program as it is, whatever the name of the file has in it.
         var start = new ProcessStartInfo(Program) { UseShellExecute = false, CreateNoWindow = true };
 
+        // The line goes in first: a number has no {file} in it, and the name of a file can have {line} in it.
         foreach (var part in Takes)
-            start.ArgumentList.Add(part.Replace("{file}", file).Replace("{line}", line.ToString(CultureInfo.InvariantCulture)));
+            start.ArgumentList.Add(part.Replace("{line}", line.ToString(CultureInfo.InvariantCulture)).Replace("{file}", file));
 
         return start;
     }
