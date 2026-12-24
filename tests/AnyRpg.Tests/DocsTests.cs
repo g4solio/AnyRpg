@@ -16,7 +16,7 @@ namespace AnyRpg.Tests;
 [Parallelizable(ParallelScope.Children)]
 public class DocsTests
 {
-    // The picture of the studio's page has the file and the line of two steps, and no printout plays a picture:
+    // The picture of the studio's page has the file and the line of two steps and of a feature, and no printout plays a picture:
     // a line added above one of them in its rule file moves it.
     [Test]
     public void PlacesOnThePageOfTheStudioAreWhereTheRulesAreWrittenToday()
@@ -27,6 +27,8 @@ public class DocsTests
 
         foreach (var step in cleric.Sheet.Explain("AC"))
             page.Should().Contain($"{step.At}");
+
+        page.Should().Contain($"{cleric.Sheet.Features.Single(feature => feature.Name == "Long Rest").At}");
     }
 
     [TestCaseSource(nameof(Printouts))]

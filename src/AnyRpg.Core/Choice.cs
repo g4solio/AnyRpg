@@ -13,6 +13,9 @@ public record Choice(string Name, IReadOnlyList<Way> Ways, string Source)
     /// </summary>
     public int Copy { get; init; }
 
+    /// <summary>Where the choice is written, when a file writes it.</summary>
+    public Place? At { get; init; }
+
     /// <summary>The layer that asks, as a message names it: "Boon", and "Boon (2)" for its second copy.</summary>
     public string AskedBy => Copy == 0 ? Source : $"{Source} ({Copy + 1})";
 

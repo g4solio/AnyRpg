@@ -111,9 +111,9 @@ var tiny = Rulebook.Parse("""
 
 | Member | What it does |
 |---|---|
-| `Rulebook.Load(folder)` | Reads every `.yml` and `.yaml` file of the folder and of its subfolders. |
+| `Rulebook.Load(folder)` | Reads every `.yml` and `.yaml` file of the folder and of its subfolders. A second argument, `read`, gives the text of a file from its whole path: a program with a newer text than the disk, like an editor with a file not saved yet, hands it in there. |
 | `Rulebook.Parse(yaml)` | Reads rules held in a string. |
-| `Rulebook.Mistakes(folder)` | The first mistake of each rule file of the folder, as a list of `RuleFileException`, where `Load` stops at the first of all. Empty when `Load` reads the folder. It is what `anyrpg check` prints. |
+| `Rulebook.Mistakes(folder)` | The first mistake of each rule file of the folder, as a list of `RuleFileException`, where `Load` stops at the first of all. Empty when `Load` reads the folder. It is what `anyrpg check` prints. It takes `read` as `Load` does. |
 | `rules.Layer(name)` | The layer of that name. A `KeyNotFoundException` if there is none. |
 | `rules.Options(choice)` | The layers a choice offers, in any of its ways, each once. |
 | `rules.Options(way)` | The layers one way of a choice offers. |
@@ -247,8 +247,8 @@ Fighter 1: Defense Fighting Style: Add 1
 | `sheet.Defines(value)` | Whether a layer gives the value. A value that a class gives from some level on is not there before it. |
 | `sheet.Values` | The names of the values, in the order the layers first give them. |
 | `sheet.Explain(value)` | The steps of the value, in the order they are applied: `Source`, `Operation`, `Amount`, `Reads` and `At`. Empty if no layer gives the value. |
-| `sheet.Features` | What the character can do: `Name`, `Description` and `Source`. The formulas of a description are worked out: the fighter can `regain 1d10 + 4 hit points`. A feature whose `if` is false is not listed. |
-| `sheet.FailedChecks` | The checks that fail, then each layer that a layer of the character requires and the character lacks, and each list it needs one of: `Name` and `Source`. |
+| `sheet.Features` | What the character can do: `Name`, `Description`, `Source` and `At`. The formulas of a description are worked out: the fighter can `regain 1d10 + 4 hit points`. A feature whose `if` is false is not listed. |
+| `sheet.FailedChecks` | The checks that fail, then each layer that a layer of the character requires and the character lacks, and each list it needs one of: `Name`, `Source` and `At`. |
 | `sheet.About` | The facts of each layer of the character that has any, by the name of the layer. |
 
 - A value is a `double`, and so is the `Amount` of a step. Print them with `CultureInfo.InvariantCulture`, as `anyrpg` does,
@@ -263,6 +263,8 @@ Fighter 1: Defense Fighting Style: Add 1
 - The `At` of a step is where its rule is written: `At.File`, the rule file by the name a mistake gives it, and `At.Line`.
   It prints as a mistake starts, `equipment/armor.yml, line 265`. It is null for a number typed in with `Set`,
   and for a rule made in C# that says no place.
+- A feature, a check and a choice say where they are written the same way, with an `At` of their own: the line of their name.
+  A layer the character lacks, listed with the checks that fail, says none.
   The `Source` of a feature or of a check is the layer alone, as `sheet.About` names it.
   A number typed in has the `Source` `Player`, which is `Character.Player`.
 - `anyrpg` prints a failed check as `Name (Source)`: `Strength is at most its maximum (Base)`, or `Requires Squire (Knight)`.
@@ -368,6 +370,21 @@ catch (RuleFileException mistake)
     Console.WriteLine(mistake.Problem);   // 'Bse' is no layer.
 }
 ```
+
+Every `MistakeException` has an `At` too: where the mistake is written, when one place is to blame and the engine knows it.
+For a `RuleFileException` it is its file and its line. For a mistake found while the sheet is worked out, it is the rule to look at:
+
+| The mistake | Its `At` |
+|---|---|
+| A rule, a check, a feature or a choice reads a value nothing defines | The one that read it. |
+| An amount or a cap is not a number | The rule that gives it. |
+| Two lines round one value apart | The second, which rounds another way than the first. |
+| A value comes out as no number | The first line that adds an endless amount to it. |
+| The sheet does not stop changing | A line that still came to another amount in the last pass. |
+| A choice asks for a number of picks that is not whole, or is below 0 | The choice. |
+
+A message of several mistakes says the place of the first. `At` is null when the engine knows no place,
+like for a rule made in C# that says none. The `Message` is the same with it or without.
 
 Four members work the sheet out, so a mistake in the rules can show at any of them:
 `Sheet`, `OpenChoices`, `PicksAsked` and `Choose`. The tables call them the four of the sheet.

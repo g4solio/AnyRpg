@@ -380,7 +380,7 @@ internal class RuleFile : YamlFile
 
     private IReadOnlyList<Feature> Features(YamlNode features, string source) =>
         Mapping(features).Children
-            .Select(line => Feature(Text(line.Key), line.Value, source))
+            .Select(line => Feature(Text(line.Key), line.Value, source) with { At = PlaceOf(line.Key) })
             .ToList();
 
     // A feature is its description alone, or a text with the condition the feature holds under,
@@ -415,11 +415,11 @@ internal class RuleFile : YamlFile
 
     private IReadOnlyList<Check> Checks(YamlNode checks, string source) =>
         Mapping(checks).Children
-            .Select(line => new Check(Text(line.Key), Formula(line.Value).IsTrue, source))
+            .Select(line => new Check(Text(line.Key), Formula(line.Value).IsTrue, source) { At = PlaceOf(line.Key) })
             .ToList();
 
     private IReadOnlyList<Choice> Choices(YamlNode choices, string source) =>
-        Mapping(choices).Children.Select(line => Choice(Text(line.Key), line.Value, source)).ToList();
+        Mapping(choices).Children.Select(line => Choice(Text(line.Key), line.Value, source) with { At = PlaceOf(line.Key) }).ToList();
 
     // A choice is one way to answer it, or a list of ways.
     private Choice Choice(string name, YamlNode node, string source)

@@ -24,6 +24,7 @@ public class ConsoleProgramTests
         "Usage: anyrpg <rulebook folder> <character file> [value ...]",
         "       anyrpg check <rulebook folder> [character file or folder ...]",
         "       anyrpg diff <old rulebook folder> <new rulebook folder> <character file or folder ...>",
+        "       anyrpg lsp <rulebook folder> [character file or folder ...]",
     ];
 
     private DirectoryInfo _folder = null!;

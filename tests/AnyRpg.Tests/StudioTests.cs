@@ -114,7 +114,9 @@ public class StudioTests
         party.Items.Cast<Member>().Select(member => member.Name).Should().Equal("ada.yml", "bo.yml");
         // The first character is picked when the window opens.
         party.SelectedIndex.Should().Be(0);
-        Lines(window, "Sheet").Should().Equal("About", "Name  Ada", "Values", "Features", "Hard Head (Helmet)\n  Keeps the rain off.");
+        // Under a feature, the file and the line it is written at.
+        Lines(window, "Sheet").Should().Equal(
+            "About", "Name  Ada", "Values", "Features", "Hard Head (Helmet)\n  Keeps the rain off.", "helmet.yml, line 5");
         Rows(window).Should().Equal("Grit   2", "Armor  13", "Pace   3");
         Lines(window, "Why").Should().Equal("Pick a value of the sheet to see its steps.");
 
@@ -577,6 +579,49 @@ public class StudioTests
         opened.Should().Equal((Path.GetFullPath(In("rules/helmet.yml")), 3));
     }
 
+    // A feature, a choice still open and a check that fails say where they are written, each under its own lines.
+    [Test]
+    public void ClickOnThePlaceOfAFeatureAChoiceOrACheckOpensItsFileAtItsLine()
+    {
+        var opened = new List<(string File, long Line)>();
+        Write("rules/guide.yml", """
+            name: Guide
+            features:
+              Sure Foot: Slips on nothing.
+              Keen Eye: Sees far.
+            checks:
+              Grit is at most 1: Grit <= 1
+            choose:
+              Role:
+                pick: 1
+                from: [Scout, Envoy]
+            ---
+            name: Scout
+            ---
+            name: Envoy
+            """);
+        Write("party/ada.yml", "base: Base\nabout:\n  Name: Ada\nvalues:\n  Grit: 2\nlayers: [Guide]");
+
+        WithEditor((file, line) => opened.Add((file, line)), null, async window =>
+        {
+            await window.Read();
+
+            var sheet = Get<StackPanel>(window, "Sheet").Children;
+            var places = sheet.OfType<HyperlinkButton>().ToList();
+            places.Select(Said).Should().Equal("guide.yml, line 3", "guide.yml, line 4", "guide.yml, line 8", "guide.yml, line 6");
+
+            // Each place is right under what it is the place of.
+            var keenEye = sheet.OfType<TextBlock>().Single(text => text.Text!.StartsWith("Keen Eye"));
+            sheet[sheet.IndexOf(keenEye) + 1].Should().BeSameAs(places[1]);
+
+            foreach (var place in places.Skip(1))
+                place.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        });
+
+        opened.Should().Equal(
+            (Path.GetFullPath(In("rules/guide.yml")), 4), (Path.GetFullPath(In("rules/guide.yml")), 8), (Path.GetFullPath(In("rules/guide.yml")), 6));
+    }
+
     [Test]
     public void ClickOnAMistakeOfTheRulesOpensItsFileAtItsLineInTheEditor()
     {
@@ -627,6 +672,30 @@ public class StudioTests
         });
 
         opened.Should().Equal((Path.GetFullPath(In("party/bo.yml")), 2));
+    }
+
+    // Bo rides a horse onto a ferry: the two round his pace two ways, which is found when his sheet is worked out.
+    // His file is right: the click goes to the rule that rounds another way.
+    [Test]
+    public void ClickOnAMistakeOfTheSheetOpensTheRuleFileItBlamesAtItsLine()
+    {
+        var opened = new List<(string File, long Line)>();
+        Write("rules/horse.yml", "name: Horse\nsheet:\n  Pace: { times: 0.5, round: down }");
+        Write("rules/ferry.yml", "name: Ferry\nsheet:\n  Pace: { times: 1.5, round: up }");
+        Write("party/bo.yml", "base: Base\nlayers: [Horse, Ferry]");
+
+        WithEditor((file, line) => opened.Add((file, line)), null, async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+
+            var mistake = Get<StackPanel>(window, "Sheet").Children.OfType<HyperlinkButton>().Single();
+            Said(mistake).Should().Be("bo.yml: Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way.");
+
+            mistake.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        });
+
+        opened.Should().Equal((Path.GetFullPath(In("rules/ferry.yml")), 3));
     }
 
     // With no editor a mistake is text, as it was: the tests above this one read it so.

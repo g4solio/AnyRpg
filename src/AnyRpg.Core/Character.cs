@@ -83,7 +83,7 @@ public class Character
 
         var undefinedReads = reader.UndefinedReads(choice.AskedBy, choice.Name).ToList();
         if (undefinedReads.Count > 0)
-            throw new UndefinedValueException(undefinedReads);
+            throw new UndefinedValueException(undefinedReads) { At = choice.At };
 
         // Rounding and a lowest count are rules of a game, so the rule file says them, with floor or max.
         if (!double.IsInteger(count) || count < 0)
@@ -98,7 +98,7 @@ public class Character
 
             throw new MistakeException(
                 $"{choice.AskedBy} asks for {howMany} {choice.Name}: " +
-                "the number of picks must be a whole number, starting from 0.");
+                "the number of picks must be a whole number, starting from 0.") { At = choice.At };
         }
 
         return (int)count;

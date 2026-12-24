@@ -453,3 +453,8 @@ $RECYCLE.BIN/
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# What Zed leaves when it builds the extension of editors/zed.
+editors/zed/target/
+editors/zed/extension.wasm
+editors/zed/Cargo.lock

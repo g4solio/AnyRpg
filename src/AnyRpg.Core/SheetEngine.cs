@@ -37,8 +37,13 @@ public static class SheetEngine
             // Every value any pass gave: one that shows in a single pass is a link of a chain too.
             given.UnionWith(sheet.Values);
 
+            // The place is of the first step that came to another amount than in the pass before: a rule of the loop.
             if (stillChanging.Count > 0 && ++passes >= Math.Clamp(given.Count + 1, FewestPasses, MostPasses))
-                throw new SheetDidNotSettleException(stillChanging, passes);
+                throw new SheetDidNotSettleException(stillChanging, passes)
+                {
+                    At = stillChanging.SelectMany(value => sheet.Explain(value).Zip(previous.Explain(value)))
+                        .FirstOrDefault(step => !step.First.Amount.Equals(step.Second.Amount)).First?.At,
+                };
         }
         // One unchanged pass is enough: a rule gives the same answer for the same sheet,
         // so every pass after it would be identical.
@@ -55,7 +60,7 @@ public static class SheetEngine
 
         // Undefined reads come before amounts that are no numbers: a value read as 0 can be what a rule divides by.
         if (mistakes.UndefinedReads.Count > 0)
-            throw new UndefinedValueException(mistakes.UndefinedReads);
+            throw new UndefinedValueException([.. mistakes.UndefinedReads.Select(read => read.Problem)]) { At = mistakes.UndefinedReads[0].At };
 
         // A value whose steps are all numbers and that comes out as none: an endless amount met its opposite.
         // It comes before the amounts that are no number, as a rule that reads it gives one.
@@ -65,17 +70,24 @@ public static class SheetEngine
             .ToList();
         if (noNumbers.Count > 0)
             throw new MistakeException(string.Join(Environment.NewLine, noNumbers.Select(value =>
-                $"'{value}' comes out as no number: its steps add an endless amount and take one away.")));
+                $"'{value}' comes out as no number: its steps add an endless amount and take one away.")))
+            {
+                At = sheet.Explain(noNumbers[0]).FirstOrDefault(step => double.IsInfinity(step.Amount))?.At,
+            };
 
         if (mistakes.NotNumbers.Count > 0)
-            throw new MistakeException(string.Join(Environment.NewLine, mistakes.NotNumbers));
+            throw Mistake(mistakes.NotNumbers);
 
         var roundedApart = RoundedApart(sheet).ToList();
         if (roundedApart.Count > 0)
-            throw new MistakeException(string.Join(Environment.NewLine, roundedApart));
+            throw Mistake(roundedApart);
 
         return sheet;
     }
+
+    // The problems in one message, a line each, with the place of the first.
+    private static MistakeException Mistake(IReadOnlyList<(string Problem, Place? At)> problems) =>
+        new(string.Join(Environment.NewLine, problems.Select(problem => problem.Problem))) { At = problems[0].At };
 
     // What one pass finds wrong with the rules. Only the last pass tells: before it the sheet is still in the making,
     // and the first pass reads every value as 0, so a rule that is right can fail there, or divide by 0.
@@ -84,11 +96,11 @@ public static class SheetEngine
         // The first rule that failed without reading a value nothing defines.
         public Exception? Failure { get; set; }
 
-        // What the rules read that nothing defines, then what the checks read.
-        public List<string> UndefinedReads { get; } = [];
+        // What the rules read that nothing defines, then what the checks read, each with the place of what read it.
+        public List<(string Problem, Place? At)> UndefinedReads { get; } = [];
 
-        // The amounts and the caps that are not a number.
-        public List<string> NotNumbers { get; } = [];
+        // The amounts and the caps that are not a number, each with the place of its rule.
+        public List<(string Problem, Place? At)> NotNumbers { get; } = [];
     }
 
     // Every rule reads the sheet of the pass before, and the next sheet is built from the changes they answer.
@@ -129,13 +141,13 @@ public static class SheetEngine
 
                 // An amount can be endless, and so can a cap, which then caps nothing.
                 if (double.IsNaN(change.Amount))
-                    mistakes.NotNumbers.Add($"{layer.Source} ({rule}) gives '{change.Value}' an amount that is not a number.");
+                    mistakes.NotNumbers.Add(($"{layer.Source} ({rule}) gives '{change.Value}' an amount that is not a number.", rule.At));
 
                 if (change.UpTo is { } cap && double.IsNaN(cap))
-                    mistakes.NotNumbers.Add($"{layer.Source} ({rule}) gives '{change.Value}' a cap that is not a number.");
+                    mistakes.NotNumbers.Add(($"{layer.Source} ({rule}) gives '{change.Value}' a cap that is not a number.", rule.At));
             }
 
-            mistakes.UndefinedReads.AddRange(reader.UndefinedReads(layer.Source, rule));
+            mistakes.UndefinedReads.AddRange(reader.UndefinedReads(layer.Source, rule).Select(problem => (problem, rule.At)));
         }
 
         return sheet;
@@ -143,7 +155,8 @@ public static class SheetEngine
 
     // A value is rounded once, so the steps that say how say the same. A message names the first two layers that do not:
     // "Lame Horse rounds 'Pace' down and Ferry rounds it up: a value is rounded one way."
-    private static IEnumerable<string> RoundedApart(Sheet sheet)
+    // The place is of the second, the step that rounds another way than the one before it.
+    private static IEnumerable<(string Problem, Place? At)> RoundedApart(Sheet sheet)
     {
         foreach (var value in sheet.Values)
         {
@@ -151,8 +164,8 @@ public static class SheetEngine
             var apart = rounding.FirstOrDefault(step => step.Round != rounding[0].Round);
 
             if (apart != null)
-                yield return $"{rounding[0].Source} rounds '{value}' {Words(rounding[0].Round)} " +
-                             $"and {apart.Source} rounds it {Words(apart.Round)}: a value is rounded one way.";
+                yield return ($"{rounding[0].Source} rounds '{value}' {Words(rounding[0].Round)} " +
+                              $"and {apart.Source} rounds it {Words(apart.Round)}: a value is rounded one way.", apart.At);
         }
     }
 
@@ -166,7 +179,7 @@ public static class SheetEngine
 
     // Checks come last: they look at the settled numbers and change none of them.
     // What a check reads that nothing defines goes to undefinedReads too.
-    private static IReadOnlyList<Check> FailedChecks(IReadOnlyList<Layer> layers, Sheet sheet, List<string> undefinedReads)
+    private static IReadOnlyList<Check> FailedChecks(IReadOnlyList<Layer> layers, Sheet sheet, List<(string Problem, Place? At)> undefinedReads)
     {
         var failed = new List<Check>();
 
@@ -185,7 +198,7 @@ public static class SheetEngine
             {
             }
 
-            undefinedReads.AddRange(reader.UndefinedReads(check.Source, check.Name));
+            undefinedReads.AddRange(reader.UndefinedReads(check.Source, check.Name).Select(problem => (problem, check.At)));
         }
 
         return failed;
@@ -240,7 +253,7 @@ public static class SheetEngine
     // One whose condition does not hold is left out, and its description is not worked out.
     // A layer that is on the character twice lists its features with each copy, but one that says once with the first copy only.
     // What a condition or a description reads that nothing defines goes to undefinedReads too.
-    private static IReadOnlyList<Feature> Features(IReadOnlyList<Layer> layers, Sheet sheet, List<string> undefinedReads)
+    private static IReadOnlyList<Feature> Features(IReadOnlyList<Layer> layers, Sheet sheet, List<(string Problem, Place? At)> undefinedReads)
     {
         var features = new List<Feature>();
         var once = new HashSet<Feature>();
@@ -259,7 +272,7 @@ public static class SheetEngine
             {
             }
 
-            undefinedReads.AddRange(reader.UndefinedReads(feature.Source, feature.Name));
+            undefinedReads.AddRange(reader.UndefinedReads(feature.Source, feature.Name).Select(problem => (problem, feature.At)));
         }
 
         return features;

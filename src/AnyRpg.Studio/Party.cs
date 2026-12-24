@@ -23,7 +23,7 @@ internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<Mistake> Mist
             if (Program.RulesOf(rules, out var mistakes) is not { } book)
                 return new([], [.. mistakes.Select(mistake => new Mistake(mistake.Message, Path.Combine(rules, mistake.FileName), mistake.Line))]);
 
-            return new([.. characters.SelectMany(Program.CharacterFiles).Select(file => Member.Read(file.File, file.Name, book))], []);
+            return new([.. characters.SelectMany(Program.CharacterFiles).Select(file => Member.Read(file.File, file.Name, book, rules))], []);
         }
         // What the console answers with its message is answered here the same way.
         catch (Exception problem) when (problem is MistakeException or IOException or UnauthorizedAccessException)
@@ -121,26 +121,36 @@ internal record Member(
     /// <summary>The mark, kept while a mistake of the file hides it.</summary>
     public Change? Kept { get; init; }
 
+    /// <summary>Under each title of the sheet, its things: how many of the lines each takes, and where a rule file writes it.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<(int Lines, Place? At)>> Written { get; init; } =
+        new Dictionary<string, IReadOnlyList<(int, Place?)>>();
+
     /// <summary>The steps of each value of the sheet. A file with a mistake keeps those it had, as it keeps what its sheet said.</summary>
     public StepsOfValues Explained { get; init; } = new Dictionary<string, IReadOnlyList<(string, string)>>();
 
-    public static Member Read(string file, string name, Rules.Rulebook rules) =>
-        Program.Read(() => System.IO.File.ReadAllText(file), name, rules, character => new Member(
+    public static Member Read(string file, string name, Rules.Rulebook rules, string folder) =>
+        Program.Read(() => System.IO.File.ReadAllText(file), name, rules, character => Of(file, name, character, rules, Program.SheetOf(character, rules))) switch
+        {
+            ({ } member, _, _, _) => member,
+            // A mistake with a line is in the character file itself, or in a rule file, which the rulebook names from its folder.
+            (_, var mistake, var line, var rule) => new(file, name, null, [], [],
+                new Mistake(mistake!, line == null ? null : rule == null ? file : Path.Combine(folder, rule), line ?? 0)),
+        };
+
+    private static Member Of(string file, string name, Character character, Rules.Rulebook rules, List<Program.Section> sheet) =>
+        new(
             file,
             name,
             character,
-            [.. Program.SheetOf(character, rules).Select(Printed)],
+            [.. sheet.Select(Printed)],
             // The file itself can be what was saved, so what it alone says is compared too.
             Program.Said(character, rules, file: true),
             null)
         {
+            Written = sheet.ToDictionary(part => part.Title, part => part.Things),
             Explained = character.Sheet.Values.ToDictionary(
                 value => value,
                 value => (IReadOnlyList<(string, string)>)[.. character.Sheet.Explain(value).Select(Program.Cells).Select(cells => (cells[0], cells[1]))]),
-        }) switch
-        {
-            ({ } member, _, _) => member,
-            (_, var mistake, var line) => new(file, name, null, [], [], new Mistake(mistake!, line == null ? null : file, line ?? 0)),
         };
 
     // What a screen reader says of the row of the character.

@@ -1,8 +1,18 @@
 // Zed reads this file for the folder it opens. It tells Zed's YAML support which schema each YAML file follows,
 // so a key that is no keyword is marked as it is typed, and a keyword says what it does when the mouse is over it.
 // The schemas say the shape of a file only: a name that is no layer and a wrong formula are found by anyrpg check.
+//
+// With the extension in editors/zed installed, Zed also starts anyrpg lsp, which marks what anyrpg check finds as it is typed.
+// It is told here the program and its folders: the console program as dotnet build leaves it, and the D&D rulebook
+// with its characters. The folders are read from the folder Zed has open. Without the extension, Zed passes over this part.
 {
   "lsp": {
+    "anyrpg": {
+      "binary": {
+        "path": "dotnet",
+        "arguments": ["src/AnyRpg.Cli/bin/Debug/net10.0/anyrpg.dll", "lsp", "rules/dnd5e", "characters/dnd5e"]
+      }
+    },
     "yaml-language-server": {
       "settings": {
         "yaml": {

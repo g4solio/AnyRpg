@@ -28,6 +28,147 @@ public class PlaceTests
           2:
         """;
 
+    private const string Guides = """
+        name: Base
+        sheet:
+          Grit: 0
+        features:
+          Breath: Hold it for a minute.
+          Second Wind:
+            text: Regain {Grit} points.
+            if: Grit > 0
+        checks:
+          Grit is at most 3: Grit <= 3
+        choose:
+          Role:
+            pick: 1
+            from: [Scout, Envoy]
+        ---
+        name: Scout
+        ---
+        name: Envoy
+        """;
+
+    // As for a line: the place is where the name is, however many lines the rest takes.
+    [Test]
+    public void FeatureSaysTheFileAndTheLineItIsWrittenAt()
+    {
+        var character = CharacterFile.Read("base: Base\nvalues:\n  Grit: 2", Rulebook.Parse(Guides));
+
+        character.Sheet.Features.Select(feature => $"{feature.Name}: {feature.At}")
+            .Should().Equal("Breath: rules, line 5", "Second Wind: rules, line 6");
+    }
+
+    [Test]
+    public void CheckThatFailsSaysTheFileAndTheLineItIsWrittenAt()
+    {
+        var character = CharacterFile.Read("base: Base\nvalues:\n  Grit: 4", Rulebook.Parse(Guides));
+
+        character.Sheet.FailedChecks.Select(check => $"{check.Name}: {check.At}").Should().Equal("Grit is at most 3: rules, line 10");
+    }
+
+    [Test]
+    public void ChoiceSaysTheFileAndTheLineItIsWrittenAt()
+    {
+        var character = CharacterFile.Read("base: Base", Rulebook.Parse(Guides));
+
+        character.OpenChoices.Select(choice => $"{choice.Name}: {choice.At}").Should().Equal("Role: rules, line 12");
+    }
+
+    // A mistake found while a sheet is worked out says where the rule it blames is written, for a program that goes there.
+    private static Place? PlaceOfTheMistake(string rules, string character, Func<Character, object>? ask = null) =>
+        FluentActions.Invoking(() => (ask ?? (read => read.Sheet))(CharacterFile.Read(character, Rulebook.Parse(rules))))
+            .Should().Throw<MistakeException>().Which.At;
+
+    [Test]
+    public void MistakeWrittenInAFileSaysItsFileAndItsLineAsItsPlace() =>
+        FluentActions.Invoking(() => Rulebook.Parse("name: Base\nsheet:\n  Pace: { ad: 1 }"))
+            .Should().Throw<RuleFileException>().Which.At.Should().Be(new Place("rules", 3));
+
+    // Two steps round one value two ways: the place is of the second, which is the one to change or to take away.
+    [Test]
+    public void ValueRoundedTwoWaysSaysThePlaceOfTheStepThatRoundsAnotherWay() =>
+        PlaceOfTheMistake("""
+            name: Base
+            sheet:
+              Pace: 3
+            ---
+            name: Horse
+            sheet:
+              Pace: { times: 0.5, round: down }
+            ---
+            name: Ferry
+            sheet:
+              Pace: { times: 1.5, round: up }
+            """, "base: Base\nlayers: [Horse, Ferry]").Should().Be(new Place("rules", 11));
+
+    [Test]
+    public void AmountThatIsNoNumberSaysThePlaceOfItsRule() =>
+        PlaceOfTheMistake("""
+            name: Base
+            sheet:
+              Grit: 0
+              Zero: 0
+              Pace: Grit / Zero
+            """, "base: Base").Should().Be(new Place("rules", 5));
+
+    // Hunger adds Thirst and Thirst adds Hunger. Each moves in every other pass, and the place is of the one
+    // that moved in the last pass: a rule of the loop, which is where to look.
+    [Test]
+    public void SheetThatDoesNotSettleSaysThePlaceOfAStepThatStillMoves() =>
+        PlaceOfTheMistake("""
+            name: Base
+            sheet:
+              Hunger: 0
+              Thirst: 0
+            ---
+            name: Curse
+            sheet:
+              Hunger: { add: Thirst + 1 }
+              Thirst: { add: Hunger }
+            """, "base: Base\nlayers: [Curse]").Should().Be(new Place("rules", 9));
+
+    // Luck is of a layer the character does not have.
+    [Test]
+    public void ValueReadThatNothingDefinesSaysThePlaceOfTheRuleThatReadIt() =>
+        PlaceOfTheMistake("""
+            name: Base
+            sheet:
+              Pace: 3 + Luck
+            ---
+            name: Charm
+            sheet:
+              Luck: 1
+            """, "base: Base").Should().Be(new Place("rules", 3));
+
+    [Test]
+    public void CheckThatReadsWhatNothingDefinesSaysItsPlace() =>
+        PlaceOfTheMistake("""
+            name: Base
+            sheet:
+              Pace: 3
+            checks:
+              Luck is at most 3: Luck <= 3
+            ---
+            name: Charm
+            sheet:
+              Luck: 1
+            """, "base: Base").Should().Be(new Place("rules", 5));
+
+    [Test]
+    public void ChoiceThatAsksForHalfAPickSaysItsPlace() =>
+        PlaceOfTheMistake("""
+            name: Base
+            sheet:
+              Grit: 0
+            choose:
+              Role:
+                pick: Grit / 2
+                from: [Scout]
+            ---
+            name: Scout
+            """, "base: Base\nvalues:\n  Grit: 1", character => character.OpenChoices.ToList()).Should().Be(new Place("rules", 5));
+
     private static IEnumerable<string> StepsOf(Character character, string value) =>
         character.Sheet.Explain(value).Select(step => $"{step.Source}: {step.At}");
 
