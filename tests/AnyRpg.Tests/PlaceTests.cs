@@ -279,6 +279,12 @@ public class PlaceTests
         rules.Layers.Select(layer => $"{layer.Name}: {layer.At}").Should().BeEquivalentTo(
             "Base: rules, line 1", "Helmet: rules, line 7", "Guard 1: rules, line 16", "Guard 2: rules, line 19");
         rules.Layers.Should().OnlyContain(layer => ReferenceEquals(layer, rules.Layer(layer.Name)));
+
+        // A part is no layer of the list: it is under the layer that writes it.
+        var knight = Rulebook.Parse("name: Knight\nwith:\n  Steed:\n    sheet:\n      Pace: { add: 1 }\n---\nname: Steed\n---\nname: Base\nsheet:\n  Pace: 3");
+
+        knight.Layers.Select(layer => layer.Name).Should().BeEquivalentTo("Knight", "Steed", "Base");
+        knight.Layer("Knight").Parts.Values.Select(part => part.Name).Should().Equal("Knight with Steed");
     }
 
     // Every line that starts a value, whichever layer writes it. The armor starts with the bare formula of the base layer,
