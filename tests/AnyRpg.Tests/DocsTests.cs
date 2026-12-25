@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using AnyRpg.Cli;
 
@@ -57,6 +58,83 @@ public class DocsTests
         var counted = rules.Starts("ClericLevel").Should().ContainSingle().Subject;
         page.Should().Contain($"`ClericLevel` goes to `{Line(counted)}` in `{counted.File}`");
         rules.Starts("SwimSpeed").Select(place => place.File).Should().HaveCountGreaterThan(1).And.OnlyContain(file => file.StartsWith("monsters/"));
+    }
+
+    // The page of the rule files says who uses four names of the D&D files, and no printout plays an editor.
+    // The language server is asked as an editor asks, on the files as they are today.
+    [Test]
+    public void WhoUsesANameOnThePageOfTheRuleFilesIsWhoTheServerListsToday()
+    {
+        var page = File.ReadAllText(Path.Combine(Repository, "docs", "rule-files.md"));
+        var uses = Uses(
+            ("characters/dnd5e/fighter.yml", "Chain Mail"),
+            ("characters/dnd5e/fighter.yml", "Fighter 3"),
+            ("rules/dnd5e/base.yml", "HP"),
+            ("rules/dnd5e/base.yml", "Darkvision"));
+
+        page.Should().Contain($"it lists the {uses[0].Count} lines that name the armor");
+        uses[0].Should().Equal(
+            ("rules/dnd5e/equipment/armor.yml", "name: Chain Mail"),
+            ("rules/dnd5e/equipment/magic-items.yml", "- Chain Mail"),
+            ("characters/dnd5e/cleric.yml", "- Chain Mail"),
+            ("characters/dnd5e/fighter.yml", "- Chain Mail"));
+
+        // The level is written at its number, and named by the fighter.
+        page.Should().Contain("`Fighter 3` lists the `3:` of `classes/fighter.yml` with the lines that name the level");
+        uses[1].Should().Contain(("rules/dnd5e/classes/fighter.yml", "3:")).And.Contain(("characters/dnd5e/fighter.yml", "- Fighter 3"));
+
+        // The classes give hit points, the Hill Dwarf adds to them, and a text says them in braces.
+        page.Should().Contain("`HP: 5 * ClericLevel` in `classes/cleric.yml`, the `HP: { add: Level }` of the Hill Dwarf, and the texts that say `{HP}`");
+        uses[2].Should().Contain(("rules/dnd5e/classes/cleric.yml", "HP: 5 * ClericLevel")).And.Contain(("rules/dnd5e/races/dwarf.yml", "HP: { add: Level }"));
+        uses[2].Should().Contain(use => use.Line.Contains("{HP}"));
+
+        // The value and the spell are called the same: the lines of the value are listed, and the spell's own line is not.
+        page.Should().Contain("`Darkvision` under `sheet` in `base.yml` lists the lines of the value");
+        uses[3].Should().Contain(("rules/dnd5e/base.yml", "Darkvision: 0")).And.NotContain(use => use.Line == "name: Darkvision");
+    }
+
+    // Who the language server says uses each word, asked as an editor asks with the cursor one letter into the first place
+    // the file writes the word: each use as its file, from the repository, and its line as it is written.
+    private static List<List<(string File, string Line)>> Uses(params (string File, string Word)[] asked)
+    {
+        var editor = new MemoryStream();
+
+        LanguageServerTests.Say(editor, new JsonObject
+        {
+            ["id"] = "start",
+            ["method"] = "initialize",
+            ["params"] = new JsonObject { ["rootUri"] = new Uri(Repository).AbsoluteUri },
+        });
+        LanguageServerTests.Say(editor, new JsonObject { ["method"] = "initialized", ["params"] = new JsonObject() });
+
+        foreach (var (file, word) in asked)
+        {
+            var text = File.ReadAllText(Path.Combine(Repository, file));
+            var before = text[..(text.IndexOf(word, StringComparison.Ordinal) + 1)];
+
+            LanguageServerTests.Say(editor, new JsonObject
+            {
+                ["id"] = $"{file} {word}",
+                ["method"] = "textDocument/references",
+                ["params"] = new JsonObject
+                {
+                    ["textDocument"] = new JsonObject { ["uri"] = new Uri(Path.Combine(Repository, file)).AbsoluteUri },
+                    ["position"] = new JsonObject { ["line"] = before.Count(end => end == '\n'), ["character"] = before.Length - before.LastIndexOf('\n') - 1 },
+                    ["context"] = new JsonObject { ["includeDeclaration"] = true },
+                },
+            });
+        }
+
+        editor.Position = 0;
+        var server = new MemoryStream();
+        _ = new LanguageServer(["rules/dnd5e", "characters/dnd5e"], editor, server, TextWriter.Null, TimeSpan.Zero).Run();
+
+        var heard = LanguageServerTests.Heard(server.ToArray()).ToList();
+
+        return [.. asked.Select(ask => heard.Single(message => message["id"]?.ToString() == $"{ask.File} {ask.Word}")["result"]!.AsArray()
+            .Select(use => (File: new Uri((string)use!["uri"]!).LocalPath, Line: (int)use["range"]!["start"]!["line"]!))
+            .Select(use => (Path.GetRelativePath(Repository, use.File).Replace('\\', '/'), File.ReadAllLines(use.File)[use.Line].Trim()))
+            .ToList())];
     }
 
     // The picture of the studio's page has the file and the line of two steps, of a feature and of the layers,

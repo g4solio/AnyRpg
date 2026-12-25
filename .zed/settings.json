@@ -3,7 +3,8 @@
 // The schemas say the shape of a file only: a name that is no layer and a wrong formula are found by anyrpg check.
 //
 // With the extension in editors/zed installed, Zed also starts anyrpg lsp, which marks what anyrpg check finds as it is typed,
-// and goes from the name of a layer to where the layer is written, and from the name of a value to where the value starts.
+// goes from the name of a layer to where the layer is written and from the name of a value to where the value starts,
+// and lists who uses the name.
 // It is told here the program and its folders: the console program as dotnet build leaves it, and the D&D rulebook
 // with its characters. The folders are read from the folder Zed has open. Without the extension, Zed passes over this part.
 {
