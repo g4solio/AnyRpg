@@ -21,7 +21,8 @@ namespace AnyRpg.Cli;
 /// <code>
 /// anyrpg diff old-rules rules/dnd5e characters/dnd5e
 /// </code>
-/// With <c>lsp</c> first, it is the <see cref="LanguageServer"/> an editor starts, to mark what the check finds as it is typed:
+/// With <c>lsp</c> first, it is the <see cref="LanguageServer"/> an editor starts, to mark what the check finds as it is typed,
+/// and to go from the name of a layer to where the layer is written:
 /// <code>
 /// anyrpg lsp rules/dnd5e characters/dnd5e
 /// </code>

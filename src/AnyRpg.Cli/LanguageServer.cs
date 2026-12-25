@@ -3,6 +3,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using AnyRpg.Rules;
+using YamlDotNet.Core;
+using YamlDotNet.Core.Events;
 
 namespace AnyRpg.Cli;
 
@@ -10,7 +12,8 @@ namespace AnyRpg.Cli;
 /// The language server: the program an editor starts to have the mistakes of the rules marked where they are written,
 /// as they are typed. It talks with the editor in the Language Server Protocol, on the input and the output it is given.
 /// It finds what <c>anyrpg check</c> finds, with the same code, in the text the editor has: saved or not.
-/// It marks the first mistake of each file, as the check prints it, and nothing else: it completes no word and goes to no name.
+/// It marks the first mistake of each file, as the check prints it, and goes from the name of a layer to where the layer is written.
+/// Nothing else: it completes no word, and goes to no value.
 /// </summary>
 internal sealed class LanguageServer
 {
@@ -36,6 +39,16 @@ internal sealed class LanguageServer
 
     // The folder the editor has open: the paths the server was started with are read from it.
     private string? _root;
+
+    // The rules as the last check read them, and nothing while they have a mistake or cannot be opened:
+    // the line a layer was on at an earlier check may be another now.
+    private Rulebook? _rules;
+
+    // The keys that write no layer: the values, the features, the facts and the checks of a rule file,
+    // and the facts and the numbers of a character file. A word under one of them names none, whatever it is called.
+    // ponytail: these words, and those NamesALayer knows, are written here again, as the readers of the engine keep
+    // theirs to themselves. Ask the engine when it says them.
+    private static readonly string[] NoLayers = ["sheet", "features", "about", "checks", "values"];
 
     private Task _last = Task.CompletedTask;
     private int _asked;
@@ -78,6 +91,8 @@ internal sealed class LanguageServer
                         ["capabilities"] = new JsonObject
                         {
                             ["textDocumentSync"] = new JsonObject { ["openClose"] = true, ["change"] = 1, ["save"] = true },
+                            // And it says where the name under the cursor is defined, when the editor asks.
+                            ["definitionProvider"] = true,
                         },
                         ["serverInfo"] = new JsonObject { ["name"] = "anyrpg" },
                     });
@@ -100,6 +115,11 @@ internal sealed class LanguageServer
                 case "textDocument/didClose":
                     if (PathOf((string?)said?["textDocument"]?["uri"]) is { } closed && _open.TryRemove(closed, out _))
                         Soon();
+                    break;
+
+                // The check asked for before it is done by now, so the rules are those of the text the editor has.
+                case "textDocument/definition":
+                    Answer(id, Definition(said));
                     break;
 
                 case "shutdown":
@@ -166,9 +186,12 @@ internal sealed class LanguageServer
         var folder = Whole(_paths[0]);
         var found = new List<(string File, long Line, string Problem, string? Of)>();
 
+        // The marks stay as they were when the rules cannot be opened. The places to go to do not.
+        _rules = null;
+
         try
         {
-            if (Program.RulesOf(folder, out var mistakes, TextOf) is not { } rules)
+            if ((_rules = Program.RulesOf(folder, out var mistakes, TextOf)) is not { } rules)
                 found.AddRange(mistakes.Select(mistake => (Path.Combine(folder, mistake.FileName), mistake.Line, mistake.Problem, (string?)null)));
             else
                 found.AddRange(_paths.Skip(1).Select(Whole)
@@ -201,6 +224,101 @@ internal sealed class LanguageServer
         _marked = [.. marks.Keys];
     }
 
+    // Where the layer named under the cursor is written, for the editor to go there: its rule file, and the words of its line,
+    // since a place keeps the line and no letter. Nothing when the cursor is on no name of a layer, and nothing while
+    // the rules have a mistake: the line a layer was on when they were last read may be another now.
+    // Nothing either under a key that writes no layer: a value, a feature, a fact or a check may be called as a layer is.
+    // ponytail: any other word that is the name of a layer goes to that layer, also a group or a choice called as one.
+    // Go only from the keys that name a layer when that misleads.
+    private JsonObject? Definition(JsonNode? said)
+    {
+        if (_rules is not { } rules
+            || PathOf((string?)said?["textDocument"]?["uri"]) is not { } asked
+            || (long?)said?["position"]?["line"] is not { } line
+            || (long?)said?["position"]?["character"] is not { } letter)
+            return null;
+
+        try
+        {
+            if (WordAt(TextOf(asked), line, letter) is not (var name, var under) || !NamesALayer(under) || rules.Layer(name).At is not { } at)
+                return null;
+
+            var file = Path.Combine(Whole(_paths[0]), at.File);
+
+            return new JsonObject { ["uri"] = AddressOf(file), ["range"] = Words(file, at.Line) };
+        }
+        // The word is no name of a layer, or the file the cursor is in cannot be opened.
+        catch (Exception problem) when (problem is KeyNotFoundException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    // Whether a word under these keys, the outermost first, can be the name of a layer: not under a key that writes none.
+    // A key is a name its writer chose, and no keyword whatever it is called, where a file names things: under picks
+    // the layer that asks and then its choice, under choose a choice, and under with the layer a part waits for.
+    private static bool NamesALayer(string[] under)
+    {
+        var names = 0;
+
+        foreach (var key in under)
+        {
+            if (names > 0)
+                names--;
+            else if (NoLayers.Contains(key))
+                return false;
+            else
+                names = key switch { "picks" => 2, "choose" or "with" => 1, _ => 0 };
+        }
+
+        return true;
+    }
+
+    // The word of a YAML text the cursor is on, a name, a keyword or a number, with the keys it is under, the outermost first.
+    // An editor has the cursor between two letters, so before the first letter of a word and after its last it is on the word.
+    // Between two words it is on none.
+    private static (string Word, string[] Under)? WordAt(string text, long line, long letter)
+    {
+        // The YAML reader counts lines and letters from 1, and the editor from 0.
+        var cursor = (line + 1, letter + 1);
+        var yaml = new Parser(new StringReader(text));
+
+        // The maps and the lists the reader is in. A map says whether a key comes next, and which key the reader is under.
+        var open = new List<(bool Map, bool KeyNext, string? Key)>();
+
+        try
+        {
+            while (yaml.MoveNext())
+            {
+                if (yaml.Current is MappingEnd or SequenceEnd)
+                    open.RemoveAt(open.Count - 1);
+
+                if (yaml.Current is not (Scalar or MappingStart or SequenceStart or AnchorAlias))
+                    continue;
+
+                // In a map a key and its value take turns. A key is under the keys of the maps around it, and not under the key before it.
+                var key = open.Count > 0 && open[^1] is { Map: true, KeyNext: true };
+
+                if (open.Count > 0 && open[^1].Map)
+                    open[^1] = (true, !key, key ? (yaml.Current as Scalar)?.Value : open[^1].Key);
+
+                if (yaml.Current is Scalar word
+                    && (word.Start.Line, word.Start.Column).CompareTo(cursor) <= 0
+                    && cursor.CompareTo((word.End.Line, word.End.Column)) <= 0)
+                    return (word.Value, [.. open.SkipLast(key ? 1 : 0).Select(around => around.Key).OfType<string>()]);
+
+                if (yaml.Current is MappingStart or SequenceStart)
+                    open.Add((yaml.Current is MappingStart, yaml.Current is MappingStart, null));
+            }
+        }
+        // A text being typed is often no YAML: the reader stops there, in any of these ways, and a word after that place is not found.
+        catch (Exception problem) when (problem is YamlException or InvalidOperationException or ArgumentException)
+        {
+        }
+
+        return null;
+    }
+
     // The first mistake of a character file, with the file and the line to mark: its own, or the rule it blames.
     // A mistake of the file itself says only what is wrong there. One of a rule names the character, to say whose sheet it is on.
     private (string File, long Line, string Problem, string? Of)? MistakeOf(string file, string name, Rulebook rules, string folder) =>
@@ -224,27 +342,30 @@ internal sealed class LanguageServer
     };
 
     // A mark on the words of a line, not on the spaces before them.
-    private JsonObject Mark(string file, long line, string message)
+    private JsonObject Mark(string file, long line, string message) => new()
+    {
+        ["range"] = Words(file, line),
+        ["severity"] = Error,
+        ["source"] = "anyrpg",
+        ["message"] = message,
+    };
+
+    // Where the words of a line are, as the protocol says it: lines and letters are counted from 0.
+    private JsonObject Words(string file, long line)
     {
         var written = "";
         try
         {
             written = TextOf(file).Split('\n').ElementAtOrDefault((int)line - 1)?.TrimEnd() ?? "";
         }
-        // A file that cannot be opened is marked at the start of its line.
+        // The words of a file that cannot be opened are not known: the start of the line stands for them.
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
         }
 
         JsonObject At(int letter) => new() { ["line"] = Math.Max(line - 1, 0), ["character"] = letter };
 
-        return new JsonObject
-        {
-            ["range"] = new JsonObject { ["start"] = At(written.Length - written.TrimStart().Length), ["end"] = At(written.Length) },
-            ["severity"] = Error,
-            ["source"] = "anyrpg",
-            ["message"] = message,
-        };
+        return new JsonObject { ["start"] = At(written.Length - written.TrimStart().Length), ["end"] = At(written.Length) };
     }
 
     private void Publish(string address, JsonObject[] marks) => Send(new JsonObject
