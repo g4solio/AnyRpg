@@ -1549,14 +1549,14 @@ Here `tougher-dwarves` is a copy of `rules/dnd5e` where the Hill Dwarf gets 2 hi
 ```
 cleric.yml
   Values
-    HP  23, was 21
+    HP  23, was 21  races/dwarf.yml, line 37: Dwarf: Hill Dwarf add 4, was add 2
   Features
     Long Rest (Hit Dice)            changed
     Dwarven Toughness (Hill Dwarf)  changed
 
 fighter.yml
   Values
-    HP  48, was 44
+    HP  48, was 44  races/dwarf.yml, line 37: Dwarf: Hill Dwarf add 8, was add 4
   Features
     Long Rest (Hit Dice)            changed
     Dwarven Toughness (Hill Dwarf)  changed
@@ -1565,8 +1565,16 @@ The other 30 character files have the same sheet as before.
 ```
 
 A character whose sheet changes is named as `check` names it, with what the sheet says differently under the titles of the sheet.
-A value says its number, and the number it was. A feature, a fact about a layer and a choice still to make say `new`, `gone` or `changed`.
+A value says its number, the number it was, and why. A feature, a fact about a layer and a choice still to make say `new`, `gone` or `changed`.
 A check that fails says `new`, and one that no longer fails says `gone`.
+
+The why of a value is read from [its steps](#the-sheet-is-worked-out-from-the-layers), before and after:
+- A step that gives another amount is the cause. It says the rule file and the line that write its rule, from the rulebook folder,
+  then the step, and what it was: the Hill Dwarf of line 37 added 2 to the cleric, and adds 4.
+- A step that reads a value that changed follows that value, and names it: with `Proficiency` starting at 3,
+  the fighter says `StrengthSave  7, was 6  reads Proficiency`, and `Proficiency` itself says the line of `base.yml`.
+- A step the value did not have ends with `new`, and one it no longer has with `gone`. The line of a step that is gone is of the old rulebook.
+- A value that is `new` or `gone` says its steps, which are all new or all gone.
 Long Rest is here because its text follows the sheet: it names the hit points. To read a text that changed, print the sheet with each rulebook.
 
 A change can break a character file. That is a mistake the file has with the new rules alone, and it says so.
@@ -1586,6 +1594,11 @@ The other 30 character files have the same sheet as before.
 - A mistake a character file has with both rulebooks is its own, and is printed once, as `check` prints it.
   A file with a mistake is not compared, and the others still are.
 - A fact is named by its layer and its name, like `Chain Mail, Weight`.
+- A step is told by its layer and by what it does, `add` or `at_least`: the first such step before is the first after.
+- A step keeps the amount it gave, and not its formula. A rule changed together with a value it reads says the value alone,
+  and a step that is new because its `if` holds now reads like one whose rule is new.
+- Two causes are said for a value, and three values it reads, with how many more there are: `and 1 more`.
+- A text says no why. To see why a text changed, print the sheet with each rulebook.
 - The order is not compared: a rulebook that only moves a value, a feature or an option of a choice changes no sheet here.
 - A text is compared as the sheet prints it: one that only ends its lines another way has not changed.
 - When the paths after the two rulebook folders hold no character file: `There is no character file to compare.`

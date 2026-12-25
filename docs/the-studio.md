@@ -207,6 +207,7 @@ Give the Hill Dwarf 2 hit points a level, not 1, in `rules/dnd5e/races/dwarf.yml
 - **In the list**, each character whose sheet changed says `changed`. The 30 others here say nothing: the save did not touch them.
 - **At the top of the sheet** is what [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) prints of that character:
   a value with its number and the number it was, and a feature, a fact or a choice with `new`, `gone` or `changed`.
+  The why of a value, which `diff` prints after its numbers, is in the steps here.
 - **On the sheet**, the row of a value that changed says what it was, and the row of a new value says `new`.
 - **In the steps** of a value, the step that changed says what it was. Click `HP`, and the step of the Hill Dwarf is the one marked:
 

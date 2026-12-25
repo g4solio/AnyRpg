@@ -225,7 +225,7 @@ public static class Program
                 continue;
             }
 
-            var lines = was.Read.Zip(@is.Read, Changes).SelectMany(part => part).ToList();
+            var lines = was.Read.Zip(@is.Read, (before, after) => Changes(before, after, why: true)).SelectMany(part => part).ToList();
             if (lines.Count > 0)
                 changed.Add(new(name, lines));
         }
@@ -363,7 +363,11 @@ public static class Program
     /// What a sheet says under one of its titles: names, each with its text. A number is short, so a change prints it.
     /// A text can run for lines, so a change says only that it changed.
     /// </summary>
-    internal record Part(string Title, bool Short, IReadOnlyList<(string Name, string Text)> Says);
+    internal record Part(string Title, bool Short, IReadOnlyList<(string Name, string Text)> Says)
+    {
+        /// <summary>The steps of a value, where the part says the values: from them a diff says why a value changed.</summary>
+        public Func<string, IReadOnlyList<Step>>? Steps { get; init; }
+    }
 
     // The sheet as a diff compares it, under the titles it is printed with. A fact is named by its layer.
     // A text is compared as it is printed, and a choice by what its ways still ask, so options that come and go show.
@@ -377,7 +381,10 @@ public static class Program
 
         List<Part> parts =
         [
-            new(Values, true, [.. sheet.Values.Select(value => (value, Text(sheet[value])))]),
+            new(Values, true, [.. sheet.Values.Select(value => (value, Text(sheet[value])))])
+            {
+                Steps = value => sheet.Defines(value) ? sheet.Explain(value) : [],
+            },
             new("Features", false,
             [
                 .. sheet.Features.Select(feature => ($"{feature.Name} ({feature.Source})", Printed(feature.Description))),
@@ -406,12 +413,64 @@ public static class Program
     // What a part says differently, under its title, or nothing: the names of the new sheet in its order,
     // then those only the old sheet has. A name said more than once, like the feature of a layer the character
     // has twice, is compared with all it says.
+    // Asked why, a value says it after its numbers: see Why.
     // ponytail: the order is not compared. A rulebook that only moves a value changes no sheet here.
-    internal static string[] Changes(Part old, Part now)
+    internal static string[] Changes(Part old, Part now, bool why = false)
     {
-        var lines = Columns(Changed(old, now).Select(change => new[] { change.Name, Change(change.Was, change.Is, now.Short) }));
+        var changed = Changed(old, now);
+        var moved = changed.Select(change => change.Name).ToHashSet();
+
+        var lines = Columns(changed.Select(change => why && old.Steps != null && now.Steps != null
+            ? [change.Name, Change(change.Was, change.Is, now.Short), Why(old.Steps(change.Name), now.Steps(change.Name), moved)]
+            : new[] { change.Name, Change(change.Was, change.Is, now.Short) }));
 
         return lines.Count == 0 ? [] : Under(now.Title, lines);
+    }
+
+    // Why a value changed, from its steps before and after. A step is told by its layer and what it does to the value:
+    // the first such step before is the first after, and so on.
+    // - A step that does something else, and reads a value that changed, follows that value: "reads StrengthMod".
+    // - One that reads none is the cause, and says where its rule is written: "base.yml, line 25: Shield add 3, was add 2".
+    // - A step the value did not have is "new", and one it no longer has is "gone", which is written in the old rules.
+    //   Of a value that is new or gone, every step is, and none says so again.
+    // Two rules are said, and three values read, with how many more there are.
+    // ponytail: a step keeps what it gave and not the formula that gave it. A rule changed together with a value it reads
+    // says the value alone, and a step that is new because its "if" now holds is told like one whose rule is new.
+    // Keep the formula as it is written on the step to tell these apart.
+    private static string Why(IReadOnlyList<Step> was, IReadOnlyList<Step> now, IReadOnlySet<string> moved)
+    {
+        static string At(Step step) => step.At is { } at ? $"{at}: {step.Source} {What(step)}" : $"{step.Source} {What(step)}";
+        static string Some(List<string> said, int most, string between) =>
+            string.Join(between, said.Count > most ? [.. said.Take(most), $"and {said.Count - most} more"] : said);
+
+        var before = was.ToLookup(step => (step.Source, step.Operation));
+        var after = now.ToLookup(step => (step.Source, step.Operation));
+        var rules = new List<string>();
+        var read = new List<string>();
+
+        foreach (var rule in after.Select(steps => steps.Key).Union(before.Select(steps => steps.Key)))
+        {
+            var (old, @new) = (before[rule].ToList(), after[rule].ToList());
+
+            for (var nth = 0; nth < Math.Max(old.Count, @new.Count); nth++)
+            {
+                if (nth >= old.Count)
+                    rules.Add(At(@new[nth]) + (was.Count == 0 ? "" : ", new"));
+                else if (nth >= @new.Count)
+                    rules.Add(At(old[nth]) + (now.Count == 0 ? "" : ", gone"));
+                else if (What(old[nth]) != What(@new[nth]))
+                {
+                    if (@new[nth].Reads.Union(old[nth].Reads).Where(moved.Contains).ToList() is { Count: > 0 } followed)
+                        read.AddRange(followed);
+                    else
+                        rules.Add($"{At(@new[nth])}, was {What(old[nth])}");
+                }
+            }
+        }
+
+        string[] why = [Some(rules, 2, "; "), read.Count == 0 ? "" : $"reads {Some([.. read.Distinct()], 3, ", ")}"];
+
+        return string.Join("; ", why.Where(said => said.Length > 0));
     }
 
     // The names a part says something else of, each with all it said before and all it says now.

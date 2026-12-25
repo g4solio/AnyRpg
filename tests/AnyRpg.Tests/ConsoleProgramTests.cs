@@ -865,12 +865,60 @@ public class ConsoleProgramTests
         run.Output.Lines().Should().Equal("""
             anna.yml
               Values
-                Armor  8, was 7
-                Glow   new, 20
-                Light  gone, was 20
+                Armor  8, was 7      base.yml, line 25: Shield add 3, was add 2
+                Glow   new, 20       lantern.yml, line 3: Lantern add 20
+                Light  gone, was 20  lantern.yml, line 3: Lantern add 20
 
             The other character file has the same sheet as before.
             """.Lines());
+    }
+
+    // Odo is stronger by the new rules, and so better armoured. The rule of his strength is the cause, and is named
+    // with its file and its line. His armour has the rules it had: it says the value it reads that changed.
+    [Test]
+    public void DiffSaysTheRuleThatChangedAValueAndTheValuesThatFollowIt()
+    {
+        var now = NewRules(("floor((Strength - 10) / 2)", "floor((Strength - 8) / 2)"));
+
+        var run = Run("diff", _rules, now, PartyWith(("odo.yml", Guard)));
+
+        run.Output.Lines().Should().Equal("""
+            odo.yml
+              Values
+                StrengthMod  7, was 6    base.yml, line 4: Base add 7, was add 6
+                Armor        19, was 18  reads StrengthMod
+            """.Lines());
+    }
+
+    // The boots armour too by the new rules: a step the value did not have is new, and one it no longer has is gone.
+    // A step that is gone is written in the old rules.
+    [Test]
+    public void DiffSaysAStepAValueGainsOrLoses()
+    {
+        var now = NewRules(("Speed: { at_least: 40 }", "Speed: { at_least: 40 }\n  Armor: { add: 1 }"));
+        var party = PartyWith(("odo.yml", Guard));
+
+        Run("diff", _rules, now, party).Output.Lines().Should().Equal(
+            "odo.yml", "  Values", "    Armor  19, was 18  base.yml, line 32: Boots add 1, new");
+        Run("diff", now, _rules, party).Output.Lines().Should().Equal(
+            "odo.yml", "  Values", "    Armor  18, was 19  base.yml, line 32: Boots add 1, gone");
+    }
+
+    // Three rules of the armour change at once: two are said, and how many more there are.
+    [Test]
+    public void DiffSaysTwoOfTheRulesThatChangedAValue()
+    {
+        var now = NewRules(
+            ("Armor: 10 + StrengthMod", "Armor: 11 + StrengthMod"),
+            ("Armor: { add: 2 }", "Armor: { add: 3 }"),
+            ("Speed: { at_least: 40 }", "Speed: { at_least: 40 }\n  Armor: { add: 1 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("odo.yml", Guard)));
+
+        run.Output.Lines().Should().Equal(
+            "odo.yml",
+            "  Values",
+            "    Armor  21, was 18  base.yml, line 5: Base add 17, was add 16; base.yml, line 25: Shield add 3, was add 2; and 1 more");
     }
 
     [Test]
