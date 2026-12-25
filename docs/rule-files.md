@@ -1549,14 +1549,14 @@ Here `tougher-dwarves` is a copy of `rules/dnd5e` where the Hill Dwarf gets 2 hi
 ```
 cleric.yml
   Values
-    HP  23, was 21
+    HP  23, was 21  races/dwarf.yml, line 37: Dwarf: Hill Dwarf add 4, was add 2
   Features
     Long Rest (Hit Dice)            changed
     Dwarven Toughness (Hill Dwarf)  changed
 
 fighter.yml
   Values
-    HP  48, was 44
+    HP  48, was 44  races/dwarf.yml, line 37: Dwarf: Hill Dwarf add 8, was add 4
   Features
     Long Rest (Hit Dice)            changed
     Dwarven Toughness (Hill Dwarf)  changed
@@ -1565,8 +1565,16 @@ The other 30 character files have the same sheet as before.
 ```
 
 A character whose sheet changes is named as `check` names it, with what the sheet says differently under the titles of the sheet.
-A value says its number, and the number it was. A feature, a fact about a layer and a choice still to make say `new`, `gone` or `changed`.
+A value says its number, the number it was, and why. A feature, a fact about a layer and a choice still to make say `new`, `gone` or `changed`.
 A check that fails says `new`, and one that no longer fails says `gone`.
+
+The why of a value is read from [its steps](#the-sheet-is-worked-out-from-the-layers), before and after:
+- A step that gives another amount is the cause. It says the rule file and the line that write its rule, from the rulebook folder,
+  then the step, and what it was: the Hill Dwarf of line 37 added 2 to the cleric, and adds 4.
+- A step that reads a value that changed follows that value, and names it: with `Proficiency` starting at 3,
+  the fighter says `StrengthSave  7, was 6  reads Proficiency`, and `Proficiency` itself says the line of `base.yml`.
+- A step the value did not have ends with `new`, and one it no longer has with `gone`. The line of a step that is gone is of the old rulebook.
+- A value that is `new` or `gone` says its steps, which are all new or all gone.
 Long Rest is here because its text follows the sheet: it names the hit points. To read a text that changed, print the sheet with each rulebook.
 
 A change can break a character file. That is a mistake the file has with the new rules alone, and it says so.
@@ -1577,7 +1585,40 @@ Here `stout-dwarves` is a copy of `rules/dnd5e` where the Hill Dwarf is named St
 With the new rules: cleric.yml, line 33: 'Hill Dwarf' is no layer.
 With the new rules: fighter.yml, line 35: 'Hill Dwarf' is no layer.
 The other 30 character files have the same sheet as before.
+
+Layers no character has
+  Stout Dwarf  new  races/dwarf.yml, line 32
 ```
+
+A change to a layer no character has shows on no sheet. Those layers are listed after the sheets, so the change is not missed:
+nobody is a Stout Dwarf, and no sheet says what one gets. Each layer says `changed`, `new` or `gone`, and where it is written.
+The Hill Dwarf is gone and is not listed: the cleric and the fighter had it, and their files say what its going does.
+
+A change can also load with no mistake and take a layer out of a choice. After the layers come the wires that are new and gone,
+and what each choice offers now. Here `one-letter` is a copy of `rules/dnd5e` where the Defense Fighting Style
+is in the group `Fighting Styl`, one letter short:
+
+<!-- printed by: anyrpg diff rules/dnd5e one-letter characters/dnd5e, where one-letter is a copy of rules/dnd5e with groups: Fighting Styl in the Defense Fighting Style -->
+```
+With the new rules: fighter.yml, line 27: Fighter 1 does not offer 'Defense Fighting Style' for Fighting Style.
+The other 31 character files have the same sheet as before.
+
+Wires
+  Defense Fighting Style  new   groups Fighting Styl
+  Defense Fighting Style  gone  groups Fighting Style
+
+What a choice offers
+  Additional Fighting Style, for Champion with Fighter 10  gone  Defense Fighting Style
+  Fighting Style, for Fighter 1                            gone  Defense Fighting Style
+```
+
+- A wire is what a layer writes of another layer or of a group. It is worded as a rule file words it:
+  `groups Fighting Style`, `requires Squire`, `requires one of Scout, Smith`, `brings Shield`, `adds Shield to Calling`,
+  and `chooses Callings from Calling` for what a choice of the layer picks from.
+- A choice is named as the sheet names it, by its name and the layer that asks it. It says the layers it offers that it did not, with `new`,
+  and those it no longer offers, with `gone`: the fighter's file breaks, and no other character had the style to say
+  that a Champion of level 10 lost it too.
+- Both lists are of the two rulebooks, whoever the characters are.
 
 **Fine print**
 - The old rulebook is any folder that holds the rules as they were: a copy made before the change, or another checkout of the repository.
@@ -1586,6 +1627,26 @@ The other 30 character files have the same sheet as before.
 - A mistake a character file has with both rulebooks is its own, and is printed once, as `check` prints it.
   A file with a mistake is not compared, and the others still are.
 - A fact is named by its layer and its name, like `Chain Mail, Weight`.
+- A layer no character has is listed when the two rulebooks write it differently. A level is a layer of its own, listed at its number,
+  and so is a part, listed at the name it waits for. A layer that is `gone` says its line in the old rulebook.
+- A layer is compared as its file writes it, less its comments and its empty lines. One only moved in its file has not changed.
+  One written another way that says the same is listed, and so is a layer for the change of a part written under it.
+- A comment is what YAML reads as one, on a line of its own or after something. A line of a text that starts with `#` is a line of the text.
+- Each rule file is read once: the layers, the wires and the choices are of the texts the sheets were worked out from.
+- What a class writes outside its levels, like `counts`, is of no layer: a change there lists none.
+- A layer only one rulebook has says no wire, and a choice only one rulebook has is not listed: its layer is new, gone or changed.
+- A choice offers what a character could be offered: also what any layer of the rules [adds to its groups](#a-group-a-layer-adds-to).
+- The wires and the choices are compared as the engine reads them, so a rule file written another way that says the same lists none.
+  The layers of a `one_of` are said in the order of their names, and one with a comma in its name between quotes:
+  `requires one of "Rider, Scout", Smith`.
+- A step is told by its layer and by what it does, `add` or `at_least`. One that does what a step did before is that step.
+  Of the others, the first before is the first after.
+- A value whose every step is the step it was says `the same steps, in another order`. The order counts where steps have a limit:
+  `add 5 up to 40` gives another number before `add 10 up to 42` than after it.
+- A step keeps the amount it gave, and not its formula. A rule changed together with a value it reads says the value alone,
+  and a step that is new because its `if` holds now reads like one whose rule is new.
+- Two causes are said for a value, and three values it reads, with how many more there are: `and 1 more`.
+- A text says no why. To see why a text changed, print the sheet with each rulebook.
 - The order is not compared: a rulebook that only moves a value, a feature or an option of a choice changes no sheet here.
 - A text is compared as the sheet prints it: one that only ends its lines another way has not changed.
 - When the paths after the two rulebook folders hold no character file: `There is no character file to compare.`

@@ -865,12 +865,60 @@ public class ConsoleProgramTests
         run.Output.Lines().Should().Equal("""
             anna.yml
               Values
-                Armor  8, was 7
-                Glow   new, 20
-                Light  gone, was 20
+                Armor  8, was 7      base.yml, line 25: Shield add 3, was add 2
+                Glow   new, 20       lantern.yml, line 3: Lantern add 20
+                Light  gone, was 20  lantern.yml, line 3: Lantern add 20
 
             The other character file has the same sheet as before.
             """.Lines());
+    }
+
+    // Odo is stronger by the new rules, and so better armoured. The rule of his strength is the cause, and is named
+    // with its file and its line. His armour has the rules it had: it says the value it reads that changed.
+    [Test]
+    public void DiffSaysTheRuleThatChangedAValueAndTheValuesThatFollowIt()
+    {
+        var now = NewRules(("floor((Strength - 10) / 2)", "floor((Strength - 8) / 2)"));
+
+        var run = Run("diff", _rules, now, PartyWith(("odo.yml", Guard)));
+
+        run.Output.Lines().Should().Equal("""
+            odo.yml
+              Values
+                StrengthMod  7, was 6    base.yml, line 4: Base add 7, was add 6
+                Armor        19, was 18  reads StrengthMod
+            """.Lines());
+    }
+
+    // The boots armour too by the new rules: a step the value did not have is new, and one it no longer has is gone.
+    // A step that is gone is written in the old rules.
+    [Test]
+    public void DiffSaysAStepAValueGainsOrLoses()
+    {
+        var now = NewRules(("Speed: { at_least: 40 }", "Speed: { at_least: 40 }\n  Armor: { add: 1 }"));
+        var party = PartyWith(("odo.yml", Guard));
+
+        Run("diff", _rules, now, party).Output.Lines().Should().Equal(
+            "odo.yml", "  Values", "    Armor  19, was 18  base.yml, line 32: Boots add 1, new");
+        Run("diff", now, _rules, party).Output.Lines().Should().Equal(
+            "odo.yml", "  Values", "    Armor  18, was 19  base.yml, line 32: Boots add 1, gone");
+    }
+
+    // Three rules of the armour change at once: two are said, and how many more there are.
+    [Test]
+    public void DiffSaysTwoOfTheRulesThatChangedAValue()
+    {
+        var now = NewRules(
+            ("Armor: 10 + StrengthMod", "Armor: 11 + StrengthMod"),
+            ("Armor: { add: 2 }", "Armor: { add: 3 }"),
+            ("Speed: { at_least: 40 }", "Speed: { at_least: 40 }\n  Armor: { add: 1 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("odo.yml", Guard)));
+
+        run.Output.Lines().Should().Equal(
+            "odo.yml",
+            "  Values",
+            "    Armor  21, was 18  base.yml, line 5: Base add 17, was add 16; base.yml, line 25: Shield add 3, was add 2; and 1 more");
     }
 
     [Test]
@@ -915,7 +963,7 @@ public class ConsoleProgramTests
     [Test]
     public void DiffOfRulesThatChangeNoSheetCountsTheFiles()
     {
-        var now = NewRules(("Armor: { add: 2 }", "Armor: { add: 3 }"));
+        var now = NewRules(("Speed: 30", "Speed:   30 # feet"));
 
         var one = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
         var two = Run("diff", _rules, now, PartyWith(("ox.yml", "base: Base")));
@@ -923,6 +971,288 @@ public class ConsoleProgramTests
         one.ExitCode.Should().Be(0);
         one.Output.Lines().Should().Equal("The character file has the same sheet as before.");
         two.Output.Lines().Should().Equal("The 2 character files have the same sheet as before.");
+    }
+
+    // The mule carries no shield, wears no boots and has no cloak: its sheet is the same, whatever the rules do to those.
+    // A change no sheet shows is said after the sheets, layer by layer, with where each is written.
+    // The lantern is gone from the new rules: its line is of the old ones.
+    [Test]
+    public void DiffListsTheLayersThatChangeAndNoCharacterHas()
+    {
+        File.WriteAllText(Path.Combine(_rules, "lantern.yml"), "name: Lantern\nsheet:\n  Light: 20\n");
+        var now = NewRules(("Armor: { add: 2 }", "Armor: { add: 3 }"), ("Speed: { at_least: 40 }", "Speed: { at_least: 45 }"));
+        File.Delete(Path.Combine(now, "lantern.yml"));
+        File.WriteAllText(Path.Combine(now, "cloak.yml"), "name: Cloak\nsheet:\n  Armor: { add: 1 }\n");
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.ExitCode.Should().Be(0);
+        run.Output.Lines().Should().Equal("""
+            The character file has the same sheet as before.
+
+            Layers no character has
+              Shield   changed  base.yml, line 23
+              Boots    changed  base.yml, line 29
+              Cloak    new      cloak.yml, line 1
+              Lantern  gone     lantern.yml, line 1
+            """.Lines());
+    }
+
+    // Anna has the shield: her sheet says what its change does, and the shield is not listed. The boots still are.
+    [Test]
+    public void LayerACharacterHasIsNotListedWithThoseNobodyHas()
+    {
+        var now = NewRules(("Armor: { add: 2 }", "Armor: { add: 3 }"), ("Speed: { at_least: 40 }", "Speed: { at_least: 45 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("anna.yml", "base: Base\nlayers: [Shield]")));
+
+        run.Output.Lines().Should().Equal("""
+            anna.yml
+              Values
+                Armor  8, was 7  base.yml, line 25: Shield add 3, was add 2
+
+            Layers no character has
+              Boots  changed  base.yml, line 29
+            """.Lines());
+    }
+
+    // A layer is compared as its file writes it, less what says nothing: a comment, an empty line, the spaces at the end of a line.
+    // One that is only written lower in its file has not changed either.
+    [Test]
+    public void LayerWrittenTheSameHasNotChanged()
+    {
+        var now = NewRules(
+            ("name: Base", "# The rules of the gate.\n\nname: Base"),
+            ("name: Boots", "# Good boots.\nname: Boots   \n"),
+            ("  Speed: { at_least: 40 }", "\n  # A stride.\n  Speed: { at_least: 40 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Output.Lines().Should().Equal("The character file has the same sheet as before.");
+    }
+
+    // The smith is written into a group nobody offers, a slip of one letter, and a guide joins the callings.
+    // The rules still load. After the layers, the diff says the wires that are new and gone, as the rule files word them,
+    // and what each choice offers that it did not, and no longer offers.
+    [Test]
+    public void DiffSaysTheWiresAddedAndCutAndWhatAChoiceOffersNow()
+    {
+        var now = NewRules(
+            // The line that follows, "groups: Calling", is the guide's now.
+            ("name: Smith", "name: Smith\ngroups: Caling\n---\nname: Guide"),
+            ("name: Shield", "name: Shield\nrequires: Boots"));
+
+        var run = Run("diff", _rules, now, PartyWith(("anna.yml", "base: Base\npicks:\n  Base:\n    Callings: [Scout, Rider]")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal("""
+            The character file has the same sheet as before.
+
+            Layers no character has
+              Smith   changed  base.yml, line 17
+              Guide   new      base.yml, line 20
+              Shield  changed  base.yml, line 26
+
+            Wires
+              Shield  new   requires Boots
+              Smith   new   groups Caling
+              Smith   gone  groups Calling
+
+            What a choice offers
+              Callings, for Base  new   Guide
+              Callings, for Base  gone  Smith
+            """.Lines());
+    }
+
+    // Every wire a layer writes: the layers it brings, what it adds to a group, the layers it needs one of,
+    // and what a choice of its own picks from. A layer that is new or gone says no wire: all of it is new, or gone.
+    [Test]
+    public void DiffSaysEveryKindOfWire()
+    {
+        var now = NewRules(
+            ("name: Boots", "name: Boots\nbrings: Shield\nadds_to:\n  Calling: Shield\nrequires:\n  - one_of: [Scout, Smith]"),
+            ("from: Calling", "from: [Calling, Boots]"));
+        File.WriteAllText(Path.Combine(now, "cloak.yml"), "name: Cloak\nrequires: Boots\n");
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().SkipWhile(line => line != "Wires").TakeWhile(line => line.Length > 0).Should().Equal("""
+            Wires
+              Base   new  chooses Callings from Boots
+              Boots  new  adds Shield to Calling
+              Boots  new  brings Shield
+              Boots  new  requires one of Scout, Smith
+            """.Lines());
+    }
+
+    // The part of the knight that waits for a shield changes, and nobody is a knight: the part is listed at the name it waits for,
+    // and the knight too, whose lines those are.
+    [Test]
+    public void PartThatChangesAndNoCharacterHasIsListedWithItsLayer()
+    {
+        File.WriteAllText(Path.Combine(_rules, "knight.yml"), "name: Knight\nwith:\n  Shield:\n    sheet:\n      Armor: { add: 1 }\n");
+        var now = NewRules(("Armor: { add: 1 }", "Armor: { add: 4 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Output.Lines().Should().Equal("""
+            The character file has the same sheet as before.
+
+            Layers no character has
+              Knight              changed  knight.yml, line 1
+              Knight with Shield  changed  knight.yml, line 3
+            """.Lines());
+    }
+
+    // The second level of the squire changes, and nobody is a squire: that level is listed, at its number, and the first is not.
+    [Test]
+    public void LevelThatChangesAndNoCharacterHasIsListedAlone()
+    {
+        File.WriteAllText(Path.Combine(_rules, "squire.yml"), "name: Squire\nlevels:\n  1:\n    sheet:\n      Speed: { add: 5 }\n  2:\n    sheet:\n      Speed: { add: 5 }\n");
+        var now = NewRules(("  2:\n    sheet:\n      Speed: { add: 5 }", "  2:\n    sheet:\n      Speed: { add: 10 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Output.Lines().Should().Equal(
+            "The character file has the same sheet as before.", "", "Layers no character has", "  Squire 2  changed  squire.yml, line 6");
+    }
+
+    // The boots need a scout or a smith, and the new rules write the two the other way round: either still will do, so no wire is new or gone.
+    [Test]
+    public void AlternativesWrittenInAnotherOrderAreTheSameWire()
+    {
+        var file = Path.Combine(_rules, "base.yml");
+        File.WriteAllText(file, File.ReadAllText(file).Replace("name: Boots", "name: Boots\nrequires:\n  - one_of: [Scout, Smith]"));
+        var now = NewRules(("[Scout, Smith]", "[Smith, Scout]"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().NotContain("Wires");
+    }
+
+    // One layer called "Rider, Scout" is not the two layers Rider and Scout: a name with a comma is said between quotes,
+    // so the wire that needs the one or a smith is told from the wire that needs any of the three.
+    [Test]
+    public void AlternativeWithACommaInItsNameIsToldFromTwoAlternatives()
+    {
+        var file = Path.Combine(_rules, "base.yml");
+        File.WriteAllText(file, File.ReadAllText(file).Replace("name: Boots", "name: Boots\nrequires:\n  - one_of: [Smith, \"Rider, Scout\"]"));
+        File.WriteAllText(Path.Combine(_rules, "pair.yml"), "name: \"Rider, Scout\"\n");
+        var now = NewRules(("[Smith, \"Rider, Scout\"]", "[Smith, Rider, Scout]"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().SkipWhile(line => line != "Wires").TakeWhile(line => line.Length > 0).Should().Equal("""
+            Wires
+              Boots  new   requires one of Rider, Scout, Smith
+              Boots  gone  requires one of "Rider, Scout", Smith
+            """.Lines());
+    }
+
+    // A line of a text that starts with a hash is a line of the text, and no comment: the chant nobody sings has changed.
+    // A comment at the end of a line says nothing, like one on a line of its own: the shield is written the same.
+    [Test]
+    public void LineOfATextThatStartsWithAHashIsNoCommentAndACommentAfterALineIs()
+    {
+        File.WriteAllText(Path.Combine(_rules, "chant.yml"), "name: Chant\nfeatures:\n  Verse: |\n    # First verse\n");
+        var now = NewRules(("# First verse", "# Second verse"), ("Armor: { add: 2 }", "Armor: { add: 2 }  # two"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal(
+            "The character file has the same sheet as before.", "", "Layers no character has", "  Chant  changed  chant.yml, line 1");
+    }
+
+    // A comment written at the margin inside a level does not end the level: what the level says under it has changed.
+    [Test]
+    public void CommentAtTheMarginInsideALevelDoesNotEndTheLevel()
+    {
+        File.WriteAllText(Path.Combine(_rules, "squire.yml"), "name: Squire\nlevels:\n  1:\n# How far a squire runs.\n    sheet:\n      Speed: { add: 5 }\n");
+        var now = NewRules(("Speed: { add: 5 }", "Speed: { add: 10 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal(
+            "The character file has the same sheet as before.", "", "Layers no character has", "  Squire 1  changed  squire.yml, line 3");
+    }
+
+    // The first level of a squire armours by 3, and by the new rules the levels of a squire count in the armour too.
+    // The step of the level is the step it was, also now that another of the same layer comes before it: the one said new is the count.
+    [Test]
+    public void StepALayerGainsBeforeOneItKeepsIsTheOneSaidNew()
+    {
+        File.WriteAllText(Path.Combine(_rules, "squire.yml"), "name: Squire\nlevels:\n  1:\n    sheet:\n      Armor: { add: 3 }\n");
+        var now = NewRules(("name: Squire", "name: Squire\ncounts: Armor"));
+
+        var run = Run("diff", _rules, now, PartyWith(("tam.yml", "base: Base\nlayers: [Squire 1]")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal(
+            "tam.yml", "  Values", "    Armor  9, was 8  squire.yml, line 2: Squire 1 add 1, new");
+    }
+
+    // The charm and the token each quicken up to a limit of their own, so which comes first changes the number.
+    // The new rules bring the two the other way round: every step is the step it was, and the order is the cause.
+    [Test]
+    public void SameStepsInAnotherOrderSayTheOrderAsTheCause()
+    {
+        File.WriteAllText(Path.Combine(_rules, "luck.yml"), """
+            name: Lucky
+            brings: [Charm, Token]
+            ---
+            name: Charm
+            sheet:
+              Speed: { add: 5, up_to: 40 }
+            ---
+            name: Token
+            sheet:
+              Speed: { add: 10, up_to: 42 }
+            """);
+        var now = NewRules(("[Charm, Token]", "[Token, Charm]"));
+
+        var run = Run("diff", _rules, now, PartyWith(("tam.yml", "base: Base\nlayers: [Lucky]")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal(
+            "tam.yml", "  Values", "    Speed  40, was 42  the same steps, in another order");
+    }
+
+    // Two choices can print one name: "Path, for Rider" asked by the camp, and "Path" asked by "Rider, for Camp".
+    // Each is compared with itself, so what one gains and the other loses is said, and not taken for nothing.
+    [Test]
+    public void ChoicesThatPrintOneNameAreEachComparedWithItself()
+    {
+        static string Camp(string first, string second) => $"""
+            name: Camp
+            choose:
+              "Path, for Rider":
+                pick: 1
+                from: [{first}]
+            ---
+            name: "Rider, for Camp"
+            choose:
+              Path:
+                pick: 1
+                from: [{second}]
+            """;
+
+        File.WriteAllText(Path.Combine(_rules, "camp.yml"), Camp("Scout, Smith", "Scout"));
+        var now = NewRules();
+        File.WriteAllText(Path.Combine(now, "camp.yml"), Camp("Scout", "Scout, Smith"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().SkipWhile(line => line != "What a choice offers").Should().Equal("""
+            What a choice offers
+              Path, for Rider, for Camp  gone  Smith
+              Path, for Rider, for Camp  new   Smith
+            """.Lines());
     }
 
     // What a sheet prints the same is the same: a text that only ends another way, and options the rules list in another order.
@@ -975,7 +1305,10 @@ public class ConsoleProgramTests
                 "With the new rules: odo.yml, line 8: 'Shield' is no layer.",
             ],
             "a mistake a file has with both rulebooks is its own, and one it has with the new rulebook the change made");
-        run.Output.Lines().Should().Equal("The other character file has the same sheet as before.");
+
+        // Odo had the shield by the old rules, so that it is gone is said by his file. Nobody has the buckler.
+        run.Output.Lines().Should().Equal(
+            "The other character file has the same sheet as before.", "", "Layers no character has", "  Buckler  new  base.yml, line 23");
     }
 
     [Test]
