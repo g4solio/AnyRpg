@@ -1751,6 +1751,9 @@ F2 in Zed, then type `Chainmail`: the 4 lines of the list above say `Chainmail`,
   `With the new name: rules/dnd5e/hit-dice.yml, line 13: 'Hit Points' is not a valid formula.`
 - A name that is taken is refused: `'AC' is a value already.` A layer and a value are told apart,
   so each may take a name the other has.
+- So is, for a layer, a name the files write already where layers are named: that of a group or of a choice.
+  `Fighting Style` for `Chain Mail` is refused, `'Fighting Style' is a name these files write already.`:
+  every choice that offers the group would offer the armor too, with no line of it changed.
 - A level is not renamed, and neither is a class. `Fighter 3` is named after its class and its number, and no line writes that name.
 - While a file has a mistake, nothing is renamed. The editor is told so, `Nothing is renamed while a file has a mistake:`,
   with the first one, its file and its line.
@@ -1764,6 +1767,7 @@ the editor shows `rules/dnd5e/equipment/armor.yml`, line 186, and under it the a
 - A value is shown as its steps on the sheet of a character, as `anyrpg` prints them when a value is named after the files.
   In a character file the sheet is that character's. On `Strength` in the file of the fighter:
   `Strength 18, on the sheet of characters/dnd5e/fighter.yml`, and under it his four steps.
+  A value that sheet lacks says so, and the sheet of nobody else is shown in its place.
 - In a rule file the sheet is that of the first character with a step of the value written on that line, so the line is seen at work.
   On `HP: 6 * FighterLevel` in `classes/fighter.yml` it is the fighter's, where that line is the step
   `Fighter 1  add 24  reads FighterLevel`. With no such character, it is the first with a step written in that file,
@@ -1803,6 +1807,8 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
   and would be listed among its uses.
 - A formula is looked at one line and one word at a time. A name with a space, which a formula reads between square brackets,
   goes nowhere from the formula. Neither does a name in braces that were opened on the line before. Neither is listed as a use.
+- In a formula a number is a number, and a word before a bracket is a function, like `max(`: neither is a use of a value,
+  also when a value is called as it is.
 - A name is read as its line writes it. One spelled with an escape of YAML, like `\x41` for `A`, is not seen.
 - It goes to a line, not to a letter of it: the editor lands on the first word of the line. A use is listed at its letters.
 - The list of uses has the line that writes the name, also for an editor that asks to leave it out.
@@ -1814,6 +1820,7 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
   written whole under `picks` in a character file. That layer or that value is renamed by hand.
 - A name YAML would not read back is refused too, like one that ends in a space or holds ` #`:
   `'Helm # of iron' would not be read as a name where it is written.`
+  So is a name a formula would not read as one: called `2`, a value would be a number in every formula that reads it.
 - The rulebook and every character are read once more for a rename, so it takes about as long as a check.
   Undoing a rename, and saving the files it changed, are the editor's.
 - Every file is read again for each list. While one of them cannot be opened, nobody is listed:

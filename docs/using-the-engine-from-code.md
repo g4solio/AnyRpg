@@ -122,7 +122,7 @@ var tiny = Rulebook.Parse("""
 
 - Loading `rules/dnd5e` takes a few tenths of a second, and working a sheet out again after a change a few milliseconds.
   So load a rulebook once and keep it. It does not change once loaded, so threads can share it.
-- A rulebook gives a layer by its name, and the layers a choice offers. It has no list of all its layers.
+- A rulebook gives a layer by its name, the layers a choice offers, and the list of all its layers.
 
 ## Make a character
 
