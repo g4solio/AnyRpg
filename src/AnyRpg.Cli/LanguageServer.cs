@@ -44,6 +44,11 @@ internal sealed class LanguageServer
     // A check that cannot open them leaves those of the check before, as it leaves the marks.
     private Rulebook? _rules;
 
+    // The keys that write no layer: the values, the features, the facts and the checks of a rule file,
+    // and the facts and the numbers of a character file. A word under one of them names none, whatever it is called.
+    // ponytail: written here again, as the readers of the engine keep their words to themselves. Ask the engine when it says them.
+    private static readonly string[] NoLayers = ["sheet", "features", "about", "checks", "values"];
+
     private Task _last = Task.CompletedTask;
     private int _asked;
     private bool _down;
@@ -218,8 +223,9 @@ internal sealed class LanguageServer
     // Where the layer named under the cursor is written, for the editor to go there: its rule file, and the words of its line,
     // since a place keeps the line and no letter. Nothing when the cursor is on no name of a layer, and nothing while
     // the rules have a mistake: the line a layer was on when they were last read may be another now.
-    // ponytail: no keyword is known. Any word that is the name of a layer goes to that layer, also where the word names
-    // something else: a feature, a value or a fact that is called as a layer is. Read the key the word is under when that misleads.
+    // Nothing either under a key that writes no layer: a value, a feature, a fact or a check may be called as a layer is.
+    // ponytail: any other word that is the name of a layer goes to that layer, also a group or a choice called as one.
+    // Go only from the keys that name a layer when that misleads.
     private JsonObject? Definition(JsonNode? said)
     {
         if (_rules is not { } rules
@@ -230,7 +236,7 @@ internal sealed class LanguageServer
 
         try
         {
-            if (WordAt(TextOf(asked), line, letter) is not { } name || rules.Layer(name).At is not { } at)
+            if (WordAt(TextOf(asked), line, letter) is not (var name, var under) || under.Any(NoLayers.Contains) || rules.Layer(name).At is not { } at)
                 return null;
 
             var file = Path.Combine(Whole(_paths[0]), at.File);
@@ -244,22 +250,41 @@ internal sealed class LanguageServer
         }
     }
 
-    // The word of a YAML text the cursor is on: a name, a keyword, a number. An editor has the cursor between two letters,
-    // so before the first letter of a word and after its last it is on the word. Between two words it is on none.
-    private static string? WordAt(string text, long line, long letter)
+    // The word of a YAML text the cursor is on, a name, a keyword or a number, with the keys it is under.
+    // An editor has the cursor between two letters, so before the first letter of a word and after its last it is on the word.
+    // Between two words it is on none.
+    private static (string Word, string[] Under)? WordAt(string text, long line, long letter)
     {
         // The YAML reader counts lines and letters from 1, and the editor from 0.
         var cursor = (line + 1, letter + 1);
         var yaml = new Parser(new StringReader(text));
 
+        // The maps and the lists the reader is in. A map says whether a key comes next, and which key the reader is under.
+        var open = new List<(bool Map, bool KeyNext, string? Key)>();
+
         try
         {
             while (yaml.MoveNext())
             {
+                if (yaml.Current is MappingEnd or SequenceEnd)
+                    open.RemoveAt(open.Count - 1);
+
+                if (yaml.Current is not (Scalar or MappingStart or SequenceStart or AnchorAlias))
+                    continue;
+
+                // In a map a key and its value take turns. A key is under the keys of the maps around it, and not under the key before it.
+                var key = open.Count > 0 && open[^1] is { Map: true, KeyNext: true };
+
+                if (open.Count > 0 && open[^1].Map)
+                    open[^1] = (true, !key, key ? (yaml.Current as Scalar)?.Value : open[^1].Key);
+
                 if (yaml.Current is Scalar word
                     && (word.Start.Line, word.Start.Column).CompareTo(cursor) <= 0
                     && cursor.CompareTo((word.End.Line, word.End.Column)) <= 0)
-                    return word.Value;
+                    return (word.Value, [.. open.SkipLast(key ? 1 : 0).Select(around => around.Key).OfType<string>()]);
+
+                if (yaml.Current is MappingStart or SequenceStart)
+                    open.Add((yaml.Current is MappingStart, yaml.Current is MappingStart, null));
             }
         }
         // A text being typed is often no YAML: the reader stops there, in any of these ways, and a word after that place is not found.

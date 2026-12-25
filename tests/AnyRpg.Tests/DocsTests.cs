@@ -16,6 +16,29 @@ namespace AnyRpg.Tests;
 [Parallelizable(ParallelScope.Children)]
 public class DocsTests
 {
+    // The page of the rule files says where the editor goes from three words of the D&D files, and no printout plays an editor.
+    // A layer moved to another file, or the value and the spell no longer called the same, would leave the page behind.
+    [Test]
+    public void WhereTheEditorGoesOnThePageOfTheRuleFilesIsWhereTheRulesAreWrittenToday()
+    {
+        var folder = Path.Combine(Repository, "rules", "dnd5e");
+        var rules = Rules.Rulebook.Load(folder);
+        var page = File.ReadAllText(Path.Combine(Repository, "docs", "rule-files.md"));
+        string Line(Place at) => File.ReadAllLines(Path.Combine(folder, at.File))[at.Line - 1].Trim();
+
+        var mail = rules.Layer("Chain Mail").At!;
+        File.ReadAllText(Path.Combine(Repository, "characters", "dnd5e", "fighter.yml")).Should().Contain("- Chain Mail");
+        page.Should().Contain($"it opens `{mail.File}` at the line `{Line(mail)}`");
+
+        var level = rules.Layer("Fighter 3").At!;
+        page.Should().Contain($"`Fighter 3` to the `{Line(level)}` under `levels` in `{level.File}`");
+
+        // The value of the base layer is called as a spell is, which is what the page warns of.
+        rules.Layer("Darkvision").At!.File.Should().StartWith("spells/");
+        File.ReadAllText(Path.Combine(folder, "base.yml")).Should().Contain("\n  Darkvision: 0");
+        page.Should().Contain("`Darkvision: 0` under `sheet` in `base.yml`");
+    }
+
     // The picture of the studio's page has the file and the line of two steps, of a feature and of the layers,
     // and no printout plays a picture: a line added above one of them in its rule file moves it.
     [Test]

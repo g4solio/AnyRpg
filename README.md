@@ -149,7 +149,7 @@ The [wiki home](https://github.com/g4solio/AnyRpg/wiki) leads to every page.
 | [rules/couriers](rules/couriers) | The courier game: a tiny rulebook made up for the wiki tutorials, with nothing of D&D in it. |
 | [characters/dnd5e](characters/dnd5e) | Character files for the D&D rules: Borin, the fighter above, and the three who travel with him, a cleric, a rogue and a wizard. In [monsters](characters/dnd5e/monsters), a file for each monster of the rules. |
 | [schemas](schemas) | A JSON Schema for rule files and one for character files, so an editor [marks a wrong key as it is typed](docs/rule-files.md#mistakes-as-you-type). [.zed/settings.json](.zed/settings.json) gives them to Zed. |
-| [editors/zed](editors/zed) | The Zed extension that starts `anyrpg lsp`, so the mistakes the engine finds are [marked as they are typed](docs/rule-files.md#the-mistakes-the-engine-finds). |
+| [editors/zed](editors/zed) | The Zed extension that starts `anyrpg lsp`, so the mistakes the engine finds are [marked as they are typed](docs/rule-files.md#the-mistakes-the-engine-finds), and the name of a layer goes to where the layer is written. |
 | [tests/AnyRpg.Tests](tests/AnyRpg.Tests) | The tests of the engine, of the console program, of the studio, of both rulebooks as they ship, of the schemas, and of the printouts in the docs. |
 | [docs](docs) | The [rule file reference](docs/rule-files.md), the [C# guide](docs/using-the-engine-from-code.md), [the studio](docs/the-studio.md), and [how the docs are written](docs/writing-the-docs.md). |
 | [wiki](wiki) | The pages of the [wiki](https://github.com/g4solio/AnyRpg/wiki), written here and published from here. |

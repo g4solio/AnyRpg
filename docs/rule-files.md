@@ -1641,6 +1641,9 @@ it opens `equipment/armor.yml` at the line `name: Chain Mail`.
   under `brings`, `requires`, `from`, `with` and the like in a rule file.
 - A level goes to the line of its number: `Fighter 3` to the `3:` under `levels` in `classes/fighter.yml`.
 - A word that is no name of a layer goes nowhere: a keyword, a value, a group, a choice.
+- Nor does a word under `sheet`, `features`, `about` or `checks`, or under `values` in a character file, whatever it is called.
+  Those write values, features, facts and checks, and none of them is a layer. `Darkvision: 0` under `sheet` in `base.yml`
+  is a value: it does not go to the spell Darkvision.
 - While the rules have a mistake, no name goes anywhere: the line a layer was on may be another now. Mend what is marked first.
 
 **In Zed**
@@ -1665,9 +1668,7 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
   Zed keeps what it said with its language server logs.
 - It marks mistakes and goes to layers, and no more: it completes no word, and a value in a formula goes nowhere.
   The help on a keyword stays with the schema.
-- It knows no keyword: a word that is the name of a layer goes to that layer, also where the word names something else.
-  A feature goes to the layer of its name, most often its own. A value or a fact called as a layer is goes to that layer:
-  `Darkvision` under `sheet` in `base.yml` is a value, and goes to the spell Darkvision.
+- Anywhere else, a word that is the name of a layer goes to that layer: a group or a choice called as a layer is would go to it too.
 - It goes to a line, not to a letter of it: the editor lands on the first word of the line.
 - One server reads one rulebook, the one of the settings.
 - A file another program changes is read again at the next thing you type or save in the editor.

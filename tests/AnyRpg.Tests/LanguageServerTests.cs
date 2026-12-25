@@ -202,6 +202,33 @@ public class LanguageServerTests
     public void WordThatIsNoNameOfALayerGoesNowhere(string word) =>
         Definition("party/ada.yml", word).Should().BeNull();
 
+    // A value, a feature, a fact and a check are no layers, also when one is called as a layer is: as the helmet, here.
+    // Under the words that write those, nothing goes anywhere. The name under brings, further down the same file, still goes to its layer.
+    [TestCase("sheet:\n  Helmet: 1")]
+    [TestCase("features:\n  Helmet: It hides the face.")]
+    [TestCase("about:\n  Worn with: Helmet")]
+    [TestCase("checks:\n  Helmet: Grit >= 0")]
+    [TestCase("with:\n  Base:\n    sheet:\n      Helmet: 1")]
+    public void WordUnderWhatWritesNoLayerGoesNowhere(string written)
+    {
+        Write("rules/cloak.yml", $"name: Cloak\n{written}\nbrings: Helmet");
+
+        Definition("rules/cloak.yml", "Helmet").Should().BeNull();
+        Definition("rules/cloak.yml", "brings: Helmet", letter: 9).Should().Be("rules/helmet.yml, line 1");
+    }
+
+    // The same in a character file, for a number it enters and a fact it says. The name under layers still goes.
+    [TestCase("values:\n  Helmet: 2")]
+    [TestCase("about:\n  Wears: Helmet")]
+    public void WordUnderWhatWritesNoLayerInACharacterFileGoesNowhere(string written)
+    {
+        Write("rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3\n  Helmet: 0");
+        Write("party/ada.yml", $"base: Base\n{written}\nlayers: [Helmet]");
+
+        Definition("party/ada.yml", "Helmet").Should().BeNull();
+        Definition("party/ada.yml", "[Helmet", letter: 2).Should().Be("rules/helmet.yml, line 1");
+    }
+
     // The disk has Helmet on line 1, and names it on the fourth line of ada: the server reads the text the editor has of both.
     [Test]
     public void NameAndItsPlaceAreReadFromTheTextTheEditorHasSavedOrNot() =>
