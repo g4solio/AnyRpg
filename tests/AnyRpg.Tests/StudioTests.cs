@@ -439,6 +439,20 @@ public class StudioTests
         Formulas(party[0], "Grit").Should().Equal(("Grit: add 0", ""), (null, ""));
     }
 
+    // Two levels of the scout are written on one line of their file, each with a line of the pace.
+    // A step is told by its layer too: each says the line of its own level.
+    [Test]
+    public void LinesWrittenOnOneLineOfAFileAreEachOfTheirOwnStep()
+    {
+        Write("rules/scout.yml", "name: Scout\nlevels: {1: {sheet: {Pace: {add: 1}}}, 2: {sheet: {Pace: {add: 2}}}}");
+        Write("party/ada.yml", "base: Base\nlayers: [Scout 1, Scout 2]");
+
+        var party = Party.Load(In("rules"), [In("party")]);
+
+        party.Mistakes.Should().BeEmpty();
+        party.Members[0].Formulas("Pace").Select(step => step.Line).Should().Equal("Pace: add 3", "Pace: add 1", "Pace: add 2");
+    }
+
     [Test]
     public void WindowSaysUnderAStepTheLineThatGaveItAndWhatItDidNotRead() => OnScreen(async window =>
     {
@@ -1322,7 +1336,7 @@ public class StudioTests
     }
 
     // Two tools tried together are both picked on the one copy: the guide asks for two, so with them the choice would be made.
-    // A layer tried is added to the copy as one more line of the layers of the file would add it: a level, an item.
+    // A layer tried is added to the copy after all its file gives it: a level, an item.
     [Test]
     public void ThingsTriedTogetherAreWorkedOutOnOneCopy()
     {
@@ -1347,6 +1361,33 @@ public class StudioTests
         // Ada and her file are as they were.
         ada.Character!.Sheet["Pace"].Should().Be(3);
         ada.IfPicked(tools, boots).Lines.Should().Contain("  Pace  4, was 3");
+    }
+
+    // Ada has one ward, and her file answers its rune once, as a file does for a layer the character has once.
+    // A second ward that is tried is a copy with a rune of its own still to choose: it does not take the answer of the first.
+    [Test]
+    public void CopyOfALayerThatIsTriedHasItsChoicesStillToMake()
+    {
+        Write("rules/ward.yml", """
+            name: Ward
+            stacks: true
+            choose:
+              Rune:
+                pick: 1
+                from: [Fire, Frost]
+            ---
+            name: Fire
+            sheet:
+              Grit: { add: 1 }
+            ---
+            name: Frost
+            """);
+        Write("party/ada.yml", "base: Base\nlayers: [Ward]\npicks:\n  Ward:\n    Rune: Fire");
+        var party = Party.Load(In("rules"), [In("party")]);
+        party.Mistakes.Should().BeEmpty();
+        var ada = party.Members[0];
+
+        ada.IfTried([], [ada.Book!.Layer("Ward")]).Should().BeEquivalentTo((new[] { "Still to choose", "  Rune, for Ward (2)  new" }, (string?)null));
     }
 
     [Test]

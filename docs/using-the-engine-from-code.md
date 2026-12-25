@@ -267,7 +267,8 @@ Fighter 1: Defense Fighting Style: Add 1
   It prints as a mistake starts, `equipment/armor.yml, line 265`. It is null for a number typed in with `Set`,
   and for a rule made in C# that says no place.
 - A step keeps no formula. The line that gave it is among the `Rules` of the layers of `character.Stack()`:
-  the `FormulaRule` with the `Value` and the `At` of the step. It prints as a mistake words a line, `AC: add 1 if WearingArmor == 1`,
+  of the layer with the `Source` of the step, the `FormulaRule` with its `Value` and its `At`. The layer is asked too,
+  since a file can write two layers on one line. The line prints as a mistake words a line, `AC: add 1 if WearingArmor == 1`,
   and its `Names` are the values the line names, in its formula, after `up_to` and after `if`, whichever branch names them.
   A formula reads only the branch it takes, so the names that are not in the `Reads` of the step are of a branch it did not take.
 - A feature, a check and a choice say where they are written the same way, with an `At` of their own: the line of their name.

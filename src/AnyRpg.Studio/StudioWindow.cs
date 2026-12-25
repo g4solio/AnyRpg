@@ -285,6 +285,8 @@ internal class StudioWindow : Window
         _members = [];
         _party.ItemsSource = _members;
 
+        // Followed before they are read, as when the window starts: a save made while they are read is read too.
+        Follow();
         await Read();
     }
 

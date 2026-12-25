@@ -202,10 +202,14 @@ internal record Member(
     /// What the sheet would say differently with all of these together, as <c>anyrpg diff</c> prints it:
     /// one more pick each for choices still to make, and layers added, like one more level or an item.
     /// They go to one copy of the character, read from the text this one was read from: neither this character nor its file
-    /// is touched. A layer is added after those of the file, as one more line of its <c>layers</c> would add it.
+    /// is touched. A layer is added after all the file gives the character, its layers and its picks. A choice the layer asks
+    /// is still to make, also for one more copy of a layer the character has: the copy does not take the answer the file gives the first.
     /// A pick joins the picks its choice has, as a character file would keep it, so a choice that asks for more
     /// is still to make. One the copy refuses says why and there are no lines, and so does one that leaves no sheet to work out.
     /// ponytail: the choices are those of this character. An option of a choice that a layer tried would ask is not tried with it.
+    /// ponytail: a pick finds its choice on the copy as a character file does, by the layer that asks, its name and the number
+    /// of its copy. A layer tried that puts one more copy of the asking layer before the one clicked takes its number, and its pick.
+    /// Pick before the layers are added if a rulebook ever brings a copy that way.
     /// </summary>
     public (IReadOnlyList<string> Lines, string? Refused) IfTried(IReadOnlyList<(Choice Choice, Layer Option)> picks, IReadOnlyList<Layer> layers)
     {
@@ -278,12 +282,13 @@ internal record Member(
     /// </summary>
     public IReadOnlyList<(string? Line, IReadOnlyList<string> NotRead)> Formulas(string value)
     {
-        // A line is told by where it is written: one place is of one line of one value.
-        var lines = Character!.Stack().SelectMany(layer => layer.Rules).OfType<Rules.FormulaRule>()
-            .Where(line => line.Value == value && line.At != null)
-            .ToLookup(line => line.At!);
+        // A line is told by its layer and by where it is written: a file can write two layers on one line, as levels between braces.
+        var lines = Character!.Stack()
+            .SelectMany(layer => layer.Rules.OfType<Rules.FormulaRule>(), (layer, line) => (layer.Source, Line: line))
+            .Where(written => written.Line.Value == value && written.Line.At != null)
+            .ToLookup(written => (written.Source, written.Line.At!), written => written.Line);
 
-        return [.. Character.Sheet.Explain(value).Select(step => step.At != null && lines[step.At].FirstOrDefault() is { } line
+        return [.. Character.Sheet.Explain(value).Select(step => step.At != null && lines[(step.Source, step.At)].FirstOrDefault() is { } line
             ? ($"{line}", (IReadOnlyList<string>)[.. line.Names.Except(step.Reads)])
             : ((string?)null, []))];
     }

@@ -394,7 +394,8 @@ About
 ```
 
 - **Any layer of the rulebook** can be tried: a level, an item, a feat, a race. With a `Shield`, his `AC` would be 19.
-- **Added last.** The layer joins the copy after the layers of his file, as one more line under [`layers`](rule-files.md#character-files) would add it.
+- **Added last.** The layer joins the copy after all his file gives him, its layers and its picks.
+  A choice the layer asks is still to make. So is that of one more copy of a layer he has: the copy does not take the answer his file gives the first.
 - **A level out of turn** is tried as it is written. With `Fighter 6` and no `Fighter 5`, the box says the check that would fail:
   `Requires Fighter 5 (Fighter 6)  new`.
 - **A click on the layer**, under `Tried on this sheet`, takes it away.
