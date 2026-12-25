@@ -6,7 +6,8 @@ using AnyRpg.Cli;
 namespace AnyRpg.Tests;
 
 /// <summary>
-/// The language server, talked with as an editor does: what it is told of the files, and what it marks in them.
+/// The language server, talked with as an editor does: what it is told of the files, what it marks in them,
+/// and where it goes from the name of a layer.
 /// No program is started: the server reads what the editor says from memory, and its answers are read back from there.
 /// </summary>
 public class LanguageServerTests
@@ -14,6 +15,25 @@ public class LanguageServerTests
     private const string Helmet = "name: Helmet\nsheet:\n  Armor: { add: 1 }";
     private const string Typo = "name: Helmet\nsheet:\n  Armor: { ad: 1 }";
     private const string UnknownKey = "unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.";
+
+    // A rule file that names four other layers, each in its own way. The squire is on line 11, the oath on 13, the steed on 15.
+    private const string Knight = """
+        name: Knight
+        brings: Helmet
+        requires: Squire
+        choose:
+          Oath: { pick: 1, from: [Iron Oath] }
+        with:
+          Steed:
+            sheet:
+              Pace: { add: 1 }
+        ---
+        name: Squire
+        ---
+        name: Iron Oath
+        ---
+        name: Steed
+        """;
 
     private DirectoryInfo _folder = null!;
 
@@ -139,6 +159,72 @@ public class LanguageServerTests
             .Select(message => (string?)message["params"]!["uri"]).Should().Equal(address);
     }
 
+    // The cursor is on Helmet, under layers, and the editor asks where that is defined.
+    [Test]
+    public void NameOfALayerInACharacterFileGoesToWhereTheLayerIsWritten() =>
+        Definition("party/ada.yml", "Helmet").Should().Be("rules/helmet.yml, line 1");
+
+    // Under brings, requires, from and with. The server knows no keyword: a name goes to its layer wherever a file writes it.
+    [TestCase("Helmet", "rules/helmet.yml, line 1")]
+    [TestCase("Squire", "rules/knight.yml, line 11")]
+    [TestCase("Iron Oath", "rules/knight.yml, line 13")]
+    [TestCase("Steed", "rules/knight.yml, line 15")]
+    public void NameOfALayerInARuleFileGoesToWhereTheLayerIsWritten(string name, string place)
+    {
+        Write("rules/knight.yml", Knight);
+
+        Definition("rules/knight.yml", name).Should().Be(place);
+    }
+
+    // A level is a layer named after its number, and is written where the number is: "  2:", on its two letters.
+    [Test]
+    public void NameOfALevelGoesToTheWordsOfTheLineOfItsNumber()
+    {
+        Write("rules/rider.yml", "name: Rider\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n  2:\n    sheet:\n      Pace: { add: 1 }");
+        Write("party/bo.yml", "base: Base\nlayers: [Rider 1, Rider 2]");
+
+        Definition("party/bo.yml", "Rider 2").Should().Be("rules/rider.yml, line 6");
+        Answer("party/bo.yml", "Rider 2")!["range"]!.ToJsonString().Should().Be("""{"start":{"line":5,"character":2},"end":{"line":5,"character":4}}""");
+    }
+
+    // An editor has the cursor between two letters: before the first letter of the name and after its last, it is on the name.
+    // One letter further out, before the bracket that opens the list and after the one that closes it, it is not.
+    [TestCase(0, "rules/helmet.yml, line 1")]
+    [TestCase(6, "rules/helmet.yml, line 1")]
+    [TestCase(-1, null)]
+    [TestCase(7, null)]
+    public void CursorAtEitherEndOfANameIsOnTheName(int letter, string? place) =>
+        Definition("party/ada.yml", "Helmet", letter).Should().Be(place);
+
+    // A keyword and a value.
+    [TestCase("values")]
+    [TestCase("Grit")]
+    public void WordThatIsNoNameOfALayerGoesNowhere(string word) =>
+        Definition("party/ada.yml", word).Should().BeNull();
+
+    // The disk has Helmet on line 1, and names it on the fourth line of ada: the server reads the text the editor has of both.
+    [Test]
+    public void NameAndItsPlaceAreReadFromTheTextTheEditorHasSavedOrNot() =>
+        Definition("party/ada.yml", "Helmet", typed: "base: Base\nlayers: [Helmet]", first: [Open("rules/helmet.yml", $"# Dented.\n{Helmet}")])
+            .Should().Be("rules/helmet.yml, line 2");
+
+    // The rules were read with no mistake, and then one is typed: the line a layer was on before may be another now.
+    [Test]
+    public void WhileTheRulesHaveAMistakeNoNameGoesAnywhere() =>
+        Definition("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", Typo)]).Should().BeNull();
+
+    // A quote, a bracket and a tag the YAML reader stops at, each before the name. The server answers, and goes on.
+    [TestCase("base: 'Base\nlayers: [Helmet]")]
+    [TestCase("base: [Base\nlayers: [Helmet]")]
+    [TestCase("base: !<> Base\nlayers: [Helmet]")]
+    public void NameAfterTextThatCannotBeReadGoesNowhere(string typed) =>
+        Definition("party/ada.yml", "Helmet", typed: typed).Should().BeNull();
+
+    // The bracket is still open, as while a list is typed: the YAML reader stops after the name, which it has read.
+    [Test]
+    public void NameBeforeTextThatCannotBeReadGoesToItsLayer() =>
+        Definition("party/ada.yml", "Helmet", typed: "base: Base\nlayers: [Helmet").Should().Be("rules/helmet.yml, line 1");
+
     [Test]
     public void EditorIsToldWhatTheServerFollows()
     {
@@ -146,6 +232,11 @@ public class LanguageServerTests
 
         answer["result"]!["capabilities"]!["textDocumentSync"]!.ToJsonString().Should().Be("""{"openClose":true,"change":1,"save":true}""");
     }
+
+    // An editor asks where a name is defined only of a server that says it answers.
+    [Test]
+    public void EditorIsToldTheServerSaysWhereANameIsDefined() =>
+        Talk(Zero).First()["result"]!["capabilities"]!["definitionProvider"]!.GetValue<bool>().Should().BeTrue();
 
     [Test]
     public void RequestTheServerDoesNotKnowIsRefusedAndNotLeftWaiting() =>
@@ -195,7 +286,7 @@ public class LanguageServerTests
                 continue;
             }
 
-            var file = Path.GetRelativePath(_folder.FullName, new Uri((string)message["params"]!["uri"]!).LocalPath).Replace('\\', '/');
+            var file = FileAt((string)message["params"]!["uri"]!);
             var marks = message["params"]!["diagnostics"]!.AsArray()
                 .Select(mark => $"{file}, line {mark!["range"]!["start"]!["line"]!.GetValue<long>() + 1}: {mark["message"]}").ToList();
 
@@ -205,6 +296,40 @@ public class LanguageServerTests
         // The last answer ends the last step, and opens none.
         return steps[..^1];
     }
+
+    // Where the server goes from a word of a file, as a mistake names a place: "rules/helmet.yml, line 1". Nothing when it goes nowhere.
+    private string? Definition(string file, string word, int letter = 1, string? typed = null, JsonObject[]? first = null) =>
+        Answer(file, word, letter, typed, first) is { } place
+            ? $"{FileAt((string)place["uri"]!)}, line {place["range"]!["start"]!["line"]!.GetValue<long>() + 1}"
+            : null;
+
+    // What the server answers when the editor asks where the word under the cursor is defined. It asks as an editor does:
+    // the file is open, with the text of the disk unless another is typed, and the cursor is so many letters into the word,
+    // its line and its letter counted from 0. What the editor said first goes before.
+    private JsonNode? Answer(string file, string word, int letter = 1, string? typed = null, JsonObject[]? first = null)
+    {
+        var text = typed ?? File.ReadAllText(In(file));
+        var before = text[..(text.IndexOf(word, StringComparison.Ordinal) + letter)];
+        var ask = new JsonObject
+        {
+            ["id"] = "go",
+            ["method"] = "textDocument/definition",
+            ["params"] = new JsonObject
+            {
+                ["textDocument"] = new JsonObject { ["uri"] = Address(file) },
+                ["position"] = new JsonObject { ["line"] = before.Count(end => end == '\n'), ["character"] = before.Length - before.LastIndexOf('\n') - 1 },
+            },
+        };
+
+        var answer = Talk(Zero, [.. first ?? [], Open(file, text), ask]).Single(message => message["id"]?.ToString() == "go");
+        answer["error"].Should().BeNull("the server knows the question");
+
+        return answer["result"];
+    }
+
+    // The file of an address, by its path from the folder the editor has open.
+    private string FileAt(string address) =>
+        Path.GetRelativePath(_folder.FullName, new Uri(address).LocalPath).Replace('\\', '/');
 
     // Everything the server says back, in order. The editor opens the folder, then says each group of things,
     // and after each it asks something the server does not know: that is answered once the check asked for before it is done,

@@ -1633,6 +1633,16 @@ Misspell a value in the Hill Dwarf, `HP: { add: Levle }`, and half a second late
 - What is checked is the text the editor has, saved or not. A file that is not open is read from the disk.
 - The folders are read from the folder the editor has open.
 
+`anyrpg lsp` also goes from the name of a layer to where the layer is written. Put the cursor on `Chain Mail` in
+[characters/dnd5e/fighter.yml](../characters/dnd5e/fighter.yml) and ask the editor for the definition, F12 in Zed:
+it opens `equipment/armor.yml` at the line `name: Chain Mail`.
+
+- A name goes to its layer wherever a file writes it: under `layers` and `picks` in a character file,
+  under `brings`, `requires`, `from`, `with` and the like in a rule file.
+- A level goes to the line of its number: `Fighter 3` to the `3:` under `levels` in `classes/fighter.yml`.
+- A word that is no name of a layer goes nowhere: a keyword, a value, a group, a choice.
+- While the rules have a mistake, no name goes anywhere: the line a layer was on may be another now. Mend what is marked first.
+
 **In Zed**
 
 Zed starts a language server it does not know through an extension. The one for `anyrpg lsp` is in [editors/zed](../editors/zed):
@@ -1653,7 +1663,12 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
   `linker link.exe not found` is the linker of step 1.
 - Zed starts the program in the folder it has open, and the settings name `anyrpg.dll` from there. If the server does not start,
   Zed keeps what it said with its language server logs.
-- It marks mistakes, and no more: it completes no word and goes to no name. The help on a keyword stays with the schema.
+- It marks mistakes and goes to layers, and no more: it completes no word, and a value in a formula goes nowhere.
+  The help on a keyword stays with the schema.
+- It knows no keyword: a word that is the name of a layer goes to that layer, also where the word names something else.
+  A feature goes to the layer of its name, most often its own. A value or a fact called as a layer is goes to that layer:
+  `Darkvision` under `sheet` in `base.yml` is a value, and goes to the spell Darkvision.
+- It goes to a line, not to a letter of it: the editor lands on the first word of the line.
 - One server reads one rulebook, the one of the settings.
 - A file another program changes is read again at the next thing you type or save in the editor.
 - A file not saved once yet is not checked: the files are those of the disk, each with the text the editor has of it.

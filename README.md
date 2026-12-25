@@ -131,7 +131,7 @@ makes this same change, and goes on to a new subrace, a magic item and the house
   writes a tiny game from nothing, and [Writing a class](https://github.com/g4solio/AnyRpg/wiki/Writing-a-class) gives it levels.
   The [rule file reference](docs/rule-files.md) says exactly what every keyword, like `sheet` or `add`, does.
   While you write, [the studio](docs/the-studio.md) is a window with the sheets of your characters. It follows each save, and marks what the save changed, down to the step of a value. Each step of a value says the file and the line it is written at, and so does each layer of a character, and each feature, choice and check. A click on it, or on a mistake with a place to go to, opens the file there in your editor, [when the studio finds one](docs/the-studio.md#opening-a-place-in-your-editor).
-  In Zed, [`anyrpg lsp`](docs/rule-files.md#the-mistakes-the-engine-finds) marks what `anyrpg check` finds as you type it.
+  In Zed, [`anyrpg lsp`](docs/rule-files.md#the-mistakes-the-engine-finds) marks what `anyrpg check` finds as you type it, and goes from the name of a layer to where the layer is written.
 - **You write C#**: [Using the engine from code](docs/using-the-engine-from-code.md)
   loads a rulebook, keeps a character, reads its sheet and handles mistakes.
 
