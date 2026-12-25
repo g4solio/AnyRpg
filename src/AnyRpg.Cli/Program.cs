@@ -467,7 +467,8 @@ public static class Program
             things.Add((Under($"{feature.Name} ({feature.Source})", about.Concat(LinesOf(feature.Description))), feature.At));
         }
 
-        // ponytail: the facts of a layer say no place: a layer keeps none. Give it one when a click should go to a rope.
+        // ponytail: the facts of a layer say no place: the sheet keeps the name of their layer, and not the layer, which says its own.
+        // Find the layer by that name when a click on its facts should go to a rope. The studio lists it with the layers.
         foreach (var (layer, about) in facts)
             things.Add((Under(layer, Table(about)), null));
 

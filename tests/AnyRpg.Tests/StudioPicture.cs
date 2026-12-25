@@ -2,6 +2,7 @@ using AnyRpg.Studio;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
@@ -10,7 +11,7 @@ namespace AnyRpg.Tests;
 
 /// <summary>
 /// Draws the window of the studio with no screen, on the rules and the characters of the repository,
-/// as it opens and after a save, and says where the pictures are. Run it by name:
+/// as it opens, with a layer unfolded and after a save, and says where the pictures are. Run it by name:
 /// <code>
 /// dotnet test --filter Name=PicturesOfTheWindow
 /// </code>
@@ -51,6 +52,14 @@ public class StudioPicture
 
             Draw(window, ThemeVariant.Light, "studio-features-light.png");
             Draw(window, ThemeVariant.Dark, "studio-features-dark.png");
+
+            // The second character, with what came with its race unfolded in the list of its layers.
+            window.GetLogicalDescendants().OfType<ListBox>().First(list => list.Name == "Party").SelectedIndex = 1;
+            window.GetLogicalDescendants().OfType<Button>().First(row => row.Content is string says && says.StartsWith("+ Dwarf"))
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            Draw(window, ThemeVariant.Light, "studio-layers-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-layers-dark.png");
 
             window.Close();
 

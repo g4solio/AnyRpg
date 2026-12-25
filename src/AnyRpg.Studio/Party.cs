@@ -103,6 +103,22 @@ internal record Change(IReadOnlyList<string> Lines, IReadOnlyDictionary<string, 
 }
 
 /// <summary>
+/// A layer of a character, as the window lists it: how far in it is, its name, the name the steps of a value give it,
+/// where a rule file writes it, and how many layers came with it. A layer that came with another, brought or picked,
+/// is one step further in than that one, and so is a part that waited for it. What came with those counts too.
+/// </summary>
+internal record Laid(int Depth, string Name, string Source, Place? At, int With)
+{
+    /// <summary>
+    /// What the list says of the layer: its name, two letters further in for each step, as the console puts
+    /// what belongs to a line under it. Before it, a <c>+</c> when it folds what came with it, with how many they are,
+    /// and a <c>-</c> when it shows them.
+    /// </summary>
+    public string Row(bool unfolded) =>
+        new string(' ', 2 * Depth) + (With == 0 ? $"  {Name}" : unfolded ? $"- {Name}" : $"+ {Name}  {With} with it");
+}
+
+/// <summary>
 /// One character file, under the name the check gives it: its sheet as the console prints it, title by title,
 /// or the first mistake of the file. The lines under <see cref="Program.Values"/> are of one value each,
 /// in the order of the sheet. Two files can go by one name, so it is the file that tells a character from another.
@@ -124,6 +140,9 @@ internal record Member(
     /// <summary>Under each title of the sheet, its things: how many of the lines each takes, and where a rule file writes it.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<(int Lines, Place? At)>> Written { get; init; } =
         new Dictionary<string, IReadOnlyList<(int, Place?)>>();
+
+    /// <summary>The layers the character has, in the order its sheet is worked out from.</summary>
+    public IReadOnlyList<Laid> Layers { get; init; } = [];
 
     /// <summary>The steps of each value of the sheet. A file with a mistake keeps those it had, as it keeps what its sheet said.</summary>
     public StepsOfValues Explained { get; init; } = new Dictionary<string, IReadOnlyList<(string, string)>>();
@@ -148,10 +167,45 @@ internal record Member(
             null)
         {
             Written = sheet.ToDictionary(part => part.Title, part => part.Things),
+            Layers = BuiltFrom(character),
             Explained = character.Sheet.Values.ToDictionary(
                 value => value,
                 value => (IReadOnlyList<(string, string)>)[.. character.Sheet.Explain(value).Select(Program.Cells).Select(cells => (cells[0], cells[1]))]),
         };
+
+    // The stack goes layer by layer: a layer, what came with it, then the parts that waited for it, each with its own in turn.
+    // So a layer is one step further in than the one it came with, and a part than the layer it waited for,
+    // and both come after that one: how far in it is has been said by then.
+    private static IReadOnlyList<Laid> BuiltFrom(Character character)
+    {
+        var stack = character.Stack();
+
+        // A layer keeps its parts by the name of the layer each one waits for. A part says no layer it came with.
+        var awaited = new Dictionary<string, string>();
+        foreach (var (name, part) in stack.SelectMany(layer => layer.Parts))
+            awaited.TryAdd(part.Name, name);
+
+        // What came with a layer names it as the steps do. A part joins after the first copy of the layer it waits for.
+        var bySource = new Dictionary<string, int>();
+        var firstByName = new Dictionary<string, int>();
+
+        var layers = stack.Select(layer =>
+        {
+            var depth = layer.CameWith != null ? bySource.GetValueOrDefault(layer.CameWith, -1) + 1
+                : awaited.TryGetValue(layer.Name, out var waitedFor) ? firstByName.GetValueOrDefault(waitedFor, -1) + 1
+                : 0;
+
+            bySource[layer.Source] = depth;
+            firstByName.TryAdd(layer.Name, depth);
+
+            return new Laid(depth, layer.Name, layer.Source, layer.At, 0);
+        }).ToList();
+
+        // What came with a layer is all that follows it further in, up to the next layer that is not.
+        // ponytail: each layer counts those after it. A character has tens of layers, not thousands.
+        return [.. layers.Select((layer, index) =>
+            layer with { With = layers.Skip(index + 1).TakeWhile(next => next.Depth > layer.Depth).Count() })];
+    }
 
     // What a screen reader says of the row of the character.
     public override string ToString() => Changed == null ? Name : $"{Name}, changed";

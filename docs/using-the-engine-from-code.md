@@ -142,6 +142,7 @@ monk.Remove(rules.Layer("Leather Armor"));
 | `Add(layer)` | Gives the character a layer: a race, a class level, an item. |
 | `Remove(layer)` | Takes off the last layer of that name that `Add` gave, with the answers to its choices. |
 | `BaseLayer`, `About`, `Entered`, `Layers` | What the members above keep: the base layer, the texts of `Describe`, the numbers of `Set`, the layers of `Add`. |
+| `Stack()` | Every layer the character has, in the order [the sheet is worked out from](rule-files.md#the-sheet-is-worked-out-from-the-layers): the base layer, the numbers typed in, then each layer of `Layers`. After a layer comes what came with it, brought or picked, and then the parts that waited for it. |
 
 `Set`:
 
@@ -265,6 +266,10 @@ Fighter 1: Defense Fighting Style: Add 1
   and for a rule made in C# that says no place.
 - A feature, a check and a choice say where they are written the same way, with an `At` of their own: the line of their name.
   A layer the character lacks, listed with the checks that fail, says none.
+- A layer says where it is written too: each layer of `character.Stack()` has an `At`, the line of its name.
+  A level is where its number is written, and a part where the layer it waits for is named. A level the file skips says the line of the name of them all.
+  `At` is null for the numbers typed in, the layer named `Player`, and for a layer made in C# that says no place.
+  A layer that came with another says which with `CameWith`, and its `Source` names both: `Dwarf: Hill Dwarf`.
   The `Source` of a feature or of a check is the layer alone, as `sheet.About` names it.
   A number typed in has the `Source` `Player`, which is `Character.Player`.
 - `anyrpg` prints a failed check as `Name (Source)`: `Strength is at most its maximum (Base)`, or `Requires Squire (Knight)`.
@@ -463,6 +468,7 @@ The statements come first and the record last: C# wants them in that order.
   `Once` lists it once however many copies of its layer the character has, as [`once`](rule-files.md#a-feature-listed-once) does.
 - A `Layer` holds what the keywords of a rule file say: `Requires`, `RequiresOneOf`, `Brings`, `AddsTo`, `Groups`, `Stacks`, `Choices`,
   `Features`, `Checks`, `About`, and `Parts` for its [parts](https://github.com/g4solio/AnyRpg/wiki/Glossary). `Brings` holds layers, not names.
+  It can say where it is written with `At`, as a rule can.
 - A layer made in C# is not in the rulebook, so a character file that names it does not load: `'Porter' is no layer.`
   Take it off before `CharacterFile.Write`, and add it again after `Load`.
 - `SheetEngine.Settle(layers)` works out a sheet from a list of layers, without a character, and throws what `Sheet` throws.

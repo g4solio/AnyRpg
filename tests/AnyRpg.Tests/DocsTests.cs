@@ -16,8 +16,8 @@ namespace AnyRpg.Tests;
 [Parallelizable(ParallelScope.Children)]
 public class DocsTests
 {
-    // The picture of the studio's page has the file and the line of two steps and of a feature, and no printout plays a picture:
-    // a line added above one of them in its rule file moves it.
+    // The picture of the studio's page has the file and the line of two steps, of a feature and of the layers,
+    // and no printout plays a picture: a line added above one of them in its rule file moves it.
     [Test]
     public void PlacesOnThePageOfTheStudioAreWhereTheRulesAreWrittenToday()
     {
@@ -29,6 +29,29 @@ public class DocsTests
             page.Should().Contain($"{step.At}");
 
         page.Should().Contain($"{cleric.Sheet.Features.Single(feature => feature.Name == "Long Rest").At}");
+
+        // The list of the layers on the page is the cleric's as the window opens with it, and under her race what a click unfolds.
+        var layers = Studio.Party.Load(Path.Combine(Repository, "rules", "dnd5e"), [Path.Combine(Repository, "characters", "dnd5e", "cleric.yml")])
+            .Members.Single().Layers;
+        page.Should().Contain($"has {layers.Count} layers, and her list opens with {layers.Count(layer => layer.Depth == 0)} rows");
+
+        foreach (var layer in layers.Where(layer => layer.Depth == 0 || (layer.Depth == 1 && layer.Source.StartsWith("Dwarf: "))))
+        {
+            page.Should().Contain(layer.Row(unfolded: false));
+
+            if (layer.At != null)
+                page.Should().Contain($"{layer.At}");
+        }
+
+        // What a click on her first level unfolds: one step further in, the parts that waited for it too.
+        var first = layers.SkipWhile(layer => layer.Name != "Cleric 1").Skip(1).TakeWhile(layer => layer.Depth > 0)
+            .Where(layer => layer.Depth == 1).ToList();
+        page.Should().Contain(
+            $"`Cleric 1` shows {first.Count} rows, and one of them, `Spell Slots`, still folds its {first.Single(layer => layer.Name == "Spell Slots").With} levels");
+
+        var second = layers.Single(layer => layer.Name == "Cleric 2");
+        layers.Should().Contain(layer => layer.Name == "Life Domain with Cleric 2" && layer.Depth == 1);
+        page.Should().Contain($"`Life Domain with Cleric 2` is one of the {second.With} of `Cleric 2`");
     }
 
     [TestCaseSource(nameof(Printouts))]
