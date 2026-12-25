@@ -16,8 +16,8 @@ namespace AnyRpg.Tests;
 [Parallelizable(ParallelScope.Children)]
 public class DocsTests
 {
-    // The picture of the studio's page has the file and the line of two steps and of a feature, and no printout plays a picture:
-    // a line added above one of them in its rule file moves it.
+    // The picture of the studio's page has the file and the line of two steps, of a feature and of the layers,
+    // and no printout plays a picture: a line added above one of them in its rule file moves it.
     [Test]
     public void PlacesOnThePageOfTheStudioAreWhereTheRulesAreWrittenToday()
     {
@@ -29,6 +29,23 @@ public class DocsTests
             page.Should().Contain($"{step.At}");
 
         page.Should().Contain($"{cleric.Sheet.Features.Single(feature => feature.Name == "Long Rest").At}");
+
+        // The list of the layers on the page is the cleric's as the window opens with it, and under her race what a click unfolds.
+        var layers = Studio.Party.Load(Path.Combine(Repository, "rules", "dnd5e"), [Path.Combine(Repository, "characters", "dnd5e", "cleric.yml")])
+            .Members.Single().Layers;
+        page.Should().Contain($"has {layers.Count} layers, and her list opens with {layers.Count(layer => layer.Depth == 0)} rows");
+
+        foreach (var layer in layers.Where(layer => layer.Depth == 0 || (layer.Depth == 1 && layer.Source.StartsWith("Dwarf: "))))
+        {
+            page.Should().Contain(layer.Row(unfolded: false));
+
+            if (layer.At != null)
+                page.Should().Contain($"{layer.At}");
+        }
+
+        var first = layers.Where(layer => layer.Depth == 1 && layer.Source.StartsWith("Cleric 1: ")).ToList();
+        page.Should().Contain(
+            $"`Cleric 1` shows {first.Count} rows, and one of them, `Spell Slots`, still folds its {first.Single(layer => layer.Name == "Spell Slots").With} levels");
     }
 
     [TestCaseSource(nameof(Printouts))]

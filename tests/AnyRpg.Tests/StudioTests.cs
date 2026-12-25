@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Place = AnyRpg.Core.Place;
 
 namespace AnyRpg.Tests;
 
@@ -54,6 +55,37 @@ public class StudioTests
             ("Checks that fail", []),
         });
         party.Members[0].Steps("Armor").Should().BeEquivalentTo(("Armor 13", new[] { "Base    add 12  reads Grit", "Helmet  add 1" }));
+    }
+
+    // The layers of a character, in the order its sheet is worked out from. What the player enters is written in no rule file.
+    [Test]
+    public void PartyHasTheLayersOfEachCharacterWithWhereEachIsWritten()
+    {
+        var party = Party.Load(In("rules"), [In("party")]);
+
+        party.Members[0].Layers.Should().Equal(
+            new Laid(0, "Base", "Base", new("base.yml", 1), 0),
+            new Laid(0, "Player", "Player", null, 0),
+            new Laid(0, "Helmet", "Helmet", new("helmet.yml", 1), 0));
+        party.Members[1].Layers.Select(layer => layer.Name).Should().Equal("Base", "Player");
+    }
+
+    // A layer that came with another is one step further in than that one, however it came: brought, or picked for a choice.
+    // A layer says how many came with it, and those that came with them count too.
+    [Test]
+    public void LayerThatCameWithAnotherIsFurtherInThanThatOne()
+    {
+        Write("rules/guide.yml", "name: Guide\nbrings: [Map]\nchoose:\n  Role:\n    pick: 1\n    from: [Scout]\n---\nname: Scout\nbrings: [Map, Spyglass]\n---\nname: Map\n---\nname: Spyglass");
+        Write("party/ada.yml", "base: Base\nlayers: [Guide, Helmet]\npicks:\n  Guide:\n    Role: Scout");
+
+        Party.Load(In("rules"), [In("party")]).Members[0].Layers.Should().Equal(
+            new Laid(0, "Base", "Base", new("base.yml", 1), 0),
+            new Laid(0, "Player", "Player", null, 0),
+            new Laid(0, "Guide", "Guide", new("guide.yml", 1), 3),
+            new Laid(1, "Map", "Guide: Map", new("guide.yml", 11), 0),
+            new Laid(1, "Scout", "Guide: Scout", new("guide.yml", 8), 1),
+            new Laid(2, "Spyglass", "Guide: Scout: Spyglass", new("guide.yml", 13), 0),
+            new Laid(0, "Helmet", "Helmet", new("helmet.yml", 1), 0));
     }
 
     [Test]
@@ -119,6 +151,8 @@ public class StudioTests
             "About", "Name  Ada", "Values", "Features", "Hard Head (Helmet)\n  Keeps the rain off.", "helmet.yml, line 5");
         Rows(window).Should().Equal("Grit   2", "Armor  13", "Pace   3");
         Lines(window, "Why").Should().Equal("Pick a value of the sheet to see its steps.");
+        // Under the characters, the layers of the one picked, each with the file and the line it is written at.
+        Lines(window, "Layers").Should().Equal("Layers", "  Base", "base.yml, line 1", "  Player", "  Helmet", "helmet.yml, line 1");
 
         Get<ListBox>(window, "Values").SelectedIndex = 1;
 
@@ -225,6 +259,8 @@ public class StudioTests
 
         Lines(window, "Sheet").Should().Equal("ada.yml, line 2: 'Helmt' is no layer.");
         Lines(window, "Why").Should().BeEmpty();
+        // No sheet was worked out, so there are no layers to say.
+        Lines(window, "Layers").Should().BeEmpty();
 
         Get<ListBox>(window, "Party").SelectedIndex = 1;
 
@@ -579,6 +615,72 @@ public class StudioTests
         opened.Should().Equal((Path.GetFullPath(In("rules/helmet.yml")), 3));
     }
 
+    // The guide of the test asks for a role, and the scout picked for it brings a spyglass.
+    private void WriteGuide()
+    {
+        Write("rules/guide.yml", "name: Guide\nchoose:\n  Role:\n    pick: 1\n    from: [Scout]\n---\nname: Scout\nbrings: [Spyglass]\n---\nname: Spyglass");
+        Write("party/ada.yml", "base: Base\nlayers: [Guide]\npicks:\n  Guide:\n    Role: Scout");
+        Write("party/bo.yml", "base: Base\nlayers: [Guide]\npicks:\n  Guide:\n    Role: Scout");
+    }
+
+    // What came with a layer is folded under it, and the layer says how many there are. A click on the layer unfolds them.
+    [Test]
+    public void ClickOnALayerUnfoldsWhatCameWithItAndTheNextFoldsItAgain() => OnScreen(async window =>
+    {
+        WriteGuide();
+        await window.Read();
+
+        Layers(window).Should().Equal("Layers", "  Base", "base.yml, line 1", "  Player", "+ Guide  2 with it", "guide.yml, line 1");
+
+        Folds(window).Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        // The scout is further in, and still folds what came with it.
+        Layers(window).Should().Equal(
+            "Layers", "  Base", "base.yml, line 1", "  Player", "- Guide", "guide.yml, line 1", "  + Scout  1 with it", "guide.yml, line 7");
+
+        Folds(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        Layers(window).Should().EndWith(["  - Scout", "guide.yml, line 7", "      Spyglass", "guide.yml, line 10"]);
+
+        // What is unfolded stays so on the next character, and after a save.
+        Get<ListBox>(window, "Party").SelectedIndex = 1;
+
+        Layers(window).Should().EndWith(["  - Scout", "guide.yml, line 7", "      Spyglass", "guide.yml, line 10"]);
+
+        Write("rules/guide.yml", File.ReadAllText(In("rules/guide.yml")).Replace("name: Guide", "# The guide.\nname: Guide"));
+        await Until(() => Layers(window).Contains("guide.yml, line 2"));
+
+        Layers(window).Should().EndWith(["  - Scout", "guide.yml, line 8", "      Spyglass", "guide.yml, line 11"]);
+
+        // Folding the guide folds all that came with it.
+        Folds(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        Layers(window).Should().Equal("Layers", "  Base", "base.yml, line 1", "  Player", "+ Guide  2 with it", "guide.yml, line 2");
+    });
+
+    [Test]
+    public void ClickOnThePlaceOfALayerOpensItsFileAtItsLine()
+    {
+        var opened = new List<(string File, long Line)>();
+        WriteGuide();
+
+        WithEditor((file, line) => opened.Add((file, line)), null, async window =>
+        {
+            await window.Read();
+            Folds(window).Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            var places = Get<StackPanel>(window, "Layers").Children.OfType<HyperlinkButton>().ToList();
+            places.Select(Said).Should().Equal("base.yml, line 1", "guide.yml, line 1", "guide.yml, line 7");
+
+            // The place of a layer further in is further in too.
+            places[2].Margin.Left.Should().BeGreaterThan(places[1].Margin.Left);
+
+            places[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        });
+
+        opened.Should().Equal((Path.GetFullPath(In("rules/guide.yml")), 7));
+    }
+
     // A feature, a choice still open and a check that fails say where they are written, each under its own lines.
     [Test]
     public void ClickOnThePlaceOfAFeatureAChoiceOrACheckOpensItsFileAtItsLine()
@@ -781,6 +883,16 @@ public class StudioTests
     // The texts of a pane, from the top. The rows of the values are a list of their own: see Rows.
     private static List<string?> Lines(StudioWindow window, string pane) =>
         Get<StackPanel>(window, pane).Children.OfType<TextBlock>().Select(text => text.Text).ToList();
+
+    // What the list of the layers says, from the top: a layer that folds is a button, and the others and the places are texts.
+    private static List<string?> Layers(StudioWindow window) =>
+        Get<StackPanel>(window, "Layers").Children
+            .Select(row => row is Button { Content: string says } ? says : (row as TextBlock)?.Text)
+            .ToList();
+
+    // The layers that fold or unfold what came with them.
+    private static List<Button> Folds(StudioWindow window) =>
+        Get<StackPanel>(window, "Layers").Children.OfType<Button>().Where(row => row is not HyperlinkButton).ToList();
 
     // The places under the steps that a click opens.
     private static List<HyperlinkButton> Places(StudioWindow window) =>

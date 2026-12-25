@@ -10,7 +10,8 @@ using Avalonia.Threading;
 namespace AnyRpg.Studio;
 
 /// <summary>
-/// The window of the studio. Left, the characters. Middle, the sheet of the one picked, as the console prints it.
+/// The window of the studio. Left, the characters, and under them the layers of the one picked, each with the place
+/// it is written at, and what came with a layer folded under it. Middle, the sheet of the one picked, as the console prints it.
 /// Right, the steps behind the value picked on the sheet, and the values those steps read: each leads to its own steps.
 /// Under a step is the place it is written at, which a click opens in the editor when the window was given one.
 /// The files are read again whenever one of them is saved: the window keeps what was picked, and marks what the save changed.
@@ -63,6 +64,7 @@ internal class StudioWindow : Window
     };
 
     private readonly ListBox _party = new() { Name = "Party" };
+    private readonly StackPanel _layers = new() { Name = "Layers", Margin = new Thickness(12, 0, 12, 12) };
     private readonly StackPanel _sheet = new() { Name = "Sheet", Margin = new Thickness(16, 4, 16, 16) };
     private readonly TextBox _find = new() { Name = "Find", PlaceholderText = "Find a value", Margin = new Thickness(0, 0, 0, 4) };
     private readonly ListBox _values = new() { Name = "Values", FontFamily = Console, Background = Brushes.Transparent };
@@ -74,6 +76,9 @@ internal class StudioWindow : Window
 
     // What is picked is kept by name, so it stays picked when the files are read again and from one character to the next.
     private string? _value;
+
+    // The layers that show what came with them, kept the same way, by the name the steps of a value give a layer.
+    private readonly HashSet<string> _unfolded = [];
     private bool _filling;
 
     public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
@@ -133,8 +138,14 @@ internal class StudioWindow : Window
             ShowWhy();
         };
 
-        var panes = new Grid { ColumnDefinitions = new ColumnDefinitions("260,Auto,*,Auto,460") };
-        Place(panes, 0, _party);
+        // The characters and the layers share the height: a party can be longer than the window is high.
+        var left = new Grid { RowDefinitions = new RowDefinitions("*,Auto,*") };
+        left.Children.Add(_party);
+        Below(left, 1, new GridSplitter { Height = 5, Background = Edge, ResizeDirection = GridResizeDirection.Rows });
+        Below(left, 2, new ScrollViewer { Content = _layers });
+
+        var panes = new Grid { ColumnDefinitions = new ColumnDefinitions("300,Auto,*,Auto,460") };
+        Place(panes, 0, left);
         Place(panes, 1, new GridSplitter { Width = 5, Background = Edge });
         Place(panes, 2, new ScrollViewer { Content = _sheet });
         Place(panes, 3, new GridSplitter { Width = 5, Background = Edge });
@@ -220,6 +231,7 @@ internal class StudioWindow : Window
     private void ShowSheet()
     {
         _sheet.Children.Clear();
+        ShowLayers();
 
         if (_party.SelectedItem is not Member member)
         {
@@ -253,6 +265,67 @@ internal class StudioWindow : Window
         }
 
         ShowValues();
+    }
+
+    // The layers of the character picked, as the sheet is worked out from them, each with the place it is written at under it.
+    // What came with a layer is folded under it: a character of a big rulebook has tens of layers, most of them brought.
+    // A click on the layer unfolds them, further in.
+    // ponytail: unfolded, each layer that came with it is a row. Put the picks of one choice in one row,
+    // like the spells of a level, if a layer unfolds to too many.
+    private void ShowLayers(string? clicked = null)
+    {
+        _layers.Children.Clear();
+
+        if (_party.SelectedItem is not Member { Layers.Count: > 0 } member)
+            return;
+
+        _layers.Children.Add(Heading("Layers"));
+
+        // How far in the folded layer is whose things are passed over.
+        var folded = int.MaxValue;
+
+        foreach (var layer in member.Layers)
+        {
+            if (layer.Depth > folded)
+                continue;
+
+            var open = _unfolded.Contains(layer.Source);
+            folded = layer.With > 0 && !open ? layer.Depth : int.MaxValue;
+
+            _layers.Children.Add(layer.With == 0 ? Text(layer.Row(open)) : Fold(layer, open, clicked));
+
+            if (layer.At != null)
+                _layers.Children.Add(Written(layer.At, layer.Depth + 1));
+        }
+    }
+
+    // A layer that something came with: a click unfolds what came with it, and the next folds it again.
+    // The list is made again at each click, so the layer clicked is given the keyboard back.
+    private Button Fold(Laid layer, bool open, string? clicked)
+    {
+        var fold = new Button
+        {
+            Content = layer.Row(open),
+            FontFamily = Console,
+            Padding = new Thickness(0),
+            Background = Brushes.Transparent,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
+        };
+        AutomationProperties.SetName(fold, $"{layer.Name}, {layer.With} with it, {(open ? "unfolded" : "folded")}");
+        ToolTip.SetTip(fold, open ? "Fold what came with it" : "Show what came with it");
+
+        fold.Click += (_, _) =>
+        {
+            if (!_unfolded.Remove(layer.Source))
+                _unfolded.Add(layer.Source);
+
+            ShowLayers(layer.Source);
+        };
+
+        if (layer.Source == clicked)
+            fold.AttachedToVisualTree += (_, _) => fold.Focus();
+
+        return fold;
     }
 
     // A feature, a choice or a check, each with the place it is written at under its lines, as a step has it.
@@ -365,9 +438,10 @@ internal class StudioWindow : Window
     // The place of a step, or of a thing of the sheet: a link that opens it when there is an editor to open it in,
     // and text to read or copy when there is none.
     // The rulebook names a file from its folder.
-    private Control Written(AnyRpg.Core.Place at)
+    // The place of what is further in is further in with it: two letters of the console are about 16 wide.
+    private Control Written(AnyRpg.Core.Place at, int depth = 0)
     {
-        var margin = new Thickness(16, 0, 0, 6);
+        var margin = new Thickness(16 + 16 * depth, 0, 0, 6);
 
         return _open == null
             ? new SelectableTextBlock { Text = $"{at}", FontFamily = Console, FontSize = 12, Opacity = 0.7, Margin = margin, TextWrapping = TextWrapping.Wrap }
@@ -485,6 +559,12 @@ internal class StudioWindow : Window
     private static void Place(Grid grid, int column, Control control)
     {
         Grid.SetColumn(control, column);
+        grid.Children.Add(control);
+    }
+
+    private static void Below(Grid grid, int row, Control control)
+    {
+        Grid.SetRow(control, row);
         grid.Children.Add(control);
     }
 

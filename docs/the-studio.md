@@ -1,7 +1,7 @@
 # The studio
 
 The studio is a window on a rulebook and its characters. You write the rule files in your editor, and the studio shows what they come to:
-the characters, the sheet of the one you pick, and the steps behind a value, each with the file and the line it is written at.
+the characters, the layers and the sheet of the one you pick, and the steps behind a value, each with the file and the line it is written at.
 It reads the files again each time you save one,
 and marks what the save changed. It changes no file.
 
@@ -29,17 +29,78 @@ With the D&D rules and the characters of the repository, and `AC` clicked on the
 |                      |                               |     creature.yml, line 42                 |
 | fighter.yml          | Values                        |   Shield          add 2                   |
 | Borin Flintbeard     |   [ Find a value          ]   |     equipment/armor.yml, line 265         |
-|                      |   ...                         |                                           |
-| monsters/goblin.yml  |   Attacks  1                  | Reads                                     |
-| ...                  |   AC       18    <- clicked   |   [ ArmorBase ]                           |
-|                      |   ...                         |                                           |
-|                      | Features                      |                                           |
-|                      |   ...                         |                                           |
+| ...                  |   ...                         |                                           |
++----------------------+   Attacks  1                  | Reads                                     |
+| Layers               |   AC       18    <- clicked   |   [ ArmorBase ]                           |
+| + Base  36 with it   |   ...                         |                                           |
+|     base.yml, line 4 | Features                      |                                           |
+|   Player             |   ...                         |                                           |
+| ...                  |                               |                                           |
 +----------------------+-------------------------------+-------------------------------------------+
 ```
 
 **Left, the characters.** Each has the name `anyrpg check` gives its file, like `monsters/goblin.yml` for a file in a subfolder,
 and under it what its `about` says. The first one is picked when the window opens.
+
+**Under them, the layers** of the character picked: what its sheet is worked out from, [in that order](rule-files.md#the-sheet-is-worked-out-from-the-layers),
+each with the place it is written at. What came with a layer is folded under it. Sister Maren has 90 layers, and her list opens with 11 rows:
+
+```
+Layers
++ Base  36 with it
+    base.yml, line 4
+  Player
++ Cleric 1  31 with it
+    classes/cleric.yml, line 34
+  Hit Dice with Cleric 1
+    hit-dice.yml, line 22
++ Life Domain with Cleric 1  3 with it
+    classes/life-domain.yml, line 7
++ Cleric 2  1 with it
+    classes/cleric.yml, line 69
+  Life Domain with Cleric 2
+    classes/life-domain.yml, line 15
++ Dwarf  8 with it
+    races/dwarf.yml, line 3
+  Chain Mail
+    equipment/armor.yml, line 186
+  Shield
+    equipment/armor.yml, line 256
+  Mace
+    equipment/weapons.yml, line 249
+```
+
+- The rows are the base layer, then `Player`, which is the numbers her file enters, then the layers her file lists.
+  A part comes after the layer it waited for: `Hit Dice with Cleric 1` after `Cleric 1`.
+- `8 with it` counts what came with the Dwarf: the layers it brings and those picked for its choices, and what came with those in turn.
+- A click on `+ Dwarf` unfolds them, further in. A click on `- Dwarf` folds them again:
+
+  ```
+  - Dwarf
+      races/dwarf.yml, line 3
+      Battleaxe Proficiency
+        weapon-proficiencies.yml, line 12
+      Handaxe Proficiency
+        weapon-proficiencies.yml, line 32
+      Light Hammer Proficiency
+        weapon-proficiencies.yml, line 44
+      Warhammer Proficiency
+        weapon-proficiencies.yml, line 92
+      Common Language
+        languages.yml, line 6
+      Dwarvish Language
+        languages.yml, line 13
+      Hill Dwarf
+        races/dwarf.yml, line 32
+      Mason's Tools Proficiency
+        equipment/tools.yml, line 532
+  ```
+
+- What is unfolded stays unfolded, on the next character you click and after a save.
+- The place of a layer is the line of its name. A level, like `Cleric 2`, is where its number is written under `levels`,
+  and a part where the layer it waits for is named under `with`. A level the file skips says the line of the name of them all.
+- `Player` says no place: its numbers are in the character file.
+- Each layer folds what came with it. Unfolded, `Cleric 1` shows 13 rows, and one of them, `Spell Slots`, still folds its 17 levels.
 
 **Middle, the sheet** of the character picked, as `anyrpg` prints it: the same titles and the same lines.
 The box under `Values` leaves on the list only the values whose name has what you type in it.
@@ -85,7 +146,7 @@ the `AC` of each character of a party takes one click each.
 
 ## Opening a place in your editor
 
-A click on the place under a step opens the rule file at that line, and so does the place under a feature, a choice or a check.
+A click on the place under a step opens the rule file at that line, and so does the place under a layer, a feature, a choice or a check.
 A mistake that names its file and its line opens the same way, a rule file or a character file:
 break the Shield as `AC: { ad: 2 }`, and a click on the mistake, which starts `equipment/armor.yml, line 265: unknown key 'ad'`, goes to line 265.
 
@@ -181,6 +242,7 @@ A save that changes no sheet, like one that adds a comment, leaves them.
   A character file with a mistake is compared the same way, with its last sheet.
   The mark it had is not on show meanwhile, and is back when the file is mended as it was.
 - A character file that is new has no sheet before it, and is not marked.
+- The list of the layers is not marked. A layer that is new shows by what it changes on the sheet.
 
 ## What it does not do yet
 
@@ -195,7 +257,7 @@ so the two say them the same way.
 
 [StudioTests](../tests/AnyRpg.Tests/StudioTests.cs) opens the window with no screen and picks through it, as `dotnet test` runs.
 To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark,
-as it opens, after a save and after a save with a mistake, into pictures next to the built tests:
+as it opens, with a layer unfolded, after a save and after a save with a mistake, into pictures next to the built tests:
 
 ```
 dotnet test --filter Name=PicturesOfTheWindow

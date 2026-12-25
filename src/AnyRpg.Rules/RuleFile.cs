@@ -39,8 +39,12 @@ internal class RuleFile : YamlFile
 
     public RuleFile(string yaml, string file) : base(file)
     {
-        Layers = Documents(yaml).SelectMany(LayersOf).ToList();
+        Layers = Documents(yaml).SelectMany(LayersOf).Select(Placed).ToList();
     }
+
+    // A layer is written where its name is, unless it knows better: a level is where its number is.
+    private (Layer, long) Placed((Layer Layer, long Line) read) =>
+        (read.Layer with { At = read.Layer.At ?? new(FileName, read.Line) }, read.Line);
 
     /// <summary>
     /// The layers of the file, each with the line of its name.
@@ -219,9 +223,11 @@ internal class RuleFile : YamlFile
         var topLevel = levels.Keys.DefaultIfEmpty().Max();
         IRule[] counters = [.. counts.Select(value => new ConstantRule(value, 1) { At = at })];
 
-        // A level the file skips still counts as a level.
+        // A level the file skips still counts as a level. It is written nowhere, so it says no place of its own.
         for (var level = 1; level <= topLevel; level++)
-            yield return ReadLayer($"{name} {level}", PartContent(levels.GetValueOrDefault(level)), counters);
+            yield return levels.TryGetValue(level, out var written)
+                ? ReadLayer($"{name} {level}", PartContent(written.Content), counters) with { At = PlaceOf(written.Number) }
+                : ReadLayer($"{name} {level}", PartContent(null), counters);
     }
 
     // Nobody takes a level that follows a value: the layer brings every level the file writes,
@@ -235,7 +241,8 @@ internal class RuleFile : YamlFile
 
         var levels = ByNumber(node)
             .OrderBy(level => level.Key)
-            .Select(level => Reached($"{name} {level.Key}", level.Value, AtLeast(Text(value), level.Key)))
+            .Select(level => Reached($"{name} {level.Key}", level.Value.Content, AtLeast(Text(value), level.Key))
+                with { At = PlaceOf(level.Value.Number) })
             .ToList();
 
         return [new Layer(name, []) { Brings = levels }, .. levels];
@@ -264,15 +271,15 @@ internal class RuleFile : YamlFile
     private static Func<SheetReader, bool> Both(Func<SheetReader, bool> first, Func<SheetReader, bool>? second) =>
         second == null ? first : sheet => first(sheet) && second(sheet);
 
-    // 1 and 01 are two keys to YAML, and one level.
-    private Dictionary<int, YamlNode> ByNumber(YamlNode levels)
+    // 1 and 01 are two keys to YAML, and one level. Each level keeps its number as it is written, which is its place.
+    private Dictionary<int, (YamlNode Number, YamlNode Content)> ByNumber(YamlNode levels)
     {
-        var byNumber = new Dictionary<int, YamlNode>();
+        var byNumber = new Dictionary<int, (YamlNode, YamlNode)>();
 
         foreach (var (key, content) in Mapping(levels).Children)
         {
             var level = Count(key, "a level");
-            if (!byNumber.TryAdd(level, content))
+            if (!byNumber.TryAdd(level, (key, content)))
                 throw Problem(key, $"level {level} is written twice.");
         }
 
@@ -286,7 +293,7 @@ internal class RuleFile : YamlFile
 
         return waiting.ToDictionary(
             part => Text(part.Key),
-            part => ReadLayer($"{name} {Keywords.With} {Text(part.Key)}", PartContent(part.Value)));
+            part => ReadLayer($"{name} {Keywords.With} {Text(part.Key)}", PartContent(part.Value)) with { At = PlaceOf(part.Key) });
     }
 
     // requires: Squire, or a list: [Squire, Oath]. The list can hold a one_of too, which RequiresOneOf reads.

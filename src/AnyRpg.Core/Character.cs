@@ -354,8 +354,13 @@ public class Character
         return unanswered.Stack();
     }
 
-    // The order of docs/rule-files.md, "The sheet is worked out from the layers".
-    private IReadOnlyList<Layer> Stack()
+    /// <summary>
+    /// Every layer the character has, in the order the sheet is worked out from: the base layer, the numbers the player
+    /// typed in, then each layer of <see cref="Layers"/>. Right after a layer comes what came with it, which says so
+    /// with <see cref="Layer.CameWith"/>: the layers it brings and those picked for its choices. Then the parts that waited for it.
+    /// It is worked out when this is asked, like the sheet: docs/rule-files.md, "The sheet is worked out from the layers".
+    /// </summary>
+    public IReadOnlyList<Layer> Stack()
     {
         // The base layer, the numbers typed in, then the layers as the character got them.
         var layers = new[] { BaseLayer, EnteredByPlayer() }.Concat(_layers).ToList();

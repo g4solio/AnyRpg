@@ -57,6 +57,12 @@ public record Layer(string Name, IReadOnlyList<IRule> Rules)
     /// </summary>
     public IReadOnlyDictionary<string, Layer> Parts { get; init; } = new Dictionary<string, Layer>();
 
+    /// <summary>
+    /// Where the layer is written, when a file writes it: the line of its name. A level is where its number is,
+    /// and a part where the layer it waits for is named.
+    /// </summary>
+    public Place? At { get; init; }
+
     /// <summary>The layer this one came with: the one that asked for it in a choice, or that brought it.</summary>
     public string? CameWith { get; init; }
 

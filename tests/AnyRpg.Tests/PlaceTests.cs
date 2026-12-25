@@ -3,7 +3,7 @@ using AnyRpg.Rules;
 
 namespace AnyRpg.Tests;
 
-/// <summary>Where a step is written: the file and the line of the rule that asked for it.</summary>
+/// <summary>Where a step is written: the file and the line of the rule that asked for it. And where a feature, a check, a choice and a layer are.</summary>
 public class PlaceTests
 {
     private const string Rules = """
@@ -209,6 +209,64 @@ public class PlaceTests
         character.Add(new Layer("Charm", [new ConstantRule("Grit", 1)]));
 
         StepsOf(character, "Grit").Should().Equal("Base: rules, line 3", "Player: ", "Charm: ");
+    }
+
+    // The layers a character has, in the order the sheet is worked out from, each with where it is written.
+    private static IEnumerable<string> LayersOf(Character character) =>
+        character.Stack().Select(layer => $"{layer.Source}: {layer.At}");
+
+    // A layer is where its name is. The numbers the player enters are of the character, and a layer made in C# is written in no file.
+    [Test]
+    public void LayerSaysTheFileAndTheLineOfItsName()
+    {
+        var character = CharacterFile.Read("base: Base\nlayers: [Helmet]", Rulebook.Parse(Rules));
+        character.Add(new Layer("Charm", []));
+
+        LayersOf(character).Should().Equal("Base: rules, line 1", "Player: ", "Helmet: rules, line 7", "Charm: ");
+    }
+
+    // A level is a layer of its own, written where its number is. A level the file skips is written nowhere but in the name of them all.
+    [Test]
+    public void LevelSaysTheLineOfItsNumber()
+    {
+        var rules = Rulebook.Parse("name: Base\n---\nname: Guard\nlevels:\n  1:\n    features:\n      Watch: Stand it.\n  3:");
+        var character = CharacterFile.Read("base: Base\nlayers: [Guard 1, Guard 2, Guard 3]", rules);
+
+        LayersOf(character).Should().Equal(
+            "Base: rules, line 1", "Player: ", "Guard 1: rules, line 5", "Guard 2: rules, line 3", "Guard 3: rules, line 8");
+    }
+
+    // The layer that follows a value is where its name is, and each level it brings where its number is.
+    [Test]
+    public void LevelThatFollowsAValueSaysTheLineOfItsNumber()
+    {
+        var rules = Rulebook.Parse(
+            "name: Base\nsheet:\n  Rank: 0\n---\nname: Honors\nfollows: Rank\nlevels:\n  2:\n    features:\n      Medal: Wear it.");
+        var character = CharacterFile.Read("base: Base\nlayers: [Honors]", rules);
+
+        LayersOf(character).Should().Equal(
+            "Base: rules, line 1", "Player: ", "Honors: rules, line 5", "Honors: Honors 2: rules, line 8");
+    }
+
+    // A part is written inside its layer, where the layer it waits for is named.
+    [Test]
+    public void PartSaysTheLineOfTheLayerItWaitsFor()
+    {
+        var rules = Rulebook.Parse(
+            "name: Base\n---\nname: Oath\nwith:\n  Squire:\n    features:\n      Vow: Keep it.\n---\nname: Squire");
+        var character = CharacterFile.Read("base: Base\nlayers: [Oath, Squire]", rules);
+
+        LayersOf(character).Should().Equal(
+            "Base: rules, line 1", "Player: ", "Oath: rules, line 3", "Squire: rules, line 9", "Oath with Squire: rules, line 5");
+    }
+
+    // A layer picked for a choice comes right after the layer that asked, and is written where any layer is.
+    [Test]
+    public void LayerPickedForAChoiceSaysWhatItCameWithAndWhereItIsWritten()
+    {
+        var character = CharacterFile.Read("base: Base\npicks:\n  Base:\n    Role: Envoy", Rulebook.Parse(Guides));
+
+        LayersOf(character).Should().Equal("Base: rules, line 1", "Base: Envoy: rules, line 18", "Player: ");
     }
 
     [Test]
