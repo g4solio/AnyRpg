@@ -764,6 +764,119 @@ public class LanguageServerTests
         Text("party/bo.yml").Should().Be("base: Base\nvalues:\n  Grit: 1");
     }
 
+    // Ada wears the helmet. With the mouse on its name in her file, the editor shows where the helmet is written,
+    // and under it what its file writes of it. A file read with the line ends of Windows shows the same.
+    [TestCase("\n")]
+    [TestCase("\r\n")]
+    public void LayerSaysWhatItsFileWritesOfIt(string end)
+    {
+        Write("rules/helmet.yml", Helmet.Replace("\n", end));
+
+        Shown("party/ada.yml", "Helmet").Should().Be("`rules/helmet.yml`, line 1\n\n```yaml\nname: Helmet\nsheet:\n  Armor: { add: 1 }\n```");
+    }
+
+    // A file can write several layers, with --- between them: only the lines of the one asked about are shown, with the comment
+    // right above them. A comment a blank line away is of the file, and is left out.
+    [Test]
+    public void LayerOfAFileWithSeveralSaysItsOwnLines()
+    {
+        Write("rules/knight.yml", "# The riders.\n\n# Who rides.\nname: Knight\nrequires: Squire\n\n---\n# Who serves.\nname: Squire\nsheet:\n  Pace: { add: 1 }\n---\nname: Steed");
+        Write("party/bo.yml", "base: Base\nlayers: [Squire, Knight]");
+
+        Shown("party/bo.yml", "Knight").Should().Be("`rules/knight.yml`, line 4\n\n```yaml\n# Who rides.\nname: Knight\nrequires: Squire\n```");
+        Shown("party/bo.yml", "Squire").Should().Be("`rules/knight.yml`, line 9\n\n```yaml\n# Who serves.\nname: Squire\nsheet:\n  Pace: { add: 1 }\n```");
+    }
+
+    // A level is written under its number: the number and the lines under it are shown, moved to the margin.
+    [Test]
+    public void LevelSaysTheLinesUnderItsNumber()
+    {
+        Write("rules/rider.yml", "name: Rider\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n\n  2:\n    sheet:\n      Pace: { add: 2 }\n---\nname: Other");
+        Write("party/bo.yml", "base: Base\nlayers: [Rider 1, Rider 2]");
+
+        Shown("party/bo.yml", "Rider 1").Should().Be("`rules/rider.yml`, line 3\n\n```yaml\n1:\n  sheet:\n    Pace: { add: 1 }\n```");
+        Shown("party/bo.yml", "Rider 2").Should().Be("`rules/rider.yml`, line 7\n\n```yaml\n2:\n  sheet:\n    Pace: { add: 2 }\n```");
+    }
+
+    // The helmet has 42 lines here: the first 30 are shown, and how many more there are.
+    [Test]
+    public void LongLayerIsShownAsFarAsItsFirstLines()
+    {
+        Write("rules/helmet.yml", "name: Helmet\nabout:\n" + string.Concat(Enumerable.Range(1, 40).Select(fact => $"  Fact{fact}: {fact}\n")));
+
+        Shown("party/ada.yml", "Helmet").Should().Contain("\n  Fact28: 28\n```").And.NotContain("Fact29").And.EndWith("\n\nand 12 more lines");
+    }
+
+    // The helmet is typed heavier in the editor, and not saved.
+    [Test]
+    public void LayerIsShownAsTheEditorHasItSavedOrNot() =>
+        Shown("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 5 }")])
+            .Should().Contain("\n  Armor: { add: 5 }\n");
+
+    // With the mouse on a value in a character file, the editor shows the steps of the value on the sheet of that character,
+    // as the console prints them.
+    [Test]
+    public void ValueOfACharacterFileSaysItsStepsOnThatSheet()
+    {
+        Shown("party/ada.yml", "Grit").Should().Be("Grit 2, on the sheet of `party/ada.yml`\n\n```\nBase    add 0\nPlayer  add 2\n```");
+        Shown("party/bo.yml", "Grit").Should().Be("Grit 1, on the sheet of `party/bo.yml`\n\n```\nBase    add 0\nPlayer  add 1\n```");
+    }
+
+    // In a rule file, the sheet is that of the first character with a step of the value written on the line of the mouse:
+    // Ada wears the helmet, and Bo the cloak. Then of the first with a step written in the file, and then of the first who has the value.
+    [Test]
+    public void ValueOfARuleFileSaysItsStepsOnTheSheetOfACharacterTheLineIsOn()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Armor: { add: 2 }\n  Pace: { add: Armor - Grit }");
+        Write("party/bo.yml", "base: Base\nvalues:\n  Grit: 1\nlayers: [Cloak]");
+
+        Shown("rules/helmet.yml", "Armor").Should().Be(
+            "Armor 13, on the sheet of `party/ada.yml`\n\n```\nBase    add 12  reads Grit\nHelmet  add 1\n```");
+        Shown("rules/cloak.yml", "Armor").Should().Be(
+            "Armor 13, on the sheet of `party/bo.yml`\n\n```\nBase   add 11  reads Grit\nCloak  add 2\n```");
+
+        // The second line of the cloak reads the armor and writes no step of it: Bo has one written in this file, and Ada has none.
+        Shown("rules/cloak.yml", "add: Armor", 6).Should().StartWith("Armor 13, on the sheet of `party/bo.yml`");
+        // And no step of Grit is written in this file at all: Ada is the first who has the value.
+        Shown("rules/cloak.yml", "Grit").Should().StartWith("Grit 2, on the sheet of `party/ada.yml`");
+    }
+
+    // Nobody wears the cloak, so no sheet has its warmth: a value nobody has is said to be one.
+    [Test]
+    public void ValueNoSheetHasSaysSo()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Warmth: 1");
+
+        Shown("rules/cloak.yml", "Warmth").Should().Be("No character file has Warmth on its sheet.");
+    }
+
+    // Ada rides a horse onto a ferry, and the two round her pace two ways: her sheet has a mistake, and Bo's is shown.
+    [Test]
+    public void SheetWithAMistakeIsPassedOver()
+    {
+        Write("rules/horse.yml", "name: Horse\nsheet:\n  Pace: { times: 0.5, round: down }");
+        Write("rules/ferry.yml", "name: Ferry\nsheet:\n  Pace: { times: 1.5, round: up }");
+        Write("party/ada.yml", "base: Base\nlayers: [Horse, Ferry]");
+
+        Shown("rules/base.yml", "Grit").Should().StartWith("Grit 1, on the sheet of `party/bo.yml`");
+    }
+
+    // A keyword, a number, a word a formula knows by itself and a comment name no layer and no value: nothing is shown.
+    // Nor is anything while the rules have a mistake.
+    [TestCase("party/ada.yml", "values")]
+    [TestCase("party/ada.yml", "2")]
+    [TestCase("rules/helmet.yml", "add")]
+    public void WordThatNamesNothingShowsNothing(string file, string word)
+    {
+        Shown(file, word).Should().BeNull();
+        Shown("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", Typo)]).Should().BeNull();
+    }
+
+    // An editor asks what to show at the mouse only of a server that says it answers.
+    [Test]
+    public void EditorIsToldTheServerSaysWhatANameIs() =>
+        Talk(Zero).First()["result"]!["capabilities"]!["hoverProvider"]!.GetValue<bool>().Should().BeTrue();
+
     // An editor offers to rename only with a server that says it does, and asks what it would rename of one that says it answers that.
     [Test]
     public void EditorIsToldTheServerRenames() =>
@@ -868,6 +981,15 @@ public class LanguageServerTests
     private JsonArray? Listed(string file, string word, int letter = 1, JsonObject[]? first = null) =>
         Answer(file, word, letter, first: first, what: "textDocument/references",
             with: new JsonObject { ["context"] = new JsonObject { ["includeDeclaration"] = true } }) as JsonArray;
+
+    // What the server gives the editor to show at the mouse, on a word of a file: its text, which is Markdown. Nothing when it shows nothing.
+    private string? Shown(string file, string word, int letter = 1, JsonObject[]? first = null)
+    {
+        var answer = Answer(file, word, letter, first: first, what: "textDocument/hover");
+        answer?["contents"]!["kind"]!.GetValue<string>().Should().Be("markdown");
+
+        return (string?)answer?["contents"]!["value"];
+    }
 
     // The letters the server says a new name would go over, when the editor asks before it renames the word under the cursor.
     private string? Renamed(string file, string word, int letter = 1, JsonObject[]? first = null) =>

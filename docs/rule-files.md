@@ -1700,7 +1700,23 @@ F2 in Zed, then type `Chainmail`: the 4 lines of the list above say `Chainmail`,
 - While a file has a mistake, nothing is renamed. The editor is told so, `Nothing is renamed while a file has a mistake:`,
   with the first one, its file and its line.
 
-While the rules have a mistake, no name goes anywhere, nobody is listed and nothing is renamed:
+And it shows what a name is, at the mouse. Rest the mouse on `Chain Mail` in the same character file, or press Ctrl-K Ctrl-I in Zed:
+the editor shows `rules/dnd5e/equipment/armor.yml`, line 186, and under it the armor as that file writes it.
+
+- A layer is shown as its file writes it, as the editor has the file: the lines between the `---` around it,
+  with the comment right above them. The first 30 lines are shown, with how many more there are.
+- A level is shown as its number and the lines under it: `Fighter 3` as the `3:` of `classes/fighter.yml`.
+- A value is shown as its steps on the sheet of a character, as `anyrpg` prints them when a value is named after the files.
+  In a character file the sheet is that character's. On `Strength` in the file of the fighter:
+  `Strength 18, on the sheet of characters/dnd5e/fighter.yml`, and under it his four steps.
+- In a rule file the sheet is that of the first character with a step of the value written on that line, so the line is seen at work.
+  On `HP: 6 * FighterLevel` in `classes/fighter.yml` it is the fighter's, where that line is the step
+  `Fighter 1  add 24  reads FighterLevel`. With no such character, it is the first with a step written in that file,
+  and then the first whose sheet has the value.
+- A value no character file has on its sheet says so. A sheet with a mistake is passed over.
+- A word that names no layer and no value shows nothing from the server. The help on a keyword is the schema's, and is still there.
+
+While the rules have a mistake, no name goes anywhere, nobody is listed, nothing is renamed and nothing is shown:
 the line a layer or a value was on may be another now. Mend what is marked first.
 
 **In Zed**
@@ -1723,8 +1739,11 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
   `linker link.exe not found` is the linker of step 1.
 - Zed starts the program in the folder it has open, and the settings name `anyrpg.dll` from there. If the server does not start,
   Zed keeps what it said with its language server logs.
-- It marks mistakes, goes to layers and to values, lists who uses them and renames them, and no more: it completes no word.
-  The help on a keyword stays with the schema.
+- It marks mistakes, goes to layers and to values, lists who uses them, renames them and shows them at the mouse,
+  and no more: it completes no word. The help on a keyword stays with the schema.
+- At the mouse a layer is shown as text, not read as YAML: its lines are told by how far they are from the margin.
+  A comment nearer the margin than a level ends the level there.
+- The steps at the mouse are those of the last check, which is run half a second after the last thing typed.
 - Where a file names layers, a word that is the name of a layer goes to that layer: a group or a choice called as a layer is would go to it too,
   and would be listed among its uses.
 - A formula is looked at one line and one word at a time. A name with a space, which a formula reads between square brackets,

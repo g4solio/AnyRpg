@@ -14,7 +14,8 @@ namespace AnyRpg.Cli;
 /// It finds what <c>anyrpg check</c> finds, with the same code, in the text the editor has: saved or not.
 /// It marks the first mistake of each file, as the check prints it. It goes from the name of a layer to where the layer is written,
 /// and from the name of a value to where the value starts, it lists who uses the name, and it says what to change
-/// to call the layer or the value another name. Nothing else: it completes no word.
+/// to call the layer or the value another name. At the mouse it shows what a file writes of a layer, and the steps
+/// of a value on the sheet of a character. Nothing else: it completes no word.
 /// </summary>
 internal sealed class LanguageServer
 {
@@ -48,8 +49,12 @@ internal sealed class LanguageServer
     // the line a layer was on at an earlier check may be another now.
     private Rulebook? _rules;
 
-    // The base layers the character files name, as the last check read them. Where a value starts is asked of each.
-    private readonly HashSet<string> _bases = [];
+    // The characters the last check read, each with its file: those whose file has no mistake of its own.
+    // Where a value starts is asked of the base layer of each, and the steps of a value of the sheet of one.
+    private List<(string File, Core.Character Character)> _party = [];
+
+    // How many lines of a layer are shown at the mouse.
+    private const int Shown = 30;
 
     // The mistakes the last check found, the first of each file: nothing is renamed while there is one.
     private List<(string File, long Line, string Problem, string? Of)> _found = [];
@@ -104,6 +109,8 @@ internal sealed class LanguageServer
                             ["referencesProvider"] = true,
                             // It says what to change to call it another name, and first which letters the new name goes over.
                             ["renameProvider"] = new JsonObject { ["prepareProvider"] = true },
+                            // And what to show of it at the mouse.
+                            ["hoverProvider"] = true,
                         },
                         ["serverInfo"] = new JsonObject { ["name"] = "anyrpg" },
                     });
@@ -135,6 +142,10 @@ internal sealed class LanguageServer
 
                 case "textDocument/references":
                     Answer(id, Uses(said));
+                    break;
+
+                case "textDocument/hover":
+                    Answer(id, Hover(said));
                     break;
 
                 case "textDocument/prepareRename":
@@ -209,11 +220,11 @@ internal sealed class LanguageServer
 
         // The marks stay as they were when the rules cannot be opened. The places to go to do not.
         _rules = null;
-        _bases.Clear();
+        _party = [];
 
         try
         {
-            found = Found(TextOf, _bases, out _rules);
+            found = Found(TextOf, _party, out _rules);
         }
         // The folder of the rules is not there, or a file cannot be opened right now: the marks stay as they are.
         catch (Exception problem) when (problem is Core.MistakeException or IOException or UnauthorizedAccessException)
@@ -241,8 +252,9 @@ internal sealed class LanguageServer
     }
 
     // What the check finds in the texts a reader gives of the files: the rules, or none while they have a mistake,
-    // and the first mistake of each file. The base layers the character files name are added to those given.
-    private List<(string File, long Line, string Problem, string? Of)> Found(Func<string, string> text, HashSet<string> bases, out Rulebook? rules)
+    // and the first mistake of each file. The characters it reads are added to those given, each with its file.
+    private List<(string File, long Line, string Problem, string? Of)> Found(
+        Func<string, string> text, List<(string File, Core.Character Character)> party, out Rulebook? rules)
     {
         var folder = Whole(_paths[0]);
 
@@ -253,7 +265,7 @@ internal sealed class LanguageServer
             // A file or a folder that is not there has nothing to mark.
             .Where(path => File.Exists(path) || Directory.Exists(path))
             .SelectMany(Program.CharacterFiles)
-            .Select(file => MistakeOf(file.File, file.Name, read, folder, text, bases))
+            .Select(file => MistakeOf(file.File, file.Name, read, folder, text, party))
             .OfType<(string, long, string, string?)>()];
     }
 
@@ -420,6 +432,138 @@ internal sealed class LanguageServer
         }
     }
 
+    // What the editor shows at the mouse, on the name of a layer or of a value. Of a layer: where it is written, and under that
+    // what its file writes of it, as the editor has the file. Of a value: its steps on the sheet of a character, as the console
+    // prints them. Nothing on a word that names neither, and nothing while the rules have a mistake.
+    private JsonNode? Hover(JsonNode? said)
+    {
+        if (_rules is not { } rules
+            || PathOf((string?)said?["textDocument"]?["uri"]) is not { } asked
+            || (long?)said?["position"]?["line"] is not { } line
+            || (long?)said?["position"]?["character"] is not { } letter)
+            return null;
+
+        try
+        {
+            if (NamedAt(TextOf(asked), line, letter) is not (var layer, var name))
+                return null;
+
+            string shown;
+
+            if (!layer)
+            {
+                if (!rules.Starts(name).Any())
+                    return null;
+
+                shown = StepsOf(name, asked, line + 1);
+            }
+            else if (rules.Layer(name).At is { } at)
+            {
+                var file = Path.Combine(Whole(_paths[0]), at.File);
+
+                shown = $"`{FromRoot(file)}`, line {at.Line}\n\n{Written(TextOf(file), at.Line)}";
+            }
+            else
+            {
+                return null;
+            }
+
+            return new JsonObject { ["contents"] = new JsonObject { ["kind"] = "markdown", ["value"] = shown } };
+        }
+        // The word is no name of a layer, or a file cannot be opened.
+        catch (Exception problem) when (problem is KeyNotFoundException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    // The steps of a value on the sheet of a character, under the value with its number and whose sheet it is.
+    // The character is the one of the file the mouse is in. In a rule file it is the first with a step of the value written
+    // on the line of the mouse, so the line is seen at work; with none, the first with a step written in that file;
+    // and with none, the first whose sheet has the value. A sheet with a mistake is passed over.
+    private string StepsOf(string value, string asked, long line)
+    {
+        static Core.Sheet? SheetOf(Core.Character character)
+        {
+            try
+            {
+                return character.Sheet;
+            }
+            catch (Core.MistakeException)
+            {
+                return null;
+            }
+        }
+
+        // A step says its rule file as the rulebook names it: from the folder of the rules, with a / between folders.
+        var here = Path.GetRelativePath(Whole(_paths[0]), asked).Replace(Path.DirectorySeparatorChar, '/');
+
+        var (file, sheet) = _party
+            .Select(member => (member.File, Sheet: SheetOf(member.Character)))
+            .Where(member => member.Sheet?.Defines(value) == true)
+            .OrderBy(member => member.Sheet!.Explain(value).Select(step => step.At).OfType<Core.Place>().Where(at => Paths.Equals(at.File, here)).ToList() switch
+            {
+                _ when Paths.Equals(member.File, asked) => 0,
+                var written when written.Any(at => at.Line == line) => 1,
+                { Count: > 0 } => 2,
+                _ => 3,
+            })
+            .FirstOrDefault();
+
+        if (sheet == null)
+            return $"No character file has {value} on its sheet.";
+
+        var steps = Program.StepsOf(sheet, value);
+
+        // The columns are as wide as their widest cell: the spaces after the last are of no use here.
+        return $"{steps.Title}, on the sheet of `{FromRoot(file)}`\n\n```\n{string.Join('\n', steps.Lines.Select(step => step.TrimEnd()))}\n```";
+    }
+
+    // What a text writes of a layer, from the line the layer is written at, for the editor to show as YAML.
+    // A layer written at the margin has the lines between the --- around it, from its first line that is no comment,
+    // with the comment right above that. Another, like a level under its number, has its line and the lines under it
+    // that are further from the margin, all moved to the margin. No more than the first lines are shown, with how many more there are.
+    // ponytail: the lines are told by their distance from the margin and not read as YAML, so a comment nearer the margin
+    // ends a level there. Ask the YAML reader where the level ends if that is met.
+    private static string Written(string text, long line)
+    {
+        var lines = text.Split('\n').Select(written => written.TrimEnd()).ToArray();
+        var first = (int)Math.Clamp(line - 1, 0, lines.Length - 1);
+        var last = first;
+        var margin = lines[first].Length - lines[first].TrimStart().Length;
+
+        bool Under(int at) => lines[at].Length == 0 || lines[at].Length - lines[at].TrimStart().Length > margin;
+
+        if (margin > 0)
+        {
+            while (last + 1 < lines.Length && Under(last + 1))
+                last++;
+        }
+        else
+        {
+            while (first > 0 && !lines[first - 1].StartsWith("---", StringComparison.Ordinal))
+                first--;
+
+            while (last + 1 < lines.Length && !lines[last + 1].StartsWith("---", StringComparison.Ordinal))
+                last++;
+
+            // The first line that says something, and the comment right above it.
+            while (first < last && (lines[first].Length == 0 || lines[first][0] == '#'))
+                first++;
+
+            while (first > 0 && lines[first - 1] is ['#', ..])
+                first--;
+        }
+
+        while (last > first && lines[last].Length == 0)
+            last--;
+
+        var shown = lines[first..Math.Min(last + 1, first + Shown)].Select(written => written.Length > margin ? written[margin..] : written);
+        var more = last + 1 - first - Shown;
+
+        return $"```yaml\n{string.Join('\n', shown)}\n```" + (more > 0 ? $"\n\nand {more} more lines" : "");
+    }
+
     // The letters a new name would go over: those of the name under the cursor, where the editor then asks for the new one.
     // Nothing where no name is to change: the word names nothing, or it is a name no line writes, as that of a level is,
     // or the file of the cursor is none the server checks, so its own line would be left as it is.
@@ -520,8 +664,11 @@ internal sealed class LanguageServer
 
     // A mistake as the check prints one, with its file named from the folder the editor has open.
     private string Said((string File, long Line, string Problem, string? Of) mistake) =>
-        $"{Path.GetRelativePath(_root ?? Environment.CurrentDirectory, mistake.File).Replace('\\', '/')}, line {mistake.Line}: "
-        + Named(mistake.Problem, mistake.Of is { } of ? [of] : []);
+        $"{FromRoot(mistake.File)}, line {mistake.Line}: " + Named(mistake.Problem, mistake.Of is { } of ? [of] : []);
+
+    // A file as it is named in the folder the editor has open, with a / between folders.
+    private string FromRoot(string file) =>
+        Path.GetRelativePath(_root ?? Environment.CurrentDirectory, file).Replace(Path.DirectorySeparatorChar, '/');
 
     // What the word under the cursor names, a layer or a value, and which. Nothing where the file writes neither.
     // The name is not looked up here: a word in the place of a name may be the name of nothing.
@@ -602,7 +749,7 @@ internal sealed class LanguageServer
             }
         }
 
-        var starts = _bases
+        var starts = _party.Select(member => member.Character.BaseLayer.Name).Distinct()
             .Select(Alone)
             .Where(sheet => sheet?.Defines(value) == true)
             .Select(sheet => sheet!.Explain(value).Select(step => step.At).OfType<Core.Place>().FirstOrDefault())
@@ -749,10 +896,10 @@ internal sealed class LanguageServer
     // The first mistake of a character file, with the file and the line to mark: its own, or the rule it blames.
     // A mistake of the file itself says only what is wrong there. One of a rule names the character, to say whose sheet it is on.
     private static (string File, long Line, string Problem, string? Of)? MistakeOf(
-        string file, string name, Rulebook rules, string folder, Func<string, string> text, HashSet<string> bases) =>
+        string file, string name, Rulebook rules, string folder, Func<string, string> text, List<(string File, Core.Character Character)> party) =>
         Program.Read(() => text(file), name, rules, character =>
         {
-            bases.Add(character.BaseLayer.Name);
+            party.Add((file, character));
 
             return Program.SheetOf(character, rules);
         }) switch

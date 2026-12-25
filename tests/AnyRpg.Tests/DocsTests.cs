@@ -126,6 +126,43 @@ public class DocsTests
         answers.Skip(3).Should().OnlyContain(answer => answer["error"] == null && answer["result"] == null);
     }
 
+    // The page of the rule files says what the editor shows at the mouse on four names of the D&D files.
+    // The language server is asked as an editor asks, on the files as they are today.
+    [Test]
+    public void WhatTheMouseShowsOnThePageOfTheRuleFilesIsWhatTheServerShowsToday()
+    {
+        var page = File.ReadAllText(Path.Combine(Repository, "docs", "rule-files.md"));
+        var shown = Asked("textDocument/hover",
+                ("characters/dnd5e/fighter.yml", "Chain Mail", []),
+                ("characters/dnd5e/fighter.yml", "Fighter 3", []),
+                ("characters/dnd5e/fighter.yml", "Strength", []),
+                ("rules/dnd5e/classes/fighter.yml", "HP: 6 * FighterLevel", []),
+                ("characters/dnd5e/fighter.yml", "layers", []))
+            .Select(answer => ((string?)answer["result"]?["contents"]!["value"])?.Split('\n')).ToList();
+
+        // Where the armor is written, and its lines as its file writes them.
+        var armor = shown[0]![0];
+        armor.Should().StartWith("`rules/dnd5e/equipment/armor.yml`, line ");
+        page.Should().Contain($"the editor shows {armor}, and under it the armor as that file writes it");
+        shown[0].Should().Contain("name: Chain Mail").And.Contain("groups: [Armor, Heavy Armor]");
+
+        // The level, under its number.
+        page.Should().Contain("`Fighter 3` as the `3:` of `classes/fighter.yml`");
+        shown[1]![0].Should().StartWith("`rules/dnd5e/classes/fighter.yml`, line ");
+        shown[1]![3].Should().Be("3:");
+
+        // The steps of a value: in a character file on that sheet, and in a rule file on a sheet the line is a step of.
+        page.Should().Contain($"`{shown[2]![0].Replace("`", "")}`, and under it his four steps");
+        shown[2].Should().HaveCount(4 + 4, "a title, an empty line and the two lines around the steps");
+
+        shown[3]![0].Should().StartWith("HP ").And.EndWith(", on the sheet of `characters/dnd5e/fighter.yml`");
+        page.Should().Contain("`Fighter 1  add 24  reads FighterLevel`");
+        shown[3].Should().Contain(step => System.Text.RegularExpressions.Regex.Replace(step, " {2,}", "  ") == "Fighter 1  add 24  reads FighterLevel");
+
+        // A keyword names nothing.
+        shown[4].Should().BeNull();
+    }
+
     // Who the language server says uses each word: each use as its file, from the repository, and its line as it is written.
     private static List<List<(string File, string Line)>> Uses(params (string File, string Word)[] asked) =>
         [.. Asked("textDocument/references",

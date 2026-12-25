@@ -23,7 +23,7 @@ namespace AnyRpg.Cli;
 /// </code>
 /// With <c>lsp</c> first, it is the <see cref="LanguageServer"/> an editor starts, to mark what the check finds as it is typed,
 /// to go from the name of a layer to where the layer is written and from the name of a value to where the value starts,
-/// to list who uses the name, and to rename it wherever it is used:
+/// to list who uses the name, to rename it wherever it is used, and to show what it is at the mouse:
 /// <code>
 /// anyrpg lsp rules/dnd5e characters/dnd5e
 /// </code>
