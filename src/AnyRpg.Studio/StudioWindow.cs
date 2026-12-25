@@ -3,6 +3,8 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -68,6 +70,10 @@ internal class StudioWindow : Window
         },
     };
 
+    // Finds by name, from anywhere in the window with Ctrl K: under it, the characters and the values that have what is typed.
+    private readonly TextBox _search = new() { Name = "Search", PlaceholderText = "Find a character or a value (Ctrl K)", Margin = new Thickness(8, 8, 8, 4) };
+    private readonly ListBox _found = new() { Name = "Found", FontFamily = Console, Background = Brushes.Transparent, MaxHeight = 240, IsVisible = false };
+
     private readonly ListBox _party = new() { Name = "Party" };
     private readonly StackPanel _layers = new() { Name = "Layers", Margin = new Thickness(12, 0, 12, 12) };
     private readonly StackPanel _sheet = new() { Name = "Sheet", Margin = new Thickness(16, 4, 16, 16) };
@@ -101,6 +107,8 @@ internal class StudioWindow : Window
         Width = 1280;
         Height = 800;
 
+        AutomationProperties.SetName(_search, "Find a character or a value");
+        AutomationProperties.SetName(_found, "Found");
         AutomationProperties.SetName(_party, "Characters");
         AutomationProperties.SetName(_find, "Find a value");
         AutomationProperties.SetName(_values, "Values");
@@ -133,6 +141,31 @@ internal class StudioWindow : Window
         _values.ItemTemplate = new FuncDataTemplate<Row>((row, _) =>
             row == null ? null : new TextBlock { Text = row.Line, Background = row.Changed ? Marked : null });
 
+        _found.Styles.Add(Rows(new Thickness(8, 2)));
+        _search.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBox.TextProperty)
+                ShowFound();
+        };
+        _found.SelectionChanged += (_, _) => Go(_found.SelectedItem as Hit);
+        _search.KeyDown += (_, pressed) =>
+        {
+            if (pressed.Key == Key.Enter)
+                Go(_found.Items.OfType<Hit>().FirstOrDefault());
+            else if (pressed.Key == Key.Escape)
+                _search.Text = "";
+        };
+        // Before the control that has the keyboard sees the keys, so the box is reached from any of them.
+        AddHandler(KeyDownEvent, (_, pressed) =>
+        {
+            if (pressed.Key != Key.K || pressed.KeyModifiers != KeyModifiers.Control)
+                return;
+
+            _search.Focus();
+            _search.SelectAll();
+            pressed.Handled = true;
+        }, RoutingStrategies.Tunnel);
+
         _party.SelectionChanged += (_, _) => ShowSheet();
         // The property and not the TextChanged of the box, which comes a moment after the text.
         _find.PropertyChanged += (_, change) =>
@@ -151,7 +184,9 @@ internal class StudioWindow : Window
 
         // The characters and the layers share the height: a party can be longer than the window is high.
         var left = new Grid { RowDefinitions = new RowDefinitions("*,Auto,*") };
-        left.Children.Add(_party);
+        DockPanel.SetDock(_search, Dock.Top);
+        DockPanel.SetDock(_found, Dock.Top);
+        left.Children.Add(new DockPanel { Children = { _search, _found, _party } });
         Below(left, 1, new GridSplitter { Height = 5, Background = Edge, ResizeDirection = GridResizeDirection.Rows });
         Below(left, 2, new ScrollViewer { Content = _layers });
 
@@ -244,6 +279,9 @@ internal class StudioWindow : Window
         _sheet.Children.Clear();
         ShowLayers();
         ShowChoices();
+
+        // The values to find are those of the character picked.
+        ShowFound();
 
         if (_party.SelectedItem is not Member member)
         {
@@ -432,6 +470,36 @@ internal class StudioWindow : Window
                 },
             },
         };
+    }
+
+    // What the box of Ctrl K finds: the characters whose name, or what their file says about them, has what is typed,
+    // then the values of the sheet of the character picked whose name has it. Small and capital letters are one.
+    // ponytail: every character and every value is asked at each letter typed. A party is tens of files, and a sheet hundreds of values.
+    private void ShowFound()
+    {
+        var typed = _search.Text ?? "";
+        bool Has(string name) => name.Contains(typed, StringComparison.OrdinalIgnoreCase);
+
+        List<Hit> hits = typed == "" ? [] :
+        [
+            .. _members
+                .Where(member => Has(member.Name) || (member.Character?.About.Values.Any(Has) ?? false))
+                .Select(member => new Hit("character", member.Name, () => _party.SelectedItem = member)),
+            .. ((_party.SelectedItem as Member)?.Character?.Sheet.Values ?? []).Where(Has).Select(value => new Hit("value", value, () => Pick(value))),
+        ];
+
+        _found.ItemsSource = hits;
+        _found.IsVisible = hits.Count > 0;
+    }
+
+    // Goes to what a row found is of, as a click on the thing itself would, and empties the box: the row is found no more.
+    private void Go(Hit? hit)
+    {
+        if (hit == null)
+            return;
+
+        _search.Text = "";
+        hit.Go();
     }
 
     // A feature or a check, each with the place it is written at under its lines, as a step has it.
@@ -703,6 +771,13 @@ internal class StudioWindow : Window
             block.Foreground = colour;
 
         return block;
+    }
+
+    /// <summary>A row the box of Ctrl K found: what kind of thing it is, its name, and what picking the row does.</summary>
+    private record Hit(string Kind, string Name, Action Go)
+    {
+        // The kinds are lined up as the console lines up a column: the longest is "character".
+        public override string ToString() => $"{Kind,-9}  {Name}";
     }
 
     /// <summary>A line of the values, the value it is of, and whether the last save changed it.</summary>

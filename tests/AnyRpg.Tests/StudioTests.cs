@@ -196,6 +196,60 @@ public class StudioTests
         Get<ListBox>(window, "Values").SelectedIndex.Should().Be(0);
     });
 
+    // Ctrl K goes to the box that finds by name: what is typed lists the characters and the values that have it in their name.
+    // A character is found by what its file says about it too. A row picked does what a click on the thing does, and the box is emptied.
+    [Test]
+    public void CtrlKFindsACharacterOrAValueByName() => OnScreen(async window =>
+    {
+        await window.Read();
+        var search = Get<TextBox>(window, "Search");
+        Found(window).Should().BeEmpty("nothing is typed yet");
+
+        window.KeyPressQwerty(PhysicalKey.K, RawInputModifiers.Control);
+        window.KeyReleaseQwerty(PhysicalKey.K, RawInputModifiers.Control);
+        search.IsFocused.Should().BeTrue();
+
+        // Bo, by the name its file gives it, and Ada's armour by the name of the value.
+        search.Text = "BO";
+        Found(window).Should().Equal("character  bo.yml");
+        Get<ListBox>(window, "Found").SelectedIndex = 0;
+
+        ((Member)Get<ListBox>(window, "Party").SelectedItem!).Name.Should().Be("bo.yml");
+        search.Text.Should().BeEmpty();
+        Found(window).Should().BeEmpty();
+
+        search.Text = "ar";
+        Found(window).Should().Equal("value      Armor");
+        Get<ListBox>(window, "Found").SelectedIndex = 0;
+
+        Lines(window, "Why")[0].Should().Be("Armor 11");
+        Get<ListBox>(window, "Values").SelectedIndex.Should().Be(1);
+    });
+
+    // Enter in the box picks the first row found, and Escape empties the box.
+    [Test]
+    public void FirstRowFoundIsPickedFromTheKeyboard() => OnScreen(async window =>
+    {
+        await window.Read();
+        var search = Get<TextBox>(window, "Search");
+        search.Focus();
+
+        // "a" is in ada.yml, in Ada, in Armor and in Pace: the characters come first.
+        search.Text = "a";
+        Found(window).Should().Equal("character  ada.yml", "value      Armor", "value      Pace");
+
+        search.Text = "pac";
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Lines(window, "Why")[0].Should().Be("Pace 3");
+
+        search.Text = "nothing has this";
+        Found(window).Should().BeEmpty();
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        search.Text.Should().BeEmpty();
+    });
+
     // A line that moves in its file changes no number, and the place under its step still follows it.
     [Test]
     public void PlaceOfAStepFollowsALineThatMovesInItsFile() => OnScreen(async window =>
@@ -1269,6 +1323,10 @@ public class StudioTests
 
     // What a link says.
     private static string? Said(HyperlinkButton link) => ((TextBlock)link.Content!).Text;
+
+    // The rows the box of Ctrl K found, from the top.
+    private static List<string?> Found(StudioWindow window) =>
+        Get<ListBox>(window, "Found").Items.Select(row => row?.ToString()).ToList();
 
     private static List<string> Rows(StudioWindow window) =>
         Get<ListBox>(window, "Values").Items.Select(row => row!.ToString()!).ToList();

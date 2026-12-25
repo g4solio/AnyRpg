@@ -24,23 +24,38 @@ With the D&D rules and the characters of the repository, and `AC` clicked on the
 
 ```
 +----------------------+-------------------------------+-------------------------------------------+
-| cleric.yml           | About                         | AC 18                                     |
-| Sister Maren         |   Name  Sister Maren          |   Base: Creature  add 16  reads ArmorBase |
-|                      |                               |     AC: add ArmorBase                     |
-| fighter.yml          | Values                        |     creature.yml, line 42                 |
-| Borin Flintbeard     |   [ Find a value          ]   |   Shield          add 2                   |
-| ...                  |   ...                         |     AC: add 2                             |
-+----------------------+   Attacks  1                  |     equipment/armor.yml, line 265         |
-| Layers               |   AC       18    <- clicked   |                                           |
-| + Base  36 with it   |   ...                         | Reads                                     |
-|     base.yml, line 4 | Features                      |   [ ArmorBase ]                           |
-|   Player             |   ...                         |                                           |
+| [ Find (Ctrl K)    ] | About                         | AC 18                                     |
+| cleric.yml           |   Name  Sister Maren          |   Base: Creature  add 16  reads ArmorBase |
+| Sister Maren         |                               |     AC: add ArmorBase                     |
+|                      | Values                        |     creature.yml, line 42                 |
+| fighter.yml          |   [ Find a value          ]   |   Shield          add 2                   |
+| Borin Flintbeard     |   ...                         |     AC: add 2                             |
+| ...                  |   Attacks  1                  |     equipment/armor.yml, line 265         |
++----------------------+   AC       18    <- clicked   |                                           |
+| Layers               |   ...                         | Reads                                     |
+| + Base  36 with it   | Features                      |   [ ArmorBase ]                           |
+|     base.yml, line 4 |   ...                         |                                           |
+|   Player             |                               |                                           |
 | ...                  |                               |                                           |
 +----------------------+-------------------------------+-------------------------------------------+
 ```
 
 **Left, the characters.** Each has the name `anyrpg check` gives its file, like `monsters/goblin.yml` for a file in a subfolder,
 and under it what its `about` says. The first one is picked when the window opens.
+
+**Above them, a box that finds by name.** `Ctrl K` goes to it from anywhere in the window. What you type lists, under the box,
+the characters whose file or `about` has it, then the values of the sheet picked whose name has it. Small and capital letters are one:
+
+```
+[ bor                ]
+character  fighter.yml
+```
+
+- A click on a row goes there: it picks the character, or it shows the steps of the value.
+- `Enter` takes the first row. For another row from the keyboard, type more of its name until it is the first.
+- The box is emptied once a row is taken, and by `Escape`.
+- `Borin` is written in no file name: the fighter is found by the name his `about` gives him.
+- The values are those of the character picked. For a value of another sheet, find the character first.
 
 **Under them, the layers** of the character picked: what its sheet is worked out from, [in that order](rule-files.md#the-sheet-is-worked-out-from-the-layers),
 each with the place it is written at. What came with a layer is folded under it. Sister Maren has 90 layers, and her list opens with 8 rows:
