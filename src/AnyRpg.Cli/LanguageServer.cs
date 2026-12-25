@@ -40,13 +40,14 @@ internal sealed class LanguageServer
     // The folder the editor has open: the paths the server was started with are read from it.
     private string? _root;
 
-    // The rules as the last check read them, and nothing while they have a mistake.
-    // A check that cannot open them leaves those of the check before, as it leaves the marks.
+    // The rules as the last check read them, and nothing while they have a mistake or cannot be opened:
+    // the line a layer was on at an earlier check may be another now.
     private Rulebook? _rules;
 
     // The keys that write no layer: the values, the features, the facts and the checks of a rule file,
     // and the facts and the numbers of a character file. A word under one of them names none, whatever it is called.
-    // ponytail: written here again, as the readers of the engine keep their words to themselves. Ask the engine when it says them.
+    // ponytail: these words, and those NamesALayer knows, are written here again, as the readers of the engine keep
+    // theirs to themselves. Ask the engine when it says them.
     private static readonly string[] NoLayers = ["sheet", "features", "about", "checks", "values"];
 
     private Task _last = Task.CompletedTask;
@@ -185,6 +186,9 @@ internal sealed class LanguageServer
         var folder = Whole(_paths[0]);
         var found = new List<(string File, long Line, string Problem, string? Of)>();
 
+        // The marks stay as they were when the rules cannot be opened. The places to go to do not.
+        _rules = null;
+
         try
         {
             if ((_rules = Program.RulesOf(folder, out var mistakes, TextOf)) is not { } rules)
@@ -236,7 +240,7 @@ internal sealed class LanguageServer
 
         try
         {
-            if (WordAt(TextOf(asked), line, letter) is not (var name, var under) || under.Any(NoLayers.Contains) || rules.Layer(name).At is not { } at)
+            if (WordAt(TextOf(asked), line, letter) is not (var name, var under) || !NamesALayer(under) || rules.Layer(name).At is not { } at)
                 return null;
 
             var file = Path.Combine(Whole(_paths[0]), at.File);
@@ -250,7 +254,27 @@ internal sealed class LanguageServer
         }
     }
 
-    // The word of a YAML text the cursor is on, a name, a keyword or a number, with the keys it is under.
+    // Whether a word under these keys, the outermost first, can be the name of a layer: not under a key that writes none.
+    // A key is a name its writer chose, and no keyword whatever it is called, where a file names things: under picks
+    // the layer that asks and then its choice, under choose a choice, and under with the layer a part waits for.
+    private static bool NamesALayer(string[] under)
+    {
+        var names = 0;
+
+        foreach (var key in under)
+        {
+            if (names > 0)
+                names--;
+            else if (NoLayers.Contains(key))
+                return false;
+            else
+                names = key switch { "picks" => 2, "choose" or "with" => 1, _ => 0 };
+        }
+
+        return true;
+    }
+
+    // The word of a YAML text the cursor is on, a name, a keyword or a number, with the keys it is under, the outermost first.
     // An editor has the cursor between two letters, so before the first letter of a word and after its last it is on the word.
     // Between two words it is on none.
     private static (string Word, string[] Under)? WordAt(string text, long line, long letter)

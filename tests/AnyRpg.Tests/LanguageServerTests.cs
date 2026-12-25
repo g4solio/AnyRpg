@@ -217,6 +217,18 @@ public class LanguageServerTests
         Definition("rules/cloak.yml", "brings: Helmet", letter: 9).Should().Be("rules/helmet.yml, line 1");
     }
 
+    // A choice is called as its writer likes, as a keyword here. Where a choice is named, that is its name:
+    // the layers under it are named as under any other choice, in the rule file and in the picks of a character.
+    [Test]
+    public void NameUnderAChoiceCalledAsAKeywordGoesToItsLayer()
+    {
+        Write("rules/guide.yml", "name: Guide\nchoose:\n  sheet: { pick: 1, from: [Helmet] }");
+        Write("party/ada.yml", "base: Base\nlayers: [Guide]\npicks:\n  Guide:\n    sheet: Helmet");
+
+        Definition("rules/guide.yml", "[Helmet", letter: 2).Should().Be("rules/helmet.yml, line 1");
+        Definition("party/ada.yml", "sheet: Helmet", letter: 8).Should().Be("rules/helmet.yml, line 1");
+    }
+
     // The same in a character file, for a number it enters and a fact it says. The name under layers still goes.
     [TestCase("values:\n  Helmet: 2")]
     [TestCase("about:\n  Wears: Helmet")]
@@ -239,6 +251,17 @@ public class LanguageServerTests
     [Test]
     public void WhileTheRulesHaveAMistakeNoNameGoesAnywhere() =>
         Definition("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", Typo)]).Should().BeNull();
+
+    // The same while a rule file cannot be opened. The file is held, so the server has its text only as long as the editor
+    // has it open: the rules are read then, and no longer once the editor closes it.
+    [Test]
+    public void WhileARuleFileCannotBeOpenedNoNameGoesAnywhere()
+    {
+        using var held = new FileStream(In("rules/helmet.yml"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+        Definition("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", Helmet)]).Should().Be("rules/helmet.yml, line 1");
+        Definition("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", Helmet), Close("rules/helmet.yml")]).Should().BeNull();
+    }
 
     // A quote, a bracket and a tag the YAML reader stops at, each before the name. The server answers, and goes on.
     [TestCase("base: 'Base\nlayers: [Helmet]")]
@@ -348,7 +371,9 @@ public class LanguageServerTests
             },
         };
 
-        var answer = Talk(Zero, [.. first ?? [], Open(file, text), ask]).Single(message => message["id"]?.ToString() == "go");
+        // Each thing said first is checked before the next, so the server has read the rules as they were after each.
+        var answer = Talk(Zero, [.. (first ?? []).Select(message => new[] { message }), [Open(file, text), ask]])
+            .Single(message => message["id"]?.ToString() == "go");
         answer["error"].Should().BeNull("the server knows the question");
 
         return answer["result"];
