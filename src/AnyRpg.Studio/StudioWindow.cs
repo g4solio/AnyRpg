@@ -14,6 +14,7 @@ namespace AnyRpg.Studio;
 /// it is written at, and what came with a layer folded under it. Middle, the sheet of the one picked, as the console prints it.
 /// Right, the steps behind the value picked on the sheet, and the values those steps read: each leads to its own steps.
 /// Under a step is the place it is written at, which a click opens in the editor when the window was given one.
+/// An option of a choice still to make can be tried: under it is what the sheet would say with it picked, and no file is changed.
 /// The files are read again whenever one of them is saved: the window keeps what was picked, and marks what the save changed.
 /// </summary>
 internal class StudioWindow : Window
@@ -29,6 +30,10 @@ internal class StudioWindow : Window
 
     // What the last save changed: a tint under the text, so the text reads as well on a light window as on a dark one.
     private static readonly IBrush Marked = new SolidColorBrush(Color.Parse("#40F5A524"));
+
+    // An option that is tried, and what it would change: a tint of their own, so they are taken
+    // neither for what the last save changed nor for what the files say.
+    private static readonly IBrush Tried = new SolidColorBrush(Color.Parse("#558E4EC6"));
 
     // A grey that shows on a light window and on a dark one.
     private static readonly IBrush Edge = new SolidColorBrush(Color.Parse("#30808080"));
@@ -68,6 +73,7 @@ internal class StudioWindow : Window
     private readonly StackPanel _sheet = new() { Name = "Sheet", Margin = new Thickness(16, 4, 16, 16) };
     private readonly TextBox _find = new() { Name = "Find", PlaceholderText = "Find a value", Margin = new Thickness(0, 0, 0, 4) };
     private readonly ListBox _values = new() { Name = "Values", FontFamily = Console, Background = Brushes.Transparent };
+    private readonly StackPanel _choices = new() { Name = "Choices" };
     private readonly StackPanel _why = new() { Name = "Why", Margin = new Thickness(16, 4, 16, 16) };
 
     private IReadOnlyList<Member> _members = [];
@@ -80,6 +86,10 @@ internal class StudioWindow : Window
     // The layers that show what came with them, kept the same way, by the name the steps of a value give a layer.
     // The copies of a layer go by one name, so they fold and unfold together.
     private readonly HashSet<string> _unfolded = [];
+
+    // The option that is tried, if one is: its choice, as a character file tells it from the others, and its layer.
+    // Kept by name too, so it stays tried when the files are read again and on the next character who has it to choose.
+    private (string Source, string Name, int Copy, string Option)? _tried;
     private bool _filling;
 
     public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
@@ -233,6 +243,7 @@ internal class StudioWindow : Window
     {
         _sheet.Children.Clear();
         ShowLayers();
+        ShowChoices();
 
         if (_party.SelectedItem is not Member member)
         {
@@ -259,6 +270,8 @@ internal class StudioWindow : Window
 
             if (title == Program.Values)
                 _sheet.Children.AddRange([_find, _values]);
+            else if (title == Program.Choices)
+                _sheet.Children.Add(_choices);
             else if (member.Written.GetValueOrDefault(title) is { } things && things.Any(thing => thing.At != null))
                 ShowThings(lines, things);
             else
@@ -301,36 +314,127 @@ internal class StudioWindow : Window
     }
 
     // A layer that something came with: a click unfolds what came with it, and the next folds it again.
-    // The list is made again at each click, so the layer clicked is given the keyboard back:
-    // the one of that row, as a copy of the layer goes by the same name.
-    private Button Fold(Laid layer, bool open, int row, bool clicked)
+    // The layer clicked is the one of that row, as a copy of the layer goes by the same name.
+    private Button Fold(Laid layer, bool open, int row, bool clicked) =>
+        Line(layer.Row(open), $"{layer.Name}, {layer.With} with it, {(open ? "unfolded" : "folded")}",
+            open ? "Fold what came with it" : "Show what came with it", clicked, () =>
+            {
+                if (!_unfolded.Remove(layer.Source))
+                    _unfolded.Add(layer.Source);
+
+                ShowLayers(row);
+            });
+
+    // A line of the console that a click does something with: it reads as its text, and takes the keyboard as a button does.
+    // Its list is made again at each click, so the line clicked is given the keyboard back.
+    private static Button Line(string says, string name, string tip, bool clicked, Action click)
     {
-        var fold = new Button
+        var line = new Button
         {
-            Content = layer.Row(open),
+            Content = says,
             FontFamily = Console,
             Padding = new Thickness(0),
             Background = Brushes.Transparent,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
         };
-        AutomationProperties.SetName(fold, $"{layer.Name}, {layer.With} with it, {(open ? "unfolded" : "folded")}");
-        ToolTip.SetTip(fold, open ? "Fold what came with it" : "Show what came with it");
-
-        fold.Click += (_, _) =>
-        {
-            if (!_unfolded.Remove(layer.Source))
-                _unfolded.Add(layer.Source);
-
-            ShowLayers(row);
-        };
+        AutomationProperties.SetName(line, name);
+        ToolTip.SetTip(line, tip);
+        line.Click += (_, _) => click();
 
         if (clicked)
-            fold.AttachedToVisualTree += (_, _) => fold.Focus();
+            line.AttachedToVisualTree += (_, _) => line.Focus();
 
-        return fold;
+        return line;
     }
 
-    // A feature, a choice or a check, each with the place it is written at under its lines, as a step has it.
+    // The choices still to make, as the console prints them, each with its place under its lines.
+    // An option is a line to click: it is tried, and under it is what the sheet would say with it picked.
+    // The next click on it takes that away, and a click on another option tries that one: one is tried at a time.
+    // A layer on offer in two ways of a choice is one option, tried on both its lines: the line clicked is the one of that row.
+    // ponytail: what an option would change is worked out each time the list is made, on the thread of the window.
+    // A sheet of a big rulebook takes a few hundredths of a second. Work it out as the files are read, off that thread, if one takes longer.
+    private void ShowChoices(int? clicked = null)
+    {
+        _choices.Children.Clear();
+
+        if (_party.SelectedItem is not Member { ToChoose.Count: > 0 } member)
+            return;
+
+        _choices.Children.Add(new TextBlock
+        {
+            Text = "A click on an option shows what it would change. No file is changed.",
+            Opacity = 0.7,
+            Margin = new Thickness(0, 0, 0, 6),
+            TextWrapping = TextWrapping.Wrap,
+        });
+        var row = 0;
+
+        foreach (var (choice, lines) in member.ToChoose)
+        {
+            foreach (var (line, option) in lines)
+            {
+                if (option == null)
+                {
+                    _choices.Children.Add(Text(line));
+                    continue;
+                }
+
+                var mine = row++;
+                var key = (choice.Source, choice.Name, choice.Copy, option.Name);
+                var tried = _tried == key;
+                var button = Line(line, $"{option.Name}, for {choice.Name} of {choice.AskedBy}, {(tried ? "tried" : "not tried")}",
+                    tried ? "Take away what it would change" : "Show what it would change", mine == clicked, () =>
+                    {
+                        _tried = tried ? null : key;
+                        ShowChoices(mine);
+                    });
+                _choices.Children.Add(button);
+
+                if (!tried)
+                    continue;
+
+                button.Background = Tried;
+                _choices.Children.Add(WhatIf(member, choice, option));
+            }
+
+            if (choice.At != null)
+                _choices.Children.Add(Written(choice.At));
+        }
+    }
+
+    // What the sheet would say with the option picked, in the words of the diff of the console, or why it cannot be picked.
+    // The title says that it would be, and the last line that no file has it: the box is not to be taken for the sheet.
+    // An option that cannot be picked says so in the title and not by a colour: on the tint, red reads badly.
+    private static Border WhatIf(Member member, AnyRpg.Core.Choice choice, AnyRpg.Core.Layer option)
+    {
+        var (lines, refused) = member.IfPicked(choice, option);
+
+        return new Border
+        {
+            Name = "WhatIf",
+            Background = Tried,
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(10, 8),
+            Margin = new Thickness(16, 2, 0, 6),
+            Child = new StackPanel
+            {
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = refused == null ? $"What {option.Name} would change" : $"{option.Name} cannot be picked",
+                        FontWeight = FontWeight.SemiBold,
+                        Margin = new Thickness(0, 0, 0, 4),
+                        TextWrapping = TextWrapping.Wrap,
+                    },
+                    Text(refused ?? string.Join("\n", lines)),
+                    new TextBlock { Text = "No file is changed.", Opacity = 0.7, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) },
+                },
+            },
+        };
+    }
+
+    // A feature or a check, each with the place it is written at under its lines, as a step has it.
     private void ShowThings(IReadOnlyList<string> lines, IReadOnlyList<(int Lines, AnyRpg.Core.Place? At)> things)
     {
         var from = 0;

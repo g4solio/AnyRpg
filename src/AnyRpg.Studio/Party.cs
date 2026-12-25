@@ -147,14 +147,32 @@ internal record Member(
     /// <summary>The steps of each value of the sheet. A file with a mistake keeps those it had, as it keeps what its sheet said.</summary>
     public StepsOfValues Explained { get; init; } = new Dictionary<string, IReadOnlyList<(string, string)>>();
 
-    public static Member Read(string file, string name, Rules.Rulebook rules, string folder) =>
-        Program.Read(() => System.IO.File.ReadAllText(file), name, rules, character => Of(file, name, character, rules, Program.SheetOf(character, rules))) switch
+    /// <summary>
+    /// The choices still to make, each with its lines as the sheet lists them.
+    /// With a line that is an option comes the layer it offers.
+    /// </summary>
+    public IReadOnlyList<(Choice Choice, IReadOnlyList<(string Line, Layer? Option)> Lines)> ToChoose { get; init; } = [];
+
+    /// <summary>The text the character was read from. A copy of the character is read from it, with <see cref="Book"/>.</summary>
+    public string Text { get; init; } = "";
+
+    /// <summary>The rules the character was read with.</summary>
+    public Rules.Rulebook? Book { get; init; }
+
+    public static Member Read(string file, string name, Rules.Rulebook rules, string folder)
+    {
+        // The file is read once, and its text is kept: what an option would change is asked later,
+        // of the character on show, whatever was saved meanwhile.
+        var text = new Lazy<string>(() => System.IO.File.ReadAllText(file));
+
+        return Program.Read(() => text.Value, name, rules, character => Of(file, name, character, rules, Program.SheetOf(character, rules)) with { Text = text.Value }) switch
         {
             ({ } member, _, _, _) => member,
             // A mistake with a line is in the character file itself, or in a rule file, which the rulebook names from its folder.
             (_, var mistake, var line, var rule) => new(file, name, null, [], [],
                 new Mistake(mistake!, line == null ? null : rule == null ? file : Path.Combine(folder, rule), line ?? 0)),
         };
+    }
 
     private static Member Of(string file, string name, Character character, Rules.Rulebook rules, List<Program.Section> sheet) =>
         new(
@@ -171,7 +189,32 @@ internal record Member(
             Explained = character.Sheet.Values.ToDictionary(
                 value => value,
                 value => (IReadOnlyList<(string, string)>)[.. character.Sheet.Explain(value).Select(Program.Cells).Select(cells => (cells[0], cells[1]))]),
+            ToChoose = [.. character.OpenChoices.Select(choice => (choice, (IReadOnlyList<(string, Layer?)>)[.. Program.Lines(choice, character, rules)]))],
+            Book = rules,
         };
+
+    /// <summary>
+    /// What the sheet would say differently with one more pick for a choice still to make, as <c>anyrpg diff</c> prints it.
+    /// The pick goes to a copy of the character, read from the text this one was read from: neither this character nor its file
+    /// is touched. It joins the picks the choice has, as a character file would keep it, so a choice that asks for more
+    /// is still to make. A pick the copy refuses says why and has no lines, and so does one that leaves no sheet to work out.
+    /// ponytail: one pick at a time. Keep the picks tried and add to them, when two are to be tried together.
+    /// </summary>
+    public (IReadOnlyList<string> Lines, string? Refused) IfPicked(Choice choice, Layer option)
+    {
+        try
+        {
+            var copy = Rules.CharacterFile.Read(Text, Book!);
+            copy.Restore(choice, [.. copy.Picks(choice), option]);
+
+            return (Change.Between(this, this with { Said = Program.Said(copy, Book!, file: true) })?.Lines ?? [], null);
+        }
+        // A layer picked twice, or a pick that leads back to the layer that asks, and a mistake the sheet would have.
+        catch (Exception refused) when (refused is ArgumentException or MistakeException)
+        {
+            return ([], refused.Message);
+        }
+    }
 
     // The stack goes layer by layer: a layer, what came with it, then the parts that waited for it, each with its own in turn.
     // So a layer is one step further in than the one it came with, and a part than the layer it waited for,
