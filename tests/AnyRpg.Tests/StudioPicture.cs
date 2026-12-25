@@ -11,7 +11,7 @@ namespace AnyRpg.Tests;
 
 /// <summary>
 /// Draws the window of the studio with no screen, on the rules and the characters of the repository,
-/// as it opens, with a layer unfolded and after a save, and says where the pictures are. Run it by name:
+/// as it opens, with a layer unfolded, with an option tried and after a save, and says where the pictures are. Run it by name:
 /// <code>
 /// dotnet test --filter Name=PicturesOfTheWindow
 /// </code>
@@ -60,6 +60,15 @@ public class StudioPicture
 
             Draw(window, ThemeVariant.Light, "studio-layers-light.png");
             Draw(window, ThemeVariant.Dark, "studio-layers-dark.png");
+
+            // A skill the second character still has to choose, tried: under it, what the sheet would say with it picked.
+            window.GetLogicalDescendants().OfType<Button>().First(row => row.Content is "  Athletics Proficiency")
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.UpdateLayout();
+            window.GetLogicalDescendants().OfType<StackPanel>().First(list => list.Name == "Choices").BringIntoView();
+
+            Draw(window, ThemeVariant.Light, "studio-whatif-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-whatif-dark.png");
 
             window.Close();
 
