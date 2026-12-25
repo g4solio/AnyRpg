@@ -43,9 +43,15 @@ public class DocsTests
                 page.Should().Contain($"{layer.At}");
         }
 
-        var first = layers.Where(layer => layer.Depth == 1 && layer.Source.StartsWith("Cleric 1: ")).ToList();
+        // What a click on her first level unfolds: one step further in, the parts that waited for it too.
+        var first = layers.SkipWhile(layer => layer.Name != "Cleric 1").Skip(1).TakeWhile(layer => layer.Depth > 0)
+            .Where(layer => layer.Depth == 1).ToList();
         page.Should().Contain(
             $"`Cleric 1` shows {first.Count} rows, and one of them, `Spell Slots`, still folds its {first.Single(layer => layer.Name == "Spell Slots").With} levels");
+
+        var second = layers.Single(layer => layer.Name == "Cleric 2");
+        layers.Should().Contain(layer => layer.Name == "Life Domain with Cleric 2" && layer.Depth == 1);
+        page.Should().Contain($"`Life Domain with Cleric 2` is one of the {second.With} of `Cleric 2`");
     }
 
     [TestCaseSource(nameof(Printouts))]

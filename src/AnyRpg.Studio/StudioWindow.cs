@@ -78,6 +78,7 @@ internal class StudioWindow : Window
     private string? _value;
 
     // The layers that show what came with them, kept the same way, by the name the steps of a value give a layer.
+    // The copies of a layer go by one name, so they fold and unfold together.
     private readonly HashSet<string> _unfolded = [];
     private bool _filling;
 
@@ -272,7 +273,7 @@ internal class StudioWindow : Window
     // A click on the layer unfolds them, further in.
     // ponytail: unfolded, each layer that came with it is a row. Put the picks of one choice in one row,
     // like the spells of a level, if a layer unfolds to too many.
-    private void ShowLayers(string? clicked = null)
+    private void ShowLayers(int? clicked = null)
     {
         _layers.Children.Clear();
 
@@ -284,7 +285,7 @@ internal class StudioWindow : Window
         // How far in the folded layer is whose things are passed over.
         var folded = int.MaxValue;
 
-        foreach (var layer in member.Layers)
+        foreach (var (layer, row) in member.Layers.Select((layer, row) => (layer, row)))
         {
             if (layer.Depth > folded)
                 continue;
@@ -292,7 +293,7 @@ internal class StudioWindow : Window
             var open = _unfolded.Contains(layer.Source);
             folded = layer.With > 0 && !open ? layer.Depth : int.MaxValue;
 
-            _layers.Children.Add(layer.With == 0 ? Text(layer.Row(open)) : Fold(layer, open, clicked));
+            _layers.Children.Add(layer.With == 0 ? Text(layer.Row(open)) : Fold(layer, open, row, row == clicked));
 
             if (layer.At != null)
                 _layers.Children.Add(Written(layer.At, layer.Depth + 1));
@@ -300,8 +301,9 @@ internal class StudioWindow : Window
     }
 
     // A layer that something came with: a click unfolds what came with it, and the next folds it again.
-    // The list is made again at each click, so the layer clicked is given the keyboard back.
-    private Button Fold(Laid layer, bool open, string? clicked)
+    // The list is made again at each click, so the layer clicked is given the keyboard back:
+    // the one of that row, as a copy of the layer goes by the same name.
+    private Button Fold(Laid layer, bool open, int row, bool clicked)
     {
         var fold = new Button
         {
@@ -319,10 +321,10 @@ internal class StudioWindow : Window
             if (!_unfolded.Remove(layer.Source))
                 _unfolded.Add(layer.Source);
 
-            ShowLayers(layer.Source);
+            ShowLayers(row);
         };
 
-        if (layer.Source == clicked)
+        if (clicked)
             fold.AttachedToVisualTree += (_, _) => fold.Focus();
 
         return fold;

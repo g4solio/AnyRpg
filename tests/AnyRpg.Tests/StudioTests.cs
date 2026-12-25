@@ -615,6 +615,42 @@ public class StudioTests
         opened.Should().Equal((Path.GetFullPath(In("rules/helmet.yml")), 3));
     }
 
+    // A part joins right after the layer it waited for, wherever that one is: among what the base layer brings, here.
+    // So it is with that layer, one step further in, and what the base layer brings after it is still with the base layer.
+    [Test]
+    public void PartIsWithTheLayerItWaitedFor()
+    {
+        Write("rules/base.yml", "name: Base\nbrings: [Map, Rope]\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3");
+        Write("rules/oath.yml", "name: Oath\nwith:\n  Map:\n    brings: [Seal]\n---\nname: Map\n---\nname: Rope\n---\nname: Seal");
+        Write("party/ada.yml", "base: Base\nlayers: [Oath]");
+
+        Party.Load(In("rules"), [In("party")]).Members[0].Layers.Should().Equal(
+            new Laid(0, "Base", "Base", new("base.yml", 1), 4),
+            new Laid(1, "Map", "Base: Map", new("oath.yml", 6), 2),
+            new Laid(2, "Oath with Map", "Oath with Map", new("oath.yml", 3), 1),
+            new Laid(3, "Seal", "Oath with Map: Seal", new("oath.yml", 10), 0),
+            new Laid(1, "Rope", "Base: Rope", new("oath.yml", 8), 0),
+            new Laid(0, "Player", "Player", null, 0),
+            new Laid(0, "Oath", "Oath", new("oath.yml", 1), 0));
+    }
+
+    // Two copies of a layer go by one name. The one that was clicked keeps the keyboard, and not the last of them.
+    [Test]
+    public void LayerThatWasClickedKeepsTheKeyboardNextToACopyOfIt() => OnScreen(async window =>
+    {
+        Write("rules/purse.yml", "name: Purse\nstacks: true\nbrings: [Coin]\n---\nname: Coin\nstacks: true");
+        Write("party/ada.yml", "base: Base\nlayers: [Purse, Purse]");
+        await window.Read();
+
+        Layers(window).Where(row => row!.Contains("Purse")).Should().Equal("+ Purse  1 with it", "+ Purse  1 with it");
+
+        Folds(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        // The copies unfold together, as they are told apart by nothing the list keeps.
+        Layers(window).Where(row => row!.Contains("Purse")).Should().Equal("- Purse", "- Purse");
+        Folds(window).Select(fold => fold.IsFocused).Should().Equal(true, false);
+    });
+
     // The guide of the test asks for a role, and the scout picked for it brings a spyglass.
     private void WriteGuide()
     {

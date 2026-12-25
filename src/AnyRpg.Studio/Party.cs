@@ -105,7 +105,7 @@ internal record Change(IReadOnlyList<string> Lines, IReadOnlyDictionary<string, 
 /// <summary>
 /// A layer of a character, as the window lists it: how far in it is, its name, the name the steps of a value give it,
 /// where a rule file writes it, and how many layers came with it. A layer that came with another, brought or picked,
-/// is one step further in than that one, and what came with those counts too.
+/// is one step further in than that one, and so is a part that waited for it. What came with those counts too.
 /// </summary>
 internal record Laid(int Depth, string Name, string Source, Place? At, int With)
 {
@@ -173,15 +173,33 @@ internal record Member(
                 value => (IReadOnlyList<(string, string)>)[.. character.Sheet.Explain(value).Select(Program.Cells).Select(cells => (cells[0], cells[1]))]),
         };
 
-    // A layer comes after the one it came with, so how far in that one is has been said by then.
+    // The stack goes layer by layer: a layer, what came with it, then the parts that waited for it, each with its own in turn.
+    // So a layer is one step further in than the one it came with, and a part than the layer it waited for,
+    // and both come after that one: how far in it is has been said by then.
     private static IReadOnlyList<Laid> BuiltFrom(Character character)
     {
-        var depths = new Dictionary<string, int>();
-        var layers = character.Stack()
-            .Select(layer => new Laid(
-                depths[layer.Source] = layer.CameWith == null ? 0 : depths.GetValueOrDefault(layer.CameWith, -1) + 1,
-                layer.Name, layer.Source, layer.At, 0))
-            .ToList();
+        var stack = character.Stack();
+
+        // A layer keeps its parts by the name of the layer each one waits for. A part says no layer it came with.
+        var awaited = new Dictionary<string, string>();
+        foreach (var (name, part) in stack.SelectMany(layer => layer.Parts))
+            awaited.TryAdd(part.Name, name);
+
+        // What came with a layer names it as the steps do. A part joins after the first copy of the layer it waits for.
+        var bySource = new Dictionary<string, int>();
+        var firstByName = new Dictionary<string, int>();
+
+        var layers = stack.Select(layer =>
+        {
+            var depth = layer.CameWith != null ? bySource.GetValueOrDefault(layer.CameWith, -1) + 1
+                : awaited.TryGetValue(layer.Name, out var waitedFor) ? firstByName.GetValueOrDefault(waitedFor, -1) + 1
+                : 0;
+
+            bySource[layer.Source] = depth;
+            firstByName.TryAdd(layer.Name, depth);
+
+            return new Laid(depth, layer.Name, layer.Source, layer.At, 0);
+        }).ToList();
 
         // What came with a layer is all that follows it further in, up to the next layer that is not.
         // ponytail: each layer counts those after it. A character has tens of layers, not thousands.

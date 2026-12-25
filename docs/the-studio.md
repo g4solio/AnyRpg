@@ -43,23 +43,17 @@ With the D&D rules and the characters of the repository, and `AC` clicked on the
 and under it what its `about` says. The first one is picked when the window opens.
 
 **Under them, the layers** of the character picked: what its sheet is worked out from, [in that order](rule-files.md#the-sheet-is-worked-out-from-the-layers),
-each with the place it is written at. What came with a layer is folded under it. Sister Maren has 90 layers, and her list opens with 11 rows:
+each with the place it is written at. What came with a layer is folded under it. Sister Maren has 90 layers, and her list opens with 8 rows:
 
 ```
 Layers
 + Base  36 with it
     base.yml, line 4
   Player
-+ Cleric 1  31 with it
++ Cleric 1  36 with it
     classes/cleric.yml, line 34
-  Hit Dice with Cleric 1
-    hit-dice.yml, line 22
-+ Life Domain with Cleric 1  3 with it
-    classes/life-domain.yml, line 7
-+ Cleric 2  1 with it
++ Cleric 2  2 with it
     classes/cleric.yml, line 69
-  Life Domain with Cleric 2
-    classes/life-domain.yml, line 15
 + Dwarf  8 with it
     races/dwarf.yml, line 3
   Chain Mail
@@ -71,8 +65,8 @@ Layers
 ```
 
 - The rows are the base layer, then `Player`, which is the numbers her file enters, then the layers her file lists.
-  A part comes after the layer it waited for: `Hit Dice with Cleric 1` after `Cleric 1`.
 - `8 with it` counts what came with the Dwarf: the layers it brings and those picked for its choices, and what came with those in turn.
+- A part is with the layer it waited for: `Life Domain with Cleric 2` is one of the 2 of `Cleric 2`.
 - A click on `+ Dwarf` unfolds them, further in. A click on `- Dwarf` folds them again:
 
   ```
@@ -100,7 +94,7 @@ Layers
 - The place of a layer is the line of its name. A level, like `Cleric 2`, is where its number is written under `levels`,
   and a part where the layer it waits for is named under `with`. A level the file skips says the line of the name of them all.
 - `Player` says no place: its numbers are in the character file.
-- Each layer folds what came with it. Unfolded, `Cleric 1` shows 13 rows, and one of them, `Spell Slots`, still folds its 17 levels.
+- Each layer folds what came with it. Unfolded, `Cleric 1` shows 15 rows, and one of them, `Spell Slots`, still folds its 17 levels.
 
 **Middle, the sheet** of the character picked, as `anyrpg` prints it: the same titles and the same lines.
 The box under `Values` leaves on the list only the values whose name has what you type in it.
