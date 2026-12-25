@@ -266,6 +266,10 @@ Fighter 1: Defense Fighting Style: Add 1
 - The `At` of a step is where its rule is written: `At.File`, the rule file by the name a mistake gives it, and `At.Line`.
   It prints as a mistake starts, `equipment/armor.yml, line 265`. It is null for a number typed in with `Set`,
   and for a rule made in C# that says no place.
+- A step keeps no formula. The line that gave it is among the `Rules` of the layers of `character.Stack()`:
+  the `FormulaRule` with the `Value` and the `At` of the step. It prints as a mistake words a line, `AC: add 1 if WearingArmor == 1`,
+  and its `Names` are the values the line names, in its formula, after `up_to` and after `if`, whichever branch names them.
+  A formula reads only the branch it takes, so the names that are not in the `Reads` of the step are of a branch it did not take.
 - A feature, a check and a choice say where they are written the same way, with an `At` of their own: the line of their name.
   A layer the character lacks, listed with the checks that fail, says none.
 - A layer says where it is written too: each layer of `character.Stack()` has an `At`, the line of its name.
