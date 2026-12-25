@@ -963,7 +963,7 @@ public class ConsoleProgramTests
     [Test]
     public void DiffOfRulesThatChangeNoSheetCountsTheFiles()
     {
-        var now = NewRules(("Armor: { add: 2 }", "Armor: { add: 3 }"));
+        var now = NewRules(("Speed: 30", "Speed:   30 # feet"));
 
         var one = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
         var two = Run("diff", _rules, now, PartyWith(("ox.yml", "base: Base")));
@@ -971,6 +971,77 @@ public class ConsoleProgramTests
         one.ExitCode.Should().Be(0);
         one.Output.Lines().Should().Equal("The character file has the same sheet as before.");
         two.Output.Lines().Should().Equal("The 2 character files have the same sheet as before.");
+    }
+
+    // The mule carries no shield, wears no boots and has no cloak: its sheet is the same, whatever the rules do to those.
+    // A change no sheet shows is said after the sheets, layer by layer, with where each is written.
+    // The lantern is gone from the new rules: its line is of the old ones.
+    [Test]
+    public void DiffListsTheLayersThatChangeAndNoCharacterHas()
+    {
+        File.WriteAllText(Path.Combine(_rules, "lantern.yml"), "name: Lantern\nsheet:\n  Light: 20\n");
+        var now = NewRules(("Armor: { add: 2 }", "Armor: { add: 3 }"), ("Speed: { at_least: 40 }", "Speed: { at_least: 45 }"));
+        File.Delete(Path.Combine(now, "lantern.yml"));
+        File.WriteAllText(Path.Combine(now, "cloak.yml"), "name: Cloak\nsheet:\n  Armor: { add: 1 }\n");
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.ExitCode.Should().Be(0);
+        run.Output.Lines().Should().Equal("""
+            The character file has the same sheet as before.
+
+            Layers no character has
+              Shield   changed  base.yml, line 23
+              Boots    changed  base.yml, line 29
+              Cloak    new      cloak.yml, line 1
+              Lantern  gone     lantern.yml, line 1
+            """.Lines());
+    }
+
+    // Anna has the shield: her sheet says what its change does, and the shield is not listed. The boots still are.
+    [Test]
+    public void LayerACharacterHasIsNotListedWithThoseNobodyHas()
+    {
+        var now = NewRules(("Armor: { add: 2 }", "Armor: { add: 3 }"), ("Speed: { at_least: 40 }", "Speed: { at_least: 45 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("anna.yml", "base: Base\nlayers: [Shield]")));
+
+        run.Output.Lines().Should().Equal("""
+            anna.yml
+              Values
+                Armor  8, was 7  base.yml, line 25: Shield add 3, was add 2
+
+            Layers no character has
+              Boots  changed  base.yml, line 29
+            """.Lines());
+    }
+
+    // A layer is compared as its file writes it, less what says nothing: a comment, an empty line, the spaces at the end of a line.
+    // One that is only written lower in its file has not changed either.
+    [Test]
+    public void LayerWrittenTheSameHasNotChanged()
+    {
+        var now = NewRules(
+            ("name: Base", "# The rules of the gate.\n\nname: Base"),
+            ("name: Boots", "# Good boots.\nname: Boots   \n"),
+            ("  Speed: { at_least: 40 }", "\n  # A stride.\n  Speed: { at_least: 40 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Output.Lines().Should().Equal("The character file has the same sheet as before.");
+    }
+
+    // The second level of the squire changes, and nobody is a squire: that level is listed, at its number, and the first is not.
+    [Test]
+    public void LevelThatChangesAndNoCharacterHasIsListedAlone()
+    {
+        File.WriteAllText(Path.Combine(_rules, "squire.yml"), "name: Squire\nlevels:\n  1:\n    sheet:\n      Speed: { add: 5 }\n  2:\n    sheet:\n      Speed: { add: 5 }\n");
+        var now = NewRules(("  2:\n    sheet:\n      Speed: { add: 5 }", "  2:\n    sheet:\n      Speed: { add: 10 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Output.Lines().Should().Equal(
+            "The character file has the same sheet as before.", "", "Layers no character has", "  Squire 2  changed  squire.yml, line 6");
     }
 
     // What a sheet prints the same is the same: a text that only ends another way, and options the rules list in another order.
@@ -1023,7 +1094,10 @@ public class ConsoleProgramTests
                 "With the new rules: odo.yml, line 8: 'Shield' is no layer.",
             ],
             "a mistake a file has with both rulebooks is its own, and one it has with the new rulebook the change made");
-        run.Output.Lines().Should().Equal("The other character file has the same sheet as before.");
+
+        // Odo had the shield by the old rules, so that it is gone is said by his file. Nobody has the buckler.
+        run.Output.Lines().Should().Equal(
+            "The other character file has the same sheet as before.", "", "Layers no character has", "  Buckler  new  base.yml, line 23");
     }
 
     [Test]

@@ -202,13 +202,21 @@ public static class Program
         var changed = new List<Section>();
         var mistakes = 0;
 
+        // The layers a character has, by the old rules and by the new.
+        var (had, has) = (new HashSet<string>(), new HashSet<string>());
+        static Compared With(Character character, Rulebook rules) =>
+            new(Said(character, rules), [.. character.Stack().Select(layer => layer.Name)]);
+
         foreach (var (file, name) in files)
         {
             // The file is read once, and its text with both rulebooks: the two sheets are of one character,
             // whoever saves the file meanwhile. A file that cannot be opened says so once, as the same mistake.
             var text = new Lazy<string>(() => File.ReadAllText(file));
-            var was = Read(() => text.Value, name, old, character => Said(character, old));
-            var @is = Read(() => text.Value, name, now, character => Said(character, now));
+            var was = Read(() => text.Value, name, old, character => With(character, old));
+            var @is = Read(() => text.Value, name, now, character => With(character, now));
+
+            had.UnionWith(was.Read?.Has ?? []);
+            has.UnionWith(@is.Read?.Has ?? []);
 
             if (was.Read == null || @is.Read == null)
             {
@@ -225,7 +233,7 @@ public static class Program
                 continue;
             }
 
-            var lines = was.Read.Zip(@is.Read, (before, after) => Changes(before, after, why: true)).SelectMany(part => part).ToList();
+            var lines = was.Read.Said.Zip(@is.Read.Said, (before, after) => Changes(before, after, why: true)).SelectMany(part => part).ToList();
             if (lines.Count > 0)
                 changed.Add(new(name, lines));
         }
@@ -246,7 +254,100 @@ public static class Program
                 : $"The {other}{same} character files have the same sheet as before.");
         }
 
+        // What the sheets cannot say comes after them.
+        var unseen = Unseen(old, paths[0], now, paths[1], had, has);
+        if (unseen.Count > 0)
+        {
+            if (changed.Count > 0 || same > 0)
+                output.WriteLine();
+
+            Print(output, [new("Layers no character has", unseen)]);
+        }
+
         return mistakes > 0 ? 1 : 0;
+    }
+
+    // What a diff reads of a character with one rulebook: what its sheet says, and the layers it has.
+    private sealed record Compared(List<Part> Said, HashSet<string> Has);
+
+    // The layers the two rulebooks write differently that no character has: no sheet says what their change does.
+    // Each says "changed", "new" or "gone", and where it is written: in the new rules, or in the old ones when it is gone.
+    // A layer some character had by the old rules alone is not listed, as its sheet says the change, or its file the mistake.
+    // A layer is compared as its file writes it, less the lines that say nothing: a comment, and an empty line.
+    // ponytail: the text is compared, not what the engine reads of it. A layer written another way that says the same is listed,
+    // and so is a layer for the change of a part written under it. A line of a class outside its levels is of no layer:
+    // "counts" changes every level and lists none. Compare the layers as the engine reads them if that misleads.
+    private static List<string> Unseen(Rulebook old, string oldFolder, Rulebook now, string nowFolder, HashSet<string> had, HashSet<string> has)
+    {
+        static Dictionary<string, (Place? At, string Text)> WrittenBy(Rulebook rules, string folder)
+        {
+            var texts = new Dictionary<string, string>();
+            string TextOf(string file) => texts.TryGetValue(file, out var text) ? text : texts[file] = File.ReadAllText(Path.Combine(folder, file));
+
+            return rules.Layers.ToDictionary(layer => layer.Name, layer => (layer.At, layer.At is { } at
+                ? string.Join('\n', Written(TextOf(at.File), at.Line).Where(line => line.TrimStart() is not ("" or ['#', ..])))
+                : ""));
+        }
+
+        var (before, after) = (WrittenBy(old, oldFolder), WrittenBy(now, nowFolder));
+
+        var changed = after
+            .Where(layer => !has.Contains(layer.Key))
+            .Select(layer => (Name: layer.Key, layer.Value.At, What: !before.TryGetValue(layer.Key, out var was) ? "new"
+                : was.Text != layer.Value.Text && !had.Contains(layer.Key) ? "changed" : null));
+        var gone = before
+            .Where(layer => !after.ContainsKey(layer.Key) && !had.Contains(layer.Key))
+            .Select(layer => (Name: layer.Key, layer.Value.At, What: (string?)"gone"));
+
+        return Columns(changed.Concat(gone)
+            .Where(layer => layer.What != null)
+            .OrderBy(layer => layer.At == null).ThenBy(layer => layer.At?.File, StringComparer.Ordinal).ThenBy(layer => layer.At?.Line)
+            .ThenBy(layer => layer.Name, StringComparer.Ordinal)
+            .Select(layer => new[] { layer.Name, layer.What!, $"{layer.At}" }));
+    }
+
+    /// <summary>
+    /// The lines a text writes of a layer, from the line the layer is written at, all moved to the margin.
+    /// A layer written at the margin has the lines between the --- around it, from its first line that is no comment,
+    /// with the comment right above that. Another, like a level under its number, has its line and the lines under it
+    /// that are further from the margin.
+    /// </summary>
+    // ponytail: the lines are told by their distance from the margin and not read as YAML, so a comment nearer the margin
+    // ends a level there. Ask the YAML reader where the level ends if that is met.
+    internal static string[] Written(string text, long line)
+    {
+        var lines = text.Split('\n').Select(written => written.TrimEnd()).ToArray();
+        var first = (int)Math.Clamp(line - 1, 0, lines.Length - 1);
+        var last = first;
+        var margin = lines[first].Length - lines[first].TrimStart().Length;
+
+        bool Under(int at) => lines[at].Length == 0 || lines[at].Length - lines[at].TrimStart().Length > margin;
+
+        if (margin > 0)
+        {
+            while (last + 1 < lines.Length && Under(last + 1))
+                last++;
+        }
+        else
+        {
+            while (first > 0 && !lines[first - 1].StartsWith("---", StringComparison.Ordinal))
+                first--;
+
+            while (last + 1 < lines.Length && !lines[last + 1].StartsWith("---", StringComparison.Ordinal))
+                last++;
+
+            // The first line that says something, and the comment right above it.
+            while (first < last && (lines[first].Length == 0 || lines[first][0] == '#'))
+                first++;
+
+            while (first > 0 && lines[first - 1] is ['#', ..])
+                first--;
+        }
+
+        while (last > first && lines[last].Length == 0)
+            last--;
+
+        return [.. lines[first..(last + 1)].Select(written => written.Length > margin ? written[margin..] : written)];
     }
 
     // The rules of a folder, or the first mistake of each of its rule files.

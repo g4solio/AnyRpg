@@ -1585,7 +1585,14 @@ Here `stout-dwarves` is a copy of `rules/dnd5e` where the Hill Dwarf is named St
 With the new rules: cleric.yml, line 33: 'Hill Dwarf' is no layer.
 With the new rules: fighter.yml, line 35: 'Hill Dwarf' is no layer.
 The other 30 character files have the same sheet as before.
+
+Layers no character has
+  Stout Dwarf  new  races/dwarf.yml, line 32
 ```
+
+A change to a layer no character has shows on no sheet. Those layers are listed after the sheets, so the change is not missed:
+nobody is a Stout Dwarf, and no sheet says what one gets. Each layer says `changed`, `new` or `gone`, and where it is written.
+The Hill Dwarf is gone and is not listed: the cleric and the fighter had it, and their files say what its going does.
 
 **Fine print**
 - The old rulebook is any folder that holds the rules as they were: a copy made before the change, or another checkout of the repository.
@@ -1594,6 +1601,11 @@ The other 30 character files have the same sheet as before.
 - A mistake a character file has with both rulebooks is its own, and is printed once, as `check` prints it.
   A file with a mistake is not compared, and the others still are.
 - A fact is named by its layer and its name, like `Chain Mail, Weight`.
+- A layer no character has is listed when the two rulebooks write it differently. A level is a layer of its own, listed at its number,
+  and so is a part, listed at the name it waits for. A layer that is `gone` says its line in the old rulebook.
+- A layer is compared as its file writes it, less its comments and its empty lines. One only moved in its file has not changed.
+  One written another way that says the same is listed, and so is a layer for the change of a part written under it.
+- What a class writes outside its levels, like `counts`, is of no layer: a change there lists none.
 - A step is told by its layer and by what it does, `add` or `at_least`: the first such step before is the first after.
 - A step keeps the amount it gave, and not its formula. A rule changed together with a value it reads says the value alone,
   and a step that is new because its `if` holds now reads like one whose rule is new.

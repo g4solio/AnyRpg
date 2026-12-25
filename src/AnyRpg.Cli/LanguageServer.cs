@@ -518,49 +518,12 @@ internal sealed class LanguageServer
         return $"{steps.Title}, on the sheet of `{FromRoot(file)}`\n\n```\n{string.Join('\n', steps.Lines.Select(step => step.TrimEnd()))}\n```";
     }
 
-    // What a text writes of a layer, from the line the layer is written at, for the editor to show as YAML.
-    // A layer written at the margin has the lines between the --- around it, from its first line that is no comment,
-    // with the comment right above that. Another, like a level under its number, has its line and the lines under it
-    // that are further from the margin, all moved to the margin. No more than the first lines are shown, with how many more there are.
-    // ponytail: the lines are told by their distance from the margin and not read as YAML, so a comment nearer the margin
-    // ends a level there. Ask the YAML reader where the level ends if that is met.
+    // What a text writes of a layer, for the editor to show as YAML: no more than its first lines, with how many more there are.
     private static string Written(string text, long line)
     {
-        var lines = text.Split('\n').Select(written => written.TrimEnd()).ToArray();
-        var first = (int)Math.Clamp(line - 1, 0, lines.Length - 1);
-        var last = first;
-        var margin = lines[first].Length - lines[first].TrimStart().Length;
+        var lines = Program.Written(text, line);
 
-        bool Under(int at) => lines[at].Length == 0 || lines[at].Length - lines[at].TrimStart().Length > margin;
-
-        if (margin > 0)
-        {
-            while (last + 1 < lines.Length && Under(last + 1))
-                last++;
-        }
-        else
-        {
-            while (first > 0 && !lines[first - 1].StartsWith("---", StringComparison.Ordinal))
-                first--;
-
-            while (last + 1 < lines.Length && !lines[last + 1].StartsWith("---", StringComparison.Ordinal))
-                last++;
-
-            // The first line that says something, and the comment right above it.
-            while (first < last && (lines[first].Length == 0 || lines[first][0] == '#'))
-                first++;
-
-            while (first > 0 && lines[first - 1] is ['#', ..])
-                first--;
-        }
-
-        while (last > first && lines[last].Length == 0)
-            last--;
-
-        var shown = lines[first..Math.Min(last + 1, first + Shown)].Select(written => written.Length > margin ? written[margin..] : written);
-        var more = last + 1 - first - Shown;
-
-        return $"```yaml\n{string.Join('\n', shown)}\n```" + (more > 0 ? $"\n\nand {more} more lines" : "");
+        return $"```yaml\n{string.Join('\n', lines.Take(Shown))}\n```" + (lines.Length > Shown ? $"\n\nand {lines.Length - Shown} more lines" : "");
     }
 
     // The letters a new name would go over: those of the name under the cursor, where the editor then asks for the new one.
