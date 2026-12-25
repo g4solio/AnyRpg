@@ -172,7 +172,8 @@ public class Rulebook
         Find(name) ?? throw new KeyNotFoundException($"No layer named '{name}'.");
 
     /// <summary>
-    /// Every layer of the rules, in no order: also each level and each part, which are layers under names of their own.
+    /// Every layer of the rules, in no order: those <see cref="Layer(string)"/> answers. Each level is one, under a name of its own.
+    /// A part is not: it is under the layer that writes it, in <see cref="Core.Layer.Parts"/>.
     /// For a program that looks for a layer by something else than its name, like the line it is written at.
     /// </summary>
     public IEnumerable<Layer> Layers => _layers.Values;
