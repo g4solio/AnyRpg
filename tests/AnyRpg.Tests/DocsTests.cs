@@ -71,11 +71,18 @@ public class DocsTests
     public void WhoUsesANameOnThePageOfTheRuleFilesIsWhoTheServerListsToday()
     {
         var page = File.ReadAllText(Path.Combine(Repository, "docs", "rule-files.md"));
+
+        // The third level of the fighter as its file writes it: its number, and the first line under it.
+        var third = System.Text.RegularExpressions.Regex.Match(
+            File.ReadAllText(Path.Combine(Repository, "rules", "dnd5e", "classes", "fighter.yml")), @"(?<=\n  )3:\r?\n +requires: Fighter 2").Value;
+        third.Should().NotBeEmpty();
+
         var uses = Uses(
             ("characters/dnd5e/fighter.yml", "Chain Mail"),
             ("characters/dnd5e/fighter.yml", "Fighter 3"),
             ("rules/dnd5e/base.yml", "HP"),
-            ("rules/dnd5e/base.yml", "Darkvision"));
+            ("rules/dnd5e/base.yml", "Darkvision"),
+            ("rules/dnd5e/classes/fighter.yml", third));
 
         page.Should().Contain($"it lists the {uses[0].Count} lines that name the armor");
         uses[0].Should().Equal(
@@ -87,6 +94,8 @@ public class DocsTests
         // The level is written at its number, and named by the fighter.
         page.Should().Contain("`Fighter 3` lists the `3:` of `classes/fighter.yml` with the lines that name the level");
         uses[1].Should().Contain(("rules/dnd5e/classes/fighter.yml", "3:")).And.Contain(("characters/dnd5e/fighter.yml", "- Fighter 3"));
+        page.Should().Contain("Asked from that `3:`, the list is the same.");
+        uses[4].Should().Equal(uses[1]);
 
         // The classes give hit points, the Hill Dwarf adds to them, and a text says them in braces.
         page.Should().Contain("`HP: 5 * ClericLevel` in `classes/cleric.yml`, the `HP: { add: Level }` of the Hill Dwarf, and the texts that say `{HP}`");
@@ -98,9 +107,83 @@ public class DocsTests
         uses[3].Should().Contain(("rules/dnd5e/base.yml", "Darkvision: 0")).And.NotContain(use => use.Line == "name: Darkvision");
     }
 
-    // Who the language server says uses each word, asked as an editor asks with the cursor one letter into the first place
-    // the file writes the word: each use as its file, from the repository, and its line as it is written.
-    private static List<List<(string File, string Line)>> Uses(params (string File, string Word)[] asked)
+    // The page of the rule files says what a rename changes and what it refuses, in the words of the server.
+    // The language server is asked as an editor asks, on the files as they are today, and no file is changed.
+    [Test]
+    public void WhatARenameDoesOnThePageOfTheRuleFilesIsWhatTheServerAnswersToday()
+    {
+        var page = File.ReadAllText(Path.Combine(Repository, "docs", "rule-files.md"));
+        var answers = Asked("textDocument/rename",
+            ("characters/dnd5e/fighter.yml", "Chain Mail", new JsonObject { ["newName"] = "Chainmail" }),
+            ("rules/dnd5e/base.yml", "HP", new JsonObject { ["newName"] = "Hit Points" }),
+            ("rules/dnd5e/base.yml", "HP", new JsonObject { ["newName"] = "AC" }),
+            ("characters/dnd5e/fighter.yml", "Fighter 3", new JsonObject { ["newName"] = "Fighter Three" }),
+            ("rules/dnd5e/classes/fighter.yml", "Fighter", new JsonObject { ["newName"] = "Warrior" }));
+
+        // The four lines of the list of uses, each with the new name over the old.
+        var changes = answers[0]["result"]!["changes"]!.AsObject();
+        page.Should().Contain($"type `Chainmail`: the {changes.Sum(file => file.Value!.AsArray().Count)} lines of the list above say `Chainmail`");
+        changes.Select(file => Path.GetRelativePath(Repository, new Uri(file.Key).LocalPath).Replace('\\', '/')).Should().Equal(
+            "rules/dnd5e/equipment/armor.yml", "rules/dnd5e/equipment/magic-items.yml", "characters/dnd5e/cleric.yml", "characters/dnd5e/fighter.yml");
+        changes.SelectMany(file => file.Value!.AsArray()).Should().OnlyContain(change => (string)change!["newText"]! == "Chainmail");
+
+        page.Should().Contain($"`{answers[1]["error"]!["message"]}`").And.Contain("`Hit Points` for `HP` is refused");
+        page.Should().Contain($"A name that is taken is refused: `{answers[2]["error"]!["message"]}`");
+
+        // A level and a class: nothing to rename, and nothing refused.
+        page.Should().Contain("A level is not renamed, and neither is a class. `Fighter 3`");
+        answers.Skip(3).Should().OnlyContain(answer => answer["error"] == null && answer["result"] == null);
+    }
+
+    // The page of the rule files says what the editor shows at the mouse on four names of the D&D files.
+    // The language server is asked as an editor asks, on the files as they are today.
+    [Test]
+    public void WhatTheMouseShowsOnThePageOfTheRuleFilesIsWhatTheServerShowsToday()
+    {
+        var page = File.ReadAllText(Path.Combine(Repository, "docs", "rule-files.md"));
+        var shown = Asked("textDocument/hover",
+                ("characters/dnd5e/fighter.yml", "Chain Mail", []),
+                ("characters/dnd5e/fighter.yml", "Fighter 3", []),
+                ("characters/dnd5e/fighter.yml", "Strength", []),
+                ("rules/dnd5e/classes/fighter.yml", "HP: 6 * FighterLevel", []),
+                ("characters/dnd5e/fighter.yml", "layers", []))
+            .Select(answer => ((string?)answer["result"]?["contents"]!["value"])?.Split('\n')).ToList();
+
+        // Where the armor is written, and its lines as its file writes them.
+        var armor = shown[0]![0];
+        armor.Should().StartWith("`rules/dnd5e/equipment/armor.yml`, line ");
+        page.Should().Contain($"the editor shows {armor}, and under it the armor as that file writes it");
+        shown[0].Should().Contain("name: Chain Mail").And.Contain("groups: [Armor, Heavy Armor]");
+
+        // The level, under its number.
+        page.Should().Contain("`Fighter 3` as the `3:` of `classes/fighter.yml`");
+        shown[1]![0].Should().StartWith("`rules/dnd5e/classes/fighter.yml`, line ");
+        shown[1]![3].Should().Be("3:");
+
+        // The steps of a value: in a character file on that sheet, and in a rule file on a sheet the line is a step of.
+        page.Should().Contain($"`{shown[2]![0].Replace("`", "")}`, and under it his four steps");
+        shown[2].Should().HaveCount(4 + 4, "a title, an empty line and the two lines around the steps");
+
+        shown[3]![0].Should().StartWith("HP ").And.EndWith(", on the sheet of `characters/dnd5e/fighter.yml`");
+        page.Should().Contain("`Fighter 1  add 24  reads FighterLevel`");
+        shown[3].Should().Contain(step => System.Text.RegularExpressions.Regex.Replace(step, " {2,}", "  ") == "Fighter 1  add 24  reads FighterLevel");
+
+        // A keyword names nothing.
+        shown[4].Should().BeNull();
+    }
+
+    // Who the language server says uses each word: each use as its file, from the repository, and its line as it is written.
+    private static List<List<(string File, string Line)>> Uses(params (string File, string Word)[] asked) =>
+        [.. Asked("textDocument/references",
+                [.. asked.Select(ask => (ask.File, ask.Word, new JsonObject { ["context"] = new JsonObject { ["includeDeclaration"] = true } }))])
+            .Select(answer => answer["result"]!.AsArray()
+                .Select(use => (File: new Uri((string)use!["uri"]!).LocalPath, Line: (int)use["range"]!["start"]!["line"]!))
+                .Select(use => (Path.GetRelativePath(Repository, use.File).Replace('\\', '/'), File.ReadAllLines(use.File)[use.Line].Trim()))
+                .ToList())];
+
+    // What the language server answers to a question about each word, asked as an editor asks with the cursor one letter
+    // into the first place the file writes the word, and with what else the question says. The answers are in the order asked.
+    private static List<JsonObject> Asked(string what, params (string File, string Word, JsonObject With)[] asked)
     {
         var editor = new MemoryStream();
 
@@ -112,22 +195,20 @@ public class DocsTests
         });
         LanguageServerTests.Say(editor, new JsonObject { ["method"] = "initialized", ["params"] = new JsonObject() });
 
-        foreach (var (file, word) in asked)
+        foreach (var (number, (file, word, with)) in asked.Index())
         {
             var text = File.ReadAllText(Path.Combine(Repository, file));
             var before = text[..(text.IndexOf(word, StringComparison.Ordinal) + 1)];
-
-            LanguageServerTests.Say(editor, new JsonObject
+            var says = new JsonObject
             {
-                ["id"] = $"{file} {word}",
-                ["method"] = "textDocument/references",
-                ["params"] = new JsonObject
-                {
-                    ["textDocument"] = new JsonObject { ["uri"] = new Uri(Path.Combine(Repository, file)).AbsoluteUri },
-                    ["position"] = new JsonObject { ["line"] = before.Count(end => end == '\n'), ["character"] = before.Length - before.LastIndexOf('\n') - 1 },
-                    ["context"] = new JsonObject { ["includeDeclaration"] = true },
-                },
-            });
+                ["textDocument"] = new JsonObject { ["uri"] = new Uri(Path.Combine(Repository, file)).AbsoluteUri },
+                ["position"] = new JsonObject { ["line"] = before.Count(end => end == '\n'), ["character"] = before.Length - before.LastIndexOf('\n') - 1 },
+            };
+
+            foreach (var (name, said) in with)
+                says[name] = said?.DeepClone();
+
+            LanguageServerTests.Say(editor, new JsonObject { ["id"] = number, ["method"] = what, ["params"] = says });
         }
 
         editor.Position = 0;
@@ -136,10 +217,7 @@ public class DocsTests
 
         var heard = LanguageServerTests.Heard(server.ToArray()).ToList();
 
-        return [.. asked.Select(ask => heard.Single(message => message["id"]?.ToString() == $"{ask.File} {ask.Word}")["result"]!.AsArray()
-            .Select(use => (File: new Uri((string)use!["uri"]!).LocalPath, Line: (int)use["range"]!["start"]!["line"]!))
-            .Select(use => (Path.GetRelativePath(Repository, use.File).Replace('\\', '/'), File.ReadAllLines(use.File)[use.Line].Trim()))
-            .ToList())];
+        return [.. asked.Select((_, number) => heard.Single(message => message["id"]?.ToString() == $"{number}"))];
     }
 
     // The picture of the studio's page has the file and the line of two steps, of a feature and of the layers,

@@ -530,9 +530,33 @@ public class LanguageServerTests
         Write("party/bo.yml", "base: Base\nlayers: [Rider 1, Rider 2]");
 
         Uses("party/bo.yml", "Rider 2").Should().Equal("rules/rider.yml, line 6", "party/bo.yml, line 2");
+    }
 
-        // Asked from the number, which alone is the name of no layer, nobody is listed.
-        Uses("rules/rider.yml", "2:").Should().BeNull();
+    // The number of a level is the name of no layer, and the layer written on its line is the level: asked from there,
+    // the answers are those of a line that names the level. It still has no name to write another over.
+    [Test]
+    public void LevelIsAskedAboutFromTheLineOfItsNumberToo()
+    {
+        Write("rules/rider.yml", "name: Rider\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n  2:\n    sheet:\n      Pace: { add: 2 }");
+        Write("party/bo.yml", "base: Base\nlayers: [Rider 2]");
+
+        Uses("rules/rider.yml", "2:", letter: 0).Should().Equal("rules/rider.yml, line 6", "party/bo.yml, line 2");
+        Definition("rules/rider.yml", "2:", letter: 0).Should().Be("rules/rider.yml, line 6");
+        Shown("rules/rider.yml", "2:", letter: 0).Should().Be("`rules/rider.yml`, line 6\n\n```yaml\n2:\n  sheet:\n    Pace: { add: 2 }\n```");
+        Renamed("rules/rider.yml", "2:", letter: 0).Should().BeNull();
+
+        // The first level, which Bo does not name, from the first number.
+        Uses("rules/rider.yml", "1:", letter: 0).Should().Equal("rules/rider.yml, line 3");
+    }
+
+    // A key that is the name of no layer on a line where no layer is written names nothing: the choice of the knight is no layer.
+    [Test]
+    public void NameOfAChoiceIsStillNoLayer()
+    {
+        Write("rules/knight.yml", Knight);
+
+        Uses("rules/knight.yml", "Oath").Should().BeNull();
+        Definition("rules/knight.yml", "Oath").Should().BeNull();
     }
 
     // A keyword, a number, and a word of a formula that is no value: none names a layer or a value, and nobody is listed.
@@ -571,6 +595,404 @@ public class LanguageServerTests
     [Test]
     public void WhileTheRulesHaveAMistakeNobodyIsListed() =>
         Uses("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", Typo)]).Should().BeNull();
+
+    // Ada wears the helmet, and the knight brings it. Asked from the line that writes the name or from one that names it,
+    // the helmet is called a great helm on all three lines, and the check finds no mistake after.
+    [TestCase("rules/helmet.yml")]
+    [TestCase("party/ada.yml")]
+    public void LayerIsRenamedWhereItIsWrittenAndWhereverAFileNamesIt(string asked)
+    {
+        Write("rules/knight.yml", Knight);
+
+        Rename(asked, "Helmet", "Great Helm").Should().Equal("rules/helmet.yml, line 1", "rules/knight.yml, line 2", "party/ada.yml, line 4");
+
+        Text("rules/helmet.yml").Should().StartWith("name: Great Helm\n");
+        Text("rules/knight.yml").Should().Contain("brings: Great Helm");
+        Text("party/ada.yml").Should().EndWith("layers: [Great Helm]");
+        Marks().Should().Equal(Nothing);
+    }
+
+    // Grit starts in the base layer, and the armor reads it. The cloak adds to it and says it in a text. Ada and Bo enter it.
+    // The word "grit" of the text, outside its braces, is no name and stays.
+    [TestCase("rules/base.yml", "Grit", 1)]
+    [TestCase("rules/base.yml", "10 + Grit", 6)]
+    [TestCase("party/ada.yml", "Grit", 1)]
+    public void ValueIsRenamedWhereverAFileStartsItChangesItReadsItOrEntersIt(string asked, string word, int letter)
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Grit: { add: 1 }\nfeatures:\n  Tough: Your Grit is {Grit}.");
+
+        Rename(asked, word, "Nerve", letter).Should().Equal(
+            "rules/base.yml, line 3", "rules/base.yml, line 4", "rules/cloak.yml, line 3", "rules/cloak.yml, line 5",
+            "party/ada.yml, line 3", "party/bo.yml, line 3");
+
+        Text("rules/base.yml").Should().Be("name: Base\nsheet:\n  Nerve: 0\n  Armor: 10 + Nerve\n  Pace: 3");
+        Text("rules/cloak.yml").Should().Be("name: Cloak\nsheet:\n  Nerve: { add: 1 }\nfeatures:\n  Tough: Your Grit is {Nerve}.");
+        Text("party/ada.yml").Should().Be("base: Base\nvalues:\n  Nerve: 2\nlayers: [Helmet]");
+        Text("party/bo.yml").Should().Be("base: Base\nvalues:\n  Nerve: 1");
+        Marks().Should().Equal(Nothing);
+    }
+
+    // Two uses on one line are each written over, and what is around the letters of a name stays: also the quotes of YAML.
+    [Test]
+    public void RenameWritesOverTheLettersOfTheNameAndNothingAroundThem()
+    {
+        Write("rules/helmet.yml", "name: \"Helmet\"   # of iron\nsheet:\n  Armor: { add: Grit, if: Grit >= 2 }");
+
+        Rename("party/ada.yml", "Helmet", "Great Helm");
+        Rename("rules/base.yml", "Grit", "Nerve");
+
+        Text("rules/helmet.yml").Should().Be("name: \"Great Helm\"   # of iron\nsheet:\n  Armor: { add: Nerve, if: Nerve >= 2 }");
+        Marks().Should().Equal(Nothing);
+    }
+
+    // Between the single quotes of YAML a quote of the name is written twice, and between the double ones with a backslash before it.
+    // The list of Ada has no quotes, and takes the name as it is.
+    [TestCase("'Helmet'", "Knight's Helm", "'Knight''s Helm'")]
+    [TestCase("\"Helmet\"", "The \"Good\" Helm", "\"The \\\"Good\\\" Helm\"")]
+    [TestCase("Helmet", "Knight's Helm", "Knight's Helm")]
+    public void NewNameIsWrittenAsTheQuotesAroundItAsk(string written, string to, string after)
+    {
+        Write("rules/helmet.yml", $"name: {written}");
+
+        Rename("party/ada.yml", "Helmet", to);
+
+        Text("rules/helmet.yml").Should().Be($"name: {after}");
+        Text("party/ada.yml").Should().EndWith($"layers: [{to}]");
+        Marks().Should().Equal(Nothing);
+    }
+
+    // The editor asks first what it would write a new name over: the letters of the name under the cursor.
+    // "  Armor: 10 + Grit" and "layers: [Helmet]": lines and letters are counted from 0.
+    [Test]
+    public void EditorIsToldTheLettersANewNameGoesOver()
+    {
+        Renamed("rules/base.yml", "10 + Grit", 6).Should().Be("""{"start":{"line":3,"character":14},"end":{"line":3,"character":18}}""");
+        Renamed("party/ada.yml", "Helmet").Should().Be("""{"start":{"line":3,"character":9},"end":{"line":3,"character":15}}""");
+    }
+
+    // A keyword and a number name nothing. A level is named after its layer and its number, and no line writes that name.
+    // None is renamed, and the editor is told so before it asks for a new name.
+    [TestCase("party/ada.yml", "values")]
+    [TestCase("party/ada.yml", "2")]
+    [TestCase("rules/helmet.yml", "add")]
+    [TestCase("party/bo.yml", "Rider 2")]
+    [TestCase("rules/rider.yml", "2:")]
+    public void WordNoLineWritesAsANameIsNotRenamed(string file, string word)
+    {
+        Write("rules/rider.yml", "name: Rider\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n  2:\n    sheet:\n      Pace: { add: 1 }");
+        Write("party/bo.yml", "base: Base\nlayers: [Rider 1, Rider 2]");
+
+        Renamed(file, word).Should().BeNull();
+        Rename(file, word, "Other").Should().BeNull();
+    }
+
+    // A file the server does not check is none it would change: asked from there, its own line would be left naming nothing.
+    [Test]
+    public void NameIsNotRenamedFromAFileTheServerDoesNotCheck()
+    {
+        Write("elsewhere/cy.yml", "base: Base\nlayers: [Helmet]");
+
+        Definition("elsewhere/cy.yml", "Helmet").Should().Be("rules/helmet.yml, line 1");
+        Renamed("elsewhere/cy.yml", "Helmet").Should().BeNull();
+        Rename("elsewhere/cy.yml", "Helmet", "Great Helm").Should().BeNull();
+    }
+
+    // Two layers of one name, or two values, would be one after the rename.
+    [Test]
+    public void NameThatIsTakenIsRefused()
+    {
+        Write("rules/knight.yml", Knight);
+
+        Refused("party/ada.yml", "Helmet", "Squire").Should().Be("'Squire' is a layer already.");
+        Refused("rules/base.yml", "Grit", "Pace").Should().Be("'Pace' is a value already.");
+        Text("rules/helmet.yml").Should().Be(Helmet);
+    }
+
+    // A layer and a value are told apart, so each may take a name the other has. And a name may be asked for again as it is.
+    [Test]
+    public void NameOfTheOtherKindIsNotTaken()
+    {
+        Refused("party/ada.yml", "Helmet", "Grit").Should().BeNull();
+        Refused("rules/base.yml", "Grit", "Helmet").Should().BeNull();
+        Refused("party/ada.yml", "Helmet", "Helmet").Should().BeNull();
+    }
+
+    // The check is asked before anything is changed. Two words are no name a formula reads, so the armor would read a value nothing gives.
+    [Test]
+    public void NameThatWouldLeaveAMistakeIsRefusedWithTheMistake() =>
+        Refused("rules/base.yml", "Grit", "True Grit")
+            .Should().Be("With the new name: rules/base.yml, line 4: '10 + True Grit' is not a valid formula.");
+
+    // The part of the knight is named after the knight, and Bo answers its choice under that name, written whole.
+    // That line is no use of the knight: it would be left naming nothing, and the check says so.
+    [Test]
+    public void NameBuiltFromTheLayerAndWrittenWholeElsewhereRefusesTheRename()
+    {
+        Write("rules/knight.yml", "name: Knight\nwith:\n  Steed:\n    choose:\n      Barding: { pick: 1, from: [Helmet] }\n---\nname: Steed");
+        Write("party/bo.yml", "base: Base\nlayers: [Knight, Steed]\npicks:\n  Knight with Steed:\n    Barding: Helmet");
+
+        Refused("rules/knight.yml", "Knight", "Paladin")
+            .Should().Be("With the new name: party/bo.yml, line 5: no layer of the character asks for Barding of Knight with Steed.");
+    }
+
+    // YAML ends a name at " #", and drops the space before one. No file would have a mistake,
+    // and none would say the name that was asked for.
+    [TestCase("Helm # of iron")]
+    [TestCase(" Helm")]
+    public void NameYamlWouldNotReadBackIsRefused(string to)
+    {
+        Write("party/ada.yml", "base: Base\nlayers:\n  - Helmet");
+
+        Refused("party/ada.yml", "Helmet", to).Should().Be($"'{to}' would not be read as a name where it is written.");
+    }
+
+    // Whatever YAML or the engine makes of these, no file is left with them.
+    [TestCase("")]
+    [TestCase("Helm: heavy")]
+    [TestCase("[Helm")]
+    [TestCase("Helm\nof iron")]
+    public void NameThatBreaksAFileIsRefused(string to)
+    {
+        Refused("party/ada.yml", "Helmet", to).Should().NotBeNull();
+        Rename("party/ada.yml", "Helmet", "Great Helm").Should().HaveCount(2);
+    }
+
+    // Bo names a layer that is not there. A rename is checked against files with no mistake, so it waits for his to be mended.
+    [Test]
+    public void WhileAFileHasAMistakeNothingIsRenamed()
+    {
+        Write("party/bo.yml", "base: Base\nlayers: [Helmt]");
+
+        Refused("party/ada.yml", "Helmet", "Great Helm")
+            .Should().Be("Nothing is renamed while a file has a mistake: party/bo.yml, line 2: 'Helmt' is no layer.");
+    }
+
+    // What a word names is not known until the rules are read.
+    [Test]
+    public void WhileTheRulesHaveAMistakeNothingIsRenamed()
+    {
+        Renamed("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", Typo)]).Should().BeNull();
+        Rename("party/ada.yml", "Helmet", "Great Helm", first: [Open("rules/helmet.yml", Typo)]).Should().BeNull();
+    }
+
+    // On the disk Bo wears nothing. In the editor he wears the helmet, two lines further down, and his file is not saved:
+    // the change is for the text the editor has.
+    [Test]
+    public void RenameIsWorkedOutOnTheTextTheEditorHasSavedOrNot()
+    {
+        var changes = Answer("rules/helmet.yml", "Helmet", what: "textDocument/rename", with: new JsonObject { ["newName"] = "Great Helm" },
+            first: [Open("party/bo.yml", "base: Base\n# Found it.\nlayers: [Helmet]")])!["changes"]!;
+
+        changes[Address("party/bo.yml")]!.ToJsonString()
+            .Should().Be("""[{"range":{"start":{"line":2,"character":9},"end":{"line":2,"character":15}},"newText":"Great Helm"}]""");
+        Text("party/bo.yml").Should().Be("base: Base\nvalues:\n  Grit: 1");
+    }
+
+    // Ada wears the helmet. With the mouse on its name in her file, the editor shows where the helmet is written,
+    // and under it what its file writes of it. A file read with the line ends of Windows shows the same.
+    [TestCase("\n")]
+    [TestCase("\r\n")]
+    public void LayerSaysWhatItsFileWritesOfIt(string end)
+    {
+        Write("rules/helmet.yml", Helmet.Replace("\n", end));
+
+        Shown("party/ada.yml", "Helmet").Should().Be("`rules/helmet.yml`, line 1\n\n```yaml\nname: Helmet\nsheet:\n  Armor: { add: 1 }\n```");
+    }
+
+    // A file can write several layers, with --- between them: only the lines of the one asked about are shown, with the comment
+    // right above them. A comment a blank line away is of the file, and is left out.
+    [Test]
+    public void LayerOfAFileWithSeveralSaysItsOwnLines()
+    {
+        Write("rules/knight.yml", "# The riders.\n\n# Who rides.\nname: Knight\nrequires: Squire\n\n---\n# Who serves.\nname: Squire\nsheet:\n  Pace: { add: 1 }\n---\nname: Steed");
+        Write("party/bo.yml", "base: Base\nlayers: [Squire, Knight]");
+
+        Shown("party/bo.yml", "Knight").Should().Be("`rules/knight.yml`, line 4\n\n```yaml\n# Who rides.\nname: Knight\nrequires: Squire\n```");
+        Shown("party/bo.yml", "Squire").Should().Be("`rules/knight.yml`, line 9\n\n```yaml\n# Who serves.\nname: Squire\nsheet:\n  Pace: { add: 1 }\n```");
+    }
+
+    // A level is written under its number: the number and the lines under it are shown, moved to the margin.
+    [Test]
+    public void LevelSaysTheLinesUnderItsNumber()
+    {
+        Write("rules/rider.yml", "name: Rider\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n\n  2:\n    sheet:\n      Pace: { add: 2 }\n---\nname: Other");
+        Write("party/bo.yml", "base: Base\nlayers: [Rider 1, Rider 2]");
+
+        Shown("party/bo.yml", "Rider 1").Should().Be("`rules/rider.yml`, line 3\n\n```yaml\n1:\n  sheet:\n    Pace: { add: 1 }\n```");
+        Shown("party/bo.yml", "Rider 2").Should().Be("`rules/rider.yml`, line 7\n\n```yaml\n2:\n  sheet:\n    Pace: { add: 2 }\n```");
+    }
+
+    // The helmet has 42 lines here: the first 30 are shown, and how many more there are.
+    [Test]
+    public void LongLayerIsShownAsFarAsItsFirstLines()
+    {
+        Write("rules/helmet.yml", "name: Helmet\nabout:\n" + string.Concat(Enumerable.Range(1, 40).Select(fact => $"  Fact{fact}: {fact}\n")));
+
+        Shown("party/ada.yml", "Helmet").Should().Contain("\n  Fact28: 28\n```").And.NotContain("Fact29").And.EndWith("\n\nand 12 more lines");
+    }
+
+    // The helmet is typed heavier in the editor, and not saved.
+    [Test]
+    public void LayerIsShownAsTheEditorHasItSavedOrNot() =>
+        Shown("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 5 }")])
+            .Should().Contain("\n  Armor: { add: 5 }\n");
+
+    // With the mouse on a value in a character file, the editor shows the steps of the value on the sheet of that character,
+    // as the console prints them.
+    [Test]
+    public void ValueOfACharacterFileSaysItsStepsOnThatSheet()
+    {
+        Shown("party/ada.yml", "Grit").Should().Be("Grit 2, on the sheet of `party/ada.yml`\n\n```\nBase    add 0\nPlayer  add 2\n```");
+        Shown("party/bo.yml", "Grit").Should().Be("Grit 1, on the sheet of `party/bo.yml`\n\n```\nBase    add 0\nPlayer  add 1\n```");
+    }
+
+    // In a rule file, the sheet is that of the first character with a step of the value written on the line of the mouse:
+    // Ada wears the helmet, and Bo the cloak. Then of the first with a step written in the file, and then of the first who has the value.
+    [Test]
+    public void ValueOfARuleFileSaysItsStepsOnTheSheetOfACharacterTheLineIsOn()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Armor: { add: 2 }\n  Pace: { add: Armor - Grit }");
+        Write("party/bo.yml", "base: Base\nvalues:\n  Grit: 1\nlayers: [Cloak]");
+
+        Shown("rules/helmet.yml", "Armor").Should().Be(
+            "Armor 13, on the sheet of `party/ada.yml`\n\n```\nBase    add 12  reads Grit\nHelmet  add 1\n```");
+        Shown("rules/cloak.yml", "Armor").Should().Be(
+            "Armor 13, on the sheet of `party/bo.yml`\n\n```\nBase   add 11  reads Grit\nCloak  add 2\n```");
+
+        // The second line of the cloak reads the armor and writes no step of it: Bo has one written in this file, and Ada has none.
+        Shown("rules/cloak.yml", "add: Armor", 6).Should().StartWith("Armor 13, on the sheet of `party/bo.yml`");
+        // And no step of Grit is written in this file at all: Ada is the first who has the value.
+        Shown("rules/cloak.yml", "Grit").Should().StartWith("Grit 2, on the sheet of `party/ada.yml`");
+    }
+
+    // Nobody wears the cloak, so no sheet has its warmth: a value nobody has is said to be one.
+    [Test]
+    public void ValueNoSheetHasSaysSo()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Warmth: 1");
+
+        Shown("rules/cloak.yml", "Warmth").Should().Be("No character file has Warmth on its sheet.");
+    }
+
+    // Ada rides a horse onto a ferry, and the two round her pace two ways: her sheet has a mistake, and Bo's is shown.
+    [Test]
+    public void SheetWithAMistakeIsPassedOver()
+    {
+        Write("rules/horse.yml", "name: Horse\nsheet:\n  Pace: { times: 0.5, round: down }");
+        Write("rules/ferry.yml", "name: Ferry\nsheet:\n  Pace: { times: 1.5, round: up }");
+        Write("party/ada.yml", "base: Base\nlayers: [Horse, Ferry]");
+
+        Shown("rules/base.yml", "Grit").Should().StartWith("Grit 1, on the sheet of `party/bo.yml`");
+    }
+
+    // A keyword, a number, a word a formula knows by itself and a comment name no layer and no value: nothing is shown.
+    // Nor is anything while the rules have a mistake.
+    [TestCase("party/ada.yml", "values")]
+    [TestCase("party/ada.yml", "2")]
+    [TestCase("rules/helmet.yml", "add")]
+    public void WordThatNamesNothingShowsNothing(string file, string word)
+    {
+        Shown(file, word).Should().BeNull();
+        Shown("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", Typo)]).Should().BeNull();
+    }
+
+    // A number in a formula is a number, also when a value is named as one, and a word before a bracket is a function,
+    // also when a value has its name: neither is a use of the value, and a rename of the value leaves both as they are.
+    [Test]
+    public void NumberAndFunctionOfAFormulaAreNoUseOfAValueNamedAsTheyAre()
+    {
+        Write("rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  1: 5\n  max: 2\n  Armor: 10 + 1 + max(Grit, 2) + max\n  Pace: 3");
+
+        Uses("rules/base.yml", "1: 5").Should().Equal("rules/base.yml, line 4");
+        Uses("rules/base.yml", "max: 2").Should().Equal("rules/base.yml, line 5", "rules/base.yml, line 6");
+
+        Rename("rules/base.yml", "max: 2", "Most").Should().Equal("rules/base.yml, line 5", "rules/base.yml, line 6");
+        Text("rules/base.yml").Should().Contain("  Most: 2\n  Armor: 10 + 1 + max(Grit, 2) + Most\n");
+    }
+
+    // The armor reads the grit of who wears it. Called 1, the grit would be written in the formula as a number, and no file
+    // would have a mistake: the armor would be 11 for everybody.
+    [Test]
+    public void NameAFormulaWouldNotReadAsANameIsRefused()
+    {
+        Refused("rules/base.yml", "Grit", "1").Should().Be("'1' would not be read as a name where it is written.");
+        Text("rules/base.yml").Should().Contain("Armor: 10 + Grit");
+    }
+
+    // The guide picks a tool, and the tools are a group. A helmet called Tools would be one more thing the choice offers,
+    // by its name, with no line of the choice changed and no mistake in any file.
+    [Test]
+    public void NameTheFilesWriteAlreadyForSomethingElseIsRefused()
+    {
+        Write("rules/guide.yml", "name: Guide\nchoose:\n  Tool: { pick: 1, from: [Tools] }\n---\nname: Rope\ngroups: Tools");
+
+        Refused("party/ada.yml", "Helmet", "Tools").Should().Be("'Tools' is a name these files write already.");
+        Refused("party/ada.yml", "Helmet", "Tool").Should().Be("'Tool' is a name these files write already.");
+        Text("rules/helmet.yml").Should().Be(Helmet);
+    }
+
+    // A layer can be called 2, and a class writes its second level at a 2 of its own. The number of the level is no use of that layer:
+    // asked about, it is the level, and a rename of the layer leaves it where it is.
+    [Test]
+    public void NumberOfALevelIsNoUseOfALayerCalledAsTheNumber()
+    {
+        Write("rules/rider.yml", "name: Rider\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n  2:\n    sheet:\n      Pace: { add: 1 }\n---\nname: 2\nsheet:\n  Pace: { add: 5 }");
+        Write("party/bo.yml", "base: Base\nlayers: [Rider 1, Rider 2, 2]");
+
+        Definition("rules/rider.yml", "2:").Should().Be("rules/rider.yml, line 6");
+        Uses("rules/rider.yml", "2:").Should().Equal("rules/rider.yml, line 6", "party/bo.yml, line 2");
+        Uses("rules/rider.yml", "name: 2", 7).Should().Equal("rules/rider.yml, line 10", "party/bo.yml, line 2");
+
+        Rename("rules/rider.yml", "name: 2", "Spurs", 7).Should().Equal("rules/rider.yml, line 10", "party/bo.yml, line 2");
+        Text("rules/rider.yml").Should().Contain("\n  2:\n    sheet:").And.EndWith("name: Spurs\nsheet:\n  Pace: { add: 5 }");
+        Text("party/bo.yml").Should().Be("base: Base\nlayers: [Rider 1, Rider 2, Spurs]");
+    }
+
+    // A name between quotes can go on to the next line: the cursor is on the name from either line.
+    [Test]
+    public void NameWrittenOverTwoLinesIsRenamedFromEitherLine()
+    {
+        Write("rules/helmet.yml", "name: \"Great\n  Helm\"\nsheet:\n  Armor: { add: 1 }");
+        Write("party/ada.yml", "base: Base\nlayers: [Great Helm]");
+        const string letters = """{"start":{"line":0,"character":7},"end":{"line":1,"character":6}}""";
+
+        Renamed("rules/helmet.yml", "Great").Should().Be(letters);
+        Renamed("rules/helmet.yml", "Helm\"").Should().Be(letters);
+        Refused("rules/helmet.yml", "Helm\"", "Great Helmet").Should().BeNull();
+    }
+
+    // Ada's note reads a warmth she does not have, and Bo wears the cloak that gives it. In her file the sheet asked about is hers:
+    // the answer says she has no such value, and does not show Bo's.
+    [Test]
+    public void ValueOfACharacterFileThatItsSheetLacksIsNotShownOnAnotherSheet()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Warmth: 1");
+        Write("party/bo.yml", "base: Base\nlayers: [Cloak]");
+        Write("party/ada.yml", "base: Base\nabout:\n  Note: \"Warm by {Warmth}\"\nlayers: [Helmet]");
+
+        Shown("party/ada.yml", "Warmth").Should().Be("`party/ada.yml` has no Warmth on its sheet.");
+        Shown("rules/cloak.yml", "Warmth").Should().StartWith("Warmth 1, on the sheet of `party/bo.yml`");
+    }
+
+    // A file may write a whole layer away from the margin. It is shown whole all the same, moved to the margin.
+    [Test]
+    public void LayerWrittenAwayFromTheMarginIsShownWhole()
+    {
+        Write("rules/helmet.yml", "# Keeps the rain off.\n  name: Helmet\n  sheet:\n    Armor: { add: 1 }");
+
+        Shown("party/ada.yml", "Helmet").Should().Be(
+            "`rules/helmet.yml`, line 2\n\n```yaml\n# Keeps the rain off.\nname: Helmet\nsheet:\n  Armor: { add: 1 }\n```");
+    }
+
+    // An editor asks what to show at the mouse only of a server that says it answers.
+    [Test]
+    public void EditorIsToldTheServerSaysWhatANameIs() =>
+        Talk(Zero).First()["result"]!["capabilities"]!["hoverProvider"]!.GetValue<bool>().Should().BeTrue();
+
+    // An editor offers to rename only with a server that says it does, and asks what it would rename of one that says it answers that.
+    [Test]
+    public void EditorIsToldTheServerRenames() =>
+        Talk(Zero).First()["result"]!["capabilities"]!["renameProvider"]!["prepareProvider"]!.GetValue<bool>().Should().BeTrue();
 
     [Test]
     public void EditorIsToldWhatTheServerFollows()
@@ -669,13 +1091,75 @@ public class LanguageServerTests
 
     // An editor says with the question whether it wants the line that declares the name in the list too.
     private JsonArray? Listed(string file, string word, int letter = 1, JsonObject[]? first = null) =>
-        Answer(file, word, letter, first: first, what: "textDocument/references", with: new JsonObject { ["includeDeclaration"] = true }) as JsonArray;
+        Answer(file, word, letter, first: first, what: "textDocument/references",
+            with: new JsonObject { ["context"] = new JsonObject { ["includeDeclaration"] = true } }) as JsonArray;
+
+    // What the server gives the editor to show at the mouse, on a word of a file: its text, which is Markdown. Nothing when it shows nothing.
+    private string? Shown(string file, string word, int letter = 1, JsonObject[]? first = null)
+    {
+        var answer = Answer(file, word, letter, first: first, what: "textDocument/hover");
+        answer?["contents"]!["kind"]!.GetValue<string>().Should().Be("markdown");
+
+        return (string?)answer?["contents"]!["value"];
+    }
+
+    // The letters the server says a new name would go over, when the editor asks before it renames the word under the cursor.
+    private string? Renamed(string file, string word, int letter = 1, JsonObject[]? first = null) =>
+        Answer(file, word, letter, first: first, what: "textDocument/prepareRename")?.ToJsonString();
+
+    // The lines the server changes to call the word under the cursor another name, each as a mistake names a place and in the order
+    // the server gives them. The changes are then made in the files of the folder, as an editor makes them and saves.
+    // Nothing when the server changes nothing.
+    private List<string>? Rename(string file, string word, string to, int letter = 1, JsonObject[]? first = null)
+    {
+        if (Answer(file, word, letter, first: first, what: "textDocument/rename", with: new JsonObject { ["newName"] = to }) is not { } answer)
+            return null;
+
+        var lines = new List<string>();
+
+        foreach (var (address, changes) in answer["changes"]!.AsObject())
+        {
+            var path = new Uri(address).LocalPath;
+            var text = File.ReadAllText(path).Split('\n');
+
+            lines.AddRange(changes!.AsArray().Select(change => $"{FileAt(address)}, line {change!["range"]!["start"]!["line"]!.GetValue<int>() + 1}"));
+
+            // From the last to the first, so the letters of a change are still where the server counted them.
+            foreach (var change in changes.AsArray().Reverse())
+            {
+                var (start, end) = (change!["range"]!["start"]!, change["range"]!["end"]!);
+                var line = start["line"]!.GetValue<int>();
+                end["line"]!.GetValue<int>().Should().Be(line, "a name is on one line");
+
+                text[line] = text[line][..start["character"]!.GetValue<int>()] + change["newText"] + text[line][end["character"]!.GetValue<int>()..];
+            }
+
+            File.WriteAllText(path, string.Join('\n', text));
+        }
+
+        return lines;
+    }
+
+    // What the server says when it refuses to call the word under the cursor another name, and nothing when it does not refuse.
+    private string? Refused(string file, string word, string to, int letter = 1) =>
+        (string?)Reply(file, word, letter, null, null, "textDocument/rename", new JsonObject { ["newName"] = to })["error"]?["message"];
+
+    private string Text(string path) => File.ReadAllText(In(path));
 
     // What the server answers when the editor asks where the word under the cursor is defined, or something else of it.
     // It asks as an editor does: the file is open, with the text of the disk unless another is typed, and the cursor is
     // so many letters into the word, its line and its letter counted from 0. What the editor said first goes before.
     private JsonNode? Answer(string file, string word, int letter = 1, string? typed = null, JsonObject[]? first = null,
         string what = "textDocument/definition", JsonObject? with = null)
+    {
+        var answer = Reply(file, word, letter, typed, first, what, with);
+        answer["error"].Should().BeNull("the server knows the question, and does not refuse it");
+
+        return answer["result"];
+    }
+
+    // The whole answer, which says what the server refuses too. What goes with the question is said beside the file and the cursor.
+    private JsonObject Reply(string file, string word, int letter, string? typed, JsonObject[]? first, string what, JsonObject? with)
     {
         var text = typed ?? File.ReadAllText(In(file));
         var before = text[..(text.IndexOf(word, StringComparison.Ordinal) + letter)];
@@ -690,15 +1174,12 @@ public class LanguageServerTests
             },
         };
 
-        if (with != null)
-            ask["params"]!["context"] = with;
+        foreach (var (name, said) in with ?? [])
+            ask["params"]![name] = said?.DeepClone();
 
         // Each thing said first is checked before the next, so the server has read the rules as they were after each.
-        var answer = Talk(Zero, [.. (first ?? []).Select(message => new[] { message }), [Open(file, text), ask]])
+        return Talk(Zero, [.. (first ?? []).Select(message => new[] { message }), [Open(file, text), ask]])
             .Single(message => message["id"]?.ToString() == "go");
-        answer["error"].Should().BeNull("the server knows the question");
-
-        return answer["result"];
     }
 
     // The file of an address, by its path from the folder the editor has open.

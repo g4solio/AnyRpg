@@ -115,13 +115,14 @@ var tiny = Rulebook.Parse("""
 | `Rulebook.Parse(yaml)` | Reads rules held in a string. |
 | `Rulebook.Mistakes(folder)` | The first mistake of each rule file of the folder, as a list of `RuleFileException`, where `Load` stops at the first of all. Empty when `Load` reads the folder. It is what `anyrpg check` prints. It takes `read` as `Load` does. |
 | `rules.Layer(name)` | The layer of that name. A `KeyNotFoundException` if there is none. |
+| `rules.Layers` | Every layer of the rules, in no order: those `rules.Layer(name)` answers. Each level is one, under a name of its own. A part is not: it is in the `Parts` of the layer that writes it. For a program that looks for a layer by something else than its name, like the `At` it is written at. |
 | `rules.Starts(value)` | Where the rules [start a value](rule-files.md#where-a-value-starts): the `Place` of every bare formula and `at_least` that is for it, and of every `counts` that names it, in whichever layer. Each place once, in no order. Empty for a name that is no value. |
 | `rules.Options(choice)` | The layers a choice offers, in any of its ways, each once. |
 | `rules.Options(way)` | The layers one way of a choice offers. |
 
 - Loading `rules/dnd5e` takes a few tenths of a second, and working a sheet out again after a change a few milliseconds.
   So load a rulebook once and keep it. It does not change once loaded, so threads can share it.
-- A rulebook gives a layer by its name, and the layers a choice offers. It has no list of all its layers.
+- A rulebook gives a layer by its name, the layers a choice offers, and the list of all its layers.
 
 ## Make a character
 

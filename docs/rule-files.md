@@ -1674,6 +1674,7 @@ a line of `equipment/magic-items.yml`, and a line in the file of the cleric and 
   Each use is the letters of the name, not its whole line.
 - The uses of a layer are the line that writes it and the lines that name it. A level is written at its number:
   `Fighter 3` lists the `3:` of `classes/fighter.yml` with the lines that name the level.
+  Asked from that `3:`, the list is the same.
 - The uses of a value are the lines that start it, the lines that change it, the formulas and the braces of a text that read it,
   and the character files that enter it. On `HP` in `base.yml`, the list has the line of each class that gives hit points,
   like `HP: 5 * ClericLevel` in `classes/cleric.yml`, the `HP: { add: Level }` of the Hill Dwarf, and the texts that say `{HP}`.
@@ -1683,8 +1684,45 @@ a line of `equipment/magic-items.yml`, and a line in the file of the cleric and 
   a word a formula says between quotes. A keyword names nothing also when a layer is called as it is.
   Nor is the name of a class: its levels are the layers, each with its own uses.
 
-While the rules have a mistake, no name goes anywhere and nobody is listed: the line a layer or a value was on may be another now.
-Mend what is marked first.
+And it renames a layer or a value. Put the cursor on `Chain Mail` in the same character file and ask the editor to rename,
+F2 in Zed, then type `Chainmail`: the 4 lines of the list above say `Chainmail`, in the rule files and in the character files alike.
+
+- The new name is written over the letters of each use the list has, and nothing else changes. A name between quotes stays
+  between them, and a quote of the new name is written as they ask.
+- The server changes no file. It tells the editor what to change in which file, and the editor does it.
+- A value is renamed where it is named: the lines that start it and change it, the formulas and the braces that read it,
+  and the character files that enter it. A text that says the name outside its braces keeps its words, and so does a comment.
+- The check is asked first, on the files as they would be, and a rename that would leave a mistake is refused, with the mistake.
+  `Hit Points` for `HP` is refused, since a formula reads a name of one word:
+  `With the new name: rules/dnd5e/hit-dice.yml, line 13: 'Hit Points' is not a valid formula.`
+- A name that is taken is refused: `'AC' is a value already.` A layer and a value are told apart,
+  so each may take a name the other has.
+- So is, for a layer, a name the files write already where layers are named: that of a group or of a choice.
+  `Fighting Style` for `Chain Mail` is refused, `'Fighting Style' is a name these files write already.`:
+  every choice that offers the group would offer the armor too, with no line of it changed.
+- A level is not renamed, and neither is a class. `Fighter 3` is named after its class and its number, and no line writes that name.
+- While a file has a mistake, nothing is renamed. The editor is told so, `Nothing is renamed while a file has a mistake:`,
+  with the first one, its file and its line.
+
+And it shows what a name is, at the mouse. Rest the mouse on `Chain Mail` in the same character file, or press Ctrl-K Ctrl-I in Zed:
+the editor shows `rules/dnd5e/equipment/armor.yml`, line 186, and under it the armor as that file writes it.
+
+- A layer is shown as its file writes it, as the editor has the file: the lines between the `---` around it,
+  with the comment right above them. The first 30 lines are shown, with how many more there are.
+- A level is shown as its number and the lines under it: `Fighter 3` as the `3:` of `classes/fighter.yml`.
+- A value is shown as its steps on the sheet of a character, as `anyrpg` prints them when a value is named after the files.
+  In a character file the sheet is that character's. On `Strength` in the file of the fighter:
+  `Strength 18, on the sheet of characters/dnd5e/fighter.yml`, and under it his four steps.
+  A value that sheet lacks says so, and the sheet of nobody else is shown in its place.
+- In a rule file the sheet is that of the first character with a step of the value written on that line, so the line is seen at work.
+  On `HP: 6 * FighterLevel` in `classes/fighter.yml` it is the fighter's, where that line is the step
+  `Fighter 1  add 24  reads FighterLevel`. With no such character, it is the first with a step written in that file,
+  and then the first whose sheet has the value.
+- A value no character file has on its sheet says so. A sheet with a mistake is passed over.
+- A word that names no layer and no value shows nothing from the server. The help on a keyword is the schema's, and is still there.
+
+While the rules have a mistake, no name goes anywhere, nobody is listed, nothing is renamed and nothing is shown:
+the line a layer or a value was on may be another now. Mend what is marked first.
 
 **In Zed**
 
@@ -1706,17 +1744,31 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
   `linker link.exe not found` is the linker of step 1.
 - Zed starts the program in the folder it has open, and the settings name `anyrpg.dll` from there. If the server does not start,
   Zed keeps what it said with its language server logs.
-- It marks mistakes, goes to layers and to values, and lists who uses them, and no more: it completes no word, and renames nothing.
-  The help on a keyword stays with the schema.
+- It marks mistakes, goes to layers and to values, lists who uses them, renames them and shows them at the mouse,
+  and no more: it completes no word. The help on a keyword stays with the schema.
+- At the mouse a layer is shown as text, not read as YAML: its lines are told by how far they are from the margin.
+  A comment nearer the margin than a level ends the level there.
+- The steps at the mouse are those of the last check, which is run half a second after the last thing typed.
 - Where a file names layers, a word that is the name of a layer goes to that layer: a group or a choice called as a layer is would go to it too,
   and would be listed among its uses.
 - A formula is looked at one line and one word at a time. A name with a space, which a formula reads between square brackets,
   goes nowhere from the formula. Neither does a name in braces that were opened on the line before. Neither is listed as a use.
+- In a formula a number is a number, and a word before a bracket is a function, like `max(`: neither is a use of a value,
+  also when a value is called as it is.
 - A name is read as its line writes it. One spelled with an escape of YAML, like `\x41` for `A`, is not seen.
 - It goes to a line, not to a letter of it: the editor lands on the first word of the line. A use is listed at its letters.
 - The list of uses has the line that writes the name, also for an editor that asks to leave it out.
-- A level is asked about from a line that names it, like `Fighter 3` in a character file. Its own line has its number alone,
-  which is the name of no layer: from there nothing goes anywhere, and nobody is listed.
+- A level is asked about from a line that names it, like `Fighter 3` in a character file, and from its own line:
+  the number alone is the name of no layer, and stands for the level written there. A rename is refused from either.
+- A rename changes the lines the list of uses has, and no other. A line that names the layer or the value in a way
+  the server does not see would be left naming nothing: the check finds it, and the rename is refused. Such a line is
+  a formula that reads the value on its second line, or the name of a part, which is built from the name of its layer,
+  written whole under `picks` in a character file. That layer or that value is renamed by hand.
+- A name YAML would not read back is refused too, like one that ends in a space or holds ` #`:
+  `'Helm # of iron' would not be read as a name where it is written.`
+  So is a name a formula would not read as one: called `2`, a value would be a number in every formula that reads it.
+- The rulebook and every character are read once more for a rename, so it takes about as long as a check.
+  Undoing a rename, and saving the files it changed, are the editor's.
 - Every file is read again for each list. While one of them cannot be opened, nobody is listed:
   a list without that file would say less than it seems to. A character file or folder of the settings that is not there
   has no uses, as it has no mistakes.

@@ -13,13 +13,20 @@ namespace AnyRpg.Cli;
 /// as they are typed. It talks with the editor in the Language Server Protocol, on the input and the output it is given.
 /// It finds what <c>anyrpg check</c> finds, with the same code, in the text the editor has: saved or not.
 /// It marks the first mistake of each file, as the check prints it. It goes from the name of a layer to where the layer is written,
-/// and from the name of a value to where the value starts, and it lists who uses the name. Nothing else: it completes no word.
+/// and from the name of a value to where the value starts, it lists who uses the name, and it says what to change
+/// to call the layer or the value another name. At the mouse it shows what a file writes of a layer, and the steps
+/// of a value on the sheet of a character. Nothing else: it completes no word.
 /// </summary>
 internal sealed class LanguageServer
 {
     // The protocol's numbers: a request the server does not know, and a mistake as an editor marks it.
+    // And a request the server knows and refuses, with the reason in words.
     private const int MethodNotFound = -32601;
+    private const int RequestFailed = -32803;
     private const int Error = 1;
+
+    // Windows tells no capital from a small letter in a path, and an editor can write the drive either way.
+    private static readonly StringComparer Paths = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     private readonly string[] _paths;
     private readonly Stream _input;
@@ -30,9 +37,7 @@ internal sealed class LanguageServer
     private readonly object _checking = new();
 
     // The files the editor has open, by their whole path: the address the editor gives each, and its text as typed.
-    // Windows tells no capital from a small letter in a path, and an editor can write the drive either way.
-    private readonly ConcurrentDictionary<string, (string Address, string Text)> _open =
-        new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, (string Address, string Text)> _open = new(Paths);
 
     // The addresses that have a mark, to take it away when the mistake is mended.
     private HashSet<string> _marked = [];
@@ -44,12 +49,19 @@ internal sealed class LanguageServer
     // the line a layer was on at an earlier check may be another now.
     private Rulebook? _rules;
 
-    // The base layers the character files name, as the last check read them. Where a value starts is asked of each.
-    private readonly HashSet<string> _bases = [];
+    // The characters the last check read, each with its file: those whose file has no mistake of its own.
+    // Where a value starts is asked of the base layer of each, and the steps of a value of the sheet of one.
+    private List<(string File, Core.Character Character)> _party = [];
 
-    // What a file writes at a word: the name of a layer, the name of a value, a formula,
+    // How many lines of a layer are shown at the mouse.
+    private const int Shown = 30;
+
+    // The mistakes the last check found, the first of each file: nothing is renamed while there is one.
+    private List<(string File, long Line, string Problem, string? Of)> _found = [];
+
+    // What a file writes at a word: the name of a layer, the number of a level, the name of a value, a formula,
     // a text with its formulas in braces, or none of them.
-    private enum Writes { Layer, Value, Formula, Text, Nothing }
+    private enum Writes { Layer, Level, Value, Formula, Text, Nothing }
 
     private Task _last = Task.CompletedTask;
     private int _asked;
@@ -95,6 +107,10 @@ internal sealed class LanguageServer
                             // And it says where the name under the cursor is defined, and who uses it, when the editor asks.
                             ["definitionProvider"] = true,
                             ["referencesProvider"] = true,
+                            // It says what to change to call it another name, and first which letters the new name goes over.
+                            ["renameProvider"] = new JsonObject { ["prepareProvider"] = true },
+                            // And what to show of it at the mouse.
+                            ["hoverProvider"] = true,
                         },
                         ["serverInfo"] = new JsonObject { ["name"] = "anyrpg" },
                     });
@@ -128,6 +144,21 @@ internal sealed class LanguageServer
                     Answer(id, Uses(said));
                     break;
 
+                case "textDocument/hover":
+                    Answer(id, Hover(said));
+                    break;
+
+                case "textDocument/prepareRename":
+                    Answer(id, Renamed(said));
+                    break;
+
+                case "textDocument/rename":
+                    if (Rename(said, out var refused) is var changes && refused != null)
+                        Refuse(id, RequestFailed, refused);
+                    else
+                        Answer(id, changes);
+                    break;
+
                 case "shutdown":
                     _down = true;
                     Answer(id, null);
@@ -139,11 +170,7 @@ internal sealed class LanguageServer
                 // A request gets an answer, and what else the editor says needs none.
                 default:
                     if (id != null && method != null)
-                        Send(new JsonObject
-                        {
-                            ["id"] = id.DeepClone(),
-                            ["error"] = new JsonObject { ["code"] = MethodNotFound, ["message"] = $"anyrpg lsp does not answer '{method}'." },
-                        });
+                        Refuse(id, MethodNotFound, $"anyrpg lsp does not answer '{method}'.");
                     break;
             }
         }
@@ -189,24 +216,15 @@ internal sealed class LanguageServer
 
     private void Check()
     {
-        var folder = Whole(_paths[0]);
-        var found = new List<(string File, long Line, string Problem, string? Of)>();
+        List<(string File, long Line, string Problem, string? Of)> found;
 
         // The marks stay as they were when the rules cannot be opened. The places to go to do not.
         _rules = null;
-        _bases.Clear();
+        _party = [];
 
         try
         {
-            if ((_rules = Program.RulesOf(folder, out var mistakes, TextOf)) is not { } rules)
-                found.AddRange(mistakes.Select(mistake => (Path.Combine(folder, mistake.FileName), mistake.Line, mistake.Problem, (string?)null)));
-            else
-                found.AddRange(_paths.Skip(1).Select(Whole)
-                    // A file or a folder that is not there has nothing to mark.
-                    .Where(path => File.Exists(path) || Directory.Exists(path))
-                    .SelectMany(Program.CharacterFiles)
-                    .Select(file => MistakeOf(file.File, file.Name, rules, folder))
-                    .OfType<(string, long, string, string?)>());
+            found = Found(TextOf, _party, out _rules);
         }
         // The folder of the rules is not there, or a file cannot be opened right now: the marks stay as they are.
         catch (Exception problem) when (problem is Core.MistakeException or IOException or UnauthorizedAccessException)
@@ -214,6 +232,8 @@ internal sealed class LanguageServer
             _errors.WriteLine(problem.Message);
             return;
         }
+
+        _found = found;
 
         // One rule can be a mistake on the sheet of every character: it is marked once, and says the first and how many more.
         var marks = found.GroupBy(mistake => (mistake.File, mistake.Line, mistake.Problem))
@@ -229,6 +249,24 @@ internal sealed class LanguageServer
             Publish(mended, []);
 
         _marked = [.. marks.Keys];
+    }
+
+    // What the check finds in the texts a reader gives of the files: the rules, or none while they have a mistake,
+    // and the first mistake of each file. The characters it reads are added to those given, each with its file.
+    private List<(string File, long Line, string Problem, string? Of)> Found(
+        Func<string, string> text, List<(string File, Core.Character Character)> party, out Rulebook? rules)
+    {
+        var folder = Whole(_paths[0]);
+
+        if ((rules = Program.RulesOf(folder, out var mistakes, text)) is not { } read)
+            return [.. mistakes.Select(mistake => (Path.Combine(folder, mistake.FileName), mistake.Line, mistake.Problem, (string?)null))];
+
+        return [.. _paths.Skip(1).Select(Whole)
+            // A file or a folder that is not there has nothing to mark.
+            .Where(path => File.Exists(path) || Directory.Exists(path))
+            .SelectMany(Program.CharacterFiles)
+            .Select(file => MistakeOf(file.File, file.Name, read, folder, text, party))
+            .OfType<(string, long, string, string?)>()];
     }
 
     // Where the editor goes from the word under the cursor: to where the layer it names is written, or to where the value
@@ -248,7 +286,7 @@ internal sealed class LanguageServer
 
         try
         {
-            if (NamedAt(TextOf(asked), line, letter) is not (var layer, var name))
+            if (Named(rules, asked, line, letter) is not (var layer, var name))
                 return null;
 
             Core.Place[] places = layer switch
@@ -280,12 +318,28 @@ internal sealed class LanguageServer
     // Nothing when the word names no layer and no value where it is written, and nothing while the rules have a mistake:
     // what a word names is not known until they are read.
     // ponytail: a use is told by the words that say where to go from, so a group or a choice called as a layer is listed with it.
-    // ponytail: a level is asked about from a line that names it, as "Fighter 3" does. Its own line has its number alone,
-    // which is the name of no layer: ask the engine which layer is written there when levels are asked about from their own line.
     // ponytail: the line that writes the name is listed whether the editor asks for it or not.
     // Read includeDeclaration when an editor that asks to leave it out is used.
     // ponytail: every file is read again at each question. Keep the words of each from the check if that is ever felt.
-    private JsonNode? Uses(JsonNode? said)
+    private JsonNode? Uses(JsonNode? said) =>
+        UsesAt(said) is { } found
+            ? new JsonArray([.. found.Uses.Select(use => new JsonObject
+            {
+                ["uri"] = AddressOf(found.Files[use.File]),
+                ["range"] = Range(use.Line, use.Letter, use.LastLine, use.End),
+            })])
+            : null;
+
+    // A use of a name: its file, by its number among the files, the line and the letter it starts at and the line
+    // and the letter it ends before, counted from 0, and the quotes of YAML it is between.
+    private readonly record struct Use(int File, long Line, long Letter, long LastLine, long End, ScalarStyle Style);
+
+    // The uses of a name, in the order they are listed, with what the name is of and the files, each with the text it was read in.
+    // Written says whether a line writes the name of the thing itself: the name of a level is written by no line.
+    // Under is the use the cursor that asked is on, and none when the file of the cursor is not among the files.
+    private sealed record NameUses(bool Layer, string Name, bool Written, List<string> Files, List<string> Texts, List<Use> Uses, Use? Under);
+
+    private NameUses? UsesAt(JsonNode? said)
     {
         if (_rules is not { } rules
             || PathOf((string?)said?["textDocument"]?["uri"]) is not { } asked
@@ -295,7 +349,7 @@ internal sealed class LanguageServer
 
         try
         {
-            if (NamedAt(TextOf(asked), line, letter) is not (var layer, var name))
+            if (Named(rules, asked, line, letter) is not (var layer, var name))
                 return null;
 
             // A word that names nothing is used by nobody. A name that is no layer is refused where the layer is asked for.
@@ -316,64 +370,356 @@ internal sealed class LanguageServer
             // Each file is read once, so every place of the list is of one text of the file.
             var texts = files.Select(TextOf).ToList();
 
-            // Each use is a file, the line and the letter it starts at, and the line and the letter it ends before, counted from 0.
-            var uses = new List<(int File, long Line, long Letter, long LastLine, long End)>();
+            var uses = UsesIn(layer, name, texts);
 
-            // A file is said by its number among the files.
-            foreach (var (file, text) in texts.Index())
-            {
-                var lines = text.Split('\n');
-
-                foreach (var word in WordsIn(text))
-                {
-                    var writes = WrittenAt(word.Under, word.Key);
-
-                    // The name, where a file writes the name of a layer or of a value and nothing else.
-                    if (writes == (layer ? Writes.Layer : Writes.Value) && word.Text == name)
-                        uses.Add((file, word.From.Line - 1, word.From.Column - 1 + word.Quote, word.To.Line - 1, word.To.Column - 1 - word.Quote));
-
-                    if (layer || writes is not (Writes.Formula or Writes.Text))
-                        continue;
-
-                    // A formula, or a text with its formulas in braces: the names it reads, on each of its lines.
-                    for (var at = (int)word.From.Line; at <= word.To.Line; at++)
-                    {
-                        var read = lines.ElementAtOrDefault(at - 1) ?? "";
-                        var first = at == word.From.Line ? (int)Math.Min(word.From.Column - 1 + word.Quote, read.Length) : 0;
-                        var last = at == word.To.Line ? Math.Min(word.To.Column - 1, read.Length) : read.Length;
-
-                        for (var found = read.IndexOf(name, first, StringComparison.Ordinal);
-                             found >= 0 && found + name.Length <= last;
-                             found = read.IndexOf(name, found + 1, StringComparison.Ordinal))
-                        {
-                            if (NameAt(read, found, first, writes == Writes.Text, word.Twice) == name)
-                                uses.Add((file, at - 1, found, at - 1, found + name.Length));
-                        }
-                    }
-                }
-            }
+            var of = written == null ? -1 : files.IndexOf(Path.GetFullPath(Path.Combine(Whole(_paths[0]), written.File)));
+            var named = !layer || (of >= 0 && uses.Any(use => use.File == of && use.Line == written!.Line - 1));
 
             // A level is written at its number, which is not its name: the words of that line are its place among the uses.
-            if (written != null
-                && files.IndexOf(Path.GetFullPath(Path.Combine(Whole(_paths[0]), written.File))) is >= 0 and var of
-                && !uses.Any(use => use.File == of && use.Line == written.Line - 1))
+            if (!named && of >= 0)
             {
-                var (from, to) = WordsOf(texts[of], written.Line);
+                var (from, to) = WordsOf(texts[of], written!.Line);
 
-                uses.Add((of, written.Line - 1, from, written.Line - 1, to));
+                uses.Add(new(of, written.Line - 1, from, written.Line - 1, to, ScalarStyle.Plain));
             }
 
-            return new JsonArray([.. uses.Order().Select(use => new JsonObject
-            {
-                ["uri"] = AddressOf(files[use.File]),
-                ["range"] = Range(use.Line, use.Letter, use.LastLine, use.End),
-            })]);
+            var mine = files.FindIndex(file => Paths.Equals(file, asked));
+
+            // A name between quotes can go on to the next line: the cursor is on it from its first letter to its last.
+            return new(layer, name, named, files, texts, [.. uses.OrderBy(use => (use.File, use.Line, use.Letter))],
+                uses.Where(use => use.File == mine && (use.Line, use.Letter).CompareTo((line, letter)) <= 0 && (line, letter).CompareTo((use.LastLine, use.End)) <= 0)
+                    .Select(use => (Use?)use).FirstOrDefault());
         }
         // The word is no name of a layer, or a file cannot be opened: a list without that file would say less than it seems to.
         catch (Exception problem) when (problem is KeyNotFoundException or IOException or UnauthorizedAccessException)
         {
             return null;
         }
+    }
+
+    // What the editor shows at the mouse, on the name of a layer or of a value. Of a layer: where it is written, and under that
+    // what its file writes of it, as the editor has the file. Of a value: its steps on the sheet of a character, as the console
+    // prints them. Nothing on a word that names neither, and nothing while the rules have a mistake.
+    private JsonNode? Hover(JsonNode? said)
+    {
+        if (_rules is not { } rules
+            || PathOf((string?)said?["textDocument"]?["uri"]) is not { } asked
+            || (long?)said?["position"]?["line"] is not { } line
+            || (long?)said?["position"]?["character"] is not { } letter)
+            return null;
+
+        try
+        {
+            if (Named(rules, asked, line, letter) is not (var layer, var name))
+                return null;
+
+            string shown;
+
+            if (!layer)
+            {
+                if (!rules.Starts(name).Any())
+                    return null;
+
+                shown = StepsOf(name, asked, line + 1);
+            }
+            else if (rules.Layer(name).At is { } at)
+            {
+                var file = Path.Combine(Whole(_paths[0]), at.File);
+
+                shown = $"`{FromRoot(file)}`, line {at.Line}\n\n{Written(TextOf(file), at.Line)}";
+            }
+            else
+            {
+                return null;
+            }
+
+            return new JsonObject { ["contents"] = new JsonObject { ["kind"] = "markdown", ["value"] = shown } };
+        }
+        // The word is no name of a layer, or a file cannot be opened.
+        catch (Exception problem) when (problem is KeyNotFoundException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    // The steps of a value on the sheet of a character, under the value with its number and whose sheet it is.
+    // The character is the one of the file the mouse is in. In a rule file it is the first with a step of the value written
+    // on the line of the mouse, so the line is seen at work; with none, the first with a step written in that file;
+    // and with none, the first whose sheet has the value. A sheet with a mistake is passed over.
+    // ponytail: every sheet that has the value says its steps to be told from the others, each time the mouse asks.
+    // Keep the answer of each until the next check if a party is too many for that.
+    private string StepsOf(string value, string asked, long line)
+    {
+        static Core.Sheet? SheetOf(Core.Character character)
+        {
+            try
+            {
+                return character.Sheet;
+            }
+            catch (Core.MistakeException)
+            {
+                return null;
+            }
+        }
+
+        // In a character file the sheet asked about is that character's, and no other.
+        if (_party.Where(member => Paths.Equals(member.File, asked)).Select(member => member.Character).FirstOrDefault() is { } mine
+            && SheetOf(mine)?.Defines(value) != true)
+            return $"`{FromRoot(asked)}` has no {value} on its sheet.";
+
+        var here = FromRules(asked);
+
+        var (file, sheet) = _party
+            .Select(member => (member.File, Sheet: SheetOf(member.Character)))
+            .Where(member => member.Sheet?.Defines(value) == true)
+            .OrderBy(member => member.Sheet!.Explain(value).Select(step => step.At).OfType<Core.Place>().Where(at => Paths.Equals(at.File, here)).ToList() switch
+            {
+                _ when Paths.Equals(member.File, asked) => 0,
+                var written when written.Any(at => at.Line == line) => 1,
+                { Count: > 0 } => 2,
+                _ => 3,
+            })
+            .FirstOrDefault();
+
+        if (sheet == null)
+            return $"No character file has {value} on its sheet.";
+
+        var steps = Program.StepsOf(sheet, value);
+
+        // The columns are as wide as their widest cell: the spaces after the last are of no use here.
+        return $"{steps.Title}, on the sheet of `{FromRoot(file)}`\n\n```\n{string.Join('\n', steps.Lines.Select(step => step.TrimEnd()))}\n```";
+    }
+
+    // What a text writes of a layer, from the line the layer is written at, for the editor to show as YAML.
+    // A layer written with the keys of its document has the lines between the --- around it, from its first line that is no comment,
+    // with the comment right above that. Another, like a level under its number, has its line and the lines under it
+    // that are further from the margin. All are moved to the margin. No more than the first lines are shown, with how many more there are.
+    // ponytail: the lines are told by their distance from the margin and not read as YAML, so a comment nearer the margin
+    // ends a level there. Ask the YAML reader where the level ends if that is met.
+    private static string Written(string text, long line)
+    {
+        static int Margin(string written) => written.Length - written.TrimStart().Length;
+        static bool Says(string written) => written.TrimStart() is not ("" or ['#', ..]);
+
+        var lines = text.Split('\n').Select(written => written.TrimEnd()).ToArray();
+        var first = (int)Math.Clamp(line - 1, 0, lines.Length - 1);
+        var last = first;
+        var margin = Margin(lines[first]);
+
+        // The document the line is in, between the --- around it. Its keys are as far from the margin as its first line that says something:
+        // most files write them at the margin, and a file may write them further in.
+        var (top, bottom) = (first, first);
+
+        while (top > 0 && !lines[top - 1].StartsWith("---", StringComparison.Ordinal))
+            top--;
+
+        while (bottom + 1 < lines.Length && !lines[bottom + 1].StartsWith("---", StringComparison.Ordinal))
+            bottom++;
+
+        if (margin > lines[top..(bottom + 1)].Where(Says).Select(Margin).DefaultIfEmpty(margin).First())
+        {
+            while (last + 1 < lines.Length && (lines[last + 1].Length == 0 || Margin(lines[last + 1]) > margin))
+                last++;
+        }
+        else
+        {
+            (first, last) = (top, bottom);
+
+            // The first line that says something, and the comment right above it.
+            while (first < last && !Says(lines[first]))
+                first++;
+
+            while (first > top && lines[first - 1].TrimStart() is ['#', ..])
+                first--;
+        }
+
+        while (last > first && lines[last].Length == 0)
+            last--;
+
+        var shown = lines[first..Math.Min(last + 1, first + Shown)].Select(written => written[Math.Min(margin, Margin(written))..]);
+        var more = last + 1 - first - Shown;
+
+        return $"```yaml\n{string.Join('\n', shown)}\n```" + (more > 0 ? $"\n\nand {more} more lines" : "");
+    }
+
+    // The letters a new name would go over: those of the name under the cursor, where the editor then asks for the new one.
+    // Where texts write the name of a layer or of a value, each text said by its number among them.
+    // A use is told by where it is written, so a group or a choice called as a layer is among its uses.
+    private static List<Use> UsesIn(bool layer, string name, IReadOnlyList<string> texts)
+    {
+        var uses = new List<Use>();
+
+        foreach (var (file, text) in texts.Index())
+        {
+            var lines = text.Split('\n');
+
+            foreach (var word in WordsIn(text))
+            {
+                var writes = WrittenAt(word.Under, word.Key);
+
+                // The name, where a file writes the name of a layer or of a value and nothing else.
+                if (writes == (layer ? Writes.Layer : Writes.Value) && word.Text == name)
+                    uses.Add(new(file, word.From.Line - 1, word.From.Column - 1 + word.Quote, word.To.Line - 1, word.To.Column - 1 - word.Quote, word.Style));
+
+                if (layer || writes is not (Writes.Formula or Writes.Text))
+                    continue;
+
+                // A formula, or a text with its formulas in braces: the names it reads, on each of its lines.
+                for (var at = (int)word.From.Line; at <= word.To.Line; at++)
+                {
+                    var read = lines.ElementAtOrDefault(at - 1) ?? "";
+                    var first = at == word.From.Line ? (int)Math.Min(word.From.Column - 1 + word.Quote, read.Length) : 0;
+                    var last = at == word.To.Line ? Math.Min(word.To.Column - 1, read.Length) : read.Length;
+
+                    for (var found = read.IndexOf(name, first, StringComparison.Ordinal);
+                         found >= 0 && found + name.Length <= last;
+                         found = read.IndexOf(name, found + 1, StringComparison.Ordinal))
+                    {
+                        // A name a formula reads has no quote in it, whatever quotes the formula is between.
+                        if (NameAt(read, found, first, writes == Writes.Text, word.Twice) == name)
+                            uses.Add(new(file, at - 1, found, at - 1, found + name.Length, ScalarStyle.Plain));
+                    }
+                }
+            }
+        }
+
+        return uses;
+    }
+
+    // Nothing where no name is to change: the word names nothing, or it is a name no line writes, as that of a level is,
+    // or the file of the cursor is none the server checks, so its own line would be left as it is.
+    private JsonNode? Renamed(JsonNode? said) =>
+        UsesAt(said) is { Written: true, Under: { } use } ? Range(use.Line, use.Letter, use.LastLine, use.End) : null;
+
+    // What the editor changes to call the layer or the value under the cursor another name: the new name over each use of the old,
+    // file by file. The server changes no file itself. Nothing where no name is to change, as for the letters above.
+    // A rename is refused, with the reason in words, when the name is taken, and when the check would find a mistake after it:
+    // the check is asked first, on the texts as they would be. So a name is refused that YAML or a formula would not read,
+    // and so is a rename that would leave a line the server does not see naming nothing: a name spelled another way,
+    // or one built from the old name and written whole, as the name of a part is from its layer.
+    // The check is asked of files with no mistake: while one has a mistake, its other lines are not all read, and nothing is renamed.
+    // ponytail: the rulebook and every character are read once more for the check. Keep what the last check read if that is ever felt.
+    private JsonNode? Rename(JsonNode? said, out string? refused)
+    {
+        refused = null;
+
+        if (_rules is not { } rules || (string?)said?["newName"] is not { } to || UsesAt(said) is not { Written: true, Under: not null } found)
+            return null;
+
+        if (_found.Count > 0)
+            refused = $"Nothing is renamed while a file has a mistake: {Said(_found[0])}";
+        else if (to != found.Name && IsNamed(rules, found.Layer, to))
+            refused = $"'{to}' is a {(found.Layer ? "layer" : "value")} already.";
+        // A name the files write for something else where a layer is named, as for a group or a choice.
+        // The two would be told apart by no line: a choice that offers the group would offer the layer too.
+        else if (to != found.Name && UsesIn(found.Layer, to, found.Texts).Count > 0)
+            refused = $"'{to}' is a name these files write already.";
+
+        if (refused != null)
+            return null;
+
+        // Each file with a use, as it would be: the new name over each use, from the last to the first,
+        // so the letters of a use are still where they were counted.
+        var changed = new Dictionary<string, string>(Paths);
+
+        foreach (var file in found.Uses.GroupBy(use => use.File))
+        {
+            var text = found.Texts[file.Key];
+            var starts = new List<int> { 0 };
+
+            foreach (var line in text.Split('\n'))
+                starts.Add(starts[^1] + line.Length + 1);
+
+            foreach (var use in file.Reverse())
+                text = text[..(starts[(int)use.Line] + (int)use.Letter)] + Quoted(to, use.Style) + text[(starts[(int)use.LastLine] + (int)use.End)..];
+
+            changed[Path.GetFullPath(found.Files[file.Key])] = text;
+        }
+
+        try
+        {
+            var mistakes = Found(file => changed.GetValueOrDefault(Path.GetFullPath(file)) ?? TextOf(file), [], out var after);
+
+            // The texts as they would be: the new name has to be used wherever the old one was. A value called 1 would not be:
+            // a formula would read the number, and work out something else with no mistake to show for it.
+            var would = found.Files.Select((file, at) => changed.GetValueOrDefault(Path.GetFullPath(file)) ?? found.Texts[at]).ToList();
+
+            if (mistakes.Count > 0)
+                refused = $"With the new name: {Said(mistakes[0])}";
+            // The files have no mistake, and still do not say what was asked for.
+            else if (after == null || !IsNamed(after, found.Layer, to) || UsesIn(found.Layer, to, would).Count != found.Uses.Count)
+                refused = $"'{to}' would not be read as a name where it is written.";
+            else if (to != found.Name && IsNamed(after, found.Layer, found.Name))
+                refused = $"'{found.Name}' is written where a rename does not see it.";
+        }
+        // A file cannot be opened right now: the check cannot say what the rename would leave.
+        catch (Exception problem) when (problem is Core.MistakeException or IOException or UnauthorizedAccessException)
+        {
+            refused = problem.Message;
+        }
+
+        return refused != null ? null : new JsonObject
+        {
+            ["changes"] = new JsonObject(found.Uses.GroupBy(use => use.File).Select(file => KeyValuePair.Create(AddressOf(found.Files[file.Key]),
+                (JsonNode?)new JsonArray([.. file.Select(use => new JsonObject
+                {
+                    ["range"] = Range(use.Line, use.Letter, use.LastLine, use.End),
+                    ["newText"] = Quoted(to, use.Style),
+                })])))),
+        };
+    }
+
+    // Whether the rules have a layer of that name, or a value.
+    private static bool IsNamed(Rulebook rules, bool layer, string name)
+    {
+        try
+        {
+            return layer ? rules.Layer(name) != null : rules.Starts(name).Any();
+        }
+        catch (KeyNotFoundException)
+        {
+            return false;
+        }
+    }
+
+    // A name as it is written between the quotes of YAML it is in: between single quotes a single quote is written twice,
+    // and between double ones a double quote and a backslash have a backslash before them.
+    private static string Quoted(string name, ScalarStyle style) => style switch
+    {
+        ScalarStyle.SingleQuoted => name.Replace("'", "''"),
+        ScalarStyle.DoubleQuoted => name.Replace("\\", "\\\\").Replace("\"", "\\\""),
+        _ => name,
+    };
+
+    // A mistake as the check prints one, with its file named from the folder the editor has open.
+    private string Said((string File, long Line, string Problem, string? Of) mistake) =>
+        $"{FromRoot(mistake.File)}, line {mistake.Line}: " + Named(mistake.Problem, mistake.Of is { } of ? [of] : []);
+
+    // A rule file as the rulebook names it, and a place with it: from the folder of the rules, with a / between folders.
+    private string FromRules(string file) =>
+        Path.GetRelativePath(Whole(_paths[0]), file).Replace(Path.DirectorySeparatorChar, '/');
+
+    // A file as it is named in the folder the editor has open, with a / between folders.
+    private string FromRoot(string file) =>
+        Path.GetRelativePath(_root ?? Environment.CurrentDirectory, file).Replace(Path.DirectorySeparatorChar, '/');
+
+    // What the word under the cursor of a file names, as the text says it, and with the rules asked for one thing more:
+    // the number of a level names the layer written on its line, which is there under a name its line does not say.
+    // It is the name of no other layer, also when a layer is called as the number is.
+    // ponytail: the first layer written on the line is taken. Levels written side by side between braces on one line
+    // all answer as the first: tell them by the letter too if a file writes them so.
+    private (bool Layer, string Name)? Named(Rulebook rules, string asked, long line, long letter)
+    {
+        var text = TextOf(asked);
+
+        if (WordAt(text, line, letter) is not { } word || WrittenAt(word.Under, word.Key) != Writes.Level)
+            return NamedAt(text, line, letter);
+
+        var here = FromRules(asked);
+
+        return rules.Layers.FirstOrDefault(layer => layer.At is { } at && Paths.Equals(at.File, here) && at.Line == line + 1) is { } written
+            ? (true, written.Name)
+            : null;
     }
 
     // What the word under the cursor names, a layer or a value, and which. Nothing where the file writes neither.
@@ -426,7 +772,8 @@ internal sealed class LanguageServer
                 "counts" or "follows" => (Writes.Value, 0, Writes.Nothing),
                 "pick" or "if" => (Writes.Formula, 0, Writes.Nothing),
                 "picks" => (Writes.Layer, 2, Writes.Layer),
-                "choose" or "with" or "levels" => (Writes.Layer, 1, Writes.Layer),
+                "choose" or "with" => (Writes.Layer, 1, Writes.Layer),
+                "levels" => (Writes.Layer, 1, Writes.Level),
                 _ => (writes, 0, Writes.Nothing),
             };
         }
@@ -455,7 +802,7 @@ internal sealed class LanguageServer
             }
         }
 
-        var starts = _bases
+        var starts = _party.Select(member => member.Character.BaseLayer.Name).Distinct()
             .Select(Alone)
             .Where(sheet => sheet?.Defines(value) == true)
             .Select(sheet => sheet!.Explain(value).Select(step => step.At).OfType<Core.Place>().FirstOrDefault())
@@ -526,7 +873,17 @@ internal sealed class LanguageServer
             quote = quote == '\0' ? mark : quote == mark ? '\0' : quote;
         }
 
-        return quote == '\0' ? written[start..end] : "";
+        if (quote != '\0' || start == end)
+            return "";
+
+        // A number is a number of the formula, and a word before a bracket is one of its functions:
+        // neither is read as a value, also when a value is called as it is.
+        var after = end;
+
+        while (after < written.Length && written[after] == ' ')
+            after++;
+
+        return char.IsDigit(written[start]) || (after < written.Length && written[after] == '(') ? "" : written[start..end];
     }
 
     private static bool IsOfAName(char letter) => char.IsLetterOrDigit(letter) || letter == '_';
@@ -601,10 +958,11 @@ internal sealed class LanguageServer
 
     // The first mistake of a character file, with the file and the line to mark: its own, or the rule it blames.
     // A mistake of the file itself says only what is wrong there. One of a rule names the character, to say whose sheet it is on.
-    private (string File, long Line, string Problem, string? Of)? MistakeOf(string file, string name, Rulebook rules, string folder) =>
-        Program.Read(() => TextOf(file), name, rules, character =>
+    private static (string File, long Line, string Problem, string? Of)? MistakeOf(
+        string file, string name, Rulebook rules, string folder, Func<string, string> text, List<(string File, Core.Character Character)> party) =>
+        Program.Read(() => text(file), name, rules, character =>
         {
-            _bases.Add(character.BaseLayer.Name);
+            party.Add((file, character));
 
             return Program.SheetOf(character, rules);
         }) switch
@@ -703,6 +1061,9 @@ internal sealed class LanguageServer
 
     private void Answer(JsonNode? id, JsonNode? result) =>
         Send(new JsonObject { ["id"] = id?.DeepClone(), ["result"] = result });
+
+    private void Refuse(JsonNode? id, int code, string why) =>
+        Send(new JsonObject { ["id"] = id?.DeepClone(), ["error"] = new JsonObject { ["code"] = code, ["message"] = why } });
 
     // A message is its length in bytes, an empty line, and its JSON.
     private void Send(JsonObject message)
