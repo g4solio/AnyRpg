@@ -38,7 +38,7 @@ public class DocsTests
         // A word the formula says, between quotes, which the page says goes nowhere.
         const string says = "{if(ClericSpellsPrepared == 1, 'spell', 'spells')}";
         File.ReadAllText(Path.Combine(folder, "classes", "cleric.yml")).Should().Contain(says);
-        page.Should().Contain($"the `'spell'` of `{says}`");
+        page.Should().Contain("the `'spell'` of").And.Contain($"`{says}` in `classes/cleric.yml` goes nowhere");
 
         // The value of the base layer is called as a spell is, which is what the page warns of.
         rules.Layer("Darkvision").At!.File.Should().StartWith("spells/");

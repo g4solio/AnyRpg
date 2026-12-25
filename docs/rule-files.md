@@ -1662,9 +1662,9 @@ under `values` in the same character file: F12 opens `creature.yml` at the line 
   or the `counts` of a layer with levels. `ClericLevel` goes to `counts: [Level, ClericLevel, CasterLevel]` in `classes/cleric.yml`.
   `SwimSpeed`, which only some monsters have, goes to the line of each of them.
 - A word of a text outside its braces goes nowhere. Neither does the name of a feature, of a fact or of a check.
-- A word between quotes is one the formula says, and no name: the `'spell'` of `{if(ClericSpellsPrepared == 1, 'spell', 'spells')}`
-  in `classes/cleric.yml` goes nowhere. And a brace written twice is a brace of the text, as the engine reads it:
-  `{{Level}}` holds no formula.
+- A word between quotes, single or double, is one the formula says, and no name: the `'spell'` of
+  `{if(ClericSpellsPrepared == 1, 'spell', 'spells')}` in `classes/cleric.yml` goes nowhere.
+  And a brace written twice is a brace of the text, as the engine reads it: `{{Level}}` holds no formula.
 
 And it lists who uses a name. Put the cursor on `Chain Mail` in the same character file and ask the editor for the references,
 Shift-Alt-F12 in Zed: it lists the 4 lines that name the armor. They are `name: Chain Mail` in `equipment/armor.yml`,
@@ -1713,8 +1713,6 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
 - A formula is looked at one line and one word at a time. A name with a space, which a formula reads between square brackets,
   goes nowhere from the formula. Neither does a name in braces that were opened on the line before. Neither is listed as a use.
 - A name is read as its line writes it. One spelled with an escape of YAML, like `\x41` for `A`, is not seen.
-  And in a formula between the single quotes of YAML, where a quote of the formula is written twice,
-  a word between quotes is still taken for a name.
 - It goes to a line, not to a letter of it: the editor lands on the first word of the line. A use is listed at its letters.
 - The list of uses has the line that writes the name, also for an editor that asks to leave it out.
 - A level is asked about from a line that names it, like `Fighter 3` in a character file. Its own line has its number alone,

@@ -446,6 +446,24 @@ public class LanguageServerTests
         (Definition("rules/cloak.yml", "Grit") != null).Should().Be(read);
     }
 
+    // A formula says a word between single quotes or between double ones, and the other quote inside the word is a letter of it.
+    // Between the single quotes of YAML a single quote is written twice, and the two are one quote of the formula.
+    // Between the double quotes of YAML a double quote has a backslash before it.
+    [TestCase("'{if(Pace > 0, ''Grit'', ''none'')} it is.'", false)]
+    [TestCase("'{if(Pace > 0, ''much'', ''none'') + Grit}.'", true)]
+    [TestCase("'{if(Pace > 0, \"Grit\", \"none\")} it is.'", false)]
+    [TestCase("'{if(Pace > 0, \"much\", \"none\") + Grit}.'", true)]
+    [TestCase("\"{if(Pace > 0, \\\"Grit\\\", \\\"none\\\")} it is.\"", false)]
+    [TestCase("\"{if(Pace > 0, 'so \\\" much', 'none') + Grit}.\"", true)]
+    [TestCase("'It''s {Grit} or more.'", true)]
+    public void WordAFormulaSaysBetweenQuotesIsNoUseHoweverYamlWritesTheQuotes(string text, bool read)
+    {
+        Write("rules/cloak.yml", $"name: Cloak\nfeatures:\n  Tough: {text}");
+
+        Uses("rules/base.yml", "Grit")!.Contains("rules/cloak.yml, line 3").Should().Be(read);
+        (Definition("rules/cloak.yml", "Grit") != null).Should().Be(read);
+    }
+
     // A formula can be written between the quotes of YAML. They are not of the formula: the name between them is read.
     [TestCase("'Grit'")]
     [TestCase("\"Grit\"")]

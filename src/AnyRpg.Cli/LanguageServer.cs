@@ -346,7 +346,7 @@ internal sealed class LanguageServer
                              found >= 0 && found + name.Length <= last;
                              found = read.IndexOf(name, found + 1, StringComparison.Ordinal))
                         {
-                            if (NameAt(read, found, first, writes == Writes.Text) == name)
+                            if (NameAt(read, found, first, writes == Writes.Text, word.Twice) == name)
                                 uses.Add((file, at - 1, found, at - 1, found + name.Length));
                         }
                     }
@@ -392,8 +392,8 @@ internal sealed class LanguageServer
         {
             Writes.Layer => (true, word.Text),
             Writes.Value => (false, word.Text),
-            Writes.Formula => (false, NameAt(read, letter, from, text: false)),
-            Writes.Text => (false, NameAt(read, letter, from, text: true)),
+            Writes.Formula => (false, NameAt(read, letter, from, text: false, word.Twice)),
+            Writes.Text => (false, NameAt(read, letter, from, text: true, word.Twice)),
             _ => null,
         };
     }
@@ -469,13 +469,13 @@ internal sealed class LanguageServer
     // The name the cursor is on in a formula: the letters, the digits and the underscores around it, on the line it is written on.
     // The formula starts at a letter of the line. In a text, which starts there too, only a formula in braces has names,
     // and the braces are read as the engine reads them: outside a formula, one written twice is a brace of the text.
-    // A name outside braces is a word of the text, and none is said. Neither is a word between quotes, which a formula says and does not read.
+    // A name outside braces is a word of the text, and none is said. Neither is a word between quotes, single or double,
+    // which a formula says and does not read. Between the single quotes of YAML a single quote is written twice.
     // ponytail: a line at a time, and one word at a time. A formula in braces that goes on from the line before is not seen as one,
     // nor a word between quotes opened there, and a name with a space, which a formula reads between square brackets, is not seen whole.
-    // The letters are those of the line as it is written: a name spelled with an escape of YAML is not seen, and in a formula
-    // between the single quotes of YAML, where a quote is written twice, a word between quotes is still taken for a name.
+    // The letters are those of the line as it is written: a name spelled with an escape of YAML is not seen.
     // Read the formula as the engine does when one is written so.
-    private static string NameAt(string written, long letter, long from, bool text)
+    private static string NameAt(string written, long letter, long from, bool text, bool twice)
     {
         var start = (int)Math.Min(letter, written.Length);
         var end = start;
@@ -510,16 +510,38 @@ internal sealed class LanguageServer
             first = formula;
         }
 
-        return written[first..start].Count(mark => mark == '\'') % 2 == 1 ? "" : written[start..end];
+        // The quote that opened the word the name is in, and none outside a word. The other quote, in a word, is a letter of it.
+        var quote = '\0';
+
+        for (var at = first; at < start; at++)
+        {
+            var mark = written[at];
+
+            if (mark is not ('\'' or '"'))
+                continue;
+
+            if (twice && mark == '\'')
+                at++;
+
+            quote = quote == '\0' ? mark : quote == mark ? '\0' : quote;
+        }
+
+        return quote == '\0' ? written[start..end] : "";
     }
 
     private static bool IsOfAName(char letter) => char.IsLetterOrDigit(letter) || letter == '_';
 
     // A word of a YAML text, a name, a keyword, a formula or a text: with the keys it is under, the outermost first,
     // whether it is a key itself, and where it starts and where it ends, as the YAML reader counts. That is from 1,
-    // and a word ends at the letter after its last. A word between the quotes of YAML starts and ends at them:
-    // its own letters are one further in, at either end.
-    private readonly record struct Word(string Text, string[] Under, bool Key, Mark From, Mark To, int Quote);
+    // and a word ends at the letter after its last.
+    private readonly record struct Word(string Text, string[] Under, bool Key, Mark From, Mark To, ScalarStyle Style)
+    {
+        // A word between the quotes of YAML starts and ends at them: its own letters are one further in, at either end.
+        public int Quote => Style is ScalarStyle.SingleQuoted or ScalarStyle.DoubleQuoted ? 1 : 0;
+
+        // Between the single quotes of YAML, a single quote of the word is written twice.
+        public bool Twice => Style == ScalarStyle.SingleQuoted;
+    }
 
     // The word of a YAML text the cursor is on. An editor has the cursor between two letters, so before the first letter
     // of a word and after its last it is on the word. Between two words it is on none.
@@ -570,8 +592,7 @@ internal sealed class LanguageServer
                 open[^1] = (true, !key, key ? (yaml.Current as Scalar)?.Value : open[^1].Key);
 
             if (yaml.Current is Scalar word)
-                yield return new(word.Value, [.. open.SkipLast(key ? 1 : 0).Select(around => around.Key).OfType<string>()], key, word.Start, word.End,
-                    word.Style is ScalarStyle.SingleQuoted or ScalarStyle.DoubleQuoted ? 1 : 0);
+                yield return new(word.Value, [.. open.SkipLast(key ? 1 : 0).Select(around => around.Key).OfType<string>()], key, word.Start, word.End, word.Style);
 
             if (yaml.Current is MappingStart or SequenceStart)
                 open.Add((yaml.Current is MappingStart, yaml.Current is MappingStart, null));
