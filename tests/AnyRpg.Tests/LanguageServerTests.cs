@@ -196,24 +196,25 @@ public class LanguageServerTests
     public void CursorAtEitherEndOfANameIsOnTheName(int letter, string? place) =>
         Definition("party/ada.yml", "Helmet", letter).Should().Be(place);
 
-    // A keyword and a value.
+    // A keyword and a number.
     [TestCase("values")]
-    [TestCase("Grit")]
+    [TestCase("2")]
     public void WordThatIsNoNameOfALayerGoesNowhere(string word) =>
         Definition("party/ada.yml", word).Should().BeNull();
 
     // A value, a feature, a fact and a check are no layers, also when one is called as a layer is: as the helmet, here.
-    // Under the words that write those, nothing goes anywhere. The name under brings, further down the same file, still goes to its layer.
-    [TestCase("sheet:\n  Helmet: 1")]
-    [TestCase("features:\n  Helmet: It hides the face.")]
-    [TestCase("about:\n  Worn with: Helmet")]
-    [TestCase("checks:\n  Helmet: Grit >= 0")]
-    [TestCase("with:\n  Base:\n    sheet:\n      Helmet: 1")]
-    public void WordUnderWhatWritesNoLayerGoesNowhere(string written)
+    // Under the words that write those, nothing goes to the layer. The value goes to where it starts, which is its own line here,
+    // and the others go nowhere. The name under brings, further down the same file, still goes to its layer.
+    [TestCase("sheet:\n  Helmet: 1", "rules/cloak.yml, line 3")]
+    [TestCase("features:\n  Helmet: It hides the face.", null)]
+    [TestCase("about:\n  Worn with: Helmet", null)]
+    [TestCase("checks:\n  Helmet: Grit >= 0", null)]
+    [TestCase("with:\n  Base:\n    sheet:\n      Helmet: 1", "rules/cloak.yml, line 5")]
+    public void WordUnderWhatWritesNoLayerGoesToNoLayer(string written, string? place)
     {
         Write("rules/cloak.yml", $"name: Cloak\n{written}\nbrings: Helmet");
 
-        Definition("rules/cloak.yml", "Helmet").Should().BeNull();
+        Definition("rules/cloak.yml", "Helmet").Should().Be(place);
         Definition("rules/cloak.yml", "brings: Helmet", letter: 9).Should().Be("rules/helmet.yml, line 1");
     }
 
@@ -229,16 +230,115 @@ public class LanguageServerTests
         Definition("party/ada.yml", "sheet: Helmet", letter: 8).Should().Be("rules/helmet.yml, line 1");
     }
 
-    // The same in a character file, for a number it enters and a fact it says. The name under layers still goes.
-    [TestCase("values:\n  Helmet: 2")]
-    [TestCase("about:\n  Wears: Helmet")]
-    public void WordUnderWhatWritesNoLayerInACharacterFileGoesNowhere(string written)
+    // The same in a character file. A number it enters is of the value, and goes to where the value starts: not to the layer.
+    // A fact it says goes nowhere. The name under layers still goes to its layer.
+    [TestCase("values:\n  Helmet: 2", "rules/base.yml, line 6")]
+    [TestCase("about:\n  Wears: Helmet", null)]
+    public void WordUnderWhatWritesNoLayerInACharacterFileGoesToNoLayer(string written, string? place)
     {
         Write("rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3\n  Helmet: 0");
         Write("party/ada.yml", $"base: Base\n{written}\nlayers: [Helmet]");
 
-        Definition("party/ada.yml", "Helmet").Should().BeNull();
+        Definition("party/ada.yml", "Helmet").Should().Be(place);
         Definition("party/ada.yml", "[Helmet", letter: 2).Should().Be("rules/helmet.yml, line 1");
+    }
+
+    // A value starts where its first step is written, on the sheet of a character with the base layer and nothing else.
+    // The armor starts on line 4 of the base layer, and the helmet adds to it.
+    [Test]
+    public void ValueARuleIsForGoesToWhereTheValueStarts() =>
+        Definition("rules/helmet.yml", "Armor").Should().Be("rules/base.yml, line 4");
+
+    // The cursor is on Grit, in the formula of the armor.
+    [Test]
+    public void ValueAFormulaReadsGoesToWhereTheValueStarts() =>
+        Definition("rules/base.yml", "10 + Grit", letter: 6).Should().Be("rules/base.yml, line 3");
+
+    [Test]
+    public void ValueACharacterFileEntersGoesToWhereTheValueStarts() =>
+        Definition("party/ada.yml", "Grit").Should().Be("rules/base.yml, line 3");
+
+    // Every place a rule file writes a formula in, or the name of a value.
+    [TestCase("sheet:\n  Pace: { add: 1, if: Grit >= 2 }")]
+    [TestCase("sheet:\n  Pace: { add: Grit, up_to: 5 }")]
+    [TestCase("checks:\n  Tough enough: Grit >= 1")]
+    [TestCase("choose:\n  Oath: { pick: Grit, from: [Helmet] }")]
+    [TestCase("features:\n  Tough: \"You shrug off {Grit} blows.\"")]
+    [TestCase("features:\n  Tough: { text: \"You shrug off {2 * Grit} blows.\" }")]
+    [TestCase("with:\n  Helmet:\n    sheet:\n      Pace: { add: Grit }")]
+    [TestCase("counts: Grit\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }")]
+    [TestCase("counts: [Pace, Grit]\nlevels:\n  1:")]
+    [TestCase("follows: Grit\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }")]
+    public void ValueGoesToWhereItStartsFromEveryPlaceAFormulaIsWrittenIn(string written)
+    {
+        Write("rules/cloak.yml", $"name: Cloak\n{written}");
+
+        Definition("rules/cloak.yml", "Grit").Should().Be("rules/base.yml, line 3");
+    }
+
+    // A check, a feature and a fact have names of their own, and a text says what it likes outside its braces:
+    // a word there is no value, also when a value is called the same. Nor is a group, or a keyword.
+    // The name under brings, further down the same file, still goes: the file was read.
+    [TestCase("checks:\n  Grit is high: Armor >= 1", "Grit")]
+    [TestCase("features:\n  Grit: You are tough.", "Grit")]
+    [TestCase("features:\n  Tough: You have Grit.", "Grit")]
+    [TestCase("features:\n  Tough: { text: You have Grit. }", "Grit")]
+    [TestCase("about:\n  Grit: plenty", "Grit")]
+    [TestCase("groups: [Grit]", "Grit")]
+    [TestCase("sheet:\n  Pace: { add: 1 }", "add")]
+    public void WordThatIsNoValueWhereItIsWrittenGoesNowhere(string written, string word)
+    {
+        Write("rules/cloak.yml", $"name: Cloak\n{written}\nbrings: Helmet");
+
+        Definition("rules/cloak.yml", word).Should().BeNull();
+        Definition("rules/cloak.yml", "brings: Helmet", letter: 9).Should().Be("rules/helmet.yml, line 1");
+    }
+
+    // The shield is started by two shields and by no base layer: a character has it or does without.
+    // The editor is given every line that starts it. The rust caps it, and starts nothing: its line is not among them.
+    // The armor, next to it, starts in the base layer.
+    [Test]
+    public void ValueThatStartsInNoBaseLayerGoesToEveryLineThatStartsIt()
+    {
+        Write("rules/buckler.yml", "name: Buckler\nsheet:\n  Shield: 1\n  Armor: { add: Shield }");
+        Write("rules/tower.yml", "name: Tower Shield\nsheet:\n  Shield: 2");
+        Write("rules/rust.yml", "name: Rust\nsheet:\n  Shield: { at_most: 1 }");
+
+        Definition("rules/buckler.yml", "add: Shield", letter: 6).Should().Be("rules/buckler.yml, line 3 and rules/tower.yml, line 3");
+        Definition("rules/rust.yml", "Shield").Should().Be("rules/buckler.yml, line 3 and rules/tower.yml, line 3");
+        Definition("rules/buckler.yml", "Armor").Should().Be("rules/base.yml, line 4");
+    }
+
+    // The base layer brings the creature, which starts the reach: on line 10 of the file, in its second layer.
+    [Test]
+    public void ValueThatStartsInALayerTheBaseLayerBringsGoesThere()
+    {
+        Write("rules/base.yml", "name: Base\nbrings: [Creature]\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3\n---\nname: Creature\nsheet:\n  Reach: 1");
+        Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Reach: { add: 1 }");
+
+        Definition("rules/helmet.yml", "Reach").Should().Be("rules/base.yml, line 10");
+    }
+
+    // The rat is a monster, with a base layer of its own that starts the armor too: the editor is given both places.
+    [Test]
+    public void ValueThatStartsInTwoBaseLayersGoesToBoth()
+    {
+        Write("rules/monster.yml", "name: Monster\nsheet:\n  Grit: 5\n  Armor: 8\n  Pace: 2");
+        Write("party/rat.yml", "base: Monster");
+
+        Definition("rules/helmet.yml", "Armor").Should().Be("rules/base.yml, line 4 and rules/monster.yml, line 4");
+    }
+
+    // Which layer is a base layer is said by the character files alone. With none, the editor is given every line
+    // that starts the value, as for a value no base layer starts: the line of the cloak with them, which no character would have alone.
+    [Test]
+    public void ValueGoesToEveryLineThatStartsItWhileNoCharacterFileNamesABaseLayer()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Armor: { at_least: 11 }");
+        File.Delete(In("party/ada.yml"));
+        File.Delete(In("party/bo.yml"));
+
+        Definition("rules/helmet.yml", "Armor").Should().Be("rules/base.yml, line 4 and rules/cloak.yml, line 3");
     }
 
     // The disk has Helmet on line 1, and names it on the fourth line of ada: the server reads the text the editor has of both.
@@ -347,11 +447,18 @@ public class LanguageServerTests
         return steps[..^1];
     }
 
-    // Where the server goes from a word of a file, as a mistake names a place: "rules/helmet.yml, line 1". Nothing when it goes nowhere.
+    // Where the server goes from a word of a file, as a mistake names a place: "rules/helmet.yml, line 1". Nothing when it goes nowhere,
+    // and each place with "and" between them when it gives the editor more than one.
     private string? Definition(string file, string word, int letter = 1, string? typed = null, JsonObject[]? first = null) =>
-        Answer(file, word, letter, typed, first) is { } place
-            ? $"{FileAt((string)place["uri"]!)}, line {place["range"]!["start"]!["line"]!.GetValue<long>() + 1}"
-            : null;
+        Answer(file, word, letter, typed, first) switch
+        {
+            null => null,
+            JsonArray places => string.Join(" and ", places.Select(Said)),
+            var place => Said(place),
+        };
+
+    private string Said(JsonNode? place) =>
+        $"{FileAt((string)place!["uri"]!)}, line {place["range"]!["start"]!["line"]!.GetValue<long>() + 1}";
 
     // What the server answers when the editor asks where the word under the cursor is defined. It asks as an editor does:
     // the file is open, with the text of the disk unless another is typed, and the cursor is so many letters into the word,
