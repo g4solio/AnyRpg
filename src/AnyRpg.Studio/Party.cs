@@ -194,22 +194,40 @@ internal record Member(
         };
 
     /// <summary>
-    /// What the sheet would say differently with one more pick for a choice still to make, as <c>anyrpg diff</c> prints it.
-    /// The pick goes to a copy of the character, read from the text this one was read from: neither this character nor its file
-    /// is touched. It joins the picks the choice has, as a character file would keep it, so a choice that asks for more
-    /// is still to make. A pick the copy refuses says why and has no lines, and so does one that leaves no sheet to work out.
-    /// ponytail: one pick at a time. Keep the picks tried and add to them, when two are to be tried together.
+    /// What the sheet would say differently with one more pick for a choice still to make: see <see cref="IfTried"/>.
     /// </summary>
-    public (IReadOnlyList<string> Lines, string? Refused) IfPicked(Choice choice, Layer option)
+    public (IReadOnlyList<string> Lines, string? Refused) IfPicked(Choice choice, Layer option) => IfTried([(choice, option)], []);
+
+    /// <summary>
+    /// What the sheet would say differently with all of these together, as <c>anyrpg diff</c> prints it:
+    /// one more pick each for choices still to make, and layers added, like one more level or an item.
+    /// They go to one copy of the character, read from the text this one was read from: neither this character nor its file
+    /// is touched. A layer is added after all the file gives the character, its layers and its picks. A choice the layer asks
+    /// is still to make, also for one more copy of a layer the character has: the copy does not take the answer the file gives the first.
+    /// A pick joins the picks its choice has, as a character file would keep it, so a choice that asks for more
+    /// is still to make. One the copy refuses says why and there are no lines, and so does one that leaves no sheet to work out.
+    /// ponytail: the choices are those of this character. An option of a choice that a layer tried would ask is not tried with it.
+    /// ponytail: a pick finds its choice on the copy as a character file does, by the layer that asks, its name and the number
+    /// of its copy. A layer tried that puts one more copy of the asking layer before the one clicked takes its number, and its pick.
+    /// Pick before the layers are added if a rulebook ever brings a copy that way.
+    /// </summary>
+    public (IReadOnlyList<string> Lines, string? Refused) IfTried(IReadOnlyList<(Choice Choice, Layer Option)> picks, IReadOnlyList<Layer> layers)
     {
         try
         {
             var copy = Rules.CharacterFile.Read(Text, Book!);
-            copy.Restore(choice, [.. copy.Picks(choice), option]);
+
+            foreach (var layer in layers)
+                copy.Add(layer);
+
+            // The picks of one choice are one answer, and an answer is put back whole.
+            foreach (var answer in picks.GroupBy(pick => pick.Choice, pick => pick.Option))
+                copy.Restore(answer.Key, [.. copy.Picks(answer.Key), .. answer]);
 
             return (Change.Between(this, this with { Said = Program.Said(copy, Book!, file: true) })?.Lines ?? [], null);
         }
-        // A layer picked twice, or a pick that leads back to the layer that asks, and a mistake the sheet would have.
+        // A layer the character has, a layer picked twice, or a pick that leads back to the layer that asks,
+        // and a mistake the sheet would have.
         catch (Exception refused) when (refused is ArgumentException or MistakeException)
         {
             return ([], refused.Message);
@@ -255,6 +273,25 @@ internal record Member(
 
     /// <summary>The value picked, with what it comes to, and under it the steps that make it, as the console prints them.</summary>
     public (string Title, IReadOnlyList<string> Lines) Steps(string value) => Printed(Program.StepsOf(Character!.Sheet, value));
+
+    /// <summary>
+    /// For each step of a value, in their order: the line of the rule file that gave it, as a mistake words a line,
+    /// and the values that line names and the step did not read. A formula reads only the branch it takes,
+    /// so those are of a branch it did not take: the other side of an if(), or what follows an "or" that held already.
+    /// A step no line of a sheet gave says none: what the player enters, and a level that counts.
+    /// </summary>
+    public IReadOnlyList<(string? Line, IReadOnlyList<string> NotRead)> Formulas(string value)
+    {
+        // A line is told by its layer and by where it is written: a file can write two layers on one line, as levels between braces.
+        var lines = Character!.Stack()
+            .SelectMany(layer => layer.Rules.OfType<Rules.FormulaRule>(), (layer, line) => (layer.Source, Line: line))
+            .Where(written => written.Line.Value == value && written.Line.At != null)
+            .ToLookup(written => (written.Source, written.Line.At!), written => written.Line);
+
+        return [.. Character.Sheet.Explain(value).Select(step => step.At != null && lines[(step.Source, step.At)].FirstOrDefault() is { } line
+            ? ($"{line}", (IReadOnlyList<string>)[.. line.Names.Except(step.Reads)])
+            : ((string?)null, []))];
+    }
 
     /// <summary>
     /// What the last save did to the steps of a value: for each step, in their order, <c>new</c>, what it was, or nothing.

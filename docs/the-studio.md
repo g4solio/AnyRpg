@@ -3,7 +3,8 @@
 The studio is a window on a rulebook and its characters. You write the rule files in your editor, and the studio shows what they come to:
 the characters, the layers and the sheet of the one you pick, and the steps behind a value, each with the file and the line it is written at.
 It reads the files again each time you save one,
-and marks what the save changed. It shows what an option of a choice would change, before you pick it. It changes no file.
+and marks what the save changed. It shows what an option of a choice would change, before you pick it,
+and what one more level or any other layer would. It changes no file.
 
 This page writes `anyrpg` for `dotnet run --project src/AnyRpg.Cli --`, and `anyrpg-studio` for `dotnet run --project src/AnyRpg.Studio --`,
 both run from the repository folder.
@@ -18,29 +19,55 @@ It takes a rulebook folder, then the characters to show, as [`anyrpg check`](rul
 files, or folders, and a folder stands for the character files in it and in its subfolders.
 Started with less, the window says how to start it.
 
+**Or open the folders from the window.** `Open`, above the characters, asks for the rulebook folder, then for a folder of characters,
+each in the window your system has for picking a folder. It shows them in place of those it had, and follows them from then on.
+Next to the button are the folders the window is on.
+
+- Close either window without a folder, and nothing changes.
+- The value picked and what was tried are let go: they were of the other rules.
+- It opens one folder of characters. For more than one, or for single character files, start the studio with them.
+
 ## The window
 
 With the D&D rules and the characters of the repository, and `AC` clicked on the sheet of the cleric:
 
 ```
 +----------------------+-------------------------------+-------------------------------------------+
-| cleric.yml           | About                         | AC 18                                     |
-| Sister Maren         |   Name  Sister Maren          |   Base: Creature  add 16  reads ArmorBase |
-|                      |                               |     creature.yml, line 42                 |
-| fighter.yml          | Values                        |   Shield          add 2                   |
-| Borin Flintbeard     |   [ Find a value          ]   |     equipment/armor.yml, line 265         |
-| ...                  |   ...                         |                                           |
-+----------------------+   Attacks  1                  | Reads                                     |
-| Layers               |   AC       18    <- clicked   |   [ ArmorBase ]                           |
-| + Base  36 with it   |   ...                         |                                           |
-|     base.yml, line 4 | Features                      |                                           |
-|   Player             |   ...                         |                                           |
+| rules/dnd5e   [Open] | About                         | AC 18                                     |
+| characters/dnd5e     |   Name  Sister Maren          |   Base: Creature  add 16  reads ArmorBase |
+| [ Find (Ctrl K)    ] |                               |     AC: add ArmorBase                     |
+| cleric.yml           | Values                        |     creature.yml, line 42                 |
+| Sister Maren         |   [ Find a value          ]   |   Shield          add 2                   |
+|                      |   ...                         |     AC: add 2                             |
+| fighter.yml          |   Attacks  1                  |     equipment/armor.yml, line 265         |
+| Borin Flintbeard     |   AC       18    <- clicked   |                                           |
+| ...                  |   ...                         | Reads                                     |
++----------------------+ Features                      |   [ ArmorBase ]                           |
+| Layers               |   ...                         |                                           |
+| + Base  36 with it   |                               |                                           |
+|     base.yml, line 4 |                               |                                           |
+|   Player             |                               |                                           |
 | ...                  |                               |                                           |
 +----------------------+-------------------------------+-------------------------------------------+
 ```
 
 **Left, the characters.** Each has the name `anyrpg check` gives its file, like `monsters/goblin.yml` for a file in a subfolder,
 and under it what its `about` says. The first one is picked when the window opens.
+
+**Above them, a box that finds by name.** `Ctrl K` goes to it from anywhere in the window. What you type lists, under the box,
+the characters whose file or `about` has it, then the values of the sheet picked whose name has it,
+then the layers of the rulebook whose name has it, each as one [to try](#it-tries-a-layer-the-file-does-not-have). Small and capital letters are one:
+
+```
+[ bor                ]
+character  fighter.yml
+```
+
+- A click on a row goes there: it picks the character, or it shows the steps of the value.
+- `Enter` takes the first row. For another row from the keyboard, type more of its name until it is the first.
+- The box is emptied once a row is taken, and by `Escape`.
+- `Borin` is written in no file name: the fighter is found by the name his `about` gives him.
+- The values are those of the character picked. For a value of another sheet, find the character first.
 
 **Under them, the layers** of the character picked: what its sheet is worked out from, [in that order](rule-files.md#the-sheet-is-worked-out-from-the-layers),
 each with the place it is written at. What came with a layer is folded under it. Sister Maren has 90 layers, and her list opens with 8 rows:
@@ -109,12 +136,29 @@ AC 18
   Shield          add 2
 ```
 
-Under each step, the window says where the step is written: the rule file, by the name a mistake gives it, and the line.
+Under each step, the window says the line that gave it, in the words the engine has for a line: the value, what is done to it,
+the formula, and the `if` when the line has one. `AC: add ArmorBase` is the line `AC: ArmorBase` of the creature.
+Under that, the window says where the step is written: the rule file, by the name a mistake gives it, and the line.
 `equipment/armor.yml, line 265` is the line `AC: { add: 2 }` of the Shield. Add a line above it and save, and the window says line 266.
 A click on the place [opens the file at that line](#opening-a-place-in-your-editor) in your editor.
 
-- A level that counts in a value says the line of its `counts`, which the file writes once for all the levels.
-- The step `Player`, what the character file enters, says no place: it is written in no rule file.
+- A level that counts in a value says the line of its `counts`, which the file writes once for all the levels. It says no formula: it has none.
+- The step `Player`, what the character file enters, says no place and no formula: it is written in no rule file.
+
+A formula reads only the branch it takes. When the line names a value the step did not read, the window says so under the line:
+that value is of a branch the formula did not take. Click `FinesseAttack` on the sheet of the rogue, who is nimbler than strong:
+
+```
+FinesseAttack 3
+  Base: Weapon Attacks  add 3  reads StrengthMod, DexterityMod
+    FinesseAttack: add if(StrengthMod >= DexterityMod, MeleeAttack, DexterityMod)
+    did not read MeleeAttack
+    equipment/weapons.yml, line 61
+```
+
+- The `if` took its last branch: the attack of the rogue with a finesse weapon is the `DexterityMod`, and `MeleeAttack` was never asked.
+- The same goes for an `or` that holds at its first side, and an `and` that fails there: what follows is not read.
+- `has(FlySpeed)` reads no value the sheet lacks, so a value that is not there is said the same way.
 
 On the sheet, a feature, a choice still to make and a check that fails say their place the same way, each under its own lines:
 
@@ -273,7 +317,7 @@ Skills, for Fighter as first class: pick 2 of
 - **One more pick.** The option joins the picks the choice has, as one more name in his file would.
   Borin has none and the choice asks for two, so with one skill it is still to make: it says `changed`, for the pick it would have.
   A choice the option would answer says `gone`.
-- **A click on the option again** takes the box away. A click on another option tries that one: one option is tried at a time.
+- **A click on the option again** takes the box away. A click on another option tries that one [with it](#it-tries-more-than-one-together).
 - **What is tried stays tried**, as the value picked does. After a save the box is worked out again, from the files as they are now:
   give `Athletics Proficiency` one more line in `rules/dnd5e/skills.yml`, save, and the box has it.
   Click another character with the same choice to make, and the box says what the option would change there.
@@ -287,15 +331,92 @@ Skills, for Fighter as first class: pick 2 of
   or one that leads back to the layer that asks.
   So does an option that would leave no sheet to work out: under the title is the mistake the sheet would have.
 - A layer on offer in [two ways](rule-files.md#more-than-one-way-to-answer) of a choice is one option. A click on either line tries it, and the box is under both.
-- What is tried is kept by the names of the choice and of the option, until the next click on an option or until the window closes.
+- What is tried is kept by the names of the choice and of the option, until the next click on it or until the window closes.
   A choice answered in the file is no longer on the sheet, and its box goes with it.
+
+## It tries more than one together
+
+Click a second option, and the two are tried together. One box says what the sheet would say with both, under the last one clicked:
+
+```
+Skills, for Fighter as first class: pick 2 of
+  ...
+  Athletics Proficiency                                 <- clicked first
+  ...
+  Perception Proficiency                                <- clicked second
+  +-----------------------------------------------------+
+  | What Athletics Proficiency and Perception           |
+  | Proficiency would change                            |
+  |   Values                                            |
+  |     AthleticsProficiency   1, was 0                 |
+  |     PerceptionProficiency  1, was 0                 |
+  |     Athletics              6, was 4                 |
+  |     Perception             3, was 1                 |
+  |     PassivePerception      13, was 11               |
+  |   Still to choose                                   |
+  |     Skills, for Fighter as first class  gone        |
+  | No file is changed.                                 |
+  +-----------------------------------------------------+
+```
+
+- With his two skills the choice would be made: it says `gone`.
+- The title names all that is tried, in the order it was tried. Each option tried keeps its tint.
+- A click on one of them takes that one away, and the box says what is left would change.
+- One more option than the choice asks for is tried all the same, as a character file would keep it:
+  the answer does not fit, so the choice is still to make, and it says `changed`.
+- Options of two choices are tried together the same way.
+
+## It tries a layer the file does not have
+
+To see what one more level would do to Borin, press `Ctrl K`, type `fighter 5`, and take the row `try layer  Fighter 5`.
+The level is listed at the top of his sheet, with the box under it, and the sheet is scrolled there:
+
+```
+Tried on this sheet
+  Fighter 5
+  +------------------------------------------------------+
+  | What Fighter 5 would change                          |
+  |   Values                                             |
+  |     Level             5, was 4                       |
+  |     XPForLevel        6500, was 2700                 |
+  |     Proficiency       3, was 2                       |
+  |     HP                54, was 44                     |
+  |     Attacks           2, was 1                       |
+  |     ...                                              |
+  |   Features                                           |
+  |     ...                                              |
+  |     Extra Attack (Extra Attack)                 new  |
+  | No file is changed.                                  |
+  +------------------------------------------------------+
+About
+  Name  Borin Flintbeard
+...
+```
+
+- **Any layer of the rulebook** can be tried: a level, an item, a feat, a race. With a `Shield`, his `AC` would be 19.
+- **Added last.** The layer joins the copy after all his file gives him, its layers and its picks.
+  A choice the layer asks is still to make. So is that of one more copy of a layer he has: the copy does not take the answer his file gives the first.
+- **A level out of turn** is tried as it is written. With `Fighter 6` and no `Fighter 5`, the box says the check that would fail:
+  `Requires Fighter 5 (Fighter 6)  new`.
+- **A click on the layer**, under `Tried on this sheet`, takes it away.
+- **His layers stay his.** The list of the layers, on the left, is what his file says: the level tried is not in it.
+- **With options too.** Layers and options are tried together: one box, under the last one tried.
+  Try `Fighter 5`, then click `Athletics Proficiency`: with both, `Athletics` would be 7.
+- **It stays tried** on the next character you click, on that sheet, until you take it away.
+
+**Fine print**
+- A layer the character has, and that does not [stack](rule-files.md#having-the-same-layer-more-than-once), says `cannot be tried` in the title of the box, and why under it.
+- A layer that changes no line of the sheet says `Nothing on this sheet.`
+- The choices on the sheet are those of the file. A choice the layer tried would ask is said in the box, as `new`,
+  and its options are not on offer: `Fighter 6` would ask an `Ability Score Improvement`, and the window lists none of it.
+- What is tried is kept by name. A layer a save takes from the rules is no longer tried, and it is tried again when the rules have it back.
 
 ## What it does not do yet
 
 - It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
-- It opens no folder from the window: it shows what it was started with.
-- It tries one option at a time, and only of a choice still to make. For two picks together, write the first in the character file
-  and try the second: with one skill in his file, Borin's box says what the second would add, and that the choice would be made.
+- It tries no option of a choice that a layer tried would ask. For those, write the layer in the character file:
+  with `Fighter 5` and `Fighter 6` under his `layers`, the options of that `Ability Score Improvement` are on Borin's sheet, to click.
+- It takes no layer off. What the sheet would say without the chain mail is for the file to say: take the line away and save.
 - It writes no pick. What an option would change is for you to see, and the character file is yours to change.
 
 ## For whoever changes it
@@ -306,7 +427,7 @@ so the two say them the same way.
 
 [StudioTests](../tests/AnyRpg.Tests/StudioTests.cs) opens the window with no screen and picks through it, as `dotnet test` runs.
 To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark,
-as it opens, with a layer unfolded, with an option tried, after a save and after a save with a mistake, into pictures next to the built tests:
+as it opens, with a layer unfolded, with an option tried, with a level tried, after a save and after a save with a mistake, into pictures next to the built tests:
 
 ```
 dotnet test --filter Name=PicturesOfTheWindow

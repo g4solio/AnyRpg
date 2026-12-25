@@ -258,6 +258,30 @@ public class DocsTests
         page.Should().Contain($"`Life Domain with Cleric 2` is one of the {second.With} of `Cleric 2`");
     }
 
+    // The page of the studio has the lines under the steps of two values, and the value one of them did not read.
+    // No printout plays a click: a rule written another way changes them.
+    [Test]
+    public void LinesUnderTheStepsOnThePageOfTheStudioAreWhatTheRulesWriteToday()
+    {
+        var party = Studio.Party.Load(Path.Combine(Repository, "rules", "dnd5e"), [Path.Combine(Repository, "characters", "dnd5e")]).Members;
+        var page = File.ReadAllText(Path.Combine(Repository, "docs", "the-studio.md")).ReplaceLineEndings("\n");
+
+        foreach (var (line, notRead) in party.Single(member => member.Name == "cleric.yml").Formulas("AC"))
+        {
+            page.Should().Contain($"|     {line} ");
+            notRead.Should().BeEmpty();
+        }
+
+        // The rogue, as the page prints the steps of the value: the step, its line, what it did not read, and its place.
+        var rogue = party.Single(member => member.Name == "rogue.yml");
+        var (title, steps) = rogue.Steps("FinesseAttack");
+        var (said, unread) = rogue.Formulas("FinesseAttack").Single();
+        var at = rogue.Character!.Sheet.Explain("FinesseAttack").Single().At;
+
+        unread.Should().NotBeEmpty("the page shows a branch a formula did not take");
+        page.Should().Contain($"{title}\n  {steps.Single()}\n    {said}\n    did not read {string.Join(", ", unread)}\n    {at}\n");
+    }
+
     // The page of the studio has what a skill would change on the sheet of the fighter, and no printout plays a click:
     // a rule that gives the skill something else changes it, and so does a skill added above it.
     [Test]
@@ -278,6 +302,32 @@ public class DocsTests
 
         foreach (var line in would)
             page.Should().Contain(line);
+
+        // The two skills the page clicks one after the other, tried together: every line of their box.
+        var second = lines.Single(line => line.Option?.Name == "Perception Proficiency").Option!;
+
+        foreach (var line in borin.IfTried([(skills, clicked.Option!), (skills, second)], []).Lines)
+            page.Should().Contain(line);
+
+        // One more level, of which the page has the first lines of the box and the feature it gives. And what its bullets say.
+        var rules = borin.Book!;
+        var level = borin.IfTried([], [rules.Layer("Fighter 5")]).Lines;
+        level.Take(6).Should().Equal(
+            "Values", "  Level             5, was 4", "  XPForLevel        6500, was 2700", "  Proficiency       3, was 2",
+            "  HP                54, was 44", "  Attacks           2, was 1");
+        level.Should().Contain("  Extra Attack (Extra Attack)                 new");
+
+        foreach (var line in level.Take(6).Append(level.Single(line => line.Contains("Extra Attack"))))
+            page.Should().Contain(line);
+
+        borin.IfTried([], [rules.Layer("Shield")]).Lines.Should().Contain(line => line.StartsWith("  AC ") && line.EndsWith(" 19, was 17"));
+        page.Should().Contain("With a `Shield`, his `AC` would be 19.");
+        borin.IfTried([], [rules.Layer("Fighter 6")]).Lines.Should().Contain("  Requires Fighter 5 (Fighter 6)  new")
+            .And.Contain("  Ability Score Improvement, for Fighter 6  new");
+        page.Should().Contain("`Requires Fighter 5 (Fighter 6)  new`");
+        borin.IfTried([(skills, clicked.Option!)], [rules.Layer("Fighter 5")]).Lines
+            .Should().Contain(line => line.StartsWith("  Athletics ") && line.EndsWith(" 7, was 4"));
+        page.Should().Contain("with both, `Athletics` would be 7.");
     }
 
     [TestCaseSource(nameof(Printouts))]

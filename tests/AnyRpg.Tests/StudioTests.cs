@@ -196,6 +196,77 @@ public class StudioTests
         Get<ListBox>(window, "Values").SelectedIndex.Should().Be(0);
     });
 
+    // Ctrl K goes to the box that finds by name: what is typed lists the characters and the values that have it in their name.
+    // A character is found by what its file says about it too. A row picked does what a click on the thing does, and the box is emptied.
+    [Test]
+    public void CtrlKFindsACharacterOrAValueByName() => OnScreen(async window =>
+    {
+        await window.Read();
+        var search = Get<TextBox>(window, "Search");
+        Found(window).Should().BeEmpty("nothing is typed yet");
+
+        window.KeyPressQwerty(PhysicalKey.K, RawInputModifiers.Control);
+        window.KeyReleaseQwerty(PhysicalKey.K, RawInputModifiers.Control);
+        search.IsFocused.Should().BeTrue();
+
+        // Bo, by the name its file gives it, and Ada's armour by the name of the value.
+        search.Text = "BO";
+        Found(window).Should().Equal("character  bo.yml");
+        Get<ListBox>(window, "Found").SelectedIndex = 0;
+
+        ((Member)Get<ListBox>(window, "Party").SelectedItem!).Name.Should().Be("bo.yml");
+        search.Text.Should().BeEmpty();
+        Found(window).Should().BeEmpty();
+
+        search.Text = "ar";
+        Found(window).Should().Equal("value      Armor");
+        Get<ListBox>(window, "Found").SelectedIndex = 0;
+
+        Lines(window, "Why")[0].Should().Be("Armor 11");
+        Get<ListBox>(window, "Values").SelectedIndex.Should().Be(1);
+    });
+
+    // A row is picked with the mouse as a person does: the list is emptied while it still handles the press.
+    [Test]
+    public void RowFoundIsPickedWithTheMouse() => OnScreen(async window =>
+    {
+        await window.Read();
+        Get<TextBox>(window, "Search").Text = "bo";
+        window.UpdateLayout();
+
+        var row = Get<ListBox>(window, "Found").ContainerFromIndex(0)!;
+        var middle = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(middle, MouseButton.Left);
+        window.MouseUp(middle, MouseButton.Left);
+
+        ((Member)Get<ListBox>(window, "Party").SelectedItem!).Name.Should().Be("bo.yml");
+        Found(window).Should().BeEmpty();
+    });
+
+    // Enter in the box picks the first row found, and Escape empties the box.
+    [Test]
+    public void FirstRowFoundIsPickedFromTheKeyboard() => OnScreen(async window =>
+    {
+        await window.Read();
+        var search = Get<TextBox>(window, "Search");
+        search.Focus();
+
+        // "a" is in ada.yml, in Ada, in Armor, in Pace and in Base: the characters come first, then the values, then the layers to try.
+        search.Text = "a";
+        Found(window).Should().Equal("character  ada.yml", "value      Armor", "value      Pace", "try layer  Base");
+
+        search.Text = "pac";
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Lines(window, "Why")[0].Should().Be("Pace 3");
+
+        search.Text = "nothing has this";
+        Found(window).Should().BeEmpty();
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        search.Text.Should().BeEmpty();
+    });
+
     // A line that moves in its file changes no number, and the place under its step still follows it.
     [Test]
     public void PlaceOfAStepFollowsALineThatMovesInItsFile() => OnScreen(async window =>
@@ -343,6 +414,60 @@ public class StudioTests
         // The steps of a value that are as they were say nothing.
         after[0].Stepped("Grit").Should().BeEquivalentTo((new string?[] { null, null }, Array.Empty<string>()));
     }
+
+    // The cloak armours by the grit of who wears it, or by their pace when they have little grit. Ada has grit, and Bo little.
+    // Under a step is the line that gave it, as a mistake words a line, and the values the line names and the step did not read:
+    // those are of the branch its formula did not take.
+    [Test]
+    public void StepSaysItsLineAndTheValuesTheLineNamesAndDidNotRead()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Armor: { add: 'if(Grit > 1, Grit, Pace)', if: Grit > 0 or Pace > 5 }");
+        Write("party/ada.yml", "base: Base\nvalues:\n  Grit: 2\nlayers: [Helmet, Cloak]");
+        Write("party/bo.yml", "base: Base\nvalues:\n  Grit: 1\nlayers: [Cloak]");
+
+        var party = Party.Load(In("rules"), [In("party")]).Members;
+        IEnumerable<(string?, string)> Formulas(Member member, string value) =>
+            member.Formulas(value).Select(step => (step.Line, string.Join(", ", step.NotRead)));
+
+        Formulas(party[0], "Armor").Should().Equal(
+            ("Armor: add 10 + Grit", ""),
+            ("Armor: add 1", ""),
+            ("Armor: add if(Grit > 1, Grit, Pace) if Grit > 0 or Pace > 5", "Pace"));
+        Formulas(party[1], "Armor").Last().Should().Be(("Armor: add if(Grit > 1, Grit, Pace) if Grit > 0 or Pace > 5", ""));
+
+        // What the player enters is written in no rule file: its step says no line.
+        Formulas(party[0], "Grit").Should().Equal(("Grit: add 0", ""), (null, ""));
+    }
+
+    // Two levels of the scout are written on one line of their file, each with a line of the pace.
+    // A step is told by its layer too: each says the line of its own level.
+    [Test]
+    public void LinesWrittenOnOneLineOfAFileAreEachOfTheirOwnStep()
+    {
+        Write("rules/scout.yml", "name: Scout\nlevels: {1: {sheet: {Pace: {add: 1}}}, 2: {sheet: {Pace: {add: 2}}}}");
+        Write("party/ada.yml", "base: Base\nlayers: [Scout 1, Scout 2]");
+
+        var party = Party.Load(In("rules"), [In("party")]);
+
+        party.Mistakes.Should().BeEmpty();
+        party.Members[0].Formulas("Pace").Select(step => step.Line).Should().Equal("Pace: add 3", "Pace: add 1", "Pace: add 2");
+    }
+
+    [Test]
+    public void WindowSaysUnderAStepTheLineThatGaveItAndWhatItDidNotRead() => OnScreen(async window =>
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Armor: { add: 'if(Grit > 1, Grit, Pace)', if: Grit > 0 or Pace > 5 }");
+        Write("party/ada.yml", "base: Base\nvalues:\n  Grit: 2\nlayers: [Cloak]");
+        await window.Read();
+        Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+        // Each under its step, before the place of the step.
+        var why = Get<StackPanel>(window, "Why").Children.OfType<TextBlock>().Select(text => text.Text).ToList();
+        why.Should().ContainInConsecutiveOrder("Base   add 12  reads Grit", "Armor: add 10 + Grit", "base.yml, line 4");
+        Formulas(window).Should().Equal(
+            "Armor: add 10 + Grit",
+            "Armor: add if(Grit > 1, Grit, Pace) if Grit > 0 or Pace > 5\ndid not read Pace");
+    });
 
     [Test]
     public void StepThatASaveTookAwayIsSaidAfterTheSteps()
@@ -591,11 +716,95 @@ public class StudioTests
 
         Get<SelectableTextBlock>(window, "Mistakes").Text.Should().Be(
             "Start the studio with a rulebook folder and the characters to show:\n" +
-            "  anyrpg-studio <rulebook folder> <character file or folder ...>");
+            "  anyrpg-studio <rulebook folder> <character file or folder ...>\n" +
+            "Or open the two folders from here, with Open, above the characters.");
         Get<ListBox>(window, "Party").ItemCount.Should().Be(0);
+        Get<TextBlock>(window, "Folders").Text.Should().Be("No folder is open.");
 
         window.Close();
     }, CancellationToken.None).GetAwaiter().GetResult();
+
+    // The window says the folders it is on, and its button opens two others in their place: it asks for the rules first.
+    // A test answers for the person, who would pick each folder in a window of the system.
+    [Test]
+    public void OpenAsksForTheTwoFoldersAndShowsThemInPlaceOfThoseItHad() => OnScreen(async window =>
+    {
+        Write("other/rules/base.yml", "name: Base\nsheet:\n  Might: 5");
+        Write("other/party/cy.yml", "base: Base\nabout:\n  Name: Cy");
+        await window.Read();
+        Get<TextBlock>(window, "Folders").Text.Should().Be($"{In("rules")}\n{In("party")}");
+        Get<ListBox>(window, "Values").SelectedIndex = 1;
+        var asked = new List<string>();
+        window.PickFolder = title =>
+        {
+            asked.Add(title);
+            return Task.FromResult<string?>(In(asked.Count == 1 ? "other/rules" : "other/party"));
+        };
+
+        Get<Button>(window, "Open").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        // Until they are read the window shows no sheet, and so no list of values.
+        await Until(() => Get<ListBox>(window, "Party").ItemCount == 1);
+        Rows(window).Should().Equal("Might  5");
+
+        asked.Should().Equal("The folder of the rule files", "The folder of the characters");
+        Get<ListBox>(window, "Party").Items.OfType<Member>().Select(member => member.Name).Should().Equal("cy.yml");
+        Get<TextBlock>(window, "Folders").Text.Should().Be($"{In("other/rules")}\n{In("other/party")}");
+
+        // Another party is no save: nothing is marked, and the value picked was of the other rules.
+        Changed(window).Should().BeNull();
+        Lines(window, "Why").Should().Equal("Pick a value of the sheet to see its steps.");
+
+        // The folders it opened are the ones it follows.
+        Write("other/rules/base.yml", "name: Base\nsheet:\n  Might: 6");
+        await Until(() => Rows(window).Contains("Might  6, was 5"));
+    });
+
+    // A person who closes the window of the system without a folder changes nothing: not after the first, and not after the second.
+    [Test]
+    public void OpenThatIsGivenNoFolderLeavesTheWindowAsItIs() => OnScreen(async window =>
+    {
+        await window.Read();
+        var asked = 0;
+
+        window.PickFolder = _ => Task.FromResult<string?>(null);
+        await window.OpenFolders();
+        window.PickFolder = _ => Task.FromResult(++asked == 1 ? In("party") : null);
+        await window.OpenFolders();
+
+        asked.Should().Be(2, "the characters are asked for once the rules are given");
+        Get<ListBox>(window, "Party").Items.OfType<Member>().Select(member => member.Name).Should().Equal("ada.yml", "bo.yml");
+        Get<TextBlock>(window, "Folders").Text.Should().Be($"{In("rules")}\n{In("party")}");
+    });
+
+    [Test]
+    public void WindowStartedWithoutItsPathsOpensThemFromItsButton() => Look(() => new StudioWindow([]), async window =>
+    {
+        window.PickFolder = title => Task.FromResult<string?>(In(title.Contains("rule") ? "rules" : "party"));
+
+        await window.OpenFolders();
+
+        Get<ListBox>(window, "Party").Items.OfType<Member>().Select(member => member.Name).Should().Equal("ada.yml", "bo.yml");
+        Get<SelectableTextBlock>(window, "Mistakes").IsEffectivelyVisible.Should().BeFalse("how to start it is said no more");
+
+        // And it follows them, as when it is started with them.
+        Write("rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 4");
+        await Until(() => Rows(window).Contains("Pace   4, was 3"));
+    });
+
+    // The rules of the folder opened have a mistake: it is said, and the party of the folders before is not left on show.
+    [Test]
+    public void OpenOnRulesWithAMistakeSaysItAndShowsNoSheetOfTheFoldersBefore() => OnScreen(async window =>
+    {
+        Write("other/rules/base.yml", "name: Base\nsheet:\n  Might: { ad: 5 }");
+        Write("other/party/cy.yml", "base: Base");
+        await window.Read();
+        window.PickFolder = title => Task.FromResult<string?>(In(title.Contains("rule") ? "other/rules" : "other/party"));
+
+        await window.OpenFolders();
+
+        Get<ListBox>(window, "Party").ItemCount.Should().Be(0);
+        Get<SelectableTextBlock>(window, "Mistakes").Text.Should().Contain("base.yml, line 3").And.NotContain("as they were before");
+    });
 
     [Test]
     public void ClickOnThePlaceOfAStepOpensItsFileAtItsLineInTheEditor()
@@ -906,6 +1115,10 @@ public class StudioTests
         Write("party/ada.yml", "base: Base\nabout:\n  Name: Ada\nlayers: [Guide]" + (picked == "" ? "" : $"\npicks:\n  Guide:\n    Tools: {picked}"));
     }
 
+    // A class of two levels, each a layer a character has or not: the first makes it quicker by 1, the second by 2 more.
+    private void WriteScout() =>
+        Write("rules/scout.yml", "name: Scout\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n  2:\n    sheet:\n      Pace: { add: 2 }");
+
     // The lines of a choice as the console prints them, and with each line that is an option, the layer it offers.
     [Test]
     public void PartyHasTheOptionsOfEachChoiceStillToMake()
@@ -999,7 +1212,10 @@ public class StudioTests
             Lines(window, "Layers").Should().Equal("Layers", "  Base", "base.yml, line 1", "  Player", "  Guide", "guide.yml, line 1");
             File.ReadAllText(In("party/ada.yml")).Should().Be("base: Base\nabout:\n  Name: Ada\nlayers: [Guide]");
 
-            // One option is tried at a time: the lamp takes the place of the boots.
+            // The next click on the boots takes away what they would change, and the lamp is tried alone.
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            WhatIfs(window).Should().BeEmpty();
+
             Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             WhatIfs(window).Should().Equal(
@@ -1112,9 +1328,217 @@ public class StudioTests
                 "What Lamp would change\nValues\n  Grit   1, was 0\n  Armor  11, was 10\nStill to choose\n  Tools, for Guide  gone\nNo file is changed.");
 
             // The boots a second time are refused, in the words of the engine, and the title of the box says so.
+            Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             WhatIfs(window).Should().Equal("Boots cannot be picked\n'Boots' can be picked only once for Tools of Guide.\nNo file is changed.");
+        });
+    }
+
+    // Two tools tried together are both picked on the one copy: the guide asks for two, so with them the choice would be made.
+    // A layer tried is added to the copy after all its file gives it: a level, an item.
+    [Test]
+    public void ThingsTriedTogetherAreWorkedOutOnOneCopy()
+    {
+        WriteTools();
+        WriteScout();
+        var ada = Party.Load(In("rules"), [In("party")]).Members[0];
+        var (tools, lines) = ada.ToChoose.Single();
+        var (boots, lamp) = (lines[1].Option!, lines[2].Option!);
+
+        ada.IfTried([(tools, boots), (tools, lamp)], []).Should().BeEquivalentTo((
+            new[]
+            {
+                "Values", "  Grit   1, was 0", "  Armor  11, was 10", "  Pace   4, was 3",
+                "Features", "  Sure Foot (Boots)  new", "Still to choose", "  Tools, for Guide  gone",
+            },
+            (string?)null));
+
+        // The first level of the scout, and the boots with it.
+        ada.IfTried([], [ada.Book!.Layer("Scout 1")]).Should().BeEquivalentTo((new[] { "Values", "  Pace  4, was 3" }, (string?)null));
+        ada.IfTried([(tools, boots)], [ada.Book!.Layer("Scout 1")]).Lines.Should().Contain("  Pace  5, was 3");
+
+        // Ada and her file are as they were.
+        ada.Character!.Sheet["Pace"].Should().Be(3);
+        ada.IfPicked(tools, boots).Lines.Should().Contain("  Pace  4, was 3");
+    }
+
+    // Ada has one ward, and her file answers its rune once, as a file does for a layer the character has once.
+    // A second ward that is tried is a copy with a rune of its own still to choose: it does not take the answer of the first.
+    [Test]
+    public void CopyOfALayerThatIsTriedHasItsChoicesStillToMake()
+    {
+        Write("rules/ward.yml", """
+            name: Ward
+            stacks: true
+            choose:
+              Rune:
+                pick: 1
+                from: [Fire, Frost]
+            ---
+            name: Fire
+            sheet:
+              Grit: { add: 1 }
+            ---
+            name: Frost
+            """);
+        Write("party/ada.yml", "base: Base\nlayers: [Ward]\npicks:\n  Ward:\n    Rune: Fire");
+        var party = Party.Load(In("rules"), [In("party")]);
+        party.Mistakes.Should().BeEmpty();
+        var ada = party.Members[0];
+
+        ada.IfTried([], [ada.Book!.Layer("Ward")]).Should().BeEquivalentTo((new[] { "Still to choose", "  Rune, for Ward (2)  new" }, (string?)null));
+    }
+
+    [Test]
+    public void OptionsClickedOneAfterAnotherAreTriedTogetherAndTheBoxIsUnderTheLastOne()
+    {
+        WriteTools();
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            // One box, for the two together, named in the order they were tried.
+            WhatIfs(window).Should().Equal(
+                "What Boots and Lamp would change\n" +
+                "Values\n  Grit   1, was 0\n  Armor  11, was 10\n  Pace   4, was 3\nFeatures\n  Sure Foot (Boots)  new\nStill to choose\n  Tools, for Guide  gone\n" +
+                "No file is changed.");
+            var choices = Get<StackPanel>(window, "Choices").Children;
+            choices[choices.IndexOf(Options(window)[1]) + 1].Name.Should().Be("WhatIf");
+            Options(window).Select(AutomationProperties.GetName).Should().Equal(
+                "Boots, for Tools of Guide, tried", "Lamp, for Tools of Guide, tried", "Rope, for Tools of Guide, not tried");
+
+            // A third tool is one more than the guide asks for: the answer does not fit, and the choice would still be to make.
+            Options(window)[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            WhatIfs(window).Single().Should().StartWith("What Boots, Lamp and Rope would change\n").And.Contain("  Tools, for Guide  changed");
+
+            // The rope and the lamp are taken away: the boots are still tried, and the box is back under them.
+            Options(window)[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Single().Should().StartWith("What Boots would change\n");
+            choices = Get<StackPanel>(window, "Choices").Children;
+            choices[choices.IndexOf(Options(window)[0]) + 1].Name.Should().Be("WhatIf");
+            Options(window).Select(option => option.IsFocused).Should().Equal(false, true, false);
+        });
+    }
+
+    // Ctrl K finds the layers of the rulebook too, each as a thing to try on the sheet picked: one more level, an item nobody has.
+    [Test]
+    public void LayerFoundIsTriedOnTheSheetPickedAndAClickOnItTakesItAway()
+    {
+        WriteScout();
+        Write("party/bo.yml", "base: Base\nabout:\n  Name: Bo\nlayers: [Scout 1]");
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+
+            Get<TextBox>(window, "Search").Text = "scout 2";
+            Found(window).Should().Equal("try layer  Scout 2");
+            Get<ListBox>(window, "Found").SelectedIndex = 0;
+
+            // Bo is a scout of the first level, with a pace of 4: the second would make it 6.
+            WhatIfs(window).Should().Equal("What Scout 2 would change\nValues\n  Pace  6, was 4\nNo file is changed.");
+
+            // What is tried is listed at the top of his sheet, with the box under it. His layers are those of his file.
+            Lines(window, "Tried").Should().Equal("Tried on this sheet");
+            Tried(window).Select(row => row.Content).Should().Equal("  Scout 2");
+            Tried(window).Select(AutomationProperties.GetName).Should().Equal("Scout 2, tried");
+            var tried = Get<StackPanel>(window, "Tried").Children;
+            tried[tried.IndexOf(Tried(window)[0]) + 1].Name.Should().Be("WhatIf");
+            Get<StackPanel>(window, "Sheet").Children[0].Should().BeSameAs(Get<StackPanel>(window, "Tried"));
+            Lines(window, "Layers").Should().Equal("Layers", "  Base", "base.yml, line 1", "  Player", "  Scout 1", "scout.yml, line 3");
+            Rows(window).Should().Equal("Grit   0", "Armor  10", "Pace   4");
+            File.ReadAllText(In("party/bo.yml")).Should().Be("base: Base\nabout:\n  Name: Bo\nlayers: [Scout 1]");
+
+            // It stays tried on the next character, on her own sheet: Ada is no scout, and her pace is 3.
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            WhatIfs(window).Should().Equal("What Scout 2 would change\nValues\n  Pace  5, was 3\nNo file is changed.");
+
+            // A click on it takes it away, as on an option.
+            Tried(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().BeEmpty();
+            Get<StackPanel>(window, "Tried").Children.Should().BeEmpty();
+        });
+    }
+
+    // A layer and an option are tried together too, and the box is under the last one tried.
+    [Test]
+    public void LayerAndOptionAreTriedTogether()
+    {
+        WriteTools();
+        WriteScout();
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Try(window, "Scout 1");
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().Equal(
+                "What Scout 1 and Boots would change\nValues\n  Pace  5, was 3\nFeatures\n  Sure Foot (Boots)  new\nStill to choose\n  Tools, for Guide  changed\n" +
+                "No file is changed.");
+            var choices = Get<StackPanel>(window, "Choices").Children;
+            choices[choices.IndexOf(Options(window)[0]) + 1].Name.Should().Be("WhatIf");
+
+            // The boots are taken away: the box is under the level, which is still tried.
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().Equal("What Scout 1 would change\nValues\n  Pace  4, was 3\nNo file is changed.");
+            var tried = Get<StackPanel>(window, "Tried").Children;
+            tried[tried.IndexOf(Tried(window)[0]) + 1].Name.Should().Be("WhatIf");
+        });
+    }
+
+    // A layer the character has already is refused as the engine refuses it, and one that changes no line of the sheet says so.
+    [Test]
+    public void LayerThatCannotBeAddedSaysWhyAndOneThatChangesNothingSaysSo()
+    {
+        Write("rules/rope.yml", "name: Rope");
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Try(window, "Helmet");
+
+            WhatIfs(window).Should().Equal("Helmet cannot be tried\n'Helmet' is already on the character, and it does not stack.\nNo file is changed.");
+
+            Tried(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Try(window, "Rope");
+
+            WhatIfs(window).Should().Equal("What Rope would change\nNothing on this sheet.\nNo file is changed.");
+
+            // Found again, a layer that is tried is not tried twice.
+            Try(window, "Rope");
+            Tried(window).Should().ContainSingle();
+        });
+    }
+
+    // What is tried is kept by name: a layer the rules no longer have is not tried, and it is tried again when they have it back.
+    [Test]
+    public void LayerTriedThatASaveTakesFromTheRulesIsNotTriedUntilItIsBack()
+    {
+        WriteScout();
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Try(window, "Scout 1");
+            var scout = File.ReadAllText(In("rules/scout.yml"));
+
+            Write("rules/scout.yml", "name: Ranger");
+            await Until(() => WhatIfs(window).Count == 0);
+            Tried(window).Should().BeEmpty();
+
+            Write("rules/scout.yml", scout);
+            await Until(() => WhatIfs(window).Count == 1);
+            Tried(window).Should().ContainSingle();
         });
     }
 
@@ -1138,11 +1562,13 @@ public class StudioTests
 
             WhatIfs(window).Should().Equal("What Tent would change\nValues\n  Pace  2, was 3\nStill to choose\n  Load, for Mule  gone\nNo file is changed.");
 
+            Options(window)[3].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             WhatIfs(window).Should().Equal("What Rope would change\nStill to choose\n  Load, for Mule  changed\nNo file is changed.");
 
             // The lamp of the second way is the lamp of the first: both say what it would change, and the line clicked keeps the keyboard.
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Options(window)[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             const string lamp = "What Lamp would change\nStill to choose\n  Load, for Mule  gone\nNo file is changed.";
@@ -1191,8 +1617,13 @@ public class StudioTests
         window.GetLogicalDescendants().OfType<T>().First(control => control.Name == name);
 
     // The texts of a pane, from the top. The rows of the values are a list of their own: see Rows.
+    // The line under a step that says its rule is left out, and has a list of its own too: see Formulas.
     private static List<string?> Lines(StudioWindow window, string pane) =>
-        Get<StackPanel>(window, pane).Children.OfType<TextBlock>().Select(text => text.Text).ToList();
+        Get<StackPanel>(window, pane).Children.OfType<TextBlock>().Where(text => text.Name != "Formula").Select(text => text.Text).ToList();
+
+    // Under the steps of the value picked, the lines of the rule files that gave them, each with what it did not read.
+    private static List<string?> Formulas(StudioWindow window) =>
+        Get<StackPanel>(window, "Why").Children.OfType<TextBlock>().Where(text => text.Name == "Formula").Select(text => text.Text).ToList();
 
     // What the list of the layers says, from the top: a layer that folds is a button, and the others and the places are texts.
     private static List<string?> Layers(StudioWindow window) =>
@@ -1204,11 +1635,22 @@ public class StudioTests
     private static List<Button> Folds(StudioWindow window) =>
         Get<StackPanel>(window, "Layers").Children.OfType<Button>().Where(row => row is not HyperlinkButton).ToList();
 
+    // The layers tried on the sheet picked, at its top: each is a button that takes it away.
+    private static List<Button> Tried(StudioWindow window) => Get<StackPanel>(window, "Tried").Children.OfType<Button>().ToList();
+
+    // Finds a layer by its whole name with the box of Ctrl K, and picks its row: the layer is tried on the sheet picked.
+    private static void Try(StudioWindow window, string layer)
+    {
+        Get<TextBox>(window, "Search").Text = layer;
+        var found = Get<ListBox>(window, "Found");
+        found.SelectedItem = found.Items.Single(row => $"{row}" == $"try layer  {layer}");
+    }
+
     // The options of the choices still to make: each is a button, and the place of a choice is a link or a text.
     private static List<Button> Options(StudioWindow window) =>
         Get<StackPanel>(window, "Choices").Children.OfType<Button>().Where(row => row is not HyperlinkButton).ToList();
 
-    // What the box under an option that is tried says, from its title down. One option is tried at a time, or none.
+    // What the box says of the things tried together, from its title down. It is under the last one tried: under each line of that option, when it is an option on offer in two ways.
     private static List<string> WhatIfs(StudioWindow window) =>
         window.GetLogicalDescendants().OfType<Border>().Where(box => box.Name == "WhatIf")
             .Select(box => string.Join("\n", ((StackPanel)box.Child!).Children.OfType<TextBlock>().Select(text => text.Text)))
@@ -1224,6 +1666,10 @@ public class StudioTests
 
     // What a link says.
     private static string? Said(HyperlinkButton link) => ((TextBlock)link.Content!).Text;
+
+    // The rows the box of Ctrl K found, from the top.
+    private static List<string?> Found(StudioWindow window) =>
+        Get<ListBox>(window, "Found").Items.Select(row => row?.ToString()).ToList();
 
     private static List<string> Rows(StudioWindow window) =>
         Get<ListBox>(window, "Values").Items.Select(row => row!.ToString()!).ToList();

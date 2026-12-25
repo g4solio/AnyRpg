@@ -3,7 +3,10 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 
@@ -21,7 +24,8 @@ internal class StudioWindow : Window
 {
     private const string Usage =
         "Start the studio with a rulebook folder and the characters to show:\n" +
-        "  anyrpg-studio <rulebook folder> <character file or folder ...>";
+        "  anyrpg-studio <rulebook folder> <character file or folder ...>\n" +
+        "Or open the two folders from here, with Open, above the characters.";
 
     // The sheet is lined up with spaces, as in a console: every letter has to be as wide as the next.
     private static readonly FontFamily Console = new("Cascadia Mono,Consolas,Menlo,DejaVu Sans Mono,monospace");
@@ -33,12 +37,29 @@ internal class StudioWindow : Window
 
     // An option that is tried, and what it would change: a tint of their own, so they are taken
     // neither for what the last save changed nor for what the files say.
-    private static readonly IBrush Tried = new SolidColorBrush(Color.Parse("#558E4EC6"));
+    private static readonly IBrush TriedTint = new SolidColorBrush(Color.Parse("#558E4EC6"));
 
     // A grey that shows on a light window and on a dark one.
     private static readonly IBrush Edge = new SolidColorBrush(Color.Parse("#30808080"));
 
-    private readonly string[] _paths;
+    // The rulebook folder, then the characters. None when the window was started without them, until it opens two folders.
+    private string[] _paths;
+
+    // The folders the window is on, above the characters, next to the button that opens others.
+    private readonly TextBlock _folders = new()
+    {
+        Name = "Folders",
+        FontSize = 12,
+        Opacity = 0.7,
+        TextTrimming = TextTrimming.PrefixCharacterEllipsis,
+        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+    };
+
+    /// <summary>
+    /// Asks the person for a folder, under a title, and gives its path, or nothing when they give none.
+    /// It is the window of the system that picks a folder. A test answers in its place.
+    /// </summary>
+    internal Func<string, Task<string?>> PickFolder { get; set; }
 
     // Opens a file at a line in the editor. Without it, the place of a step is text.
     private readonly Action<string, long>? _open;
@@ -68,12 +89,19 @@ internal class StudioWindow : Window
         },
     };
 
+    // Finds by name, from anywhere in the window with Ctrl K: under it, the characters and the values that have what is typed.
+    private readonly TextBox _search = new() { Name = "Search", PlaceholderText = "Find, or try a layer (Ctrl K)", Margin = new Thickness(8, 8, 8, 4) };
+    private readonly ListBox _found = new() { Name = "Found", FontFamily = Console, Background = Brushes.Transparent, MaxHeight = 240, IsVisible = false };
+
     private readonly ListBox _party = new() { Name = "Party" };
     private readonly StackPanel _layers = new() { Name = "Layers", Margin = new Thickness(12, 0, 12, 12) };
     private readonly StackPanel _sheet = new() { Name = "Sheet", Margin = new Thickness(16, 4, 16, 16) };
     private readonly TextBox _find = new() { Name = "Find", PlaceholderText = "Find a value", Margin = new Thickness(0, 0, 0, 4) };
     private readonly ListBox _values = new() { Name = "Values", FontFamily = Console, Background = Brushes.Transparent };
     private readonly StackPanel _choices = new() { Name = "Choices" };
+
+    // The layers tried on the sheet picked, at its top.
+    private readonly StackPanel _added = new() { Name = "Tried" };
     private readonly StackPanel _why = new() { Name = "Why", Margin = new Thickness(16, 4, 16, 16) };
 
     private IReadOnlyList<Member> _members = [];
@@ -89,18 +117,28 @@ internal class StudioWindow : Window
 
     // The option that is tried, if one is: its choice, as a character file tells it from the others, and its layer.
     // Kept by name too, so it stays tried when the files are read again and on the next character who has it to choose.
-    private (string Source, string Name, int Copy, string Option)? _tried;
+    private readonly List<Tried> _tried = [];
+
+    // Of what is tried, what the character picked can take, in that order: an option its sheet still offers, and a layer its rules have.
+    // And what its sheet would say with all of it together: the title of the box and its lines.
+    // Worked out when the character or what is tried changes, and shown under the last of them.
+    private List<Tried> _taken = [];
+    private (string Title, string Lines) _would;
     private bool _filling;
 
     public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
     {
-        _paths = paths;
+        _paths = paths.Length < 2 || paths.Any(string.IsNullOrWhiteSpace) ? [] : paths;
+        PickFolder = async title =>
+            (await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title })).FirstOrDefault()?.TryGetLocalPath();
         _open = open;
         _noEditor = noEditor;
         Title = "AnyRpg Studio";
         Width = 1280;
         Height = 800;
 
+        AutomationProperties.SetName(_search, "Find a character or a value, or a layer to try");
+        AutomationProperties.SetName(_found, "Found");
         AutomationProperties.SetName(_party, "Characters");
         AutomationProperties.SetName(_find, "Find a value");
         AutomationProperties.SetName(_values, "Values");
@@ -133,6 +171,31 @@ internal class StudioWindow : Window
         _values.ItemTemplate = new FuncDataTemplate<Row>((row, _) =>
             row == null ? null : new TextBlock { Text = row.Line, Background = row.Changed ? Marked : null });
 
+        _found.Styles.Add(Rows(new Thickness(8, 2)));
+        _search.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBox.TextProperty)
+                ShowFound();
+        };
+        _found.SelectionChanged += (_, _) => Go(_found.SelectedItem as Hit);
+        _search.KeyDown += (_, pressed) =>
+        {
+            if (pressed.Key == Key.Enter)
+                Go(_found.Items.OfType<Hit>().FirstOrDefault());
+            else if (pressed.Key == Key.Escape)
+                _search.Text = "";
+        };
+        // Before the control that has the keyboard sees the keys, so the box is reached from any of them.
+        AddHandler(KeyDownEvent, (_, pressed) =>
+        {
+            if (pressed.Key != Key.K || pressed.KeyModifiers != KeyModifiers.Control)
+                return;
+
+            _search.Focus();
+            _search.SelectAll();
+            pressed.Handled = true;
+        }, RoutingStrategies.Tunnel);
+
         _party.SelectionChanged += (_, _) => ShowSheet();
         // The property and not the TextChanged of the box, which comes a moment after the text.
         _find.PropertyChanged += (_, change) =>
@@ -151,7 +214,16 @@ internal class StudioWindow : Window
 
         // The characters and the layers share the height: a party can be longer than the window is high.
         var left = new Grid { RowDefinitions = new RowDefinitions("*,Auto,*") };
-        left.Children.Add(_party);
+        var other = new Button { Name = "Open", Content = "Open", Margin = new Thickness(8, 0, 0, 0) };
+        AutomationProperties.SetName(other, "Open a rulebook folder and a folder of characters");
+        ToolTip.SetTip(other, "Open a rulebook folder, then a folder of characters");
+        other.Click += async (_, _) => await OpenFolders();
+        var folders = new DockPanel { Margin = new Thickness(8, 8, 8, 0), Children = { other, _folders } };
+        DockPanel.SetDock(other, Dock.Right);
+        DockPanel.SetDock(folders, Dock.Top);
+        DockPanel.SetDock(_search, Dock.Top);
+        DockPanel.SetDock(_found, Dock.Top);
+        left.Children.Add(new DockPanel { Children = { folders, _search, _found, _party } });
         Below(left, 1, new GridSplitter { Height = 5, Background = Edge, ResizeDirection = GridResizeDirection.Rows });
         Below(left, 2, new ScrollViewer { Content = _layers });
 
@@ -165,21 +237,57 @@ internal class StudioWindow : Window
         DockPanel.SetDock(_mistakes, Dock.Top);
         Content = new DockPanel { Children = { _mistakes, panes } };
 
-        if (paths.Length < 2 || paths.Any(string.IsNullOrWhiteSpace))
-        {
-            Show(new Party([], [new(Usage)]));
-            return;
-        }
-
         Closed += (_, _) =>
         {
             _closed = true;
             foreach (var watcher in _watchers.Values)
                 watcher.Dispose();
         };
+        ShowFolders();
+
+        if (_paths.Length == 0)
+        {
+            Show(new Party([], [new(Usage)]));
+            return;
+        }
 
         Follow();
         _ = Read();
+    }
+
+    private void ShowFolders()
+    {
+        _folders.Text = _paths.Length == 0 ? "No folder is open." : string.Join("\n", _paths);
+        ToolTip.SetTip(_folders, _folders.Text);
+    }
+
+    /// <summary>
+    /// Asks for a rulebook folder, then for a folder of characters, and shows them in place of those the window had.
+    /// Nothing changes when one of the two is not given. The value picked and what was tried were of the other rules, and are let go.
+    /// ponytail: one folder of characters. For more than one, or for single files, start the studio with them.
+    /// </summary>
+    internal async Task OpenFolders()
+    {
+        if (await PickFolder("The folder of the rule files") is not { } rules || await PickFolder("The folder of the characters") is not { } characters)
+            return;
+
+        foreach (var watcher in _watchers.Values)
+            watcher.Dispose();
+
+        _watchers.Clear();
+        _paths = [rules, characters];
+        ShowFolders();
+
+        // A reading of the folders it had, still on its way, is not shown over these.
+        _shown = ++_reading;
+        _tried.Clear();
+        _value = null;
+        _members = [];
+        _party.ItemsSource = _members;
+
+        // Followed before they are read, as when the window starts: a save made while they are read is read too.
+        Follow();
+        await Read();
     }
 
     /// <summary>
@@ -242,8 +350,13 @@ internal class StudioWindow : Window
     private void ShowSheet()
     {
         _sheet.Children.Clear();
+        WorkOutWhatIsTried();
         ShowLayers();
+        ShowTried();
         ShowChoices();
+
+        // The values to find are those of the character picked.
+        ShowFound();
 
         if (_party.SelectedItem is not Member member)
         {
@@ -263,6 +376,8 @@ internal class StudioWindow : Window
             _sheet.Children.Add(Heading("Changed by the last save"));
             _sheet.Children.Add(new Border { Background = Marked, CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 8), Child = lines });
         }
+
+        _sheet.Children.Add(_added);
 
         foreach (var (title, lines) in member.Sheet.Where(part => part.Lines.Count > 0))
         {
@@ -311,7 +426,89 @@ internal class StudioWindow : Window
             if (layer.At != null)
                 _layers.Children.Add(Written(layer.At, layer.Depth + 1));
         }
+
     }
+
+    // The layers tried on the sheet picked, at the top of it: no file lists them. A click takes one away, as on an option that is tried.
+    // They are on the side of the sheet and not with its layers, which is narrow: the box under them has the lines of a diff.
+    private void ShowTried()
+    {
+        _added.Children.Clear();
+        var layers = _taken.Where(thing => thing.Of == null).ToList();
+
+        if (layers.Count > 0)
+            _added.Children.Add(Heading("Tried on this sheet"));
+
+        foreach (var thing in layers)
+        {
+            var row = Line($"  {thing.Name}", $"{thing.Name}, tried", "Take away what it would change", false, () => Try(thing));
+            row.Background = TriedTint;
+            _added.Children.Add(row);
+
+            if (thing == _taken[^1])
+                _added.Children.Add(WhatIf());
+        }
+    }
+
+    // Tries a thing, or takes it away when it is tried: the layers tried and the choices are shown again, as the box is under the last thing tried.
+    // The option clicked is given the keyboard back. A layer is tried from the box of Ctrl K, wherever the sheet is scrolled to: it is brought in view.
+    private void Try(Tried thing, int? option = null)
+    {
+        if (!_tried.Remove(thing))
+            _tried.Add(thing);
+
+        WorkOutWhatIsTried();
+        ShowTried();
+        ShowChoices(option);
+
+        if (thing.Of == null && _taken.Contains(thing))
+            Dispatcher.UIThread.Post(_added.BringIntoView, DispatcherPriority.Loaded);
+    }
+
+    // What the sheet of the character picked would say with all that is tried and that it can take, in the words of the diff of the console,
+    // or why they cannot be tried. A character whose file has a mistake has no sheet to try anything on.
+    // ponytail: worked out on the thread of the window, each time the character or what is tried changes.
+    // A sheet of a big rulebook takes a few hundredths of a second. Work it out as the files are read, off that thread, if one takes longer.
+    private void WorkOutWhatIsTried()
+    {
+        _taken = [];
+
+        if (_party.SelectedItem is not Member { Character: not null, Book: { } rules } member)
+            return;
+
+        var options = member.ToChoose
+            .SelectMany(asked => asked.Lines.Where(line => line.Option != null).Select(line => (asked.Choice, Option: line.Option!)))
+            .DistinctBy(offered => KeyOf(offered.Choice, offered.Option))
+            .ToDictionary(offered => KeyOf(offered.Choice, offered.Option));
+        var picks = new List<(AnyRpg.Core.Choice, AnyRpg.Core.Layer)>();
+        var layers = new List<AnyRpg.Core.Layer>();
+
+        foreach (var thing in _tried)
+        {
+            if (thing.Of != null && options.TryGetValue(thing, out var offered))
+                picks.Add(offered);
+            else if (thing.Of == null && rules.Layers.FirstOrDefault(layer => layer.Name == thing.Name) is { } layer)
+                layers.Add(layer);
+            else
+                continue;
+
+            _taken.Add(thing);
+        }
+
+        if (_taken.Count == 0)
+            return;
+
+        var names = _taken.Select(thing => thing.Name).ToList();
+        var all = names.Count == 1 ? names[0] : $"{string.Join(", ", names.SkipLast(1))} and {names[^1]}";
+        var (lines, refused) = member.IfTried(picks, layers);
+
+        // The title says that it would be, or that it cannot: the box is not to be taken for the sheet,
+        // and what cannot be tried is not said by a colour, as on the tint red reads badly.
+        _would = refused != null ? ($"{all} cannot be {(layers.Count == 0 ? "picked" : "tried")}", refused)
+            : ($"What {all} would change", lines.Count == 0 ? "Nothing on this sheet." : string.Join("\n", lines));
+    }
+
+    private static Tried KeyOf(AnyRpg.Core.Choice choice, AnyRpg.Core.Layer option) => new(option.Name, (choice.Source, choice.Name, choice.Copy));
 
     // A layer that something came with: a click unfolds what came with it, and the next folds it again.
     // The layer clicked is the one of that row, as a copy of the layer goes by the same name.
@@ -348,11 +545,9 @@ internal class StudioWindow : Window
     }
 
     // The choices still to make, as the console prints them, each with its place under its lines.
-    // An option is a line to click: it is tried, and under it is what the sheet would say with it picked.
-    // The next click on it takes that away, and a click on another option tries that one: one is tried at a time.
+    // An option is a line to click: it is tried, and the next click on it takes that away.
+    // A click on another option tries that one with it: what the sheet would say with all that is tried is under the last one tried.
     // A layer on offer in two ways of a choice is one option, tried on both its lines: the line clicked is the one of that row.
-    // ponytail: what an option would change is worked out each time the list is made, on the thread of the window.
-    // A sheet of a big rulebook takes a few hundredths of a second. Work it out as the files are read, off that thread, if one takes longer.
     private void ShowChoices(int? clicked = null)
     {
         _choices.Children.Clear();
@@ -380,21 +575,19 @@ internal class StudioWindow : Window
                 }
 
                 var mine = row++;
-                var key = (choice.Source, choice.Name, choice.Copy, option.Name);
-                var tried = _tried == key;
+                var key = KeyOf(choice, option);
+                var tried = _taken.Contains(key);
                 var button = Line(line, $"{option.Name}, for {choice.Name} of {choice.AskedBy}, {(tried ? "tried" : "not tried")}",
-                    tried ? "Take away what it would change" : "Show what it would change", mine == clicked, () =>
-                    {
-                        _tried = tried ? null : key;
-                        ShowChoices(mine);
-                    });
+                    tried ? "Take away what it would change" : "Show what it would change", mine == clicked, () => Try(key, mine));
                 _choices.Children.Add(button);
 
                 if (!tried)
                     continue;
 
-                button.Background = Tried;
-                _choices.Children.Add(WhatIf(member, choice, option));
+                button.Background = TriedTint;
+
+                if (key == _taken[^1])
+                    _choices.Children.Add(WhatIf());
             }
 
             if (choice.At != null)
@@ -402,17 +595,13 @@ internal class StudioWindow : Window
         }
     }
 
-    // What the sheet would say with the option picked, in the words of the diff of the console, or why it cannot be picked.
-    // The title says that it would be, and the last line that no file has it: the box is not to be taken for the sheet.
-    // An option that cannot be picked says so in the title and not by a colour: on the tint, red reads badly.
-    private static Border WhatIf(Member member, AnyRpg.Core.Choice choice, AnyRpg.Core.Layer option)
+    // The box of what is tried, as it was worked out: its title, its lines, and a last line that says no file has it.
+    private Border WhatIf()
     {
-        var (lines, refused) = member.IfPicked(choice, option);
-
         return new Border
         {
             Name = "WhatIf",
-            Background = Tried,
+            Background = TriedTint,
             CornerRadius = new CornerRadius(4),
             Padding = new Thickness(10, 8),
             Margin = new Thickness(16, 2, 0, 6),
@@ -422,16 +611,53 @@ internal class StudioWindow : Window
                 {
                     new TextBlock
                     {
-                        Text = refused == null ? $"What {option.Name} would change" : $"{option.Name} cannot be picked",
+                        Text = _would.Title,
                         FontWeight = FontWeight.SemiBold,
                         Margin = new Thickness(0, 0, 0, 4),
                         TextWrapping = TextWrapping.Wrap,
                     },
-                    Text(refused ?? string.Join("\n", lines)),
+                    Text(_would.Lines),
                     new TextBlock { Text = "No file is changed.", Opacity = 0.7, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) },
                 },
             },
         };
+    }
+
+    // What the box of Ctrl K finds: the characters whose name, or what their file says about them, has what is typed,
+    // then the values of the sheet of the character picked whose name has it. Small and capital letters are one.
+    // ponytail: every character and every value is asked at each letter typed. A party is tens of files, and a sheet hundreds of values.
+    private void ShowFound()
+    {
+        var typed = _search.Text ?? "";
+        bool Has(string name) => name.Contains(typed, StringComparison.OrdinalIgnoreCase);
+
+        List<Hit> hits = typed == "" ? [] :
+        [
+            .. _members
+                .Where(member => Has(member.Name) || (member.Character?.About.Values.Any(Has) ?? false))
+                .Select(member => new Hit("character", member.Name, () => _party.SelectedItem = member)),
+            .. ((_party.SelectedItem as Member)?.Character?.Sheet.Values ?? []).Where(Has).Select(value => new Hit("value", value, () => Pick(value))),
+            // A layer found is one to try on that sheet. One that is tried already stays tried.
+            .. (_party.SelectedItem is Member { Character: not null, Book: { } rules } ? rules.Layers : []).Select(layer => layer.Name).Where(Has)
+                .Select(layer => new Hit("try layer", layer, () =>
+                {
+                    if (!_tried.Contains(new Tried(layer)))
+                        Try(new Tried(layer));
+                })),
+        ];
+
+        _found.ItemsSource = hits;
+        _found.IsVisible = hits.Count > 0;
+    }
+
+    // Goes to what a row found is of, as a click on the thing itself would, and empties the box: the row is found no more.
+    private void Go(Hit? hit)
+    {
+        if (hit == null)
+            return;
+
+        _search.Text = "";
+        hit.Go();
     }
 
     // A feature or a check, each with the place it is written at under its lines, as a step has it.
@@ -491,14 +717,26 @@ internal class StudioWindow : Window
         var steps = character.Sheet.Explain(_value);
         var (marks, gone) = member.Stepped(_value);
 
-        // Under each step, what the last save did to it, and the file and the line its rule is written at.
-        // A step no rule file writes has no place, like what the player enters, which is in the character file.
-        foreach (var ((line, step), mark) in lines.Zip(steps).Zip(marks))
+        // Under each step, what the last save did to it, the line that gave it with what the line did not read,
+        // and the file and the line it is written at.
+        // A step no rule file writes has neither, like what the player enters, which is in the character file.
+        foreach (var (((line, step), mark), (formula, notRead)) in lines.Zip(steps).Zip(marks).Zip(member.Formulas(_value)))
         {
             _why.Children.Add(Step(line, mark));
 
             if (mark != null)
                 _why.Children.Add(Under(mark));
+
+            if (formula != null)
+                _why.Children.Add(new SelectableTextBlock
+                {
+                    Name = "Formula",
+                    Text = notRead.Count == 0 ? formula : $"{formula}\ndid not read {string.Join(", ", notRead)}",
+                    FontFamily = Console,
+                    FontSize = 12,
+                    Margin = new Thickness(16, 0, 0, 0),
+                    TextWrapping = TextWrapping.Wrap,
+                });
 
             if (step.At != null)
                 _why.Children.Add(Written(step.At));
@@ -691,6 +929,19 @@ internal class StudioWindow : Window
             block.Foreground = colour;
 
         return block;
+    }
+
+    /// <summary>
+    /// A thing tried on the sheet picked: a layer of the rulebook, by its name, or an option of a choice still to make,
+    /// by its name and by the choice it is of. Kept by name, as the value picked is: the files are read again, and it is tried again.
+    /// </summary>
+    private record Tried(string Name, (string Source, string Choice, int Copy)? Of = null);
+
+    /// <summary>A row the box of Ctrl K found: what kind of thing it is, its name, and what picking the row does.</summary>
+    private record Hit(string Kind, string Name, Action Go)
+    {
+        // The kinds are lined up as the console lines up a column: the longest is "character".
+        public override string ToString() => $"{Kind,-9}  {Name}";
     }
 
     /// <summary>A line of the values, the value it is of, and whether the last save changed it.</summary>
