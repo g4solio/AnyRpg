@@ -226,6 +226,23 @@ public class StudioTests
         Get<ListBox>(window, "Values").SelectedIndex.Should().Be(1);
     });
 
+    // A row is picked with the mouse as a person does: the list is emptied while it still handles the press.
+    [Test]
+    public void RowFoundIsPickedWithTheMouse() => OnScreen(async window =>
+    {
+        await window.Read();
+        Get<TextBox>(window, "Search").Text = "bo";
+        window.UpdateLayout();
+
+        var row = Get<ListBox>(window, "Found").ContainerFromIndex(0)!;
+        var middle = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(middle, MouseButton.Left);
+        window.MouseUp(middle, MouseButton.Left);
+
+        ((Member)Get<ListBox>(window, "Party").SelectedItem!).Name.Should().Be("bo.yml");
+        Found(window).Should().BeEmpty();
+    });
+
     // Enter in the box picks the first row found, and Escape empties the box.
     [Test]
     public void FirstRowFoundIsPickedFromTheKeyboard() => OnScreen(async window =>
