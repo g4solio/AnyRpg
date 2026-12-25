@@ -1631,11 +1631,18 @@ What a choice offers
   and so is a part, listed at the name it waits for. A layer that is `gone` says its line in the old rulebook.
 - A layer is compared as its file writes it, less its comments and its empty lines. One only moved in its file has not changed.
   One written another way that says the same is listed, and so is a layer for the change of a part written under it.
+- A comment is what YAML reads as one, on a line of its own or after something. A line of a text that starts with `#` is a line of the text.
+- Each rule file is read once: the layers, the wires and the choices are of the texts the sheets were worked out from.
 - What a class writes outside its levels, like `counts`, is of no layer: a change there lists none.
 - A layer only one rulebook has says no wire, and a choice only one rulebook has is not listed: its layer is new, gone or changed.
 - A choice offers what a character could be offered: also what any layer of the rules [adds to its groups](#a-group-a-layer-adds-to).
 - The wires and the choices are compared as the engine reads them, so a rule file written another way that says the same lists none.
-- A step is told by its layer and by what it does, `add` or `at_least`: the first such step before is the first after.
+  The layers of a `one_of` are said in the order of their names, and one with a comma in its name between quotes:
+  `requires one of "Rider, Scout", Smith`.
+- A step is told by its layer and by what it does, `add` or `at_least`. One that does what a step did before is that step.
+  Of the others, the first before is the first after.
+- A value whose every step is the step it was says `the same steps, in another order`. The order counts where steps have a limit:
+  `add 5 up to 40` gives another number before `add 10 up to 42` than after it.
 - A step keeps the amount it gave, and not its formula. A rule changed together with a value it reads says the value alone,
   and a step that is new because its `if` holds now reads like one whose rule is new.
 - Two causes are said for a value, and three values it reads, with how many more there are: `and 1 more`.

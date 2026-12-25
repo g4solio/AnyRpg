@@ -190,8 +190,14 @@ public static class Program
         if (!AreThere(paths.Skip(2), errors))
             return 1;
 
-        var old = Rules(paths[0], "old");
-        var now = Rules(paths[1], "new");
+        // Each rule file is read once: what is said of the rules after the sheets is said of the texts the rules were read from,
+        // whoever saves a file meanwhile.
+        var texts = new Dictionary<string, string>();
+        string TextOf(string file) =>
+            texts.TryGetValue(Path.GetFullPath(file), out var text) ? text : texts[Path.GetFullPath(file)] = File.ReadAllText(file);
+
+        var old = Rules(paths[0], "old", TextOf);
+        var now = Rules(paths[1], "new", TextOf);
         var files = paths.Skip(2).SelectMany(CharacterFiles).ToList();
 
         // A folder with no character in it is most likely the wrong folder.
@@ -259,7 +265,7 @@ public static class Program
         // What the sheets cannot say comes after them: it is of the two rulebooks, whoever the characters are.
         Section[] ofTheRules =
         [
-            new("Layers no character has", Unseen(old, paths[0], now, paths[1], had, has)),
+            new("Layers no character has", Unseen(old, paths[0], now, paths[1], had, has, TextOf)),
             new("Wires", Wires(old, now)),
             new("What a choice offers", Offers(old, now)),
         ];
@@ -278,14 +284,19 @@ public static class Program
     // The wires that are new and gone, of each layer the two rulebooks have. A wire is what a layer writes of another layer
     // or of a group, worded as a rule file words it: "groups Calling", "requires Squire", "requires one of Scout, Smith",
     // "brings Shield", "adds Shield to Calling", and "chooses Callings from Calling" for what a choice of its own picks from.
+    // The layers one of which will do are said in the order of their names, since any will do in whatever order they are written,
+    // and one with a comma in its name between quotes, so it is not taken for two.
     // A layer only one rulebook has says none: every wire of it is new, or gone, as the layer is.
     private static List<string> Wires(Rulebook old, Rulebook now)
     {
+        static string AnyOf(IEnumerable<string> layers) =>
+            string.Join(", ", layers.Distinct().Order(StringComparer.Ordinal).Select(name => name.Contains(',') ? $"\"{name}\"" : name));
+
         static IEnumerable<string> Of(Layer layer) =>
         [
             .. layer.Groups.Select(group => $"groups {group}"),
             .. layer.Requires.Select(needed => $"requires {needed}"),
-            .. layer.RequiresOneOf.Count == 0 ? [] : new[] { $"requires one of {string.Join(", ", layer.RequiresOneOf)}" },
+            .. layer.RequiresOneOf.Count == 0 ? [] : new[] { $"requires one of {AnyOf(layer.RequiresOneOf)}" },
             .. layer.Brings.Select(brought => $"brings {brought.Name}"),
             .. layer.AddsTo.SelectMany(group => group.Value.Select(added => $"adds {added} to {group.Key}")),
             .. layer.Choices.SelectMany(choice => choice.Ways.SelectMany(way => way.From.Select(from => $"chooses {choice.Name} from {from}"))),
@@ -304,23 +315,26 @@ public static class Program
     // A choice only one rulebook has says nothing here: the layer that asks it is new, gone or changed.
     private static List<string> Offers(Rulebook old, Rulebook now)
     {
-        static Dictionary<string, List<string>> Of(Rulebook rules)
+        // A choice is the layer that asks it and its name: two that print the same name are each compared with itself.
+        static Dictionary<(string Layer, string Choice), List<string>> Of(Rulebook rules)
         {
             var adding = WithParts(rules).Where(layer => layer.AddsTo.Count > 0).ToList();
 
             // A layer written in a rule file asks each choice under a name of its own. Should two have one name, they offer together.
             return WithParts(rules)
-                .SelectMany(layer => layer.Choices.Select(choice => (Name: $"{choice.Name}, for {layer.Name}", Choice: choice.Widened(adding))))
-                .GroupBy(asked => asked.Name, asked => asked.Choice)
+                .SelectMany(layer => layer.Choices.Select(choice => (Asked: (layer.Name, choice.Name), Choice: choice.Widened(adding))))
+                .GroupBy(asked => asked.Asked, asked => asked.Choice)
                 .ToDictionary(asked => asked.Key, asked => rules.Layers.Where(option => asked.Any(choice => choice.Allows(option))).Select(option => option.Name).ToList());
         }
+
+        static string Name((string Layer, string Choice) asked) => $"{asked.Choice}, for {asked.Layer}";
 
         var before = Of(old);
 
         return Columns(Of(now)
             .Where(choice => before.ContainsKey(choice.Key))
-            .OrderBy(choice => choice.Key, StringComparer.Ordinal)
-            .SelectMany(choice => NewAndGone(choice.Key, before[choice.Key], choice.Value)));
+            .OrderBy(choice => Name(choice.Key), StringComparer.Ordinal).ThenBy(choice => choice.Key.Layer, StringComparer.Ordinal)
+            .SelectMany(choice => NewAndGone(Name(choice.Key), before[choice.Key], choice.Value)));
     }
 
     // A row for each thing said now and not before, with "new", then one for each said before and not now, with "gone".
@@ -334,19 +348,23 @@ public static class Program
     // The layers the two rulebooks write differently that no character has: no sheet says what their change does.
     // Each says "changed", "new" or "gone", and where it is written: in the new rules, or in the old ones when it is gone.
     // A layer some character had by the old rules alone is not listed, as its sheet says the change, or its file the mistake.
-    // A layer is compared as its file writes it, less the lines that say nothing: a comment, and an empty line.
+    // A layer is compared as its file writes it, less what says nothing: a comment, and an empty line.
+    // The texts are those the rules were read from, which read gives from the whole path of a file.
     // ponytail: the text is compared, not what the engine reads of it. A layer written another way that says the same is listed,
     // and so is a layer for the change of a part written under it. A line of a class outside its levels is of no layer:
     // "counts" changes every level and lists none. Compare the layers as the engine reads them if that misleads.
-    private static List<string> Unseen(Rulebook old, string oldFolder, Rulebook now, string nowFolder, HashSet<string> had, HashSet<string> has)
+    private static List<string> Unseen(
+        Rulebook old, string oldFolder, Rulebook now, string nowFolder, HashSet<string> had, HashSet<string> has, Func<string, string> read)
     {
-        static Dictionary<string, (Place? At, string Text)> WrittenBy(Rulebook rules, string folder)
+        Dictionary<string, (Place? At, string Text)> WrittenBy(Rulebook rules, string folder)
         {
+            // The comments are taken out first, so one written nearer the margin than a level does not end the level.
             var texts = new Dictionary<string, string>();
-            string TextOf(string file) => texts.TryGetValue(file, out var text) ? text : texts[file] = File.ReadAllText(Path.Combine(folder, file));
+            string TextOf(string file) =>
+                texts.TryGetValue(file, out var text) ? text : texts[file] = WithoutComments(read(Path.Combine(Path.GetFullPath(folder), file)));
 
             return WithParts(rules).ToDictionary(layer => layer.Name, layer => (layer.At, layer.At is { } at
-                ? string.Join('\n', Written(TextOf(at.File), at.Line).Where(line => line.TrimStart() is not ("" or ['#', ..])))
+                ? string.Join('\n', Written(TextOf(at.File), at.Line).Where(line => line.Length > 0))
                 : ""));
         }
 
@@ -365,6 +383,23 @@ public static class Program
             .OrderBy(layer => layer.At == null).ThenBy(layer => layer.At?.File, StringComparer.Ordinal).ThenBy(layer => layer.At?.Line)
             .ThenBy(layer => layer.Name, StringComparer.Ordinal)
             .Select(layer => new[] { layer.Name, layer.What!, $"{layer.At}" }));
+    }
+
+    // A text less its comments, each line at the number it had: a line that is all comment is left with its spaces,
+    // and a comment after something is cut from its line. A comment is what YAML reads as one:
+    // a line of a text that starts with # is a line of the text, and stays.
+    private static string WithoutComments(string text)
+    {
+        var lines = text.Split('\n');
+        var scanner = new YamlDotNet.Core.Scanner(new StringReader(text), skipComments: false);
+
+        while (scanner.MoveNext())
+        {
+            if (scanner.Current is YamlDotNet.Core.Tokens.Comment { Start: var start })
+                lines[start.Line - 1] = lines[start.Line - 1][..(int)(start.Column - 1)];
+        }
+
+        return string.Join('\n', lines);
     }
 
     // Every layer of the rules, and after each the parts written under it, which are layers under names of their own.
@@ -441,11 +476,11 @@ public static class Program
     }
 
     // The two rulebooks of a diff have rule files of the same names, so a mistake in one says which it is in.
-    private static Rulebook Rules(string folder, string age)
+    private static Rulebook Rules(string folder, string age, Func<string, string> read)
     {
         try
         {
-            return Rulebook.Load(folder);
+            return Rulebook.Load(folder, read);
         }
         catch (MistakeException problem)
         {
@@ -606,6 +641,8 @@ public static class Program
     // - One that reads none is the cause, and says where its rule is written: "base.yml, line 25: Shield add 3, was add 2".
     // - A step the value did not have is "new", and one it no longer has is "gone", which is written in the old rules.
     //   Of a value that is new or gone, every step is, and none says so again.
+    // - With every step the step it was, the cause is their order: "the same steps, in another order".
+    //   It counts where steps have a limit: "add 5 up to 40" gives another number before "add 10 up to 42" than after it.
     // Two rules are said, and three values read, with how many more there are.
     // ponytail: a step keeps what it gave and not the formula that gave it. A rule changed together with a value it reads
     // says the value alone, and a step that is new because its "if" now holds is told like one whose rule is new.
@@ -625,6 +662,17 @@ public static class Program
         {
             var (old, @new) = (before[rule].ToList(), after[rule].ToList());
 
+            // A step that does what one did before is that step, wherever it stands among those of its layer:
+            // a level has two steps of one value once the levels of its class count in it, and the count comes first.
+            for (var nth = @new.Count - 1; nth >= 0; nth--)
+            {
+                if (old.FindIndex(step => What(step) == What(@new[nth])) is >= 0 and var same)
+                {
+                    old.RemoveAt(same);
+                    @new.RemoveAt(nth);
+                }
+            }
+
             for (var nth = 0; nth < Math.Max(old.Count, @new.Count); nth++)
             {
                 if (nth >= old.Count)
@@ -640,6 +688,11 @@ public static class Program
                 }
             }
         }
+
+        static string Does(Step step) => $"{step.Source} {What(step)}";
+
+        if (rules.Count == 0 && read.Count == 0 && !was.Select(Does).SequenceEqual(now.Select(Does)))
+            return "the same steps, in another order";
 
         string[] why = [Some(rules, 2, "; "), read.Count == 0 ? "" : $"reads {Some([.. read.Distinct()], 3, ", ")}"];
 
