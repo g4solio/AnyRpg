@@ -234,9 +234,9 @@ public class StudioTests
         var search = Get<TextBox>(window, "Search");
         search.Focus();
 
-        // "a" is in ada.yml, in Ada, in Armor and in Pace: the characters come first.
+        // "a" is in ada.yml, in Ada, in Armor, in Pace and in Base: the characters come first, then the values, then the layers to try.
         search.Text = "a";
-        Found(window).Should().Equal("character  ada.yml", "value      Armor", "value      Pace");
+        Found(window).Should().Equal("character  ada.yml", "value      Armor", "value      Pace", "try layer  Base");
 
         search.Text = "pac";
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
@@ -1000,6 +1000,10 @@ public class StudioTests
         Write("party/ada.yml", "base: Base\nabout:\n  Name: Ada\nlayers: [Guide]" + (picked == "" ? "" : $"\npicks:\n  Guide:\n    Tools: {picked}"));
     }
 
+    // A class of two levels, each a layer a character has or not: the first makes it quicker by 1, the second by 2 more.
+    private void WriteScout() =>
+        Write("rules/scout.yml", "name: Scout\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n  2:\n    sheet:\n      Pace: { add: 2 }");
+
     // The lines of a choice as the console prints them, and with each line that is an option, the layer it offers.
     [Test]
     public void PartyHasTheOptionsOfEachChoiceStillToMake()
@@ -1093,7 +1097,10 @@ public class StudioTests
             Lines(window, "Layers").Should().Equal("Layers", "  Base", "base.yml, line 1", "  Player", "  Guide", "guide.yml, line 1");
             File.ReadAllText(In("party/ada.yml")).Should().Be("base: Base\nabout:\n  Name: Ada\nlayers: [Guide]");
 
-            // One option is tried at a time: the lamp takes the place of the boots.
+            // The next click on the boots takes away what they would change, and the lamp is tried alone.
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            WhatIfs(window).Should().BeEmpty();
+
             Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             WhatIfs(window).Should().Equal(
@@ -1206,9 +1213,190 @@ public class StudioTests
                 "What Lamp would change\nValues\n  Grit   1, was 0\n  Armor  11, was 10\nStill to choose\n  Tools, for Guide  gone\nNo file is changed.");
 
             // The boots a second time are refused, in the words of the engine, and the title of the box says so.
+            Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             WhatIfs(window).Should().Equal("Boots cannot be picked\n'Boots' can be picked only once for Tools of Guide.\nNo file is changed.");
+        });
+    }
+
+    // Two tools tried together are both picked on the one copy: the guide asks for two, so with them the choice would be made.
+    // A layer tried is added to the copy as one more line of the layers of the file would add it: a level, an item.
+    [Test]
+    public void ThingsTriedTogetherAreWorkedOutOnOneCopy()
+    {
+        WriteTools();
+        WriteScout();
+        var ada = Party.Load(In("rules"), [In("party")]).Members[0];
+        var (tools, lines) = ada.ToChoose.Single();
+        var (boots, lamp) = (lines[1].Option!, lines[2].Option!);
+
+        ada.IfTried([(tools, boots), (tools, lamp)], []).Should().BeEquivalentTo((
+            new[]
+            {
+                "Values", "  Grit   1, was 0", "  Armor  11, was 10", "  Pace   4, was 3",
+                "Features", "  Sure Foot (Boots)  new", "Still to choose", "  Tools, for Guide  gone",
+            },
+            (string?)null));
+
+        // The first level of the scout, and the boots with it.
+        ada.IfTried([], [ada.Book!.Layer("Scout 1")]).Should().BeEquivalentTo((new[] { "Values", "  Pace  4, was 3" }, (string?)null));
+        ada.IfTried([(tools, boots)], [ada.Book!.Layer("Scout 1")]).Lines.Should().Contain("  Pace  5, was 3");
+
+        // Ada and her file are as they were.
+        ada.Character!.Sheet["Pace"].Should().Be(3);
+        ada.IfPicked(tools, boots).Lines.Should().Contain("  Pace  4, was 3");
+    }
+
+    [Test]
+    public void OptionsClickedOneAfterAnotherAreTriedTogetherAndTheBoxIsUnderTheLastOne()
+    {
+        WriteTools();
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            // One box, for the two together, named in the order they were tried.
+            WhatIfs(window).Should().Equal(
+                "What Boots and Lamp would change\n" +
+                "Values\n  Grit   1, was 0\n  Armor  11, was 10\n  Pace   4, was 3\nFeatures\n  Sure Foot (Boots)  new\nStill to choose\n  Tools, for Guide  gone\n" +
+                "No file is changed.");
+            var choices = Get<StackPanel>(window, "Choices").Children;
+            choices[choices.IndexOf(Options(window)[1]) + 1].Name.Should().Be("WhatIf");
+            Options(window).Select(AutomationProperties.GetName).Should().Equal(
+                "Boots, for Tools of Guide, tried", "Lamp, for Tools of Guide, tried", "Rope, for Tools of Guide, not tried");
+
+            // A third tool is one more than the guide asks for: the answer does not fit, and the choice would still be to make.
+            Options(window)[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            WhatIfs(window).Single().Should().StartWith("What Boots, Lamp and Rope would change\n").And.Contain("  Tools, for Guide  changed");
+
+            // The rope and the lamp are taken away: the boots are still tried, and the box is back under them.
+            Options(window)[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Single().Should().StartWith("What Boots would change\n");
+            choices = Get<StackPanel>(window, "Choices").Children;
+            choices[choices.IndexOf(Options(window)[0]) + 1].Name.Should().Be("WhatIf");
+            Options(window).Select(option => option.IsFocused).Should().Equal(false, true, false);
+        });
+    }
+
+    // Ctrl K finds the layers of the rulebook too, each as a thing to try on the sheet picked: one more level, an item nobody has.
+    [Test]
+    public void LayerFoundIsTriedOnTheSheetPickedAndAClickOnItTakesItAway()
+    {
+        WriteScout();
+        Write("party/bo.yml", "base: Base\nabout:\n  Name: Bo\nlayers: [Scout 1]");
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+
+            Get<TextBox>(window, "Search").Text = "scout 2";
+            Found(window).Should().Equal("try layer  Scout 2");
+            Get<ListBox>(window, "Found").SelectedIndex = 0;
+
+            // Bo is a scout of the first level, with a pace of 4: the second would make it 6.
+            WhatIfs(window).Should().Equal("What Scout 2 would change\nValues\n  Pace  6, was 4\nNo file is changed.");
+
+            // What is tried is listed at the top of his sheet, with the box under it. His layers are those of his file.
+            Lines(window, "Tried").Should().Equal("Tried on this sheet");
+            Tried(window).Select(row => row.Content).Should().Equal("  Scout 2");
+            Tried(window).Select(AutomationProperties.GetName).Should().Equal("Scout 2, tried");
+            var tried = Get<StackPanel>(window, "Tried").Children;
+            tried[tried.IndexOf(Tried(window)[0]) + 1].Name.Should().Be("WhatIf");
+            Get<StackPanel>(window, "Sheet").Children[0].Should().BeSameAs(Get<StackPanel>(window, "Tried"));
+            Lines(window, "Layers").Should().Equal("Layers", "  Base", "base.yml, line 1", "  Player", "  Scout 1", "scout.yml, line 3");
+            Rows(window).Should().Equal("Grit   0", "Armor  10", "Pace   4");
+            File.ReadAllText(In("party/bo.yml")).Should().Be("base: Base\nabout:\n  Name: Bo\nlayers: [Scout 1]");
+
+            // It stays tried on the next character, on her own sheet: Ada is no scout, and her pace is 3.
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            WhatIfs(window).Should().Equal("What Scout 2 would change\nValues\n  Pace  5, was 3\nNo file is changed.");
+
+            // A click on it takes it away, as on an option.
+            Tried(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().BeEmpty();
+            Get<StackPanel>(window, "Tried").Children.Should().BeEmpty();
+        });
+    }
+
+    // A layer and an option are tried together too, and the box is under the last one tried.
+    [Test]
+    public void LayerAndOptionAreTriedTogether()
+    {
+        WriteTools();
+        WriteScout();
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Try(window, "Scout 1");
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().Equal(
+                "What Scout 1 and Boots would change\nValues\n  Pace  5, was 3\nFeatures\n  Sure Foot (Boots)  new\nStill to choose\n  Tools, for Guide  changed\n" +
+                "No file is changed.");
+            var choices = Get<StackPanel>(window, "Choices").Children;
+            choices[choices.IndexOf(Options(window)[0]) + 1].Name.Should().Be("WhatIf");
+
+            // The boots are taken away: the box is under the level, which is still tried.
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().Equal("What Scout 1 would change\nValues\n  Pace  4, was 3\nNo file is changed.");
+            var tried = Get<StackPanel>(window, "Tried").Children;
+            tried[tried.IndexOf(Tried(window)[0]) + 1].Name.Should().Be("WhatIf");
+        });
+    }
+
+    // A layer the character has already is refused as the engine refuses it, and one that changes no line of the sheet says so.
+    [Test]
+    public void LayerThatCannotBeAddedSaysWhyAndOneThatChangesNothingSaysSo()
+    {
+        Write("rules/rope.yml", "name: Rope");
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Try(window, "Helmet");
+
+            WhatIfs(window).Should().Equal("Helmet cannot be tried\n'Helmet' is already on the character, and it does not stack.\nNo file is changed.");
+
+            Tried(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Try(window, "Rope");
+
+            WhatIfs(window).Should().Equal("What Rope would change\nNothing on this sheet.\nNo file is changed.");
+
+            // Found again, a layer that is tried is not tried twice.
+            Try(window, "Rope");
+            Tried(window).Should().ContainSingle();
+        });
+    }
+
+    // What is tried is kept by name: a layer the rules no longer have is not tried, and it is tried again when they have it back.
+    [Test]
+    public void LayerTriedThatASaveTakesFromTheRulesIsNotTriedUntilItIsBack()
+    {
+        WriteScout();
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Try(window, "Scout 1");
+            var scout = File.ReadAllText(In("rules/scout.yml"));
+
+            Write("rules/scout.yml", "name: Ranger");
+            await Until(() => WhatIfs(window).Count == 0);
+            Tried(window).Should().BeEmpty();
+
+            Write("rules/scout.yml", scout);
+            await Until(() => WhatIfs(window).Count == 1);
+            Tried(window).Should().ContainSingle();
         });
     }
 
@@ -1232,11 +1420,13 @@ public class StudioTests
 
             WhatIfs(window).Should().Equal("What Tent would change\nValues\n  Pace  2, was 3\nStill to choose\n  Load, for Mule  gone\nNo file is changed.");
 
+            Options(window)[3].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             WhatIfs(window).Should().Equal("What Rope would change\nStill to choose\n  Load, for Mule  changed\nNo file is changed.");
 
             // The lamp of the second way is the lamp of the first: both say what it would change, and the line clicked keeps the keyboard.
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Options(window)[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             const string lamp = "What Lamp would change\nStill to choose\n  Load, for Mule  gone\nNo file is changed.";
@@ -1303,11 +1493,22 @@ public class StudioTests
     private static List<Button> Folds(StudioWindow window) =>
         Get<StackPanel>(window, "Layers").Children.OfType<Button>().Where(row => row is not HyperlinkButton).ToList();
 
+    // The layers tried on the sheet picked, at its top: each is a button that takes it away.
+    private static List<Button> Tried(StudioWindow window) => Get<StackPanel>(window, "Tried").Children.OfType<Button>().ToList();
+
+    // Finds a layer by its whole name with the box of Ctrl K, and picks its row: the layer is tried on the sheet picked.
+    private static void Try(StudioWindow window, string layer)
+    {
+        Get<TextBox>(window, "Search").Text = layer;
+        var found = Get<ListBox>(window, "Found");
+        found.SelectedItem = found.Items.Single(row => $"{row}" == $"try layer  {layer}");
+    }
+
     // The options of the choices still to make: each is a button, and the place of a choice is a link or a text.
     private static List<Button> Options(StudioWindow window) =>
         Get<StackPanel>(window, "Choices").Children.OfType<Button>().Where(row => row is not HyperlinkButton).ToList();
 
-    // What the box under an option that is tried says, from its title down. One option is tried at a time, or none.
+    // What the box says of the things tried together, from its title down. It is under the last one tried: under each line of that option, when it is an option on offer in two ways.
     private static List<string> WhatIfs(StudioWindow window) =>
         window.GetLogicalDescendants().OfType<Border>().Where(box => box.Name == "WhatIf")
             .Select(box => string.Join("\n", ((StackPanel)box.Child!).Children.OfType<TextBlock>().Select(text => text.Text)))

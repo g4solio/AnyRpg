@@ -44,7 +44,8 @@ With the D&D rules and the characters of the repository, and `AC` clicked on the
 and under it what its `about` says. The first one is picked when the window opens.
 
 **Above them, a box that finds by name.** `Ctrl K` goes to it from anywhere in the window. What you type lists, under the box,
-the characters whose file or `about` has it, then the values of the sheet picked whose name has it. Small and capital letters are one:
+the characters whose file or `about` has it, then the values of the sheet picked whose name has it,
+then the layers of the rulebook whose name has it, each as one [to try](#it-tries-a-layer-the-file-does-not-have). Small and capital letters are one:
 
 ```
 [ bor                ]
@@ -305,7 +306,7 @@ Skills, for Fighter as first class: pick 2 of
 - **One more pick.** The option joins the picks the choice has, as one more name in his file would.
   Borin has none and the choice asks for two, so with one skill it is still to make: it says `changed`, for the pick it would have.
   A choice the option would answer says `gone`.
-- **A click on the option again** takes the box away. A click on another option tries that one: one option is tried at a time.
+- **A click on the option again** takes the box away. A click on another option tries that one [with it](#it-tries-more-than-one-together).
 - **What is tried stays tried**, as the value picked does. After a save the box is worked out again, from the files as they are now:
   give `Athletics Proficiency` one more line in `rules/dnd5e/skills.yml`, save, and the box has it.
   Click another character with the same choice to make, and the box says what the option would change there.
@@ -319,15 +320,92 @@ Skills, for Fighter as first class: pick 2 of
   or one that leads back to the layer that asks.
   So does an option that would leave no sheet to work out: under the title is the mistake the sheet would have.
 - A layer on offer in [two ways](rule-files.md#more-than-one-way-to-answer) of a choice is one option. A click on either line tries it, and the box is under both.
-- What is tried is kept by the names of the choice and of the option, until the next click on an option or until the window closes.
+- What is tried is kept by the names of the choice and of the option, until the next click on it or until the window closes.
   A choice answered in the file is no longer on the sheet, and its box goes with it.
+
+## It tries more than one together
+
+Click a second option, and the two are tried together. One box says what the sheet would say with both, under the last one clicked:
+
+```
+Skills, for Fighter as first class: pick 2 of
+  ...
+  Athletics Proficiency                                 <- clicked first
+  ...
+  Perception Proficiency                                <- clicked second
+  +-----------------------------------------------------+
+  | What Athletics Proficiency and Perception           |
+  | Proficiency would change                            |
+  |   Values                                            |
+  |     AthleticsProficiency   1, was 0                 |
+  |     PerceptionProficiency  1, was 0                 |
+  |     Athletics              6, was 4                 |
+  |     Perception             3, was 1                 |
+  |     PassivePerception      13, was 11               |
+  |   Still to choose                                   |
+  |     Skills, for Fighter as first class  gone        |
+  | No file is changed.                                 |
+  +-----------------------------------------------------+
+```
+
+- With his two skills the choice would be made: it says `gone`.
+- The title names all that is tried, in the order it was tried. Each option tried keeps its tint.
+- A click on one of them takes that one away, and the box says what is left would change.
+- One more option than the choice asks for is tried all the same, as a character file would keep it:
+  the answer does not fit, so the choice is still to make, and it says `changed`.
+- Options of two choices are tried together the same way.
+
+## It tries a layer the file does not have
+
+To see what one more level would do to Borin, press `Ctrl K`, type `fighter 5`, and take the row `try layer  Fighter 5`.
+The level is listed at the top of his sheet, with the box under it, and the sheet is scrolled there:
+
+```
+Tried on this sheet
+  Fighter 5
+  +------------------------------------------------------+
+  | What Fighter 5 would change                          |
+  |   Values                                             |
+  |     Level             5, was 4                       |
+  |     XPForLevel        6500, was 2700                 |
+  |     Proficiency       3, was 2                       |
+  |     HP                54, was 44                     |
+  |     Attacks           2, was 1                       |
+  |     ...                                              |
+  |   Features                                           |
+  |     ...                                              |
+  |     Extra Attack (Extra Attack)                 new  |
+  | No file is changed.                                  |
+  +------------------------------------------------------+
+About
+  Name  Borin Flintbeard
+...
+```
+
+- **Any layer of the rulebook** can be tried: a level, an item, a feat, a race. With a `Shield`, his `AC` would be 19.
+- **Added last.** The layer joins the copy after the layers of his file, as one more line under [`layers`](rule-files.md#character-files) would add it.
+- **A level out of turn** is tried as it is written. With `Fighter 6` and no `Fighter 5`, the box says the check that would fail:
+  `Requires Fighter 5 (Fighter 6)  new`.
+- **A click on the layer**, under `Tried on this sheet`, takes it away.
+- **His layers stay his.** The list of the layers, on the left, is what his file says: the level tried is not in it.
+- **With options too.** Layers and options are tried together: one box, under the last one tried.
+  Try `Fighter 5`, then click `Athletics Proficiency`: with both, `Athletics` would be 7.
+- **It stays tried** on the next character you click, on that sheet, until you take it away.
+
+**Fine print**
+- A layer the character has, and that does not [stack](rule-files.md#having-the-same-layer-more-than-once), says `cannot be tried` in the title of the box, and why under it.
+- A layer that changes no line of the sheet says `Nothing on this sheet.`
+- The choices on the sheet are those of the file. A choice the layer tried would ask is said in the box, as `new`,
+  and its options are not on offer: `Fighter 6` would ask an `Ability Score Improvement`, and the window lists none of it.
+- What is tried is kept by name. A layer a save takes from the rules is no longer tried, and it is tried again when the rules have it back.
 
 ## What it does not do yet
 
 - It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
 - It opens no folder from the window: it shows what it was started with.
-- It tries one option at a time, and only of a choice still to make. For two picks together, write the first in the character file
-  and try the second: with one skill in his file, Borin's box says what the second would add, and that the choice would be made.
+- It tries no option of a choice that a layer tried would ask. For those, write the layer in the character file:
+  with `Fighter 5` and `Fighter 6` under his `layers`, the options of that `Ability Score Improvement` are on Borin's sheet, to click.
+- It takes no layer off. What the sheet would say without the chain mail is for the file to say: take the line away and save.
 - It writes no pick. What an option would change is for you to see, and the character file is yours to change.
 
 ## For whoever changes it
@@ -338,7 +416,7 @@ so the two say them the same way.
 
 [StudioTests](../tests/AnyRpg.Tests/StudioTests.cs) opens the window with no screen and picks through it, as `dotnet test` runs.
 To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark,
-as it opens, with a layer unfolded, with an option tried, after a save and after a save with a mistake, into pictures next to the built tests:
+as it opens, with a layer unfolded, with an option tried, with a level tried, after a save and after a save with a mistake, into pictures next to the built tests:
 
 ```
 dotnet test --filter Name=PicturesOfTheWindow

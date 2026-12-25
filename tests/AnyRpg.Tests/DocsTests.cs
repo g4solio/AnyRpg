@@ -302,6 +302,32 @@ public class DocsTests
 
         foreach (var line in would)
             page.Should().Contain(line);
+
+        // The two skills the page clicks one after the other, tried together: every line of their box.
+        var second = lines.Single(line => line.Option?.Name == "Perception Proficiency").Option!;
+
+        foreach (var line in borin.IfTried([(skills, clicked.Option!), (skills, second)], []).Lines)
+            page.Should().Contain(line);
+
+        // One more level, of which the page has the first lines of the box and the feature it gives. And what its bullets say.
+        var rules = borin.Book!;
+        var level = borin.IfTried([], [rules.Layer("Fighter 5")]).Lines;
+        level.Take(6).Should().Equal(
+            "Values", "  Level             5, was 4", "  XPForLevel        6500, was 2700", "  Proficiency       3, was 2",
+            "  HP                54, was 44", "  Attacks           2, was 1");
+        level.Should().Contain("  Extra Attack (Extra Attack)                 new");
+
+        foreach (var line in level.Take(6).Append(level.Single(line => line.Contains("Extra Attack"))))
+            page.Should().Contain(line);
+
+        borin.IfTried([], [rules.Layer("Shield")]).Lines.Should().Contain(line => line.StartsWith("  AC ") && line.EndsWith(" 19, was 17"));
+        page.Should().Contain("With a `Shield`, his `AC` would be 19.");
+        borin.IfTried([], [rules.Layer("Fighter 6")]).Lines.Should().Contain("  Requires Fighter 5 (Fighter 6)  new")
+            .And.Contain("  Ability Score Improvement, for Fighter 6  new");
+        page.Should().Contain("`Requires Fighter 5 (Fighter 6)  new`");
+        borin.IfTried([(skills, clicked.Option!)], [rules.Layer("Fighter 5")]).Lines
+            .Should().Contain(line => line.StartsWith("  Athletics ") && line.EndsWith(" 7, was 4"));
+        page.Should().Contain("with both, `Athletics` would be 7.");
     }
 
     [TestCaseSource(nameof(Printouts))]

@@ -194,22 +194,36 @@ internal record Member(
         };
 
     /// <summary>
-    /// What the sheet would say differently with one more pick for a choice still to make, as <c>anyrpg diff</c> prints it.
-    /// The pick goes to a copy of the character, read from the text this one was read from: neither this character nor its file
-    /// is touched. It joins the picks the choice has, as a character file would keep it, so a choice that asks for more
-    /// is still to make. A pick the copy refuses says why and has no lines, and so does one that leaves no sheet to work out.
-    /// ponytail: one pick at a time. Keep the picks tried and add to them, when two are to be tried together.
+    /// What the sheet would say differently with one more pick for a choice still to make: see <see cref="IfTried"/>.
     /// </summary>
-    public (IReadOnlyList<string> Lines, string? Refused) IfPicked(Choice choice, Layer option)
+    public (IReadOnlyList<string> Lines, string? Refused) IfPicked(Choice choice, Layer option) => IfTried([(choice, option)], []);
+
+    /// <summary>
+    /// What the sheet would say differently with all of these together, as <c>anyrpg diff</c> prints it:
+    /// one more pick each for choices still to make, and layers added, like one more level or an item.
+    /// They go to one copy of the character, read from the text this one was read from: neither this character nor its file
+    /// is touched. A layer is added after those of the file, as one more line of its <c>layers</c> would add it.
+    /// A pick joins the picks its choice has, as a character file would keep it, so a choice that asks for more
+    /// is still to make. One the copy refuses says why and there are no lines, and so does one that leaves no sheet to work out.
+    /// ponytail: the choices are those of this character. An option of a choice that a layer tried would ask is not tried with it.
+    /// </summary>
+    public (IReadOnlyList<string> Lines, string? Refused) IfTried(IReadOnlyList<(Choice Choice, Layer Option)> picks, IReadOnlyList<Layer> layers)
     {
         try
         {
             var copy = Rules.CharacterFile.Read(Text, Book!);
-            copy.Restore(choice, [.. copy.Picks(choice), option]);
+
+            foreach (var layer in layers)
+                copy.Add(layer);
+
+            // The picks of one choice are one answer, and an answer is put back whole.
+            foreach (var answer in picks.GroupBy(pick => pick.Choice, pick => pick.Option))
+                copy.Restore(answer.Key, [.. copy.Picks(answer.Key), .. answer]);
 
             return (Change.Between(this, this with { Said = Program.Said(copy, Book!, file: true) })?.Lines ?? [], null);
         }
-        // A layer picked twice, or a pick that leads back to the layer that asks, and a mistake the sheet would have.
+        // A layer the character has, a layer picked twice, or a pick that leads back to the layer that asks,
+        // and a mistake the sheet would have.
         catch (Exception refused) when (refused is ArgumentException or MistakeException)
         {
             return ([], refused.Message);

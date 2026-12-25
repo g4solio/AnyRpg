@@ -35,7 +35,7 @@ internal class StudioWindow : Window
 
     // An option that is tried, and what it would change: a tint of their own, so they are taken
     // neither for what the last save changed nor for what the files say.
-    private static readonly IBrush Tried = new SolidColorBrush(Color.Parse("#558E4EC6"));
+    private static readonly IBrush TriedTint = new SolidColorBrush(Color.Parse("#558E4EC6"));
 
     // A grey that shows on a light window and on a dark one.
     private static readonly IBrush Edge = new SolidColorBrush(Color.Parse("#30808080"));
@@ -71,7 +71,7 @@ internal class StudioWindow : Window
     };
 
     // Finds by name, from anywhere in the window with Ctrl K: under it, the characters and the values that have what is typed.
-    private readonly TextBox _search = new() { Name = "Search", PlaceholderText = "Find a character or a value (Ctrl K)", Margin = new Thickness(8, 8, 8, 4) };
+    private readonly TextBox _search = new() { Name = "Search", PlaceholderText = "Find, or try a layer (Ctrl K)", Margin = new Thickness(8, 8, 8, 4) };
     private readonly ListBox _found = new() { Name = "Found", FontFamily = Console, Background = Brushes.Transparent, MaxHeight = 240, IsVisible = false };
 
     private readonly ListBox _party = new() { Name = "Party" };
@@ -80,6 +80,9 @@ internal class StudioWindow : Window
     private readonly TextBox _find = new() { Name = "Find", PlaceholderText = "Find a value", Margin = new Thickness(0, 0, 0, 4) };
     private readonly ListBox _values = new() { Name = "Values", FontFamily = Console, Background = Brushes.Transparent };
     private readonly StackPanel _choices = new() { Name = "Choices" };
+
+    // The layers tried on the sheet picked, at its top.
+    private readonly StackPanel _added = new() { Name = "Tried" };
     private readonly StackPanel _why = new() { Name = "Why", Margin = new Thickness(16, 4, 16, 16) };
 
     private IReadOnlyList<Member> _members = [];
@@ -95,7 +98,13 @@ internal class StudioWindow : Window
 
     // The option that is tried, if one is: its choice, as a character file tells it from the others, and its layer.
     // Kept by name too, so it stays tried when the files are read again and on the next character who has it to choose.
-    private (string Source, string Name, int Copy, string Option)? _tried;
+    private readonly List<Tried> _tried = [];
+
+    // Of what is tried, what the character picked can take, in that order: an option its sheet still offers, and a layer its rules have.
+    // And what its sheet would say with all of it together: the title of the box and its lines.
+    // Worked out when the character or what is tried changes, and shown under the last of them.
+    private List<Tried> _taken = [];
+    private (string Title, string Lines) _would;
     private bool _filling;
 
     public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
@@ -107,7 +116,7 @@ internal class StudioWindow : Window
         Width = 1280;
         Height = 800;
 
-        AutomationProperties.SetName(_search, "Find a character or a value");
+        AutomationProperties.SetName(_search, "Find a character or a value, or a layer to try");
         AutomationProperties.SetName(_found, "Found");
         AutomationProperties.SetName(_party, "Characters");
         AutomationProperties.SetName(_find, "Find a value");
@@ -277,7 +286,9 @@ internal class StudioWindow : Window
     private void ShowSheet()
     {
         _sheet.Children.Clear();
+        WorkOutWhatIsTried();
         ShowLayers();
+        ShowTried();
         ShowChoices();
 
         // The values to find are those of the character picked.
@@ -301,6 +312,8 @@ internal class StudioWindow : Window
             _sheet.Children.Add(Heading("Changed by the last save"));
             _sheet.Children.Add(new Border { Background = Marked, CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 8), Child = lines });
         }
+
+        _sheet.Children.Add(_added);
 
         foreach (var (title, lines) in member.Sheet.Where(part => part.Lines.Count > 0))
         {
@@ -349,7 +362,89 @@ internal class StudioWindow : Window
             if (layer.At != null)
                 _layers.Children.Add(Written(layer.At, layer.Depth + 1));
         }
+
     }
+
+    // The layers tried on the sheet picked, at the top of it: no file lists them. A click takes one away, as on an option that is tried.
+    // They are on the side of the sheet and not with its layers, which is narrow: the box under them has the lines of a diff.
+    private void ShowTried()
+    {
+        _added.Children.Clear();
+        var layers = _taken.Where(thing => thing.Of == null).ToList();
+
+        if (layers.Count > 0)
+            _added.Children.Add(Heading("Tried on this sheet"));
+
+        foreach (var thing in layers)
+        {
+            var row = Line($"  {thing.Name}", $"{thing.Name}, tried", "Take away what it would change", false, () => Try(thing));
+            row.Background = TriedTint;
+            _added.Children.Add(row);
+
+            if (thing == _taken[^1])
+                _added.Children.Add(WhatIf());
+        }
+    }
+
+    // Tries a thing, or takes it away when it is tried: the layers tried and the choices are shown again, as the box is under the last thing tried.
+    // The option clicked is given the keyboard back. A layer is tried from the box of Ctrl K, wherever the sheet is scrolled to: it is brought in view.
+    private void Try(Tried thing, int? option = null)
+    {
+        if (!_tried.Remove(thing))
+            _tried.Add(thing);
+
+        WorkOutWhatIsTried();
+        ShowTried();
+        ShowChoices(option);
+
+        if (thing.Of == null && _taken.Contains(thing))
+            Dispatcher.UIThread.Post(_added.BringIntoView, DispatcherPriority.Loaded);
+    }
+
+    // What the sheet of the character picked would say with all that is tried and that it can take, in the words of the diff of the console,
+    // or why they cannot be tried. A character whose file has a mistake has no sheet to try anything on.
+    // ponytail: worked out on the thread of the window, each time the character or what is tried changes.
+    // A sheet of a big rulebook takes a few hundredths of a second. Work it out as the files are read, off that thread, if one takes longer.
+    private void WorkOutWhatIsTried()
+    {
+        _taken = [];
+
+        if (_party.SelectedItem is not Member { Character: not null, Book: { } rules } member)
+            return;
+
+        var options = member.ToChoose
+            .SelectMany(asked => asked.Lines.Where(line => line.Option != null).Select(line => (asked.Choice, Option: line.Option!)))
+            .DistinctBy(offered => KeyOf(offered.Choice, offered.Option))
+            .ToDictionary(offered => KeyOf(offered.Choice, offered.Option));
+        var picks = new List<(AnyRpg.Core.Choice, AnyRpg.Core.Layer)>();
+        var layers = new List<AnyRpg.Core.Layer>();
+
+        foreach (var thing in _tried)
+        {
+            if (thing.Of != null && options.TryGetValue(thing, out var offered))
+                picks.Add(offered);
+            else if (thing.Of == null && rules.Layers.FirstOrDefault(layer => layer.Name == thing.Name) is { } layer)
+                layers.Add(layer);
+            else
+                continue;
+
+            _taken.Add(thing);
+        }
+
+        if (_taken.Count == 0)
+            return;
+
+        var names = _taken.Select(thing => thing.Name).ToList();
+        var all = names.Count == 1 ? names[0] : $"{string.Join(", ", names.SkipLast(1))} and {names[^1]}";
+        var (lines, refused) = member.IfTried(picks, layers);
+
+        // The title says that it would be, or that it cannot: the box is not to be taken for the sheet,
+        // and what cannot be tried is not said by a colour, as on the tint red reads badly.
+        _would = refused != null ? ($"{all} cannot be {(layers.Count == 0 ? "picked" : "tried")}", refused)
+            : ($"What {all} would change", lines.Count == 0 ? "Nothing on this sheet." : string.Join("\n", lines));
+    }
+
+    private static Tried KeyOf(AnyRpg.Core.Choice choice, AnyRpg.Core.Layer option) => new(option.Name, (choice.Source, choice.Name, choice.Copy));
 
     // A layer that something came with: a click unfolds what came with it, and the next folds it again.
     // The layer clicked is the one of that row, as a copy of the layer goes by the same name.
@@ -386,11 +481,9 @@ internal class StudioWindow : Window
     }
 
     // The choices still to make, as the console prints them, each with its place under its lines.
-    // An option is a line to click: it is tried, and under it is what the sheet would say with it picked.
-    // The next click on it takes that away, and a click on another option tries that one: one is tried at a time.
+    // An option is a line to click: it is tried, and the next click on it takes that away.
+    // A click on another option tries that one with it: what the sheet would say with all that is tried is under the last one tried.
     // A layer on offer in two ways of a choice is one option, tried on both its lines: the line clicked is the one of that row.
-    // ponytail: what an option would change is worked out each time the list is made, on the thread of the window.
-    // A sheet of a big rulebook takes a few hundredths of a second. Work it out as the files are read, off that thread, if one takes longer.
     private void ShowChoices(int? clicked = null)
     {
         _choices.Children.Clear();
@@ -418,21 +511,19 @@ internal class StudioWindow : Window
                 }
 
                 var mine = row++;
-                var key = (choice.Source, choice.Name, choice.Copy, option.Name);
-                var tried = _tried == key;
+                var key = KeyOf(choice, option);
+                var tried = _taken.Contains(key);
                 var button = Line(line, $"{option.Name}, for {choice.Name} of {choice.AskedBy}, {(tried ? "tried" : "not tried")}",
-                    tried ? "Take away what it would change" : "Show what it would change", mine == clicked, () =>
-                    {
-                        _tried = tried ? null : key;
-                        ShowChoices(mine);
-                    });
+                    tried ? "Take away what it would change" : "Show what it would change", mine == clicked, () => Try(key, mine));
                 _choices.Children.Add(button);
 
                 if (!tried)
                     continue;
 
-                button.Background = Tried;
-                _choices.Children.Add(WhatIf(member, choice, option));
+                button.Background = TriedTint;
+
+                if (key == _taken[^1])
+                    _choices.Children.Add(WhatIf());
             }
 
             if (choice.At != null)
@@ -440,17 +531,13 @@ internal class StudioWindow : Window
         }
     }
 
-    // What the sheet would say with the option picked, in the words of the diff of the console, or why it cannot be picked.
-    // The title says that it would be, and the last line that no file has it: the box is not to be taken for the sheet.
-    // An option that cannot be picked says so in the title and not by a colour: on the tint, red reads badly.
-    private static Border WhatIf(Member member, AnyRpg.Core.Choice choice, AnyRpg.Core.Layer option)
+    // The box of what is tried, as it was worked out: its title, its lines, and a last line that says no file has it.
+    private Border WhatIf()
     {
-        var (lines, refused) = member.IfPicked(choice, option);
-
         return new Border
         {
             Name = "WhatIf",
-            Background = Tried,
+            Background = TriedTint,
             CornerRadius = new CornerRadius(4),
             Padding = new Thickness(10, 8),
             Margin = new Thickness(16, 2, 0, 6),
@@ -460,12 +547,12 @@ internal class StudioWindow : Window
                 {
                     new TextBlock
                     {
-                        Text = refused == null ? $"What {option.Name} would change" : $"{option.Name} cannot be picked",
+                        Text = _would.Title,
                         FontWeight = FontWeight.SemiBold,
                         Margin = new Thickness(0, 0, 0, 4),
                         TextWrapping = TextWrapping.Wrap,
                     },
-                    Text(refused ?? string.Join("\n", lines)),
+                    Text(_would.Lines),
                     new TextBlock { Text = "No file is changed.", Opacity = 0.7, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) },
                 },
             },
@@ -486,6 +573,13 @@ internal class StudioWindow : Window
                 .Where(member => Has(member.Name) || (member.Character?.About.Values.Any(Has) ?? false))
                 .Select(member => new Hit("character", member.Name, () => _party.SelectedItem = member)),
             .. ((_party.SelectedItem as Member)?.Character?.Sheet.Values ?? []).Where(Has).Select(value => new Hit("value", value, () => Pick(value))),
+            // A layer found is one to try on that sheet. One that is tried already stays tried.
+            .. (_party.SelectedItem is Member { Character: not null, Book: { } rules } ? rules.Layers : []).Select(layer => layer.Name).Where(Has)
+                .Select(layer => new Hit("try layer", layer, () =>
+                {
+                    if (!_tried.Contains(new Tried(layer)))
+                        Try(new Tried(layer));
+                })),
         ];
 
         _found.ItemsSource = hits;
@@ -772,6 +866,12 @@ internal class StudioWindow : Window
 
         return block;
     }
+
+    /// <summary>
+    /// A thing tried on the sheet picked: a layer of the rulebook, by its name, or an option of a choice still to make,
+    /// by its name and by the choice it is of. Kept by name, as the value picked is: the files are read again, and it is tried again.
+    /// </summary>
+    private record Tried(string Name, (string Source, string Choice, int Copy)? Of = null);
 
     /// <summary>A row the box of Ctrl K found: what kind of thing it is, its name, and what picking the row does.</summary>
     private record Hit(string Kind, string Name, Action Go)

@@ -11,7 +11,7 @@ namespace AnyRpg.Tests;
 
 /// <summary>
 /// Draws the window of the studio with no screen, on the rules and the characters of the repository,
-/// as it opens, with a layer unfolded, with an option tried and after a save, and says where the pictures are. Run it by name:
+/// as it opens, with a layer unfolded, with an option tried, with a level tried and after a save, and says where the pictures are. Run it by name:
 /// <code>
 /// dotnet test --filter Name=PicturesOfTheWindow
 /// </code>
@@ -48,7 +48,7 @@ public class StudioPicture
             Draw(window, ThemeVariant.Dark, "studio-dark.png");
 
             // Few values left on the list, so the features under them are in view, each with its place.
-            window.GetLogicalDescendants().OfType<TextBox>().First().Text = "Armor";
+            window.GetLogicalDescendants().OfType<TextBox>().First(box => box.Name == "Find").Text = "Armor";
 
             Draw(window, ThemeVariant.Light, "studio-features-light.png");
             Draw(window, ThemeVariant.Dark, "studio-features-dark.png");
@@ -69,6 +69,20 @@ public class StudioPicture
 
             Draw(window, ThemeVariant.Light, "studio-whatif-light.png");
             Draw(window, ThemeVariant.Dark, "studio-whatif-dark.png");
+
+            // One more level, found with the box of Ctrl K and tried with the skill: it is listed under his layers.
+            window.GetLogicalDescendants().OfType<TextBox>().First(box => box.Name == "Search").Text = "fighter 5";
+
+            Draw(window, ThemeVariant.Light, "studio-found-light.png");
+
+            var found = window.GetLogicalDescendants().OfType<ListBox>().First(list => list.Name == "Found");
+            found.SelectedItem = found.Items.First(row => $"{row}".EndsWith("  Fighter 5"));
+            // The window brings what is tried in view by itself, once it is laid out.
+            window.UpdateLayout();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Draw(window, ThemeVariant.Light, "studio-tried-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-tried-dark.png");
 
             window.Close();
 
