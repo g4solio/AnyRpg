@@ -896,6 +896,94 @@ public class LanguageServerTests
         Shown("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", Typo)]).Should().BeNull();
     }
 
+    // A number in a formula is a number, also when a value is named as one, and a word before a bracket is a function,
+    // also when a value has its name: neither is a use of the value, and a rename of the value leaves both as they are.
+    [Test]
+    public void NumberAndFunctionOfAFormulaAreNoUseOfAValueNamedAsTheyAre()
+    {
+        Write("rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  1: 5\n  max: 2\n  Armor: 10 + 1 + max(Grit, 2) + max\n  Pace: 3");
+
+        Uses("rules/base.yml", "1: 5").Should().Equal("rules/base.yml, line 4");
+        Uses("rules/base.yml", "max: 2").Should().Equal("rules/base.yml, line 5", "rules/base.yml, line 6");
+
+        Rename("rules/base.yml", "max: 2", "Most").Should().Equal("rules/base.yml, line 5", "rules/base.yml, line 6");
+        Text("rules/base.yml").Should().Contain("  Most: 2\n  Armor: 10 + 1 + max(Grit, 2) + Most\n");
+    }
+
+    // The armor reads the grit of who wears it. Called 1, the grit would be written in the formula as a number, and no file
+    // would have a mistake: the armor would be 11 for everybody.
+    [Test]
+    public void NameAFormulaWouldNotReadAsANameIsRefused()
+    {
+        Refused("rules/base.yml", "Grit", "1").Should().Be("'1' would not be read as a name where it is written.");
+        Text("rules/base.yml").Should().Contain("Armor: 10 + Grit");
+    }
+
+    // The guide picks a tool, and the tools are a group. A helmet called Tools would be one more thing the choice offers,
+    // by its name, with no line of the choice changed and no mistake in any file.
+    [Test]
+    public void NameTheFilesWriteAlreadyForSomethingElseIsRefused()
+    {
+        Write("rules/guide.yml", "name: Guide\nchoose:\n  Tool: { pick: 1, from: [Tools] }\n---\nname: Rope\ngroups: Tools");
+
+        Refused("party/ada.yml", "Helmet", "Tools").Should().Be("'Tools' is a name these files write already.");
+        Refused("party/ada.yml", "Helmet", "Tool").Should().Be("'Tool' is a name these files write already.");
+        Text("rules/helmet.yml").Should().Be(Helmet);
+    }
+
+    // A layer can be called 2, and a class writes its second level at a 2 of its own. The number of the level is no use of that layer:
+    // asked about, it is the level, and a rename of the layer leaves it where it is.
+    [Test]
+    public void NumberOfALevelIsNoUseOfALayerCalledAsTheNumber()
+    {
+        Write("rules/rider.yml", "name: Rider\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n  2:\n    sheet:\n      Pace: { add: 1 }\n---\nname: 2\nsheet:\n  Pace: { add: 5 }");
+        Write("party/bo.yml", "base: Base\nlayers: [Rider 1, Rider 2, 2]");
+
+        Definition("rules/rider.yml", "2:").Should().Be("rules/rider.yml, line 6");
+        Uses("rules/rider.yml", "2:").Should().Equal("rules/rider.yml, line 6", "party/bo.yml, line 2");
+        Uses("rules/rider.yml", "name: 2", 7).Should().Equal("rules/rider.yml, line 10", "party/bo.yml, line 2");
+
+        Rename("rules/rider.yml", "name: 2", "Spurs", 7).Should().Equal("rules/rider.yml, line 10", "party/bo.yml, line 2");
+        Text("rules/rider.yml").Should().Contain("\n  2:\n    sheet:").And.EndWith("name: Spurs\nsheet:\n  Pace: { add: 5 }");
+        Text("party/bo.yml").Should().Be("base: Base\nlayers: [Rider 1, Rider 2, Spurs]");
+    }
+
+    // A name between quotes can go on to the next line: the cursor is on the name from either line.
+    [Test]
+    public void NameWrittenOverTwoLinesIsRenamedFromEitherLine()
+    {
+        Write("rules/helmet.yml", "name: \"Great\n  Helm\"\nsheet:\n  Armor: { add: 1 }");
+        Write("party/ada.yml", "base: Base\nlayers: [Great Helm]");
+        const string letters = """{"start":{"line":0,"character":7},"end":{"line":1,"character":6}}""";
+
+        Renamed("rules/helmet.yml", "Great").Should().Be(letters);
+        Renamed("rules/helmet.yml", "Helm\"").Should().Be(letters);
+        Refused("rules/helmet.yml", "Helm\"", "Great Helmet").Should().BeNull();
+    }
+
+    // Ada's note reads a warmth she does not have, and Bo wears the cloak that gives it. In her file the sheet asked about is hers:
+    // the answer says she has no such value, and does not show Bo's.
+    [Test]
+    public void ValueOfACharacterFileThatItsSheetLacksIsNotShownOnAnotherSheet()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Warmth: 1");
+        Write("party/bo.yml", "base: Base\nlayers: [Cloak]");
+        Write("party/ada.yml", "base: Base\nabout:\n  Note: \"Warm by {Warmth}\"\nlayers: [Helmet]");
+
+        Shown("party/ada.yml", "Warmth").Should().Be("`party/ada.yml` has no Warmth on its sheet.");
+        Shown("rules/cloak.yml", "Warmth").Should().StartWith("Warmth 1, on the sheet of `party/bo.yml`");
+    }
+
+    // A file may write a whole layer away from the margin. It is shown whole all the same, moved to the margin.
+    [Test]
+    public void LayerWrittenAwayFromTheMarginIsShownWhole()
+    {
+        Write("rules/helmet.yml", "# Keeps the rain off.\n  name: Helmet\n  sheet:\n    Armor: { add: 1 }");
+
+        Shown("party/ada.yml", "Helmet").Should().Be(
+            "`rules/helmet.yml`, line 2\n\n```yaml\n# Keeps the rain off.\nname: Helmet\nsheet:\n  Armor: { add: 1 }\n```");
+    }
+
     // An editor asks what to show at the mouse only of a server that says it answers.
     [Test]
     public void EditorIsToldTheServerSaysWhatANameIs() =>

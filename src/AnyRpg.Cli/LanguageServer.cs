@@ -59,9 +59,9 @@ internal sealed class LanguageServer
     // The mistakes the last check found, the first of each file: nothing is renamed while there is one.
     private List<(string File, long Line, string Problem, string? Of)> _found = [];
 
-    // What a file writes at a word: the name of a layer, the name of a value, a formula,
+    // What a file writes at a word: the name of a layer, the number of a level, the name of a value, a formula,
     // a text with its formulas in braces, or none of them.
-    private enum Writes { Layer, Value, Formula, Text, Nothing }
+    private enum Writes { Layer, Level, Value, Formula, Text, Nothing }
 
     private Task _last = Task.CompletedTask;
     private int _asked;
@@ -370,42 +370,7 @@ internal sealed class LanguageServer
             // Each file is read once, so every place of the list is of one text of the file.
             var texts = files.Select(TextOf).ToList();
 
-            var uses = new List<Use>();
-
-            // A file is said by its number among the files.
-            foreach (var (file, text) in texts.Index())
-            {
-                var lines = text.Split('\n');
-
-                foreach (var word in WordsIn(text))
-                {
-                    var writes = WrittenAt(word.Under, word.Key);
-
-                    // The name, where a file writes the name of a layer or of a value and nothing else.
-                    if (writes == (layer ? Writes.Layer : Writes.Value) && word.Text == name)
-                        uses.Add(new(file, word.From.Line - 1, word.From.Column - 1 + word.Quote, word.To.Line - 1, word.To.Column - 1 - word.Quote, word.Style));
-
-                    if (layer || writes is not (Writes.Formula or Writes.Text))
-                        continue;
-
-                    // A formula, or a text with its formulas in braces: the names it reads, on each of its lines.
-                    for (var at = (int)word.From.Line; at <= word.To.Line; at++)
-                    {
-                        var read = lines.ElementAtOrDefault(at - 1) ?? "";
-                        var first = at == word.From.Line ? (int)Math.Min(word.From.Column - 1 + word.Quote, read.Length) : 0;
-                        var last = at == word.To.Line ? Math.Min(word.To.Column - 1, read.Length) : read.Length;
-
-                        for (var found = read.IndexOf(name, first, StringComparison.Ordinal);
-                             found >= 0 && found + name.Length <= last;
-                             found = read.IndexOf(name, found + 1, StringComparison.Ordinal))
-                        {
-                            // A name a formula reads has no quote in it, whatever quotes the formula is between.
-                            if (NameAt(read, found, first, writes == Writes.Text, word.Twice) == name)
-                                uses.Add(new(file, at - 1, found, at - 1, found + name.Length, ScalarStyle.Plain));
-                        }
-                    }
-                }
-            }
+            var uses = UsesIn(layer, name, texts);
 
             var of = written == null ? -1 : files.IndexOf(Path.GetFullPath(Path.Combine(Whole(_paths[0]), written.File)));
             var named = !layer || (of >= 0 && uses.Any(use => use.File == of && use.Line == written!.Line - 1));
@@ -420,8 +385,10 @@ internal sealed class LanguageServer
 
             var mine = files.FindIndex(file => Paths.Equals(file, asked));
 
+            // A name between quotes can go on to the next line: the cursor is on it from its first letter to its last.
             return new(layer, name, named, files, texts, [.. uses.OrderBy(use => (use.File, use.Line, use.Letter))],
-                uses.Where(use => use.File == mine && use.Line == line && use.Letter <= letter && letter <= use.End).Select(use => (Use?)use).FirstOrDefault());
+                uses.Where(use => use.File == mine && (use.Line, use.Letter).CompareTo((line, letter)) <= 0 && (line, letter).CompareTo((use.LastLine, use.End)) <= 0)
+                    .Select(use => (Use?)use).FirstOrDefault());
         }
         // The word is no name of a layer, or a file cannot be opened: a list without that file would say less than it seems to.
         catch (Exception problem) when (problem is KeyNotFoundException or IOException or UnauthorizedAccessException)
@@ -495,6 +462,11 @@ internal sealed class LanguageServer
             }
         }
 
+        // In a character file the sheet asked about is that character's, and no other.
+        if (_party.Where(member => Paths.Equals(member.File, asked)).Select(member => member.Character).FirstOrDefault() is { } mine
+            && SheetOf(mine)?.Defines(value) != true)
+            return $"`{FromRoot(asked)}` has no {value} on its sheet.";
+
         var here = FromRules(asked);
 
         var (file, sheet) = _party
@@ -519,51 +491,101 @@ internal sealed class LanguageServer
     }
 
     // What a text writes of a layer, from the line the layer is written at, for the editor to show as YAML.
-    // A layer written at the margin has the lines between the --- around it, from its first line that is no comment,
+    // A layer written with the keys of its document has the lines between the --- around it, from its first line that is no comment,
     // with the comment right above that. Another, like a level under its number, has its line and the lines under it
-    // that are further from the margin, all moved to the margin. No more than the first lines are shown, with how many more there are.
+    // that are further from the margin. All are moved to the margin. No more than the first lines are shown, with how many more there are.
     // ponytail: the lines are told by their distance from the margin and not read as YAML, so a comment nearer the margin
     // ends a level there. Ask the YAML reader where the level ends if that is met.
     private static string Written(string text, long line)
     {
+        static int Margin(string written) => written.Length - written.TrimStart().Length;
+        static bool Says(string written) => written.TrimStart() is not ("" or ['#', ..]);
+
         var lines = text.Split('\n').Select(written => written.TrimEnd()).ToArray();
         var first = (int)Math.Clamp(line - 1, 0, lines.Length - 1);
         var last = first;
-        var margin = lines[first].Length - lines[first].TrimStart().Length;
+        var margin = Margin(lines[first]);
 
-        bool Under(int at) => lines[at].Length == 0 || lines[at].Length - lines[at].TrimStart().Length > margin;
+        // The document the line is in, between the --- around it. Its keys are as far from the margin as its first line that says something:
+        // most files write them at the margin, and a file may write them further in.
+        var (top, bottom) = (first, first);
 
-        if (margin > 0)
+        while (top > 0 && !lines[top - 1].StartsWith("---", StringComparison.Ordinal))
+            top--;
+
+        while (bottom + 1 < lines.Length && !lines[bottom + 1].StartsWith("---", StringComparison.Ordinal))
+            bottom++;
+
+        if (margin > lines[top..(bottom + 1)].Where(Says).Select(Margin).DefaultIfEmpty(margin).First())
         {
-            while (last + 1 < lines.Length && Under(last + 1))
+            while (last + 1 < lines.Length && (lines[last + 1].Length == 0 || Margin(lines[last + 1]) > margin))
                 last++;
         }
         else
         {
-            while (first > 0 && !lines[first - 1].StartsWith("---", StringComparison.Ordinal))
-                first--;
-
-            while (last + 1 < lines.Length && !lines[last + 1].StartsWith("---", StringComparison.Ordinal))
-                last++;
+            (first, last) = (top, bottom);
 
             // The first line that says something, and the comment right above it.
-            while (first < last && (lines[first].Length == 0 || lines[first][0] == '#'))
+            while (first < last && !Says(lines[first]))
                 first++;
 
-            while (first > 0 && lines[first - 1] is ['#', ..])
+            while (first > top && lines[first - 1].TrimStart() is ['#', ..])
                 first--;
         }
 
         while (last > first && lines[last].Length == 0)
             last--;
 
-        var shown = lines[first..Math.Min(last + 1, first + Shown)].Select(written => written.Length > margin ? written[margin..] : written);
+        var shown = lines[first..Math.Min(last + 1, first + Shown)].Select(written => written[Math.Min(margin, Margin(written))..]);
         var more = last + 1 - first - Shown;
 
         return $"```yaml\n{string.Join('\n', shown)}\n```" + (more > 0 ? $"\n\nand {more} more lines" : "");
     }
 
     // The letters a new name would go over: those of the name under the cursor, where the editor then asks for the new one.
+    // Where texts write the name of a layer or of a value, each text said by its number among them.
+    // A use is told by where it is written, so a group or a choice called as a layer is among its uses.
+    private static List<Use> UsesIn(bool layer, string name, IReadOnlyList<string> texts)
+    {
+        var uses = new List<Use>();
+
+        foreach (var (file, text) in texts.Index())
+        {
+            var lines = text.Split('\n');
+
+            foreach (var word in WordsIn(text))
+            {
+                var writes = WrittenAt(word.Under, word.Key);
+
+                // The name, where a file writes the name of a layer or of a value and nothing else.
+                if (writes == (layer ? Writes.Layer : Writes.Value) && word.Text == name)
+                    uses.Add(new(file, word.From.Line - 1, word.From.Column - 1 + word.Quote, word.To.Line - 1, word.To.Column - 1 - word.Quote, word.Style));
+
+                if (layer || writes is not (Writes.Formula or Writes.Text))
+                    continue;
+
+                // A formula, or a text with its formulas in braces: the names it reads, on each of its lines.
+                for (var at = (int)word.From.Line; at <= word.To.Line; at++)
+                {
+                    var read = lines.ElementAtOrDefault(at - 1) ?? "";
+                    var first = at == word.From.Line ? (int)Math.Min(word.From.Column - 1 + word.Quote, read.Length) : 0;
+                    var last = at == word.To.Line ? Math.Min(word.To.Column - 1, read.Length) : read.Length;
+
+                    for (var found = read.IndexOf(name, first, StringComparison.Ordinal);
+                         found >= 0 && found + name.Length <= last;
+                         found = read.IndexOf(name, found + 1, StringComparison.Ordinal))
+                    {
+                        // A name a formula reads has no quote in it, whatever quotes the formula is between.
+                        if (NameAt(read, found, first, writes == Writes.Text, word.Twice) == name)
+                            uses.Add(new(file, at - 1, found, at - 1, found + name.Length, ScalarStyle.Plain));
+                    }
+                }
+            }
+        }
+
+        return uses;
+    }
+
     // Nothing where no name is to change: the word names nothing, or it is a name no line writes, as that of a level is,
     // or the file of the cursor is none the server checks, so its own line would be left as it is.
     private JsonNode? Renamed(JsonNode? said) =>
@@ -588,6 +610,10 @@ internal sealed class LanguageServer
             refused = $"Nothing is renamed while a file has a mistake: {Said(_found[0])}";
         else if (to != found.Name && IsNamed(rules, found.Layer, to))
             refused = $"'{to}' is a {(found.Layer ? "layer" : "value")} already.";
+        // A name the files write for something else where a layer is named, as for a group or a choice.
+        // The two would be told apart by no line: a choice that offers the group would offer the layer too.
+        else if (to != found.Name && UsesIn(found.Layer, to, found.Texts).Count > 0)
+            refused = $"'{to}' is a name these files write already.";
 
         if (refused != null)
             return null;
@@ -614,10 +640,14 @@ internal sealed class LanguageServer
         {
             var mistakes = Found(file => changed.GetValueOrDefault(Path.GetFullPath(file)) ?? TextOf(file), [], out var after);
 
+            // The texts as they would be: the new name has to be used wherever the old one was. A value called 1 would not be:
+            // a formula would read the number, and work out something else with no mistake to show for it.
+            var would = found.Files.Select((file, at) => changed.GetValueOrDefault(Path.GetFullPath(file)) ?? found.Texts[at]).ToList();
+
             if (mistakes.Count > 0)
                 refused = $"With the new name: {Said(mistakes[0])}";
             // The files have no mistake, and still do not say what was asked for.
-            else if (after == null || !IsNamed(after, found.Layer, to))
+            else if (after == null || !IsNamed(after, found.Layer, to) || UsesIn(found.Layer, to, would).Count != found.Uses.Count)
                 refused = $"'{to}' would not be read as a name where it is written.";
             else if (to != found.Name && IsNamed(after, found.Layer, found.Name))
                 refused = $"'{found.Name}' is written where a rename does not see it.";
@@ -674,22 +704,22 @@ internal sealed class LanguageServer
         Path.GetRelativePath(_root ?? Environment.CurrentDirectory, file).Replace(Path.DirectorySeparatorChar, '/');
 
     // What the word under the cursor of a file names, as the text says it, and with the rules asked for one thing more:
-    // a word in the place of the name of a layer that is the name of none names the layer written on its line, if one is.
-    // That is the number of a level, which is written there under a name its line does not say.
+    // the number of a level names the layer written on its line, which is there under a name its line does not say.
+    // It is the name of no other layer, also when a layer is called as the number is.
     // ponytail: the first layer written on the line is taken. Levels written side by side between braces on one line
     // all answer as the first: tell them by the letter too if a file writes them so.
     private (bool Layer, string Name)? Named(Rulebook rules, string asked, long line, long letter)
     {
-        var named = NamedAt(TextOf(asked), line, letter);
+        var text = TextOf(asked);
 
-        if (named is not (true, var name) || IsNamed(rules, layer: true, name))
-            return named;
+        if (WordAt(text, line, letter) is not { } word || WrittenAt(word.Under, word.Key) != Writes.Level)
+            return NamedAt(text, line, letter);
 
         var here = FromRules(asked);
 
         return rules.Layers.FirstOrDefault(layer => layer.At is { } at && Paths.Equals(at.File, here) && at.Line == line + 1) is { } written
             ? (true, written.Name)
-            : named;
+            : null;
     }
 
     // What the word under the cursor names, a layer or a value, and which. Nothing where the file writes neither.
@@ -742,7 +772,8 @@ internal sealed class LanguageServer
                 "counts" or "follows" => (Writes.Value, 0, Writes.Nothing),
                 "pick" or "if" => (Writes.Formula, 0, Writes.Nothing),
                 "picks" => (Writes.Layer, 2, Writes.Layer),
-                "choose" or "with" or "levels" => (Writes.Layer, 1, Writes.Layer),
+                "choose" or "with" => (Writes.Layer, 1, Writes.Layer),
+                "levels" => (Writes.Layer, 1, Writes.Level),
                 _ => (writes, 0, Writes.Nothing),
             };
         }
@@ -842,7 +873,17 @@ internal sealed class LanguageServer
             quote = quote == '\0' ? mark : quote == mark ? '\0' : quote;
         }
 
-        return quote == '\0' ? written[start..end] : "";
+        if (quote != '\0' || start == end)
+            return "";
+
+        // A number is a number of the formula, and a word before a bracket is one of its functions:
+        // neither is read as a value, also when a value is called as it is.
+        var after = end;
+
+        while (after < written.Length && written[after] == ' ')
+            after++;
+
+        return char.IsDigit(written[start]) || (after < written.Length && written[after] == '(') ? "" : written[start..end];
     }
 
     private static bool IsOfAName(char letter) => char.IsLetterOrDigit(letter) || letter == '_';
