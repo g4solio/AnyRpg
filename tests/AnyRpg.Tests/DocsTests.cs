@@ -16,8 +16,9 @@ namespace AnyRpg.Tests;
 [Parallelizable(ParallelScope.Children)]
 public class DocsTests
 {
-    // The page of the rule files says where the editor goes from three words of the D&D files, and no printout plays an editor.
-    // A layer moved to another file, or the value and the spell no longer called the same, would leave the page behind.
+    // The page of the rule files says where the editor goes from words of the D&D files, and no printout plays an editor.
+    // A layer moved to another file, the value and the spell no longer called the same, or a value started elsewhere
+    // would leave the page behind.
     [Test]
     public void WhereTheEditorGoesOnThePageOfTheRuleFilesIsWhereTheRulesAreWrittenToday()
     {
@@ -37,6 +38,25 @@ public class DocsTests
         rules.Layer("Darkvision").At!.File.Should().StartWith("spells/");
         File.ReadAllText(Path.Combine(folder, "base.yml")).Should().Contain("\n  Darkvision: 0");
         page.Should().Contain("`Darkvision: 0` under `sheet` in `base.yml`");
+
+        // A value goes to its first step on the sheet of a base layer alone, which is how the server asks.
+        Sheet Alone(string layer) => new Character(rules.Layer(layer)).Sheet;
+        Place Start(string layer, string value) => Alone(layer).Explain(value).Select(step => step.At).OfType<Place>().First();
+
+        var strength = Start("Base", "Strength");
+        File.ReadAllText(Path.Combine(Repository, "characters", "dnd5e", "fighter.yml")).Should().Contain("\nvalues:").And.Contain("\n  Strength: ");
+        page.Should().Contain($"F12 opens `{strength.File}` at the line `{Line(strength)}`");
+
+        var (hp, ofAMonster) = (Start("Base", "HP"), Start("Monster", "HP"));
+        page.Should().Contain($"`{Line(hp)}` in `{hp.File}`, for a character, and the line of `{ofAMonster.File}`, for a monster");
+
+        // No base layer starts the level of a class, or the speed of a swimmer: they go to the lines that start them.
+        new[] { "ClericLevel", "SwimSpeed" }.Where(value => Alone("Base").Defines(value) || Alone("Monster").Defines(value)).Should().BeEmpty();
+        File.ReadAllText(Path.Combine(folder, "classes", "cleric.yml")).Should().Contain("HP: 5 * ClericLevel").And.Contain("{ClericLevel} or lower");
+
+        var counted = rules.Starts("ClericLevel").Should().ContainSingle().Subject;
+        page.Should().Contain($"`ClericLevel` goes to `{Line(counted)}` in `{counted.File}`");
+        rules.Starts("SwimSpeed").Select(place => place.File).Should().HaveCountGreaterThan(1).And.OnlyContain(file => file.StartsWith("monsters/"));
     }
 
     // The picture of the studio's page has the file and the line of two steps, of a feature and of the layers,

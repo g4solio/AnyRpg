@@ -269,6 +269,25 @@ public class PlaceTests
         LayersOf(character).Should().Equal("Base: rules, line 1", "Base: Envoy: rules, line 18", "Player: ");
     }
 
+    // Every line that starts a value, whichever layer writes it. The armor starts with the bare formula of the base layer,
+    // and with the at_least of the first level of the guard: the helmet adds to it, and starts nothing.
+    // A value the levels count starts where "counts" names it, once however many levels.
+    [Test]
+    public void RulebookSaysEveryLineThatStartsAValue()
+    {
+        var rules = Rulebook.Parse(Rules);
+
+        rules.Starts("Armor").Select(place => $"{place}").Should().BeEquivalentTo("rules, line 4", "rules, line 18");
+        rules.Starts("Level").Select(place => $"{place}").Should().BeEquivalentTo("rules, line 5", "rules, line 14");
+        rules.Starts("Luck").Should().BeEmpty();
+    }
+
+    // A part is no layer of its own, and a bare formula of it starts a value as one of a layer does.
+    [Test]
+    public void RulebookSaysTheLineOfAPartThatStartsAValue() =>
+        Rulebook.Parse("name: Base\nsheet:\n  Grit: 0\n---\nname: Oath\nwith:\n  Base:\n    sheet:\n      Grit: 1")
+            .Starts("Grit").Select(place => $"{place}").Should().BeEquivalentTo("rules, line 3", "rules, line 9");
+
     [Test]
     public void StepOfARulebookFolderNamesTheFileAsAMistakeDoes()
     {

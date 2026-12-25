@@ -1640,11 +1640,30 @@ it opens `equipment/armor.yml` at the line `name: Chain Mail`.
 - A name goes to its layer wherever a file writes it: under `layers` and `picks` in a character file,
   under `brings`, `requires`, `from`, `with` and the like in a rule file.
 - A level goes to the line of its number: `Fighter 3` to the `3:` under `levels` in `classes/fighter.yml`.
-- A word that is no name of a layer goes nowhere: a keyword, a value, a group, a choice.
+- A word that is no name of a layer goes to no layer: a keyword, a group, a choice.
 - Nor does a word under `sheet`, `features`, `about` or `checks`, or under `values` in a character file, whatever it is called.
   Those write values, features, facts and checks, and none of them is a layer. `Darkvision: 0` under `sheet` in `base.yml`
   is a value: it does not go to the spell Darkvision.
-- While the rules have a mistake, no name goes anywhere: the line a layer was on may be another now. Mend what is marked first.
+
+It goes from the name of a value to [where the value starts](#where-a-value-starts) too. Put the cursor on `Strength`
+under `values` in the same character file: F12 opens `creature.yml` at the line `Strength: 0`.
+
+- A value is named in three kinds of place, and its name goes from each. Before the colon of a line under `sheet`,
+  under `values` in a character file, and under `counts` and `follows`. In a formula: after the colon of a line under `sheet`
+  or `checks`, and after `if` and `pick`. And in the braces of a text, under `features` and `about`.
+  In `classes/cleric.yml`, the `ClericLevel` of `HP: 5 * ClericLevel` and the one of `{ClericLevel} or lower` go to the same line.
+- It goes to the line that starts the value in the base layer: its first step, on the sheet of a character with the base layer
+  and nothing else. The lines of the other layers that change the value are not listed.
+- Two base layers can start a value on two lines. Then the editor is given both, and shows them for you to pick.
+  The D&D rulebook has `Base` for a character and `Monster` for a monster: on `HP`, F12 offers
+  `HP: ConstitutionMod * Level` in `base.yml`, for a character, and the line of `monsters/monster.yml`, for a monster.
+- Which layers are base layers is read from the character files the server was started with, and from nowhere else.
+- A value no base layer starts goes to every line that starts it, in whichever layer: a bare formula, an `at_least`,
+  or the `counts` of a layer with levels. `ClericLevel` goes to `counts: [Level, ClericLevel, CasterLevel]` in `classes/cleric.yml`.
+  `SwimSpeed`, which only some monsters have, goes to the line of each of them.
+- A word of a text outside its braces goes nowhere. Neither does the name of a feature, of a fact or of a check.
+
+While the rules have a mistake, no name goes anywhere: the line a layer or a value was on may be another now. Mend what is marked first.
 
 **In Zed**
 
@@ -1666,9 +1685,11 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
   `linker link.exe not found` is the linker of step 1.
 - Zed starts the program in the folder it has open, and the settings name `anyrpg.dll` from there. If the server does not start,
   Zed keeps what it said with its language server logs.
-- It marks mistakes and goes to layers, and no more: it completes no word, and a value in a formula goes nowhere.
+- It marks mistakes and goes to layers and to values, and no more: it completes no word, and does not list where a name is used.
   The help on a keyword stays with the schema.
-- Anywhere else, a word that is the name of a layer goes to that layer: a group or a choice called as a layer is would go to it too.
+- Where a file names layers, a word that is the name of a layer goes to that layer: a group or a choice called as a layer is would go to it too.
+- A formula is looked at one line and one word at a time. A name with a space, which a formula reads between square brackets,
+  goes nowhere from the formula. Neither does a name in braces that were opened on the line before.
 - It goes to a line, not to a letter of it: the editor lands on the first word of the line.
 - One server reads one rulebook, the one of the settings.
 - A file another program changes is read again at the next thing you type or save in the editor.

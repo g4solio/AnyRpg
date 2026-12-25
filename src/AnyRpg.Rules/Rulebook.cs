@@ -14,6 +14,9 @@ public class Rulebook
     private readonly Dictionary<string, Layer> _layers = new();
     private readonly HashSet<string> _values;
 
+    // Where each value starts: every line that starts it, of any layer.
+    private readonly ILookup<string, Place> _starts;
+
     // Every layer that can add to a group: the layers, and their parts.
     private readonly List<Layer> _adding;
 
@@ -53,6 +56,7 @@ public class Rulebook
         }
 
         _values = files.SelectMany(file => file.Values).ToHashSet();
+        _starts = files.SelectMany(file => file.Started).ToLookup(start => start.Value, start => start.At);
         _adding = _layers.Values.SelectMany(layer => layer.Parts.Values.Prepend(layer))
             .Where(layer => layer.AddsTo.Count > 0).ToList();
 
@@ -167,6 +171,13 @@ public class Rulebook
     public Layer Layer(string name) =>
         Find(name) ?? throw new KeyNotFoundException($"No layer named '{name}'.");
 
+    /// <summary>
+    /// Where the rules start a value: the place of every bare formula and of every <c>at_least</c> that is for it,
+    /// and of every <c>counts</c> that names it, whichever layer writes it. Each place once, in no order.
+    /// A line that adds to the value, caps or multiplies it starts nothing, and a name that is no value has no place.
+    /// </summary>
+    public IEnumerable<Place> Starts(string value) => _starts[value].Distinct();
+
     // For a reader that says itself where an unknown name is written.
     internal Layer? Find(string name) => _layers.GetValueOrDefault(name);
 
@@ -218,7 +229,7 @@ public class Rulebook
             });
         }
 
-        var started = files.SelectMany(file => file.Started).ToHashSet();
+        var started = _starts.Select(start => start.Key).ToHashSet();
         foreach (var file in files)
             Within(file, () => file.RefuseValuesNothingStarts(started));
     }

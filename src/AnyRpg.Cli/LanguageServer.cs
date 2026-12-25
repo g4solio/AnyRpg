@@ -12,8 +12,8 @@ namespace AnyRpg.Cli;
 /// The language server: the program an editor starts to have the mistakes of the rules marked where they are written,
 /// as they are typed. It talks with the editor in the Language Server Protocol, on the input and the output it is given.
 /// It finds what <c>anyrpg check</c> finds, with the same code, in the text the editor has: saved or not.
-/// It marks the first mistake of each file, as the check prints it, and goes from the name of a layer to where the layer is written.
-/// Nothing else: it completes no word, and goes to no value.
+/// It marks the first mistake of each file, as the check prints it. It goes from the name of a layer to where the layer is written,
+/// and from the name of a value to where the value starts. Nothing else: it completes no word.
 /// </summary>
 internal sealed class LanguageServer
 {
@@ -44,11 +44,12 @@ internal sealed class LanguageServer
     // the line a layer was on at an earlier check may be another now.
     private Rulebook? _rules;
 
-    // The keys that write no layer: the values, the features, the facts and the checks of a rule file,
-    // and the facts and the numbers of a character file. A word under one of them names none, whatever it is called.
-    // ponytail: these words, and those NamesALayer knows, are written here again, as the readers of the engine keep
-    // theirs to themselves. Ask the engine when it says them.
-    private static readonly string[] NoLayers = ["sheet", "features", "about", "checks", "values"];
+    // The base layers the character files name, as the last check read them. Where a value starts is asked of each.
+    private readonly HashSet<string> _bases = [];
+
+    // What a file writes at a word: the name of a layer, the name of a value, a formula,
+    // a text with its formulas in braces, or none of them.
+    private enum Writes { Layer, Value, Formula, Text, Nothing }
 
     private Task _last = Task.CompletedTask;
     private int _asked;
@@ -188,6 +189,7 @@ internal sealed class LanguageServer
 
         // The marks stay as they were when the rules cannot be opened. The places to go to do not.
         _rules = null;
+        _bases.Clear();
 
         try
         {
@@ -224,13 +226,14 @@ internal sealed class LanguageServer
         _marked = [.. marks.Keys];
     }
 
-    // Where the layer named under the cursor is written, for the editor to go there: its rule file, and the words of its line,
-    // since a place keeps the line and no letter. Nothing when the cursor is on no name of a layer, and nothing while
-    // the rules have a mistake: the line a layer was on when they were last read may be another now.
-    // Nothing either under a key that writes no layer: a value, a feature, a fact or a check may be called as a layer is.
-    // ponytail: any other word that is the name of a layer goes to that layer, also a group or a choice called as one.
-    // Go only from the keys that name a layer when that misleads.
-    private JsonObject? Definition(JsonNode? said)
+    // Where the editor goes from the word under the cursor: to where the layer it names is written, or to where the value
+    // it names starts. A place is a rule file and the words of a line, since a place keeps the line and no letter.
+    // A value that starts in two base layers has two places, and the editor is given both.
+    // Nothing when the word names neither where it is written, and nothing while the rules have a mistake:
+    // the line a layer was on when they were last read may be another now.
+    // ponytail: where a file names layers, any word that is the name of a layer goes to that layer, also a group or a choice
+    // called as one. Go only from the keys that name a layer when that misleads.
+    private JsonNode? Definition(JsonNode? said)
     {
         if (_rules is not { } rules
             || PathOf((string?)said?["textDocument"]?["uri"]) is not { } asked
@@ -240,12 +243,29 @@ internal sealed class LanguageServer
 
         try
         {
-            if (WordAt(TextOf(asked), line, letter) is not (var name, var under) || !NamesALayer(under) || rules.Layer(name).At is not { } at)
+            var text = TextOf(asked);
+
+            if (WordAt(text, line, letter) is not (var word, var under, var key, var from))
                 return null;
 
-            var file = Path.Combine(Whole(_paths[0]), at.File);
+            // A text is looked at from where it starts on the line of the cursor: what is before it is not of the text.
+            Core.Place[] places = WrittenAt(under, key) switch
+            {
+                Writes.Layer => rules.Layer(word).At is { } at ? [at] : [],
+                Writes.Value => StartsOf(word, rules),
+                Writes.Formula => StartsOf(NameAt(text, line, letter), rules),
+                Writes.Text => StartsOf(NameAt(text, line, letter, from.Line == line + 1 ? from.Column - 1 : 0), rules),
+                _ => [],
+            };
 
-            return new JsonObject { ["uri"] = AddressOf(file), ["range"] = Words(file, at.Line) };
+            JsonNode Where(Core.Place at)
+            {
+                var file = Path.Combine(Whole(_paths[0]), at.File);
+
+                return new JsonObject { ["uri"] = AddressOf(file), ["range"] = Words(file, at.Line) };
+            }
+
+            return places.Length switch { 0 => null, 1 => Where(places[0]), _ => new JsonArray([.. places.Select(Where)]) };
         }
         // The word is no name of a layer, or the file the cursor is in cannot be opened.
         catch (Exception problem) when (problem is KeyNotFoundException or IOException or UnauthorizedAccessException)
@@ -254,30 +274,108 @@ internal sealed class LanguageServer
         }
     }
 
-    // Whether a word under these keys, the outermost first, can be the name of a layer: not under a key that writes none.
-    // A key is a name its writer chose, and no keyword whatever it is called, where a file names things: under picks
-    // the layer that asks and then its choice, under choose a choice, and under with the layer a part waits for.
-    private static bool NamesALayer(string[] under)
+    // What is written at a word under these keys, the outermost first: what the keyword it is under writes.
+    // A key is a name its writer chose, and no keyword whatever it is called, where a file names things: a value under sheet
+    // and values, a check, a feature, a fact, a choice, a level, the layer a part waits for, and under picks the layer
+    // that asks and then its choice. A key in the place of such a name is that name, and what it names is said last.
+    // ponytail: the keywords are written here again, as the readers of the engine keep theirs to themselves.
+    // Ask the engine when it says them.
+    private static Writes WrittenAt(string[] under, bool key)
     {
-        var names = 0;
+        var (writes, names, named) = (Writes.Layer, 0, Writes.Layer);
 
-        foreach (var key in under)
+        foreach (var word in under)
         {
             if (names > 0)
+            {
                 names--;
-            else if (NoLayers.Contains(key))
-                return false;
-            else
-                names = key switch { "picks" => 2, "choose" or "with" => 1, _ => 0 };
+                continue;
+            }
+
+            (writes, names, named) = word switch
+            {
+                "sheet" or "values" => (Writes.Formula, 1, Writes.Value),
+                "checks" => (Writes.Formula, 1, Writes.Nothing),
+                "features" or "about" => (Writes.Text, 1, Writes.Nothing),
+                "text" => (Writes.Text, 0, Writes.Nothing),
+                "counts" or "follows" => (Writes.Value, 0, Writes.Nothing),
+                "pick" or "if" => (Writes.Formula, 0, Writes.Nothing),
+                "picks" => (Writes.Layer, 2, Writes.Layer),
+                "choose" or "with" or "levels" => (Writes.Layer, 1, Writes.Layer),
+                _ => (writes, 0, Writes.Nothing),
+            };
         }
 
-        return true;
+        return key && names > 0 ? named : writes;
     }
 
-    // The word of a YAML text the cursor is on, a name, a keyword or a number, with the keys it is under, the outermost first.
+    // Where a value starts: where its first step is written, on the sheet of a character with a base layer and nothing else.
+    // Which layers are base layers is said by the character files, and each is asked: two may start a value in two places.
+    // A value no base layer starts is one that some layers give and the others do without: it starts at every line
+    // the rules say starts it, a bare formula, an at_least or a counts, in whichever layer. A word that is no value has no place.
+    // ponytail: the sheet of each base layer is worked out again at each question, in a few hundredths of a second.
+    // Keep the sheets from the check to the question if that is ever felt.
+    private Core.Place[] StartsOf(string value, Rulebook rules)
+    {
+        // A base layer whose sheet has a mistake alone starts nothing: the others still say where they start the value.
+        Core.Sheet? Alone(string layer)
+        {
+            try
+            {
+                return new Core.Character(rules.Layer(layer)).Sheet;
+            }
+            catch (Core.MistakeException)
+            {
+                return null;
+            }
+        }
+
+        var starts = _bases
+            .Select(Alone)
+            .Where(sheet => sheet?.Defines(value) == true)
+            .Select(sheet => sheet!.Explain(value).Select(step => step.At).OfType<Core.Place>().FirstOrDefault())
+            .OfType<Core.Place>()
+            .Distinct()
+            .ToList();
+
+        return [.. (starts.Count > 0 ? starts : rules.Starts(value)).OrderBy(place => place.File, StringComparer.Ordinal).ThenBy(place => place.Line)];
+    }
+
+    // The name the cursor is on in a formula: the letters, the digits and the underscores around it, on its line.
+    // In a text, which starts at a letter of the line, only a formula in braces has names: the last brace of the text
+    // before the name must be one that opens. A name outside braces is a word of the text, and none is said.
+    // ponytail: a line at a time, and one word at a time. A formula in braces that goes on from the line before is not seen as one,
+    // and a name with a space, which a formula reads between square brackets, is not seen whole. Read the formula when one is written.
+    private static string NameAt(string text, long line, long letter, long? textFrom = null)
+    {
+        var written = text.Split('\n').ElementAtOrDefault((int)line) ?? "";
+        var start = (int)Math.Min(letter, written.Length);
+        var end = start;
+
+        while (start > 0 && IsOfAName(written[start - 1]))
+            start--;
+
+        while (end < written.Length && IsOfAName(written[end]))
+            end++;
+
+        if (textFrom is { } first)
+        {
+            var before = written[(int)Math.Min(first, start)..start];
+
+            if (before.LastIndexOf('{') <= before.LastIndexOf('}'))
+                return "";
+        }
+
+        return written[start..end];
+    }
+
+    private static bool IsOfAName(char letter) => char.IsLetterOrDigit(letter) || letter == '_';
+
+    // The word of a YAML text the cursor is on, a name, a keyword, a formula or a text, with the keys it is under,
+    // the outermost first, whether it is a key itself, and where it starts, as the YAML reader counts.
     // An editor has the cursor between two letters, so before the first letter of a word and after its last it is on the word.
     // Between two words it is on none.
-    private static (string Word, string[] Under)? WordAt(string text, long line, long letter)
+    private static (string Word, string[] Under, bool Key, Mark From)? WordAt(string text, long line, long letter)
     {
         // The YAML reader counts lines and letters from 1, and the editor from 0.
         var cursor = (line + 1, letter + 1);
@@ -305,7 +403,7 @@ internal sealed class LanguageServer
                 if (yaml.Current is Scalar word
                     && (word.Start.Line, word.Start.Column).CompareTo(cursor) <= 0
                     && cursor.CompareTo((word.End.Line, word.End.Column)) <= 0)
-                    return (word.Value, [.. open.SkipLast(key ? 1 : 0).Select(around => around.Key).OfType<string>()]);
+                    return (word.Value, [.. open.SkipLast(key ? 1 : 0).Select(around => around.Key).OfType<string>()], key, word.Start);
 
                 if (yaml.Current is MappingStart or SequenceStart)
                     open.Add((yaml.Current is MappingStart, yaml.Current is MappingStart, null));
@@ -322,7 +420,12 @@ internal sealed class LanguageServer
     // The first mistake of a character file, with the file and the line to mark: its own, or the rule it blames.
     // A mistake of the file itself says only what is wrong there. One of a rule names the character, to say whose sheet it is on.
     private (string File, long Line, string Problem, string? Of)? MistakeOf(string file, string name, Rulebook rules, string folder) =>
-        Program.Read(() => TextOf(file), name, rules, character => Program.SheetOf(character, rules)) switch
+        Program.Read(() => TextOf(file), name, rules, character =>
+        {
+            _bases.Add(character.BaseLayer.Name);
+
+            return Program.SheetOf(character, rules);
+        }) switch
         {
             (_, null, _, _) => null,
             (_, { } mistake, { } line, { } rule) => (Path.Combine(folder, rule), line, Rest(mistake, $"{name}: "), name),

@@ -22,7 +22,7 @@ internal class RuleFile : YamlFile
 
     // The values a line starts, and the lines that change a value, with their layer: a line that changes a value
     // no layer of any file starts is most likely a typo, so it waits like the names.
-    private readonly HashSet<string> _started = [];
+    private readonly List<(string Value, Place At)> _started = [];
     private readonly List<(string Layer, YamlNode Value)> _changed = [];
 
     // The names of layers that parts wait for, that layers require or bring and that choices offer,
@@ -62,10 +62,10 @@ internal class RuleFile : YamlFile
     public IReadOnlySet<string> Values => _values;
 
     /// <summary>
-    /// The values the layers of the file start: with a bare formula, like <c>Grit: 0</c>,
+    /// The values the layers of the file start, each where it is written: with a bare formula, like <c>Grit: 0</c>,
     /// with <c>at_least</c>, or as its levels count in. The other lines change a value some layer starts.
     /// </summary>
-    public IReadOnlySet<string> Started => _started;
+    public IEnumerable<(string Value, Place At)> Started => _started;
 
     /// <summary>The groups the layers of the file add to.</summary>
     public IEnumerable<string> GroupsAddedTo => _added.Select(added => Text(added.Group));
@@ -186,12 +186,14 @@ internal class RuleFile : YamlFile
                 : throw Problem(follows,
                     $"levels that follow a value count nothing: '{Keywords.Follows}' and '{Keywords.Counts}' do not go together.");
 
-        var counted = counts == null ? [] : Counted(counts, name);
-        _values.UnionWith(counted);
-        _started.UnionWith(counted);
-
         // The word counts, and not what it holds: a list written under it starts on the next line.
         var written = layer.Children.Keys.FirstOrDefault(key => Text(key) == Keywords.Counts);
+
+        var counted = counts == null ? [] : Counted(counts, name);
+        _values.UnionWith(counted);
+
+        if (written != null)
+            _started.AddRange(counted.Select(value => (value, PlaceOf(written))));
 
         return Levels(name, levels, counted, written == null ? null : PlaceOf(written)).Select(level => (level, nameNode.Start.Line));
     }
@@ -481,7 +483,7 @@ internal class RuleFile : YamlFile
 
         if (node is YamlScalarNode)
         {
-            _started.Add(value);
+            _started.Add((value, PlaceOf(key)));
             return new FormulaRule(value, Operation.Add, Amount(node, value)) { At = PlaceOf(key) };
         }
 
@@ -495,7 +497,7 @@ internal class RuleFile : YamlFile
         var operation = Keywords.Operations[Text(written)];
 
         if (operation == Operation.AtLeast)
-            _started.Add(value);
+            _started.Add((value, PlaceOf(key)));
         else
             _changed.Add((layer, key));
 

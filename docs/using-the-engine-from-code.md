@@ -115,6 +115,7 @@ var tiny = Rulebook.Parse("""
 | `Rulebook.Parse(yaml)` | Reads rules held in a string. |
 | `Rulebook.Mistakes(folder)` | The first mistake of each rule file of the folder, as a list of `RuleFileException`, where `Load` stops at the first of all. Empty when `Load` reads the folder. It is what `anyrpg check` prints. It takes `read` as `Load` does. |
 | `rules.Layer(name)` | The layer of that name. A `KeyNotFoundException` if there is none. |
+| `rules.Starts(value)` | Where the rules [start a value](rule-files.md#where-a-value-starts): the `Place` of every bare formula and `at_least` that is for it, and of every `counts` that names it, in whichever layer. Each place once, in no order. Empty for a name that is no value. |
 | `rules.Options(choice)` | The layers a choice offers, in any of its ways, each once. |
 | `rules.Options(way)` | The layers one way of a choice offers. |
 
