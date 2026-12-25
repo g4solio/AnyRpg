@@ -1683,8 +1683,25 @@ a line of `equipment/magic-items.yml`, and a line in the file of the cleric and 
   a word a formula says between quotes. A keyword names nothing also when a layer is called as it is.
   Nor is the name of a class: its levels are the layers, each with its own uses.
 
-While the rules have a mistake, no name goes anywhere and nobody is listed: the line a layer or a value was on may be another now.
-Mend what is marked first.
+And it renames a layer or a value. Put the cursor on `Chain Mail` in the same character file and ask the editor to rename,
+F2 in Zed, then type `Chainmail`: the 4 lines of the list above say `Chainmail`, in the rule files and in the character files alike.
+
+- The new name is written over the letters of each use the list has, and nothing else changes. A name between quotes stays
+  between them, and a quote of the new name is written as they ask.
+- The server changes no file. It tells the editor what to change in which file, and the editor does it.
+- A value is renamed where it is named: the lines that start it and change it, the formulas and the braces that read it,
+  and the character files that enter it. A text that says the name outside its braces keeps its words, and so does a comment.
+- The check is asked first, on the files as they would be, and a rename that would leave a mistake is refused, with the mistake.
+  `Hit Points` for `HP` is refused, since a formula reads a name of one word:
+  `With the new name: rules/dnd5e/hit-dice.yml, line 13: 'Hit Points' is not a valid formula.`
+- A name that is taken is refused: `'AC' is a value already.` A layer and a value are told apart,
+  so each may take a name the other has.
+- A level is not renamed, and neither is a class. `Fighter 3` is named after its class and its number, and no line writes that name.
+- While a file has a mistake, nothing is renamed. The editor is told so, `Nothing is renamed while a file has a mistake:`,
+  with the first one, its file and its line.
+
+While the rules have a mistake, no name goes anywhere, nobody is listed and nothing is renamed:
+the line a layer or a value was on may be another now. Mend what is marked first.
 
 **In Zed**
 
@@ -1706,7 +1723,7 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
   `linker link.exe not found` is the linker of step 1.
 - Zed starts the program in the folder it has open, and the settings name `anyrpg.dll` from there. If the server does not start,
   Zed keeps what it said with its language server logs.
-- It marks mistakes, goes to layers and to values, and lists who uses them, and no more: it completes no word, and renames nothing.
+- It marks mistakes, goes to layers and to values, lists who uses them and renames them, and no more: it completes no word.
   The help on a keyword stays with the schema.
 - Where a file names layers, a word that is the name of a layer goes to that layer: a group or a choice called as a layer is would go to it too,
   and would be listed among its uses.
@@ -1717,6 +1734,14 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
 - The list of uses has the line that writes the name, also for an editor that asks to leave it out.
 - A level is asked about from a line that names it, like `Fighter 3` in a character file. Its own line has its number alone,
   which is the name of no layer: from there nothing goes anywhere, and nobody is listed.
+- A rename changes the lines the list of uses has, and no other. A line that names the layer or the value in a way
+  the server does not see would be left naming nothing: the check finds it, and the rename is refused. Such a line is
+  a formula that reads the value on its second line, or the name of a part, which is built from the name of its layer,
+  written whole under `picks` in a character file. That layer or that value is renamed by hand.
+- A name YAML would not read back is refused too, like one that ends in a space or holds ` #`:
+  `'Helm # of iron' would not be read as a name where it is written.`
+- The rulebook and every character are read once more for a rename, so it takes about as long as a check.
+  Undoing a rename, and saving the files it changed, are the editor's.
 - Every file is read again for each list. While one of them cannot be opened, nobody is listed:
   a list without that file would say less than it seems to. A character file or folder of the settings that is not there
   has no uses, as it has no mistakes.
