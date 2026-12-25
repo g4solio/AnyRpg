@@ -530,9 +530,33 @@ public class LanguageServerTests
         Write("party/bo.yml", "base: Base\nlayers: [Rider 1, Rider 2]");
 
         Uses("party/bo.yml", "Rider 2").Should().Equal("rules/rider.yml, line 6", "party/bo.yml, line 2");
+    }
 
-        // Asked from the number, which alone is the name of no layer, nobody is listed.
-        Uses("rules/rider.yml", "2:").Should().BeNull();
+    // The number of a level is the name of no layer, and the layer written on its line is the level: asked from there,
+    // the answers are those of a line that names the level. It still has no name to write another over.
+    [Test]
+    public void LevelIsAskedAboutFromTheLineOfItsNumberToo()
+    {
+        Write("rules/rider.yml", "name: Rider\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n  2:\n    sheet:\n      Pace: { add: 2 }");
+        Write("party/bo.yml", "base: Base\nlayers: [Rider 2]");
+
+        Uses("rules/rider.yml", "2:", letter: 0).Should().Equal("rules/rider.yml, line 6", "party/bo.yml, line 2");
+        Definition("rules/rider.yml", "2:", letter: 0).Should().Be("rules/rider.yml, line 6");
+        Shown("rules/rider.yml", "2:", letter: 0).Should().Be("`rules/rider.yml`, line 6\n\n```yaml\n2:\n  sheet:\n    Pace: { add: 2 }\n```");
+        Renamed("rules/rider.yml", "2:", letter: 0).Should().BeNull();
+
+        // The first level, which Bo does not name, from the first number.
+        Uses("rules/rider.yml", "1:", letter: 0).Should().Equal("rules/rider.yml, line 3");
+    }
+
+    // A key that is the name of no layer on a line where no layer is written names nothing: the choice of the knight is no layer.
+    [Test]
+    public void NameOfAChoiceIsStillNoLayer()
+    {
+        Write("rules/knight.yml", Knight);
+
+        Uses("rules/knight.yml", "Oath").Should().BeNull();
+        Definition("rules/knight.yml", "Oath").Should().BeNull();
     }
 
     // A keyword, a number, and a word of a formula that is no value: none names a layer or a value, and nobody is listed.

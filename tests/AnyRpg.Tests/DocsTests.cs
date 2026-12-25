@@ -71,11 +71,18 @@ public class DocsTests
     public void WhoUsesANameOnThePageOfTheRuleFilesIsWhoTheServerListsToday()
     {
         var page = File.ReadAllText(Path.Combine(Repository, "docs", "rule-files.md"));
+
+        // The third level of the fighter as its file writes it: its number, and the first line under it.
+        var third = System.Text.RegularExpressions.Regex.Match(
+            File.ReadAllText(Path.Combine(Repository, "rules", "dnd5e", "classes", "fighter.yml")), @"(?<=\n  )3:\r?\n +requires: Fighter 2").Value;
+        third.Should().NotBeEmpty();
+
         var uses = Uses(
             ("characters/dnd5e/fighter.yml", "Chain Mail"),
             ("characters/dnd5e/fighter.yml", "Fighter 3"),
             ("rules/dnd5e/base.yml", "HP"),
-            ("rules/dnd5e/base.yml", "Darkvision"));
+            ("rules/dnd5e/base.yml", "Darkvision"),
+            ("rules/dnd5e/classes/fighter.yml", third));
 
         page.Should().Contain($"it lists the {uses[0].Count} lines that name the armor");
         uses[0].Should().Equal(
@@ -87,6 +94,8 @@ public class DocsTests
         // The level is written at its number, and named by the fighter.
         page.Should().Contain("`Fighter 3` lists the `3:` of `classes/fighter.yml` with the lines that name the level");
         uses[1].Should().Contain(("rules/dnd5e/classes/fighter.yml", "3:")).And.Contain(("characters/dnd5e/fighter.yml", "- Fighter 3"));
+        page.Should().Contain("Asked from that `3:`, the list is the same.");
+        uses[4].Should().Equal(uses[1]);
 
         // The classes give hit points, the Hill Dwarf adds to them, and a text says them in braces.
         page.Should().Contain("`HP: 5 * ClericLevel` in `classes/cleric.yml`, the `HP: { add: Level }` of the Hill Dwarf, and the texts that say `{HP}`");

@@ -286,7 +286,7 @@ internal sealed class LanguageServer
 
         try
         {
-            if (NamedAt(TextOf(asked), line, letter) is not (var layer, var name))
+            if (Named(rules, asked, line, letter) is not (var layer, var name))
                 return null;
 
             Core.Place[] places = layer switch
@@ -318,8 +318,6 @@ internal sealed class LanguageServer
     // Nothing when the word names no layer and no value where it is written, and nothing while the rules have a mistake:
     // what a word names is not known until they are read.
     // ponytail: a use is told by the words that say where to go from, so a group or a choice called as a layer is listed with it.
-    // ponytail: a level is asked about from a line that names it, as "Fighter 3" does. Its own line has its number alone,
-    // which is the name of no layer: ask the engine which layer is written there when levels are asked about from their own line.
     // ponytail: the line that writes the name is listed whether the editor asks for it or not.
     // Read includeDeclaration when an editor that asks to leave it out is used.
     // ponytail: every file is read again at each question. Keep the words of each from the check if that is ever felt.
@@ -351,7 +349,7 @@ internal sealed class LanguageServer
 
         try
         {
-            if (NamedAt(TextOf(asked), line, letter) is not (var layer, var name))
+            if (Named(rules, asked, line, letter) is not (var layer, var name))
                 return null;
 
             // A word that names nothing is used by nobody. A name that is no layer is refused where the layer is asked for.
@@ -445,7 +443,7 @@ internal sealed class LanguageServer
 
         try
         {
-            if (NamedAt(TextOf(asked), line, letter) is not (var layer, var name))
+            if (Named(rules, asked, line, letter) is not (var layer, var name))
                 return null;
 
             string shown;
@@ -481,6 +479,8 @@ internal sealed class LanguageServer
     // The character is the one of the file the mouse is in. In a rule file it is the first with a step of the value written
     // on the line of the mouse, so the line is seen at work; with none, the first with a step written in that file;
     // and with none, the first whose sheet has the value. A sheet with a mistake is passed over.
+    // ponytail: every sheet that has the value says its steps to be told from the others, each time the mouse asks.
+    // Keep the answer of each until the next check if a party is too many for that.
     private string StepsOf(string value, string asked, long line)
     {
         static Core.Sheet? SheetOf(Core.Character character)
@@ -495,8 +495,7 @@ internal sealed class LanguageServer
             }
         }
 
-        // A step says its rule file as the rulebook names it: from the folder of the rules, with a / between folders.
-        var here = Path.GetRelativePath(Whole(_paths[0]), asked).Replace(Path.DirectorySeparatorChar, '/');
+        var here = FromRules(asked);
 
         var (file, sheet) = _party
             .Select(member => (member.File, Sheet: SheetOf(member.Character)))
@@ -666,9 +665,32 @@ internal sealed class LanguageServer
     private string Said((string File, long Line, string Problem, string? Of) mistake) =>
         $"{FromRoot(mistake.File)}, line {mistake.Line}: " + Named(mistake.Problem, mistake.Of is { } of ? [of] : []);
 
+    // A rule file as the rulebook names it, and a place with it: from the folder of the rules, with a / between folders.
+    private string FromRules(string file) =>
+        Path.GetRelativePath(Whole(_paths[0]), file).Replace(Path.DirectorySeparatorChar, '/');
+
     // A file as it is named in the folder the editor has open, with a / between folders.
     private string FromRoot(string file) =>
         Path.GetRelativePath(_root ?? Environment.CurrentDirectory, file).Replace(Path.DirectorySeparatorChar, '/');
+
+    // What the word under the cursor of a file names, as the text says it, and with the rules asked for one thing more:
+    // a word in the place of the name of a layer that is the name of none names the layer written on its line, if one is.
+    // That is the number of a level, which is written there under a name its line does not say.
+    // ponytail: the first layer written on the line is taken. Levels written side by side between braces on one line
+    // all answer as the first: tell them by the letter too if a file writes them so.
+    private (bool Layer, string Name)? Named(Rulebook rules, string asked, long line, long letter)
+    {
+        var named = NamedAt(TextOf(asked), line, letter);
+
+        if (named is not (true, var name) || IsNamed(rules, layer: true, name))
+            return named;
+
+        var here = FromRules(asked);
+
+        return rules.Layers.FirstOrDefault(layer => layer.At is { } at && Paths.Equals(at.File, here) && at.Line == line + 1) is { } written
+            ? (true, written.Name)
+            : named;
+    }
 
     // What the word under the cursor names, a layer or a value, and which. Nothing where the file writes neither.
     // The name is not looked up here: a word in the place of a name may be the name of nothing.

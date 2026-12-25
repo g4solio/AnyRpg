@@ -172,6 +172,12 @@ public class Rulebook
         Find(name) ?? throw new KeyNotFoundException($"No layer named '{name}'.");
 
     /// <summary>
+    /// Every layer of the rules, in no order: also each level and each part, which are layers under names of their own.
+    /// For a program that looks for a layer by something else than its name, like the line it is written at.
+    /// </summary>
+    public IEnumerable<Layer> Layers => _layers.Values;
+
+    /// <summary>
     /// Where the rules start a value: the place of every bare formula and of every <c>at_least</c> that is for it,
     /// and of every <c>counts</c> that names it, whichever layer writes it. Each place once, in no order.
     /// A line that adds to the value, caps or multiplies it starts nothing, and a name that is no value has no place.

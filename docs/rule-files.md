@@ -1674,6 +1674,7 @@ a line of `equipment/magic-items.yml`, and a line in the file of the cleric and 
   Each use is the letters of the name, not its whole line.
 - The uses of a layer are the line that writes it and the lines that name it. A level is written at its number:
   `Fighter 3` lists the `3:` of `classes/fighter.yml` with the lines that name the level.
+  Asked from that `3:`, the list is the same.
 - The uses of a value are the lines that start it, the lines that change it, the formulas and the braces of a text that read it,
   and the character files that enter it. On `HP` in `base.yml`, the list has the line of each class that gives hit points,
   like `HP: 5 * ClericLevel` in `classes/cleric.yml`, the `HP: { add: Level }` of the Hill Dwarf, and the texts that say `{HP}`.
@@ -1751,8 +1752,8 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
 - A name is read as its line writes it. One spelled with an escape of YAML, like `\x41` for `A`, is not seen.
 - It goes to a line, not to a letter of it: the editor lands on the first word of the line. A use is listed at its letters.
 - The list of uses has the line that writes the name, also for an editor that asks to leave it out.
-- A level is asked about from a line that names it, like `Fighter 3` in a character file. Its own line has its number alone,
-  which is the name of no layer: from there nothing goes anywhere, and nobody is listed.
+- A level is asked about from a line that names it, like `Fighter 3` in a character file, and from its own line:
+  the number alone is the name of no layer, and stands for the level written there. A rename is refused from either.
 - A rename changes the lines the list of uses has, and no other. A line that names the layer or the value in a way
   the server does not see would be left naming nothing: the check finds it, and the rename is refused. Such a line is
   a formula that reads the value on its second line, or the name of a part, which is built from the name of its layer,
