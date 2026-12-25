@@ -20,6 +20,13 @@ public record FormulaRule(string Value, Operation Operation, Formula Amount, For
     /// <summary>The file and the line the name of the value is written at.</summary>
     public Place? At { get; init; }
 
+    /// <summary>
+    /// The values the line names: in its formula, after <c>up_to</c> and after <c>if</c>. See <see cref="Formula.Names"/>.
+    /// Those a <see cref="Step"/> of the line did not read are of a branch the line did not take.
+    /// </summary>
+    public IReadOnlyCollection<string> Names =>
+        [.. new[] { Amount, UpTo, Condition }.OfType<Formula>().SelectMany(formula => formula.Names).Distinct()];
+
     public IEnumerable<Change> Apply(SheetReader sheet)
     {
         if (Reached != null && !Reached(sheet))

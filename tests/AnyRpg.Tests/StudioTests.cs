@@ -344,6 +344,46 @@ public class StudioTests
         after[0].Stepped("Grit").Should().BeEquivalentTo((new string?[] { null, null }, Array.Empty<string>()));
     }
 
+    // The cloak armours by the grit of who wears it, or by their pace when they have little grit. Ada has grit, and Bo little.
+    // Under a step is the line that gave it, as a mistake words a line, and the values the line names and the step did not read:
+    // those are of the branch its formula did not take.
+    [Test]
+    public void StepSaysItsLineAndTheValuesTheLineNamesAndDidNotRead()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Armor: { add: 'if(Grit > 1, Grit, Pace)', if: Grit > 0 or Pace > 5 }");
+        Write("party/ada.yml", "base: Base\nvalues:\n  Grit: 2\nlayers: [Helmet, Cloak]");
+        Write("party/bo.yml", "base: Base\nvalues:\n  Grit: 1\nlayers: [Cloak]");
+
+        var party = Party.Load(In("rules"), [In("party")]).Members;
+        IEnumerable<(string?, string)> Formulas(Member member, string value) =>
+            member.Formulas(value).Select(step => (step.Line, string.Join(", ", step.NotRead)));
+
+        Formulas(party[0], "Armor").Should().Equal(
+            ("Armor: add 10 + Grit", ""),
+            ("Armor: add 1", ""),
+            ("Armor: add if(Grit > 1, Grit, Pace) if Grit > 0 or Pace > 5", "Pace"));
+        Formulas(party[1], "Armor").Last().Should().Be(("Armor: add if(Grit > 1, Grit, Pace) if Grit > 0 or Pace > 5", ""));
+
+        // What the player enters is written in no rule file: its step says no line.
+        Formulas(party[0], "Grit").Should().Equal(("Grit: add 0", ""), (null, ""));
+    }
+
+    [Test]
+    public void WindowSaysUnderAStepTheLineThatGaveItAndWhatItDidNotRead() => OnScreen(async window =>
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Armor: { add: 'if(Grit > 1, Grit, Pace)', if: Grit > 0 or Pace > 5 }");
+        Write("party/ada.yml", "base: Base\nvalues:\n  Grit: 2\nlayers: [Cloak]");
+        await window.Read();
+        Get<ListBox>(window, "Values").SelectedIndex = 1;
+
+        // Each under its step, before the place of the step.
+        var why = Get<StackPanel>(window, "Why").Children.OfType<TextBlock>().Select(text => text.Text).ToList();
+        why.Should().ContainInConsecutiveOrder("Base   add 12  reads Grit", "Armor: add 10 + Grit", "base.yml, line 4");
+        Formulas(window).Should().Equal(
+            "Armor: add 10 + Grit",
+            "Armor: add if(Grit > 1, Grit, Pace) if Grit > 0 or Pace > 5\ndid not read Pace");
+    });
+
     [Test]
     public void StepThatASaveTookAwayIsSaidAfterTheSteps()
     {
@@ -1191,8 +1231,13 @@ public class StudioTests
         window.GetLogicalDescendants().OfType<T>().First(control => control.Name == name);
 
     // The texts of a pane, from the top. The rows of the values are a list of their own: see Rows.
+    // The line under a step that says its rule is left out, and has a list of its own too: see Formulas.
     private static List<string?> Lines(StudioWindow window, string pane) =>
-        Get<StackPanel>(window, pane).Children.OfType<TextBlock>().Select(text => text.Text).ToList();
+        Get<StackPanel>(window, pane).Children.OfType<TextBlock>().Where(text => text.Name != "Formula").Select(text => text.Text).ToList();
+
+    // Under the steps of the value picked, the lines of the rule files that gave them, each with what it did not read.
+    private static List<string?> Formulas(StudioWindow window) =>
+        Get<StackPanel>(window, "Why").Children.OfType<TextBlock>().Where(text => text.Name == "Formula").Select(text => text.Text).ToList();
 
     // What the list of the layers says, from the top: a layer that folds is a button, and the others and the places are texts.
     private static List<string?> Layers(StudioWindow window) =>

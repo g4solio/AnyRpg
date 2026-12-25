@@ -26,14 +26,14 @@ With the D&D rules and the characters of the repository, and `AC` clicked on the
 +----------------------+-------------------------------+-------------------------------------------+
 | cleric.yml           | About                         | AC 18                                     |
 | Sister Maren         |   Name  Sister Maren          |   Base: Creature  add 16  reads ArmorBase |
-|                      |                               |     creature.yml, line 42                 |
-| fighter.yml          | Values                        |   Shield          add 2                   |
-| Borin Flintbeard     |   [ Find a value          ]   |     equipment/armor.yml, line 265         |
-| ...                  |   ...                         |                                           |
-+----------------------+   Attacks  1                  | Reads                                     |
-| Layers               |   AC       18    <- clicked   |   [ ArmorBase ]                           |
-| + Base  36 with it   |   ...                         |                                           |
-|     base.yml, line 4 | Features                      |                                           |
+|                      |                               |     AC: add ArmorBase                     |
+| fighter.yml          | Values                        |     creature.yml, line 42                 |
+| Borin Flintbeard     |   [ Find a value          ]   |   Shield          add 2                   |
+| ...                  |   ...                         |     AC: add 2                             |
++----------------------+   Attacks  1                  |     equipment/armor.yml, line 265         |
+| Layers               |   AC       18    <- clicked   |                                           |
+| + Base  36 with it   |   ...                         | Reads                                     |
+|     base.yml, line 4 | Features                      |   [ ArmorBase ]                           |
 |   Player             |   ...                         |                                           |
 | ...                  |                               |                                           |
 +----------------------+-------------------------------+-------------------------------------------+
@@ -109,12 +109,29 @@ AC 18
   Shield          add 2
 ```
 
-Under each step, the window says where the step is written: the rule file, by the name a mistake gives it, and the line.
+Under each step, the window says the line that gave it, in the words the engine has for a line: the value, what is done to it,
+the formula, and the `if` when the line has one. `AC: add ArmorBase` is the line `AC: ArmorBase` of the creature.
+Under that, the window says where the step is written: the rule file, by the name a mistake gives it, and the line.
 `equipment/armor.yml, line 265` is the line `AC: { add: 2 }` of the Shield. Add a line above it and save, and the window says line 266.
 A click on the place [opens the file at that line](#opening-a-place-in-your-editor) in your editor.
 
-- A level that counts in a value says the line of its `counts`, which the file writes once for all the levels.
-- The step `Player`, what the character file enters, says no place: it is written in no rule file.
+- A level that counts in a value says the line of its `counts`, which the file writes once for all the levels. It says no formula: it has none.
+- The step `Player`, what the character file enters, says no place and no formula: it is written in no rule file.
+
+A formula reads only the branch it takes. When the line names a value the step did not read, the window says so under the line:
+that value is of a branch the formula did not take. Click `FinesseAttack` on the sheet of the rogue, who is nimbler than strong:
+
+```
+FinesseAttack 3
+  Base: Weapon Attacks  add 3  reads StrengthMod, DexterityMod
+    FinesseAttack: add if(StrengthMod >= DexterityMod, MeleeAttack, DexterityMod)
+    did not read MeleeAttack
+    equipment/weapons.yml, line 61
+```
+
+- The `if` took its last branch: the attack of the rogue with a finesse weapon is the `DexterityMod`, and `MeleeAttack` was never asked.
+- The same goes for an `or` that holds at its first side, and an `and` that fails there: what follows is not read.
+- `has(FlySpeed)` reads no value the sheet lacks, so a value that is not there is said the same way.
 
 On the sheet, a feature, a choice still to make and a check that fails say their place the same way, each under its own lines:
 

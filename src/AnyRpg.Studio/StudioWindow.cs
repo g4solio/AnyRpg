@@ -491,14 +491,26 @@ internal class StudioWindow : Window
         var steps = character.Sheet.Explain(_value);
         var (marks, gone) = member.Stepped(_value);
 
-        // Under each step, what the last save did to it, and the file and the line its rule is written at.
-        // A step no rule file writes has no place, like what the player enters, which is in the character file.
-        foreach (var ((line, step), mark) in lines.Zip(steps).Zip(marks))
+        // Under each step, what the last save did to it, the line that gave it with what the line did not read,
+        // and the file and the line it is written at.
+        // A step no rule file writes has neither, like what the player enters, which is in the character file.
+        foreach (var (((line, step), mark), (formula, notRead)) in lines.Zip(steps).Zip(marks).Zip(member.Formulas(_value)))
         {
             _why.Children.Add(Step(line, mark));
 
             if (mark != null)
                 _why.Children.Add(Under(mark));
+
+            if (formula != null)
+                _why.Children.Add(new SelectableTextBlock
+                {
+                    Name = "Formula",
+                    Text = notRead.Count == 0 ? formula : $"{formula}\ndid not read {string.Join(", ", notRead)}",
+                    FontFamily = Console,
+                    FontSize = 12,
+                    Margin = new Thickness(16, 0, 0, 0),
+                    TextWrapping = TextWrapping.Wrap,
+                });
 
             if (step.At != null)
                 _why.Children.Add(Written(step.At));

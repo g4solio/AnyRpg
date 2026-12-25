@@ -257,6 +257,24 @@ internal record Member(
     public (string Title, IReadOnlyList<string> Lines) Steps(string value) => Printed(Program.StepsOf(Character!.Sheet, value));
 
     /// <summary>
+    /// For each step of a value, in their order: the line of the rule file that gave it, as a mistake words a line,
+    /// and the values that line names and the step did not read. A formula reads only the branch it takes,
+    /// so those are of a branch it did not take: the other side of an if(), or what follows an "or" that held already.
+    /// A step no line of a sheet gave says none: what the player enters, and a level that counts.
+    /// </summary>
+    public IReadOnlyList<(string? Line, IReadOnlyList<string> NotRead)> Formulas(string value)
+    {
+        // A line is told by where it is written: one place is of one line of one value.
+        var lines = Character!.Stack().SelectMany(layer => layer.Rules).OfType<Rules.FormulaRule>()
+            .Where(line => line.Value == value && line.At != null)
+            .ToLookup(line => line.At!);
+
+        return [.. Character.Sheet.Explain(value).Select(step => step.At != null && lines[step.At].FirstOrDefault() is { } line
+            ? ($"{line}", (IReadOnlyList<string>)[.. line.Names.Except(step.Reads)])
+            : ((string?)null, []))];
+    }
+
+    /// <summary>
     /// What the last save did to the steps of a value: for each step, in their order, <c>new</c>, what it was, or nothing.
     /// After them, the steps that are gone.
     /// </summary>

@@ -5,6 +5,18 @@ namespace AnyRpg.Tests;
 
 public class RuleFileTests
 {
+    // A line of a sheet says the values it names, in its formula, after up_to and after if: each once, whichever branch names it.
+    // What it read of a sheet can be fewer, so the two together say the branch it took.
+    [Test]
+    public void LineOfASheetSaysTheValuesItNames()
+    {
+        var rules = Rulebook.Parse("name: Base\nsheet:\n  Grit: 0\n  Pace: 3\n  Luck: 1\n  Reach: 2\n  Armor: 10\n---\nname: Cloak\nsheet:\n"
+            + "  Armor: { add: 'if(Grit > 1, Grit, Pace) + Grit', up_to: 10 + Luck, if: has(Reach) or Pace > unlimited }");
+
+        rules.Layer("Cloak").Rules.OfType<FormulaRule>().Single().Names.Should().BeEquivalentTo("Grit", "Pace", "Luck", "Reach");
+        rules.Layer("Base").Rules.OfType<FormulaRule>().Single(line => line.Value == "Pace").Names.Should().BeEmpty();
+    }
+
     [Test]
     public void UnknownKeyIsReportedWithItsLine()
     {

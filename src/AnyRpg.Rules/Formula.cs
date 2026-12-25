@@ -85,6 +85,13 @@ public class Formula
     public override string ToString() => _text;
 
     /// <summary>
+    /// The values the formula names, each once, whichever branch names it: also one the formula never takes.
+    /// What it reads of a sheet can be fewer: it reads one branch of an if(), and stops at the side of an "or" that holds.
+    /// </summary>
+    public IReadOnlyCollection<string> Names =>
+        [.. Parse(_text).GetParameterNames().Where(name => name != Keywords.Unlimited).Distinct()];
+
+    /// <summary>
     /// Refuses the formula if it reads a value outside those given: most likely a typo in a name.
     /// Every branch is looked at, also one the formula never takes.
     /// </summary>

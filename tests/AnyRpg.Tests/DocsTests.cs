@@ -258,6 +258,30 @@ public class DocsTests
         page.Should().Contain($"`Life Domain with Cleric 2` is one of the {second.With} of `Cleric 2`");
     }
 
+    // The page of the studio has the lines under the steps of two values, and the value one of them did not read.
+    // No printout plays a click: a rule written another way changes them.
+    [Test]
+    public void LinesUnderTheStepsOnThePageOfTheStudioAreWhatTheRulesWriteToday()
+    {
+        var party = Studio.Party.Load(Path.Combine(Repository, "rules", "dnd5e"), [Path.Combine(Repository, "characters", "dnd5e")]).Members;
+        var page = File.ReadAllText(Path.Combine(Repository, "docs", "the-studio.md")).ReplaceLineEndings("\n");
+
+        foreach (var (line, notRead) in party.Single(member => member.Name == "cleric.yml").Formulas("AC"))
+        {
+            page.Should().Contain($"|     {line} ");
+            notRead.Should().BeEmpty();
+        }
+
+        // The rogue, as the page prints the steps of the value: the step, its line, what it did not read, and its place.
+        var rogue = party.Single(member => member.Name == "rogue.yml");
+        var (title, steps) = rogue.Steps("FinesseAttack");
+        var (said, unread) = rogue.Formulas("FinesseAttack").Single();
+        var at = rogue.Character!.Sheet.Explain("FinesseAttack").Single().At;
+
+        unread.Should().NotBeEmpty("the page shows a branch a formula did not take");
+        page.Should().Contain($"{title}\n  {steps.Single()}\n    {said}\n    did not read {string.Join(", ", unread)}\n    {at}\n");
+    }
+
     // The page of the studio has what a skill would change on the sheet of the fighter, and no printout plays a click:
     // a rule that gives the skill something else changes it, and so does a skill added above it.
     [Test]
