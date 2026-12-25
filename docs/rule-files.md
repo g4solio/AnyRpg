@@ -1594,6 +1594,32 @@ A change to a layer no character has shows on no sheet. Those layers are listed 
 nobody is a Stout Dwarf, and no sheet says what one gets. Each layer says `changed`, `new` or `gone`, and where it is written.
 The Hill Dwarf is gone and is not listed: the cleric and the fighter had it, and their files say what its going does.
 
+A change can also load with no mistake and take a layer out of a choice. After the layers come the wires that are new and gone,
+and what each choice offers now. Here `one-letter` is a copy of `rules/dnd5e` where the Defense Fighting Style
+is in the group `Fighting Styl`, one letter short:
+
+<!-- printed by: anyrpg diff rules/dnd5e one-letter characters/dnd5e, where one-letter is a copy of rules/dnd5e with groups: Fighting Styl in the Defense Fighting Style -->
+```
+With the new rules: fighter.yml, line 27: Fighter 1 does not offer 'Defense Fighting Style' for Fighting Style.
+The other 31 character files have the same sheet as before.
+
+Wires
+  Defense Fighting Style  new   groups Fighting Styl
+  Defense Fighting Style  gone  groups Fighting Style
+
+What a choice offers
+  Additional Fighting Style, for Champion with Fighter 10  gone  Defense Fighting Style
+  Fighting Style, for Fighter 1                            gone  Defense Fighting Style
+```
+
+- A wire is what a layer writes of another layer or of a group. It is worded as a rule file words it:
+  `groups Fighting Style`, `requires Squire`, `requires one of Scout, Smith`, `brings Shield`, `adds Shield to Calling`,
+  and `chooses Callings from Calling` for what a choice of the layer picks from.
+- A choice is named as the sheet names it, by its name and the layer that asks it. It says the layers it offers that it did not, with `new`,
+  and those it no longer offers, with `gone`: the fighter's file breaks, and no other character had the style to say
+  that a Champion of level 10 lost it too.
+- Both lists are of the two rulebooks, whoever the characters are.
+
 **Fine print**
 - The old rulebook is any folder that holds the rules as they were: a copy made before the change, or another checkout of the repository.
 - A sheet that changes is no mistake. `diff` ends with exit code 0 when every file was compared, and with 1 after a mistake.
@@ -1606,6 +1632,9 @@ The Hill Dwarf is gone and is not listed: the cleric and the fighter had it, and
 - A layer is compared as its file writes it, less its comments and its empty lines. One only moved in its file has not changed.
   One written another way that says the same is listed, and so is a layer for the change of a part written under it.
 - What a class writes outside its levels, like `counts`, is of no layer: a change there lists none.
+- A layer only one rulebook has says no wire, and a choice only one rulebook has is not listed: its layer is new, gone or changed.
+- A choice offers what a character could be offered: also what any layer of the rules [adds to its groups](#a-group-a-layer-adds-to).
+- The wires and the choices are compared as the engine reads them, so a rule file written another way that says the same lists none.
 - A step is told by its layer and by what it does, `add` or `at_least`: the first such step before is the first after.
 - A step keeps the amount it gave, and not its formula. A rule changed together with a value it reads says the value alone,
   and a step that is new because its `if` holds now reads like one whose rule is new.

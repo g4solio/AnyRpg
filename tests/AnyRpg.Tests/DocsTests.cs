@@ -607,6 +607,10 @@ public class DocsTests
                 (folder, _) => folder
                     .Copy("rules/dnd5e", "stout-dwarves")
                     .Change("stout-dwarves/races/dwarf.yml", "name: Hill Dwarf", "name: Stout Dwarf")),
+            new("anyrpg diff rules/dnd5e one-letter characters/dnd5e, where one-letter is a copy of rules/dnd5e with groups: Fighting Styl in the Defense Fighting Style",
+                (folder, _) => folder
+                    .Copy("rules/dnd5e", "one-letter")
+                    .Change("one-letter/fighting-styles.yml", "name: Defense Fighting Style\ngroups: Fighting Style\n", "name: Defense Fighting Style\ngroups: Fighting Styl\n")),
         ],
 
         ["wiki/Change-a-rule.md"] =

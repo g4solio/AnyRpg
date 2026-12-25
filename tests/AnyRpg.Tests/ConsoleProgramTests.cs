@@ -1031,6 +1031,80 @@ public class ConsoleProgramTests
         run.Output.Lines().Should().Equal("The character file has the same sheet as before.");
     }
 
+    // The smith is written into a group nobody offers, a slip of one letter, and a guide joins the callings.
+    // The rules still load. After the layers, the diff says the wires that are new and gone, as the rule files word them,
+    // and what each choice offers that it did not, and no longer offers.
+    [Test]
+    public void DiffSaysTheWiresAddedAndCutAndWhatAChoiceOffersNow()
+    {
+        var now = NewRules(
+            // The line that follows, "groups: Calling", is the guide's now.
+            ("name: Smith", "name: Smith\ngroups: Caling\n---\nname: Guide"),
+            ("name: Shield", "name: Shield\nrequires: Boots"));
+
+        var run = Run("diff", _rules, now, PartyWith(("anna.yml", "base: Base\npicks:\n  Base:\n    Callings: [Scout, Rider]")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal("""
+            The character file has the same sheet as before.
+
+            Layers no character has
+              Smith   changed  base.yml, line 17
+              Guide   new      base.yml, line 20
+              Shield  changed  base.yml, line 26
+
+            Wires
+              Shield  new   requires Boots
+              Smith   new   groups Caling
+              Smith   gone  groups Calling
+
+            What a choice offers
+              Callings, for Base  new   Guide
+              Callings, for Base  gone  Smith
+            """.Lines());
+    }
+
+    // Every wire a layer writes: the layers it brings, what it adds to a group, the layers it needs one of,
+    // and what a choice of its own picks from. A layer that is new or gone says no wire: all of it is new, or gone.
+    [Test]
+    public void DiffSaysEveryKindOfWire()
+    {
+        var now = NewRules(
+            ("name: Boots", "name: Boots\nbrings: Shield\nadds_to:\n  Calling: Shield\nrequires:\n  - one_of: [Scout, Smith]"),
+            ("from: Calling", "from: [Calling, Boots]"));
+        File.WriteAllText(Path.Combine(now, "cloak.yml"), "name: Cloak\nrequires: Boots\n");
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().SkipWhile(line => line != "Wires").TakeWhile(line => line.Length > 0).Should().Equal("""
+            Wires
+              Base   new  chooses Callings from Boots
+              Boots  new  adds Shield to Calling
+              Boots  new  brings Shield
+              Boots  new  requires one of Scout, Smith
+            """.Lines());
+    }
+
+    // The part of the knight that waits for a shield changes, and nobody is a knight: the part is listed at the name it waits for,
+    // and the knight too, whose lines those are.
+    [Test]
+    public void PartThatChangesAndNoCharacterHasIsListedWithItsLayer()
+    {
+        File.WriteAllText(Path.Combine(_rules, "knight.yml"), "name: Knight\nwith:\n  Shield:\n    sheet:\n      Armor: { add: 1 }\n");
+        var now = NewRules(("Armor: { add: 1 }", "Armor: { add: 4 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Output.Lines().Should().Equal("""
+            The character file has the same sheet as before.
+
+            Layers no character has
+              Knight              changed  knight.yml, line 1
+              Knight with Shield  changed  knight.yml, line 3
+            """.Lines());
+    }
+
     // The second level of the squire changes, and nobody is a squire: that level is listed, at its number, and the first is not.
     [Test]
     public void LevelThatChangesAndNoCharacterHasIsListedAlone()

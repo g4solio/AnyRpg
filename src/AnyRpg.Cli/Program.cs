@@ -16,8 +16,9 @@ namespace AnyRpg.Cli;
 /// <code>
 /// anyrpg check rules/dnd5e characters/dnd5e
 /// </code>
-/// With <c>diff</c> first, it says what a change to the rules does to the sheets: it takes the rulebook as it was,
-/// the rulebook as it is now, and the characters to read with both:
+/// With <c>diff</c> first, it says what a change to the rules does to the sheets, and why: it takes the rulebook as it was,
+/// the rulebook as it is now, and the characters to read with both. After the sheets it says what none of them can:
+/// the layers that changed and no character has, the wires that are new and gone, and what each choice offers now.
 /// <code>
 /// anyrpg diff old-rules rules/dnd5e characters/dnd5e
 /// </code>
@@ -177,6 +178,7 @@ public static class Program
 
     // Reads each character file with the old rules and with the new, and prints what its sheet says differently,
     // under the titles of the sheet. A file with a mistake says it, as the check does, and is not compared.
+    // Then it prints what the two rulebooks say differently that a sheet may not show.
     private static int Diff(string[] paths, TextWriter output, TextWriter errors)
     {
         if (paths.Length < 3 || paths.Any(string.IsNullOrWhiteSpace) || paths.Take(2).Any(File.Exists))
@@ -254,18 +256,77 @@ public static class Program
                 : $"The {other}{same} character files have the same sheet as before.");
         }
 
-        // What the sheets cannot say comes after them.
-        var unseen = Unseen(old, paths[0], now, paths[1], had, has);
-        if (unseen.Count > 0)
+        // What the sheets cannot say comes after them: it is of the two rulebooks, whoever the characters are.
+        Section[] ofTheRules =
+        [
+            new("Layers no character has", Unseen(old, paths[0], now, paths[1], had, has)),
+            new("Wires", Wires(old, now)),
+            new("What a choice offers", Offers(old, now)),
+        ];
+
+        if (ofTheRules.Any(section => section.Lines.Count > 0))
         {
             if (changed.Count > 0 || same > 0)
                 output.WriteLine();
 
-            Print(output, [new("Layers no character has", unseen)]);
+            Print(output, ofTheRules);
         }
 
         return mistakes > 0 ? 1 : 0;
     }
+
+    // The wires that are new and gone, of each layer the two rulebooks have. A wire is what a layer writes of another layer
+    // or of a group, worded as a rule file words it: "groups Calling", "requires Squire", "requires one of Scout, Smith",
+    // "brings Shield", "adds Shield to Calling", and "chooses Callings from Calling" for what a choice of its own picks from.
+    // A layer only one rulebook has says none: every wire of it is new, or gone, as the layer is.
+    private static List<string> Wires(Rulebook old, Rulebook now)
+    {
+        static IEnumerable<string> Of(Layer layer) =>
+        [
+            .. layer.Groups.Select(group => $"groups {group}"),
+            .. layer.Requires.Select(needed => $"requires {needed}"),
+            .. layer.RequiresOneOf.Count == 0 ? [] : new[] { $"requires one of {string.Join(", ", layer.RequiresOneOf)}" },
+            .. layer.Brings.Select(brought => $"brings {brought.Name}"),
+            .. layer.AddsTo.SelectMany(group => group.Value.Select(added => $"adds {added} to {group.Key}")),
+            .. layer.Choices.SelectMany(choice => choice.Ways.SelectMany(way => way.From.Select(from => $"chooses {choice.Name} from {from}"))),
+        ];
+
+        var before = WithParts(old).ToDictionary(layer => layer.Name, Of);
+
+        return Columns(WithParts(now)
+            .Where(layer => before.ContainsKey(layer.Name))
+            .OrderBy(layer => layer.Name, StringComparer.Ordinal)
+            .SelectMany(layer => NewAndGone(layer.Name, before[layer.Name], Of(layer))));
+    }
+
+    // What each choice the two rulebooks have offers that it did not, and no longer offers. A choice is named as the sheet names it,
+    // "Callings, for Base", and offers what a character could be offered: also what any layer of the rules adds to its groups.
+    // A choice only one rulebook has says nothing here: the layer that asks it is new, gone or changed.
+    private static List<string> Offers(Rulebook old, Rulebook now)
+    {
+        static Dictionary<string, List<string>> Of(Rulebook rules)
+        {
+            var adding = WithParts(rules).Where(layer => layer.AddsTo.Count > 0).ToList();
+
+            // A layer written in a rule file asks each choice under a name of its own. Should two have one name, they offer together.
+            return WithParts(rules)
+                .SelectMany(layer => layer.Choices.Select(choice => (Name: $"{choice.Name}, for {layer.Name}", Choice: choice.Widened(adding))))
+                .GroupBy(asked => asked.Name, asked => asked.Choice)
+                .ToDictionary(asked => asked.Key, asked => rules.Layers.Where(option => asked.Any(choice => choice.Allows(option))).Select(option => option.Name).ToList());
+        }
+
+        var before = Of(old);
+
+        return Columns(Of(now)
+            .Where(choice => before.ContainsKey(choice.Key))
+            .OrderBy(choice => choice.Key, StringComparer.Ordinal)
+            .SelectMany(choice => NewAndGone(choice.Key, before[choice.Key], choice.Value)));
+    }
+
+    // A row for each thing said now and not before, with "new", then one for each said before and not now, with "gone".
+    private static IEnumerable<string[]> NewAndGone(string name, IEnumerable<string> before, IEnumerable<string> now) =>
+        now.Except(before).Order(StringComparer.Ordinal).Select(said => new[] { name, "new", said })
+            .Concat(before.Except(now).Order(StringComparer.Ordinal).Select(said => new[] { name, "gone", said }));
 
     // What a diff reads of a character with one rulebook: what its sheet says, and the layers it has.
     private sealed record Compared(List<Part> Said, HashSet<string> Has);
@@ -284,7 +345,7 @@ public static class Program
             var texts = new Dictionary<string, string>();
             string TextOf(string file) => texts.TryGetValue(file, out var text) ? text : texts[file] = File.ReadAllText(Path.Combine(folder, file));
 
-            return rules.Layers.ToDictionary(layer => layer.Name, layer => (layer.At, layer.At is { } at
+            return WithParts(rules).ToDictionary(layer => layer.Name, layer => (layer.At, layer.At is { } at
                 ? string.Join('\n', Written(TextOf(at.File), at.Line).Where(line => line.TrimStart() is not ("" or ['#', ..])))
                 : ""));
         }
@@ -305,6 +366,10 @@ public static class Program
             .ThenBy(layer => layer.Name, StringComparer.Ordinal)
             .Select(layer => new[] { layer.Name, layer.What!, $"{layer.At}" }));
     }
+
+    // Every layer of the rules, and after each the parts written under it, which are layers under names of their own.
+    private static IEnumerable<Layer> WithParts(Rulebook rules) =>
+        rules.Layers.SelectMany(layer => layer.Parts.Values.Prepend(layer));
 
     /// <summary>
     /// The lines a text writes of a layer, from the line the layer is written at, all moved to the margin.
