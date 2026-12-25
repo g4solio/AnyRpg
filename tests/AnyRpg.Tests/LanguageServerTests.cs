@@ -411,6 +411,64 @@ public class LanguageServerTests
             .Should().Be("""{"start":{"line":3,"character":14},"end":{"line":3,"character":18}}""");
         Listed("rules/helmet.yml", "Helmet")![1]!["range"]!.ToJsonString()
             .Should().Be("""{"start":{"line":3,"character":9},"end":{"line":3,"character":15}}""");
+
+        // The quotes of YAML are not of the name: name: "Helmet".
+        Write("rules/helmet.yml", "name: \"Helmet\"\nsheet:\n  Armor: { add: 1 }");
+
+        Listed("rules/helmet.yml", "Helmet")![0]!["range"]!.ToJsonString()
+            .Should().Be("""{"start":{"line":0,"character":7},"end":{"line":0,"character":13}}""");
+    }
+
+    // Two uses on one line are two places, each at its own letters: "  Pace: { add: Grit, if: Grit >= 2 }".
+    [Test]
+    public void TwoUsesOnOneLineAreListedEachAtItsLetters()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Pace: { add: Grit, if: Grit >= 2 }");
+
+        Listed("rules/base.yml", "Grit")!.Where(use => Said(use) == "rules/cloak.yml, line 3")
+            .Select(use => use!["range"]!["start"]!["character"]!.GetValue<long>()).Should().Equal(15, 25);
+    }
+
+    // The engine reads a brace written twice as a brace of the text, and a word between quotes as a word the formula says.
+    // Neither is a use of Grit, and nothing goes from it. A formula in braces reads it, also next to a brace of the text
+    // or after a word between quotes.
+    [TestCase("Costs {{Grit}} coins.", false)]
+    [TestCase("Costs {Grit} coins.", true)]
+    [TestCase("Costs {{{Grit}}} coins.", true)]
+    [TestCase("{if(Pace > 0, 'Grit', 'none')} it is.", false)]
+    [TestCase("{if(Pace > 0, 'much', 'none')} of {Grit}.", true)]
+    [TestCase("{if(Pace > 0, 'much', 'none') + Grit}.", true)]
+    public void WordOfATextIsAUseOnlyWhereAFormulaReadsIt(string text, bool read)
+    {
+        Write("rules/cloak.yml", $"name: Cloak\nfeatures:\n  Tough: \"{text}\"");
+
+        Uses("rules/base.yml", "Grit")!.Contains("rules/cloak.yml, line 3").Should().Be(read);
+        (Definition("rules/cloak.yml", "Grit") != null).Should().Be(read);
+    }
+
+    // A formula can be written between the quotes of YAML. They are not of the formula: the name between them is read.
+    [TestCase("'Grit'")]
+    [TestCase("\"Grit\"")]
+    [TestCase("'Grit + 1'")]
+    public void ValueAFormulaBetweenTheQuotesOfYamlReadsIsAUse(string formula)
+    {
+        Write("rules/cloak.yml", $"name: Cloak\nsheet:\n  Pace: {{ add: {formula} }}");
+
+        Uses("rules/base.yml", "Grit").Should().Contain("rules/cloak.yml, line 3");
+        Definition("rules/cloak.yml", "Grit").Should().Be("rules/base.yml, line 3");
+    }
+
+    // A layer may be called as a keyword is. The keyword, where a file writes it as one, names nothing:
+    // it is no use of the layer, and nothing goes from it.
+    [Test]
+    public void KeywordCalledAsALayerIsNoUseOfTheLayer()
+    {
+        Write("rules/odd.yml", "name: sheet\nsheet:\n  Pace: { add: 1 }");
+        Write("party/bo.yml", "base: Base\nlayers: [sheet]");
+
+        Uses("party/bo.yml", "[sheet", 2).Should().Equal("rules/odd.yml, line 1", "party/bo.yml, line 2");
+        Definition("party/bo.yml", "[sheet", 2).Should().Be("rules/odd.yml, line 1");
+        Definition("rules/helmet.yml", "sheet").Should().BeNull();
     }
 
     // A group, a check, a feature and a fact have names of their own, and a text says what it likes outside its braces.

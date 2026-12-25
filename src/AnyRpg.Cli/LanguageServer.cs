@@ -305,6 +305,7 @@ internal sealed class LanguageServer
                 return null;
 
             // The rule files are those of a folder, found as the character files of one are.
+            // A path that is not there has no file, as for the check: a rulebook may have no characters yet.
             var files = _paths.Select(Whole)
                 .Where(path => File.Exists(path) || Directory.Exists(path))
                 .SelectMany(Program.CharacterFiles)
@@ -312,11 +313,14 @@ internal sealed class LanguageServer
                 .Distinct()
                 .ToList();
 
+            // Each file is read once, so every place of the list is of one text of the file.
+            var texts = files.Select(TextOf).ToList();
+
             // Each use is a file, the line and the letter it starts at, and the line and the letter it ends before, counted from 0.
             var uses = new List<(int File, long Line, long Letter, long LastLine, long End)>();
 
             // A file is said by its number among the files.
-            foreach (var (file, text) in files.Select(TextOf).Index())
+            foreach (var (file, text) in texts.Index())
             {
                 var lines = text.Split('\n');
 
@@ -326,7 +330,7 @@ internal sealed class LanguageServer
 
                     // The name, where a file writes the name of a layer or of a value and nothing else.
                     if (writes == (layer ? Writes.Layer : Writes.Value) && word.Text == name)
-                        uses.Add((file, word.From.Line - 1, word.From.Column - 1, word.To.Line - 1, word.To.Column - 1));
+                        uses.Add((file, word.From.Line - 1, word.From.Column - 1 + word.Quote, word.To.Line - 1, word.To.Column - 1 - word.Quote));
 
                     if (layer || writes is not (Writes.Formula or Writes.Text))
                         continue;
@@ -335,14 +339,14 @@ internal sealed class LanguageServer
                     for (var at = (int)word.From.Line; at <= word.To.Line; at++)
                     {
                         var read = lines.ElementAtOrDefault(at - 1) ?? "";
-                        var first = at == word.From.Line ? (int)Math.Min(word.From.Column - 1, read.Length) : 0;
+                        var first = at == word.From.Line ? (int)Math.Min(word.From.Column - 1 + word.Quote, read.Length) : 0;
                         var last = at == word.To.Line ? Math.Min(word.To.Column - 1, read.Length) : read.Length;
 
                         for (var found = read.IndexOf(name, first, StringComparison.Ordinal);
                              found >= 0 && found + name.Length <= last;
                              found = read.IndexOf(name, found + 1, StringComparison.Ordinal))
                         {
-                            if (NameAt(read, found, writes == Writes.Text ? first : null) == name)
+                            if (NameAt(read, found, first, writes == Writes.Text) == name)
                                 uses.Add((file, at - 1, found, at - 1, found + name.Length));
                         }
                     }
@@ -354,7 +358,7 @@ internal sealed class LanguageServer
                 && files.IndexOf(Path.GetFullPath(Path.Combine(Whole(_paths[0]), written.File))) is >= 0 and var of
                 && !uses.Any(use => use.File == of && use.Line == written.Line - 1))
             {
-                var (from, to) = WordsOf(files[of], written.Line);
+                var (from, to) = WordsOf(texts[of], written.Line);
 
                 uses.Add((of, written.Line - 1, from, written.Line - 1, to));
             }
@@ -381,13 +385,15 @@ internal sealed class LanguageServer
 
         var read = text.Split('\n').ElementAtOrDefault((int)line) ?? "";
 
-        // A text is looked at from where it starts on the line of the cursor: what is before it is not of the text.
+        // A formula and a text are looked at from where they start on the line of the cursor: what is before is not of them.
+        var from = word.From.Line == line + 1 ? word.From.Column - 1 + word.Quote : 0;
+
         return WrittenAt(word.Under, word.Key) switch
         {
             Writes.Layer => (true, word.Text),
             Writes.Value => (false, word.Text),
-            Writes.Formula => (false, NameAt(read, letter)),
-            Writes.Text => (false, NameAt(read, letter, word.From.Line == line + 1 ? word.From.Column - 1 : 0)),
+            Writes.Formula => (false, NameAt(read, letter, from, text: false)),
+            Writes.Text => (false, NameAt(read, letter, from, text: true)),
             _ => null,
         };
     }
@@ -396,6 +402,7 @@ internal sealed class LanguageServer
     // A key is a name its writer chose, and no keyword whatever it is called, where a file names things: a value under sheet
     // and values, a check, a feature, a fact, a choice, a level, the layer a part waits for, and under picks the layer
     // that asks and then its choice. A key in the place of such a name is that name, and what it names is said last.
+    // Any other key is a keyword, and names nothing: also when a layer or a value is called as it is.
     // ponytail: the keywords are written here again, as the readers of the engine keep theirs to themselves.
     // Ask the engine when it says them.
     private static Writes WrittenAt(string[] under, bool key)
@@ -424,7 +431,7 @@ internal sealed class LanguageServer
             };
         }
 
-        return key && names > 0 ? named : writes;
+        return !key ? writes : names > 0 ? named : Writes.Nothing;
     }
 
     // Where a value starts: where its first step is written, on the sheet of a character with a base layer and nothing else.
@@ -460,11 +467,15 @@ internal sealed class LanguageServer
     }
 
     // The name the cursor is on in a formula: the letters, the digits and the underscores around it, on the line it is written on.
-    // In a text, which starts at a letter of the line, only a formula in braces has names: the last brace of the text
-    // before the name must be one that opens. A name outside braces is a word of the text, and none is said.
+    // The formula starts at a letter of the line. In a text, which starts there too, only a formula in braces has names,
+    // and the braces are read as the engine reads them: outside a formula, one written twice is a brace of the text.
+    // A name outside braces is a word of the text, and none is said. Neither is a word between quotes, which a formula says and does not read.
     // ponytail: a line at a time, and one word at a time. A formula in braces that goes on from the line before is not seen as one,
-    // and a name with a space, which a formula reads between square brackets, is not seen whole. Read the formula when one is written.
-    private static string NameAt(string written, long letter, long? textFrom = null)
+    // nor a word between quotes opened there, and a name with a space, which a formula reads between square brackets, is not seen whole.
+    // The letters are those of the line as it is written: a name spelled with an escape of YAML is not seen, and in a formula
+    // between the single quotes of YAML, where a quote is written twice, a word between quotes is still taken for a name.
+    // Read the formula as the engine does when one is written so.
+    private static string NameAt(string written, long letter, long from, bool text)
     {
         var start = (int)Math.Min(letter, written.Length);
         var end = start;
@@ -475,23 +486,40 @@ internal sealed class LanguageServer
         while (end < written.Length && IsOfAName(written[end]))
             end++;
 
-        if (textFrom is { } first)
-        {
-            var before = written[(int)Math.Min(first, start)..start];
+        var first = (int)Math.Min(from, start);
 
-            if (before.LastIndexOf('{') <= before.LastIndexOf('}'))
+        if (text)
+        {
+            // Where the formula the name is in starts, and less than nothing outside a formula.
+            var formula = -1;
+
+            for (var at = first; at < start; at++)
+            {
+                if (written[at] is not ('{' or '}'))
+                    continue;
+
+                if (formula < 0 && at + 1 < start && written[at + 1] == written[at])
+                    at++;
+                else
+                    formula = formula < 0 && written[at] == '{' ? at + 1 : -1;
+            }
+
+            if (formula < 0)
                 return "";
+
+            first = formula;
         }
 
-        return written[start..end];
+        return written[first..start].Count(mark => mark == '\'') % 2 == 1 ? "" : written[start..end];
     }
 
     private static bool IsOfAName(char letter) => char.IsLetterOrDigit(letter) || letter == '_';
 
     // A word of a YAML text, a name, a keyword, a formula or a text: with the keys it is under, the outermost first,
     // whether it is a key itself, and where it starts and where it ends, as the YAML reader counts. That is from 1,
-    // and a word ends at the letter after its last.
-    private readonly record struct Word(string Text, string[] Under, bool Key, Mark From, Mark To);
+    // and a word ends at the letter after its last. A word between the quotes of YAML starts and ends at them:
+    // its own letters are one further in, at either end.
+    private readonly record struct Word(string Text, string[] Under, bool Key, Mark From, Mark To, int Quote);
 
     // The word of a YAML text the cursor is on. An editor has the cursor between two letters, so before the first letter
     // of a word and after its last it is on the word. Between two words it is on none.
@@ -542,7 +570,8 @@ internal sealed class LanguageServer
                 open[^1] = (true, !key, key ? (yaml.Current as Scalar)?.Value : open[^1].Key);
 
             if (yaml.Current is Scalar word)
-                yield return new(word.Value, [.. open.SkipLast(key ? 1 : 0).Select(around => around.Key).OfType<string>()], key, word.Start, word.End);
+                yield return new(word.Value, [.. open.SkipLast(key ? 1 : 0).Select(around => around.Key).OfType<string>()], key, word.Start, word.End,
+                    word.Style is ScalarStyle.SingleQuoted or ScalarStyle.DoubleQuoted ? 1 : 0);
 
             if (yaml.Current is MappingStart or SequenceStart)
                 open.Add((yaml.Current is MappingStart, yaml.Current is MappingStart, null));
@@ -588,24 +617,26 @@ internal sealed class LanguageServer
     // Where the words of a line are, as the protocol says it.
     private JsonObject Words(string file, long line)
     {
-        var (from, to) = WordsOf(file, line);
-        var at = Math.Max(line - 1, 0);
-
-        return Range(at, from, at, to);
-    }
-
-    // The letter the words of a line start at, and the one they end before, counted from 0. The line is counted from 1.
-    private (int From, int To) WordsOf(string file, long line)
-    {
-        var written = "";
+        var text = "";
         try
         {
-            written = TextOf(file).Split('\n').ElementAtOrDefault((int)line - 1)?.TrimEnd() ?? "";
+            text = TextOf(file);
         }
         // The words of a file that cannot be opened are not known: the start of the line stands for them.
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
         }
+
+        var (from, to) = WordsOf(text, line);
+        var at = Math.Max(line - 1, 0);
+
+        return Range(at, from, at, to);
+    }
+
+    // The letter the words of a line of a text start at, and the one they end before, counted from 0. The line is counted from 1.
+    private static (int From, int To) WordsOf(string text, long line)
+    {
+        var written = text.Split('\n').ElementAtOrDefault((int)line - 1)?.TrimEnd() ?? "";
 
         return (written.Length - written.TrimStart().Length, written.Length);
     }

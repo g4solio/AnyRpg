@@ -35,6 +35,11 @@ public class DocsTests
         var level = rules.Layer("Fighter 3").At!;
         page.Should().Contain($"`Fighter 3` to the `{Line(level)}` under `levels` in `{level.File}`");
 
+        // A word the formula says, between quotes, which the page says goes nowhere.
+        const string says = "{if(ClericSpellsPrepared == 1, 'spell', 'spells')}";
+        File.ReadAllText(Path.Combine(folder, "classes", "cleric.yml")).Should().Contain(says);
+        page.Should().Contain($"the `'spell'` of `{says}`");
+
         // The value of the base layer is called as a spell is, which is what the page warns of.
         rules.Layer("Darkvision").At!.File.Should().StartWith("spells/");
         File.ReadAllText(Path.Combine(folder, "base.yml")).Should().Contain("\n  Darkvision: 0");
