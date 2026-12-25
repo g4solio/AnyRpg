@@ -3,7 +3,8 @@
 The studio is a window on a rulebook and its characters. You write the rule files in your editor, and the studio shows what they come to:
 the characters, the layers and the sheet of the one you pick, and the steps behind a value, each with the file and the line it is written at.
 It reads the files again each time you save one,
-and marks what the save changed. It shows what an option of a choice would change, before you pick it. It changes no file.
+and marks what the save changed. It shows what an option of a choice would change, before you pick it,
+and what one more level or any other layer would. It changes no file.
 
 This page writes `anyrpg` for `dotnet run --project src/AnyRpg.Cli --`, and `anyrpg-studio` for `dotnet run --project src/AnyRpg.Studio --`,
 both run from the repository folder.
@@ -18,23 +19,33 @@ It takes a rulebook folder, then the characters to show, as [`anyrpg check`](rul
 files, or folders, and a folder stands for the character files in it and in its subfolders.
 Started with less, the window says how to start it.
 
+**Or open the folders from the window.** `Open`, above the characters, asks for the rulebook folder, then for a folder of characters,
+each in the window your system has for picking a folder. It shows them in place of those it had, and follows them from then on.
+Next to the button are the folders the window is on.
+
+- Close either window without a folder, and nothing changes.
+- The value picked and what was tried are let go: they were of the other rules.
+- It opens one folder of characters. For more than one, or for single character files, start the studio with them.
+
 ## The window
 
 With the D&D rules and the characters of the repository, and `AC` clicked on the sheet of the cleric:
 
 ```
 +----------------------+-------------------------------+-------------------------------------------+
-| [ Find (Ctrl K)    ] | About                         | AC 18                                     |
-| cleric.yml           |   Name  Sister Maren          |   Base: Creature  add 16  reads ArmorBase |
-| Sister Maren         |                               |     AC: add ArmorBase                     |
-|                      | Values                        |     creature.yml, line 42                 |
-| fighter.yml          |   [ Find a value          ]   |   Shield          add 2                   |
-| Borin Flintbeard     |   ...                         |     AC: add 2                             |
-| ...                  |   Attacks  1                  |     equipment/armor.yml, line 265         |
-+----------------------+   AC       18    <- clicked   |                                           |
-| Layers               |   ...                         | Reads                                     |
-| + Base  36 with it   | Features                      |   [ ArmorBase ]                           |
-|     base.yml, line 4 |   ...                         |                                           |
+| rules/dnd5e   [Open] | About                         | AC 18                                     |
+| characters/dnd5e     |   Name  Sister Maren          |   Base: Creature  add 16  reads ArmorBase |
+| [ Find (Ctrl K)    ] |                               |     AC: add ArmorBase                     |
+| cleric.yml           | Values                        |     creature.yml, line 42                 |
+| Sister Maren         |   [ Find a value          ]   |   Shield          add 2                   |
+|                      |   ...                         |     AC: add 2                             |
+| fighter.yml          |   Attacks  1                  |     equipment/armor.yml, line 265         |
+| Borin Flintbeard     |   AC       18    <- clicked   |                                           |
+| ...                  |   ...                         | Reads                                     |
++----------------------+ Features                      |   [ ArmorBase ]                           |
+| Layers               |   ...                         |                                           |
+| + Base  36 with it   |                               |                                           |
+|     base.yml, line 4 |                               |                                           |
 |   Player             |                               |                                           |
 | ...                  |                               |                                           |
 +----------------------+-------------------------------+-------------------------------------------+
@@ -402,7 +413,6 @@ About
 ## What it does not do yet
 
 - It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
-- It opens no folder from the window: it shows what it was started with.
 - It tries no option of a choice that a layer tried would ask. For those, write the layer in the character file:
   with `Fighter 5` and `Fighter 6` under his `layers`, the options of that `Ability Score Improvement` are on Borin's sheet, to click.
 - It takes no layer off. What the sheet would say without the chain mail is for the file to say: take the line away and save.

@@ -685,11 +685,95 @@ public class StudioTests
 
         Get<SelectableTextBlock>(window, "Mistakes").Text.Should().Be(
             "Start the studio with a rulebook folder and the characters to show:\n" +
-            "  anyrpg-studio <rulebook folder> <character file or folder ...>");
+            "  anyrpg-studio <rulebook folder> <character file or folder ...>\n" +
+            "Or open the two folders from here, with Open, above the characters.");
         Get<ListBox>(window, "Party").ItemCount.Should().Be(0);
+        Get<TextBlock>(window, "Folders").Text.Should().Be("No folder is open.");
 
         window.Close();
     }, CancellationToken.None).GetAwaiter().GetResult();
+
+    // The window says the folders it is on, and its button opens two others in their place: it asks for the rules first.
+    // A test answers for the person, who would pick each folder in a window of the system.
+    [Test]
+    public void OpenAsksForTheTwoFoldersAndShowsThemInPlaceOfThoseItHad() => OnScreen(async window =>
+    {
+        Write("other/rules/base.yml", "name: Base\nsheet:\n  Might: 5");
+        Write("other/party/cy.yml", "base: Base\nabout:\n  Name: Cy");
+        await window.Read();
+        Get<TextBlock>(window, "Folders").Text.Should().Be($"{In("rules")}\n{In("party")}");
+        Get<ListBox>(window, "Values").SelectedIndex = 1;
+        var asked = new List<string>();
+        window.PickFolder = title =>
+        {
+            asked.Add(title);
+            return Task.FromResult<string?>(In(asked.Count == 1 ? "other/rules" : "other/party"));
+        };
+
+        Get<Button>(window, "Open").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        // Until they are read the window shows no sheet, and so no list of values.
+        await Until(() => Get<ListBox>(window, "Party").ItemCount == 1);
+        Rows(window).Should().Equal("Might  5");
+
+        asked.Should().Equal("The folder of the rule files", "The folder of the characters");
+        Get<ListBox>(window, "Party").Items.OfType<Member>().Select(member => member.Name).Should().Equal("cy.yml");
+        Get<TextBlock>(window, "Folders").Text.Should().Be($"{In("other/rules")}\n{In("other/party")}");
+
+        // Another party is no save: nothing is marked, and the value picked was of the other rules.
+        Changed(window).Should().BeNull();
+        Lines(window, "Why").Should().Equal("Pick a value of the sheet to see its steps.");
+
+        // The folders it opened are the ones it follows.
+        Write("other/rules/base.yml", "name: Base\nsheet:\n  Might: 6");
+        await Until(() => Rows(window).Contains("Might  6, was 5"));
+    });
+
+    // A person who closes the window of the system without a folder changes nothing: not after the first, and not after the second.
+    [Test]
+    public void OpenThatIsGivenNoFolderLeavesTheWindowAsItIs() => OnScreen(async window =>
+    {
+        await window.Read();
+        var asked = 0;
+
+        window.PickFolder = _ => Task.FromResult<string?>(null);
+        await window.OpenFolders();
+        window.PickFolder = _ => Task.FromResult(++asked == 1 ? In("party") : null);
+        await window.OpenFolders();
+
+        asked.Should().Be(2, "the characters are asked for once the rules are given");
+        Get<ListBox>(window, "Party").Items.OfType<Member>().Select(member => member.Name).Should().Equal("ada.yml", "bo.yml");
+        Get<TextBlock>(window, "Folders").Text.Should().Be($"{In("rules")}\n{In("party")}");
+    });
+
+    [Test]
+    public void WindowStartedWithoutItsPathsOpensThemFromItsButton() => Look(() => new StudioWindow([]), async window =>
+    {
+        window.PickFolder = title => Task.FromResult<string?>(In(title.Contains("rule") ? "rules" : "party"));
+
+        await window.OpenFolders();
+
+        Get<ListBox>(window, "Party").Items.OfType<Member>().Select(member => member.Name).Should().Equal("ada.yml", "bo.yml");
+        Get<SelectableTextBlock>(window, "Mistakes").IsEffectivelyVisible.Should().BeFalse("how to start it is said no more");
+
+        // And it follows them, as when it is started with them.
+        Write("rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 4");
+        await Until(() => Rows(window).Contains("Pace   4, was 3"));
+    });
+
+    // The rules of the folder opened have a mistake: it is said, and the party of the folders before is not left on show.
+    [Test]
+    public void OpenOnRulesWithAMistakeSaysItAndShowsNoSheetOfTheFoldersBefore() => OnScreen(async window =>
+    {
+        Write("other/rules/base.yml", "name: Base\nsheet:\n  Might: { ad: 5 }");
+        Write("other/party/cy.yml", "base: Base");
+        await window.Read();
+        window.PickFolder = title => Task.FromResult<string?>(In(title.Contains("rule") ? "other/rules" : "other/party"));
+
+        await window.OpenFolders();
+
+        Get<ListBox>(window, "Party").ItemCount.Should().Be(0);
+        Get<SelectableTextBlock>(window, "Mistakes").Text.Should().Contain("base.yml, line 3").And.NotContain("as they were before");
+    });
 
     [Test]
     public void ClickOnThePlaceOfAStepOpensItsFileAtItsLineInTheEditor()

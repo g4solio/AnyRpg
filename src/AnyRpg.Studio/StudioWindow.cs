@@ -6,6 +6,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
 
@@ -23,7 +24,8 @@ internal class StudioWindow : Window
 {
     private const string Usage =
         "Start the studio with a rulebook folder and the characters to show:\n" +
-        "  anyrpg-studio <rulebook folder> <character file or folder ...>";
+        "  anyrpg-studio <rulebook folder> <character file or folder ...>\n" +
+        "Or open the two folders from here, with Open, above the characters.";
 
     // The sheet is lined up with spaces, as in a console: every letter has to be as wide as the next.
     private static readonly FontFamily Console = new("Cascadia Mono,Consolas,Menlo,DejaVu Sans Mono,monospace");
@@ -40,7 +42,24 @@ internal class StudioWindow : Window
     // A grey that shows on a light window and on a dark one.
     private static readonly IBrush Edge = new SolidColorBrush(Color.Parse("#30808080"));
 
-    private readonly string[] _paths;
+    // The rulebook folder, then the characters. None when the window was started without them, until it opens two folders.
+    private string[] _paths;
+
+    // The folders the window is on, above the characters, next to the button that opens others.
+    private readonly TextBlock _folders = new()
+    {
+        Name = "Folders",
+        FontSize = 12,
+        Opacity = 0.7,
+        TextTrimming = TextTrimming.PrefixCharacterEllipsis,
+        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+    };
+
+    /// <summary>
+    /// Asks the person for a folder, under a title, and gives its path, or nothing when they give none.
+    /// It is the window of the system that picks a folder. A test answers in its place.
+    /// </summary>
+    internal Func<string, Task<string?>> PickFolder { get; set; }
 
     // Opens a file at a line in the editor. Without it, the place of a step is text.
     private readonly Action<string, long>? _open;
@@ -109,7 +128,9 @@ internal class StudioWindow : Window
 
     public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
     {
-        _paths = paths;
+        _paths = paths.Length < 2 || paths.Any(string.IsNullOrWhiteSpace) ? [] : paths;
+        PickFolder = async title =>
+            (await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title })).FirstOrDefault()?.TryGetLocalPath();
         _open = open;
         _noEditor = noEditor;
         Title = "AnyRpg Studio";
@@ -193,9 +214,16 @@ internal class StudioWindow : Window
 
         // The characters and the layers share the height: a party can be longer than the window is high.
         var left = new Grid { RowDefinitions = new RowDefinitions("*,Auto,*") };
+        var other = new Button { Name = "Open", Content = "Open", Margin = new Thickness(8, 0, 0, 0) };
+        AutomationProperties.SetName(other, "Open a rulebook folder and a folder of characters");
+        ToolTip.SetTip(other, "Open a rulebook folder, then a folder of characters");
+        other.Click += async (_, _) => await OpenFolders();
+        var folders = new DockPanel { Margin = new Thickness(8, 8, 8, 0), Children = { other, _folders } };
+        DockPanel.SetDock(other, Dock.Right);
+        DockPanel.SetDock(folders, Dock.Top);
         DockPanel.SetDock(_search, Dock.Top);
         DockPanel.SetDock(_found, Dock.Top);
-        left.Children.Add(new DockPanel { Children = { _search, _found, _party } });
+        left.Children.Add(new DockPanel { Children = { folders, _search, _found, _party } });
         Below(left, 1, new GridSplitter { Height = 5, Background = Edge, ResizeDirection = GridResizeDirection.Rows });
         Below(left, 2, new ScrollViewer { Content = _layers });
 
@@ -209,21 +237,55 @@ internal class StudioWindow : Window
         DockPanel.SetDock(_mistakes, Dock.Top);
         Content = new DockPanel { Children = { _mistakes, panes } };
 
-        if (paths.Length < 2 || paths.Any(string.IsNullOrWhiteSpace))
-        {
-            Show(new Party([], [new(Usage)]));
-            return;
-        }
-
         Closed += (_, _) =>
         {
             _closed = true;
             foreach (var watcher in _watchers.Values)
                 watcher.Dispose();
         };
+        ShowFolders();
+
+        if (_paths.Length == 0)
+        {
+            Show(new Party([], [new(Usage)]));
+            return;
+        }
 
         Follow();
         _ = Read();
+    }
+
+    private void ShowFolders()
+    {
+        _folders.Text = _paths.Length == 0 ? "No folder is open." : string.Join("\n", _paths);
+        ToolTip.SetTip(_folders, _folders.Text);
+    }
+
+    /// <summary>
+    /// Asks for a rulebook folder, then for a folder of characters, and shows them in place of those the window had.
+    /// Nothing changes when one of the two is not given. The value picked and what was tried were of the other rules, and are let go.
+    /// ponytail: one folder of characters. For more than one, or for single files, start the studio with them.
+    /// </summary>
+    internal async Task OpenFolders()
+    {
+        if (await PickFolder("The folder of the rule files") is not { } rules || await PickFolder("The folder of the characters") is not { } characters)
+            return;
+
+        foreach (var watcher in _watchers.Values)
+            watcher.Dispose();
+
+        _watchers.Clear();
+        _paths = [rules, characters];
+        ShowFolders();
+
+        // A reading of the folders it had, still on its way, is not shown over these.
+        _shown = ++_reading;
+        _tried.Clear();
+        _value = null;
+        _members = [];
+        _party.ItemsSource = _members;
+
+        await Read();
     }
 
     /// <summary>
