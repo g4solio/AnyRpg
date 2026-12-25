@@ -1662,8 +1662,29 @@ under `values` in the same character file: F12 opens `creature.yml` at the line 
   or the `counts` of a layer with levels. `ClericLevel` goes to `counts: [Level, ClericLevel, CasterLevel]` in `classes/cleric.yml`.
   `SwimSpeed`, which only some monsters have, goes to the line of each of them.
 - A word of a text outside its braces goes nowhere. Neither does the name of a feature, of a fact or of a check.
+- A word between quotes, single or double, is one the formula says, and no name: the `'spell'` of
+  `{if(ClericSpellsPrepared == 1, 'spell', 'spells')}` in `classes/cleric.yml` goes nowhere.
+  And a brace written twice is a brace of the text, as the engine reads it: `{{Level}}` holds no formula.
 
-While the rules have a mistake, no name goes anywhere: the line a layer or a value was on may be another now. Mend what is marked first.
+And it lists who uses a name. Put the cursor on `Chain Mail` in the same character file and ask the editor for the references,
+Shift-Alt-F12 in Zed: it lists the 4 lines that name the armor. They are `name: Chain Mail` in `equipment/armor.yml`,
+a line of `equipment/magic-items.yml`, and a line in the file of the cleric and in the file of the fighter, who both wear it.
+
+- A use is a place F12 goes from to that name, and the list has every one: the rule files first, then the character files.
+  Each use is the letters of the name, not its whole line.
+- The uses of a layer are the line that writes it and the lines that name it. A level is written at its number:
+  `Fighter 3` lists the `3:` of `classes/fighter.yml` with the lines that name the level.
+- The uses of a value are the lines that start it, the lines that change it, the formulas and the braces of a text that read it,
+  and the character files that enter it. On `HP` in `base.yml`, the list has the line of each class that gives hit points,
+  like `HP: 5 * ClericLevel` in `classes/cleric.yml`, the `HP: { add: Level }` of the Hill Dwarf, and the texts that say `{HP}`.
+- A layer and a value of one name are listed apart. `Darkvision` under `sheet` in `base.yml` lists the lines of the value,
+  and not the line `name: Darkvision` of the spell.
+- A word that names nothing is used by nobody: a keyword, a number, a word of a text outside its braces,
+  a word a formula says between quotes. A keyword names nothing also when a layer is called as it is.
+  Nor is the name of a class: its levels are the layers, each with its own uses.
+
+While the rules have a mistake, no name goes anywhere and nobody is listed: the line a layer or a value was on may be another now.
+Mend what is marked first.
 
 **In Zed**
 
@@ -1685,14 +1706,23 @@ the console program as `dotnet build` leaves it, the D&D rulebook and its charac
   `linker link.exe not found` is the linker of step 1.
 - Zed starts the program in the folder it has open, and the settings name `anyrpg.dll` from there. If the server does not start,
   Zed keeps what it said with its language server logs.
-- It marks mistakes and goes to layers and to values, and no more: it completes no word, and does not list where a name is used.
+- It marks mistakes, goes to layers and to values, and lists who uses them, and no more: it completes no word, and renames nothing.
   The help on a keyword stays with the schema.
-- Where a file names layers, a word that is the name of a layer goes to that layer: a group or a choice called as a layer is would go to it too.
+- Where a file names layers, a word that is the name of a layer goes to that layer: a group or a choice called as a layer is would go to it too,
+  and would be listed among its uses.
 - A formula is looked at one line and one word at a time. A name with a space, which a formula reads between square brackets,
-  goes nowhere from the formula. Neither does a name in braces that were opened on the line before.
-- It goes to a line, not to a letter of it: the editor lands on the first word of the line.
+  goes nowhere from the formula. Neither does a name in braces that were opened on the line before. Neither is listed as a use.
+- A name is read as its line writes it. One spelled with an escape of YAML, like `\x41` for `A`, is not seen.
+- It goes to a line, not to a letter of it: the editor lands on the first word of the line. A use is listed at its letters.
+- The list of uses has the line that writes the name, also for an editor that asks to leave it out.
+- A level is asked about from a line that names it, like `Fighter 3` in a character file. Its own line has its number alone,
+  which is the name of no layer: from there nothing goes anywhere, and nobody is listed.
+- Every file is read again for each list. While one of them cannot be opened, nobody is listed:
+  a list without that file would say less than it seems to. A character file or folder of the settings that is not there
+  has no uses, as it has no mistakes.
 - One server reads one rulebook, the one of the settings.
 - A file another program changes is read again at the next thing you type or save in the editor.
+  Until then the rules are those of the last check: a level that moved in such a file is listed at the line it was on.
 - A file not saved once yet is not checked: the files are those of the disk, each with the text the editor has of it.
 - `lsp` is read as the word, never as a folder: a rulebook folder named `lsp` is written `./lsp`.
 - Started with no folder, it prints how to call it and ends.

@@ -7,7 +7,7 @@ namespace AnyRpg.Tests;
 
 /// <summary>
 /// The language server, talked with as an editor does: what it is told of the files, what it marks in them,
-/// and where it goes from the name of a layer.
+/// where it goes from the name of a layer or of a value, and who it says uses the name.
 /// No program is started: the server reads what the editor says from memory, and its answers are read back from there.
 /// </summary>
 public class LanguageServerTests
@@ -375,6 +375,203 @@ public class LanguageServerTests
     public void NameBeforeTextThatCannotBeReadGoesToItsLayer() =>
         Definition("party/ada.yml", "Helmet", typed: "base: Base\nlayers: [Helmet").Should().Be("rules/helmet.yml, line 1");
 
+    // The cursor is on Helmet and the editor asks who uses that name: the helmet where it is named, the knight who brings it,
+    // and Ada who wears it. The rule files come first, then the character files. Asked from any of the three, the list is the same.
+    [TestCase("party/ada.yml")]
+    [TestCase("rules/helmet.yml")]
+    [TestCase("rules/knight.yml")]
+    public void NameOfALayerIsUsedWhereItIsWrittenAndWhereverAFileNamesIt(string asked)
+    {
+        Write("rules/knight.yml", Knight);
+
+        Uses(asked, "Helmet").Should().Equal("rules/helmet.yml, line 1", "rules/knight.yml, line 2", "party/ada.yml, line 4");
+    }
+
+    // Grit starts in the base layer, and the armor reads it. The cloak reads it twice on one line, adds to it, and says it in a text.
+    // Ada and Bo enter it. Asked from the line that starts it, from a formula, from a text or from a character file, the list is the same.
+    [TestCase("rules/base.yml", "Grit", 1)]
+    [TestCase("rules/base.yml", "10 + Grit", 6)]
+    [TestCase("rules/cloak.yml", "{2 * Grit", 6)]
+    [TestCase("party/ada.yml", "Grit", 1)]
+    public void ValueIsUsedWhereverAFileStartsItChangesItReadsItOrEntersIt(string asked, string word, int letter)
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Pace: { add: Grit, if: Grit >= 2 }\n  Grit: { add: 1 }\nfeatures:\n  Tough: \"You shrug off {2 * Grit} blows.\"");
+
+        Uses(asked, word, letter).Should().Equal(
+            "rules/base.yml, line 3", "rules/base.yml, line 4",
+            "rules/cloak.yml, line 3", "rules/cloak.yml, line 3", "rules/cloak.yml, line 4", "rules/cloak.yml, line 6",
+            "party/ada.yml, line 3", "party/bo.yml, line 3");
+    }
+
+    // A use is the letters of the name, and not its line. "  Armor: 10 + Grit" and "layers: [Helmet]": lines and letters are counted from 0.
+    [Test]
+    public void UseIsOnTheLettersOfTheName()
+    {
+        Listed("rules/base.yml", "Grit")![1]!["range"]!.ToJsonString()
+            .Should().Be("""{"start":{"line":3,"character":14},"end":{"line":3,"character":18}}""");
+        Listed("rules/helmet.yml", "Helmet")![1]!["range"]!.ToJsonString()
+            .Should().Be("""{"start":{"line":3,"character":9},"end":{"line":3,"character":15}}""");
+
+        // The quotes of YAML are not of the name: name: "Helmet".
+        Write("rules/helmet.yml", "name: \"Helmet\"\nsheet:\n  Armor: { add: 1 }");
+
+        Listed("rules/helmet.yml", "Helmet")![0]!["range"]!.ToJsonString()
+            .Should().Be("""{"start":{"line":0,"character":7},"end":{"line":0,"character":13}}""");
+    }
+
+    // Two uses on one line are two places, each at its own letters: "  Pace: { add: Grit, if: Grit >= 2 }".
+    [Test]
+    public void TwoUsesOnOneLineAreListedEachAtItsLetters()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Pace: { add: Grit, if: Grit >= 2 }");
+
+        Listed("rules/base.yml", "Grit")!.Where(use => Said(use) == "rules/cloak.yml, line 3")
+            .Select(use => use!["range"]!["start"]!["character"]!.GetValue<long>()).Should().Equal(15, 25);
+    }
+
+    // The engine reads a brace written twice as a brace of the text, and a word between quotes as a word the formula says.
+    // Neither is a use of Grit, and nothing goes from it. A formula in braces reads it, also next to a brace of the text
+    // or after a word between quotes.
+    [TestCase("Costs {{Grit}} coins.", false)]
+    [TestCase("Costs {Grit} coins.", true)]
+    [TestCase("Costs {{{Grit}}} coins.", true)]
+    [TestCase("{if(Pace > 0, 'Grit', 'none')} it is.", false)]
+    [TestCase("{if(Pace > 0, 'much', 'none')} of {Grit}.", true)]
+    [TestCase("{if(Pace > 0, 'much', 'none') + Grit}.", true)]
+    public void WordOfATextIsAUseOnlyWhereAFormulaReadsIt(string text, bool read)
+    {
+        Write("rules/cloak.yml", $"name: Cloak\nfeatures:\n  Tough: \"{text}\"");
+
+        Uses("rules/base.yml", "Grit")!.Contains("rules/cloak.yml, line 3").Should().Be(read);
+        (Definition("rules/cloak.yml", "Grit") != null).Should().Be(read);
+    }
+
+    // A formula says a word between single quotes or between double ones, and the other quote inside the word is a letter of it.
+    // Between the single quotes of YAML a single quote is written twice, and the two are one quote of the formula.
+    // Between the double quotes of YAML a double quote has a backslash before it.
+    [TestCase("'{if(Pace > 0, ''Grit'', ''none'')} it is.'", false)]
+    [TestCase("'{if(Pace > 0, ''much'', ''none'') + Grit}.'", true)]
+    [TestCase("'{if(Pace > 0, \"Grit\", \"none\")} it is.'", false)]
+    [TestCase("'{if(Pace > 0, \"much\", \"none\") + Grit}.'", true)]
+    [TestCase("\"{if(Pace > 0, \\\"Grit\\\", \\\"none\\\")} it is.\"", false)]
+    [TestCase("\"{if(Pace > 0, 'so \\\" much', 'none') + Grit}.\"", true)]
+    [TestCase("'It''s {Grit} or more.'", true)]
+    public void WordAFormulaSaysBetweenQuotesIsNoUseHoweverYamlWritesTheQuotes(string text, bool read)
+    {
+        Write("rules/cloak.yml", $"name: Cloak\nfeatures:\n  Tough: {text}");
+
+        Uses("rules/base.yml", "Grit")!.Contains("rules/cloak.yml, line 3").Should().Be(read);
+        (Definition("rules/cloak.yml", "Grit") != null).Should().Be(read);
+    }
+
+    // A formula can be written between the quotes of YAML. They are not of the formula: the name between them is read.
+    [TestCase("'Grit'")]
+    [TestCase("\"Grit\"")]
+    [TestCase("'Grit + 1'")]
+    public void ValueAFormulaBetweenTheQuotesOfYamlReadsIsAUse(string formula)
+    {
+        Write("rules/cloak.yml", $"name: Cloak\nsheet:\n  Pace: {{ add: {formula} }}");
+
+        Uses("rules/base.yml", "Grit").Should().Contain("rules/cloak.yml, line 3");
+        Definition("rules/cloak.yml", "Grit").Should().Be("rules/base.yml, line 3");
+    }
+
+    // A layer may be called as a keyword is. The keyword, where a file writes it as one, names nothing:
+    // it is no use of the layer, and nothing goes from it.
+    [Test]
+    public void KeywordCalledAsALayerIsNoUseOfTheLayer()
+    {
+        Write("rules/odd.yml", "name: sheet\nsheet:\n  Pace: { add: 1 }");
+        Write("party/bo.yml", "base: Base\nlayers: [sheet]");
+
+        Uses("party/bo.yml", "[sheet", 2).Should().Equal("rules/odd.yml, line 1", "party/bo.yml, line 2");
+        Definition("party/bo.yml", "[sheet", 2).Should().Be("rules/odd.yml, line 1");
+        Definition("rules/helmet.yml", "sheet").Should().BeNull();
+    }
+
+    // A group, a check, a feature and a fact have names of their own, and a text says what it likes outside its braces.
+    // A longer name that holds the letters is another name. None of them is a use of Grit.
+    [Test]
+    public void WordThatIsNoUseOfTheValueIsNotListed()
+    {
+        Write("rules/cloak.yml", string.Join('\n',
+            "name: Cloak",
+            "groups: [Grit]",
+            "sheet:",
+            "  TrueGrit: 1",
+            "  Grit_2: 0",
+            "  Pace: { add: TrueGrit + Grit_2 }",
+            "checks:",
+            "  Grit is high: Armor >= 1",
+            "features:",
+            "  Grit: You have Grit, and {TrueGrit}.",
+            "about:",
+            "  Grit: plenty"));
+
+        Uses("rules/base.yml", "Grit").Should().Equal(
+            "rules/base.yml, line 3", "rules/base.yml, line 4", "party/ada.yml, line 3", "party/bo.yml, line 3");
+    }
+
+    // The helmet is a layer, and the cloak has a value called the same. Each is used where a file writes it as what it is.
+    [Test]
+    public void LayerAndValueOfOneNameAreEachUsedWhereAFileWritesIt()
+    {
+        Write("rules/cloak.yml", "name: Cloak\nbrings: Helmet\nsheet:\n  Helmet: 1\n  Armor: { add: Helmet }");
+
+        Uses("rules/cloak.yml", "brings: Helmet", letter: 9).Should().Equal("rules/cloak.yml, line 2", "rules/helmet.yml, line 1", "party/ada.yml, line 4");
+        Uses("rules/cloak.yml", "  Helmet", letter: 3).Should().Equal("rules/cloak.yml, line 4", "rules/cloak.yml, line 5");
+    }
+
+    // A level is written at its number, which is not its name: the line of the number is listed with the lines that name the level.
+    [Test]
+    public void LevelIsUsedAtTheLineOfItsNumberAndWhereverAFileNamesIt()
+    {
+        Write("rules/rider.yml", "name: Rider\nlevels:\n  1:\n    sheet:\n      Pace: { add: 1 }\n  2:\n    sheet:\n      Pace: { add: 1 }");
+        Write("party/bo.yml", "base: Base\nlayers: [Rider 1, Rider 2]");
+
+        Uses("party/bo.yml", "Rider 2").Should().Equal("rules/rider.yml, line 6", "party/bo.yml, line 2");
+
+        // Asked from the number, which alone is the name of no layer, nobody is listed.
+        Uses("rules/rider.yml", "2:").Should().BeNull();
+    }
+
+    // A keyword, a number, and a word of a formula that is no value: none names a layer or a value, and nobody is listed.
+    [TestCase("party/ada.yml", "values")]
+    [TestCase("party/ada.yml", "2")]
+    [TestCase("rules/helmet.yml", "add")]
+    public void WordThatNamesNothingIsUsedByNobody(string file, string word) =>
+        Uses(file, word).Should().BeNull();
+
+    // On the disk Ada wears the helmet and Bo does not. In the editor it is the other way round, and neither file is saved.
+    [Test]
+    public void UsesAreReadFromTheTextTheEditorHasSavedOrNot() =>
+        Uses("rules/helmet.yml", "Helmet", first: [Open("party/ada.yml", "base: Base"), Open("party/bo.yml", "base: Base\n# Found it.\nlayers: [Helmet]")])
+            .Should().Equal("rules/helmet.yml, line 1", "party/bo.yml, line 3");
+
+    // The quote of Bo is never closed, as while a name is typed: the YAML reader stops there, and what is after it is not listed.
+    // The other files are.
+    [Test]
+    public void FileThatCannotBeReadIsListedAsFarAsItIsRead()
+    {
+        Write("party/bo.yml", "base: 'Base\nlayers: [Helmet]");
+
+        Uses("rules/helmet.yml", "Helmet").Should().Equal("rules/helmet.yml, line 1", "party/ada.yml, line 4");
+    }
+
+    // Another program holds the file of Bo. A list without his file would say less than it seems to: nobody is listed until it opens.
+    [Test]
+    public void WhileAFileCannotBeOpenedNobodyIsListed()
+    {
+        using var held = new FileStream(In("party/bo.yml"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+        Uses("rules/helmet.yml", "Helmet").Should().BeNull();
+    }
+
+    // The line a name is on may be another once the mistake is mended, and what the word names is not known until then.
+    [Test]
+    public void WhileTheRulesHaveAMistakeNobodyIsListed() =>
+        Uses("party/ada.yml", "Helmet", first: [Open("rules/helmet.yml", Typo)]).Should().BeNull();
+
     [Test]
     public void EditorIsToldWhatTheServerFollows()
     {
@@ -387,6 +584,11 @@ public class LanguageServerTests
     [Test]
     public void EditorIsToldTheServerSaysWhereANameIsDefined() =>
         Talk(Zero).First()["result"]!["capabilities"]!["definitionProvider"]!.GetValue<bool>().Should().BeTrue();
+
+    // And who uses a name.
+    [Test]
+    public void EditorIsToldTheServerSaysWhoUsesAName() =>
+        Talk(Zero).First()["result"]!["capabilities"]!["referencesProvider"]!.GetValue<bool>().Should().BeTrue();
 
     [Test]
     public void RequestTheServerDoesNotKnowIsRefusedAndNotLeftWaiting() =>
@@ -460,23 +662,36 @@ public class LanguageServerTests
     private string Said(JsonNode? place) =>
         $"{FileAt((string)place!["uri"]!)}, line {place["range"]!["start"]!["line"]!.GetValue<long>() + 1}";
 
-    // What the server answers when the editor asks where the word under the cursor is defined. It asks as an editor does:
-    // the file is open, with the text of the disk unless another is typed, and the cursor is so many letters into the word,
-    // its line and its letter counted from 0. What the editor said first goes before.
-    private JsonNode? Answer(string file, string word, int letter = 1, string? typed = null, JsonObject[]? first = null)
+    // Who the server says uses a word of a file, each place as a mistake names one, in the order the server lists them.
+    // Nothing when it lists nobody.
+    private List<string>? Uses(string file, string word, int letter = 1, JsonObject[]? first = null) =>
+        Listed(file, word, letter, first)?.Select(Said).ToList();
+
+    // An editor says with the question whether it wants the line that declares the name in the list too.
+    private JsonArray? Listed(string file, string word, int letter = 1, JsonObject[]? first = null) =>
+        Answer(file, word, letter, first: first, what: "textDocument/references", with: new JsonObject { ["includeDeclaration"] = true }) as JsonArray;
+
+    // What the server answers when the editor asks where the word under the cursor is defined, or something else of it.
+    // It asks as an editor does: the file is open, with the text of the disk unless another is typed, and the cursor is
+    // so many letters into the word, its line and its letter counted from 0. What the editor said first goes before.
+    private JsonNode? Answer(string file, string word, int letter = 1, string? typed = null, JsonObject[]? first = null,
+        string what = "textDocument/definition", JsonObject? with = null)
     {
         var text = typed ?? File.ReadAllText(In(file));
         var before = text[..(text.IndexOf(word, StringComparison.Ordinal) + letter)];
         var ask = new JsonObject
         {
             ["id"] = "go",
-            ["method"] = "textDocument/definition",
+            ["method"] = what,
             ["params"] = new JsonObject
             {
                 ["textDocument"] = new JsonObject { ["uri"] = Address(file) },
                 ["position"] = new JsonObject { ["line"] = before.Count(end => end == '\n'), ["character"] = before.Length - before.LastIndexOf('\n') - 1 },
             },
         };
+
+        if (with != null)
+            ask["params"]!["context"] = with;
 
         // Each thing said first is checked before the next, so the server has read the rules as they were after each.
         var answer = Talk(Zero, [.. (first ?? []).Select(message => new[] { message }), [Open(file, text), ask]])
@@ -519,7 +734,7 @@ public class LanguageServerTests
         return Heard(server.ToArray()).ToList();
     }
 
-    private static IEnumerable<JsonObject> Heard(byte[] bytes)
+    internal static IEnumerable<JsonObject> Heard(byte[] bytes)
     {
         var at = 0;
 
@@ -534,7 +749,7 @@ public class LanguageServerTests
     }
 
     // A message as the protocol frames it: its length in bytes, an empty line, and its JSON.
-    private static void Say(Stream to, JsonObject message)
+    internal static void Say(Stream to, JsonObject message)
     {
         message["jsonrpc"] = "2.0";
         var body = JsonSerializer.SerializeToUtf8Bytes(message);
