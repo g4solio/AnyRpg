@@ -46,6 +46,9 @@ public static class Program
     // The title of the values of a sheet. Each line under it is of one value, in the order of the sheet.
     internal const string Values = "Values";
 
+    // The title of the choices still to make. Under it are the lines of each choice, as Lines gives them.
+    internal const string Choices = "Still to choose";
+
     // A YAML file is named either way.
     private static readonly string[] CharacterFileEndings = [".yml", ".yaml"];
 
@@ -379,7 +382,7 @@ public static class Program
                 .. sheet.Features.Select(feature => ($"{feature.Name} ({feature.Source})", Printed(feature.Description))),
                 .. sheet.About.SelectMany(layer => layer.Value.Select(fact => ($"{layer.Key}, {fact.Key}", Printed(fact.Value)))),
             ]),
-            new("Still to choose", false,
+            new(Choices, false,
             [
                 .. character.OpenChoices.Select(choice => ($"{choice.Name}, for {choice.AskedBy}", Asked(choice, character, rules) + Picked(choice))),
             ]),
@@ -396,7 +399,7 @@ public static class Program
     // The picks of an answer that no longer fits are left out: they are of the character file, the same with both rulebooks.
     private static string Asked(Choice choice, Character character, Rulebook rules) =>
         string.Join("\n\n", WaysOf(choice, character, rules)
-            .Select(way => string.Join("\n", way.Options.Order(StringComparer.Ordinal).Prepend($"pick {way.Picks} of")))
+            .Select(way => string.Join("\n", way.Options.Select(option => option.Name).Order(StringComparer.Ordinal).Prepend($"pick {way.Picks} of")))
             .Order(StringComparer.Ordinal));
 
     // What a part says differently, under its title, or nothing: the names of the new sheet in its order,
@@ -444,7 +447,7 @@ public static class Program
             new("About", Table(character.About)),
             new(Values, Columns(sheet.Values.Select(value => new[] { value, Text(sheet[value]) }))),
             Things("Features", FeaturesOf(sheet)),
-            Things("Still to choose", character.OpenChoices.Select(choice => (Listed(Lines(choice, character, rules)), choice.At))),
+            Things(Choices, character.OpenChoices.Select(choice => (Listed(Lines(choice, character, rules).Select(line => line.Line)), choice.At))),
             Things("Checks that fail", sheet.FailedChecks.Select(check => (Listed([$"{check.Name} ({check.Source})"]), check.At))),
         ];
     }
@@ -494,24 +497,25 @@ public static class Program
 
     // The picks of an answer that no longer fits are still on the sheet, so the first line says them.
     // Each way lists its options, and a way after the first starts with "or". A way with none left says so.
-    private static IEnumerable<string> Lines(Choice choice, Character character, Rulebook rules)
+    // The console prints the lines. With a line that is an option comes the layer it offers, for a program that tries it.
+    internal static IEnumerable<(string Line, Layer? Option)> Lines(Choice choice, Character character, Rulebook rules)
     {
         var picked = character.Picks(choice).Select(pick => pick.Name).ToList();
         var now = picked.Count == 0 ? "" : $" (now: {string.Join(", ", picked)})";
         var first = $"{choice.Name}, for {choice.AskedBy}{now}:";
 
         return WaysOf(choice, character, rules).SelectMany((way, index) => way.Options
-            .Select(option => $"  {option}")
-            .DefaultIfEmpty("  (none left)")
-            .Prepend($"{(index == 0 ? first : "or")} pick {way.Picks} of"));
+            .Select(option => ($"  {option.Name}", (Layer?)option))
+            .DefaultIfEmpty(("  (none left)", null))
+            .Prepend(($"{(index == 0 ? first : "or")} pick {way.Picks} of", null)));
     }
 
     // What each way of a choice still asks: how many picks, and of which options, in the order of the rules.
     // A layer the character has already is left out, as Choose would refuse it.
-    private static IEnumerable<(int Picks, List<string> Options)> WaysOf(Choice choice, Character character, Rulebook rules) =>
+    private static IEnumerable<(int Picks, List<Layer> Options)> WaysOf(Choice choice, Character character, Rulebook rules) =>
         choice.Ways.Select(way => (
             character.PicksAsked(choice, way),
-            rules.Options(way).Where(option => character.CanPick(choice, option)).Select(option => option.Name).ToList()));
+            rules.Options(way).Where(option => character.CanPick(choice, option)).ToList()));
 
     // What is printed of a step: its layer, what it does, and what it read.
     internal static string[] Cells(Step step) =>

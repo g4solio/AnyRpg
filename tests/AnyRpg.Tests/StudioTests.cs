@@ -1,7 +1,9 @@
 using AnyRpg.Studio;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Place = AnyRpg.Core.Place;
@@ -744,8 +746,9 @@ public class StudioTests
         {
             await window.Read();
 
+            // The place of a choice is with its options, one list further in.
             var sheet = Get<StackPanel>(window, "Sheet").Children;
-            var places = sheet.OfType<HyperlinkButton>().ToList();
+            var places = Get<StackPanel>(window, "Sheet").GetLogicalDescendants().OfType<HyperlinkButton>().ToList();
             places.Select(Said).Should().Equal("guide.yml, line 3", "guide.yml, line 4", "guide.yml, line 8", "guide.yml, line 6");
 
             // Each place is right under what it is the place of.
@@ -877,6 +880,277 @@ public class StudioTests
             Lines(window, "Why").Should().Contain("helmet.yml, line 3");
         });
 
+    // The guide of these tests asks for two tools, and Ada has picked what the test says: none, unless it says some.
+    // Boots quicken the pace and bring a feature. A lamp gives grit, which the armor reads. A rope changes no number.
+    private void WriteTools(string picked = "")
+    {
+        Write("rules/guide.yml", """
+            name: Guide
+            choose:
+              Tools:
+                pick: 2
+                from: [Boots, Lamp, Rope]
+            ---
+            name: Boots
+            sheet:
+              Pace: { add: 1 }
+            features:
+              Sure Foot: Slips on nothing.
+            ---
+            name: Lamp
+            sheet:
+              Grit: { add: 1 }
+            ---
+            name: Rope
+            """);
+        Write("party/ada.yml", "base: Base\nabout:\n  Name: Ada\nlayers: [Guide]" + (picked == "" ? "" : $"\npicks:\n  Guide:\n    Tools: {picked}"));
+    }
+
+    // The lines of a choice as the console prints them, and with each line that is an option, the layer it offers.
+    [Test]
+    public void PartyHasTheOptionsOfEachChoiceStillToMake()
+    {
+        WriteTools();
+
+        var party = Party.Load(In("rules"), [In("party")]);
+
+        var (tools, lines) = party.Members[0].ToChoose.Single();
+        tools.Name.Should().Be("Tools");
+        lines.Select(line => (line.Line, line.Option?.Name)).Should().Equal(
+            ("Tools, for Guide: pick 2 of", null), ("  Boots", "Boots"), ("  Lamp", "Lamp"), ("  Rope", "Rope"));
+        // Bo is no guide.
+        party.Members[1].ToChoose.Should().BeEmpty();
+    }
+
+    // What `anyrpg diff` would print between the sheet and the sheet with one more pick.
+    [Test]
+    public void WhatAnOptionWouldChangeIsWorkedOutOnACopyAndTheCharacterStaysAsItWas()
+    {
+        WriteTools();
+        var ada = Party.Load(In("rules"), [In("party")]).Members[0];
+        var (tools, lines) = ada.ToChoose.Single();
+        var boots = lines[1].Option!;
+
+        ada.IfPicked(tools, boots).Should().BeEquivalentTo((
+            new[] { "Values", "  Pace  4, was 3", "Features", "  Sure Foot (Boots)  new", "Still to choose", "  Tools, for Guide  changed" },
+            (string?)null));
+
+        ada.Character!.Picks(tools).Should().BeEmpty();
+        ada.Character.Sheet["Pace"].Should().Be(3);
+
+        // The copy is read from the text the character was read from, so it is the character on show with one more pick,
+        // whatever was saved since: here her file is gone.
+        File.Delete(In("party/ada.yml"));
+
+        ada.IfPicked(tools, boots).Lines.Should().Contain("  Pace  4, was 3");
+    }
+
+    // Bo rides a horse, and the ferry rounds his pace the other way: with it picked there is no sheet to compare.
+    [Test]
+    public void OptionThatLeavesNoSheetToWorkOutSaysTheMistakeTheSheetWouldHave()
+    {
+        Write("rules/horse.yml", "name: Horse\nsheet:\n  Pace: { times: 0.5, round: down }");
+        Write("rules/guide.yml", "name: Guide\nchoose:\n  Crossing:\n    pick: 1\n    from: [Ferry]\n---\nname: Ferry\nsheet:\n  Pace: { times: 1.5, round: up }");
+        Write("party/bo.yml", "base: Base\nlayers: [Horse, Guide]");
+        var bo = Party.Load(In("rules"), [In("party")]).Members[1];
+        var (crossing, lines) = bo.ToChoose.Single();
+
+        bo.IfPicked(crossing, lines[1].Option!).Should().BeEquivalentTo((
+            Array.Empty<string>(), "Horse rounds 'Pace' down and Guide: Ferry rounds it up: a value is rounded one way."));
+    }
+
+    // The files of these tests are written before the window opens: it reads them as it opens,
+    // and a file saved after that would be marked as changed.
+    [Test]
+    public void ClickOnAnOptionShowsUnderItWhatItWouldChangeAndTheNextClickTakesThatAway()
+    {
+        WriteTools();
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+
+            // The choice is listed as the console prints it, and each option is a button with a name to say.
+            Lines(window, "Choices").Should().Equal(
+                "A click on an option shows what it would change. No file is changed.", "Tools, for Guide: pick 2 of", "guide.yml, line 3");
+            Options(window).Select(option => option.Content).Should().Equal("  Boots", "  Lamp", "  Rope");
+            Options(window).Select(AutomationProperties.GetName).Should().Equal(
+                "Boots, for Tools of Guide, not tried", "Lamp, for Tools of Guide, not tried", "Rope, for Tools of Guide, not tried");
+            WhatIfs(window).Should().BeEmpty();
+
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            // In the words of the diff of the console: with the boots the pace would be 4, and it is 3.
+            // The guide asks for two tools, so with one the choice is still to make.
+            WhatIfs(window).Should().Equal(
+                "What Boots would change\n" +
+                "Values\n  Pace  4, was 3\nFeatures\n  Sure Foot (Boots)  new\nStill to choose\n  Tools, for Guide  changed\n" +
+                "No file is changed.");
+
+            // The box is right under the option, which says it is tried and keeps the keyboard.
+            var choices = Get<StackPanel>(window, "Choices").Children;
+            choices[choices.IndexOf(Options(window)[0]) + 1].Name.Should().Be("WhatIf");
+            AutomationProperties.GetName(Options(window)[0]).Should().Be("Boots, for Tools of Guide, tried");
+            Options(window).Select(option => option.IsFocused).Should().Equal(true, false, false);
+
+            // All else in the window is what the files say, and the file is as it was.
+            Rows(window).Should().Equal("Grit   0", "Armor  10", "Pace   3");
+            Lines(window, "Sheet").Should().Equal("About", "Name  Ada", "Values", "Still to choose");
+            Lines(window, "Layers").Should().Equal("Layers", "  Base", "base.yml, line 1", "  Player", "  Guide", "guide.yml, line 1");
+            File.ReadAllText(In("party/ada.yml")).Should().Be("base: Base\nabout:\n  Name: Ada\nlayers: [Guide]");
+
+            // One option is tried at a time: the lamp takes the place of the boots.
+            Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().Equal(
+                "What Lamp would change\nValues\n  Grit   1, was 0\n  Armor  11, was 10\nStill to choose\n  Tools, for Guide  changed\nNo file is changed.");
+            Options(window).Select(option => option.IsFocused).Should().Equal(false, true, false);
+
+            Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().BeEmpty();
+            Options(window).Select(AutomationProperties.GetName).Should().OnlyContain(name => name!.EndsWith(", not tried"));
+        });
+    }
+
+    // An option is a button: Tab stops at it, and Enter does what a click does.
+    [Test]
+    public void OptionIsTriedAndTakenAwayFromTheKeyboard()
+    {
+        WriteTools();
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Options(window).Should().OnlyContain(option => option.Focusable && option.IsTabStop);
+            Options(window)[1].Focus();
+
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+            WhatIfs(window).Single().Should().StartWith("What Lamp would change");
+            Options(window)[1].IsFocused.Should().BeTrue("the next Enter is for the same option");
+
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+            WhatIfs(window).Should().BeEmpty();
+        });
+    }
+
+    // What is tried is kept by name, as the value picked is: the files are read again, and it is worked out again.
+    [Test]
+    public void OptionTriedStaysTriedAfterASaveAndIsWorkedOutFromTheFilesAsTheyAreNow()
+    {
+        WriteTools();
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            // The boots get quicker. Ada does not wear them, so the save changes no sheet: only what they would change follows it.
+            Write("rules/guide.yml", File.ReadAllText(In("rules/guide.yml")).Replace("Pace: { add: 1 }", "Pace: { add: 2 }"));
+
+            await Until(() => WhatIfs(window).SingleOrDefault()?.Contains("Pace  5, was 3") == true);
+            Changed(window).Should().BeNull("her sheet says what it said");
+
+            // Ada writes her two tools in her file: the choice is made, and there is no option left to try.
+            Write("party/ada.yml", "base: Base\nabout:\n  Name: Ada\nlayers: [Guide]\npicks:\n  Guide:\n    Tools: [Boots, Lamp]");
+
+            await Until(() => Rows(window).Contains("Pace   5, was 3"));
+            WhatIfs(window).Should().BeEmpty();
+            Lines(window, "Sheet").Should().NotContain("Still to choose");
+        });
+    }
+
+    [Test]
+    public void OptionTriedStaysTriedOnTheNextCharacterWhoHasItToChoose()
+    {
+        WriteTools();
+        Write("party/cy.yml", "base: Base\nvalues:\n  Grit: 2\nlayers: [Guide]");
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            // Bo is no guide, and has nothing to choose.
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+
+            WhatIfs(window).Should().BeEmpty();
+
+            // Cy is a guide with no tool yet: the lamp is tried on Cy's own sheet.
+            Get<ListBox>(window, "Party").SelectedIndex = 2;
+
+            WhatIfs(window).Should().Equal(
+                "What Lamp would change\nValues\n  Grit   3, was 2\n  Armor  13, was 12\nStill to choose\n  Tools, for Guide  changed\nNo file is changed.");
+
+            // And it is still tried on Ada, back on her sheet.
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+
+            WhatIfs(window).Single().Should().Contain("Grit   1, was 0");
+        });
+    }
+
+    // The pick joins the picks the choice has, as one more line of the character file would: Ada has the boots already.
+    [Test]
+    public void OptionTriedJoinsThePicksTheChoiceHasAndOneItCannotTakeSaysWhy()
+    {
+        WriteTools(picked: "Boots");
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+
+            Lines(window, "Choices")[1].Should().Be("Tools, for Guide (now: Boots): pick 2 of");
+
+            // With the lamp she has her two tools, and nothing is left to choose.
+            Options(window)[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().Equal(
+                "What Lamp would change\nValues\n  Grit   1, was 0\n  Armor  11, was 10\nStill to choose\n  Tools, for Guide  gone\nNo file is changed.");
+
+            // The boots a second time are refused, in the words of the engine, and the title of the box says so.
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().Equal("Boots cannot be picked\n'Boots' can be picked only once for Tools of Guide.\nNo file is changed.");
+        });
+    }
+
+    // A choice of several ways lists the options of each, and a way after the first starts with "or".
+    // The lamp is on offer in both ways of this one. It is one option all the same: tried from either line, and tried on both.
+    [Test]
+    public void OptionOfAnyWayOfAChoiceCanBeTried()
+    {
+        Write("rules/mule.yml", "name: Mule\nchoose:\n  Load:\n    - pick: 2\n      from: [Rope, Lamp]\n    - pick: 1\n      from: [Lamp, Tent]\n---\nname: Rope\n---\nname: Lamp\n---\nname: Tent\nsheet:\n  Pace: { add: -1 }");
+        Write("party/ada.yml", "base: Base\nlayers: [Mule]");
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+
+            Lines(window, "Choices").Skip(1).Should().Equal("Load, for Mule: pick 2 of", "or pick 1 of", "mule.yml, line 3");
+            Options(window).Select(option => option.Content).Should().Equal("  Rope", "  Lamp", "  Lamp", "  Tent");
+
+            // One tent is the whole of the second way, so the choice would be made. One rope is half of the first.
+            Options(window)[3].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().Equal("What Tent would change\nValues\n  Pace  2, was 3\nStill to choose\n  Load, for Mule  gone\nNo file is changed.");
+
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Should().Equal("What Rope would change\nStill to choose\n  Load, for Mule  changed\nNo file is changed.");
+
+            // The lamp of the second way is the lamp of the first: both say what it would change, and the line clicked keeps the keyboard.
+            Options(window)[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            const string lamp = "What Lamp would change\nStill to choose\n  Load, for Mule  gone\nNo file is changed.";
+            WhatIfs(window).Should().Equal(lamp, lamp);
+            Options(window).Select(option => option.IsFocused).Should().Equal(false, false, true, false);
+        });
+    }
+
     // Opens the window on the rules of the test and on its party, or on the characters named,
     // on the thread of the screen, and closes it after.
     private void OnScreen(Func<StudioWindow, Task> look, params string[] characters) =>
@@ -929,6 +1203,16 @@ public class StudioTests
     // The layers that fold or unfold what came with them.
     private static List<Button> Folds(StudioWindow window) =>
         Get<StackPanel>(window, "Layers").Children.OfType<Button>().Where(row => row is not HyperlinkButton).ToList();
+
+    // The options of the choices still to make: each is a button, and the place of a choice is a link or a text.
+    private static List<Button> Options(StudioWindow window) =>
+        Get<StackPanel>(window, "Choices").Children.OfType<Button>().Where(row => row is not HyperlinkButton).ToList();
+
+    // What the box under an option that is tried says, from its title down. One option is tried at a time, or none.
+    private static List<string> WhatIfs(StudioWindow window) =>
+        window.GetLogicalDescendants().OfType<Border>().Where(box => box.Name == "WhatIf")
+            .Select(box => string.Join("\n", ((StackPanel)box.Child!).Children.OfType<TextBlock>().Select(text => text.Text)))
+            .ToList();
 
     // The places under the steps that a click opens.
     private static List<HyperlinkButton> Places(StudioWindow window) =>

@@ -77,6 +77,28 @@ public class DocsTests
         page.Should().Contain($"`Life Domain with Cleric 2` is one of the {second.With} of `Cleric 2`");
     }
 
+    // The page of the studio has what a skill would change on the sheet of the fighter, and no printout plays a click:
+    // a rule that gives the skill something else changes it, and so does a skill added above it.
+    [Test]
+    public void WhatAnOptionWouldChangeOnThePageOfTheStudioIsWhatTheRulesGiveToday()
+    {
+        var borin = Studio.Party.Load(Path.Combine(Repository, "rules", "dnd5e"), [Path.Combine(Repository, "characters", "dnd5e", "fighter.yml")])
+            .Members.Single();
+        var page = File.ReadAllText(Path.Combine(Repository, "docs", "the-studio.md")).ReplaceLineEndings("\n");
+
+        // His one choice as the window lists it, down to the skill the page clicks, and its place.
+        var (skills, lines) = borin.ToChoose.Single();
+        var clicked = lines.Single(line => line.Option?.Name == "Athletics Proficiency");
+        page.Should().Contain(string.Join("\n", lines.TakeWhile(line => line != clicked).Append(clicked).Select(line => line.Line)));
+        page.Should().Contain($"{skills.At}");
+
+        var (would, refused) = borin.IfPicked(skills, clicked.Option!);
+        refused.Should().BeNull();
+
+        foreach (var line in would)
+            page.Should().Contain(line);
+    }
+
     [TestCaseSource(nameof(Printouts))]
     public void PrintoutIsWhatTheProgramPrints(string file, int line)
     {

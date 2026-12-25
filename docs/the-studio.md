@@ -3,7 +3,7 @@
 The studio is a window on a rulebook and its characters. You write the rule files in your editor, and the studio shows what they come to:
 the characters, the layers and the sheet of the one you pick, and the steps behind a value, each with the file and the line it is written at.
 It reads the files again each time you save one,
-and marks what the save changed. It changes no file.
+and marks what the save changed. It shows what an option of a choice would change, before you pick it. It changes no file.
 
 This page writes `anyrpg` for `dotnet run --project src/AnyRpg.Cli --`, and `anyrpg-studio` for `dotnet run --project src/AnyRpg.Studio --`,
 both run from the repository folder.
@@ -98,6 +98,7 @@ Layers
 
 **Middle, the sheet** of the character picked, as `anyrpg` prints it: the same titles and the same lines.
 The box under `Values` leaves on the list only the values whose name has what you type in it.
+Under `Still to choose`, each option is a button, which [tries it](#it-tries-an-option-of-a-choice).
 
 **Right, the steps** of the value you click, as `anyrpg` prints them for a value:
 
@@ -238,20 +239,73 @@ A save that changes no sheet, like one that adds a comment, leaves them.
 - A character file that is new has no sheet before it, and is not marked.
 - The list of the layers is not marked. A layer that is new shows by what it changes on the sheet.
 
+## It tries an option of a choice
+
+Borin, the fighter of the repository, has two skills of his first class still to choose.
+To see what one of them would do, click it on his sheet, under `Still to choose`:
+
+```
+Still to choose
+A click on an option shows what it would change. No file is changed.
+Skills, for Fighter as first class: pick 2 of
+  Acrobatics Proficiency
+  Animal Handling Proficiency
+  Athletics Proficiency                                 <- clicked
+  +-----------------------------------------------------+
+  | What Athletics Proficiency would change             |
+  |   Values                                            |
+  |     AthleticsProficiency  1, was 0                  |
+  |     Athletics             6, was 4                  |
+  |   Still to choose                                   |
+  |     Skills, for Fighter as first class  changed     |
+  | No file is changed.                                 |
+  +-----------------------------------------------------+
+  History Proficiency
+  ...
+    classes/fighter.yml, line 18
+```
+
+- **The box** says what [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) would print between his sheet and his sheet with the skill picked,
+  in the words of the box of [the last save](#it-marks-what-a-save-changed): with the skill `Athletics` would be 6, and it is 4.
+- **No file is changed**, and nothing else in the window: the values, the steps and the layers are what the files say.
+  The box and the option have a tint of their own. To keep the skill, write it in his file, under [`picks`](rule-files.md#character-files).
+- **One more pick.** The option joins the picks the choice has, as one more name in his file would.
+  Borin has none and the choice asks for two, so with one skill it is still to make: it says `changed`, for the pick it would have.
+  A choice the option would answer says `gone`.
+- **A click on the option again** takes the box away. A click on another option tries that one: one option is tried at a time.
+- **What is tried stays tried**, as the value picked does. After a save the box is worked out again, from the files as they are now:
+  give `Athletics Proficiency` one more line in `rules/dnd5e/skills.yml`, save, and the box has it.
+  Click another character with the same choice to make, and the box says what the option would change there.
+- **From the keyboard**, an option is a button: `Tab` goes from one to the next, and `Enter` does what a click does.
+
+**Fine print**
+- The option is tried on a copy of the character, read from the text the window read, with the rules it read.
+  So the box goes with the sheet on show: while the rules have a mistake, both are of before it.
+- An option the character cannot take says so in the title of the box, `cannot be picked`, and why under it:
+  one the choice has already and that does not [stack](rule-files.md#having-the-same-layer-more-than-once),
+  or one that leads back to the layer that asks.
+  So does an option that would leave no sheet to work out: under the title is the mistake the sheet would have.
+- A layer on offer in [two ways](rule-files.md#more-than-one-way-to-answer) of a choice is one option. A click on either line tries it, and the box is under both.
+- What is tried is kept by the names of the choice and of the option, until the next click on an option or until the window closes.
+  A choice answered in the file is no longer on the sheet, and its box goes with it.
+
 ## What it does not do yet
 
 - It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
 - It opens no folder from the window: it shows what it was started with.
+- It tries one option at a time, and only of a choice still to make. For two picks together, write the first in the character file
+  and try the second: with one skill in his file, Borin's box says what the second would add, and that the choice would be made.
+- It writes no pick. What an option would change is for you to see, and the character file is yours to change.
 
 ## For whoever changes it
 
 The window is in [src/AnyRpg.Studio](../src/AnyRpg.Studio), and it is drawn with [Avalonia](https://avaloniaui.net), light or dark as the system is.
-It prints a sheet with the code of the console program, and what a save changed with the code of `anyrpg diff`,
+It prints a sheet with the code of the console program, and what a save changed, or what an option would change, with the code of `anyrpg diff`,
 so the two say them the same way.
 
 [StudioTests](../tests/AnyRpg.Tests/StudioTests.cs) opens the window with no screen and picks through it, as `dotnet test` runs.
 To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark,
-as it opens, with a layer unfolded, after a save and after a save with a mistake, into pictures next to the built tests:
+as it opens, with a layer unfolded, with an option tried, after a save and after a save with a mistake, into pictures next to the built tests:
 
 ```
 dotnet test --filter Name=PicturesOfTheWindow
