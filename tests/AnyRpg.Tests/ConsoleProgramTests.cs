@@ -1118,6 +1118,143 @@ public class ConsoleProgramTests
             "The character file has the same sheet as before.", "", "Layers no character has", "  Squire 2  changed  squire.yml, line 6");
     }
 
+    // The boots need a scout or a smith, and the new rules write the two the other way round: either still will do, so no wire is new or gone.
+    [Test]
+    public void AlternativesWrittenInAnotherOrderAreTheSameWire()
+    {
+        var file = Path.Combine(_rules, "base.yml");
+        File.WriteAllText(file, File.ReadAllText(file).Replace("name: Boots", "name: Boots\nrequires:\n  - one_of: [Scout, Smith]"));
+        var now = NewRules(("[Scout, Smith]", "[Smith, Scout]"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().NotContain("Wires");
+    }
+
+    // One layer called "Rider, Scout" is not the two layers Rider and Scout: a name with a comma is said between quotes,
+    // so the wire that needs the one or a smith is told from the wire that needs any of the three.
+    [Test]
+    public void AlternativeWithACommaInItsNameIsToldFromTwoAlternatives()
+    {
+        var file = Path.Combine(_rules, "base.yml");
+        File.WriteAllText(file, File.ReadAllText(file).Replace("name: Boots", "name: Boots\nrequires:\n  - one_of: [Smith, \"Rider, Scout\"]"));
+        File.WriteAllText(Path.Combine(_rules, "pair.yml"), "name: \"Rider, Scout\"\n");
+        var now = NewRules(("[Smith, \"Rider, Scout\"]", "[Smith, Rider, Scout]"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().SkipWhile(line => line != "Wires").TakeWhile(line => line.Length > 0).Should().Equal("""
+            Wires
+              Boots  new   requires one of Rider, Scout, Smith
+              Boots  gone  requires one of "Rider, Scout", Smith
+            """.Lines());
+    }
+
+    // A line of a text that starts with a hash is a line of the text, and no comment: the chant nobody sings has changed.
+    // A comment at the end of a line says nothing, like one on a line of its own: the shield is written the same.
+    [Test]
+    public void LineOfATextThatStartsWithAHashIsNoCommentAndACommentAfterALineIs()
+    {
+        File.WriteAllText(Path.Combine(_rules, "chant.yml"), "name: Chant\nfeatures:\n  Verse: |\n    # First verse\n");
+        var now = NewRules(("# First verse", "# Second verse"), ("Armor: { add: 2 }", "Armor: { add: 2 }  # two"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal(
+            "The character file has the same sheet as before.", "", "Layers no character has", "  Chant  changed  chant.yml, line 1");
+    }
+
+    // A comment written at the margin inside a level does not end the level: what the level says under it has changed.
+    [Test]
+    public void CommentAtTheMarginInsideALevelDoesNotEndTheLevel()
+    {
+        File.WriteAllText(Path.Combine(_rules, "squire.yml"), "name: Squire\nlevels:\n  1:\n# How far a squire runs.\n    sheet:\n      Speed: { add: 5 }\n");
+        var now = NewRules(("Speed: { add: 5 }", "Speed: { add: 10 }"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal(
+            "The character file has the same sheet as before.", "", "Layers no character has", "  Squire 1  changed  squire.yml, line 3");
+    }
+
+    // The first level of a squire armours by 3, and by the new rules the levels of a squire count in the armour too.
+    // The step of the level is the step it was, also now that another of the same layer comes before it: the one said new is the count.
+    [Test]
+    public void StepALayerGainsBeforeOneItKeepsIsTheOneSaidNew()
+    {
+        File.WriteAllText(Path.Combine(_rules, "squire.yml"), "name: Squire\nlevels:\n  1:\n    sheet:\n      Armor: { add: 3 }\n");
+        var now = NewRules(("name: Squire", "name: Squire\ncounts: Armor"));
+
+        var run = Run("diff", _rules, now, PartyWith(("tam.yml", "base: Base\nlayers: [Squire 1]")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal(
+            "tam.yml", "  Values", "    Armor  9, was 8  squire.yml, line 2: Squire 1 add 1, new");
+    }
+
+    // The charm and the token each quicken up to a limit of their own, so which comes first changes the number.
+    // The new rules bring the two the other way round: every step is the step it was, and the order is the cause.
+    [Test]
+    public void SameStepsInAnotherOrderSayTheOrderAsTheCause()
+    {
+        File.WriteAllText(Path.Combine(_rules, "luck.yml"), """
+            name: Lucky
+            brings: [Charm, Token]
+            ---
+            name: Charm
+            sheet:
+              Speed: { add: 5, up_to: 40 }
+            ---
+            name: Token
+            sheet:
+              Speed: { add: 10, up_to: 42 }
+            """);
+        var now = NewRules(("[Charm, Token]", "[Token, Charm]"));
+
+        var run = Run("diff", _rules, now, PartyWith(("tam.yml", "base: Base\nlayers: [Lucky]")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().Should().Equal(
+            "tam.yml", "  Values", "    Speed  40, was 42  the same steps, in another order");
+    }
+
+    // Two choices can print one name: "Path, for Rider" asked by the camp, and "Path" asked by "Rider, for Camp".
+    // Each is compared with itself, so what one gains and the other loses is said, and not taken for nothing.
+    [Test]
+    public void ChoicesThatPrintOneNameAreEachComparedWithItself()
+    {
+        static string Camp(string first, string second) => $"""
+            name: Camp
+            choose:
+              "Path, for Rider":
+                pick: 1
+                from: [{first}]
+            ---
+            name: "Rider, for Camp"
+            choose:
+              Path:
+                pick: 1
+                from: [{second}]
+            """;
+
+        File.WriteAllText(Path.Combine(_rules, "camp.yml"), Camp("Scout, Smith", "Scout"));
+        var now = NewRules();
+        File.WriteAllText(Path.Combine(now, "camp.yml"), Camp("Scout", "Scout, Smith"));
+
+        var run = Run("diff", _rules, now, PartyWith(("mule.yml", "base: Base")));
+
+        run.Errors.Should().BeEmpty();
+        run.Output.Lines().SkipWhile(line => line != "What a choice offers").Should().Equal("""
+            What a choice offers
+              Path, for Rider, for Camp  gone  Smith
+              Path, for Rider, for Camp  new   Smith
+            """.Lines());
+    }
+
     // What a sheet prints the same is the same: a text that only ends another way, and options the rules list in another order.
     [Test]
     public void DiffComparesASheetAsItIsPrinted()
