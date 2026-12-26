@@ -728,4 +728,143 @@ public class RuleFileTests
             Directory.Delete(folder, recursive: true);
         }
     }
+
+    // A layer like another: the text of a layer of a rule file under a new name, for a tool that makes a layer from a close one.
+
+    private const string Shields =
+        "# The shields of the book.\nname: Buckler\nsheet:\n  AC: { add: 1 }\n---\n# The one most carry.\nname: Shield  # the classic\n"
+        + "about:\n  Cost: 10 gp  # in any town\nsheet:\n  # A hand is taken.\n  Hands: 1\n  AC: { add: 2 }\n\n---\nname: Pavise\nsheet:\n  AC: { add: 3 }";
+
+    [Test]
+    public void LayerLikeAnotherIsItsTextUnderTheNewNameWithTheCommentsInsideIt()
+    {
+        Rulebook.LayerLike(Shields, "Shield", "Tower Shield", "Copied from Shield in armor.yml.").Should().Be((
+            "# Copied from Shield in armor.yml.\nname: Tower Shield  # the classic\nabout:\n  Cost: 10 gp  # in any town\nsheet:\n"
+            + "  # A hand is taken.\n  Hands: 1\n  AC: { add: 2 }\n", 2L));
+    }
+
+    [TestCase("# The shields.\nname: Shield\nsheet:\n  AC: { add: 2 }\n---\nname: Pavise", "name: Tall\nsheet:\n  AC: { add: 2 }\n", 1,
+        Description = "the first of a file, and not the comment above it")]
+    [TestCase("name: Buckler\n---\nname: Shield\nsheet:\n  AC: { add: 2 }", "name: Tall\nsheet:\n  AC: { add: 2 }\n", 1,
+        Description = "the last of a file that ends with no line break")]
+    [TestCase("name: Buckler\r\n---\r\nname: Shield\r\nsheet:\r\n  AC: { add: 2 }\r\n---\r\nname: Pavise\r\n", "name: Tall\r\nsheet:\r\n  AC: { add: 2 }\r\n", 1,
+        Description = "the line breaks of Windows")]
+    [TestCase("name: Shield\rsheet:\r  AC: { add: 2 }\r---\rname: Pavise\r", "name: Tall\rsheet:\r  AC: { add: 2 }\r", 1,
+        Description = "the line breaks of an old Mac")]
+    [TestCase("groups: [Gear]\nname: Shield\nsheet:\n  AC: { add: 2 }\n", "groups: [Gear]\nname: Tall\nsheet:\n  AC: { add: 2 }\n", 2,
+        Description = "a name that is not the first word")]
+    [TestCase("name: \"Shield\"\nsheet:\n  AC: { add: 2 }\n", "name: Tall\nsheet:\n  AC: { add: 2 }\n", 1,
+        Description = "a name between double quotes")]
+    [TestCase("name: 'Shield'   # worn\nsheet:\n  AC: { add: 2 }\n", "name: Tall   # worn\nsheet:\n  AC: { add: 2 }\n", 1,
+        Description = "a name between single quotes")]
+    [TestCase("{ name: Shield, sheet: { AC: { add: 2 } } }\n---\nname: Pavise", "{ name: Tall, sheet: { AC: { add: 2 } } }\n", 1,
+        Description = "between braces")]
+    [TestCase("  name: Shield\n  sheet:\n    AC: { add: 2 }\n", "  name: Tall\n  sheet:\n    AC: { add: 2 }\n", 1,
+        Description = "every line further in")]
+    [TestCase("name: Shield\nsheet:\n  AC: { add: 2 }\n...\n---\nname: Pavise", "name: Tall\nsheet:\n  AC: { add: 2 }\n", 1,
+        Description = "a mark that ends it")]
+    [TestCase("name: Shield\nsheet:\n  AC: { add: 2 }\nwith:\n  Pavise:\n    sheet:\n      AC: { add: 1 }\n---\nname: Pavise",
+        "name: Tall\nsheet:\n  AC: { add: 2 }\nwith:\n  Pavise:\n    sheet:\n      AC: { add: 1 }\n", 1,
+        Description = "with its parts")]
+    public void LayerLikeAnotherIsWhatTheFileWritesFromItsFirstWordToTheNextLayer(string text, string copy, int line)
+    {
+        Rulebook.LayerLike(text, "Shield", "Tall").Should().Be((copy, (long)line));
+
+        // And on a sheet it adds what the other adds.
+        var rules = Rulebook.Parse($"name: Base\nsheet:\n  AC: 10\n---\n{text.TrimEnd()}\n---\n{copy}");
+
+        double Armor(string layer)
+        {
+            var character = new Character(rules.Layer("Base"));
+            character.Add(rules.Layer(layer));
+
+            return character.Sheet["AC"];
+        }
+
+        Armor("Tall").Should().Be(Armor("Shield")).And.Be(12);
+    }
+
+    [TestCase("true")]
+    [TestCase("12")]
+    [TestCase("Shield: the tall one")]
+    [TestCase("# no comment")]
+    [TestCase("Scudo \"alto\" è")]
+    public void NameYamlWouldReadAnotherWayIsWrittenBetweenQuotesInALayerLikeAnother(string name)
+    {
+        var copy = Rulebook.LayerLike("name: Shield\nabout:\n  Cost: 10 gp", "Shield", name)!.Value;
+
+        copy.Text.Should().StartWith("name: \"");
+        Rulebook.Parse(copy.Text).Layers.Select(layer => layer.Name).Should().Equal(name);
+    }
+
+    [TestCase("name: Buckler\n---\nname: Pavise", "Shield", Description = "a name the text does not have")]
+    [TestCase("name: Shield\nlevels:\n  1:\n    about:\n      Rank: Squire", "Shield", Description = "a name with levels, which is no layer")]
+    [TestCase("name: Shield\nlevels:\n  1:\n    about:\n      Rank: Squire", "Shield 1", Description = "a level")]
+    [TestCase("name: Buckler\nwith:\n  Shield:\n    about:\n      Rank: Squire\n---\nname: Shield", "Buckler with Shield", Description = "a part")]
+    [TestCase("name: >-\n  Shield\nabout:\n  Rank: Squire", "Shield", Description = "a name written under its word")]
+    [TestCase("name: Shield\n  of Oak\nabout:\n  Rank: Squire", "Shield of Oak", Description = "a name on two lines")]
+    public void NoLayerLikeAnotherIsGivenForOneTheTextDoesNotWriteWhole(string text, string layer)
+    {
+        Rulebook.LayerLike(text, layer, "Tall").Should().BeNull();
+    }
+
+    // No layer has a name of spaces, or none: the rules would not read with it.
+    [TestCase("")]
+    [TestCase("  ")]
+    public void NoLayerLikeAnotherIsGivenUnderANameThatIsNone(string name)
+    {
+        Rulebook.LayerLike("name: Shield", "Shield", name).Should().BeNull();
+    }
+
+    // The text is read back before it is given: but for the name, it says what the layer said.
+    [Test]
+    public void NoLayerLikeAnotherIsGivenWhenWhatIsAddedWouldMakeItSaySomethingElse()
+    {
+        Rulebook.LayerLike("name: Shield", "Shield", "Tall", "Copied.\nabout: { Rank: Squire }").Should().BeNull();
+    }
+
+    [Test]
+    public void LayerLikeAnotherOfATextThatCannotBeReadIsAMistake()
+    {
+        var copying = () => Rulebook.LayerLike("name: Shield\nsheet: [\nabout: {}", "Shield", "Tall");
+
+        copying.Should().Throw<RuleFileException>().WithMessage("rules, line 3: *");
+    }
+
+    // No layer of the book says something that a second layer cannot say: a copy of each is a rule file the book reads.
+    [Test]
+    public void BookReadsWithACopyOfEveryLayerItWritesWhole()
+    {
+        var book = Path.Combine(TestContext.CurrentContext.TestDirectory, "rules", "dnd5e");
+        var table = Directory.CreateTempSubdirectory("anyrpg-tests").FullName;
+        var texts = new Dictionary<string, string>();
+
+        try
+        {
+            var copies = TestRulebook.Dnd5e().Layers
+                .Where(layer => layer.At != null)
+                .Select(layer =>
+                {
+                    if (!texts.TryGetValue(layer.At!.File, out var text))
+                        texts[layer.At.File] = text = File.ReadAllText(Path.Combine(book, layer.At.File));
+
+                    return Rulebook.LayerLike(text, layer.Name, $"{layer.Name} copy")?.Text;
+                })
+                .OfType<string>()
+                .ToList();
+
+            // Between single quotes YAML reads a path as it is, but for a single quote, which is written twice.
+            File.WriteAllText(Path.Combine(table, "table.yml"), $"book: '{book.Replace("'", "''")}'");
+            Directory.CreateDirectory(Path.Combine(table, "rules"));
+            File.WriteAllText(Path.Combine(table, "rules", "copies.yml"), string.Join("---\n", copies));
+
+            copies.Count.Should().BeGreaterThan(500);
+            Rulebook.Mistakes(table).Should().BeEmpty();
+            Rulebook.Load(table).Layers.Count().Should().Be(TestRulebook.Dnd5e().Layers.Count() + copies.Count);
+        }
+        finally
+        {
+            Directory.Delete(table, recursive: true);
+        }
+    }
 }

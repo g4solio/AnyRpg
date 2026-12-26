@@ -1,3 +1,4 @@
+using System.Globalization;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
@@ -88,4 +89,22 @@ internal abstract class YamlFile
             : throw Problem(node, "expected a value here.");
 
     protected RuleFileException Problem(YamlNode node, string problem) => new(FileName, node.Start.Line, problem);
+
+    // What a line of text added to a file takes: the signs that end a line, the line break the text has, and a name as YAML reads it.
+    protected static readonly char[] Breaks = ['\n', '\r'];
+
+    // The line break of a text: that of Windows, that of Unix, or that of an old Mac, which YAML reads too.
+    protected static string NewLineOf(string yaml) =>
+        yaml.Contains("\r\n") ? "\r\n" : yaml.Contains('\n') || !yaml.Contains('\r') ? "\n" : "\r";
+
+    // A name YAML reads as it is written, in a list of either kind: letters, numbers, spaces and a few signs,
+    // from a letter or a number to something that is no space, and no number or word YAML has a meaning for.
+    // Any other goes between double quotes, written as JSON writes a text, which YAML reads the same.
+    protected static string Written(string name) =>
+        name.Length > 0 && char.IsLetterOrDigit(name[0]) && !char.IsWhiteSpace(name[^1])
+            && name.All(letter => char.IsLetterOrDigit(letter) || " '+()_./-".Contains(letter))
+            && !double.TryParse(name, NumberStyles.Any, CultureInfo.InvariantCulture, out _)
+            && !new[] { "true", "false", "null" }.Contains(name, StringComparer.OrdinalIgnoreCase)
+            ? name
+            : $"\"{System.Text.Json.JsonEncodedText.Encode(name, System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping)}\"";
 }

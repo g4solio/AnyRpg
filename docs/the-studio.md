@@ -4,8 +4,8 @@ The studio is a window on a rulebook and its characters. You write the rule file
 the characters, the layers and the sheet of the one you pick, and the steps behind a value, each with the file and the line it is written at.
 It reads the files again each time you save one,
 and marks what the save changed. It shows what an option of a choice would change, before you pick it,
-and what one more level or any other layer would. It changes no file, but for one click:
-in the folder of a table, it writes a layer you tried in the file of a character.
+and what one more level or any other layer would. It changes no file, but for two clicks, both in the folder of a table:
+it writes a layer you tried in the file of a character, and it makes a new layer like one you tried, in a file of its own.
 
 This page writes `anyrpg` for `dotnet run --project src/AnyRpg.Cli --`, and `anyrpg-studio` for `dotnet run --project src/AnyRpg.Studio --`,
 both run from the repository folder.
@@ -425,8 +425,8 @@ About
 
 ## It gives a layer to a character of a table
 
-The window writes one thing: a layer that is tried, in the file of a character of a [table](rule-files.md#the-folder-of-a-table).
-Start it on the Friday table, which has a Borin of its own:
+The window writes two things, both in the folder of a [table](rule-files.md#the-folder-of-a-table). The first is a layer that is tried,
+in the file of a character of the table. Start it on the Friday table, which has a Borin of its own:
 
 ```
 anyrpg-studio tables/friday tables/friday/party
@@ -470,7 +470,7 @@ his sheet marks what the save changed, and a line at the top of the sheet says w
   A file with no `layers` gets the word and the line at its end.
 - **Only in the folder of a table.** Started on a rulebook, the window has no button, and it has none for a character
   whose file is outside the folder of the table, or is reached through a link in it: a link can lead out of the folder.
-  No rule file is ever written: the book stays as it ships.
+  No file of the book is ever written: the book stays as it ships.
 - **The file gets what the box showed.** The layer is written last, where it was tried, so the sheet after the click
   is the sheet of the box. When the file would say something else, nothing is written: see the fine print.
 - **Layers, and no pick.** The button names what it writes: `Give them to borin.yml` for more than one layer,
@@ -493,6 +493,80 @@ his sheet marks what the save changed, and a line at the top of the sheet says w
 - A write that fails half way, as on a disk that is full, puts back the text the file had.
 - A name that YAML would read another way is written between quotes: `- "Cloak: of Night"`.
 
+## It makes a new layer like one you tried
+
+Most of what a table adds is close to something the book has: a shield that is taller, a cantrip of frost where the book has one of fire.
+So the second thing the window writes is a new layer, made from the one you tried.
+At a table, the box of one layer tried has a place for a name, and a button next to it:
+
+```
+  +------------------------------------------------------+
+  | What Shield would change                             |
+  |   ...                                                |
+  | No file is changed.                                  |
+  | [ Give it to borin.yml ]                             |
+  | [ Tower Shield        ] [ New layer like Shield ]    |
+  +------------------------------------------------------+
+```
+
+Type the name of the new layer. A click, or Enter, writes what the book says of the shield under that name,
+in a file of its own in the rules of the table, `tables/friday/rules/tower-shield.yml`:
+
+```yaml
+# Copied from Shield in equipment/armor.yml.
+name: Tower Shield
+about:
+  Cost: 10 gp
+  Weight: 6 lb
+  Don: 1 action
+  Doff: 1 action
+sheet:
+  WieldingShield: 1
+  Hands: 1
+  AC: { add: 2 }
+features:
+  Without Proficiency:
+    text: Checks, saving throws and attack rolls with Strength or Dexterity have disadvantage, and you cast no spells.
+    if: ShieldProficiency == 0
+```
+
+Then the files are read again. The new layer is tried in place of the other, and a line says where it is written:
+`Tower Shield is in rules/tower-shield.yml, line 2.` With an editor, a click on that line opens the file there.
+
+From there the layer is yours to change, in your editor. It says what the shield says, so the box says what it said.
+Only what another layer says of `Shield` by its name is not said of the copy: a [part](rule-files.md#parts-that-wait-for-another-layer)
+that waits for `Shield` does not wait for `Tower Shield`.
+Make its line `AC: { add: 3 }` and save: the box now says 20 for Borin's `AC`, where his sheet says 17.
+When the box says what you want, `Give it to borin.yml` writes it in his file.
+
+- **A file of its own, named after the layer.** `Tower Shield` is in `tower-shield.yml`: the letters and the numbers of the name,
+  small, with a dash where it has anything else. No file that is there is ever written. A table with no `rules` folder gets one.
+- **The book is not written.** The new layer is the table's. The `Shield` of the book stays as it ships,
+  and a change made to it later does not reach the copy: the first line of the file says where it came from.
+- **Word for word, with the comments inside it.** It is what the file writes from the first word of the layer to the next layer.
+  The comments above the layer are not copied: they are often about the layers that follow, all of them.
+  It joins the groups the other joins, so a `Frost Spark` made like `Fire Bolt` is offered wherever the cantrips of a wizard are.
+  Its features keep their names and their words, also one named after the other layer: those are for you to change.
+- **One layer, written whole.** The button is there when one layer is tried, so that "this one" is no guess.
+  It is not there for a level, like `Fighter 3`, which is written inside its class, nor for a [part](rule-files.md#parts-that-wait-for-another-layer) of a layer.
+  Started on a rulebook that is no table, the window has no such button, and it has none when the `rules` of the table are a link.
+- **The table reads with it, or nothing is written.** The table is read with the new text before any of it is on the disk.
+  The file is there whole, or it is not there.
+- **To take it back**, delete the file. If you gave the layer to a character, take its line out of the character's file too:
+  a character with a layer the rules do not have is not read.
+
+**Fine print**
+- A name the rules have is not written: `Nothing is written: the rules have a layer named Shield.`
+- A name with no letter and no number names no file: `Nothing is written: a file is named after its layer, and this name has no letter and no number.`
+- A file of that name can be there, with another layer in it:
+  `Nothing is written: tower-shield.yml is there already in the rules of the table. Type another name.`
+- A rule file saved since the window read it can have a layer of the name typed. The table would not read with the two:
+  `Nothing is written: the table does not read with it.`, and then what the rules say, with the file and the line.
+- There is no button for a layer whose file is not UTF-8, as a letter of it would be copied wrong.
+- There is none at a table whose book is the `rules` folder of its own: the new file would be a file of the book.
+- There is none for a layer of a book the table plays no more, when its `table.yml` names another since the window read it.
+- A name that YAML would read another way is written between quotes: `name: "Shield: the tall one"`.
+
 ## What it does not do yet
 
 - It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
@@ -510,7 +584,7 @@ so the two say them the same way.
 [StudioTests](../tests/AnyRpg.Tests/StudioTests.cs) opens the window with no screen and picks through it, as `dotnet test` runs.
 To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark,
 as it opens, with a layer unfolded, with an option tried, with a level tried, with a layer to give at a table and once it is given,
-after a save and after a save with a mistake, into pictures next to the built tests:
+with a new layer to name and once it is made, after a save and after a save with a mistake, into pictures next to the built tests:
 
 ```
 dotnet test --filter Name=PicturesOfTheWindow

@@ -108,8 +108,7 @@ public static class CharacterFile
             if (Documents(yaml).ToList() is not [YamlMappingNode { Style: not MappingStyle.Flow } file])
                 return null;
 
-            // The line break of the text: that of Windows, that of Unix, or that of an old Mac, which YAML reads too.
-            var newLine = yaml.Contains("\r\n") ? "\r\n" : yaml.Contains('\n') || !yaml.Contains('\r') ? "\n" : "\r";
+            var newLine = NewLineOf(yaml);
             var name = Written(layer);
             int at;
             string added;
@@ -167,21 +166,8 @@ public static class CharacterFile
             }
         }
 
-        private static readonly char[] Breaks = ['\n', '\r'];
-
         private static IEnumerable<string?> Names(YamlNode? list) =>
             list is YamlSequenceNode { Children: var names } ? names.Select(name => (name as YamlScalarNode)?.Value) : [];
-
-        // A name YAML reads as it is written, in a list of either kind: letters, numbers, spaces and a few signs,
-        // from a letter or a number to something that is no space, and no number or word YAML has a meaning for.
-        // Any other goes between double quotes, written as JSON writes a text, which YAML reads the same.
-        private static string Written(string name) =>
-            name.Length > 0 && char.IsLetterOrDigit(name[0]) && !char.IsWhiteSpace(name[^1])
-                && name.All(letter => char.IsLetterOrDigit(letter) || " '+()_./-".Contains(letter))
-                && !double.TryParse(name, NumberStyles.Any, CultureInfo.InvariantCulture, out _)
-                && !new[] { "true", "false", "null" }.Contains(name, StringComparer.OrdinalIgnoreCase)
-                ? name
-                : $"\"{System.Text.Json.JsonEncodedText.Encode(name, System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping)}\"";
     }
 
     /// <summary>Reads the character kept in a file. A mistake names the file, without its folder.</summary>

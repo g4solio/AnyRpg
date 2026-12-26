@@ -551,7 +551,7 @@ public class DocsTests
 
     // ponytail: the pages are read where they are, in the folder above the tests that holds AnyRpg.slnx,
     // not copied next to the tests like the rules.
-    private static readonly string Repository = FolderWith("AnyRpg.slnx");
+    internal static readonly string Repository = FolderWith("AnyRpg.slnx");
 
     private static string FolderWith(string file)
     {

@@ -40,6 +40,45 @@ public class TableFolderTests
         Rulebook.Load(In("book")).Invoking(book => book.Layer("Gauntlets")).Should().Throw<KeyNotFoundException>();
     }
 
+    // A program that is about to make a rule file reads the rules with it first: the file is on no disk,
+    // the program lists it, and gives its text as it gives the text of a file an editor has not saved.
+    [Test]
+    public void FileThatIsOnNoDiskYetIsReadWithTheRulesWhenItIsListed()
+    {
+        var cloak = In("friday/rules/cloak.yml");
+        var text = "name: Cloak\ngroups: Gear\nsheet:\n  Armor: { add: 3 }";
+        string Read(string file) => file == cloak ? text : File.ReadAllText(file);
+
+        Rulebook.Mistakes(In("friday"), Read, [cloak]).Should().BeEmpty();
+        Rulebook.Load(In("friday"), Read, [cloak]).Layers.Select(layer => (layer.Name, layer.At!.File))
+            .Should().Equal(("Base", "../book/base.yml"), ("Helmet", "../book/gear/helmet.yml"), ("Cloak", "rules/cloak.yml"), ("Gauntlets", "rules/gauntlets.yml"));
+
+        // A mistake of it names it as a file of the folder, and it is still on no disk.
+        text = "name: Helmet";
+        Rulebook.Mistakes(In("friday"), Read, [cloak]).Should().ContainSingle()
+            .Which.Message.Should().StartWith("rules/cloak.yml, line 1: two layers are named 'Helmet'");
+        File.Exists(cloak).Should().BeFalse();
+
+        // Listed and on the disk too, it is read once.
+        Write("friday/rules/cloak.yml", "name: Cloak");
+        text = "name: Cloak\nabout:\n  Kind: the newer text";
+        Rulebook.Load(In("friday"), Read, [cloak]).Layer("Cloak").About.Should().ContainKey("Kind");
+    }
+
+    // A file that is in none of the folders would not be read, and the rules would be said to read with it: it is refused.
+    [Test]
+    public void FileThatIsOnNoDiskYetAndInNoFolderOfTheRulesIsRefused()
+    {
+        var reading = () => Rulebook.Mistakes(In("friday"), File.ReadAllText, [In("friday/party/cloak.yml")]);
+
+        reading.Should().Throw<ArgumentException>().WithMessage("*cloak.yml' would not be read with the rules*");
+
+        // Nor is one that is no rule file by its name.
+        var naming = () => Rulebook.Load(In("friday"), File.ReadAllText, [In("friday/rules/cloak.txt")]);
+
+        naming.Should().Throw<ArgumentException>().WithMessage("*cloak.txt' would not be read with the rules*");
+    }
+
     // The book is read first, so a choice of the book offers its own layers and then those of the table,
     // whatever the folders are called.
     [TestCase("../shelf")]

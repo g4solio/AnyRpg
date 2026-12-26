@@ -1119,12 +1119,8 @@ public class StudioTests
         {
             if (!folder)
                 File.CreateSymbolicLink(In("friday/party/bo.yml"), In("party/bo.yml"));
-            // A link to a folder that Windows lets every program make.
-            else if (OperatingSystem.IsWindows())
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", In("friday/linked").Replace('/', '\\'), In("party").Replace('/', '\\')])
-                    { CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true })!.WaitForExit();
             else
-                Directory.CreateSymbolicLink(In("friday/linked"), In("party"));
+                LinkFolder("friday/linked", "party");
         }
         catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
         {
@@ -1200,6 +1196,391 @@ public class StudioTests
         });
 
         opened.Should().Equal((Path.GetFullPath(In("friday/party/dee.yml")), 4L));
+    }
+
+    // A link to a folder: of the kind Windows lets every program make there, a symbolic one elsewhere.
+    private void LinkFolder(string link, string to)
+    {
+        if (OperatingSystem.IsWindows())
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", In(link).Replace('/', '\\'), In(to).Replace('/', '\\')])
+                { CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true })!.WaitForExit();
+        else
+            Directory.CreateSymbolicLink(In(link), In(to));
+    }
+
+    private static List<Button> Likes(StudioWindow window) =>
+        window.GetLogicalDescendants().OfType<Button>().Where(button => button.Name == "Like").ToList();
+
+    // A new layer is made from a close one: the one layer tried, under the name typed, in a file of its own in the rules of the table.
+    [Test]
+    public void LayerLikeTheOneTriedIsWrittenInAFileOfItsOwnInTheRulesOfTheTable()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Likes(window).Should().BeEmpty("nothing is tried");
+
+            Try(window, "Helmet");
+
+            Likes(window).Select(like => like.Content).Should().Equal("New layer like Helmet");
+            Likes(window)[0].IsEnabled.Should().BeFalse("it has no name yet");
+            ToolTip.GetTip(Likes(window)[0]).Should().Be(
+                $"Writes Helmet under the name typed, in a file of its own in {Path.GetFullPath(In("friday/rules"))}");
+
+            Get<TextBox>(window, "LikeName").Text = " Great Helm ";
+            Likes(window)[0].IsEnabled.Should().BeTrue();
+
+            // A save read meanwhile draws the box again, and the name is still typed.
+            await window.Read();
+            Get<TextBox>(window, "LikeName").Text.Should().Be(" Great Helm ");
+
+            Likes(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Until(() => WhatIfs(window).Any(box => box.StartsWith("What Great Helm would change")));
+
+            File.ReadAllText(In("friday/rules/great-helm.yml")).Should().Be(
+                "# Copied from Helmet in helmet.yml.\nname: Great Helm\nsheet:\n  Armor: { add: 1 }\nfeatures:\n  Hard Head: Keeps the rain off.\n");
+
+            // It is tried in place of the other, and the window says where it is. No name is typed for the next one.
+            WhatIfs(window).Should().Equal(
+                "What Great Helm would change\nValues\n  Armor  12, was 11\nFeatures\n  Hard Head (Great Helm)  new\nNo file is changed.");
+            Tried(window).Should().ContainSingle();
+            Lines(window, "Tried").Should().Equal("Tried on this sheet", "Great Helm is in rules/great-helm.yml, line 2.");
+            Get<TextBox>(window, "LikeName").Text.Should().BeNullOrEmpty();
+            Gives(window).Select(give => give.Content).Should().Equal("Give it to dee.yml");
+
+            // The file is there whole, and nothing else is: what it was written under before it had its name is gone.
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().BeEquivalentTo("gauntlets.yml", "great-helm.yml");
+
+            // The book is as it was, and so is the character: the layer is given to nobody.
+            Directory.GetFiles(In("rules")).Should().HaveCount(2);
+            File.ReadAllText(In("rules/helmet.yml")).Should().Be("name: Helmet\nsheet:\n  Armor: { add: 1 }\nfeatures:\n  Hard Head: Keeps the rain off.");
+            File.ReadAllText(In("friday/party/dee.yml")).Should().Be("base: Base\nvalues:\n  Grit: 1\n");
+        });
+    }
+
+    // Enter in the name is a click on the button. A layer of the table's own rules is copied like one of the book.
+    [Test]
+    public void EnterInTheNameMakesTheLayer()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+
+            var name = Get<TextBox>(window, "LikeName");
+            name.Text = "War Gloves";
+            name.Focus();
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            await Until(() => WhatIfs(window).Any(box => box.StartsWith("What War Gloves would change")));
+
+            File.ReadAllText(In("friday/rules/war-gloves.yml")).Should().Be(
+                "# Copied from Gauntlets in gauntlets.yml.\nname: War Gloves\nsheet:\n  Armor: { add: 2 }\n");
+        });
+    }
+
+    // A table that has no rules of its own yet gets the folder for them with its first layer.
+    [Test]
+    public void FirstLayerOfATableMakesTheFolderOfItsRules()
+    {
+        Write("friday/table.yml", "book: ../rules");
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Try(window, "Helmet");
+            Get<TextBox>(window, "LikeName").MaxLength.Should().Be(100, "a file is named after the layer");
+
+            await window.Like("Great Helm");
+
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().Equal("great-helm.yml");
+            WhatIfs(window).Single().Should().StartWith("What Great Helm would change");
+        });
+    }
+
+    // The book is not the table's to write: a window on a rulebook that is no table makes no layer.
+    [Test]
+    public void NoLayerIsMadeInARulebookThatIsNoTable() => OnScreen(async window =>
+    {
+        await window.Read();
+        Get<ListBox>(window, "Party").SelectedIndex = 1;
+        Try(window, "Helmet");
+
+        WhatIfs(window).Should().ContainSingle();
+        Likes(window).Should().BeEmpty();
+
+        await window.Like("Great Helm");
+
+        Directory.GetFiles(In("rules"), "*", SearchOption.AllDirectories).Should().HaveCount(2);
+    });
+
+    // "This one" is one layer that a file writes whole. A level is written inside its class, and with two layers tried the window would guess.
+    [Test]
+    public void NoLayerIsMadeLikeALevelNorWithTwoLayersTried()
+    {
+        WriteTable();
+        WriteScout();
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+
+            Try(window, "Scout 1");
+            WhatIfs(window).Should().ContainSingle();
+            Likes(window).Should().BeEmpty("a level is not written whole");
+            await window.Like("Ranger 1");
+
+            Tried(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Try(window, "Helmet");
+            Likes(window).Should().ContainSingle();
+
+            Try(window, "Gauntlets");
+            Likes(window).Should().BeEmpty("with two tried, the window would guess which");
+            await window.Like("Great Helm");
+
+            Directory.GetFiles(In("friday/rules")).Should().HaveCount(1);
+        });
+    }
+
+    [TestCase("Helmet", "the rules have a layer named Helmet.")]
+    [TestCase("Gauntlets", "the rules have a layer named Gauntlets.")]
+    [TestCase("+ - +", "a file is named after its layer, and this name has no letter and no number.")]
+    [TestCase("Iron-Hat!", "iron-hat.yml is there already in the rules of the table. Type another name.")]
+    public void NoLayerIsMadeUnderANameThatIsTakenOrThatNamesNoFile(string name, string why)
+    {
+        WriteTable();
+        Write("friday/rules/iron-hat.yml", "# No layer of that name.\nname: Cap");
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Helmet");
+            Get<TextBox>(window, "LikeName").Text = name;
+
+            await window.Like(name);
+
+            Lines(window, "Tried").Should().Equal("Tried on this sheet", $"Nothing is written: {why}");
+            Directory.GetFiles(In("friday/rules")).Should().HaveCount(2);
+            File.ReadAllText(In("friday/rules/iron-hat.yml")).Should().Be("# No layer of that name.\nname: Cap");
+
+            // The helmet is still tried, and the name is still typed, to change.
+            WhatIfs(window).Single().Should().StartWith("What Helmet would change");
+            Get<TextBox>(window, "LikeName").Text.Should().Be(name);
+        });
+    }
+
+    // A click never leaves a table that does not read: the table is read with the text before the text is on the disk.
+    [Test]
+    public void NoLayerIsWrittenThatTheTableDoesNotReadWith()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Helmet");
+
+            // A file of the table saved since the window read it, with a layer of the name typed: the rules the window has do not have it.
+            Write("friday/rules/other.yml", "name: Great Helm");
+
+            await window.Like("Great Helm");
+
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().BeEquivalentTo("gauntlets.yml", "other.yml");
+            Lines(window, "Tried").Should().Contain(line =>
+                line!.StartsWith("Nothing is written: the table does not read with it. ")
+                && line.Contains("two layers are named 'Great Helm'; the other is at rules/great-helm.yml, line 2."));
+        });
+    }
+
+    // A table can name the rules of its own as its book. A file made there would be a file of the book, and the book is not written.
+    [Test]
+    public void NoLayerIsMadeAtATableWhoseBookIsTheRulesOfItsOwn()
+    {
+        Write("solo/table.yml", "book: rules");
+        Write("solo/rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3");
+        Write("solo/rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 1 }");
+        Write("solo/party/dee.yml", "base: Base\n");
+
+        Look(() => new StudioWindow([In("solo"), In("solo/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Try(window, "Helmet");
+
+            WhatIfs(window).Should().ContainSingle();
+            Gives(window).Should().ContainSingle("a character of the table is still the table's to write");
+            Likes(window).Should().BeEmpty();
+
+            await window.Like("Great Helm");
+
+            Directory.GetFiles(In("solo/rules")).Should().HaveCount(2);
+        });
+    }
+
+    // The rules the window has can be of a book the table plays no more: its file names another since the window read it.
+    // A layer of that book is not copied into the table.
+    [Test]
+    public void NoLayerIsMadeLikeOneOfABookTheTablePlaysNoMore()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+        Write("other/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Helmet");
+            Likes(window).Should().ContainSingle();
+
+            Write("friday/table.yml", "book: ../other");
+
+            await window.Like("Great Helm");
+
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().Equal("gauntlets.yml");
+        });
+    }
+
+    // The new layer of the page of the studio, made with the click the page tells of, at the Friday table of the repository:
+    // the file the page shows is the file the click writes, and changed as the page changes it, the box says what the page says.
+    [Test]
+    public void LayerMadeOnThePageOfTheStudioIsWrittenAsThePageSays()
+    {
+        var page = File.ReadAllText(Path.Combine(DocsTests.Repository, "docs", "the-studio.md")).ReplaceLineEndings("\n");
+        var friday = Path.Combine(DocsTests.Repository, "tables", "friday");
+
+        // A copy of the table, which plays the book of the repository. Between single quotes YAML reads a path as it is,
+        // but for a single quote, which is written twice.
+        foreach (var file in Directory.GetFiles(friday, "*.yml", SearchOption.AllDirectories))
+            Write($"docs/{Path.GetRelativePath(friday, file).Replace('\\', '/')}", File.ReadAllText(file));
+        Write("docs/table.yml", $"book: '{Path.Combine(DocsTests.Repository, "rules", "dnd5e").Replace("'", "''")}'");
+
+        Look(() => new StudioWindow([In("docs"), In("docs/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Try(window, "Shield");
+
+            await window.Like("Tower Shield");
+
+            var made = In("docs/rules/tower-shield.yml");
+            var text = File.ReadAllText(made);
+            page.Should().Contain($"`tables/friday/rules/tower-shield.yml`:\n\n```yaml\n{text.ReplaceLineEndings("\n")}```");
+            Lines(window, "Tried").Should().Contain("Tower Shield is in rules/tower-shield.yml, line 2.");
+            page.Should().Contain("`Tower Shield is in rules/tower-shield.yml, line 2.`");
+
+            text.Should().Contain("AC: { add: 2 }");
+            File.WriteAllText(made, text.Replace("AC: { add: 2 }", "AC: { add: 3 }"));
+            await window.Read();
+
+            WhatIfs(window).Single().Split('\n').Should().Contain(said => said.TrimStart().StartsWith("AC ") && said.EndsWith(" 20, was 17"));
+            page.Should().Contain("the box now says 20 for Borin's `AC`, where his sheet says 17.");
+        });
+    }
+
+    // A letter that is not UTF-8 would be copied as a sign for no letter: such a file is not copied from.
+    [Test]
+    public void NoLayerIsMadeLikeOneWhoseFileIsNotUtf8()
+    {
+        WriteTable();
+        File.WriteAllBytes(In("rules/helmet.yml"), [.. "# caf"u8, 0xE9, .. "\nname: Helmet\nsheet:\n  Armor: { add: 1 }"u8]);
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Helmet");
+
+            WhatIfs(window).Should().ContainSingle();
+            Likes(window).Should().BeEmpty();
+
+            await window.Like("Great Helm");
+
+            Directory.GetFiles(In("friday/rules")).Should().HaveCount(1);
+        });
+    }
+
+    // The rules of a table reached through a link are not the table's to write: what is written through it is written where it leads.
+    [Test]
+    public void NoLayerIsMadeInRulesOfATableReachedThroughALink()
+    {
+        Write("friday/table.yml", "book: ../rules");
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+        Write("elsewhere/gauntlets.yml", "name: Gauntlets\nsheet:\n  Armor: { add: 2 }");
+
+        try
+        {
+            LinkFolder("friday/rules", "elsewhere");
+        }
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        {
+            Assert.Ignore($"This system lets the tests make no link: {refused.Message}");
+        }
+
+        try
+        {
+            Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+            {
+                await window.Read();
+                Get<ListBox>(window, "Party").SelectedIndex = 0;
+                Try(window, "Helmet");
+
+                WhatIfs(window).Should().ContainSingle();
+                Likes(window).Should().BeEmpty();
+
+                await window.Like("Great Helm");
+
+                Directory.GetFiles(In("elsewhere")).Should().HaveCount(1);
+            });
+        }
+        finally
+        {
+            // The link is taken away here, and not the folder it leads to, as in the test of a character reached through one.
+            if (OperatingSystem.IsWindows() && Directory.Exists(In("friday/rules")))
+                Directory.Delete(In("friday/rules"));
+        }
+
+        Directory.GetFiles(In("elsewhere")).Should().HaveCount(1, "the link is taken away, and the folder it led to is whole");
+    }
+
+    [Test]
+    public void LineOfALayerMadeOpensItsFileAtItsLineInTheEditor()
+    {
+        var opened = new List<(string File, long Line)>();
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")], (file, line) => opened.Add((file, line)), null), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Helmet");
+            await window.Like("Great Helm");
+
+            var written = Get<StackPanel>(window, "Tried").Children.OfType<HyperlinkButton>().Single();
+            Said(written).Should().Be("Great Helm is in rules/great-helm.yml, line 2.");
+
+            written.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        });
+
+        opened.Should().Equal((Path.GetFullPath(In("friday/rules/great-helm.yml")), 2L));
     }
 
     // The buttons that give what is tried to the character picked.
