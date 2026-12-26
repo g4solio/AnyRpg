@@ -4,7 +4,8 @@ The studio is a window on a rulebook and its characters. You write the rule file
 the characters, the layers and the sheet of the one you pick, and the steps behind a value, each with the file and the line it is written at.
 It reads the files again each time you save one,
 and marks what the save changed. It shows what an option of a choice would change, before you pick it,
-and what one more level or any other layer would. It changes no file.
+and what one more level or any other layer would. It changes no file, but for one click:
+in the folder of a table, it writes a layer you tried in the file of a character.
 
 This page writes `anyrpg` for `dotnet run --project src/AnyRpg.Cli --`, and `anyrpg-studio` for `dotnet run --project src/AnyRpg.Studio --`,
 both run from the repository folder.
@@ -422,6 +423,71 @@ About
   and its options are not on offer: `Fighter 6` would ask an `Ability Score Improvement`, and the window lists none of it.
 - What is tried is kept by name. A layer a save takes from the rules is no longer tried, and it is tried again when the rules have it back.
 
+## It gives a layer to a character of a table
+
+The window writes one thing: a layer that is tried, in the file of a character of a [table](rule-files.md#the-folder-of-a-table).
+Start it on the Friday table, which has a Borin of its own:
+
+```
+anyrpg-studio tables/friday tables/friday/party
+```
+
+Try a `Shield` on him, as above. In the folder of a table, the box has a button under its lines:
+
+```
+Tried on this sheet
+  Shield
+  +------------------------------------------------------+
+  | What Shield would change                             |
+  |   Values                                             |
+  |     WieldingShield  1, was 0                         |
+  |     AC              19, was 17                       |
+  |     Hands           1, was 0                         |
+  |   Features                                           |
+  |     Shield, Cost    new                              |
+  |     Shield, Weight  new                              |
+  |     Shield, Don     new                              |
+  |     Shield, Doff    new                              |
+  | No file is changed.                                  |
+  | [ Give it to borin.yml ]                             |
+  +------------------------------------------------------+
+```
+
+A click writes the line of the layer at the end of his `layers`, in `tables/friday/party/borin.yml`:
+
+```yaml
+  - Friday Table
+  - Gauntlets of the Brawler
+  - Shield
+```
+
+Then the files are read again, as after any save. The shield is tried no more: it is in the list of his layers,
+his sheet marks what the save changed, and a line at the top of the sheet says where it is written:
+`Shield is in borin.yml, line 25.` With an editor, a click on that line opens the file there.
+
+- **One line, as you would have typed it.** No other line of the file is changed: its comments, its spacing and its line endings stay.
+  A list between brackets gets the name after its last one: `layers: [Dwarf]` becomes `layers: [Dwarf, Shield]`.
+  A file with no `layers` gets the word and the line at its end.
+- **Only in the folder of a table.** Started on a rulebook, the window has no button, and it has none for a character
+  whose file is outside the folder of the table. No rule file is ever written: the book stays as it ships.
+- **The file gets what the box showed.** The layer is written last, where it was tried, so the sheet after the click
+  is the sheet of the box. When the file would say something else, nothing is written: see the fine print.
+- **Layers, and no pick.** The button names what it writes: `Give them to borin.yml` for more than one layer,
+  and the names are in its tip. An option tried with them stays tried. To keep a pick, write it in the file.
+- **To take it back**, take the line away in your editor, or undo it with git. The window does not.
+
+**Fine print**
+- A file saved since the window read it is not written, as the box was worked out from the text before the save:
+  `Nothing is written: borin.yml was saved since the window read it. Give it again.`
+- Layers written in a way one line cannot be added to are left alone, like `layers: Dwarf`, one name with no list:
+  `Nothing is written: the layers of borin.yml are written in a way the window adds no line to. Write the line in the file.`
+- One more copy of a layer that [stacks](rule-files.md#each-copy-answers-its-own-choices) is tried with its choices still to make.
+  A file that answers them with no list answers them for every copy, so the copy written would take the answer of the first.
+  That is not what the box showed, and it is not written:
+  `Nothing is written: in the file, Boon would change the sheet another way than the box says. Write the line in borin.yml to see how.`
+- A file with a letter that is not UTF-8, as an old editor can save a comment, is not written: the letter would be lost.
+- A name that YAML would read another way is written between quotes: `- "Cloak: of Night"`.
+
 ## What it does not do yet
 
 - It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
@@ -438,7 +504,8 @@ so the two say them the same way.
 
 [StudioTests](../tests/AnyRpg.Tests/StudioTests.cs) opens the window with no screen and picks through it, as `dotnet test` runs.
 To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark,
-as it opens, with a layer unfolded, with an option tried, with a level tried, after a save and after a save with a mistake, into pictures next to the built tests:
+as it opens, with a layer unfolded, with an option tried, with a level tried, with a layer to give at a table and once it is given,
+after a save and after a save with a mistake, into pictures next to the built tests:
 
 ```
 dotnet test --filter Name=PicturesOfTheWindow

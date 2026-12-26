@@ -784,6 +784,296 @@ public class StudioTests
         });
     }
 
+    // The studio writes in the folder of a table, and nowhere else. A layer tried on a character of the table is given with one line.
+    [Test]
+    public void LayerTriedIsGivenToACharacterOfATable()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "# Dee, of the Friday table.\nbase: Base\nlayers:\n  - Helmet  # her own\nvalues:\n  Grit: 1\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Rows(window).Should().Equal("Grit   1", "Armor  12", "Pace   3");
+            Gives(window).Should().BeEmpty("nothing is tried");
+
+            Try(window, "Gauntlets");
+
+            WhatIfs(window).Should().Equal("What Gauntlets would change\nValues\n  Armor  14, was 12\nNo file is changed.");
+            Gives(window).Select(give => give.Content).Should().Equal("Give it to dee.yml");
+            ToolTip.GetTip(Gives(window)[0]).Should().Be($"Writes the line of Gauntlets under layers in {Path.GetFullPath(In("friday/party/dee.yml"))}");
+
+            Gives(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Until(() => Rows(window).Contains("Armor  14, was 12"));
+
+            File.ReadAllText(In("friday/party/dee.yml")).Should().Be(
+                "# Dee, of the Friday table.\nbase: Base\nlayers:\n  - Helmet  # her own\n  - Gauntlets\nvalues:\n  Grit: 1\n");
+
+            // It is tried no more: her file has it, her sheet says what the save changed, and the window says where the line is.
+            Tried(window).Should().BeEmpty();
+            WhatIfs(window).Should().BeEmpty();
+            Gives(window).Should().BeEmpty();
+            Lines(window, "Tried").Should().Equal("Gauntlets is in dee.yml, line 5.");
+            Lines(window, "Layers").Should().Contain("  Gauntlets");
+
+            // The next thing tried takes the line away.
+            Try(window, "Helmet");
+            Lines(window, "Tried").Should().Equal("Tried on this sheet");
+        });
+    }
+
+    [Test]
+    public void LayersTriedTogetherAreGivenTogetherAndAnOptionTriedWithThemIsNot()
+    {
+        WriteTable();
+        WriteTools();
+        WriteScout();
+        Write("friday/party/eve.yml", "base: Base\nlayers: [Guide]\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+            Try(window, "Scout 1");
+            Options(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            WhatIfs(window).Single().Should().StartWith("What Gauntlets, Scout 1 and Boots would change\n");
+            Gives(window).Select(give => give.Content).Should().Equal("Give them to eve.yml");
+            ToolTip.GetTip(Gives(window)[0]).Should().Be(
+                $"Writes the lines of Gauntlets and Scout 1 under layers in {Path.GetFullPath(In("friday/party/eve.yml"))}");
+
+            await window.Give();
+
+            File.ReadAllText(In("friday/party/eve.yml")).Should().Be("base: Base\nlayers: [Guide, Gauntlets, Scout 1]\n");
+            Lines(window, "Tried").Should().Equal("Gauntlets is in eve.yml, line 2.", "Scout 1 is in eve.yml, line 2.");
+
+            // The boots are a pick, which the window does not write: they are still tried.
+            Tried(window).Should().BeEmpty();
+            WhatIfs(window).Single().Should().StartWith("What Boots would change\n");
+            File.ReadAllText(In("friday/party/eve.yml")).Should().NotContain("Boots");
+        });
+    }
+
+    // The book is not the table's to write, and neither is a character kept outside the folder of the table.
+    [Test]
+    public void NothingIsGivenInARulebookThatIsNoTable() => OnScreen(async window =>
+    {
+        await window.Read();
+        Get<ListBox>(window, "Party").SelectedIndex = 1;
+        Try(window, "Helmet");
+
+        WhatIfs(window).Should().Equal("What Helmet would change\nValues\n  Armor  12, was 11\nFeatures\n  Hard Head (Helmet)  new\nNo file is changed.");
+        Gives(window).Should().BeEmpty();
+
+        await window.Give();
+
+        File.ReadAllText(In("party/bo.yml")).Should().Be("base: Base\nabout:\n  Name: Bo\nvalues:\n  Grit: 1");
+        Tried(window).Should().ContainSingle();
+    });
+
+    [Test]
+    public void NothingIsGivenToACharacterKeptOutsideTheFolderOfTheTable()
+    {
+        WriteTable();
+
+        Look(() => new StudioWindow([In("friday"), In("party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+
+            WhatIfs(window).Should().Equal("What Gauntlets would change\nValues\n  Armor  13, was 11\nNo file is changed.");
+            Gives(window).Should().BeEmpty();
+
+            await window.Give();
+
+            File.ReadAllText(In("party/bo.yml")).Should().Be("base: Base\nabout:\n  Name: Bo\nvalues:\n  Grit: 1");
+        });
+    }
+
+    // The window writes on the text it showed. A file saved since is read again first, and nothing is written meanwhile.
+    [Test]
+    public void LayerIsNotGivenToAFileSavedSinceItWasRead()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nlayers:\n  - Helmet\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+
+            Write("friday/party/dee.yml", "base: Base\nlayers:\n  - Helmet\nvalues:\n  Grit: 2\n");
+            await window.Give();
+
+            File.ReadAllText(In("friday/party/dee.yml")).Should().Be("base: Base\nlayers:\n  - Helmet\nvalues:\n  Grit: 2\n");
+            Lines(window, "Tried").Should().Equal("Tried on this sheet", "Nothing is written: dee.yml was saved since the window read it. Give it again.");
+        });
+    }
+
+    // Layers written in a way one line cannot be added to are left alone, and the window says so.
+    [Test]
+    public void LayerIsNotGivenToAFileWhoseLayersAreWrittenAnotherWay()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nlayers: Helmet\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+            await window.Give();
+
+            File.ReadAllText(In("friday/party/dee.yml")).Should().Be("base: Base\nlayers: Helmet\n");
+            Lines(window, "Tried").Should().Equal("Tried on this sheet",
+                "Nothing is written: the layers of dee.yml are written in a way the window adds no line to. Write the line in the file.");
+            Tried(window).Should().ContainSingle();
+        });
+    }
+
+    // The button is drawn when the sheet is. A folder that is a table no more by the click gets nothing written.
+    [Test]
+    public void LayerIsNotGivenOnceTheFolderIsNoTable()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nlayers:\n  - Helmet\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+
+            // A mistake in the file of the table: the sheets stay as they were, and so does the box.
+            Write("friday/table.yml", "book: [");
+            await window.Read();
+            Gives(window).Should().ContainSingle();
+
+            await window.Give();
+
+            File.ReadAllText(In("friday/party/dee.yml")).Should().Be("base: Base\nlayers:\n  - Helmet\n");
+            Gives(window).Should().BeEmpty();
+            Tried(window).Should().ContainSingle();
+        });
+    }
+
+    // An answer a file gives with no list is for every copy of the layer. One more copy written in the file would take it,
+    // and the copy that is tried does not: the box did not show that, so the line is not written.
+    [Test]
+    public void LayerTheFileWouldAnswerAnotherWayThanTheBoxShowedIsNotGiven()
+    {
+        WriteTable();
+        Write("rules/boon.yml", "name: Boon\nstacks: true\nchoose:\n  Gift:\n    pick: 1\n    from: [Mighty, Swift]\n" +
+            "---\nname: Mighty\nstacks: true\nsheet:\n  Grit: { add: 1 }\n---\nname: Swift\nsheet:\n  Pace: { add: 1 }");
+        Write("friday/party/dee.yml", "base: Base\nlayers: [Boon]\npicks:\n  Boon:\n    Gift: Mighty\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Boon");
+
+            WhatIfs(window).Should().Equal("What Boon would change\nStill to choose\n  Gift, for Boon (2)  new\nNo file is changed.");
+            await window.Give();
+
+            File.ReadAllText(In("friday/party/dee.yml")).Should().Be("base: Base\nlayers: [Boon]\npicks:\n  Boon:\n    Gift: Mighty\n");
+            Lines(window, "Tried").Should().Equal("Tried on this sheet",
+                "Nothing is written: in the file, Boon would change the sheet another way than the box says. Write the line in dee.yml to see how.");
+            Tried(window).Should().ContainSingle();
+        });
+    }
+
+    // The file is written as it was: its line endings, and the mark of its encoding when it has one.
+    [Test]
+    public void FileALayerIsGivenInKeepsItsLineEndingsAndTheMarkOfItsEncoding()
+    {
+        WriteTable();
+        File.WriteAllText(In("friday/party/dee.yml"), "base: Base\r\nlayers:\r\n  - Helmet\r\n", new System.Text.UTF8Encoding(true));
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+            await window.Give();
+
+            File.ReadAllBytes(In("friday/party/dee.yml")).Should().Equal(
+                [0xEF, 0xBB, 0xBF, .. "base: Base\r\nlayers:\r\n  - Helmet\r\n  - Gauntlets\r\n"u8]);
+        });
+    }
+
+    // A comment saved by an old editor, in the letters of Windows: the file reads, and written again its letter would be lost.
+    [Test]
+    public void LayerIsNotGivenToAFileWhoseLettersAreNotUtf8()
+    {
+        WriteTable();
+        byte[] text = [.. "# forte "u8, 0xE8, .. "\nbase: Base\nlayers:\n  - Helmet\n"u8];
+        File.WriteAllBytes(In("friday/party/dee.yml"), text);
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+            await window.Give();
+
+            File.ReadAllBytes(In("friday/party/dee.yml")).Should().Equal(text);
+            Lines(window, "Tried").Should().Equal("Tried on this sheet",
+                "Nothing is written: dee.yml has a letter that is not written as UTF-8, and it would be lost. Save the file as UTF-8, then give it again.");
+        });
+    }
+
+    [Test]
+    public void LayerIsNotGivenToAFileThatIsGone()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nlayers:\n  - Helmet\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+
+            File.Delete(In("friday/party/dee.yml"));
+            await window.Give();
+
+            File.Exists(In("friday/party/dee.yml")).Should().BeFalse();
+        });
+    }
+
+    // With an editor, the line that says where a layer is written opens the file there.
+    [Test]
+    public void LineOfALayerGivenOpensItsFileAtItsLineInTheEditor()
+    {
+        var opened = new List<(string File, long Line)>();
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nlayers:\n  - Helmet\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")], (file, line) => opened.Add((file, line)), null), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+            await window.Give();
+
+            var written = Get<StackPanel>(window, "Tried").Children.OfType<HyperlinkButton>().Single();
+            Said(written).Should().Be("Gauntlets is in dee.yml, line 4.");
+
+            written.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        });
+
+        opened.Should().Equal((Path.GetFullPath(In("friday/party/dee.yml")), 4L));
+    }
+
+    // The buttons that give what is tried to the character picked.
+    private static List<Button> Gives(StudioWindow window) =>
+        window.GetLogicalDescendants().OfType<Button>().Where(button => button.Name == "Give").ToList();
+
     // The folder friday is a table that plays the rules of the folder, with a rule and a character of its own.
     private void WriteTable()
     {

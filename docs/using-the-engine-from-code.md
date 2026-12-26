@@ -325,6 +325,7 @@ picks:
 | `CharacterFile.Write(character)` | The character as text. |
 | `CharacterFile.Load(file, rules)` | The character back from its file, with the layers of the rulebook. |
 | `CharacterFile.Read(yaml, rules)` | The same, from a string. |
+| `CharacterFile.WithLayer(yaml, layer)` | The text of a character file with one more layer at the end of its `layers`, and the line it is written at. Only that line is added: the comments and the spacing of the text stay. `null` when the layers are written in a way one line cannot be added to. It reads no rulebook: `Read` says whether the character can have the layer. |
 | `character.Restore(choice, picks)` | Puts back a saved answer. Unlike `Choose`, it takes one that no longer fits: `OpenChoices` then lists its choice. |
 
 - The file keeps no sheet. A character read from it has the layers of the rulebook given to `Load` or `Read`,
@@ -410,7 +411,7 @@ Four members work the sheet out, so a mistake in the rules can show at any of th
 
 | Exception | Thrown by | When |
 |---|---|---|
-| `RuleFileException` | `Rulebook.Load` and `Parse`, `CharacterFile.Load` and `Read`, the four of the sheet | A mistake in a file, at a line. `Load` names the file, `Parse` names `rules` and `Read` names `character`. When the sheet is worked out: a formula that can be read but not worked out, like one that puts a text where a number belongs, or that gives an endless amount without the word `unlimited`. |
+| `RuleFileException` | `Rulebook.Load` and `Parse`, `CharacterFile.Load`, `Read` and `WithLayer`, the four of the sheet | A mistake in a file, at a line. `Load` names the file, `Parse` names `rules`, and `Read` and `WithLayer` name `character`. When the sheet is worked out: a formula that can be read but not worked out, like one that puts a text where a number belongs, or that gives an endless amount without the word `unlimited`. |
 | `UndefinedValueException` | the four of the sheet | A rule reads a value no layer of the character gives: `Base (AC: add 10 + Shield) reads 'Shield', which nothing defines.` The message has a line for each such read. |
 | `SheetDidNotSettleException` | the four of the sheet | The sheet does not stop changing. `StillChanging` names the values. |
 | `MistakeException` | the four of the sheet | A rule gives an amount or a cap that is not a number, or a value comes out as none. Two lines round one value apart. A choice asks for a number of picks that is not whole, or is below 0. |

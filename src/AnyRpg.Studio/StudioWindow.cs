@@ -127,6 +127,13 @@ internal class StudioWindow : Window
     // Worked out when the character or what is tried changes, and shown under the last of them.
     private List<Tried> _taken = [];
     private (string Title, string Lines) _would;
+
+    // The folder of the table, when the folder the window was given is one: the window writes there, and nowhere else.
+    // The layers tried that a click on Give would write in the file of the character picked: none for a character the window does not write.
+    // And what the last click wrote in which file, each with its line, or why it wrote nothing, with no line: said until the next thing is tried.
+    private string? _table;
+    private IReadOnlyList<AnyRpg.Core.Layer> _gives = [];
+    private (string File, IReadOnlyList<(string Says, long Line)> Lines) _given = ("", []);
     private bool _filling;
 
     public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
@@ -283,6 +290,7 @@ internal class StudioWindow : Window
         // A reading of the folders it had, still on its way, is not shown over these.
         _shown = ++_reading;
         _tried.Clear();
+        _given = ("", []);
         _value = null;
         _members = [];
         _party.ItemsSource = _members;
@@ -454,6 +462,89 @@ internal class StudioWindow : Window
             if (thing == _taken[^1])
                 _added.Children.Add(WhatIf());
         }
+
+        // What the last click on Give wrote, a link to its line when there is an editor, or why it wrote nothing.
+        if (_party.SelectedItem is Member picked && picked.File == _given.File)
+            _added.Children.AddRange(_given.Lines.Select(given =>
+            {
+                Control said = given.Line == 0 ? Text(given.Says, Wrong)
+                    : _open == null ? Text(given.Says)
+                    : Link(given.Says, picked.File, given.Line, default, AsTheWindow);
+                said.Margin = new Thickness(0, 6, 0, 0);
+
+                return said;
+            }));
+    }
+
+    /// <summary>
+    /// Writes the layers tried at the end of the layers of the character picked, in its file, and reads the files again.
+    /// It is the one thing the window writes, and only in the folder of a table: the book is not the table's to change,
+    /// nor is a character kept elsewhere. A file saved since the window read it is not written, nor is one that
+    /// would not say with the lines what the box showed. A pick tried with the layers is not written, and stays tried.
+    /// </summary>
+    internal async Task Give()
+    {
+        // What there is to give is worked out again. The button was drawn with the sheet,
+        // and a mistake since leaves the sheet as it was: the folder can be a table no more.
+        WorkOutWhatIsTried();
+
+        if (_party.SelectedItem is not Member member || _gives.Count == 0)
+        {
+            ShowTried();
+            ShowChoices();
+            return;
+        }
+
+        var names = _gives.Select(layer => layer.Name).ToList();
+        IReadOnlyList<long> lines = [];
+        string? refused;
+
+        try
+        {
+            // Read as it is written, to be written the same way: with the mark of its encoding when it has one.
+            // A letter that is not UTF-8 is refused here. The window read it as a sign for no letter, and would write that sign.
+            string text;
+            System.Text.Encoding encoding;
+
+            using (var file = new StreamReader(member.File, new System.Text.UTF8Encoding(false, throwOnInvalidBytes: true), detectEncodingFromByteOrderMarks: true))
+            {
+                text = file.ReadToEnd();
+                encoding = file.CurrentEncoding;
+            }
+
+            (var with, lines, refused) = text == member.Text
+                ? member.WithLayers(_gives)
+                : ("", [], $"{member.Name} was saved since the window read it. Give {(names.Count == 1 ? "it" : "them")} again.");
+
+            // ponytail: written over the file in place, so a link stays a link and the file keeps who may read it.
+            // A write cut short leaves half a file. Write next to it and swap the two if that ever happens.
+            if (refused == null)
+                File.WriteAllText(member.File, with, encoding);
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            refused = $"{member.Name} has a letter that is not written as UTF-8, and it would be lost. " +
+                $"Save the file as UTF-8, then give {(names.Count == 1 ? "it" : "them")} again.";
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        {
+            refused = problem.Message;
+        }
+
+        _given = (member.File, refused != null
+            ? [($"Nothing is written: {refused}", 0L)]
+            : [.. names.Zip(lines, (name, line) => ($"{name} is in {member.Name}, line {line}.", line))]);
+
+        if (refused == null)
+            _tried.RemoveAll(thing => thing.Of == null && names.Contains(thing.Name));
+
+        // Shown now, as the file may have a mistake of its own by the time it is read again, and then no sheet is shown anew.
+        WorkOutWhatIsTried();
+        ShowTried();
+        ShowChoices();
+        Dispatcher.UIThread.Post(_added.BringIntoView, DispatcherPriority.Loaded);
+
+        await Read();
     }
 
     // Tries a thing, or takes it away when it is tried: the layers tried and the choices are shown again, as the box is under the last thing tried.
@@ -463,6 +554,7 @@ internal class StudioWindow : Window
         if (!_tried.Remove(thing))
             _tried.Add(thing);
 
+        _given = ("", []);
         WorkOutWhatIsTried();
         ShowTried();
         ShowChoices(option);
@@ -478,6 +570,7 @@ internal class StudioWindow : Window
     private void WorkOutWhatIsTried()
     {
         _taken = [];
+        _gives = [];
 
         if (_party.SelectedItem is not Member { Character: not null, Book: { } rules } member)
             return;
@@ -512,6 +605,9 @@ internal class StudioWindow : Window
         // and what cannot be tried is not said by a colour, as on the tint red reads badly.
         _would = refused != null ? ($"{all} cannot be {(layers.Count == 0 ? "picked" : "tried")}", refused)
             : ($"What {all} would change", lines.Count == 0 ? "Nothing on this sheet." : string.Join("\n", lines));
+
+        if (refused == null && _table != null && !Outside(_table, member.File))
+            _gives = layers;
     }
 
     private static Tried KeyOf(AnyRpg.Core.Choice choice, AnyRpg.Core.Layer option) => new(option.Name, (choice.Source, choice.Name, choice.Copy));
@@ -602,9 +698,10 @@ internal class StudioWindow : Window
     }
 
     // The box of what is tried, as it was worked out: its title, its lines, and a last line that says no file has it.
+    // Under them, for a character of a table, the button that writes the layers tried in its file.
     private Border WhatIf()
     {
-        return new Border
+        var box = new Border
         {
             Name = "WhatIf",
             Background = TriedTint,
@@ -627,6 +724,18 @@ internal class StudioWindow : Window
                 },
             },
         };
+
+        if (_gives.Count == 0 || _party.SelectedItem is not Member member)
+            return box;
+
+        var names = _gives.Select(layer => layer.Name).ToList();
+        var all = names.Count == 1 ? names[0] : $"{string.Join(", ", names.SkipLast(1))} and {names[^1]}";
+        var give = new Button { Name = "Give", Content = $"Give {(names.Count == 1 ? "it" : "them")} to {member.Name}", Margin = new Thickness(0, 8, 0, 0) };
+        ToolTip.SetTip(give, $"Writes the line{(names.Count == 1 ? "" : "s")} of {all} under layers in {Path.GetFullPath(member.File)}");
+        give.Click += async (_, _) => await Give();
+        ((StackPanel)box.Child!).Children.Add(give);
+
+        return box;
     }
 
     // What the box of Ctrl K finds: the characters whose name, or what their file says about them, has what is typed,
@@ -914,16 +1023,25 @@ internal class StudioWindow : Window
     {
         try
         {
+            _table = null;
             var given = Path.GetFullPath(_paths[0]);
 
-            return Rules.Rulebook.BookOf(given) is { } book && Path.GetRelativePath(given, book) is var from
-                && (Path.IsPathRooted(from) || from.Split(Path.DirectorySeparatorChar)[0] == "..") ? [book] : [];
+            if (Rules.Rulebook.BookOf(given) is not { } book)
+                return [];
+
+            _table = given;
+
+            return Outside(given, book) ? [book] : [];
         }
         catch (Exception problem) when (problem is Core.MistakeException or IOException or ArgumentException or UnauthorizedAccessException)
         {
             return [];
         }
     }
+
+    private static bool Outside(string folder, string path) =>
+        Path.GetRelativePath(folder, Path.GetFullPath(path)) is var from
+        && (Path.IsPathRooted(from) || from.Split(Path.DirectorySeparatorChar)[0] == "..");
 
     // Called from a thread of the watcher: the pause is counted on the thread of the window.
     private void Saved() => Dispatcher.UIThread.Post(async () =>

@@ -200,6 +200,44 @@ internal record Member(
     public (IReadOnlyList<string> Lines, string? Refused) IfPicked(Choice choice, Layer option) => IfTried([(choice, option)], []);
 
     /// <summary>
+    /// The text of the file with these layers written at the end of its layers, and the line each is written at,
+    /// or why the text is not to be written. It is the text only when the file would then say what <see cref="IfTried"/> says
+    /// of the layers: what the window showed is what the file gets. Nothing is written here.
+    /// </summary>
+    public (string Text, IReadOnlyList<long> Lines, string? Refused) WithLayers(IReadOnlyList<Layer> layers)
+    {
+        try
+        {
+            var text = Text;
+            var lines = new List<long>();
+            var tried = Rules.CharacterFile.Read(Text, Book!);
+
+            foreach (var layer in layers)
+            {
+                if (Rules.CharacterFile.WithLayer(text, layer.Name) is not var (with, line))
+                    return ("", [], $"the layers of {Name} are written in a way the window adds no line to. Write the line in the file.");
+
+                text = with;
+                lines.Add(line);
+                tried.Add(layer);
+            }
+
+            // A layer written is not always a layer tried: an answer the file gives every copy of a layer is the new copy's too.
+            var written = this with { Said = Program.Said(Rules.CharacterFile.Read(text, Book!), Book!, file: true) };
+
+            return Change.Between(this with { Said = Program.Said(tried, Book!, file: true) }, written) == null
+                ? (text, lines, null)
+                : ("", [], $"in the file, {string.Join(", ", layers.Select(layer => layer.Name))} would change the sheet another way than the box says. " +
+                    $"Write the line in {Name} to see how.");
+        }
+        // What the file would have a mistake with: the mistake, as the check of the console says it.
+        catch (Exception refused) when (refused is ArgumentException or MistakeException)
+        {
+            return ("", [], refused.Message);
+        }
+    }
+
+    /// <summary>
     /// What the sheet would say differently with all of these together, as <c>anyrpg diff</c> prints it:
     /// one more pick each for choices still to make, and layers added, like one more level or an item.
     /// They go to one copy of the character, read from the text this one was read from: neither this character nor its file

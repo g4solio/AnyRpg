@@ -330,6 +330,29 @@ public class DocsTests
         page.Should().Contain("with both, `Athletics` would be 7.");
     }
 
+    // The page of the studio gives a shield to the Borin of the Friday table, and no printout plays a click:
+    // a rule or a line of his file that changes moves what the box says, and the line the shield is written at.
+    [Test]
+    public void LayerGivenOnThePageOfTheStudioIsWrittenWhereThePageSays()
+    {
+        var table = Path.Combine(Repository, "tables", "friday");
+        var borin = Studio.Party.Load(table, [Path.Combine(table, "party")]).Members.Single();
+        var page = File.ReadAllText(Path.Combine(Repository, "docs", "the-studio.md")).ReplaceLineEndings("\n");
+        var shield = borin.Book!.Layer("Shield");
+
+        // Every line of the box, in its order, between the title and the line that says no file is changed.
+        var box = borin.IfTried([], [shield]).Lines.Select(line => $"  |   {line}".PadRight(56) + " |");
+        page.Should().Contain($"What Shield would change                             |\n{string.Join("\n", box)}\n  | No file is changed.");
+
+        var (text, lines, refused) = borin.WithLayers([shield]);
+        refused.Should().BeNull();
+        page.Should().Contain($"`Shield is in {borin.Name}, line {lines.Single()}.`");
+
+        // The lines of his file on the page: the last two layers he had, and the shield under them.
+        var line = (int)lines.Single();
+        page.Should().Contain($"```yaml\n{string.Join("\n", text.ReplaceLineEndings("\n").Split('\n')[(line - 3)..line])}\n```");
+    }
+
     [TestCaseSource(nameof(Printouts))]
     public void PrintoutIsWhatTheProgramPrints(string file, int line)
     {

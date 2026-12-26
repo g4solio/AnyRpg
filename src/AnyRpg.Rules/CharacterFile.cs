@@ -1,6 +1,7 @@
 using System.Globalization;
 using AnyRpg.Core;
 using YamlDotNet.Core;
+using YamlDotNet.Core.Events;
 using YamlDotNet.RepresentationModel;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.EventEmitters;
@@ -85,6 +86,95 @@ public static class CharacterFile
     /// An answer that no longer fits is read as it is: <see cref="Character.OpenChoices"/> says so.
     /// </summary>
     public static Character Read(string yaml, Rulebook rules) => new Reader(rules, NoFile).Read(yaml);
+
+    /// <summary>
+    /// The text of a character file with one more layer at the end of its layers, and the line the layer is written at.
+    /// It is the line a person would have typed: no other line of the text is changed, so its comments and its spacing stay.
+    /// A file with no layers yet gets the word and the line at its end.
+    /// <para>
+    /// None when the layers are written in a way one line cannot be added to: one name and no list, a list in the list,
+    /// or a file between braces. The text given is read back first: it has the layers it had and this one after them,
+    /// or none is given. It is read with no rules: whether the character can have the layer
+    /// is for <see cref="Read"/> to say, of the text this gives.
+    /// </para>
+    /// </summary>
+    /// <exception cref="RuleFileException">The text cannot be read as YAML.</exception>
+    public static (string Text, long Line)? WithLayer(string yaml, string layer) => new Lines().With(yaml, layer);
+
+    private sealed class Lines() : YamlFile(NoFile)
+    {
+        public (string Text, long Line)? With(string yaml, string layer)
+        {
+            if (Documents(yaml).ToList() is not [YamlMappingNode { Style: not MappingStyle.Flow } file])
+                return null;
+
+            var newLine = yaml.Contains("\r\n") ? "\r\n" : "\n";
+            var name = Written(layer);
+            int at;
+            string added;
+
+            if (!file.Children.TryGetValue(Layers, out var layers))
+            {
+                at = yaml.Length;
+                added = $"{(yaml.Length == 0 || yaml.EndsWith('\n') ? "" : newLine)}{Layers}:{newLine}  - {name}{newLine}";
+            }
+            // Between brackets: right after what the list has last, or after the bracket that opens a list with nothing in it.
+            else if (layers is YamlSequenceNode { Style: SequenceStyle.Flow } between)
+            {
+                (at, added) = between.Children is [.., var before] ? ((int)before.End.Index, $", {name}") : ((int)between.Start.Index + 1, name);
+            }
+            // A line of its own under the last layer, as far in as the dash of that one.
+            else if (layers is YamlSequenceNode { Children: [.., YamlScalarNode last] })
+            {
+                var start = (int)last.Start.Index;
+                var line = yaml.LastIndexOf('\n', start) + 1;
+                var dash = yaml.IndexOf('-', line);
+                if (dash < 0 || dash >= start || !string.IsNullOrWhiteSpace(yaml[line..dash]))
+                    return null;
+
+                // The mark of where a name ends can be on the line after it. Its last letter is on its own line.
+                var end = yaml.IndexOf('\n', (int)Math.Clamp(last.End.Index - 1, start, yaml.Length - 1));
+                at = end < 0 ? yaml.Length : end + 1;
+                added = end < 0 ? $"{newLine}{yaml[line..dash]}- {name}" : $"{yaml[line..dash]}- {name}{newLine}";
+            }
+            else
+            {
+                return null;
+            }
+
+            var with = yaml.Insert(at, added);
+
+            // YAML has more ways to write a list than these lines know: a comment after the last name, a mark that ends the text.
+            // So the text is read back, and given only if it has the layers it had and this one after them.
+            try
+            {
+                if (Documents(with).ToList() is not [var again] || !Names(again).SequenceEqual(Names(file).Append(layer)))
+                    return null;
+            }
+            catch (RuleFileException)
+            {
+                return null;
+            }
+
+            return (with, with[..(at + added.LastIndexOf(name, StringComparison.Ordinal))].Count(letter => letter == '\n') + 1);
+        }
+
+        private static IEnumerable<string?> Names(YamlNode file) =>
+            file is YamlMappingNode { Children: var keys } && keys.TryGetValue(Layers, out var list) && list is YamlSequenceNode { Children: var layers }
+                ? layers.Select(layer => (layer as YamlScalarNode)?.Value)
+                : [];
+
+        // A name YAML reads as it is written, in a list of either kind: letters, numbers, spaces and a few signs,
+        // from a letter or a number to something that is no space, and no number or word YAML has a meaning for.
+        // Any other goes between double quotes, written as JSON writes a text, which YAML reads the same.
+        private static string Written(string name) =>
+            name.Length > 0 && char.IsLetterOrDigit(name[0]) && !char.IsWhiteSpace(name[^1])
+                && name.All(letter => char.IsLetterOrDigit(letter) || " '+()_./-".Contains(letter))
+                && !double.TryParse(name, NumberStyles.Any, CultureInfo.InvariantCulture, out _)
+                && !new[] { "true", "false", "null" }.Contains(name, StringComparer.OrdinalIgnoreCase)
+                ? name
+                : $"\"{System.Text.Json.JsonEncodedText.Encode(name, System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping)}\"";
+    }
 
     /// <summary>Reads the character kept in a file. A mistake names the file, without its folder.</summary>
     public static Character Load(string file, Rulebook rules) =>
