@@ -469,7 +469,8 @@ his sheet marks what the save changed, and a line at the top of the sheet says w
   A list between brackets gets the name after its last one: `layers: [Dwarf]` becomes `layers: [Dwarf, Shield]`.
   A file with no `layers` gets the word and the line at its end.
 - **Only in the folder of a table.** Started on a rulebook, the window has no button, and it has none for a character
-  whose file is outside the folder of the table. No rule file is ever written: the book stays as it ships.
+  whose file is outside the folder of the table, or is reached through a link in it: a link can lead out of the folder.
+  No rule file is ever written: the book stays as it ships.
 - **The file gets what the box showed.** The layer is written last, where it was tried, so the sheet after the click
   is the sheet of the box. When the file would say something else, nothing is written: see the fine print.
 - **Layers, and no pick.** The button names what it writes: `Give them to borin.yml` for more than one layer,
@@ -485,7 +486,11 @@ his sheet marks what the save changed, and a line at the top of the sheet says w
   A file that answers them with no list answers them for every copy, so the copy written would take the answer of the first.
   That is not what the box showed, and it is not written:
   `Nothing is written: in the file, Boon would change the sheet another way than the box says. Write the line in borin.yml to see how.`
-- A file with a letter that is not UTF-8, as an old editor can save a comment, is not written: the letter would be lost.
+- A file that is not UTF-8 is not written, as a letter of it would be lost: a file in UTF-16, or one with a comment
+  an old editor saved in the letters of Windows. Save it as UTF-8, then give the layer again.
+- The file is held while it is checked and written, so a save made in that moment is not written over.
+  A file another program has open then is not written: give the layer again.
+- A write that fails half way, as on a disk that is full, puts back the text the file had.
 - A name that YAML would read another way is written between quotes: `- "Cloak: of Night"`.
 
 ## What it does not do yet

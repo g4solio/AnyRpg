@@ -367,6 +367,11 @@ public class CharacterFileTests
     [TestCase("base: Base\n", "base: Base\nlayers:\n  - Light\n", 3, Description = "a file with no layers yet")]
     [TestCase("base: Base", "base: Base\nlayers:\n  - Light\n", 3)]
     [TestCase("base: Base\r\n", "base: Base\r\nlayers:\r\n  - Light\r\n", 3)]
+    [TestCase("base: Base\rlayers: [Bless]\r", "base: Base\rlayers: [Bless, Light]\r", 2, Description = "the line endings of an old Mac, which YAML reads too")]
+    [TestCase("base: Base\rlayers:\r  - Bless\r", "base: Base\rlayers:\r  - Bless\r  - Light\r", 4)]
+    [TestCase("base: Base\r", "base: Base\rlayers:\r  - Light\r", 3)]
+    [TestCase("base: Base\r\nlayers:\n  - Bless\nabout:\r\n  Name: Ada\r\n", "base: Base\r\nlayers:\n  - Bless\n  - Light\r\nabout:\r\n  Name: Ada\r\n", 4,
+        Description = "line endings of two kinds")]
     public void LayerIsWrittenAtTheEndOfTheLayersOfACharacterFile(string text, string with, int line)
     {
         var rules = Rulebook.Parse("name: Base\n---\nname: Bless\n---\nname: Light");
@@ -375,7 +380,7 @@ public class CharacterFileTests
 
         // And the text is the character with one more layer, after those it had.
         Stack(CharacterFile.Read(with, rules)).Should().Equal(Stack(CharacterFile.Read(text, rules)).Append("Light"));
-        with.Split('\n')[line - 1].Should().Contain("Light");
+        with.ReplaceLineEndings("\n").Split('\n')[line - 1].Should().Contain("Light");
     }
 
     [TestCase("Cloak of Night", "Cloak of Night")]
@@ -413,6 +418,12 @@ public class CharacterFileTests
     [TestCase("{ base: Base, layers: [Bless] }", Description = "a file between braces")]
     [TestCase("base: Base\nlayers:\n  - [Bless]\n", Description = "a list in the list")]
     [TestCase("base: Base\nlayers:\n  -\n    Bless\n", Description = "a name on the line after its dash")]
+    [TestCase("base: Base\nlayers: [[Bless], Rope]\n", Description = "a list in the list, before a name")]
+    [TestCase("base: Base\nlayers:\n  - [Bless]\n  - Rope\n")]
+    [TestCase("base: Base\nlayers:\n  - { Bless: 1 }\n  - Rope\n", Description = "a name with a value in the list")]
+    [TestCase("base: Base\nlayers:\n  -", Description = "a dash with no name, where the text ends")]
+    [TestCase("base: Base\nlayers:\n  - Bless\n  -\n", Description = "a dash with no name")]
+    [TestCase("base: Base\nlayers: [Bless, \"\"]\n", Description = "a name with no letter")]
     [TestCase("base: Base\n...\n", Description = "a mark that ends the text: what is after it is another text")]
     [TestCase("base: Base\n---\nbase: Base\n", Description = "two texts")]
     public void LayerIsNotWrittenInAFileWhoseLayersAreWrittenAnotherWay(string text) =>

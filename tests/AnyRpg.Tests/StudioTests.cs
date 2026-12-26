@@ -935,9 +935,11 @@ public class StudioTests
         });
     }
 
-    // The button is drawn when the sheet is. A folder that is a table no more by the click gets nothing written.
-    [Test]
-    public void LayerIsNotGivenOnceTheFolderIsNoTable()
+    // The button is drawn when the sheet is. A folder that is a table no more by the click gets nothing written,
+    // whether or not the window has read the files again by then: a save is read a moment after it is made.
+    [TestCase(true)]
+    [TestCase(false)]
+    public void LayerIsNotGivenOnceTheFolderIsNoTable(bool readAgain)
     {
         WriteTable();
         Write("friday/party/dee.yml", "base: Base\nlayers:\n  - Helmet\n");
@@ -950,7 +952,9 @@ public class StudioTests
 
             // A mistake in the file of the table: the sheets stay as they were, and so does the box.
             Write("friday/table.yml", "book: [");
-            await window.Read();
+            if (readAgain)
+                await window.Read();
+
             Gives(window).Should().ContainSingle();
 
             await window.Give();
@@ -1007,11 +1011,20 @@ public class StudioTests
     }
 
     // A comment saved by an old editor, in the letters of Windows: the file reads, and written again its letter would be lost.
-    [Test]
-    public void LayerIsNotGivenToAFileWhoseLettersAreNotUtf8()
+    // So would it after the mark of UTF-8. And a file in UTF-16 reads too, and is not what the window writes.
+    [TestCase("windows")]
+    [TestCase("windows, after the mark of UTF-8")]
+    [TestCase("UTF-16")]
+    public void LayerIsNotGivenToAFileWhoseLettersAreNotUtf8(string written)
     {
         WriteTable();
-        byte[] text = [.. "# forte "u8, 0xE8, .. "\nbase: Base\nlayers:\n  - Helmet\n"u8];
+        byte[] windows = [.. "# forte "u8, 0xE8, .. "\nbase: Base\nlayers:\n  - Helmet\n"u8];
+        byte[] text = written switch
+        {
+            "windows" => windows,
+            "UTF-16" => [.. System.Text.Encoding.Unicode.GetPreamble(), .. System.Text.Encoding.Unicode.GetBytes("base: Base\nlayers:\n  - Helmet\n")],
+            _ => [0xEF, 0xBB, 0xBF, .. windows],
+        };
         File.WriteAllBytes(In("friday/party/dee.yml"), text);
 
         Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
@@ -1023,8 +1036,127 @@ public class StudioTests
 
             File.ReadAllBytes(In("friday/party/dee.yml")).Should().Equal(text);
             Lines(window, "Tried").Should().Equal("Tried on this sheet",
-                "Nothing is written: dee.yml has a letter that is not written as UTF-8, and it would be lost. Save the file as UTF-8, then give it again.");
+                "Nothing is written: dee.yml is not written as UTF-8, and a letter of it would be lost. Save the file as UTF-8, then give it again.");
         });
+    }
+
+    // The file is held from the reading to the writing: a program that has it open to write is not written over.
+    [Test]
+    public void LayerIsNotGivenToAFileAnotherProgramHasOpen()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nlayers:\n  - Helmet\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Gauntlets");
+
+            using (File.Open(In("friday/party/dee.yml"), FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+                await window.Give();
+
+            await window.Read();
+
+            File.ReadAllText(In("friday/party/dee.yml")).Should().Be("base: Base\nlayers:\n  - Helmet\n");
+            Lines(window, "Tried").Should().HaveCount(2).And.Contain(line => line!.StartsWith("Nothing is written: "));
+            Tried(window).Should().ContainSingle();
+        });
+    }
+
+    // A write that fails half way, as on a disk that is full, leaves the file as it was: the text it had is put back.
+    [Test]
+    public void FileIsAsItWasAfterAWriteThatFailsHalfWay()
+    {
+        // The line goes in the middle of the file: half a write leaves the lines after it cut, and some of them twice.
+        var was = "base: Base\nlayers:\n  - Helmet\nvalues:\n  Grit: 1\n  Pace: 4\n"u8.ToArray();
+        var now = "base: Base\nlayers:\n  - Helmet\n  - Gauntlets\nvalues:\n  Grit: 1\n  Pace: 4\n"u8.ToArray();
+        var disk = new FullDisk(was);
+
+        var writing = () => StudioWindow.Write(disk, was, now);
+
+        writing.Should().Throw<IOException>().WithMessage("There is not enough space on the disk.");
+        disk.ToArray().Should().Equal(was);
+
+        // And one that does not fail has the new text, and no letter of the old after it.
+        var whole = new MemoryStream();
+        whole.Write("a text that is longer than the new one, as no file the window writes is"u8);
+        StudioWindow.Write(whole, was, now);
+        whole.ToArray().Should().Equal(now);
+    }
+
+    // A disk that takes half of the first thing written, and has room for all that is written after.
+    private sealed class FullDisk : MemoryStream
+    {
+        private bool _full = true;
+
+        public FullDisk(byte[] has) => base.Write(has, 0, has.Length);
+
+        // What is written as a span comes here too: a stream that is not the one of the library writes it through this.
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            if (!_full)
+            {
+                base.Write(buffer, offset, count);
+                return;
+            }
+
+            _full = false;
+            base.Write(buffer, offset, count / 2 + 8);
+            throw new IOException("There is not enough space on the disk.");
+        }
+    }
+
+    // A link under the folder of a table can lead out of it, and what is written through it is written there.
+    // A character reached through one is not the table's to write: the folder of its file is a link, or the file is.
+    [TestCase(true)]
+    [TestCase(false)]
+    public void NothingIsGivenToACharacterReachedThroughALinkInTheFolderOfTheTable(bool folder)
+    {
+        WriteTable();
+
+        try
+        {
+            if (!folder)
+                File.CreateSymbolicLink(In("friday/party/bo.yml"), In("party/bo.yml"));
+            // A link to a folder that Windows lets every program make.
+            else if (OperatingSystem.IsWindows())
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", In("friday/linked").Replace('/', '\\'), In("party").Replace('/', '\\')])
+                    { CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true })!.WaitForExit();
+            else
+                Directory.CreateSymbolicLink(In("friday/linked"), In("party"));
+        }
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        {
+            Assert.Ignore($"This system lets the tests make no link: {refused.Message}");
+        }
+
+        try
+        {
+            Look(() => new StudioWindow([In("friday"), In(folder ? "friday/linked" : "friday/party")]), async window =>
+            {
+                await window.Read();
+                var party = Get<ListBox>(window, "Party");
+                party.SelectedItem = party.Items.Single(member => ((Member)member!).Name == "bo.yml");
+                Try(window, "Gauntlets");
+
+                WhatIfs(window).Should().Equal("What Gauntlets would change\nValues\n  Armor  13, was 11\nNo file is changed.");
+                Gives(window).Should().BeEmpty();
+
+                await window.Give();
+
+                File.ReadAllText(In("party/bo.yml")).Should().Be("base: Base\nabout:\n  Name: Bo\nvalues:\n  Grit: 1");
+            });
+        }
+        finally
+        {
+            // The link to the folder is taken away here, and not the folder it leads to:
+            // the folder of the test is not deleted whole while it has such a link of Windows in it.
+            if (folder && OperatingSystem.IsWindows() && Directory.Exists(In("friday/linked")))
+                Directory.Delete(In("friday/linked"));
+        }
+
+        Directory.GetFiles(In("party")).Should().HaveCount(2, "the link is taken away, and the folder it led to is whole");
     }
 
     [Test]

@@ -92,10 +92,10 @@ public static class CharacterFile
     /// It is the line a person would have typed: no other line of the text is changed, so its comments and its spacing stay.
     /// A file with no layers yet gets the word and the line at its end.
     /// <para>
-    /// None when the layers are written in a way one line cannot be added to: one name and no list, a list in the list,
-    /// or a file between braces. The text given is read back first: it has the layers it had and this one after them,
-    /// or none is given. It is read with no rules: whether the character can have the layer
-    /// is for <see cref="Read"/> to say, of the text this gives.
+    /// None when the layers are written in a way one line cannot be added to: one name and no list, a list that has
+    /// something else than names, like a list in the list or a dash with no name, or a file between braces.
+    /// The text given is read back first: it has the layers it had and this one after them, or none is given.
+    /// It is read with no rules: whether the character can have the layer is for <see cref="Read"/> to say, of the text this gives.
     /// </para>
     /// </summary>
     /// <exception cref="RuleFileException">The text cannot be read as YAML.</exception>
@@ -108,7 +108,8 @@ public static class CharacterFile
             if (Documents(yaml).ToList() is not [YamlMappingNode { Style: not MappingStyle.Flow } file])
                 return null;
 
-            var newLine = yaml.Contains("\r\n") ? "\r\n" : "\n";
+            // The line break of the text: that of Windows, that of Unix, or that of an old Mac, which YAML reads too.
+            var newLine = yaml.Contains("\r\n") ? "\r\n" : yaml.Contains('\n') || !yaml.Contains('\r') ? "\n" : "\r";
             var name = Written(layer);
             int at;
             string added;
@@ -116,25 +117,30 @@ public static class CharacterFile
             if (!file.Children.TryGetValue(Layers, out var layers))
             {
                 at = yaml.Length;
-                added = $"{(yaml.Length == 0 || yaml.EndsWith('\n') ? "" : newLine)}{Layers}:{newLine}  - {name}{newLine}";
+                added = $"{(yaml.Length == 0 || yaml[^1] is '\n' or '\r' ? "" : newLine)}{Layers}:{newLine}  - {name}{newLine}";
+            }
+            // A list, and only names in it: a list in the list, a name with a value or a dash with no name is another way.
+            else if (layers is not YamlSequenceNode list || list.Children.Any(item => item is not YamlScalarNode { Value.Length: > 0 }))
+            {
+                return null;
             }
             // Between brackets: right after what the list has last, or after the bracket that opens a list with nothing in it.
-            else if (layers is YamlSequenceNode { Style: SequenceStyle.Flow } between)
+            else if (list.Style == SequenceStyle.Flow)
             {
-                (at, added) = between.Children is [.., var before] ? ((int)before.End.Index, $", {name}") : ((int)between.Start.Index + 1, name);
+                (at, added) = list.Children is [.., var before] ? ((int)before.End.Index, $", {name}") : ((int)list.Start.Index + 1, name);
             }
             // A line of its own under the last layer, as far in as the dash of that one.
-            else if (layers is YamlSequenceNode { Children: [.., YamlScalarNode last] })
+            else if (list.Children is [.., var last])
             {
                 var start = (int)last.Start.Index;
-                var line = yaml.LastIndexOf('\n', start) + 1;
+                var line = yaml.LastIndexOfAny(Breaks, start) + 1;
                 var dash = yaml.IndexOf('-', line);
                 if (dash < 0 || dash >= start || !string.IsNullOrWhiteSpace(yaml[line..dash]))
                     return null;
 
                 // The mark of where a name ends can be on the line after it. Its last letter is on its own line.
-                var end = yaml.IndexOf('\n', (int)Math.Clamp(last.End.Index - 1, start, yaml.Length - 1));
-                at = end < 0 ? yaml.Length : end + 1;
+                var end = yaml.IndexOfAny(Breaks, (int)Math.Clamp(last.End.Index - 1, start, yaml.Length - 1));
+                at = end < 0 ? yaml.Length : end + (yaml[end] == '\r' && end + 1 < yaml.Length && yaml[end + 1] == '\n' ? 2 : 1);
                 added = end < 0 ? $"{newLine}{yaml[line..dash]}- {name}" : $"{yaml[line..dash]}- {name}{newLine}";
             }
             else
@@ -146,23 +152,25 @@ public static class CharacterFile
 
             // YAML has more ways to write a list than these lines know: a comment after the last name, a mark that ends the text.
             // So the text is read back, and given only if it has the layers it had and this one after them.
+            // The line is the one YAML counts the new name at, whatever the line breaks of the text.
             try
             {
-                if (Documents(with).ToList() is not [var again] || !Names(again).SequenceEqual(Names(file).Append(layer)))
-                    return null;
+                return Documents(with).ToList() is [YamlMappingNode again]
+                    && again.Children.TryGetValue(Layers, out var now) && now is YamlSequenceNode { Children: [.., var written] }
+                    && Names(now).SequenceEqual(Names(layers).Append(layer))
+                    ? (with, written.Start.Line)
+                    : null;
             }
             catch (RuleFileException)
             {
                 return null;
             }
-
-            return (with, with[..(at + added.LastIndexOf(name, StringComparison.Ordinal))].Count(letter => letter == '\n') + 1);
         }
 
-        private static IEnumerable<string?> Names(YamlNode file) =>
-            file is YamlMappingNode { Children: var keys } && keys.TryGetValue(Layers, out var list) && list is YamlSequenceNode { Children: var layers }
-                ? layers.Select(layer => (layer as YamlScalarNode)?.Value)
-                : [];
+        private static readonly char[] Breaks = ['\n', '\r'];
+
+        private static IEnumerable<string?> Names(YamlNode? list) =>
+            list is YamlSequenceNode { Children: var names } ? names.Select(name => (name as YamlScalarNode)?.Value) : [];
 
         // A name YAML reads as it is written, in a list of either kind: letters, numbers, spaces and a few signs,
         // from a letter or a number to something that is no space, and no number or word YAML has a meaning for.
