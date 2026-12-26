@@ -1,0 +1,5 @@
+# The table of Friday night. It plays the D&D 5e rules of this repository, with the rules of its own in its folder rules.
+# From the repository folder:
+#   dotnet run --project src/AnyRpg.Cli -- tables/friday tables/friday/party/borin.yml
+# See docs/rule-files.md, "The folder of a table".
+book: ../../rules/dnd5e

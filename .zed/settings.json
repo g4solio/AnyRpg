@@ -7,6 +7,8 @@
 // lists who uses the name, renames it wherever it is used, and shows what it is at the mouse.
 // It is told here the program and its folders: the console program as dotnet build leaves it, and the D&D rulebook
 // with its characters. The folders are read from the folder Zed has open. Without the extension, Zed passes over this part.
+// To work on a table, write its folder in place of the rulebook's, and its characters after: "tables/friday", "tables/friday/party".
+// The server then reads the book of the table too.
 {
   "lsp": {
     "anyrpg": {
@@ -19,8 +21,9 @@
       "settings": {
         "yaml": {
           "schemas": {
-            "./schemas/rule-file.schema.json": ["rules/**/*.yml", "rules/**/*.yaml"],
-            "./schemas/character-file.schema.json": ["characters/**/*.yml", "characters/**/*.yaml"]
+            "./schemas/rule-file.schema.json": ["rules/**/*.yml", "rules/**/*.yaml", "tables/*/rules/**/*.yml", "tables/*/rules/**/*.yaml"],
+            "./schemas/character-file.schema.json": ["characters/**/*.yml", "characters/**/*.yaml", "tables/*/party/**/*.yml", "tables/*/party/**/*.yaml"],
+            "./schemas/table-file.schema.json": ["tables/*/table.yml", "tables/*/table.yaml"]
           }
         }
       }

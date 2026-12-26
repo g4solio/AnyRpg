@@ -26,6 +26,8 @@
     <None Include="..\..\rules\**\*.yml" Link="rules\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The sample characters of the repository, printed by the console program as they ship. -->
     <None Include="..\..\characters\**\*.yml" Link="characters\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The sample table of the repository, next to the rules it plays: its file names them from its own folder. -->
+    <None Include="..\..\tables\**\*.yml" Link="tables\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The schemas an editor reads, held against the files above. -->
     <None Include="..\..\schemas\*.json" Link="schemas\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

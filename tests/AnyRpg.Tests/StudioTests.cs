@@ -666,6 +666,61 @@ public class StudioTests
         Rows(window).Should().Equal("Grit   5", "Armor  15", "Pace   3");
     }, "party", Written("other/ada.yml", "base: Base\nvalues:\n  Grit: 5"));
 
+    // A table is a folder with a table.yml that names its book: what docs/rule-files.md says in "The folder of a table".
+    [Test]
+    public void PartyOfATableIsReadWithItsBookAndTheRulesOfItsOwn()
+    {
+        WriteTable();
+
+        var party = Party.Load(In("friday"), [In("friday/party")]);
+
+        party.Mistakes.Should().BeEmpty();
+        party.Members.Single().Steps("Armor").Should().BeEquivalentTo(
+            ("Armor 13", new[] { "Base       add 10  reads Grit", "Helmet     add 1", "Gauntlets  add 2" }));
+
+        Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { ad: 1 }");
+
+        // A mistake of the book is said from the folder of the table, and its place is the file of the book.
+        var mistake = Party.Load(In("friday"), [In("friday/party")]).Mistakes.Single();
+        mistake.Text.Should().StartWith("../rules/helmet.yml, line 3: unknown key 'ad'");
+        mistake.File.Should().Be(Path.GetFullPath(In("rules/helmet.yml")), "an editor is given the file, and not the way to it from the table");
+    }
+
+    // The book of a table is a folder outside the one the window is started with.
+    [Test]
+    public void WindowFollowsTheBookOfATable()
+    {
+        WriteTable();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Rows(window).Should().Equal("Grit   0", "Armor  13", "Pace   3");
+
+            Write("rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 4 }");
+
+            await Until(() => Rows(window).Contains("Armor  16, was 13"));
+
+            // The table names another book: that one is followed from then on.
+            Write("shelf/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 20 + Grit\n  Pace: 3\n---\nname: Helmet");
+            Write("friday/table.yml", "book: ../shelf");
+
+            await Until(() => Rows(window).Contains("Armor  22, was 16"));
+
+            Write("shelf/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 30 + Grit\n  Pace: 3\n---\nname: Helmet");
+
+            await Until(() => Rows(window).Contains("Armor  32, was 22"));
+        });
+    }
+
+    // The folder friday is a table that plays the rules of the folder, with a rule and a character of its own.
+    private void WriteTable()
+    {
+        Write("friday/table.yml", "book: ../rules");
+        Write("friday/rules/gauntlets.yml", "name: Gauntlets\nsheet:\n  Armor: { add: 2 }");
+        Write("friday/party/cy.yml", "base: Base\nabout:\n  Name: Cy\nlayers: [Helmet, Gauntlets]");
+    }
+
     [Test]
     public void FolderMadeAfterTheWindowOpenedIsFollowed() => OnScreen(async window =>
     {

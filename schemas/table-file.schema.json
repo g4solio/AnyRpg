@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "markdownDescription": "The file of a table: it names the book the table plays. The rules of the table go in its folder `rules`. See docs/rule-files.md, \"The folder of a table\".",
+  "type": "object",
+  "required": ["book"],
+  "additionalProperties": false,
+  "properties": {
+    "book": {
+      "type": ["string", "number", "boolean"],
+      "pattern": "\\S",
+      "markdownDescription": "**book**: the rulebook folder the table plays, by its path from the folder of the table.\n\n```yaml\nbook: ../../rules/dnd5e\n```"
+    }
+  }
+}

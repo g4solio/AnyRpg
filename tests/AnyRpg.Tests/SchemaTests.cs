@@ -10,7 +10,7 @@ using YamlDotNet.RepresentationModel;
 namespace AnyRpg.Tests;
 
 /// <summary>
-/// The two JSON Schemas in the schemas folder, which let an editor mark a wrong key as it is typed.
+/// The JSON Schemas in the schemas folder, which let an editor mark a wrong key as it is typed.
 /// They say again what the engine reads, so they are held against it: every file the repository ships fits them,
 /// a file with a mistake of shape does not, and their keywords are the engine's.
 /// </summary>
@@ -18,14 +18,37 @@ public class SchemaTests
 {
     private static readonly JsonNode RuleFile = Schema("rule-file.schema.json");
     private static readonly JsonNode CharacterFile = Schema("character-file.schema.json");
+    private static readonly JsonNode TableFile = Schema("table-file.schema.json");
 
     [Test]
     public void EveryRuleFileOfTheRepositoryFitsItsSchema() =>
-        Files("rules", "Rulebook").SelectMany(file => ProblemsOf(file, RuleFile)).Should().BeEmpty();
+        Files("rules", "Rulebook").Concat(OfTables("rules")).SelectMany(file => ProblemsOf(file, RuleFile)).Should().BeEmpty();
 
     [Test]
     public void EveryCharacterFileOfTheRepositoryFitsItsSchema() =>
-        Files("characters").SelectMany(file => ProblemsOf(file, CharacterFile)).Should().BeEmpty();
+        Files("characters").Concat(OfTables("party")).SelectMany(file => ProblemsOf(file, CharacterFile)).Should().BeEmpty();
+
+    [Test]
+    public void EveryTableFileOfTheRepositoryFitsItsSchema()
+    {
+        var files = OfTables("table.yml").ToList();
+
+        files.Should().NotBeEmpty("the repository has a sample table");
+        files.SelectMany(file => ProblemsOf(file, TableFile)).Should().BeEmpty();
+    }
+
+    [TestCase("book: ../../rules/dnd5e")]
+    [TestCase("# The table of Friday.\nbook: dnd5e")]
+    public void TableFileThatTheEngineReadsFitsTheSchema(string yaml) =>
+        Documents(yaml).SelectMany(document => Problems(document, TableFile, "")).Should().BeEmpty();
+
+    [TestCase("bok: ../../rules/dnd5e", TestName = "a key that is no keyword of a table file")]
+    [TestCase("book:", TestName = "a book with nothing after it")]
+    [TestCase("book: [../a, ../b]", TestName = "two books")]
+    [TestCase("book: ../a\nrules: mine", TestName = "a word a table file does not have")]
+    [TestCase("name: Helmet", TestName = "a rule file in the place of a table file")]
+    public void TableFileWithAMistakeOfShapeDoesNotFitTheSchema(string yaml) =>
+        Documents(yaml).SelectMany(document => Problems(document, TableFile, "")).Should().NotBeEmpty();
 
     // The forms the rulebooks of the repository may not use, so the schema is not only held against what they happen to write.
     [TestCase("name: Knight\nrequires: [Squire, { one_of: [Iron Oath, Silver Oath] }]")]
@@ -111,6 +134,8 @@ public class SchemaTests
         RuleFile["definitions"]!["change"]!["properties"]!["round"]!["enum"]!.AsArray()
             .Select(way => way!.GetValue<string>()).Should().BeEquivalentTo(roundings.Keys);
         Keys(CharacterFile).Should().BeEquivalentTo(ofCharacters);
+        Keys(TableFile).Should().BeEquivalentTo(
+            [(string)typeof(Rulebook).Assembly.GetType("AnyRpg.Rules.TableFile")!.GetField("Book")!.GetRawConstantValue()!]);
     }
 
     // Every name under a "properties" of the schema, however deep.
@@ -131,6 +156,12 @@ public class SchemaTests
     // The YAML files copied next to the tests, by folder.
     private static IEnumerable<string> Files(params string[] folders) =>
         folders.SelectMany(folder => Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, folder), "*.yml", SearchOption.AllDirectories));
+
+    // The YAML files of the tables copied next to the tests that are at this place in the folder of their table:
+    // its file, table.yml, or all under its folder of rules or of characters.
+    private static IEnumerable<string> OfTables(string place) =>
+        Files("tables").Where(file => Path.GetRelativePath(Path.Combine(AppContext.BaseDirectory, "tables"), file)
+            .Split(Path.DirectorySeparatorChar).ElementAtOrDefault(1) == place);
 
     private static IEnumerable<string> ProblemsOf(string file, JsonNode schema) =>
         Documents(File.ReadAllText(file))

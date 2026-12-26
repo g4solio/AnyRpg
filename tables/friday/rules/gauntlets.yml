@@ -1,0 +1,9 @@
+# A magic item of the Friday table. No other table that plays the D&D 5e rules has it.
+name: Gauntlets of the Brawler
+about:
+  Type: Wondrous item
+  Rarity: Uncommon
+sheet:
+  Initiative: { add: 2 }
+features:
+  First to Swing: While you wear them, you add 2 to your initiative. Your initiative is {Initiative}.

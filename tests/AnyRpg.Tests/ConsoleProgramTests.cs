@@ -1353,6 +1353,61 @@ public class ConsoleProgramTests
             .Which.Should().EndWith(" character files have the same sheet as before.");
     }
 
+    // A table is a folder with a table.yml that names its book, and the rules of its own in its folder rules.
+    // What docs/rule-files.md says in "The folder of a table".
+    [Test]
+    public void TableFolderGoesWhereARulebookFolderGoes()
+    {
+        var table = TableWith("name: Gauntlets\nsheet:\n  Armor: { add: 2 }");
+        var party = PartyWith(("odo.yml", "base: Base\nlayers: [Gauntlets]"));
+
+        var steps = Run(table, Path.Combine(party, "odo.yml"), "Armor");
+        var check = Run("check", table, party);
+
+        steps.Errors.Should().BeEmpty();
+        steps.Output.Lines().Should().Equal("Armor 7", "  Base       add 5  reads StrengthMod", "  Gauntlets  add 2");
+        check.Output.Lines().Should().Equal("The rules and 1 character file have no mistake.");
+
+        // The book alone has no gauntlets: the same file is refused there.
+        Run("check", _rules, party).Errors.Lines().Should().Equal("odo.yml, line 2: 'Gauntlets' is no layer.");
+    }
+
+    [Test]
+    public void MistakesOfATableAreSaidWithTheFileTheyAreIn()
+    {
+        var table = TableWith("name: Gauntlets\nsheet:\n  Armr: { add: 2 }");
+
+        Run("check", table).Errors.Lines().Should().Equal("rules/gauntlets.yml, line 3: Gauntlets changes 'Armr', which no layer starts.");
+
+        File.WriteAllText(Path.Combine(table, "table.yml"), "bok: ../rules");
+
+        Run("check", table).Errors.Lines().Should().Equal("table.yml, line 1: unknown key 'bok'; expected one of: book.");
+        Run(table, CharacterFileWith("base: Base")).Errors.Lines().Should().Equal("table.yml, line 1: unknown key 'bok'; expected one of: book.");
+    }
+
+    // The book and the table are two rulebooks to compare: the diff says what the table changes for the characters of the book.
+    [Test]
+    public void DiffOfABookAndATableOfItSaysWhatTheTableAdds()
+    {
+        var table = TableWith("name: Gauntlets\nsheet:\n  Armor: { add: 2 }\n---\nname: Brisk\nwith:\n  Base:\n    sheet:\n      Speed: { add: 5 }");
+
+        var run = Run("diff", _rules, table, CharacterFileWith("base: Base\nlayers: [Brisk]"));
+
+        run.Errors.Lines().Should().Equal("With the old rules: character.yml, line 2: 'Brisk' is no layer.");
+
+        run = Run("diff", _rules, table, CharacterFileWith("base: Base"));
+
+        run.Errors.Should().BeEmpty();
+        // A layer of the table is new, and its place is its file as the table names it.
+        run.Output.Lines().Should().Equal(
+            "The character file has the same sheet as before.",
+            "",
+            "Layers no character has",
+            "  Gauntlets        new  rules/gauntlets.yml, line 1",
+            "  Brisk            new  rules/gauntlets.yml, line 5",
+            "  Brisk with Base  new  rules/gauntlets.yml, line 7");
+    }
+
     [Test]
     public void RulebooksAndCharactersOfTheRepositoryHaveNoMistake()
     {
@@ -1360,10 +1415,13 @@ public class ConsoleProgramTests
 
         var dnd = Run("check", Path.Combine(folder, "rules", "dnd5e"), Path.Combine(folder, "characters", "dnd5e"));
         var couriers = Run("check", Path.Combine(folder, "rules", "couriers"));
+        var friday = Run("check", Path.Combine(folder, "tables", "friday"), Path.Combine(folder, "tables", "friday", "party"));
 
         dnd.Errors.Should().BeEmpty();
         dnd.ExitCode.Should().Be(0);
         couriers.Output.Lines().Should().Equal("The rules have no mistake.");
+        friday.Errors.Should().BeEmpty();
+        friday.Output.Lines().Should().Equal("The rules and 1 character file have no mistake.");
     }
 
     [Test]
@@ -1427,6 +1485,17 @@ public class ConsoleProgramTests
                 changes.Aggregate(File.ReadAllText(file), (text, change) => text.Replace(change.Text, change.With)));
 
         return folder;
+    }
+
+    // A table that plays the rules of the folder, with one rule file of its own.
+    private string TableWith(string rules)
+    {
+        var table = _folder.CreateSubdirectory("friday");
+
+        File.WriteAllText(Path.Combine(table.FullName, "table.yml"), "book: ../rules");
+        File.WriteAllText(Path.Combine(table.CreateSubdirectory("rules").FullName, "gauntlets.yml"), rules);
+
+        return table.FullName;
     }
 
     // A folder of character files, each at its path from the folder.

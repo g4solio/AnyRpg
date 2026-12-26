@@ -37,10 +37,14 @@ public class LanguageServerTests
 
     private DirectoryInfo _folder = null!;
 
+    // What the server is started with: the rulebook folder, then the characters.
+    private string[] _paths = null!;
+
     [SetUp]
     public void MakeFolder()
     {
         _folder = Directory.CreateTempSubdirectory("anyrpg-tests");
+        _paths = ["rules", "party"];
 
         Write("rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3");
         Write("rules/helmet.yml", Helmet);
@@ -1039,6 +1043,66 @@ public class LanguageServerTests
         errors.ToString().Should().Contain("anyrpg lsp <rulebook folder> [character file or folder ...]");
     }
 
+    // A table is a folder with a table.yml that names its book. The server is started on it as on a rulebook folder:
+    // what docs/rule-files.md says in "The folder of a table".
+    [Test]
+    public void MistakeOfATableIsMarkedInTheFileItIsIn()
+    {
+        MakeTable();
+
+        Marks().Should().Equal(Nothing);
+
+        Write("friday/table.yml", "bok: ../rules");
+        Marks().Should().Equal("friday/table.yml, line 1: unknown key 'bok'; expected one of: book.");
+
+        Write("friday/table.yml", "book: ../rules");
+        Write("rules/helmet.yml", Typo);
+        Marks().Should().Equal($"rules/helmet.yml, line 3: {UnknownKey}");
+
+        Write("rules/helmet.yml", Helmet);
+        Write("friday/rules/gauntlets.yml", "name: Gauntlets\nsheet:\n  Armor: { ad: 2 }");
+        Marks().Should().Equal($"friday/rules/gauntlets.yml, line 3: {UnknownKey}");
+    }
+
+    [Test]
+    public void NameWrittenInATableGoesToItsBookAndIsUsedInBoth()
+    {
+        MakeTable();
+
+        Definition("friday/party/cy.yml", "Helmet").Should().Be("rules/helmet.yml, line 1");
+        Definition("friday/rules/gauntlets.yml", "Armor").Should().Be("rules/base.yml, line 4");
+
+        // The files of the book come first, then the rules of the table, then its characters.
+        Uses("friday/rules/gauntlets.yml", "Armor").Should().Equal(
+            "rules/base.yml, line 4", "rules/helmet.yml, line 3", "friday/rules/gauntlets.yml, line 3");
+        Uses("rules/helmet.yml", "Helmet").Should().Equal("rules/helmet.yml, line 1", "friday/party/cy.yml, line 2");
+
+        // The file of the table and what else its folder holds are no rules: they use no name.
+        Write("friday/table.yml", "book: ../rules # Helmet");
+        Write("friday/notes.yml", "layers: [Helmet]");
+        Uses("rules/helmet.yml", "Helmet").Should().Equal("rules/helmet.yml, line 1", "friday/party/cy.yml, line 2");
+    }
+
+    [Test]
+    public void RenameFromATableChangesItsBookToo()
+    {
+        MakeTable();
+
+        Rename("friday/party/cy.yml", "Helmet", "Helm").Should().Equal("rules/helmet.yml, line 1", "friday/party/cy.yml, line 2");
+
+        Text("rules/helmet.yml").Should().StartWith("name: Helm\n");
+        Marks().Should().Equal(Nothing);
+    }
+
+    // The folder friday is a table that plays the rules of the folder, with a rule and a character of its own.
+    private void MakeTable()
+    {
+        Write("friday/table.yml", "book: ../rules");
+        Write("friday/rules/gauntlets.yml", "name: Gauntlets\nsheet:\n  Armor: { add: 2 }");
+        Write("friday/party/cy.yml", "base: Base\nlayers: [Helmet, Gauntlets]");
+        _paths = ["friday", "friday/party"];
+    }
+
     private static readonly TimeSpan Zero = TimeSpan.Zero;
     private static readonly string[] Nothing = [];
 
@@ -1210,7 +1274,7 @@ public class LanguageServerTests
         editor.Position = 0;
         var server = new MemoryStream();
         // The paths are written from the folder the editor has open, as in the settings of an editor.
-        _ = new LanguageServer(["rules", "party"], editor, server, TextWriter.Null, quiet).Run();
+        _ = new LanguageServer(_paths, editor, server, TextWriter.Null, quiet).Run();
 
         return Heard(server.ToArray()).ToList();
     }

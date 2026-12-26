@@ -156,6 +156,9 @@ internal class RuleFile : YamlFile
         if (IsCharacterFile(document))
             throw Problem(document, "this is a character file, not a rule file: keep it out of the rulebook folder.");
 
+        if (IsTableFile(document))
+            throw Problem(document, "this is the file of a table, not a rule file: keep the table out of the rulebook folder.");
+
         var layer = Mapping(document,
             Keywords.Name, Keywords.Groups, Keywords.AddsTo, Keywords.Stacks, Keywords.Requires, Keywords.Brings, Keywords.About,
             Keywords.Sheet, Keywords.Features, Keywords.Checks, Keywords.Choose, Keywords.With,
@@ -204,6 +207,10 @@ internal class RuleFile : YamlFile
         document is YamlMappingNode file
         && file.Children.ContainsKey(CharacterFile.Base)
         && file.Children.Keys.All(key => CharacterFile.Words.Contains(Text(key)));
+
+    // So is the file of a table, when the folder of the table is kept in a rulebook folder. It writes its book, and nothing else.
+    private static bool IsTableFile(YamlNode document) =>
+        document is YamlMappingNode { Children.Count: 1 } file && file.Children.ContainsKey(TableFile.Book);
 
     // Every level would add 2 to a value counted twice: most likely a slip, like a key written twice.
     private IReadOnlyList<string> Counted(YamlNode counts, string name)
