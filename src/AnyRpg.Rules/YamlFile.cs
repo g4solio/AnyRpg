@@ -1,5 +1,6 @@
 using System.Globalization;
 using YamlDotNet.Core;
+using YamlDotNet.Core.Events;
 using YamlDotNet.RepresentationModel;
 
 namespace AnyRpg.Rules;
@@ -96,6 +97,39 @@ internal abstract class YamlFile
     // The line break of a text: that of Windows, that of Unix, or that of an old Mac, which YAML reads too.
     protected static string NewLineOf(string yaml) =>
         yaml.Contains("\r\n") ? "\r\n" : yaml.Contains('\n') || !yaml.Contains('\r') ? "\n" : "\r";
+
+    // Where one more name goes at the end of a list of names, and what is written there: after the last one between brackets,
+    // or on a line of its own under the last one, as far in as its dash. The name is given as YAML reads it.
+    // None for a list that has something else than names, like a list in the list or a dash with no name.
+    protected static (int At, string Added)? OneMore(string yaml, YamlSequenceNode list, string name)
+    {
+        if (list.Children.Any(item => item is not YamlScalarNode { Value.Length: > 0 }))
+            return null;
+
+        // Right after what the list has last, or after the bracket that opens a list with nothing in it.
+        if (list.Style == SequenceStyle.Flow)
+            return list.Children is [.., var before] ? ((int)before.End.Index, $", {name}") : ((int)list.Start.Index + 1, name);
+
+        if (list.Children is not [.., var last])
+            return null;
+
+        var start = (int)last.Start.Index;
+        var line = yaml.LastIndexOfAny(Breaks, start) + 1;
+        var dash = yaml.IndexOf('-', line);
+        if (dash < 0 || dash >= start || !string.IsNullOrWhiteSpace(yaml[line..dash]))
+            return null;
+
+        // The mark of where a name ends can be on the line after it. Its last letter is on its own line.
+        var end = yaml.IndexOfAny(Breaks, (int)Math.Clamp(last.End.Index - 1, start, yaml.Length - 1));
+
+        return end < 0
+            ? (yaml.Length, $"{NewLineOf(yaml)}{yaml[line..dash]}- {name}")
+            : (AfterBreak(yaml, end), $"{yaml[line..dash]}- {name}{NewLineOf(yaml)}");
+    }
+
+    // The start of the line after a line break: the break of Windows is two signs.
+    protected static int AfterBreak(string yaml, int at) =>
+        at + (yaml[at] == '\r' && at + 1 < yaml.Length && yaml[at + 1] == '\n' ? 2 : 1);
 
     // A name YAML reads as it is written, in a list of either kind: letters, numbers, spaces and a few signs,
     // from a letter or a number to something that is no space, and no number or word YAML has a meaning for.

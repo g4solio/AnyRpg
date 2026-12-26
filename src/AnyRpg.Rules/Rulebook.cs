@@ -299,7 +299,52 @@ public class Rulebook
     /// <param name="note">A line to say above the layer, as a comment: where it was copied from.</param>
     /// <exception cref="RuleFileException">The text cannot be read. The mistake names the file <c>rules</c>.</exception>
     public static (string Text, long Line)? LayerLike(string yaml, string layer, string name, string? note = null) =>
-        new LayerCopy().Of(yaml, layer, name, note);
+        new LayerText().Of(yaml, layer, name, note);
+
+    /// <summary>
+    /// The text of a new layer that raises a value for a character that has another layer, for a tool that writes
+    /// the house rule of a table: one part that waits for that layer, with one line that says the value is at least the amount.
+    /// With the text, the line of it the value is at.
+    /// <para>
+    /// It raises and does not lower: of all that say <c>at_least</c> of a value, the highest wins, so what the other layer
+    /// says stays written, and loses. A character gets the part once it has both layers, this one and the one it waits for.
+    /// The text is read back before it is given: none is given for a name of spaces, a number with no end,
+    /// or a note that would say more than a comment.
+    /// </para>
+    /// </summary>
+    /// <param name="name">The name of the new layer.</param>
+    /// <param name="layer">The name of the layer the part waits for: the one that gives the value now.</param>
+    /// <param name="value">The value to raise.</param>
+    /// <param name="atLeast">What the value is at least, for a character with both layers.</param>
+    /// <param name="note">A line to say above the layer, as a comment: what the other layer says.</param>
+    public static (string Text, long Line)? LayerRaising(string name, string layer, string value, double atLeast, string? note = null) =>
+        new LayerText().Raising(name, layer, value, atLeast, note);
+
+    /// <summary>
+    /// The text of a rule file where a layer brings one more layer, and the line the name of that one is written at.
+    /// It is what a person would have typed: no other letter of the text changes, so its comments and its spacing stay.
+    /// A layer that brings none gets <c>brings: [name]</c> on a line of its own under the line of its name.
+    /// One that brings some gets the name after the last of them, and one name with no list goes between brackets with it.
+    /// <para>
+    /// The text is read back before it is given: every other layer of it says what it said, and so does this one,
+    /// but for those it brings. So none is given for a layer the text does not write whole, like a level or a part,
+    /// nor where one name cannot be added: a file between braces, a list that has something else than names.
+    /// It is read with no rules: whether there is such a layer to bring is for <see cref="Load"/> to say, of the text this gives.
+    /// </para>
+    /// </summary>
+    /// <param name="yaml">The text of the rule file that writes the layer.</param>
+    /// <param name="layer">The name of the layer that brings.</param>
+    /// <param name="brought">The name of the layer it brings from now on.</param>
+    /// <exception cref="RuleFileException">The text cannot be read. The mistake names the file <c>rules</c>.</exception>
+    public static (string Text, long Line)? LayerBringing(string yaml, string layer, string brought) =>
+        new LayerText().Bringing(yaml, layer, brought);
+
+    /// <summary>
+    /// Whether two paths are one file to the rules, however each is spelled: with <c>..</c> in it, or from another folder,
+    /// and with other capitals where the system reads small and capital letters of a path as one.
+    /// For a <c>read</c> given to <see cref="Load"/> that has a newer text of one file: it tells that file as the rules do.
+    /// </summary>
+    public static bool SameFile(string one, string other) => Paths.Equals(Path.GetFullPath(one), Path.GetFullPath(other));
 
     /// <summary>The layers a choice offers, in any of its ways, each once.</summary>
     public IEnumerable<Layer> Options(Choice choice) => _layers.Values.Where(choice.Allows);
