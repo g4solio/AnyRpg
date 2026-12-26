@@ -808,6 +808,14 @@ public class RuleFileTests
         Rulebook.LayerLike(text, layer, "Tall").Should().BeNull();
     }
 
+    // No layer has a name of spaces, or none: the rules would not read with it.
+    [TestCase("")]
+    [TestCase("  ")]
+    public void NoLayerLikeAnotherIsGivenUnderANameThatIsNone(string name)
+    {
+        Rulebook.LayerLike("name: Shield", "Shield", name).Should().BeNull();
+    }
+
     // The text is read back before it is given: but for the name, it says what the layer said.
     [Test]
     public void NoLayerLikeAnotherIsGivenWhenWhatIsAddedWouldMakeItSaySomethingElse()
@@ -845,7 +853,8 @@ public class RuleFileTests
                 .OfType<string>()
                 .ToList();
 
-            File.WriteAllText(Path.Combine(table, "table.yml"), $"book: '{book}'");
+            // Between single quotes YAML reads a path as it is, but for a single quote, which is written twice.
+            File.WriteAllText(Path.Combine(table, "table.yml"), $"book: '{book.Replace("'", "''")}'");
             Directory.CreateDirectory(Path.Combine(table, "rules"));
             File.WriteAllText(Path.Combine(table, "rules", "copies.yml"), string.Join("---\n", copies));
 

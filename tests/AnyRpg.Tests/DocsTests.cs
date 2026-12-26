@@ -353,45 +353,6 @@ public class DocsTests
         page.Should().Contain($"```yaml\n{string.Join("\n", text.ReplaceLineEndings("\n").Split('\n')[(line - 3)..line])}\n```");
     }
 
-    // The new layer of the page of the studio: the file the page shows is the one a click writes,
-    // and changed as the page changes it, it adds to Borin what the page says.
-    [Test]
-    public void LayerMadeOnThePageOfTheStudioIsWrittenAsThePageSays()
-    {
-        var page = File.ReadAllText(Path.Combine(Repository, "docs", "the-studio.md")).ReplaceLineEndings("\n");
-        var book = Path.Combine(Repository, "rules", "dnd5e");
-        var friday = Path.Combine(Repository, "tables", "friday");
-
-        var (text, line) = Rulebook.LayerLike(File.ReadAllText(Path.Combine(book, "equipment", "armor.yml")), "Shield", "Tower Shield",
-            "Copied from Shield in equipment/armor.yml.")!.Value;
-
-        page.Should().Contain($"```yaml\n{text.ReplaceLineEndings("\n")}```");
-        page.Should().Contain($"`Tower Shield is in rules/tower-shield.yml, line {line}.`");
-
-        var table = Directory.CreateTempSubdirectory("anyrpg-tests").FullName;
-
-        try
-        {
-            File.WriteAllText(Path.Combine(table, "table.yml"), $"book: '{book}'");
-            Directory.CreateDirectory(Path.Combine(table, "rules"));
-            foreach (var file in Directory.GetFiles(Path.Combine(friday, "rules")))
-                File.Copy(file, Path.Combine(table, "rules", Path.GetFileName(file)));
-
-            text.Should().Contain("AC: { add: 2 }");
-            File.WriteAllText(Path.Combine(table, "rules", "tower-shield.yml"), text.Replace("AC: { add: 2 }", "AC: { add: 3 }"));
-
-            var borin = Studio.Party.Load(table, [Path.Combine(friday, "party")]).Members.Single();
-
-            borin.IfTried([], [borin.Book!.Layer("Tower Shield")]).Lines
-                .Should().Contain(said => said.TrimStart().StartsWith("AC ") && said.EndsWith(" 20, was 17"));
-            page.Should().Contain("the box now says 20 for Borin's `AC`, where his sheet says 17.");
-        }
-        finally
-        {
-            Directory.Delete(table, recursive: true);
-        }
-    }
-
     [TestCaseSource(nameof(Printouts))]
     public void PrintoutIsWhatTheProgramPrints(string file, int line)
     {
@@ -590,7 +551,7 @@ public class DocsTests
 
     // ponytail: the pages are read where they are, in the folder above the tests that holds AnyRpg.slnx,
     // not copied next to the tests like the rules.
-    private static readonly string Repository = FolderWith("AnyRpg.slnx");
+    internal static readonly string Repository = FolderWith("AnyRpg.slnx");
 
     private static string FolderWith(string file)
     {

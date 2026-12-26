@@ -534,6 +534,8 @@ Then the files are read again. The new layer is tried in place of the other, and
 `Tower Shield is in rules/tower-shield.yml, line 2.` With an editor, a click on that line opens the file there.
 
 From there the layer is yours to change, in your editor. It says what the shield says, so the box says what it said.
+Only what another layer says of `Shield` by its name is not said of the copy: a [part](rule-files.md#parts-that-wait-for-another-layer)
+that waits for `Shield` does not wait for `Tower Shield`.
 Make its line `AC: { add: 3 }` and save: the box now says 20 for Borin's `AC`, where his sheet says 17.
 When the box says what you want, `Give it to borin.yml` writes it in his file.
 
@@ -548,8 +550,10 @@ When the box says what you want, `Give it to borin.yml` writes it in his file.
 - **One layer, written whole.** The button is there when one layer is tried, so that "this one" is no guess.
   It is not there for a level, like `Fighter 3`, which is written inside its class, nor for a [part](rule-files.md#parts-that-wait-for-another-layer) of a layer.
   Started on a rulebook that is no table, the window has no such button, and it has none when the `rules` of the table are a link.
-- **The table reads with it, or nothing is written.** The table is read with the new text before that text is on the disk.
-- **To take it back**, delete the file.
+- **The table reads with it, or nothing is written.** The table is read with the new text before any of it is on the disk.
+  The file is there whole, or it is not there.
+- **To take it back**, delete the file. If you gave the layer to a character, take its line out of the character's file too:
+  a character with a layer the rules do not have is not read.
 
 **Fine print**
 - A name the rules have is not written: `Nothing is written: the rules have a layer named Shield.`
@@ -559,6 +563,8 @@ When the box says what you want, `Give it to borin.yml` writes it in his file.
 - A rule file saved since the window read it can have a layer of the name typed. The table would not read with the two:
   `Nothing is written: the table does not read with it.`, and then what the rules say, with the file and the line.
 - There is no button for a layer whose file is not UTF-8, as a letter of it would be copied wrong.
+- There is none at a table whose book is the `rules` folder of its own: the new file would be a file of the book.
+- There is none for a layer of a book the table plays no more, when its `table.yml` names another since the window read it.
 - A name that YAML would read another way is written between quotes: `name: "Shield: the tall one"`.
 
 ## What it does not do yet

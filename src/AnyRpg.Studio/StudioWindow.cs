@@ -556,7 +556,8 @@ internal class StudioWindow : Window
     /// Writes a new layer like the one layer tried, under a name, and tries it in place of that one: the text the rule file
     /// has for the other, with the new name, in a file of its own in the rules of the table, named after the layer.
     /// No file that is there is written, and the book is not: the layer is the table's from then on, to change in its file.
-    /// The table is read with the text before the text is on the disk, and a text it does not read with is not written.
+    /// The table is read with the text before any of it is on the disk, and a text it does not read with is not written.
+    /// The file is there whole, or it is not there.
     /// </summary>
     internal async Task Like(string named)
     {
@@ -578,7 +579,6 @@ internal class StudioWindow : Window
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)) + ".yml";
         var path = Path.Combine(table, Rules.Rulebook.RulesOfATable, file);
         var line = 0L;
-        var made = false;
         string? refused = null;
 
         try
@@ -602,41 +602,47 @@ internal class StudioWindow : Window
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
-                // The system makes the file, with nothing in it, or refuses: one made since the look is not written over.
-                // It is held, with no rule in it, while the table is read with the text, which is on no disk yet:
-                // the table never has a file it does not read with, whatever was saved in its folder since the window read it.
+                // The table is read with the text while the text is on no disk: the rules are told of the file, and are given its text.
+                // So the table never has a file it does not read with, whatever was saved in its folder since the window read it.
                 // ponytail: the table is read on the thread of the window, which stands still meanwhile. Read it on another if a book ever takes long.
-                using var kept = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
-                made = true;
-
-                if (Rules.Rulebook.Mistakes(table, asked => SameFile(asked, path) ? text : File.ReadAllText(asked)) is [var mistake, ..])
+                if (Rules.Rulebook.Mistakes(table, asked => asked == path ? text : File.ReadAllText(asked), [path]) is [var mistake, ..])
+                {
                     refused = $"the table does not read with it. {mistake.Message}";
+                }
                 else
-                    kept.Write(Utf8.GetBytes(text));
+                {
+                    // Written whole under a name no program asks for, which is not the name of a rule file, and then given its name:
+                    // the system gives the name only when no file has it. So the file is there whole or not at all,
+                    // one that another program makes of that name meanwhile is not written over, and what is taken away
+                    // when a write fails is the draft, which is the window's alone.
+                    // ponytail: the folder is looked at, and then the file is made in it. A program that swaps the folder for a link
+                    // in between has the file made where the link leads. Ask the system where the file is, once it is made,
+                    // if a table is ever kept where a program that is not trusted writes.
+                    var draft = $"{path}.{Guid.NewGuid():N}";
 
-                line = at;
+                    try
+                    {
+                        using (var whole = new FileStream(draft, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                            whole.Write(Utf8.GetBytes(text));
+
+                        File.Move(draft, path);
+                    }
+                    finally
+                    {
+                        File.Delete(draft);
+                    }
+
+                    line = at;
+                }
             }
         }
         catch (System.Text.DecoderFallbackException)
         {
             refused = $"the file of {like.Name} is not written as UTF-8, and a letter of it would be lost.";
         }
-        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or Core.MistakeException)
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or Core.MistakeException or ArgumentException)
         {
             refused = problem.Message;
-        }
-
-        // A file that was made and is not kept is taken away: it has nothing in it, or the part of a write that failed.
-        if (made && refused != null)
-        {
-            try
-            {
-                File.Delete(path);
-            }
-            catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
-            {
-                refused += $" {file} is left in the rules of the table, to delete: {problem.Message}";
-            }
         }
 
         _given = (member.File, refused != null
@@ -659,10 +665,6 @@ internal class StudioWindow : Window
 
         await Read();
     }
-
-    // One file under two spellings of its path. Windows reads small and capital letters of a path as one.
-    private static bool SameFile(string one, string other) =>
-        string.Equals(Path.GetFullPath(one), Path.GetFullPath(other), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     // The file that writes a layer, whole: the rules name it from the folder the window was given.
     private string Source(AnyRpg.Core.Layer layer) => Path.GetFullPath(Path.Combine(_paths[0], layer.At!.File));
@@ -727,25 +729,32 @@ internal class StudioWindow : Window
         _would = refused != null ? ($"{all} cannot be {(layers.Count == 0 ? "picked" : "tried")}", refused)
             : ($"What {all} would change", lines.Count == 0 ? "Nothing on this sheet." : string.Join("\n", lines));
 
-        if (_table is not var (table, _))
+        if (_table is not var (table, book))
             return;
 
         if (refused == null && !Outside(table, member.File) && !ThroughALink(table, member.File))
             _gives = layers;
 
         // A new layer is written like one layer, so that "this one" is no guess, and like one a file writes whole:
-        // a level is written inside its class, and a part inside its layer. It goes in the rules of the table, which no link leads out of.
-        if (layers is [{ At: not null } only] && !ThroughALink(table, Path.Combine(table, Rules.Rulebook.RulesOfATable)) && Whole(only))
+        // a level is written inside its class, and a part inside its layer. It goes in the rules of the table, which no link leads out of,
+        // and which are no folder of the book: a table can name the rules of its own as its book, and the book is not written.
+        var own = Path.Combine(table, Rules.Rulebook.RulesOfATable);
+
+        if (layers is [{ At: not null } only] && Outside(book, own) && !ThroughALink(table, own) && Whole(only, book, own))
             _like = only;
     }
 
-    // A layer its file writes whole, in letters the window can copy: the file is read as it is now.
+    // A layer the window can write a new one like. Its file is one the table reads now: the rules the window has
+    // can be of a book the table plays no more. And that file writes it whole, in letters the window can copy: it is read as it is now.
     // ponytail: read each time what is tried is worked out, on the thread of the window. It is one rule file.
-    private bool Whole(AnyRpg.Core.Layer layer)
+    private bool Whole(AnyRpg.Core.Layer layer, string book, string own)
     {
         try
         {
-            return Rules.Rulebook.LayerLike(Letters(File.ReadAllBytes(Source(layer))).Text, layer.Name, layer.Name) != null;
+            var source = Source(layer);
+
+            return (!Outside(book, source) || !Outside(own, source))
+                && Rules.Rulebook.LayerLike(Letters(File.ReadAllBytes(source)).Text, layer.Name, layer.Name) != null;
         }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or Core.MistakeException
             or System.Text.DecoderFallbackException or ArgumentException)
@@ -883,7 +892,8 @@ internal class StudioWindow : Window
             return box;
 
         // The name of the new layer, then the button that writes it. The name is kept: a save that is read draws the box again.
-        var name = new TextBox { Name = "LikeName", Text = _named, PlaceholderText = "Name of the new layer", Width = 200 };
+        // A file is named after it, so it is no longer than the name of a file can be on any system, with room to spare.
+        var name = new TextBox { Name = "LikeName", Text = _named, PlaceholderText = "Name of the new layer", Width = 200, MaxLength = 100 };
         var make = new Button { Name = "Like", Content = $"New layer like {like.Name}", IsEnabled = _named.Trim() != "", Margin = new Thickness(6, 0, 0, 0) };
         AutomationProperties.SetName(name, $"Name of the new layer like {like.Name}");
         ToolTip.SetTip(make, $"Writes {like.Name} under the name typed, in a file of its own in {Path.Combine(table, Rules.Rulebook.RulesOfATable)}");

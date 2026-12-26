@@ -1252,6 +1252,9 @@ public class StudioTests
             Get<TextBox>(window, "LikeName").Text.Should().BeNullOrEmpty();
             Gives(window).Select(give => give.Content).Should().Equal("Give it to dee.yml");
 
+            // The file is there whole, and nothing else is: what it was written under before it had its name is gone.
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().BeEquivalentTo("gauntlets.yml", "great-helm.yml");
+
             // The book is as it was, and so is the character: the layer is given to nobody.
             Directory.GetFiles(In("rules")).Should().HaveCount(2);
             File.ReadAllText(In("rules/helmet.yml")).Should().Be("name: Helmet\nsheet:\n  Armor: { add: 1 }\nfeatures:\n  Hard Head: Keeps the rain off.");
@@ -1281,6 +1284,27 @@ public class StudioTests
 
             File.ReadAllText(In("friday/rules/war-gloves.yml")).Should().Be(
                 "# Copied from Gauntlets in gauntlets.yml.\nname: War Gloves\nsheet:\n  Armor: { add: 2 }\n");
+        });
+    }
+
+    // A table that has no rules of its own yet gets the folder for them with its first layer.
+    [Test]
+    public void FirstLayerOfATableMakesTheFolderOfItsRules()
+    {
+        Write("friday/table.yml", "book: ../rules");
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Try(window, "Helmet");
+            Get<TextBox>(window, "LikeName").MaxLength.Should().Be(100, "a file is named after the layer");
+
+            await window.Like("Great Helm");
+
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().Equal("great-helm.yml");
+            WhatIfs(window).Single().Should().StartWith("What Great Helm would change");
         });
     }
 
@@ -1377,9 +1401,96 @@ public class StudioTests
 
             await window.Like("Great Helm");
 
-            File.Exists(In("friday/rules/great-helm.yml")).Should().BeFalse();
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().BeEquivalentTo("gauntlets.yml", "other.yml");
             Lines(window, "Tried").Should().Contain(line =>
-                line!.StartsWith("Nothing is written: the table does not read with it. ") && line.Contains("two layers are named 'Great Helm'"));
+                line!.StartsWith("Nothing is written: the table does not read with it. ")
+                && line.Contains("two layers are named 'Great Helm'; the other is at rules/great-helm.yml, line 2."));
+        });
+    }
+
+    // A table can name the rules of its own as its book. A file made there would be a file of the book, and the book is not written.
+    [Test]
+    public void NoLayerIsMadeAtATableWhoseBookIsTheRulesOfItsOwn()
+    {
+        Write("solo/table.yml", "book: rules");
+        Write("solo/rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3");
+        Write("solo/rules/helmet.yml", "name: Helmet\nsheet:\n  Armor: { add: 1 }");
+        Write("solo/party/dee.yml", "base: Base\n");
+
+        Look(() => new StudioWindow([In("solo"), In("solo/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Try(window, "Helmet");
+
+            WhatIfs(window).Should().ContainSingle();
+            Gives(window).Should().ContainSingle("a character of the table is still the table's to write");
+            Likes(window).Should().BeEmpty();
+
+            await window.Like("Great Helm");
+
+            Directory.GetFiles(In("solo/rules")).Should().HaveCount(2);
+        });
+    }
+
+    // The rules the window has can be of a book the table plays no more: its file names another since the window read it.
+    // A layer of that book is not copied into the table.
+    [Test]
+    public void NoLayerIsMadeLikeOneOfABookTheTablePlaysNoMore()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nvalues:\n  Grit: 1\n");
+        Write("other/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            Try(window, "Helmet");
+            Likes(window).Should().ContainSingle();
+
+            Write("friday/table.yml", "book: ../other");
+
+            await window.Like("Great Helm");
+
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().Equal("gauntlets.yml");
+        });
+    }
+
+    // The new layer of the page of the studio, made with the click the page tells of, at the Friday table of the repository:
+    // the file the page shows is the file the click writes, and changed as the page changes it, the box says what the page says.
+    [Test]
+    public void LayerMadeOnThePageOfTheStudioIsWrittenAsThePageSays()
+    {
+        var page = File.ReadAllText(Path.Combine(DocsTests.Repository, "docs", "the-studio.md")).ReplaceLineEndings("\n");
+        var friday = Path.Combine(DocsTests.Repository, "tables", "friday");
+
+        // A copy of the table, which plays the book of the repository. Between single quotes YAML reads a path as it is,
+        // but for a single quote, which is written twice.
+        foreach (var file in Directory.GetFiles(friday, "*.yml", SearchOption.AllDirectories))
+            Write($"docs/{Path.GetRelativePath(friday, file).Replace('\\', '/')}", File.ReadAllText(file));
+        Write("docs/table.yml", $"book: '{Path.Combine(DocsTests.Repository, "rules", "dnd5e").Replace("'", "''")}'");
+
+        Look(() => new StudioWindow([In("docs"), In("docs/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Try(window, "Shield");
+
+            await window.Like("Tower Shield");
+
+            var made = In("docs/rules/tower-shield.yml");
+            var text = File.ReadAllText(made);
+            page.Should().Contain($"`tables/friday/rules/tower-shield.yml`:\n\n```yaml\n{text.ReplaceLineEndings("\n")}```");
+            Lines(window, "Tried").Should().Contain("Tower Shield is in rules/tower-shield.yml, line 2.");
+            page.Should().Contain("`Tower Shield is in rules/tower-shield.yml, line 2.`");
+
+            text.Should().Contain("AC: { add: 2 }");
+            File.WriteAllText(made, text.Replace("AC: { add: 2 }", "AC: { add: 3 }"));
+            await window.Read();
+
+            WhatIfs(window).Single().Split('\n').Should().Contain(said => said.TrimStart().StartsWith("AC ") && said.EndsWith(" 20, was 17"));
+            page.Should().Contain("the box now says 20 for Borin's `AC`, where his sheet says 17.");
         });
     }
 

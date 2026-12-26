@@ -8,6 +8,10 @@ internal sealed class LayerCopy() : YamlFile(Rulebook.NoFile)
 {
     public (string Text, long Line)? Of(string yaml, string layer, string name, string? note)
     {
+        // No layer has a name of spaces, or none.
+        if (string.IsNullOrWhiteSpace(name))
+            return null;
+
         // A layer the text writes whole is a document of its own with that name. One with levels is no layer: its levels are.
         if (Documents(yaml).OfType<YamlMappingNode>().FirstOrDefault(document =>
                 NameOf(document)?.Value == layer && !document.Children.ContainsKey(Keywords.Levels)) is not { } from

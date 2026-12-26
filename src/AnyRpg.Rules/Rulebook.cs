@@ -89,8 +89,16 @@ public class Rulebook
     /// Gives the text of a file from its whole path, for a program that has a newer text than the disk,
     /// like an editor with a file not saved yet. Without it the files are read from the disk.
     /// </param>
-    public static Rulebook Load(string folder, Func<string, string>? read = null) =>
-        new(Texts(folder, read).Select(file => new RuleFile(file.Text, file.Name)).ToList());
+    /// <param name="unsaved">
+    /// The whole paths of rule files that are on no disk yet, to read with the others: <paramref name="read"/> gives their text.
+    /// For a program that is about to make a file, and reads the rules with it first.
+    /// </param>
+    /// <exception cref="ArgumentException">
+    /// A file of <paramref name="unsaved"/> would not be read: it does not end in <c>.yml</c> or <c>.yaml</c>,
+    /// or it is in none of the folders the rules are read from. The rules would be said to read with it, and they would not have it.
+    /// </exception>
+    public static Rulebook Load(string folder, Func<string, string>? read = null, IEnumerable<string>? unsaved = null) =>
+        new(Texts(Path.GetFullPath(folder), Folders(folder, read), read, unsaved).Select(file => new RuleFile(file.Text, file.Name)).ToList());
 
     /// <summary>
     /// The mistakes of the rule files of a folder: the first of each file that has one, in the order of the files.
@@ -104,7 +112,8 @@ public class Rulebook
     /// </summary>
     /// <param name="folder">The folder of the rules.</param>
     /// <param name="read">Gives the text of a file from its whole path, as for <see cref="Load"/>.</param>
-    public static IReadOnlyList<RuleFileException> Mistakes(string folder, Func<string, string>? read = null)
+    /// <param name="unsaved">The files that are on no disk yet, as for <see cref="Load"/>, which says the one it refuses.</param>
+    public static IReadOnlyList<RuleFileException> Mistakes(string folder, Func<string, string>? read = null, IEnumerable<string>? unsaved = null)
     {
         var mistakes = new List<RuleFileException>();
         var files = new List<RuleFile>();
@@ -120,7 +129,7 @@ public class Rulebook
             return [mistake];
         }
 
-        foreach (var (text, name) in Texts(Path.GetFullPath(folder), folders, read))
+        foreach (var (text, name) in Texts(Path.GetFullPath(folder), folders, read, unsaved))
         {
             try
             {
@@ -174,7 +183,7 @@ public class Rulebook
             throw Refused($"'{table.Named}' is the folder of a table, not of a rulebook: name the book that table plays.");
 
         // A rulebook folder reads every file under it as rules: the file of the table and its characters would be rules of the book.
-        if (Path.GetRelativePath(book, whole) is var from && !Path.IsPathRooted(from) && from.Split(Path.DirectorySeparatorChar)[0] != "..")
+        if (Under(book, whole))
             throw Refused("this table is inside its book: keep the folder of a table out of the rulebook folder.");
 
         var own = Path.Combine(whole, RulesOfATable);
@@ -218,19 +227,32 @@ public class Rulebook
     private static string? TableFileOf(string folder) =>
         RuleFiles.Select(ending => Path.Combine(folder, TableFileName + ending)).FirstOrDefault(File.Exists);
 
-    private static IEnumerable<(string Text, string Name)> Texts(string folder, Func<string, string>? read) =>
-        Texts(Path.GetFullPath(folder), Folders(folder, read), read);
+    // A path that is the folder, or is in it.
+    private static bool Under(string folder, string path) =>
+        Path.GetRelativePath(folder, Path.GetFullPath(path)) is var from && !Path.IsPathRooted(from) && from.Split(Path.DirectorySeparatorChar)[0] != "..";
 
     // The text of each rule file of the folders, with the name a mistake gives it: its path from the folder that was given.
     // The folders are read one after the other, so the book of a table comes before the rules of the table.
-    // ponytail: the files are those of the disk, so a file an editor has not saved once yet is not read. List them too if it matters.
-    private static IEnumerable<(string Text, string Name)> Texts(string given, IReadOnlyList<string> folders, Func<string, string>? read) =>
-        folders.SelectMany(folder => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
-                .Where(IsRuleFile)
+    // The files are those of the disk, and those listed that are on no disk yet, each with the files of the folder it is in.
+    private static IEnumerable<(string Text, string Name)> Texts(
+        string given, IReadOnlyList<string> folders, Func<string, string>? read, IEnumerable<string>? unsaved)
+    {
+        var listed = (unsaved ?? []).ToList();
+
+        if (listed.FirstOrDefault(file => !IsRuleFile(file) || !folders.Any(folder => Under(folder, file))) is { } stray)
+            throw new ArgumentException(
+                $"'{stray}' would not be read with the rules: a rule file ends in .yml or .yaml, and is in one of the folders the rules are read from.",
+                nameof(unsaved));
+
+        return folders.SelectMany(folder => listed.Where(file => Under(folder, file))
+                .Concat(Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Where(IsRuleFile))
+                // A file that is listed is kept, and the same file of the disk is not: it is asked for as the program spelled it.
+                .Distinct(Paths)
                 .OrderBy(file => NameOf(file, given), StringComparer.Ordinal))
             // A book that is the folder of the table's own rules is read once, however the file of the table spells it.
             .Distinct(Paths)
             .Select(file => ((read ?? File.ReadAllText)(file), NameOf(file, given)));
+    }
 
     // Runs a check of one file. When the mistakes are listed, the first of a file is kept and the file is checked no further:
     // what it would say next may only follow from the first.
