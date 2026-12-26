@@ -559,9 +559,11 @@ public class DocsTests
     private const string Goblin = "characters/dnd5e/monsters/goblin.yml";
     private const string Dwarf = "rules/dnd5e/races/dwarf.yml";
     private const string Elf = "rules/dnd5e/races/elf.yml";
-    private const string ForgeDwarf = "rules/dnd5e/homebrew/forge-dwarf.yml";
-    private const string Cloak = "rules/dnd5e/homebrew/cloak.yml";
-    private const string OurTable = "rules/dnd5e/homebrew/our-table.yml";
+    private const string Ours = "tables/ours/table.yml";
+    private const string Borin = "tables/ours/party/borin.yml";
+    private const string ForgeDwarf = "tables/ours/rules/forge-dwarf.yml";
+    private const string Cloak = "tables/ours/rules/cloak.yml";
+    private const string OurTable = "tables/ours/rules/our-table.yml";
     private const string Scratch = "rules/dnd5e/scratch.yml";
     private const string Base = "mine/couriers/base.yml";
     private const string Homelands = "mine/couriers/homelands.yml";
@@ -672,28 +674,39 @@ public class DocsTests
                 (folder, page) => folder
                     .Change(Dwarf, "  SlowedByHeavyArmor: { at_most: 0 }\n", "  SlowedByHeavyArmor: { at_most: 0 }\n  Initiative: { add: 1 }\n")
                     .Change(Dwarf, "\n---\n", "\n" + page.Yaml(after: "So that the sheet says it in words too") + "---\n")),
-            new("anyrpg rules/dnd5e characters/dnd5e/fighter.yml Strength, with homebrew/forge-dwarf.yml and the Forge Dwarf picked",
+            // From here the page plays a table of its own: the book it names, and Borin, a copy of the fighter in its party.
+            new("anyrpg tables/ours tables/ours/party/borin.yml Initiative, with tables/ours/table.yml made and fighter.yml copied to its party as borin.yml",
+                (folder, page) => folder
+                    .Write(Ours, page.Yaml(after: "and in it a file `table.yml`"))
+                    .Write(Borin, folder.Read(Fighter)))
+            {
+                Quotes = ["Initiative 2", "Base: Creature  add 1  reads DexterityMod", "Dwarf           add 1"],
+            },
+            new("anyrpg tables/ours tables/ours/party/borin.yml Strength, with rules/forge-dwarf.yml and the Forge Dwarf picked",
                 (folder, page) => folder
                     .Write(ForgeDwarf, page.Yaml(after: "make a file `forge-dwarf.yml`"))
-                    .Change(Fighter, "Subrace: Hill Dwarf", "Subrace: Forge Dwarf")),
-            new("anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with the Forge Dwarf picked and its groups line taken out",
+                    .Change(Borin, "Subrace: Hill Dwarf", "Subrace: Forge Dwarf")),
+            new("anyrpg tables/ours tables/ours/party/borin.yml, with the Forge Dwarf picked and its groups line taken out",
                 (folder, _) => folder.Change(ForgeDwarf, "groups: Dwarf Subrace\n", "")),
-            new("anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with the Forge Dwarf, homebrew/cloak.yml, and Cloak of the Mountain under layers",
+            new("anyrpg tables/ours tables/ours/party/borin.yml, with the Forge Dwarf, rules/cloak.yml, and Cloak of the Mountain under layers",
                 (folder, page) => folder
                     .Write(ForgeDwarf, page.Yaml(after: "make a file `forge-dwarf.yml`"))
                     .Write(Cloak, page.Yaml(after: "make a file `cloak.yml`"))
-                    .Change(Fighter, "  - Chain Mail\n", "  - Chain Mail\n  - Cloak of the Mountain\n")),
-            new("anyrpg rules/dnd5e characters/dnd5e/fighter.yml ArmorBase, with the Forge Dwarf and the cloak, its AC line changed to ArmorBase",
+                    .Change(Borin, "  - Chain Mail\n", "  - Chain Mail\n  - Cloak of the Mountain\n")),
+            new("anyrpg tables/ours tables/ours/party/borin.yml ArmorBase, with the Forge Dwarf and the cloak, its AC line changed to ArmorBase",
                 (folder, _) => folder.Change(Cloak, "  AC: { add: 1 }", "  ArmorBase: { add: 1 }")),
-            new("anyrpg rules/dnd5e characters/dnd5e/fighter.yml Initiative, with races/dwarf.yml as it ships, the Forge Dwarf, the cloak, and homebrew/our-table.yml under layers",
+            new("anyrpg tables/ours tables/ours/party/borin.yml Initiative, with races/dwarf.yml as it ships, the Forge Dwarf, the cloak, and rules/our-table.yml under layers",
                 (folder, page) => folder
                     .Change(Cloak, "  ArmorBase: { add: 1 }", "  AC: { add: 1 }")
                     .Restore(Dwarf)
-                    .Write(OurTable, page.Yaml(after: "make `homebrew/our-table.yml`"))
-                    .Change(Fighter, "  - Cloak of the Mountain\n", "  - Cloak of the Mountain\n  - Our Table\n")),
-            new("anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Initiative line written Initative",
+                    .Write(OurTable, page.Yaml(after: "make `our-table.yml` in the `rules` of your table"))
+                    .Change(Borin, "  - Cloak of the Mountain\n", "  - Cloak of the Mountain\n  - Our Table\n")),
+            // The book knows no rule of the table. And the fighter that ships was never changed: the page says so, and this holds it.
+            new("anyrpg rules/dnd5e tables/ours/party/borin.yml, with the table as it is",
+                (folder, _) => folder.Read(Fighter).Should().Be(File.ReadAllText(Path.Combine(Repository, Fighter)).ReplaceLineEndings("\n"))),
+            new("anyrpg tables/ours tables/ours/party/borin.yml, with Our Table, its Initiative line written Initative",
                 (folder, _) => folder.Change(OurTable, "Initiative: { add: 1 }", "Initative: { add: 1 }")),
-            new("anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with Our Table, its Stout Heart text changed to Initiative: +1 for every dwarf.",
+            new("anyrpg tables/ours tables/ours/party/borin.yml, with Our Table, its Stout Heart text changed to Initiative: +1 for every dwarf.",
                 (folder, _) => folder
                     .Change(OurTable, "Initative: { add: 1 }", "Initiative: { add: 1 }")
                     .Change(OurTable, "Stout Heart: You add 1 to your initiative.", "Stout Heart: Initiative: +1 for every dwarf.")),
