@@ -131,9 +131,13 @@ internal class StudioWindow : Window
     // The folder of the table, when the folder the window was given is one: the window writes there, and nowhere else.
     // The layers tried that a click on Give would write in the file of the character picked: none for a character the window does not write.
     // And what the last click wrote in which file, each with its line, or why it wrote nothing, with no line: said until the next thing is tried.
-    private string? _table;
+    private (string Folder, string Book)? _table;
     private IReadOnlyList<AnyRpg.Core.Layer> _gives = [];
-    private (string File, IReadOnlyList<(string Says, long Line)> Lines) _given = ("", []);
+    // What the last click that wrote says, under the layers tried on the sheet of one character: each line with the file and the line it opens.
+    private (string For, IReadOnlyList<(string Says, string File, long Line)> Lines) _given = ("", []);
+    // The one layer tried that a new layer can be written like, and the name typed for the new one.
+    private AnyRpg.Core.Layer? _like;
+    private string _named = "";
     private bool _filling;
 
     public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
@@ -291,6 +295,7 @@ internal class StudioWindow : Window
         _shown = ++_reading;
         _tried.Clear();
         _given = ("", []);
+        _named = "";
         _value = null;
         _members = [];
         _party.ItemsSource = _members;
@@ -464,12 +469,12 @@ internal class StudioWindow : Window
         }
 
         // What the last click on Give wrote, a link to its line when there is an editor, or why it wrote nothing.
-        if (_party.SelectedItem is Member picked && picked.File == _given.File)
+        if (_party.SelectedItem is Member picked && picked.File == _given.For)
             _added.Children.AddRange(_given.Lines.Select(given =>
             {
                 Control said = given.Line == 0 ? Text(given.Says, Wrong)
                     : _open == null ? Text(given.Says)
-                    : Link(given.Says, picked.File, given.Line, default, AsTheWindow);
+                    : Link(given.Says, given.File, given.Line, default, AsTheWindow);
                 said.Margin = new Thickness(0, 6, 0, 0);
 
                 return said;
@@ -478,7 +483,7 @@ internal class StudioWindow : Window
 
     /// <summary>
     /// Writes the layers tried at the end of the layers of the character picked, in its file, and reads the files again.
-    /// It is the one thing the window writes, and only in the folder of a table: the book is not the table's to change,
+    /// It is one of the two things the window writes, and only in the folder of a table: the book is not the table's to change,
     /// nor is a character kept elsewhere, or reached through a link. A file saved since the window read it is not written,
     /// nor is one that would not say with the lines what the box showed. A pick tried with the layers is not written, and stays tried.
     /// </summary>
@@ -486,7 +491,7 @@ internal class StudioWindow : Window
     {
         // What there is to give is worked out again, with the file of the table as it is now. The button was drawn
         // with the sheet, and a save is read a moment after it is made: the folder can be a table no more.
-        _table = Table()?.Folder;
+        _table = Table();
         WorkOutWhatIsTried();
 
         if (_party.SelectedItem is not Member member || _gives.Count == 0)
@@ -512,8 +517,7 @@ internal class StudioWindow : Window
 
             // The mark of UTF-8 a file can start with stays as it is, and all after it is UTF-8, or the file is not written:
             // the window read a letter that is not as a sign for no letter, and would write that sign. So with a file in UTF-16.
-            var mark = was.AsSpan().StartsWith(System.Text.Encoding.UTF8.Preamble) ? System.Text.Encoding.UTF8.Preamble.Length : 0;
-            var text = Utf8.GetString(was, mark, was.Length - mark);
+            var (mark, text) = Letters(was);
 
             (var with, lines, refused) = text == member.Text
                 ? member.WithLayers(_gives)
@@ -533,8 +537,8 @@ internal class StudioWindow : Window
         }
 
         _given = (member.File, refused != null
-            ? [($"Nothing is written: {refused}", 0L)]
-            : [.. names.Zip(lines, (name, line) => ($"{name} is in {member.Name}, line {line}.", line))]);
+            ? [($"Nothing is written: {refused}", member.File, 0L)]
+            : [.. names.Zip(lines, (name, line) => ($"{name} is in {member.Name}, line {line}.", member.File, line))]);
 
         if (refused == null)
             _tried.RemoveAll(thing => thing.Of == null && names.Contains(thing.Name));
@@ -547,6 +551,121 @@ internal class StudioWindow : Window
 
         await Read();
     }
+
+    /// <summary>
+    /// Writes a new layer like the one layer tried, under a name, and tries it in place of that one: the text the rule file
+    /// has for the other, with the new name, in a file of its own in the rules of the table, named after the layer.
+    /// No file that is there is written, and the book is not: the layer is the table's from then on, to change in its file.
+    /// The table is read with the text before the text is on the disk, and a text it does not read with is not written.
+    /// </summary>
+    internal async Task Like(string named)
+    {
+        // As for a layer that is given: the button was drawn with the sheet, and the folder can be a table no more.
+        _table = Table();
+        WorkOutWhatIsTried();
+
+        var name = named.Trim();
+
+        if (_party.SelectedItem is not Member { Book: { } rules } member || _like is not { } like || _table is not var (table, book) || name == "")
+        {
+            ShowTried();
+            ShowChoices();
+            return;
+        }
+
+        // Tower Shield is tower-shield.yml: the letters and the numbers of the name, small, with a dash where it has anything else.
+        var file = string.Join('-', new string([.. name.Select(letter => char.IsLetterOrDigit(letter) ? char.ToLowerInvariant(letter) : ' ')])
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)) + ".yml";
+        var path = Path.Combine(table, Rules.Rulebook.RulesOfATable, file);
+        var line = 0L;
+        var made = false;
+        string? refused = null;
+
+        try
+        {
+            var source = Source(like);
+            // The file is named as the book names it, or as the rules of the table do: its path from the folder that is read for rules.
+            var from = Outside(book, source) ? Path.Combine(table, Rules.Rulebook.RulesOfATable) : book;
+
+            if (file == ".yml")
+                refused = "a file is named after its layer, and this name has no letter and no number.";
+            else if (rules.Layers.Any(layer => layer.Name == name))
+                refused = $"the rules have a layer named {name}.";
+            else if (ThroughALink(table, path))
+                refused = "the rules of the table are reached through a link.";
+            else if (File.Exists(path))
+                refused = $"{file} is there already in the rules of the table. Type another name.";
+            else if (Rules.Rulebook.LayerLike(Letters(File.ReadAllBytes(source)).Text, like.Name, name,
+                $"Copied from {like.Name} in {Path.GetRelativePath(from, source).Replace(Path.DirectorySeparatorChar, '/')}.") is not var (text, at))
+                refused = $"{like.Name} is not written in a way the window copies. Copy it in its file.";
+            else
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+                // The system makes the file, with nothing in it, or refuses: one made since the look is not written over.
+                // It is held, with no rule in it, while the table is read with the text, which is on no disk yet:
+                // the table never has a file it does not read with, whatever was saved in its folder since the window read it.
+                // ponytail: the table is read on the thread of the window, which stands still meanwhile. Read it on another if a book ever takes long.
+                using var kept = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+                made = true;
+
+                if (Rules.Rulebook.Mistakes(table, asked => SameFile(asked, path) ? text : File.ReadAllText(asked)) is [var mistake, ..])
+                    refused = $"the table does not read with it. {mistake.Message}";
+                else
+                    kept.Write(Utf8.GetBytes(text));
+
+                line = at;
+            }
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            refused = $"the file of {like.Name} is not written as UTF-8, and a letter of it would be lost.";
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or Core.MistakeException)
+        {
+            refused = problem.Message;
+        }
+
+        // A file that was made and is not kept is taken away: it has nothing in it, or the part of a write that failed.
+        if (made && refused != null)
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+            {
+                refused += $" {file} is left in the rules of the table, to delete: {problem.Message}";
+            }
+        }
+
+        _given = (member.File, refused != null
+            ? [($"Nothing is written: {refused}", path, 0L)]
+            : [($"{name} is in {Rules.Rulebook.RulesOfATable}/{file}, line {line}.", path, line)]);
+
+        if (refused == null)
+        {
+            // In place of the other, and once: a layer of this name can have been tried before its file was deleted.
+            _tried.Remove(new Tried(name));
+            _tried[_tried.IndexOf(new Tried(like.Name))] = new Tried(name);
+            _named = "";
+        }
+
+        // Shown now, as for a layer that is given. The new layer is tried once the files are read again: the rules that are read have it.
+        WorkOutWhatIsTried();
+        ShowTried();
+        ShowChoices();
+        Dispatcher.UIThread.Post(_added.BringIntoView, DispatcherPriority.Loaded);
+
+        await Read();
+    }
+
+    // One file under two spellings of its path. Windows reads small and capital letters of a path as one.
+    private static bool SameFile(string one, string other) =>
+        string.Equals(Path.GetFullPath(one), Path.GetFullPath(other), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    // The file that writes a layer, whole: the rules name it from the folder the window was given.
+    private string Source(AnyRpg.Core.Layer layer) => Path.GetFullPath(Path.Combine(_paths[0], layer.At!.File));
 
     // Tries a thing, or takes it away when it is tried: the layers tried and the choices are shown again, as the box is under the last thing tried.
     // The option clicked is given the keyboard back. A layer is tried from the box of Ctrl K, wherever the sheet is scrolled to: it is brought in view.
@@ -572,6 +691,7 @@ internal class StudioWindow : Window
     {
         _taken = [];
         _gives = [];
+        _like = null;
 
         if (_party.SelectedItem is not Member { Character: not null, Book: { } rules } member)
             return;
@@ -607,8 +727,31 @@ internal class StudioWindow : Window
         _would = refused != null ? ($"{all} cannot be {(layers.Count == 0 ? "picked" : "tried")}", refused)
             : ($"What {all} would change", lines.Count == 0 ? "Nothing on this sheet." : string.Join("\n", lines));
 
-        if (refused == null && _table != null && !Outside(_table, member.File) && !ThroughALink(_table, member.File))
+        if (_table is not var (table, _))
+            return;
+
+        if (refused == null && !Outside(table, member.File) && !ThroughALink(table, member.File))
             _gives = layers;
+
+        // A new layer is written like one layer, so that "this one" is no guess, and like one a file writes whole:
+        // a level is written inside its class, and a part inside its layer. It goes in the rules of the table, which no link leads out of.
+        if (layers is [{ At: not null } only] && !ThroughALink(table, Path.Combine(table, Rules.Rulebook.RulesOfATable)) && Whole(only))
+            _like = only;
+    }
+
+    // A layer its file writes whole, in letters the window can copy: the file is read as it is now.
+    // ponytail: read each time what is tried is worked out, on the thread of the window. It is one rule file.
+    private bool Whole(AnyRpg.Core.Layer layer)
+    {
+        try
+        {
+            return Rules.Rulebook.LayerLike(Letters(File.ReadAllBytes(Source(layer))).Text, layer.Name, layer.Name) != null;
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or Core.MistakeException
+            or System.Text.DecoderFallbackException or ArgumentException)
+        {
+            return false;
+        }
     }
 
     private static Tried KeyOf(AnyRpg.Core.Choice choice, AnyRpg.Core.Layer option) => new(option.Name, (choice.Source, choice.Name, choice.Copy));
@@ -726,15 +869,39 @@ internal class StudioWindow : Window
             },
         };
 
-        if (_gives.Count == 0 || _party.SelectedItem is not Member member)
+        if (_gives.Count > 0 && _party.SelectedItem is Member member)
+        {
+            var names = _gives.Select(layer => layer.Name).ToList();
+            var all = names.Count == 1 ? names[0] : $"{string.Join(", ", names.SkipLast(1))} and {names[^1]}";
+            var give = new Button { Name = "Give", Content = $"Give {(names.Count == 1 ? "it" : "them")} to {member.Name}", Margin = new Thickness(0, 8, 0, 0) };
+            ToolTip.SetTip(give, $"Writes the line{(names.Count == 1 ? "" : "s")} of {all} under layers in {Path.GetFullPath(member.File)}");
+            give.Click += async (_, _) => await Give();
+            ((StackPanel)box.Child!).Children.Add(give);
+        }
+
+        if (_like is not { } like || _table is not var (table, _))
             return box;
 
-        var names = _gives.Select(layer => layer.Name).ToList();
-        var all = names.Count == 1 ? names[0] : $"{string.Join(", ", names.SkipLast(1))} and {names[^1]}";
-        var give = new Button { Name = "Give", Content = $"Give {(names.Count == 1 ? "it" : "them")} to {member.Name}", Margin = new Thickness(0, 8, 0, 0) };
-        ToolTip.SetTip(give, $"Writes the line{(names.Count == 1 ? "" : "s")} of {all} under layers in {Path.GetFullPath(member.File)}");
-        give.Click += async (_, _) => await Give();
-        ((StackPanel)box.Child!).Children.Add(give);
+        // The name of the new layer, then the button that writes it. The name is kept: a save that is read draws the box again.
+        var name = new TextBox { Name = "LikeName", Text = _named, PlaceholderText = "Name of the new layer", Width = 200 };
+        var make = new Button { Name = "Like", Content = $"New layer like {like.Name}", IsEnabled = _named.Trim() != "", Margin = new Thickness(6, 0, 0, 0) };
+        AutomationProperties.SetName(name, $"Name of the new layer like {like.Name}");
+        ToolTip.SetTip(make, $"Writes {like.Name} under the name typed, in a file of its own in {Path.Combine(table, Rules.Rulebook.RulesOfATable)}");
+        name.PropertyChanged += (_, change) =>
+        {
+            if (change.Property != TextBox.TextProperty)
+                return;
+
+            _named = name.Text ?? "";
+            make.IsEnabled = _named.Trim() != "";
+        };
+        name.KeyDown += async (_, pressed) =>
+        {
+            if (pressed.Key == Key.Enter && make.IsEnabled)
+                await Like(_named);
+        };
+        make.Click += async (_, _) => await Like(_named);
+        ((StackPanel)box.Child!).Children.Add(new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0), Children = { name, make } });
 
         return box;
     }
@@ -967,7 +1134,7 @@ internal class StudioWindow : Window
         // The book of a table is followed when it is outside the folder the window was given, as the file of the table names it,
         // a rulebook or not: a book that is made later, or that cannot be read for now, is read when it can be.
         var table = Table();
-        _table = table?.Folder;
+        _table = table;
         var followed = _paths.Concat(table is var (given, book) && Outside(given, book) ? [book] : Array.Empty<string>()).ToList();
 
         // A book the table names no more is let go.
@@ -1042,6 +1209,15 @@ internal class StudioWindow : Window
 
     // UTF-8 that refuses what is not: a letter of another encoding is not read as a sign for no letter.
     private static readonly System.Text.UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
+    // The text of a file from its bytes, and how many of them are the mark of UTF-8 a file can start with, which is no letter.
+    // All after the mark is UTF-8, or it is no text for the window to write: so with a file in UTF-16.
+    private static (int Mark, string Text) Letters(byte[] file)
+    {
+        var mark = file.AsSpan().StartsWith(System.Text.Encoding.UTF8.Preamble) ? System.Text.Encoding.UTF8.Preamble.Length : 0;
+
+        return (mark, Utf8.GetString(file, mark, file.Length - mark));
+    }
 
     /// <summary>
     /// Writes a text over the one a file has, in place: the file keeps who may read it, and every name the system has for it.

@@ -119,6 +119,24 @@ public class StudioPicture
             Draw(window, ThemeVariant.Dark, "studio-given-dark.png");
             TestContext.Out.WriteLine(File.ReadAllText(Path.Combine(friday, "party", "borin.yml")));
 
+            // A new layer of the table like a cantrip of the book: its name typed, and then the layer made, and tried in place of the other.
+            window.GetLogicalDescendants().OfType<TextBox>().First(box => box.Name == "Search").Text = "fire bolt";
+            found.SelectedItem = found.Items.First(row => $"{row}".EndsWith("try layer  Fire Bolt"));
+            window.GetLogicalDescendants().OfType<TextBox>().First(box => box.Name == "LikeName").Text = "Frost Spark";
+            window.UpdateLayout();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Draw(window, ThemeVariant.Light, "studio-like-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-like-dark.png");
+
+            await window.Like("Frost Spark");
+            window.UpdateLayout();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Draw(window, ThemeVariant.Light, "studio-liked-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-liked-dark.png");
+            TestContext.Out.WriteLine(File.ReadAllText(Path.Combine(friday, "rules", "frost-spark.yml")));
+
             window.Close();
 
             window = new StudioWindow([Path.Combine(copy, "rules", "dnd5e"), Path.Combine(copy, "characters", "dnd5e")], (_, _) => { });

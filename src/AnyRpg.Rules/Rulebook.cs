@@ -14,11 +14,12 @@ public class Rulebook
         OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     // What a mistake names as its file when the rules were not read from one.
-    private const string NoFile = "rules";
+    internal const string NoFile = "rules";
 
     // A folder with this file, named either way, is the folder of a table. The rules of its own are in this folder of it.
     private const string TableFileName = "table";
-    private const string RulesOfATable = "rules";
+    /// <summary>The folder of the rules of its own that the folder of a table has, next to the file of the table.</summary>
+    public const string RulesOfATable = "rules";
 
     private readonly Dictionary<string, Layer> _layers = new();
     private readonly HashSet<string> _values;
@@ -258,6 +259,25 @@ public class Rulebook
 
     /// <summary>Reads rules that are not in a file.</summary>
     public static Rulebook Parse(string yaml) => new([new RuleFile(yaml, NoFile)]);
+
+    /// <summary>
+    /// The text of a new layer that says what a layer of a rule file says, under another name, for a tool that makes
+    /// a layer from a close one. It is what the file writes from the first word of the layer to the next layer,
+    /// the comments inside it too, with the new name where the name was. The comments above the layer are not in it.
+    /// With the text, the line of it the name is at.
+    /// <para>
+    /// The text is read back before it is given: but for the name, it says what the layer says.
+    /// So none is given for a layer the file does not write whole, like a level or a part,
+    /// nor for one written in a way that the new name cannot be put in.
+    /// </para>
+    /// </summary>
+    /// <param name="yaml">The text of the rule file that writes the layer.</param>
+    /// <param name="layer">The name of the layer to write like.</param>
+    /// <param name="name">The name of the new layer.</param>
+    /// <param name="note">A line to say above the layer, as a comment: where it was copied from.</param>
+    /// <exception cref="RuleFileException">The text cannot be read. The mistake names the file <c>rules</c>.</exception>
+    public static (string Text, long Line)? LayerLike(string yaml, string layer, string name, string? note = null) =>
+        new LayerCopy().Of(yaml, layer, name, note);
 
     /// <summary>The layers a choice offers, in any of its ways, each once.</summary>
     public IEnumerable<Layer> Options(Choice choice) => _layers.Values.Where(choice.Allows);
