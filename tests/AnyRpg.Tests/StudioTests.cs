@@ -713,6 +713,77 @@ public class StudioTests
         });
     }
 
+    // A save made while the files are read is read too. So the book a table has just named is followed before it is read.
+    [Test]
+    public void BookATableNamesIsFollowedBeforeItIsRead()
+    {
+        WriteTable();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            window.Followed.Should().NotContain(Path.GetFullPath(In("shelf")));
+
+            Write("shelf/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 20 + Grit\n  Pace: 3\n---\nname: Helmet");
+            Write("friday/table.yml", "book: ../shelf");
+
+            // The reading is on its way: nothing of it is shown yet.
+            var reading = window.Read();
+
+            window.Followed.Should().Contain(Path.GetFullPath(In("shelf")));
+            await reading;
+        });
+    }
+
+    // A book that cannot be read is followed all the same: it is read again when it is mended.
+    [Test]
+    public void BookThatCannotBeReadIsStillFollowed()
+    {
+        WriteTable();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+
+            var mistakes = Get<SelectableTextBlock>(window, "Mistakes");
+            mistakes.IsEffectivelyVisible.Should().BeFalse();
+
+            // The file of a table, left in the book: the engine reads no book that is the folder of a table.
+            Write("rules/table.yml", "book: ../shelf");
+
+            await Until(() => mistakes.Text?.Contains("'../rules' is the folder of a table") == true);
+
+            File.Delete(In("rules/table.yml"));
+
+            await Until(() => !mistakes.IsEffectivelyVisible);
+        });
+    }
+
+    // The book a table names can be made after the window opened, as a folder of characters can.
+    [Test]
+    public void BookOfATableMadeAfterTheWindowOpenedIsFollowed()
+    {
+        WriteTable();
+        Write("friday/table.yml", "book: ../later");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<SelectableTextBlock>(window, "Mistakes").Text.Should().StartWith("table.yml, line 1: there is no folder");
+            window.Followed.Should().Contain(Path.GetFullPath(In("later")), "the place of the book is watched until a folder is made there");
+
+            Write("later/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 20 + Grit\n  Pace: 3\n---\nname: Helmet");
+
+            await Until(() => Get<ListBox>(window, "Party").ItemCount == 1);
+            Rows(window).Should().Equal("Grit   0", "Armor  22", "Pace   3");
+
+            // The folder is there now, so a save in it is followed.
+            Write("later/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 30 + Grit\n  Pace: 3\n---\nname: Helmet");
+
+            await Until(() => Rows(window).Contains("Armor  32, was 22"));
+        });
+    }
+
     // The folder friday is a table that plays the rules of the folder, with a rule and a character of its own.
     private void WriteTable()
     {

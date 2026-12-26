@@ -8,6 +8,11 @@ public class Rulebook
     // A YAML file is named either way.
     private static readonly string[] RuleFiles = [".yml", ".yaml"];
 
+    // Windows and macOS tell no capital from a small letter in a path, and Path.GetRelativePath reads a path as they do.
+    // ponytail: asked of the system, and not of the disk. Ask the disk if one of another kind is ever in use.
+    private static readonly StringComparer Paths =
+        OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
     // What a mistake names as its file when the rules were not read from one.
     private const string NoFile = "rules";
 
@@ -155,11 +160,8 @@ public class Rulebook
         // the files of its subfolders would be named from C:\, so the folder is made whole first.
         var whole = Path.GetFullPath(folder);
 
-        if (TableFileOf(whole) is not { } file)
+        if (Named(whole, read) is not (var table, var book))
             return [whole];
-
-        var table = new TableFile((read ?? File.ReadAllText)(file), Path.GetFileName(file));
-        var book = Path.GetFullPath(table.Named, whole);
 
         RuleFileException Refused(string why) => new(table.FileName, table.Line, why);
 
@@ -179,6 +181,39 @@ public class Rulebook
         return Directory.Exists(own) ? [book, own] : [book];
     }
 
+    /// <summary>
+    /// The folder the file of a table names as its book, by its whole path, whether or not a rulebook can be read there.
+    /// None for a folder that is no table.
+    /// <para>
+    /// A program that follows the files of a table follows this folder, and not only the <see cref="Folders"/> that are read:
+    /// a book that is made later, or mended, is then seen when it is.
+    /// </para>
+    /// </summary>
+    /// <param name="folder">The folder of the rules, or the folder of a table.</param>
+    /// <param name="read">Gives the text of a file from its whole path, as for <see cref="Load"/>.</param>
+    /// <exception cref="RuleFileException">The file of the table has a mistake, and names no folder.</exception>
+    public static string? BookOf(string folder, Func<string, string>? read = null) => Named(Path.GetFullPath(folder), read)?.Book;
+
+    // The file of a table and the folder it names, for the folder of a table.
+    private static (TableFile Table, string Book)? Named(string whole, Func<string, string>? read)
+    {
+        if (TableFileOf(whole) is not { } file)
+            return null;
+
+        var table = new TableFile((read ?? File.ReadAllText)(file), Path.GetFileName(file));
+
+        try
+        {
+            return (table, Path.GetFullPath(table.Named, whole));
+        }
+        // Between quotes YAML reads a null character, and no path holds one.
+        catch (ArgumentException)
+        {
+            throw new RuleFileException(table.FileName, table.Line,
+                $"this cannot be the path of a folder: '{TableFile.Book}' is the path of the rulebook folder, from the folder of the table.");
+        }
+    }
+
     private static string? TableFileOf(string folder) =>
         RuleFiles.Select(ending => Path.Combine(folder, TableFileName + ending)).FirstOrDefault(File.Exists);
 
@@ -192,8 +227,8 @@ public class Rulebook
         folders.SelectMany(folder => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
                 .Where(IsRuleFile)
                 .OrderBy(file => NameOf(file, given), StringComparer.Ordinal))
-            // A book that is the folder of the table's own rules is read once.
-            .Distinct()
+            // A book that is the folder of the table's own rules is read once, however the file of the table spells it.
+            .Distinct(Paths)
             .Select(file => ((read ?? File.ReadAllText)(file), NameOf(file, given)));
 
     // Runs a check of one file. When the mistakes are listed, the first of a file is kept and the file is checked no further:

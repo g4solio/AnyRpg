@@ -114,6 +114,7 @@ var tiny = Rulebook.Parse("""
 | `Rulebook.Load(folder)` | Reads every `.yml` and `.yaml` file of the folder and of its subfolders. A second argument, `read`, gives the text of a file from its whole path: a program with a newer text than the disk, like an editor with a file not saved yet, hands it in there. |
 | `Rulebook.Parse(yaml)` | Reads rules held in a string. |
 | `Rulebook.Folders(folder)` | The folders whose rule files `Load` reads, each by its whole path: the folder itself, or, for [the folder of a table](rule-files.md#the-folder-of-a-table), the book the table plays and then the rules of its own. A program that follows the files of a rulebook follows these: the book of a table is outside the folder given. It takes `read` as `Load` does, for the `table.yml`, and throws a `RuleFileException` when that file has a mistake. |
+| `Rulebook.BookOf(folder)` | The folder the `table.yml` of a table names as its book, by its whole path, whether or not a rulebook can be read there. `null` for a folder that is no table. A program that follows the files of a table follows this folder too: a book that is made later, or mended, is then seen when it is. It takes `read` and throws as `Folders` does, for a file that names no folder. |
 | `Rulebook.Mistakes(folder)` | The first mistake of each rule file of the folder, as a list of `RuleFileException`, where `Load` stops at the first of all. Empty when `Load` reads the folder. It is what `anyrpg check` prints. It takes `read` as `Load` does. |
 | `rules.Layer(name)` | The layer of that name. A `KeyNotFoundException` if there is none. |
 | `rules.Layers` | Every layer of the rules, in no order: those `rules.Layer(name)` answers. Each level is one, under a name of its own. A part is not: it is in the `Parts` of the layer that writes it. For a program that looks for a layer by something else than its name, like the `At` it is written at. |
@@ -124,7 +125,7 @@ var tiny = Rulebook.Parse("""
 - `Load` and `Mistakes` take [the folder of a table](rule-files.md#the-folder-of-a-table) as they take a rulebook folder:
   `Rulebook.Load("tables/friday")` reads the book the table names and then the rules of the table.
   A rule file is named by its path from the folder given, also in a `Place`: `rules/gauntlets.yml` for a file of the table,
-  and `../../rules/dnd5e/races/dwarf.yml` for a file of the book. So `Path.GetFullPath(place.File, folder)` is the file.
+  and `../../rules/dnd5e/races/dwarf.yml` for a file of the book. So `Path.GetFullPath(place.File, Path.GetFullPath(folder))` is the file.
 - Loading `rules/dnd5e` takes a few tenths of a second, and working a sheet out again after a change a few milliseconds.
   So load a rulebook once and keep it. It does not change once loaded, so threads can share it.
 - A rulebook gives a layer by its name, the layers a choice offers, and the list of all its layers.

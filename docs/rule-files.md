@@ -1559,6 +1559,7 @@ These are its own:
 |---|---|
 | Nothing in the file, or a line with `---` | `expected one table: a line 'book:' with the folder of the rulebook the table plays.` |
 | A path with no folder at it. The folder is named whole | `there is no folder 'C:\Code\AnyRpg\rules\dnd5': 'book' is the path of the rulebook folder, from the folder of the table.` |
+| A path no folder can have, as the null character YAML reads from `"\0"` | `this cannot be the path of a folder: 'book' is the path of the rulebook folder, from the folder of the table.` |
 | The folder of another table | `'../saturday' is the folder of a table, not of a rulebook: name the book that table plays.` |
 | A book that the folder of the table is inside | `this table is inside its book: keep the folder of a table out of the rulebook folder.` |
 

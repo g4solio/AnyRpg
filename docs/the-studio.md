@@ -228,6 +228,7 @@ Save a rule file or a character file, and the window reads everything again a mo
 Nothing is clicked, and the character and the value picked stay picked. A new character file in a folder shows too,
 and so does a folder that is made after the window opened.
 On a table, a save in the book it plays is followed as well, and so is another book once the `table.yml` names it.
+A book that is not there yet, or that cannot be read, is read when it can be.
 
 - **A mistake in the rules.** The top of the window has the first mistake of each rule file, as `anyrpg check` prints them.
   A click on one [opens it in your editor](#opening-a-place-in-your-editor).

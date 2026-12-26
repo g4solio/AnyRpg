@@ -120,6 +120,35 @@ public class TableFolderTests
         Rulebook.Folders(In("book")).Should().Equal(In("book"));
     }
 
+    // A program that follows the files follows the book as the table names it, a rulebook or not: it sees a book that is made later.
+    [Test]
+    public void BookOfATableIsTheFolderItNamesWhetherOrNotItIsThere()
+    {
+        Rulebook.BookOf(In("friday")).Should().Be(In("book"));
+        Rulebook.BookOf(In("book")).Should().BeNull("a rulebook folder is no table");
+
+        Write("friday/table.yml", "book: ../later");
+
+        Rulebook.BookOf(In("friday")).Should().Be(In("later"));
+
+        Write("friday/table.yml", "bok: ../later");
+
+        var naming = () => Rulebook.BookOf(In("friday"));
+
+        naming.Should().Throw<RuleFileException>().WithMessage("table.yml, line 1: unknown key 'bok'*");
+    }
+
+    // A table can keep its whole book in the folder of its rules. Each file is a rule file once, however the folder is spelled.
+    [TestCase("rules")]
+    [TestCase("RULES", IncludePlatform = "Win", Description = "Windows tells no capital from a small letter in a path")]
+    public void BookThatIsTheRulesOfTheTableIsReadOnce(string book)
+    {
+        File.Copy(In("book/base.yml"), In("friday/rules/base.yml"));
+        Write("friday/table.yml", $"book: {book}");
+
+        Rulebook.Load(In("friday")).Layers.Select(layer => layer.Name).Should().BeEquivalentTo("Base", "Gauntlets");
+    }
+
     // An editor has a newer text of table.yml than the disk, as it has of a rule file.
     [Test]
     public void TableFileIsReadFromTheTextAProgramGives()
@@ -141,6 +170,8 @@ public class TableFolderTests
     [TestCase("# Friday\nbook: ../bok", "table.yml, line 2: there is no folder '*bok': 'book' is the path of the rulebook folder, from the folder of the table.")]
     [TestCase("book: ../saturday", "table.yml, line 1: '../saturday' is the folder of a table, not of a rulebook: name the book that table plays.")]
     [TestCase("book: .", "table.yml, line 1: '.' is the folder of a table, not of a rulebook: name the book that table plays.")]
+    [TestCase("book: \"\\0\"", "table.yml, line 1: this cannot be the path of a folder: 'book' is the path of the rulebook folder, from the folder of the table.",
+        Description = "between quotes YAML reads a null character, and no path holds one")]
     public void MistakeOfTheTableFileIsSaidAtItsLine(string text, string mistake)
     {
         Write("saturday/table.yml", "book: ../book");
