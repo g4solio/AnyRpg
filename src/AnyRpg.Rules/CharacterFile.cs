@@ -118,29 +118,10 @@ public static class CharacterFile
                 at = yaml.Length;
                 added = $"{(yaml.Length == 0 || yaml[^1] is '\n' or '\r' ? "" : newLine)}{Layers}:{newLine}  - {name}{newLine}";
             }
-            // A list, and only names in it: a list in the list, a name with a value or a dash with no name is another way.
-            else if (layers is not YamlSequenceNode list || list.Children.Any(item => item is not YamlScalarNode { Value.Length: > 0 }))
+            // A list, and only names in it: one name and no list, a name with a value or a dash with no name is another way.
+            else if (layers is YamlSequenceNode list && OneMore(yaml, list, name) is var (where, what))
             {
-                return null;
-            }
-            // Between brackets: right after what the list has last, or after the bracket that opens a list with nothing in it.
-            else if (list.Style == SequenceStyle.Flow)
-            {
-                (at, added) = list.Children is [.., var before] ? ((int)before.End.Index, $", {name}") : ((int)list.Start.Index + 1, name);
-            }
-            // A line of its own under the last layer, as far in as the dash of that one.
-            else if (list.Children is [.., var last])
-            {
-                var start = (int)last.Start.Index;
-                var line = yaml.LastIndexOfAny(Breaks, start) + 1;
-                var dash = yaml.IndexOf('-', line);
-                if (dash < 0 || dash >= start || !string.IsNullOrWhiteSpace(yaml[line..dash]))
-                    return null;
-
-                // The mark of where a name ends can be on the line after it. Its last letter is on its own line.
-                var end = yaml.IndexOfAny(Breaks, (int)Math.Clamp(last.End.Index - 1, start, yaml.Length - 1));
-                at = end < 0 ? yaml.Length : end + (yaml[end] == '\r' && end + 1 < yaml.Length && yaml[end + 1] == '\n' ? 2 : 1);
-                added = end < 0 ? $"{newLine}{yaml[line..dash]}- {name}" : $"{yaml[line..dash]}- {name}{newLine}";
+                (at, added) = (where, what);
             }
             else
             {

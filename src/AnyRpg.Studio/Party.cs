@@ -319,7 +319,13 @@ internal record Member(
     /// so those are of a branch it did not take: the other side of an if(), or what follows an "or" that held already.
     /// A step no line of a sheet gave says none: what the player enters, and a level that counts.
     /// </summary>
-    public IReadOnlyList<(string? Line, IReadOnlyList<string> NotRead)> Formulas(string value)
+    public IReadOnlyList<(string? Line, IReadOnlyList<string> NotRead)> Formulas(string value) =>
+        [.. LinesOf(value).Zip(Character!.Sheet.Explain(value), (line, step) => line == null
+            ? ((string?)null, (IReadOnlyList<string>)[])
+            : ($"{line}", [.. line.Names.Except(step.Reads)]))];
+
+    /// <summary>For each step of a value, in their order: the line of the rule file that gave it, or none, as for <see cref="Formulas"/>.</summary>
+    public IReadOnlyList<Rules.FormulaRule?> LinesOf(string value)
     {
         // A line is told by its layer and by where it is written: a file can write two layers on one line, as levels between braces.
         var lines = Character!.Stack()
@@ -327,9 +333,26 @@ internal record Member(
             .Where(written => written.Line.Value == value && written.Line.At != null)
             .ToLookup(written => (written.Source, written.Line.At!), written => written.Line);
 
-        return [.. Character.Sheet.Explain(value).Select(step => step.At != null && lines[(step.Source, step.At)].FirstOrDefault() is { } line
-            ? ($"{line}", (IReadOnlyList<string>)[.. line.Names.Except(step.Reads)])
-            : ((string?)null, []))];
+        return [.. Character.Sheet.Explain(value).Select(step => step.At == null ? null : lines[(step.Source, step.At)].FirstOrDefault())];
+    }
+
+    /// <summary>
+    /// What the sheet would say differently if the rules were others, as <c>anyrpg diff</c> prints it: the character is read
+    /// again from the text this one was read from, with those rules. Neither this character nor its file is touched.
+    /// One the rules would not read says why, and there are no lines.
+    /// </summary>
+    public (IReadOnlyList<string> Lines, string? Refused) IfRules(Rules.Rulebook rules)
+    {
+        try
+        {
+            var copy = Rules.CharacterFile.Read(Text, rules);
+
+            return (Change.Between(this, this with { Said = Program.Said(copy, rules, file: true) })?.Lines ?? [], null);
+        }
+        catch (Exception refused) when (refused is ArgumentException or MistakeException)
+        {
+            return ([], refused.Message);
+        }
     }
 
     /// <summary>

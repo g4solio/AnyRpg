@@ -138,6 +138,8 @@ internal class StudioWindow : Window
     // The one layer tried that a new layer can be written like, and the name typed for the new one.
     private AnyRpg.Core.Layer? _like;
     private string _named = "";
+    // The raise in the making under a step of the book, if there is one.
+    private Raising? _raising;
     private bool _filling;
 
     public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
@@ -296,6 +298,7 @@ internal class StudioWindow : Window
         _tried.Clear();
         _given = ("", []);
         _named = "";
+        _raising = null;
         _value = null;
         _members = [];
         _party.ItemsSource = _members;
@@ -364,6 +367,13 @@ internal class StudioWindow : Window
         _members = party.After(_members).Members;
         _party.ItemsSource = _members;
         _party.SelectedItem = _members.FirstOrDefault(member => member.File == picked) ?? _members.FirstOrDefault();
+
+        // What a raise would change was worked out from the files as they were: it is worked out again, and said as it is now.
+        if (_raising is { Would: not null } raising)
+        {
+            Ask(raising);
+            ShowWhy();
+        }
     }
 
     private void ShowSheet()
@@ -470,20 +480,24 @@ internal class StudioWindow : Window
 
         // What the last click on Give wrote, a link to its line when there is an editor, or why it wrote nothing.
         if (_party.SelectedItem is Member picked && picked.File == _given.For)
-            _added.Children.AddRange(_given.Lines.Select(given =>
-            {
-                Control said = given.Line == 0 ? Text(given.Says, Wrong)
-                    : _open == null ? Text(given.Says)
-                    : Link(given.Says, given.File, given.Line, default, AsTheWindow);
-                said.Margin = new Thickness(0, 6, 0, 0);
+            _added.Children.AddRange(_given.Lines.Select(given => Said(given, new Thickness(0, 6, 0, 0))));
+    }
 
-                return said;
-            }));
+    // What a click that writes said: a link to the line it wrote when there is an editor, text when there is none,
+    // and why it wrote nothing, which has no line, as a mistake is said.
+    private Control Said((string Says, string File, long Line) line, Thickness margin)
+    {
+        Control said = line.Line == 0 ? Text(line.Says, Wrong)
+            : _open == null ? Text(line.Says)
+            : Link(line.Says, line.File, line.Line, default, AsTheWindow);
+        said.Margin = margin;
+
+        return said;
     }
 
     /// <summary>
     /// Writes the layers tried at the end of the layers of the character picked, in its file, and reads the files again.
-    /// It is one of the two things the window writes, and only in the folder of a table: the book is not the table's to change,
+    /// It is one of the three things the window writes, and only in the folder of a table: the book is not the table's to change,
     /// nor is a character kept elsewhere, or reached through a link. A file saved since the window read it is not written,
     /// nor is one that would not say with the lines what the box showed. A pick tried with the layers is not written, and stays tried.
     /// </summary>
@@ -574,9 +588,7 @@ internal class StudioWindow : Window
             return;
         }
 
-        // Tower Shield is tower-shield.yml: the letters and the numbers of the name, small, with a dash where it has anything else.
-        var file = string.Join('-', new string([.. name.Select(letter => char.IsLetterOrDigit(letter) ? char.ToLowerInvariant(letter) : ' ')])
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries)) + ".yml";
+        var file = NamedAfter(name);
         var path = Path.Combine(table, Rules.Rulebook.RulesOfATable, file);
         var line = 0L;
         string? refused = null;
@@ -611,27 +623,7 @@ internal class StudioWindow : Window
                 }
                 else
                 {
-                    // Written whole under a name no program asks for, which is not the name of a rule file, and then given its name:
-                    // the system gives the name only when no file has it. So the file is there whole or not at all,
-                    // one that another program makes of that name meanwhile is not written over, and what is taken away
-                    // when a write fails is the draft, which is the window's alone.
-                    // ponytail: the folder is looked at, and then the file is made in it. A program that swaps the folder for a link
-                    // in between has the file made where the link leads. Ask the system where the file is, once it is made,
-                    // if a table is ever kept where a program that is not trusted writes.
-                    var draft = $"{path}.{Guid.NewGuid():N}";
-
-                    try
-                    {
-                        using (var whole = new FileStream(draft, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                            whole.Write(Utf8.GetBytes(text));
-
-                        File.Move(draft, path);
-                    }
-                    finally
-                    {
-                        File.Delete(draft);
-                    }
-
+                    MakeWhole(path, text);
                     line = at;
                 }
             }
@@ -668,6 +660,36 @@ internal class StudioWindow : Window
 
     // The file that writes a layer, whole: the rules name it from the folder the window was given.
     private string Source(AnyRpg.Core.Layer layer) => Path.GetFullPath(Path.Combine(_paths[0], layer.At!.File));
+
+    // The file a layer of the table is kept in, named after a layer. Tower Shield is tower-shield.yml:
+    // the letters and the numbers of the name, small, with a dash where it has anything else.
+    private static string NamedAfter(string name) =>
+        string.Join('-', new string([.. name.Select(letter => char.IsLetterOrDigit(letter) ? char.ToLowerInvariant(letter) : ' ')])
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)) + ".yml";
+
+    // Makes a new file with a text. It is written whole under a name no program asks for, which is not the name of a rule file,
+    // and then given its name: the system gives the name only when no file has it. So the file is there whole or not at all,
+    // one that another program makes of that name meanwhile is not written over, and what is taken away
+    // when a write fails is the draft, which is the window's alone.
+    // ponytail: the folder is looked at, and then the file is made in it. A program that swaps the folder for a link
+    // in between has the file made where the link leads. Ask the system where the file is, once it is made,
+    // if a table is ever kept where a program that is not trusted writes.
+    private static void MakeWhole(string path, string text)
+    {
+        var draft = $"{path}.{Guid.NewGuid():N}";
+
+        try
+        {
+            using (var whole = new FileStream(draft, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                whole.Write(Utf8.GetBytes(text));
+
+            File.Move(draft, path);
+        }
+        finally
+        {
+            File.Delete(draft);
+        }
+    }
 
     // Tries a thing, or takes it away when it is tried: the layers tried and the choices are shown again, as the box is under the last thing tried.
     // The option clicked is given the keyboard back. A layer is tried from the box of Ctrl K, wherever the sheet is scrolled to: it is brought in view.
@@ -1009,6 +1031,10 @@ internal class StudioWindow : Window
         _why.Children.Add(new SelectableTextBlock { Text = title, FontSize = 22, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 8) });
         var steps = character.Sheet.Explain(_value);
         var (marks, gone) = member.Stepped(_value);
+        // What the table can raise of these steps, and the layers of the table that can bring a raise to this character.
+        var written = member.LinesOf(_value);
+        var bringers = Bringers(member);
+        var at = 0;
 
         // Under each step, what the last save did to it, the line that gave it with what the line did not read,
         // and the file and the line it is written at.
@@ -1033,6 +1059,11 @@ internal class StudioWindow : Window
 
             if (step.At != null)
                 _why.Children.Add(Written(step.At));
+
+            if (bringers.Count > 0 && Raisable(member, step, written[at]))
+                _why.Children.AddRange(RaiseUnder(member, _value, step, bringers));
+
+            at++;
         }
 
         // A step the save took away is no step of the value now: it is said after them.
@@ -1057,6 +1088,355 @@ internal class StudioWindow : Window
         }
 
         _why.Children.Add(links);
+    }
+
+    // A step the table can raise: one the book wrote as an at_least with no condition, in a layer of its own.
+    // There a second number cannot count twice: of the two, the higher wins. An add would stack. A line with an if would be raised
+    // whether or not the if holds. And a part is no layer for the raise to wait for.
+    private bool Raisable(Member member, AnyRpg.Core.Step step, Rules.FormulaRule? line) =>
+        _table is var (_, book)
+        && step is { Operation: AnyRpg.Core.Operation.AtLeast, At: { } at }
+        && line is { Condition: null, Reached: null, Round: null }
+        && !Outside(book, Path.GetFullPath(Path.Combine(_paths[0], at.File)))
+        && member.Book!.Layers.Any(layer => layer.Name == step.Source);
+
+    // The layers of the table that can bring a raise to a character: those its file lists that a rule file of the table writes whole,
+    // in letters the window can write back. One that came with another is not listed, like the layer of a raise made before:
+    // it is on the character as long as the other is. None in a rulebook that is no table, at a table whose book is the rules of its own,
+    // or whose rules are reached through a link: the window writes in the rules of a table, and in no book.
+    // ponytail: their files are read each time the steps are shown, on the thread of the window. They are the rule files of one table.
+    private IReadOnlyList<AnyRpg.Core.Layer> Bringers(Member member)
+    {
+        if (_table is not var (table, book) || member.Book is not { } rules)
+            return [];
+
+        var own = Path.Combine(table, Rules.Rulebook.RulesOfATable);
+
+        if (!Outside(book, own) || ThroughALink(table, own))
+            return [];
+
+        bool Brings(AnyRpg.Core.Layer layer)
+        {
+            try
+            {
+                var source = Source(layer);
+
+                return !Outside(own, source) && Outside(book, source)
+                    && Rules.Rulebook.LayerBringing(Letters(File.ReadAllBytes(source)).Text, layer.Name, layer.Name) != null;
+            }
+            catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or Core.MistakeException
+                or System.Text.DecoderFallbackException or ArgumentException)
+            {
+                return false;
+            }
+        }
+
+        return [.. member.Layers.Where(laid => laid.Depth == 0).Select(laid => laid.Name).Distinct()
+            .Select(name => rules.Layers.FirstOrDefault(layer => layer.Name == name && layer.At != null))
+            .OfType<AnyRpg.Core.Layer>()
+            .Where(Brings)];
+    }
+
+    // The number typed, when it is one, and raises what the step says.
+    private static double? Higher(string? typed, AnyRpg.Core.Step step) =>
+        double.TryParse(typed?.Trim(), System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+            System.Globalization.CultureInfo.InvariantCulture, out var number) && double.IsFinite(number) && number > step.Amount
+            ? number
+            : null;
+
+    // Under a step the table can raise: the number, the layer of the table that would bring the raise, to pick when the character
+    // has more than one, and the button. Then what the first click worked out, with the button that writes it, and what the last click said.
+    private List<Control> RaiseUnder(Member member, string value, AnyRpg.Core.Step step, IReadOnlyList<AnyRpg.Core.Layer> bringers)
+    {
+        var mine = _raising is { } raising && raising.File == member.File && raising.Value == value && raising.At == step.At ? raising : null;
+        var names = bringers.Select(layer => layer.Name).ToList();
+        var to = new TextBox
+        {
+            Name = "RaiseTo",
+            Text = mine?.To ?? "",
+            PlaceholderText = $"More than {step.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+            Width = 130,
+        };
+        var by = new ComboBox
+        {
+            Name = "RaisedBy",
+            ItemsSource = names,
+            // The one most of the party has is the likeliest to be the house rules of the table, until another is picked.
+            SelectedItem = mine?.By is { } picked && names.Contains(picked)
+                ? picked
+                : names.MaxBy(name => _members.Count(other => other.Layers.Any(laid => laid.Name == name))),
+            IsVisible = names.Count > 1,
+            Margin = new Thickness(6, 0, 0, 0),
+        };
+        var raise = new Button { Name = "Raise", Content = "Raise it at this table", IsEnabled = Higher(to.Text, step) != null, Margin = new Thickness(6, 0, 0, 0) };
+        AutomationProperties.SetName(to, $"What {value} is at least with {step.Source}, at this table");
+        AutomationProperties.SetName(by, "The layer of the table that brings the raise");
+        ToolTip.SetTip(by, "The layer of the table that brings the raise: who has it gets the raise");
+        ToolTip.SetTip(raise, $"Writes a layer that raises what {step.Source} says, in a file of its own in the rules of the table");
+
+        var under = new List<Control>();
+
+        if (mine?.Would != null)
+        {
+            under.Add(new SelectableTextBlock { Name = "WouldRaise", Text = mine.Would, FontFamily = Console, FontSize = 12, Margin = new Thickness(16, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+            var write = new Button { Name = "WriteRaise", Content = "Write it", Margin = new Thickness(16, 0, 0, 6) };
+            ToolTip.SetTip(write, "Writes the file named above, and its name in the file of the layer that brings it");
+            write.Click += async (_, _) => await WriteRaise();
+            under.Add(write);
+        }
+
+        under.AddRange((mine?.Said ?? []).Select(said => Said(said, new Thickness(16, 0, 0, 6))));
+
+        // What is typed is kept with the step it is typed under. What was worked out was of another number, or of another layer
+        // to bring it: it is said no more.
+        void Keep()
+        {
+            _raising = new Raising(member.File, value, step.At!) { To = to.Text ?? "", By = by.SelectedItem as string };
+            raise.IsEnabled = Higher(to.Text, step) != null;
+
+            foreach (var said in under)
+                _why.Children.Remove(said);
+        }
+
+        void Ask()
+        {
+            if (!raise.IsEnabled)
+                return;
+
+            Keep();
+            WouldRaise();
+        }
+
+        // As it is typed: the event of the box for a text that changed comes a moment later.
+        to.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBox.TextProperty)
+                Keep();
+        };
+        by.SelectionChanged += (_, _) => Keep();
+        raise.Click += (_, _) => Ask();
+        to.KeyDown += (_, pressed) =>
+        {
+            if (pressed.Key == Key.Enter)
+                Ask();
+        };
+
+        return [new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Margin = new Thickness(16, 0, 0, 6), Children = { to, by, raise } }, .. under];
+    }
+
+    // What the raise in the making is asked on, as the window has it now: the character on show, the step of the book and its line,
+    // the number, and the layer of the table that brings. None when one of them is no more, or the number raises nothing.
+    private Asking? Asked()
+    {
+        if (_raising is not { } raising || _table is not var (table, book)
+            || _party.SelectedItem is not Member { Character: { } character } member || member.File != raising.File
+            || !character.Sheet.Defines(raising.Value)
+            || Bringers(member).FirstOrDefault(layer => layer.Name == raising.By) is not { } by)
+            return null;
+
+        var (step, line) = character.Sheet.Explain(raising.Value).Zip(member.LinesOf(raising.Value))
+            .FirstOrDefault(asked => asked.First.At == raising.At && Raisable(member, asked.First, asked.Second));
+
+        return step != null && Higher(raising.To, step) is { } to ? new(member, raising.Value, step, line!, to, by, table, book) : null;
+    }
+
+    // What a raise would write, and why not when it would not: a layer in a file of its own, named after the layer of the book,
+    // and its name after what the layer of the table brings, in the file of that one. The table is read with the two texts
+    // while neither is on the disk: the rules are told of the new file, and are given both texts. So what is written is what the table reads.
+    // The bytes are those of the file of the layer that brings, when the caller holds it.
+    // ponytail: the table is read on the thread of the window, which stands still meanwhile. Read it on another if a book ever takes long.
+    private (Raised? Would, string? Refused) WorkOut(Asking asked, byte[]? held = null)
+    {
+        var (member, value, step, line, to, by, table, book) = asked;
+        var name = $"{step.Source} at this table";
+        var file = NamedAfter(step.Source);
+        var path = Path.Combine(table, Rules.Rulebook.RulesOfATable, file);
+        var byPath = Source(by);
+
+        try
+        {
+            if (file == ".yml")
+                return (null, "a file is named after the layer it raises, and this name has no letter and no number.");
+
+            if (member.Book!.Layers.Any(layer => layer.Name == name))
+                return (null, $"the rules have a layer named {name}.");
+
+            if (ThroughALink(table, path) || ThroughALink(table, byPath))
+                return (null, "the rules of the table are reached through a link.");
+
+            if (File.Exists(path))
+                return (null, $"{file} is there already in the rules of the table. Change the number in it.");
+
+            // The book says what it said, and where: the number of the table is under it in the steps, and this is in the file.
+            var from = Path.GetRelativePath(book, Path.GetFullPath(Path.Combine(_paths[0], step.At!.File))).Replace(Path.DirectorySeparatorChar, '/');
+
+            if (Rules.Rulebook.LayerRaising(name, step.Source, value, to, $"Raised at this table: {step.Source} says {line.Amount} in {from}.") is not var (text, at))
+                return (null, $"{step.Source} is not a name the window writes a rule for. Write the rule in a file.");
+
+            var (mark, letters) = Letters(held ?? File.ReadAllBytes(byPath));
+
+            if (Rules.Rulebook.LayerBringing(letters, by.Name, name) is not var (byText, byAt))
+                return (null, $"{by.Name} is written in a way the window adds no layer to. Write {name} after what it brings, in its file.");
+
+            var with = Rules.Rulebook.Load(table,
+                read => read == path ? text : Rules.Rulebook.SameFile(read, byPath) ? byText : File.ReadAllText(read), [path]);
+
+            return (new Raised(name, file, path, text, at, byPath, mark, byText, byAt, with), null);
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            return (null, $"the file of {by.Name} is not written as UTF-8, and a letter of it would be lost.");
+        }
+        catch (Core.MistakeException mistake)
+        {
+            return (null, $"the table does not read with it. {mistake.Message}");
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return (null, problem.Message);
+        }
+    }
+
+    // What each sheet of the party would say with a raise, as anyrpg diff prints it, under what would be written.
+    // A character that would not read with it is why not: no click leaves a character that does not read.
+    private (string? Says, string? Refused) WouldSay(Raised would, AnyRpg.Core.Layer by)
+    {
+        var sheets = _members.Where(member => member.Character != null).Select(member => (member.Name, If: member.IfRules(would.With))).ToList();
+
+        if (sheets.FirstOrDefault(sheet => sheet.If.Refused != null) is { Name: { } unread, If.Refused: var why })
+            return (null, $"{unread} would not read with it. {why}");
+
+        var changed = sheets.Where(sheet => sheet.If.Lines.Count > 0).ToList();
+        string[] others = changed.Count == 0 ? ["No sheet of the party changes."] : changed.Count < sheets.Count ? ["No other sheet of the party changes."] : [];
+
+        return (string.Join("\n",
+        [
+            $"{would.Name} would be in {Rules.Rulebook.RulesOfATable}/{would.File}, and {by.Name} would bring it.",
+            .. changed.SelectMany(sheet => sheet.If.Lines.Select(line => $"  {line}").Prepend(sheet.Name)),
+            .. others,
+        ]), null);
+    }
+
+    // What a raise would write now, with what is said of it under its step, or why it would not be written.
+    private (Raised? Would, string? Says, string? Refused) Now(Asking asked, byte[]? held = null)
+    {
+        var (would, refused) = WorkOut(asked, held);
+        string? says = null;
+
+        if (would != null)
+            (says, refused) = WouldSay(would, asked.By);
+
+        return refused == null ? (would, says, null) : (null, null, refused);
+    }
+
+    // Works out the raise in the making from the files as they are, and keeps what is to say of it under its step.
+    private void Ask(Raising raising)
+    {
+        (raising.Would, raising.Said) = (null, []);
+
+        if (Asked() is not { } asked)
+            return;
+
+        var (_, says, refused) = Now(asked);
+        raising.Would = says;
+
+        if (refused != null)
+            raising.Said = [($"Nothing is written: {refused}", "", 0L)];
+    }
+
+    /// <summary>
+    /// Works out the raise in the making, and says it under its step: what would be written, and what each sheet of the party
+    /// would say with it. Nothing is written: that is for the next click, on the button that is there once this is said.
+    /// </summary>
+    internal void WouldRaise()
+    {
+        if (_raising is not { } raising)
+            return;
+
+        Ask(raising);
+        ShowWhy();
+    }
+
+    /// <summary>
+    /// Writes the raise that was said: a layer in a file of its own in the rules of the table, with one part that waits for
+    /// the layer of the book and says the value is at least the number, and the name of that layer after what a layer of the table
+    /// brings, in the file of that one. Then the files are read again. It is one of the three things the window writes,
+    /// and only in the rules of a table: the book is not written, and neither is a character.
+    /// All is worked out again from the files as they are now, with the file of the layer that brings held from the reading
+    /// to the writing, as a character file is held when a layer is given: what was saved in it since the first click stays.
+    /// And only what was said is written: when a file saved since has the raise change something else, that is said in its place,
+    /// and it is for the next click to write.
+    /// </summary>
+    internal async Task WriteRaise()
+    {
+        _table = Table();
+
+        // Only what was said is written: the button is there once the first click worked out what the raise would change.
+        if (_raising is not { Would: not null } raising || Asked() is not { } asked)
+        {
+            ShowWhy();
+            return;
+        }
+
+        IReadOnlyList<(string Says, string File, long Line)> said;
+        string? still = null;
+
+        try
+        {
+            using var file = new FileStream(Source(asked.By), FileMode.Open, FileAccess.ReadWrite, FileShare.None, bufferSize: 0);
+            var was = new byte[file.Length];
+            file.ReadExactly(was);
+
+            var (would, says, refused) = Now(asked, was);
+
+            if (would == null)
+            {
+                said = [($"Nothing is written: {refused}", "", 0L)];
+            }
+            else if (says != raising.Would)
+            {
+                still = says;
+                said = [("Nothing is written yet: a file was saved since, and this is what the raise would change now.", "", 0L)];
+            }
+            else
+            {
+                // The new file first: a layer that nothing brings yet changes no sheet, and a name of a layer that is not there
+                // would be a mistake of the table.
+                MakeWhole(would.Path, would.Text);
+
+                try
+                {
+                    Write(file, was, [.. was[..would.Mark], .. Utf8.GetBytes(would.ByText)]);
+                    said =
+                    [
+                        ($"{would.Name} is in {Rules.Rulebook.RulesOfATable}/{would.File}, line {would.Line}.", would.Path, would.Line),
+                        ($"{asked.By.Name} brings it: {Path.GetRelativePath(asked.Table, would.ByPath).Replace(Path.DirectorySeparatorChar, '/')}, line {would.ByLine}.",
+                            would.ByPath, would.ByLine),
+                    ];
+                    raising.To = "";
+                }
+                catch (IOException problem)
+                {
+                    said = [($"{would.File} is written, and {asked.By.Name} does not bring {would.Name} yet: write that name after what it brings, in its file. {problem.Message}", "", 0L)];
+                }
+            }
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        {
+            said = [($"Nothing is written: {problem.Message}", "", 0L)];
+        }
+
+        (raising.Would, raising.Said) = (still, said);
+        ShowWhy();
+
+        await Read();
+
+        // The reading worked the raise out again, from the sheets as they are now: what the click said stays with it.
+        if (still != null && _raising == raising && raising.Would != null)
+        {
+            raising.Said = said;
+            ShowWhy();
+        }
     }
 
     // A step, tinted as the rows of the values are when the last save changed it.
@@ -1325,6 +1705,28 @@ internal class StudioWindow : Window
     /// by its name and by the choice it is of. Kept by name, as the value picked is: the files are read again, and it is tried again.
     /// </summary>
     private record Tried(string Name, (string Source, string Choice, int Copy)? Of = null);
+
+    // A raise in the making under a step of the book: the character and the value it is asked on, and where the step is written.
+    // With them, the number typed and the layer of the table picked to bring it, what the first click worked out, which is said
+    // under the step until a file or what it was worked out from changes, and what the last click wrote, or why it wrote nothing.
+    private sealed record Raising(string File, string Value, AnyRpg.Core.Place At)
+    {
+        public string To { get; set; } = "";
+        public string? By { get; init; }
+        public string? Would { get; set; }
+        public IReadOnlyList<(string Says, string File, long Line)> Said { get; set; } = [];
+    }
+
+    // What a raise is asked on: the character, the value, the step of the book and its line, the number,
+    // the layer of the table that brings, and the folders of the table and of its book.
+    private sealed record Asking(
+        Member Member, string Value, AnyRpg.Core.Step Step, Rules.FormulaRule Line, double To, AnyRpg.Core.Layer By, string Table, string Book);
+
+    // What a raise would write: the layer, the file of its own with its text and the line of its number, and the file of the layer
+    // that brings it, with the mark it starts with, its text with one more name and the line of that name.
+    // And the rules the table would have with the two.
+    private sealed record Raised(
+        string Name, string File, string Path, string Text, long Line, string ByPath, int Mark, string ByText, long ByLine, Rules.Rulebook With);
 
     /// <summary>A row the box of Ctrl K found: what kind of thing it is, its name, and what picking the row does.</summary>
     private record Hit(string Kind, string Name, Action Go)

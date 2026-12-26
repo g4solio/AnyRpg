@@ -137,6 +137,28 @@ public class StudioPicture
             Draw(window, ThemeVariant.Dark, "studio-liked-dark.png");
             TestContext.Out.WriteLine(File.ReadAllText(Path.Combine(friday, "rules", "frost-spark.yml")));
 
+            // A number of the book raised at the table: what it would change, said under its step, and then the two lines it wrote.
+            values = window.GetLogicalDescendants().OfType<ListBox>().First(list => list.Name == "Values");
+            values.SelectedItem = values.Items.First(row => $"{row}".StartsWith("ArmorBase "));
+            values.ScrollIntoView(values.SelectedItem!);
+            var raise = window.GetLogicalDescendants().OfType<Button>().First(button => button.Name == "Raise" && $"{ToolTip.GetTip(button)}".Contains(" what Chain Mail says"));
+            ((StackPanel)raise.Parent!).Children.OfType<TextBox>().Single().Text = "17";
+            raise.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            window.UpdateLayout();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Draw(window, ThemeVariant.Light, "studio-raise-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-raise-dark.png");
+
+            await window.WriteRaise();
+            window.UpdateLayout();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Draw(window, ThemeVariant.Light, "studio-raised-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-raised-dark.png");
+            TestContext.Out.WriteLine(File.ReadAllText(Path.Combine(friday, "rules", "chain-mail.yml")));
+            TestContext.Out.WriteLine(File.ReadAllText(Path.Combine(friday, "rules", "house-rules.yml")));
+
             window.Close();
 
             window = new StudioWindow([Path.Combine(copy, "rules", "dnd5e"), Path.Combine(copy, "characters", "dnd5e")], (_, _) => { });

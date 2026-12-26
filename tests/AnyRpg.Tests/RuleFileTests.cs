@@ -831,6 +831,129 @@ public class RuleFileTests
         copying.Should().Throw<RuleFileException>().WithMessage("rules, line 3: *");
     }
 
+    // A table raises a number of the book with a layer of its own: one part that waits for the layer of the book,
+    // with one line. The best at_least wins, so the number of the book stays written and loses.
+    [Test]
+    public void LayerThatRaisesAValueIsOnePartThatWaitsForTheLayerThatGivesIt()
+    {
+        var (text, line) = Rulebook.LayerRaising("Chain Mail at this table", "Chain Mail", "ArmorBase", 17, "The book says 16.")!.Value;
+
+        text.Should().Be("# The book says 16.\nname: Chain Mail at this table\nwith:\n  Chain Mail:\n    sheet:\n      ArmorBase: { at_least: 17 }\n");
+        line.Should().Be(6);
+
+        // A layer the character has brings it: with chain mail on, the sheet says the number of the table, and says both.
+        var rules = Rulebook.Parse("name: Base\nsheet:\n  ArmorBase: 10\n---\nname: Chain Mail\nsheet:\n  ArmorBase: { at_least: 16 }\n---\n"
+            + $"name: Friday Table\nbrings: Chain Mail at this table\n---\n{text}");
+        var character = new Character(rules.Layer("Base"));
+        character.Add(rules.Layer("Friday Table"));
+
+        character.Sheet["ArmorBase"].Should().Be(10);
+
+        character.Add(rules.Layer("Chain Mail"));
+
+        character.Sheet["ArmorBase"].Should().Be(17);
+        character.Sheet.Explain("ArmorBase").Select(step => (step.Source, step.Amount))
+            .Should().Equal(("Base", 10), ("Chain Mail", 16), ("Chain Mail at this table with Chain Mail", 17));
+    }
+
+    // A name YAML would read another way is written between quotes, and a number that is no whole number is written as it is.
+    [Test]
+    public void LayerThatRaisesAValueWritesItsNamesAsYamlReadsThem()
+    {
+        Rulebook.LayerRaising("Shield: ours", "Shield: the tall one", "AC", 2.5)!.Value.Text
+            .Should().Be("name: \"Shield: ours\"\nwith:\n  \"Shield: the tall one\":\n    sheet:\n      AC: { at_least: 2.5 }\n");
+        Rulebook.LayerRaising("Fighter 3 at this table", "Fighter 3", "Hits", -1)!.Value
+            .Should().Be(("name: Fighter 3 at this table\nwith:\n  Fighter 3:\n    sheet:\n      Hits: { at_least: -1 }\n", 5L));
+    }
+
+    // The text is read back before it is given: one layer, one part, one line.
+    [TestCase("", "Chain Mail", "ArmorBase", 17, null)]
+    [TestCase("Ours", " ", "ArmorBase", 17, null)]
+    [TestCase("Ours", "Chain Mail", "", 17, null)]
+    [TestCase("Ours", "Chain Mail", "ArmorBase", double.PositiveInfinity, null)]
+    [TestCase("Ours", "Chain Mail", "ArmorBase", double.NaN, null)]
+    [TestCase("Ours", "Chain Mail", "ArmorBase", 17, "The book says 16.\nchecks: { Never: 1 == 2 }")]
+    public void NoLayerThatRaisesAValueIsGivenWhenItWouldNotSayThat(string name, string layer, string value, double atLeast, string? note)
+    {
+        Rulebook.LayerRaising(name, layer, value, atLeast, note).Should().BeNull();
+    }
+
+    // One more layer a layer brings is one more name: on a line of its own under the name of the layer when it brings none,
+    // and at the end of those it brings when it does. No other letter of the text changes.
+    [TestCase("name: Friday Table\nabout:\n  Kind: house\n",
+        "name: Friday Table\nbrings: [Ours]\nabout:\n  Kind: house\n", 2, TestName = "{m}(under the name)")]
+    [TestCase("name: Friday Table", "name: Friday Table\nbrings: [Ours]", 2, TestName = "{m}(a text that ends with the name)")]
+    [TestCase("name: Friday Table\r\nabout:\r\n  Kind: house\r\n",
+        "name: Friday Table\r\nbrings: [Ours]\r\nabout:\r\n  Kind: house\r\n", 2, TestName = "{m}(the line breaks of Windows)")]
+    [TestCase("# Ours.\nname: Friday Table   # every character has it\nabout:\n  Kind: house\n",
+        "# Ours.\nname: Friday Table   # every character has it\nbrings: [Ours]\nabout:\n  Kind: house\n", 3, TestName = "{m}(a comment after the name)")]
+    [TestCase("about:\n  Kind: house\nname: \"Friday Table\"\n", "about:\n  Kind: house\nname: \"Friday Table\"\nbrings: [Ours]\n", 4, TestName = "{m}(a name that is not first)")]
+    [TestCase("name: Helm\n---\nname: Friday Table\nabout:\n  Kind: house\n---\nname: Cloak\n",
+        "name: Helm\n---\nname: Friday Table\nbrings: [Ours]\nabout:\n  Kind: house\n---\nname: Cloak\n", 4, TestName = "{m}(a layer between two others)")]
+    [TestCase("  name: Friday Table\n  about:\n    Kind: house\n", "  name: Friday Table\n  brings: [Ours]\n  about:\n    Kind: house\n", 2, TestName = "{m}(further in)")]
+    [TestCase("name: Friday Table\nbrings: Gauntlets\n", "name: Friday Table\nbrings: [Gauntlets, Ours]\n", 2, TestName = "{m}(after the one it brings)")]
+    [TestCase("name: Friday Table\nbrings: 'Gauntlets'   # found\nabout:\n  Kind: house\n",
+        "name: Friday Table\nbrings: ['Gauntlets', Ours]   # found\nabout:\n  Kind: house\n", 2, TestName = "{m}(after the one it brings, between quotes)")]
+    [TestCase("name: Friday Table\nbrings: [Gauntlets, Rope]\n", "name: Friday Table\nbrings: [Gauntlets, Rope, Ours]\n", 2, TestName = "{m}(between brackets)")]
+    [TestCase("name: Friday Table\nbrings: []\n", "name: Friday Table\nbrings: [Ours]\n", 2, TestName = "{m}(between brackets with nothing in them)")]
+    [TestCase("name: Friday Table\nbrings:\n  - Gauntlets\n  - Rope\nabout:\n  Kind: house\n",
+        "name: Friday Table\nbrings:\n  - Gauntlets\n  - Rope\n  - Ours\nabout:\n  Kind: house\n", 5, TestName = "{m}(a line of its own under the last)")]
+    public void LayerBringsOneMoreLayerAndNoOtherLetterOfTheTextChanges(string text, string with, int line)
+    {
+        Rulebook.LayerBringing(text, "Friday Table", "Ours").Should().Be((with, (long)line));
+
+        // And the rules read it so: the layer brings those it brought, and this one after them.
+        var before = Rulebook.Parse($"{text.TrimEnd()}\n---\nname: Gauntlets\n---\nname: Rope\n---\nname: Ours").Layer("Friday Table").Brings;
+
+        Rulebook.Parse($"{with.TrimEnd()}\n---\nname: Gauntlets\n---\nname: Rope\n---\nname: Ours").Layer("Friday Table").Brings
+            .Select(brought => brought.Name).Should().Equal(before.Select(brought => brought.Name).Append("Ours"));
+    }
+
+    // A name YAML would read another way is written between quotes.
+    [Test]
+    public void NameYamlWouldReadAnotherWayIsWrittenBetweenQuotesWhereALayerBringsIt()
+    {
+        Rulebook.LayerBringing("name: Friday Table\n", "Friday Table", "Shield: ours")
+            .Should().Be(("name: Friday Table\nbrings: [\"Shield: ours\"]\n", 2L));
+    }
+
+    // None is given for a layer the text does not write whole, nor where the text is written in a way one name cannot be added to.
+    [TestCase("name: Fighter\nlevels:\n  1:\n    sheet:\n      Hits: 10\n", "Fighter 1", TestName = "{m}(a level)")]
+    [TestCase("name: Fighter\nlevels:\n  1:\n    sheet:\n      Hits: 10\n", "Fighter", TestName = "{m}(what has levels)")]
+    [TestCase("name: Helm\nwith:\n  Cloak:\n    sheet:\n      Armor: 1\n", "Helm with Cloak", TestName = "{m}(a part)")]
+    [TestCase("name: Helm\n", "Cloak", TestName = "{m}(a layer the text does not have)")]
+    [TestCase("{ name: Helm, about: { Kind: house } }\n", "Helm", TestName = "{m}(between braces)")]
+    [TestCase("name: Helm\nbrings: [[Cloak], Rope]\n", "Helm", TestName = "{m}(a list in the list)")]
+    [TestCase("name: Helm\nbrings:\n  -\n", "Helm", TestName = "{m}(a dash with no name)")]
+    [TestCase("name: Helm\nbrings: { Cloak: 1 }\n", "Helm", TestName = "{m}(names with values)")]
+    [TestCase("name: >\n  Helm\nabout:\n  Kind: house\n", "Helm\n", TestName = "{m}(a name on the line after its word)")]
+    public void NoLayerIsBroughtWhereTheTextIsWrittenInAWayOneNameIsNotAddedTo(string text, string layer)
+    {
+        Rulebook.LayerBringing(text, layer, "Ours").Should().BeNull();
+    }
+
+    // Nor is a name that is none brought, and a text that cannot be read is a mistake, as for the rules.
+    [Test]
+    public void LayerBringingOfANameThatIsNoneIsNoneAndOfATextThatCannotBeReadIsAMistake()
+    {
+        Rulebook.LayerBringing("name: Helm\n", "Helm", " ").Should().BeNull();
+
+        var reading = () => Rulebook.LayerBringing("name: Helm\nabout: [\n", "Helm", "Ours");
+
+        reading.Should().Throw<RuleFileException>().WithMessage("rules, line *");
+    }
+
+    // The rules tell one file from another by its whole path, as the system the program runs on does.
+    [Test]
+    public void TwoSpellingsOfAPathAreOneFileWhereTheSystemSaysSo()
+    {
+        var file = Path.Combine(Path.GetTempPath(), "anyrpg-tests", "Rules", "helm.yml");
+
+        Rulebook.SameFile(file, Path.Combine(Path.GetTempPath(), "anyrpg-tests", "other", "..", "Rules", "helm.yml")).Should().BeTrue();
+        Rulebook.SameFile(file, Path.Combine(Path.GetTempPath(), "anyrpg-tests", "Rules", "cloak.yml")).Should().BeFalse();
+        Rulebook.SameFile(file, file.ToUpperInvariant()).Should().Be(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS());
+    }
+
     // No layer of the book says something that a second layer cannot say: a copy of each is a rule file the book reads.
     [Test]
     public void BookReadsWithACopyOfEveryLayerItWritesWhole()

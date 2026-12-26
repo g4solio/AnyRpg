@@ -4,8 +4,9 @@ The studio is a window on a rulebook and its characters. You write the rule file
 the characters, the layers and the sheet of the one you pick, and the steps behind a value, each with the file and the line it is written at.
 It reads the files again each time you save one,
 and marks what the save changed. It shows what an option of a choice would change, before you pick it,
-and what one more level or any other layer would. It changes no file, but for two clicks, both in the folder of a table:
-it writes a layer you tried in the file of a character, and it makes a new layer like one you tried, in a file of its own.
+and what one more level or any other layer would. It changes no file, but for three things, all in the folder of a table:
+it writes a layer you tried in the file of a character, it makes a new layer like one you tried, in a file of its own,
+and it raises a number of the book with a rule of the table.
 
 This page writes `anyrpg` for `dotnet run --project src/AnyRpg.Cli --`, and `anyrpg-studio` for `dotnet run --project src/AnyRpg.Studio --`,
 both run from the repository folder.
@@ -425,7 +426,7 @@ About
 
 ## It gives a layer to a character of a table
 
-The window writes two things, both in the folder of a [table](rule-files.md#the-folder-of-a-table). The first is a layer that is tried,
+The window writes three things, all in the folder of a [table](rule-files.md#the-folder-of-a-table). The first is a layer that is tried,
 in the file of a character of the table. Start it on the Friday table, which has a Borin of its own:
 
 ```
@@ -567,8 +568,92 @@ When the box says what you want, `Give it to borin.yml` writes it in his file.
 - There is none for a layer of a book the table plays no more, when its `table.yml` names another since the window read it.
 - A name that YAML would read another way is written between quotes: `name: "Shield: the tall one"`.
 
+## It raises a number of the book at the table
+
+"At our table, chain mail gives 17." The book says 16, and the book is not the table's to change.
+So the third thing the window writes is a rule of the table that raises a number of the book.
+Pick `ArmorBase` on Borin's sheet. Under the step of the book that says `at least 16` there is a place for a number, a list, and a button:
+
+```
+ArmorBase 16
+  Chain Mail  at least 16
+    ArmorBase: at_least 16
+    ../../rules/dnd5e/equipment/armor.yml, line 199
+    [ 17        ] [ Friday Table v ] [ Raise it at this table ]
+```
+
+The list is there because Borin has two layers of the table, `Friday Table` and `Gauntlets of the Brawler`. It picks which of them brings the raise.
+Type the number. A click, or Enter, writes nothing yet: it says what would be written, and what each sheet of the party would say with it.
+
+```
+Chain Mail at this table would be in rules/chain-mail.yml, and Friday Table would bring it.
+borin.yml
+  Values
+    AC         18, was 17
+    ArmorBase  17, was 16
+```
+
+Under that is `Write it`. It writes two things in the rules of the table. The first is a new layer, in a file of its own,
+`tables/friday/rules/chain-mail.yml`:
+
+```yaml
+# Raised at this table: Chain Mail says 16 in equipment/armor.yml.
+name: Chain Mail at this table
+with:
+  Chain Mail:
+    sheet:
+      ArmorBase: { at_least: 17 }
+```
+
+The second is its name, after what a layer of the table brings. `Friday Table` brought nothing, so `tables/friday/rules/house-rules.yml` gets one line:
+
+```yaml
+# The house rules of the Friday table. Every character of the table takes this layer.
+name: Friday Table
+brings: [Chain Mail at this table]
+checks:
+  One class only: Classes <= 1
+```
+
+Then the files are read again, and two lines say where each is written:
+`Chain Mail at this table is in rules/chain-mail.yml, line 6.` and `Friday Table brings it: rules/house-rules.yml, line 3.`
+With an editor, a click on either opens the file there.
+Borin's `ArmorBase` now has both numbers as steps, the 16 of the book and the 17 of the table. The higher wins, and his `AC` is 18.
+
+- **It raises, and does not lower.** The button is under a step the book wrote as an `at_least` with no `if`.
+  Of two `at_least` the higher wins, so the number of the table cannot count twice. It is not under an `add`, which would stack,
+  nor under a line with an `if`, which would be raised whether or not the `if` holds.
+- **Who gets it.** Every character with both layers: the one that brings it, and the one of the book.
+  The new layer is one [part](rule-files.md#parts-that-wait-for-another-layer) that waits for `Chain Mail`.
+  So anyone at the table who takes `Friday Table` and wears chain mail gets the 17, with no line in a character file.
+- **A layer of the table brings it.** The button is there when the file of the character lists a layer that a rule file of the table writes whole.
+  With more than one, a list next to the number picks which. The one most of the party has is picked first.
+- **The book is not written, and neither is a character.** The new file is named after the layer of the book: `Chain Mail` is `chain-mail.yml`.
+  In the other file only the name is added: its comments and its spacing stay.
+- **The table reads with it, or nothing is written.** The table is read with the two texts before either is on the disk,
+  and so is each character of the party. One that would not read with it stops the raise.
+- **What is said is what is written.** A save the window reads has the raise worked out again, and said as it is now.
+  And `Write it` writes only what was said. When a file saved since has the raise change something else, it writes nothing and says
+  `Nothing is written yet: a file was saved since, and this is what the raise would change now.` The next click writes that.
+- **To change the number**, change it in the file. **To take it back**, take the name out of `brings`, then delete the file.
+
+**Fine print**
+- The box takes a number, like `17` or `17.5`, that is more than the book says. A formula is typed in the file afterwards:
+  `ArmorBase: { at_least: 12 + DexterityMod }`.
+- One file for each layer of the book. A second raise of chain mail says
+  `Nothing is written: chain-mail.yml is there already in the rules of the table. Change the number in it.`
+- A name the rules have is not written: `Nothing is written: the rules have a layer named Chain Mail at this table.`
+- The file of the layer that brings is held while it is checked and written, as the file of a character is when a layer is given.
+  What was saved in it since the first click stays.
+- There is no button on a rulebook that is no table, when the `rules` of the table are a link, or at a table whose book is the `rules` folder of its own.
+- There is none when no layer of the table that the character lists can take one more name: a level, which is written inside its class,
+  a layer whose file is not UTF-8, or one whose `brings` has something else than names.
+- A layer that came with another, like the layer of a raise made before, is not offered to bring the next one.
+
 ## What it does not do yet
 
+- It lowers no number of the book, and rewords no feature of it. A table adds to what the book says: to say something else in its place,
+  change the rule in a copy of the layer, with [`New layer like`](#it-makes-a-new-layer-like-one-you-tried).
 - It marks one save at a time. For the whole of a change made over many saves, [`anyrpg diff`](rule-files.md#comparing-two-rulebooks) compares two folders.
 - It tries no option of a choice that a layer tried would ask. For those, write the layer in the character file:
   with `Fighter 5` and `Fighter 6` under his `layers`, the options of that `Ability Score Improvement` are on Borin's sheet, to click.
@@ -584,7 +669,8 @@ so the two say them the same way.
 [StudioTests](../tests/AnyRpg.Tests/StudioTests.cs) opens the window with no screen and picks through it, as `dotnet test` runs.
 To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark,
 as it opens, with a layer unfolded, with an option tried, with a level tried, with a layer to give at a table and once it is given,
-with a new layer to name and once it is made, after a save and after a save with a mistake, into pictures next to the built tests:
+with a new layer to name and once it is made, with a number to raise and once it is raised,
+after a save and after a save with a mistake, into pictures next to the built tests:
 
 ```
 dotnet test --filter Name=PicturesOfTheWindow

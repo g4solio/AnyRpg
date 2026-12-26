@@ -1587,6 +1587,549 @@ public class StudioTests
     private static List<Button> Gives(StudioWindow window) =>
         window.GetLogicalDescendants().OfType<Button>().Where(button => button.Name == "Give").ToList();
 
+    // A number of the book is raised at the table: under the step of the book that says at least 16, a number and a button.
+    // The first click writes nothing and says what each sheet of the party would say. The second writes a layer in a file
+    // of its own, named after the layer of the book, and its name after what a layer of the table brings.
+    [Test]
+    public void NumberOfTheBookIsRaisedAtTheTableInAFileOfItsOwnThatALayerOfTheTableBrings()
+    {
+        WriteMail();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+
+            // The button waits for a number that raises: the book says 16.
+            var raise = Raises(window).Should().ContainSingle().Subject;
+            raise.Content.Should().Be("Raise it at this table");
+            raise.IsEnabled.Should().BeFalse();
+            Get<TextBox>(window, "RaiseTo").Text = "16";
+            raise.IsEnabled.Should().BeFalse();
+            Get<TextBox>(window, "RaiseTo").Text = "a lot";
+            raise.IsEnabled.Should().BeFalse();
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            raise.IsEnabled.Should().BeTrue();
+            // One layer of the table is on the character: there is nothing to pick.
+            Get<ComboBox>(window, "RaisedBy").IsVisible.Should().BeFalse();
+
+            Click(raise);
+
+            Get<TextBlock>(window, "WouldRaise").Text.Should().Be(
+                "Mail at this table would be in rules/mail.yml, and Friday Table would bring it.\n" +
+                "cy.yml\n  Values\n    Guard  17, was 16\n" +
+                "No other sheet of the party changes.");
+            File.Exists(In("friday/rules/mail.yml")).Should().BeFalse();
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().NotContain("brings");
+            Get<TextBox>(window, "RaiseTo").Text.Should().Be("17");
+
+            Get<Button>(window, "WriteRaise").Content.Should().Be("Write it");
+            await window.WriteRaise();
+
+            File.ReadAllText(In("friday/rules/mail.yml")).Should().Be(
+                "# Raised at this table: Mail says 16 in mail.yml.\nname: Mail at this table\nwith:\n  Mail:\n    sheet:\n      Guard: { at_least: 17 }\n");
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().Be(
+                "# The house rules of Friday.\nname: Friday Table\nbrings: [Mail at this table]\nabout:\n  Kind: house\n");
+            Lines(window, "Why").Should().Contain("Mail at this table is in rules/mail.yml, line 6.")
+                .And.Contain("Friday Table brings it: rules/house-rules.yml, line 3.");
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().BeEquivalentTo("house-rules.yml", "mail.yml");
+
+            // The sheet is read again with it: both numbers are steps, and the one of the table wins.
+            Rows(window).Should().Contain("Guard  17, was 16");
+            Lines(window, "Why").Should().Contain(line => line!.StartsWith("Mail at this table with Mail") && line.EndsWith("at least 17"));
+            window.GetLogicalDescendants().OfType<TextBlock>().Should().NotContain(text => text.Name == "WouldRaise");
+            Get<TextBox>(window, "RaiseTo").Text.Should().BeEmpty();
+            // The layer that was written came with the house rules: it is no layer the character lists, and none to bring the next raise.
+            Get<ComboBox>(window, "RaisedBy").Items.Should().Equal("Friday Table");
+
+            // The book is as it was, and so are the characters.
+            Directory.GetFiles(In("rules")).Should().HaveCount(3);
+            File.ReadAllText(In("rules/mail.yml")).Should().Be("name: Mail\nsheet:\n  Guard: { at_least: 16 }\n");
+            File.ReadAllText(In("friday/party/cy.yml")).Should().Be("base: Base\nabout:\n  Name: Cy\nlayers: [Mail, Friday Table]");
+        });
+    }
+
+    // Enter in the number is the first click.
+    [Test]
+    public void EnterInTheNumberSaysWhatTheRaiseWouldChange()
+    {
+        WriteMail();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+
+            // Only what was said is written: with a number typed and nothing said yet, nothing is.
+            Get<TextBox>(window, "RaiseTo").Text = "18.5";
+            await window.WriteRaise();
+
+            Directory.GetFiles(In("friday/rules")).Should().ContainSingle();
+
+            var to = Get<TextBox>(window, "RaiseTo");
+            to.Text.Should().Be("18.5");
+            to.Focus();
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+            Get<TextBlock>(window, "WouldRaise").Text.Should().Contain("    Guard  18.5, was 16\n");
+            File.Exists(In("friday/rules/mail.yml")).Should().BeFalse();
+
+            // Another number typed takes away what was said of the first.
+            Get<TextBox>(window, "RaiseTo").Text = "19";
+
+            window.GetLogicalDescendants().OfType<TextBlock>().Should().NotContain(text => text.Name == "WouldRaise");
+            window.GetLogicalDescendants().OfType<Button>().Should().NotContain(button => button.Name == "WriteRaise");
+        });
+    }
+
+    // Every character of the party that would say something else is said, and a character on show that the raise changes
+    // nothing for says so too: one with the layer of the book and no layer of the table that brings.
+    [Test]
+    public void RaiseSaysWhatEachSheetOfThePartyWouldSay()
+    {
+        WriteMail();
+        Write("friday/party/eli.yml", "base: Base\nlayers: [Friday Table, Mail, Helmet]\n");
+        Write("friday/party/fay.yml", "base: Base\nlayers: [Mail]\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 2;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "20";
+            Click(Raises(window).Single());
+
+            Get<TextBlock>(window, "WouldRaise").Text.Should().Be(
+                "Mail at this table would be in rules/mail.yml, and Friday Table would bring it.\n" +
+                "cy.yml\n  Values\n    Guard  20, was 16\n" +
+                "eli.yml\n  Values\n    Guard  20, was 16\n" +
+                "No other sheet of the party changes.");
+
+            // Fay has the mail of the book and no layer of the table: nothing brings her the raise, so nothing is offered on her sheet.
+            Get<ListBox>(window, "Party").SelectedIndex = 3;
+            Pick(window, "Guard");
+
+            Raises(window).Should().BeEmpty();
+        });
+    }
+
+    // With two layers of the table on the character, one is picked to bring the raise: the one most of the party has, until another is picked.
+    [Test]
+    public void LayerOfTheTableThatBringsTheRaiseIsPickedWhenTheCharacterHasTwo()
+    {
+        WriteMail();
+        Write("friday/rules/gauntlets.yml", "name: Gauntlets\nsheet:\n  Armor: { add: 2 }\n");
+        Write("friday/party/cy.yml", "base: Base\nabout:\n  Name: Cy\nlayers: [Mail, Gauntlets, Friday Table]");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+
+            var by = Get<ComboBox>(window, "RaisedBy");
+            by.IsVisible.Should().BeTrue();
+            by.Items.Should().Equal("Gauntlets", "Friday Table");
+            by.SelectedItem.Should().Be("Friday Table");
+
+            by.SelectedItem = "Gauntlets";
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            Click(Raises(window).Single());
+
+            // Dee has the house rules and no gauntlets, and no mail either way.
+            Get<TextBlock>(window, "WouldRaise").Text.Should().StartWith(
+                "Mail at this table would be in rules/mail.yml, and Gauntlets would bring it.\ncy.yml\n");
+            Get<ComboBox>(window, "RaisedBy").SelectedItem.Should().Be("Gauntlets");
+
+            await window.WriteRaise();
+
+            File.ReadAllText(In("friday/rules/gauntlets.yml")).Should().Be("name: Gauntlets\nbrings: [Mail at this table]\nsheet:\n  Armor: { add: 2 }\n");
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().NotContain("brings");
+            Lines(window, "Why").Should().Contain("Gauntlets brings it: rules/gauntlets.yml, line 2.");
+        });
+    }
+
+    // The button is under a number the book wrote as an at_least, with no if: there a second number cannot count twice,
+    // and the higher of the two wins. An add would stack, and a step of the table is the table's to change in its file.
+    [Test]
+    public void RaiseIsOfferedOnlyUnderAnAtLeastTheBookWroteWithNoCondition()
+    {
+        WriteMail();
+        Write("rules/cloak.yml", "name: Cloak\nsheet:\n  Guard: { at_least: 12, if: Grit > 0 }\n---\n" +
+            "name: Squire\nlevels:\n  1:\n    sheet:\n      Guard: { at_least: 11 }\n---\n" +
+            "name: Buckler\nwith:\n  Mail:\n    sheet:\n      Guard: { at_least: 13 }\n");
+        Write("friday/rules/house-rules.yml", "name: Friday Table\nsheet:\n  Guard: { at_least: 14 }\n");
+        Write("friday/party/cy.yml", "base: Base\nvalues:\n  Grit: 1\nlayers: [Mail, Cloak, Squire 1, Buckler, Helmet, Friday Table]");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+
+            // Of the five steps, two are the book's to raise: the mail, and the first level of the squire, which is a layer.
+            Lines(window, "Why").Where(line => line!.Contains("at least")).Should().HaveCount(5);
+            Raises(window).Select(ToolTip.GetTip).Should().Equal(
+                "Writes a layer that raises what Mail says, in a file of its own in the rules of the table",
+                "Writes a layer that raises what Squire 1 says, in a file of its own in the rules of the table");
+
+            // A bare formula and an add are no at_least.
+            Pick(window, "Armor");
+
+            Lines(window, "Why").Should().Contain(line => line!.StartsWith("Helmet"));
+            Raises(window).Should().BeEmpty();
+        });
+    }
+
+    // Started on a rulebook that is no table, the window writes nothing, and offers no raise.
+    [Test]
+    public void NoRaiseIsOfferedInARulebookThatIsNoTable()
+    {
+        Write("rules/mail.yml", "name: Mail\nsheet:\n  Guard: { at_least: 16 }\n");
+        Write("party/ada.yml", "base: Base\nlayers: [Mail]");
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+
+            Lines(window, "Why").Should().Contain(line => line!.StartsWith("Mail"));
+            Raises(window).Should().BeEmpty();
+
+            await window.WriteRaise();
+
+            Directory.GetFiles(In("rules")).Should().HaveCount(3);
+        });
+    }
+
+    // What is refused is said, and nothing is written: a file of that name that is there, and a layer of that name in the rules.
+    [TestCase("friday/rules/mail.yml", "name: Chain Shirt\n", "mail.yml is there already in the rules of the table. Change the number in it.")]
+    [TestCase("friday/rules/other.yml", "name: Mail at this table\n", "the rules have a layer named Mail at this table.")]
+    public void NoRaiseIsWrittenThatIsRefused(string file, string text, string refused)
+    {
+        WriteMail();
+        Write(file, text);
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+
+            var before = Directory.GetFiles(In("friday/rules")).ToDictionary(rule => rule, File.ReadAllText);
+            Click(Raises(window).Single());
+
+            Lines(window, "Why").Should().Contain($"Nothing is written: {refused}");
+            window.GetLogicalDescendants().OfType<Button>().Should().NotContain(button => button.Name == "WriteRaise");
+
+            await window.WriteRaise();
+
+            Directory.GetFiles(In("friday/rules")).ToDictionary(rule => rule, File.ReadAllText).Should().Equal(before);
+        });
+    }
+
+    // A layer of the table brings a raise when one name can be added to those it brings. One that brings in a way
+    // the window adds no name to is no layer to bring it, at the click as when the steps are shown: the row is gone, and nothing is written.
+    [Test]
+    public void NoRaiseIsBroughtByALayerWrittenInAWayOneNameIsNotAddedTo()
+    {
+        WriteMail();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+
+            // Saved since the window showed the steps.
+            Write("friday/rules/house-rules.yml", "name: Friday Table\nbrings:\n  - [Helmet]\n");
+            Click(Raises(window).Single());
+
+            Raises(window).Should().BeEmpty();
+
+            await window.WriteRaise();
+
+            Directory.GetFiles(In("friday/rules")).Should().ContainSingle();
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().Be("name: Friday Table\nbrings:\n  - [Helmet]\n");
+        });
+    }
+
+    // A rule file saved between the two clicks can have a layer of the name the window writes: the table would not read
+    // with the two, so the second click writes nothing, and the layer of the table brings nothing more.
+    [Test]
+    public void NoRaiseIsWrittenThatTheTableDoesNotReadWith()
+    {
+        WriteMail();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            Click(Raises(window).Single());
+            Write("friday/rules/other.yml", "name: Mail at this table\n");
+
+            await window.WriteRaise();
+
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().BeEquivalentTo("house-rules.yml", "other.yml");
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().NotContain("brings");
+            Lines(window, "Why").Should().Contain(line =>
+                line!.StartsWith("Nothing is written: the table does not read with it. ") && line.Contains("two layers are named 'Mail at this table'"));
+        });
+    }
+
+    // The file of the layer that brings is written as a person would have typed in it: what was saved in it between the two clicks stays,
+    // and a file another program has open is not written, nor is the file of the raise then.
+    [Test]
+    public void RaiseKeepsWhatWasSavedInTheFileOfTheLayerThatBringsAndLeavesAFileThatIsHeld()
+    {
+        WriteMail();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            Click(Raises(window).Single());
+
+            using (new FileStream(In("friday/rules/house-rules.yml"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                await window.WriteRaise();
+
+                File.Exists(In("friday/rules/mail.yml")).Should().BeFalse();
+                Lines(window, "Why").Should().Contain(line => line!.StartsWith("Nothing is written: "));
+            }
+
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            Click(Raises(window).Single());
+            // Saved since the click, and not read by the window yet. It changes no sheet, so the raise is what was said.
+            Write("friday/rules/house-rules.yml", "# The house rules of Friday.\n# Since the spring.\nname: Friday Table\nabout:\n  Kind: house\n");
+
+            await window.WriteRaise();
+
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().Be(
+                "# The house rules of Friday.\n# Since the spring.\nname: Friday Table\nbrings: [Mail at this table]\nabout:\n  Kind: house\n");
+            File.Exists(In("friday/rules/mail.yml")).Should().BeTrue();
+        });
+    }
+
+    // Only what was said is written. A rule file saved since the first click, which the window has not read yet,
+    // has the raise change something else: nothing is written, the raise is said as it is now, and the next click writes it.
+    [Test]
+    public void NoRaiseIsWrittenThatIsNotWhatWasSaid()
+    {
+        WriteMail();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            Click(Raises(window).Single());
+            var said = Get<TextBlock>(window, "WouldRaise").Text;
+
+            var saved = "# The house rules of Friday.\nname: Friday Table\nabout:\n  Kind: house\nsheet:\n  Grit: { add: 1 }\n";
+            Write("friday/rules/house-rules.yml", saved);
+
+            await window.WriteRaise();
+
+            File.Exists(In("friday/rules/mail.yml")).Should().BeFalse();
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().Be(saved);
+            Lines(window, "Why").Should().Contain("Nothing is written yet: a file was saved since, and this is what the raise would change now.");
+            // The window has read the save by now: the raise is said from the sheets as they are, and it can be written.
+            Rows(window).Should().Contain("Grit   1, was 0");
+            Get<TextBlock>(window, "WouldRaise").Text.Should().Be(said);
+
+            await window.WriteRaise();
+
+            File.Exists(In("friday/rules/mail.yml")).Should().BeTrue();
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().Be(saved.Replace("name: Friday Table\n", "name: Friday Table\nbrings: [Mail at this table]\n"));
+        });
+    }
+
+    // What a raise would change is said from the files as they are: a save the window reads has it worked out again.
+    [Test]
+    public void RaiseThatIsSaidIsSaidAgainAsItIsAfterASave()
+    {
+        WriteMail();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            Click(Raises(window).Single());
+
+            Get<TextBlock>(window, "WouldRaise").Text.Should().NotContain("dee.yml");
+
+            Write("friday/party/dee.yml", "base: Base\nlayers: [Mail, Friday Table]\n");
+            await window.Read();
+
+            Get<TextBlock>(window, "WouldRaise").Text.Should().Be(
+                "Mail at this table would be in rules/mail.yml, and Friday Table would bring it.\ncy.yml\n  Values\n    Guard  17, was 16\ndee.yml\n  Values\n    Guard  17, was 16");
+            Get<TextBox>(window, "RaiseTo").Text.Should().Be("17");
+
+            await window.WriteRaise();
+
+            File.Exists(In("friday/rules/mail.yml")).Should().BeTrue();
+        });
+    }
+
+    // A letter that is not UTF-8 would be written back as a sign for no letter: such a file is not written.
+    [Test]
+    public void NoRaiseIsBroughtByALayerWhoseFileIsNotUtf8()
+    {
+        WriteMail();
+        File.WriteAllBytes(In("friday/rules/house-rules.yml"), [.. "name: Friday Table\nabout:\n  Kind: caf"u8, 0xE9, (byte)'\n']);
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+
+            Raises(window).Should().BeEmpty();
+
+            await window.WriteRaise();
+
+            Directory.GetFiles(In("friday/rules")).Should().ContainSingle();
+        });
+    }
+
+    // What a link leads out of the table is not the table's to write: with the rules of the table a link, no raise is offered.
+    [Test]
+    public void NoRaiseIsOfferedInRulesOfATableReachedThroughALink()
+    {
+        WriteMail();
+        Directory.Move(In("friday/rules"), In("elsewhere"));
+        LinkFolder("friday/rules", "elsewhere");
+
+        try
+        {
+            Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+            {
+                await window.Read();
+                Get<ListBox>(window, "Party").SelectedIndex = 0;
+                Pick(window, "Guard");
+
+                Lines(window, "Why").Should().Contain(line => line!.StartsWith("Mail"));
+                Raises(window).Should().BeEmpty();
+            });
+        }
+        finally
+        {
+            Directory.Delete(In("friday/rules"));
+        }
+    }
+
+    // With an editor, the two lines the raise wrote open their files there.
+    [Test]
+    public void LinesOfARaiseOpenTheirFilesAtTheirLinesInTheEditor()
+    {
+        var opened = new List<(string File, long Line)>();
+        WriteMail();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")], (file, line) => opened.Add((file, line)), null), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            Click(Raises(window).Single());
+            await window.WriteRaise();
+
+            var written = Places(window).Where(link => Said(link)!.Contains(" is in ") || Said(link)!.Contains(" brings it")).ToList();
+            written.Select(Said).Should().Equal(
+                "Mail at this table is in rules/mail.yml, line 6.", "Friday Table brings it: rules/house-rules.yml, line 3.");
+
+            written.ForEach(Click);
+        });
+
+        opened.Should().Equal((Path.GetFullPath(In("friday/rules/mail.yml")), 6L), (Path.GetFullPath(In("friday/rules/house-rules.yml")), 3L));
+    }
+
+    // The raise of the page of the studio, made with the two clicks the page tells of, at the Friday table of the repository:
+    // what the page shows is what the window says and writes.
+    [Test]
+    public void RaiseOnThePageOfTheStudioIsSaidAndWrittenAsThePageSays()
+    {
+        var page = File.ReadAllText(Path.Combine(DocsTests.Repository, "docs", "the-studio.md")).ReplaceLineEndings("\n");
+        var friday = Path.Combine(DocsTests.Repository, "tables", "friday");
+
+        // A copy of the table, which plays the book of the repository. Between single quotes YAML reads a path as it is,
+        // but for a single quote, which is written twice.
+        foreach (var file in Directory.GetFiles(friday, "*.yml", SearchOption.AllDirectories))
+            Write($"docs/{Path.GetRelativePath(friday, file).Replace('\\', '/')}", File.ReadAllText(file));
+        Write("docs/table.yml", $"book: '{Path.Combine(DocsTests.Repository, "rules", "dnd5e").Replace("'", "''")}'");
+
+        Look(() => new StudioWindow([In("docs"), In("docs/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "ArmorBase");
+
+            var raise = Raises(window).Single(button => $"{ToolTip.GetTip(button)}".Contains(" what Chain Mail says"));
+            ((StackPanel)raise.Parent!).Children.OfType<TextBox>().Single().Text = "17";
+            Click(raise);
+
+            page.Should().Contain($"```\n{Get<TextBlock>(window, "WouldRaise").Text}\n```");
+
+            await window.WriteRaise();
+
+            var made = File.ReadAllText(In("docs/rules/chain-mail.yml")).ReplaceLineEndings("\n");
+            page.Should().Contain($"`tables/friday/rules/chain-mail.yml`:\n\n```yaml\n{made}```");
+
+            // The page shows the file of the house rules down to the line after the new one.
+            var brought = File.ReadAllText(In("docs/rules/house-rules.yml")).ReplaceLineEndings("\n").Split('\n');
+            brought[..3].Should().EndWith("brings: [Chain Mail at this table]");
+            page.Should().Contain($"```yaml\n{string.Join("\n", brought[..5])}\n```");
+
+            foreach (var said in new[] { "Chain Mail at this table is in rules/chain-mail.yml, line 6.", "Friday Table brings it: rules/house-rules.yml, line 3." })
+            {
+                Lines(window, "Why").Should().Contain(said);
+                page.Should().Contain($"`{said}`");
+            }
+
+            Rows(window).Should().Contain(row => row.StartsWith("ArmorBase ") && row.EndsWith(" 17, was 16"));
+            Pick(window, "AC");
+            Rows(window).Should().Contain(row => row.StartsWith("AC ") && row.EndsWith(" 18, was 17"));
+        });
+    }
+
+    private static List<Button> Raises(StudioWindow window) =>
+        window.GetLogicalDescendants().OfType<Button>().Where(button => button.Name == "Raise").ToList();
+
+    private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+    // Picks a value of the sheet on show by its name: its steps are shown.
+    private static void Pick(StudioWindow window, string value)
+    {
+        var values = Get<ListBox>(window, "Values");
+        values.SelectedItem = values.Items.Single(row => $"{row}".StartsWith($"{value} "));
+    }
+
+    // The table of Friday with a number of the book to raise: the mail of the book guards at least 16.
+    // Cy wears it, and Cy and Dee have the layer of the house rules of the table.
+    private void WriteMail()
+    {
+        Write("rules/mail.yml", "name: Mail\nsheet:\n  Guard: { at_least: 16 }\n");
+        Write("friday/table.yml", "book: ../rules");
+        Write("friday/rules/house-rules.yml", "# The house rules of Friday.\nname: Friday Table\nabout:\n  Kind: house\n");
+        Write("friday/party/cy.yml", "base: Base\nabout:\n  Name: Cy\nlayers: [Mail, Friday Table]");
+        Write("friday/party/dee.yml", "base: Base\nlayers: [Friday Table]\n");
+    }
+
     // The folder friday is a table that plays the rules of the folder, with a rule and a character of its own.
     private void WriteTable()
     {
