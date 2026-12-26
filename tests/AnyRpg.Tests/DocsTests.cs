@@ -620,6 +620,9 @@ public class DocsTests
                 (folder, page) => folder
                     .Write("cloak/cloak.yml", "name: Base\nsheet:\n  Level: 0\n  Stealth: 0\n---\n" + page.Yaml(after: "## Facts about a layer"))
                     .Write("cloak.yml", "base: Base\nvalues:\n  Level: 3\nlayers: [Grey Cloak]\n")),
+            new("anyrpg tables/friday tables/friday/party/borin.yml Initiative Speed"),
+            new("anyrpg rules/dnd5e tables/friday/party/borin.yml"),
+            new("anyrpg diff rules/dnd5e tables/friday characters/dnd5e"),
             new("anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with ad for add in Constitution of rules/dnd5e/races/dwarf.yml",
                 (folder, _) => folder.Change(Dwarf, "Constitution: { add: 2 }", "Constitution: { ad: 2 }")),
             new("anyrpg rules/dnd5e characters/dnd5e/fighter.yml, with Hil Dwarf for Hill Dwarf",
@@ -1015,7 +1018,7 @@ public class DocsTests
     private sealed class StepException(string message) : Exception(message);
 
     /// <summary>
-    /// A copy of the AnyRpg folder, as the pages call the repository: its rules and its characters, in a folder of its own.
+    /// A copy of the AnyRpg folder, as the pages call the repository: its rules, its characters and its tables, in a folder of its own.
     /// The C# of a page goes in MySheet, next to it. The changes of a page are made here, never in the repository.
     /// </summary>
     private sealed class AnyRpgFolder : IDisposable
@@ -1026,7 +1029,7 @@ public class DocsTests
         {
             FullName = Path.Combine(_scratch.FullName, "AnyRpg");
 
-            foreach (var folder in new[] { "rules", "characters" })
+            foreach (var folder in new[] { "rules", "characters", "tables" })
                 foreach (var file in Directory.GetFiles(Path.Combine(Repository, folder), "*", SearchOption.AllDirectories))
                     Write(Path.GetRelativePath(Repository, file), File.ReadAllText(file));
         }

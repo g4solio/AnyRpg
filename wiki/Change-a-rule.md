@@ -199,6 +199,10 @@ with:
 - The check is outside the parts, so it holds for every character with the layer. A check stops nothing:
   a fighter who takes `Wizard 1` too still gets a sheet, with `One class only (Our Table)` under `Checks that fail`.
   See [Rules a table plays by](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#rules-a-table-plays-by).
+- `homebrew` is inside `rules/dnd5e`, so everyone who plays that copy of the rules has your house rules in the book.
+  A table can keep its rules in a folder of its own, outside the rulebook, with its characters next to them:
+  [The folder of a table](https://github.com/g4solio/AnyRpg/blob/main/docs/rule-files.md#the-folder-of-a-table) shows one,
+  [tables/friday](https://github.com/g4solio/AnyRpg/tree/main/tables/friday).
 
 Every character of the table takes the layer: in `fighter.yml`, add the line `- Our Table` at the end of `layers`.
 Ask for `Initiative` again: the trait is back, now from the part:

@@ -8,8 +8,17 @@ public class Rulebook
     // A YAML file is named either way.
     private static readonly string[] RuleFiles = [".yml", ".yaml"];
 
+    // Windows and macOS tell no capital from a small letter in a path, and Path.GetRelativePath reads a path as they do.
+    // ponytail: asked of the system, and not of the disk. Ask the disk if one of another kind is ever in use.
+    private static readonly StringComparer Paths =
+        OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
     // What a mistake names as its file when the rules were not read from one.
     private const string NoFile = "rules";
+
+    // A folder with this file, named either way, is the folder of a table. The rules of its own are in this folder of it.
+    private const string TableFileName = "table";
+    private const string RulesOfATable = "rules";
 
     private readonly Dictionary<string, Layer> _layers = new();
     private readonly HashSet<string> _values;
@@ -68,8 +77,13 @@ public class Rulebook
     /// <summary>
     /// Reads every .yml and .yaml file of the folder and of its subfolders, in the order of their paths from the folder,
     /// so a choice offers its layers in the same order on every machine.
+    /// <para>
+    /// The folder of a table is read as the book it names and then the rules of its own: see <see cref="Folders"/>.
+    /// A file is named by its path from the folder given, a file of the book too: <c>../../rules/dnd5e/races/dwarf.yml</c>.
+    /// So the name of a file, joined to the folder given, is the file.
+    /// </para>
     /// </summary>
-    /// <param name="folder">The folder of the rules.</param>
+    /// <param name="folder">The folder of the rules, or the folder of a table.</param>
     /// <param name="read">
     /// Gives the text of a file from its whole path, for a program that has a newer text than the disk,
     /// like an editor with a file not saved yet. Without it the files are read from the disk.
@@ -93,8 +107,19 @@ public class Rulebook
     {
         var mistakes = new List<RuleFileException>();
         var files = new List<RuleFile>();
+        IReadOnlyList<string> folders;
 
-        foreach (var (text, name) in Texts(folder, read))
+        try
+        {
+            folders = Folders(folder, read);
+        }
+        // The file of a table that names no book leaves no rule file to look at.
+        catch (RuleFileException mistake)
+        {
+            return [mistake];
+        }
+
+        foreach (var (text, name) in Texts(Path.GetFullPath(folder), folders, read))
         {
             try
             {
@@ -116,19 +141,95 @@ public class Rulebook
         return files.SelectMany(file => mistakes.Where(mistake => mistake.FileName == file.FileName)).ToList();
     }
 
-    // The text of each rule file of the folder, with the name a mistake gives it.
-    // ponytail: the files are those of the disk, so a file an editor has not saved once yet is not read. List them too if it matters.
-    private static IEnumerable<(string Text, string Name)> Texts(string folder, Func<string, string>? read)
+    /// <summary>
+    /// The folders whose rule files are the rules of a folder, each by its whole path: the folder itself,
+    /// or, for the folder of a table, the book the table plays and then the rules of its own.
+    /// <para>
+    /// A table is a folder with a file <c>table.yml</c> that names its book: <c>book: ../../rules/dnd5e</c>,
+    /// the path of a rulebook folder from the folder of the table. The rules of its own are the rule files of its folder
+    /// <c>rules</c>, when it has one. Nothing else in the folder of a table is read as rules, so its characters can be kept there.
+    /// </para>
+    /// <para>A program that follows the files of a rulebook follows these folders: the book of a table is outside the folder given.</para>
+    /// </summary>
+    /// <param name="folder">The folder of the rules, or the folder of a table.</param>
+    /// <param name="read">Gives the text of a file from its whole path, as for <see cref="Load"/>.</param>
+    /// <exception cref="RuleFileException">The file of the table has a mistake, or names a book that cannot be its book.</exception>
+    public static IReadOnlyList<string> Folders(string folder, Func<string, string>? read = null)
     {
         // "C:" alone is the current folder of drive C, as Windows reads it. Walked as given,
         // the files of its subfolders would be named from C:\, so the folder is made whole first.
         var whole = Path.GetFullPath(folder);
 
-        return Directory.EnumerateFiles(whole, "*", SearchOption.AllDirectories)
-            .Where(IsRuleFile)
-            .OrderBy(file => NameOf(file, whole), StringComparer.Ordinal)
-            .Select(file => ((read ?? File.ReadAllText)(file), NameOf(file, whole)));
+        if (Named(whole, read) is not (var table, var book))
+            return [whole];
+
+        RuleFileException Refused(string why) => new(table.FileName, table.Line, why);
+
+        if (!Directory.Exists(book))
+            throw Refused($"there is no folder '{book}': '{TableFile.Book}' is the path of the rulebook folder, from the folder of the table.");
+
+        // ponytail: a table plays a book, and not another table. Read the book of the book if tables are ever stacked.
+        if (TableFileOf(book) != null)
+            throw Refused($"'{table.Named}' is the folder of a table, not of a rulebook: name the book that table plays.");
+
+        // A rulebook folder reads every file under it as rules: the file of the table and its characters would be rules of the book.
+        if (Path.GetRelativePath(book, whole) is var from && !Path.IsPathRooted(from) && from.Split(Path.DirectorySeparatorChar)[0] != "..")
+            throw Refused("this table is inside its book: keep the folder of a table out of the rulebook folder.");
+
+        var own = Path.Combine(whole, RulesOfATable);
+
+        return Directory.Exists(own) ? [book, own] : [book];
     }
+
+    /// <summary>
+    /// The folder the file of a table names as its book, by its whole path, whether or not a rulebook can be read there.
+    /// None for a folder that is no table.
+    /// <para>
+    /// A program that follows the files of a table follows this folder, and not only the <see cref="Folders"/> that are read:
+    /// a book that is made later, or mended, is then seen when it is.
+    /// </para>
+    /// </summary>
+    /// <param name="folder">The folder of the rules, or the folder of a table.</param>
+    /// <param name="read">Gives the text of a file from its whole path, as for <see cref="Load"/>.</param>
+    /// <exception cref="RuleFileException">The file of the table has a mistake, and names no folder.</exception>
+    public static string? BookOf(string folder, Func<string, string>? read = null) => Named(Path.GetFullPath(folder), read)?.Book;
+
+    // The file of a table and the folder it names, for the folder of a table.
+    private static (TableFile Table, string Book)? Named(string whole, Func<string, string>? read)
+    {
+        if (TableFileOf(whole) is not { } file)
+            return null;
+
+        var table = new TableFile((read ?? File.ReadAllText)(file), Path.GetFileName(file));
+
+        try
+        {
+            return (table, Path.GetFullPath(table.Named, whole));
+        }
+        // Between quotes YAML reads a null character, and no path holds one.
+        catch (ArgumentException)
+        {
+            throw new RuleFileException(table.FileName, table.Line,
+                $"this cannot be the path of a folder: '{TableFile.Book}' is the path of the rulebook folder, from the folder of the table.");
+        }
+    }
+
+    private static string? TableFileOf(string folder) =>
+        RuleFiles.Select(ending => Path.Combine(folder, TableFileName + ending)).FirstOrDefault(File.Exists);
+
+    private static IEnumerable<(string Text, string Name)> Texts(string folder, Func<string, string>? read) =>
+        Texts(Path.GetFullPath(folder), Folders(folder, read), read);
+
+    // The text of each rule file of the folders, with the name a mistake gives it: its path from the folder that was given.
+    // The folders are read one after the other, so the book of a table comes before the rules of the table.
+    // ponytail: the files are those of the disk, so a file an editor has not saved once yet is not read. List them too if it matters.
+    private static IEnumerable<(string Text, string Name)> Texts(string given, IReadOnlyList<string> folders, Func<string, string>? read) =>
+        folders.SelectMany(folder => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+                .Where(IsRuleFile)
+                .OrderBy(file => NameOf(file, given), StringComparer.Ordinal))
+            // A book that is the folder of the table's own rules is read once, however the file of the table spells it.
+            .Distinct(Paths)
+            .Select(file => ((read ?? File.ReadAllText)(file), NameOf(file, given)));
 
     // Runs a check of one file. When the mistakes are listed, the first of a file is kept and the file is checked no further:
     // what it would say next may only follow from the first.

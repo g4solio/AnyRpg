@@ -1,0 +1,10 @@
+# The house rules of the Friday table. Every character of the table takes this layer.
+name: Friday Table
+checks:
+  One class only: Classes <= 1
+with:
+  Dwarf:
+    sheet:
+      Speed: { add: 5 }
+    features:
+      Long Stride: At this table a dwarf walks as fast as anyone. Your speed is {Speed} feet.

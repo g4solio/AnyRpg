@@ -71,6 +71,7 @@ Grit is the 3 typed in and 1 from Hill Folk, and Stamina reads it. The other lin
 | [`follows`](#levels-that-follow-a-value) | a layer with `levels` | A value to read the levels by, like spell slots by caster level. Nobody adds such a level: it counts once the value reaches it. |
 | [`about`](#facts-about-a-layer) | a layer, a level, a part | Facts about the layer itself, like the range of a spell. They are shown, and no rule reads them. |
 | [Character files](#character-files): `base`, `about`, `values`, `layers`, `picks` | a character file | What the player decided, kept in a file. |
+| [The folder of a table](#the-folder-of-a-table): `book` | `table.yml`, in the folder of a table | The rulebook the table plays. The rules of its own go in its folder `rules`. |
 | [Mistakes](#mistakes) | | Every message, and what it means. |
 
 Everything else in a rule file is a name the author picks: of a layer, a fact, a value, a feature, a check, a choice or a group.
@@ -80,6 +81,7 @@ Words like layer, step and part are explained in the [Glossary](https://github.c
 ## Files
 
 - A rulebook is a folder. Every `.yml` and `.yaml` file in it is read, subfolders included.
+- A table with rules of its own keeps them in [a folder of the table](#the-folder-of-a-table), which names the rulebook it plays.
 - A file holds one layer or several, separated by a line with `---`. `---` never ends a file: the empty layer after it is a mistake.
 - `#` starts a comment, at the start of a line or after a space.
 - A layer can name layers of any file.
@@ -1283,6 +1285,7 @@ checks:
 
 A house rule that changes a layer of the rulebook can wait for it in a [part](#parts-that-wait-for-another-layer):
 [Change a rule](https://github.com/g4solio/AnyRpg/wiki/Change-a-rule) shows how.
+[The folder of a table](#the-folder-of-a-table) keeps such rules out of the rulebook.
 
 ## Character files
 
@@ -1353,6 +1356,82 @@ Keep the file outside the rulebook folder, as [Files](#files) says. The reposito
   - an answer to a choice no layer of the character asks;
   - a pick its choice can never take, whatever the layers of the rules add to its groups.
 
+## The folder of a table
+
+A table plays a rulebook with rules of its own: a magic item, a house rule. They are kept in a folder of the table, outside the rulebook.
+So the rulebook stays as it ships, and another table plays it with other rules.
+[tables/friday](../tables/friday) is the table of Friday night:
+
+```
+tables/friday/
+  table.yml                the book the table plays
+  rules/gauntlets.yml      a magic item of the table
+  rules/house-rules.yml    its house rules
+  party/borin.yml          Borin, as this table plays him
+```
+
+`table.yml` names the book, by its path from the folder of the table:
+
+<!-- copied from: tables/friday/table.yml, its last line -->
+```yaml
+book: ../../rules/dnd5e
+```
+
+A folder with a `table.yml` goes wherever a rulebook folder goes: before a character file, and after `check`, `diff` and `lsp`.
+It is read as the book, and then the rule files of its folder `rules`:
+
+<!-- printed by: anyrpg tables/friday tables/friday/party/borin.yml Initiative Speed -->
+```
+Initiative 3
+  Base: Creature            add 1  reads DexterityMod
+  Gauntlets of the Brawler  add 2
+
+Speed 30
+  Base                     add 0
+  Dwarf                    add 25
+  Friday Table with Dwarf  add 5
+```
+
+The gauntlets and the house rule are of this table alone. The book does not have them, and refuses the same file:
+
+<!-- printed by: anyrpg rules/dnd5e tables/friday/party/borin.yml -->
+```
+borin.yml, line 23: 'Friday Table' is no layer.
+```
+
+[`diff`](#comparing-two-rulebooks), with the book first and the table after it, says what the table changes for the characters of the book.
+Here it changes no sheet, since none of them has taken a layer of the table:
+
+<!-- printed by: anyrpg diff rules/dnd5e tables/friday characters/dnd5e -->
+```
+The 32 character files have the same sheet as before.
+
+Layers no character has
+  Gauntlets of the Brawler  new  rules/gauntlets.yml, line 2
+  Friday Table              new  rules/house-rules.yml, line 2
+  Friday Table with Dwarf   new  rules/house-rules.yml, line 6
+```
+
+**Fine print**
+- `table.yml` has one word, `book`. The file can be named `table.yaml` too.
+- The path is written with `/` between folders, which every machine reads.
+- The book and the rules of the table are one rulebook. A rule of the table names any layer of the book,
+  and changes one in a [part](#parts-that-wait-for-another-layer), as the [rules a table plays by](#rules-a-table-plays-by) do.
+  Two layers of one name are a mistake, whichever of the two folders each is in.
+- The book is read first, so a choice offers the layers of the book and then those of the table.
+- Of the folder of a table, only its folder `rules` is read as rules. So its characters can be kept in it, as in `party` here.
+  They are still given by their path, as with a rulebook: `anyrpg check tables/friday tables/friday/party`.
+- A character file is of one table. Borin of Friday is a file of his own:
+  Borin as the book has him is still [characters/dnd5e/fighter.yml](../characters/dnd5e/fighter.yml).
+- A message names a file from the folder of the table: `rules/gauntlets.yml`,
+  and `../../rules/dnd5e/races/dwarf.yml` for a file of the book.
+- A table plays a book, and not another table.
+- The folder of a table is kept out of the rulebook folder, which reads every file under it as rules.
+- These are [mistakes](#mistakes), each said at the line of `book`:
+  - a path with no folder at it;
+  - the folder of another table;
+  - a book that the folder of the table is inside.
+
 ## Mistakes
 
 A mistake is reported as soon as the engine can see it: most when the rules are read, the rest when a sheet is worked out,
@@ -1367,6 +1446,7 @@ and the line: `races/dwarf.yml, line 13: unknown key 'ad'; expected one of: add,
 | A key that does not belong there | `unknown key 'ad'; expected one of: add, up_to, at_least, at_most, times, round, if.` |
 | A formula with a comma inside `{ }`: write the line in its [long form](#operations) | `unknown key '2)'; expected one of: add, up_to, at_least, at_most, times, round, if.` |
 | A character file in the rulebook folder: move it out | `this is a character file, not a rule file: keep it out of the rulebook folder.` |
+| The file of a table in the rulebook folder: move the folder of the table out | `this is the file of a table, not a rule file: keep the table out of the rulebook folder.` |
 | A key that is missing | `'name' is missing.` |
 | A line of `sheet` with no operation, or two | `expected exactly one of: add, at_least, at_most, times.` |
 | `up_to` next to an operation that is not `add` | `'up_to' goes only with 'add'.` |
@@ -1470,6 +1550,18 @@ a file that ends with `---` and YAML that cannot be read. These are its own:
 | A pick the choice can never offer, whatever the layers of the rules add to its groups | `Fighter 1 does not offer 'Chain Mail' for Fighting Style.` |
 | A layer that does not stack, twice in one answer | `'Defense Fighting Style' can be picked only once for Fighting Style of Fighter 1.` |
 | A pick that leads back to the layer that asked | `Mirror cannot pick 'Mirror' for Reflection: it leads back to Mirror.` |
+
+When [the folder of a table](#the-folder-of-a-table) is read, a mistake of its file names it, `table.yml`, and the line.
+The file gives the same messages as a rule file for a wrong key, a missing key, a missing value and YAML that cannot be read.
+These are its own:
+
+| The problem | What the message says after the line |
+|---|---|
+| Nothing in the file, or a line with `---` | `expected one table: a line 'book:' with the folder of the rulebook the table plays.` |
+| A path with no folder at it. The folder is named whole | `there is no folder 'C:\Code\AnyRpg\rules\dnd5': 'book' is the path of the rulebook folder, from the folder of the table.` |
+| A path no folder can have, as the null character YAML reads from `"\0"` | `this cannot be the path of a folder: 'book' is the path of the rulebook folder, from the folder of the table.` |
+| The folder of another table | `'../saturday' is the folder of a table, not of a rulebook: name the book that table plays.` |
+| A book that the folder of the table is inside | `this table is inside its book: keep the folder of a table out of the rulebook folder.` |
 
 The console program prints a mistake as its message alone, with no sheet, and ends with exit code 1.
 It has messages of its own. A path is named whole, as the machine writes it:
@@ -1654,14 +1746,15 @@ What a choice offers
 
 ### Mistakes as you type
 
-The folder [schemas](../schemas) holds a JSON Schema for rule files and one for character files:
+The folder [schemas](../schemas) holds a JSON Schema for rule files, one for character files and one for the file of a table:
 a description of the shape of a file, which the YAML support of an editor reads. The files themselves stay YAML.
 With a schema, the editor marks a key that is no keyword as it is typed, completes the keywords,
 and says what a keyword does when the mouse is over it.
 
 [Zed](https://zed.dev) reads [.zed/settings.json](../.zed/settings.json) when it opens the repository folder, and needs nothing more:
 the files under `rules` follow the first schema, and those under `characters` the second.
-Another editor takes the same two files, wherever it is told which schema a YAML file follows.
+Of a table under `tables`, the `table.yml` follows the third, the files under its `rules` the first and those under its `party` the second.
+Another editor takes the same three files, wherever it is told which schema a YAML file follows.
 
 **Fine print**
 - A schema says the shape of a file: which keywords go where, and what follows each.
@@ -1672,7 +1765,7 @@ Another editor takes the same two files, wherever it is told which schema a YAML
 - The schema follows the way this page writes things. Three spellings the engine reads too are marked:
   `true`, `false` or a number under `values` in quotes; a text that is only `null` or `~`, which the engine takes as that word;
   and `""` for a level or a part with nothing in it.
-- A rulebook or a character kept in another folder is not covered: add its folder next to the two in `.zed/settings.json`.
+- A rulebook, a character or a table kept in another folder is not covered: add its folder next to those in `.zed/settings.json`.
 - Nothing is marked in a copy of the repository kept under a folder whose name starts with a dot, like `.claude/worktrees`:
   the YAML support of the editor does not look into such folders.
 
@@ -1693,6 +1786,10 @@ Misspell a value in the Hill Dwarf, `HP: { add: Levle }`, and half a second late
   `cleric.yml and 3 more`, then what is wrong.
 - What is checked is the text the editor has, saved or not. A file that is not open is read from the disk.
 - The folders are read from the folder the editor has open.
+- The rulebook folder can be [the folder of a table](#the-folder-of-a-table): `anyrpg lsp tables/friday tables/friday/party`.
+  The server then reads the book of the table too: it marks a mistake in a file of the book, goes there from a name,
+  lists the uses of a name in both, and a rename changes both.
+  Another table that plays the same book is not read: `check` it after a rename that changed the book.
 
 `anyrpg lsp` also goes from the name of a layer to where the layer is written. Put the cursor on `Chain Mail` in
 [characters/dnd5e/fighter.yml](../characters/dnd5e/fighter.yml) and ask the editor for the definition, F12 in Zed:

@@ -1,0 +1,38 @@
+# Borin as the Friday table plays him: the sample fighter of characters/dnd5e/fighter.yml,
+# with the house rules of the table and the gauntlets he found there.
+# From the repository folder:
+#   dotnet run --project src/AnyRpg.Cli -- tables/friday tables/friday/party/borin.yml
+# See docs/rule-files.md, "The folder of a table".
+base: Base
+about:
+  Name: Borin Flintbeard
+values:
+  Strength: 16
+  Dexterity: 12
+  Constitution: 14
+  Intelligence: 10
+  Wisdom: 12
+  Charisma: 8
+layers:
+  - Fighter 1
+  - Fighter 2
+  - Fighter 3
+  - Fighter 4
+  - Dwarf
+  - Chain Mail
+  - Friday Table
+  - Gauntlets of the Brawler
+picks:
+  Base:
+    First Class: Fighter as first class
+  Fighter 1:
+    Fighting Style: Defense Fighting Style
+  Fighter 3:
+    Martial Archetype: Champion
+  Fighter 4:
+    Ability Score Improvement:
+      - Strength +1
+      - Strength +1
+  Dwarf:
+    Subrace: Hill Dwarf
+    Tool Proficiency: Smith's Tools Proficiency

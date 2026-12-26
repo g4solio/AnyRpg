@@ -358,9 +358,10 @@ internal sealed class LanguageServer
             if (!layer && !rules.Starts(name).Any())
                 return null;
 
-            // The rule files are those of a folder, found as the character files of one are.
+            // The rule files are those of the folders of the rules, found as the character files of a folder are:
+            // of a table, its book and then the rules of its own, and not its file or what else its folder holds.
             // A path that is not there has no file, as for the check: a rulebook may have no characters yet.
-            var files = _paths.Select(Whole)
+            var files = Rulebook.Folders(Whole(_paths[0]), TextOf).Concat(_paths.Skip(1).Select(Whole))
                 .Where(path => File.Exists(path) || Directory.Exists(path))
                 .SelectMany(Program.CharacterFiles)
                 .Select(file => file.File)
@@ -390,8 +391,9 @@ internal sealed class LanguageServer
                 uses.Where(use => use.File == mine && (use.Line, use.Letter).CompareTo((line, letter)) <= 0 && (line, letter).CompareTo((use.LastLine, use.End)) <= 0)
                     .Select(use => (Use?)use).FirstOrDefault());
         }
-        // The word is no name of a layer, or a file cannot be opened: a list without that file would say less than it seems to.
-        catch (Exception problem) when (problem is KeyNotFoundException or IOException or UnauthorizedAccessException)
+        // The word is no name of a layer, a file cannot be opened, or the file of the table was typed into since the check
+        // and names no book now: a list without those files would say less than it seems to.
+        catch (Exception problem) when (problem is KeyNotFoundException or IOException or UnauthorizedAccessException or RuleFileException)
         {
             return null;
         }

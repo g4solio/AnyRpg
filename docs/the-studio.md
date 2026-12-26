@@ -19,6 +19,15 @@ It takes a rulebook folder, then the characters to show, as [`anyrpg check`](rul
 files, or folders, and a folder stands for the character files in it and in its subfolders.
 Started with less, the window says how to start it.
 
+The rulebook folder can be [the folder of a table](rule-files.md#the-folder-of-a-table), with the characters of the table after it:
+
+```
+anyrpg-studio tables/friday tables/friday/party
+```
+
+The sheets are then worked out with the book the table plays and the rules of the table.
+A place in a file of the book is named from the folder of the table: `../../rules/dnd5e/races/dwarf.yml, line 14`.
+
 **Or open the folders from the window.** `Open`, above the characters, asks for the rulebook folder, then for a folder of characters,
 each in the window your system has for picking a folder. It shows them in place of those it had, and follows them from then on.
 Next to the button are the folders the window is on.
@@ -218,6 +227,8 @@ The fine print:
 Save a rule file or a character file, and the window reads everything again a moment later.
 Nothing is clicked, and the character and the value picked stay picked. A new character file in a folder shows too,
 and so does a folder that is made after the window opened.
+On a table, a save in the book it plays is followed as well, and so is another book once the `table.yml` names it.
+A book that is not there yet, or that cannot be read, is read when it can be.
 
 - **A mistake in the rules.** The top of the window has the first mistake of each rule file, as `anyrpg check` prints them.
   A click on one [opens it in your editor](#opening-a-place-in-your-editor).

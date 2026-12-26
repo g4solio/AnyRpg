@@ -67,6 +67,9 @@ internal class StudioWindow : Window
     // Why there is no editor, when one was asked for.
     private readonly string? _noEditor;
     private readonly Dictionary<string, FileSystemWatcher> _watchers = [];
+
+    // The paths the window follows now, for a test to look at.
+    internal IEnumerable<string> Followed => _watchers.Keys;
     private IReadOnlyList<string> _unfollowed = [];
     private bool _closed;
 
@@ -251,7 +254,6 @@ internal class StudioWindow : Window
             return;
         }
 
-        Follow();
         _ = Read();
     }
 
@@ -285,8 +287,6 @@ internal class StudioWindow : Window
         _members = [];
         _party.ItemsSource = _members;
 
-        // Followed before they are read, as when the window starts: a save made while they are read is read too.
-        Follow();
         await Read();
     }
 
@@ -296,6 +296,13 @@ internal class StudioWindow : Window
     /// </summary>
     internal async Task Read()
     {
+        if (_closed)
+            return;
+
+        // Followed before they are read: a save made while they are read is read too.
+        // Each time, since what is to follow changes: a folder is made where there was none, and a table names another book.
+        Follow();
+
         var reading = ++_reading;
         Party party;
 
@@ -313,7 +320,6 @@ internal class StudioWindow : Window
             return;
 
         _shown = reading;
-        Follow();
         Show(party);
     }
 
@@ -789,7 +795,8 @@ internal class StudioWindow : Window
 
         return _open == null
             ? new SelectableTextBlock { Text = $"{at}", FontFamily = Console, FontSize = 12, Opacity = 0.7, Margin = margin, TextWrapping = TextWrapping.Wrap }
-            : Link($"{at}", Path.Combine(_paths[0], at.File), at.Line, margin, said => said.FontSize = 12);
+            // A file of the book of a table is named from the folder of the table, with the way out of it first: the editor is given the file itself.
+            : Link($"{at}", Path.GetFullPath(Path.Combine(_paths[0], at.File)), at.Line, margin, said => said.FontSize = 12);
     }
 
     // The colour of the text of the window, light or dark as the window is, and still so when the look changes.
@@ -842,12 +849,21 @@ internal class StudioWindow : Window
     }
 
     // Watches the rulebook folder and each character file or folder, so a save shows without a click.
-    // Called again after each reading: a folder made after the window opened is watched as a folder from then on.
+    // Called again before each reading: a folder made after the window opened is watched as a folder from then on,
+    // and so is the book of a table, from when its file names it.
     private void Follow()
     {
         var unfollowed = new List<string>();
+        var followed = _paths.Concat(BookOfTheTable()).ToList();
 
-        foreach (var path in _paths)
+        // A book the table names no more is let go.
+        foreach (var gone in _watchers.Keys.Except(followed).ToList())
+        {
+            _watchers[gone].Dispose();
+            _watchers.Remove(gone);
+        }
+
+        foreach (var path in followed)
         {
             var whole = Directory.Exists(path);
             if (_watchers.TryGetValue(path, out var was) && was.IncludeSubdirectories == whole)
@@ -888,6 +904,25 @@ internal class StudioWindow : Window
         }
 
         _unfollowed = unfollowed;
+    }
+
+    // The book of a table is outside the folder the window was given. It is followed as the file of the table names it,
+    // a rulebook or not: a book that is made later, or that cannot be read for now, is read when it can be.
+    // A table whose file has a mistake names no book to follow. The file is in the folder given, so mending it is seen.
+    // ponytail: the file of the table is read here once more, on the thread of the window. It is one line.
+    private IEnumerable<string> BookOfTheTable()
+    {
+        try
+        {
+            var given = Path.GetFullPath(_paths[0]);
+
+            return Rules.Rulebook.BookOf(given) is { } book && Path.GetRelativePath(given, book) is var from
+                && (Path.IsPathRooted(from) || from.Split(Path.DirectorySeparatorChar)[0] == "..") ? [book] : [];
+        }
+        catch (Exception problem) when (problem is Core.MistakeException or IOException or ArgumentException or UnauthorizedAccessException)
+        {
+            return [];
+        }
     }
 
     // Called from a thread of the watcher: the pause is counted on the thread of the window.

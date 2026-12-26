@@ -19,9 +19,10 @@ internal record Party(IReadOnlyList<Member> Members, IReadOnlyList<Mistake> Mist
             if (!Program.AreThere(characters, missing))
                 return new([], [new(missing.ToString().Trim())]);
 
-            // A rule file is named from the folder of the rules.
+            // A rule file is named from the folder of the rules, and a file of the book of a table with the way out of the table first:
+            // the place to go to is the file itself.
             if (Program.RulesOf(rules, out var mistakes) is not { } book)
-                return new([], [.. mistakes.Select(mistake => new Mistake(mistake.Message, Path.Combine(rules, mistake.FileName), mistake.Line))]);
+                return new([], [.. mistakes.Select(mistake => new Mistake(mistake.Message, Path.GetFullPath(Path.Combine(rules, mistake.FileName)), mistake.Line))]);
 
             return new([.. characters.SelectMany(Program.CharacterFiles).Select(file => Member.Read(file.File, file.Name, book, rules))], []);
         }
@@ -170,7 +171,7 @@ internal record Member(
             ({ } member, _, _, _) => member,
             // A mistake with a line is in the character file itself, or in a rule file, which the rulebook names from its folder.
             (_, var mistake, var line, var rule) => new(file, name, null, [], [],
-                new Mistake(mistake!, line == null ? null : rule == null ? file : Path.Combine(folder, rule), line ?? 0)),
+                new Mistake(mistake!, line == null ? null : rule == null ? file : Path.GetFullPath(Path.Combine(folder, rule)), line ?? 0)),
         };
     }
 
