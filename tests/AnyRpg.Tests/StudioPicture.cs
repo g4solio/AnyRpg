@@ -11,7 +11,8 @@ namespace AnyRpg.Tests;
 
 /// <summary>
 /// Draws the window of the studio with no screen, on the rules and the characters of the repository,
-/// as it opens, with a layer unfolded, with an option tried, with a level tried and after a save, and says where the pictures are. Run it by name:
+/// as it opens, with a layer unfolded, with an option tried, with a level tried, with a layer to give at a table and once it is given,
+/// and after a save, and says where the pictures are. Run it by name:
 /// <code>
 /// dotnet test --filter Name=PicturesOfTheWindow
 /// </code>
@@ -94,6 +95,31 @@ public class StudioPicture
                 Directory.CreateDirectory(Path.GetDirectoryName(to)!);
                 File.Copy(file, to);
             }
+
+            // The Friday table of the copy: a shield tried on its Borin has the button that writes it in his file, and then it is written.
+            var friday = Path.Combine(copy, "tables", "friday");
+            window = new StudioWindow([friday, Path.Combine(friday, "party")], (_, _) => { });
+            window.Show();
+            await window.Read();
+
+            window.GetLogicalDescendants().OfType<TextBox>().First(box => box.Name == "Search").Text = "shield";
+            found = window.GetLogicalDescendants().OfType<ListBox>().First(list => list.Name == "Found");
+            found.SelectedItem = found.Items.First(row => $"{row}".EndsWith("try layer  Shield"));
+            window.UpdateLayout();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Draw(window, ThemeVariant.Light, "studio-give-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-give-dark.png");
+
+            await window.Give();
+            window.UpdateLayout();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Draw(window, ThemeVariant.Light, "studio-given-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-given-dark.png");
+            TestContext.Out.WriteLine(File.ReadAllText(Path.Combine(friday, "party", "borin.yml")));
+
+            window.Close();
 
             window = new StudioWindow([Path.Combine(copy, "rules", "dnd5e"), Path.Combine(copy, "characters", "dnd5e")], (_, _) => { });
             window.Show();

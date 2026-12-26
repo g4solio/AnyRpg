@@ -347,6 +347,98 @@ public class CharacterFileTests
             .WithMessage("character, line 6: Mirror cannot pick 'Mirror' for Reflection: it leads back to Mirror.");
     }
 
+    // A program that gives a layer to a character writes one line, as a person would have typed it: every other line stays as it was.
+    [TestCase("base: Base\nlayers:\n  - Bless\n", "base: Base\nlayers:\n  - Bless\n  - Light\n", 4)]
+    [TestCase("base: Base\nlayers:\n  - Bless", "base: Base\nlayers:\n  - Bless\n  - Light", 4, Description = "a file that ends with no new line")]
+    [TestCase("base: Base\nlayers:\n  - Bless  # the first\nabout:\n  Name: Ada\n", "base: Base\nlayers:\n  - Bless  # the first\n  - Light\nabout:\n  Name: Ada\n", 4)]
+    [TestCase("base: Base\nlayers:\n  - Bless\n  # more to come\nabout:\n  Name: Ada\n", "base: Base\nlayers:\n  - Bless\n  - Light\n  # more to come\nabout:\n  Name: Ada\n", 4)]
+    [TestCase("base: Base\nlayers:\n- Bless\n", "base: Base\nlayers:\n- Bless\n- Light\n", 4, Description = "a list that is not indented")]
+    [TestCase("# \u00e8 forte \ud83d\udee1\nbase: Base\nlayers:\n  - Bless\n", "# \u00e8 forte \ud83d\udee1\nbase: Base\nlayers:\n  - Bless\n  - Light\n", 5,
+        Description = "letters of more than one byte, and of two parts, before the list")]
+    [TestCase("# \u00e8 forte \ud83d\udee1\nbase: Base\nlayers: [Bless]\n", "# \u00e8 forte \ud83d\udee1\nbase: Base\nlayers: [Bless, Light]\n", 3)]
+    [TestCase("base: Base\nlayers:\n    - Bless\n", "base: Base\nlayers:\n    - Bless\n    - Light\n", 4)]
+    [TestCase("base: Base\r\nlayers:\r\n  - Bless\r\n", "base: Base\r\nlayers:\r\n  - Bless\r\n  - Light\r\n", 4, Description = "the line endings of Windows")]
+    [TestCase("base: Base\nlayers: [Bless]\n", "base: Base\nlayers: [Bless, Light]\n", 2)]
+    [TestCase("base: Base\nlayers: []\n", "base: Base\nlayers: [Light]\n", 2)]
+    [TestCase("base: Base\nlayers: [\n  Bless\n]\n", "base: Base\nlayers: [\n  Bless, Light\n]\n", 3)]
+    [TestCase("base: Base\nlayers: [Bless,]\n", "base: Base\nlayers: [Bless, Light,]\n", 2, Description = "a comma after the last name")]
+    [TestCase("base: Base\nlayers: [\n  Bless  # the ] first\n]\n", "base: Base\nlayers: [\n  Bless, Light  # the ] first\n]\n", 3)]
+    [TestCase("base: Base\nlayers: [ \"Bless\" ]  # one\n", "base: Base\nlayers: [ \"Bless\", Light ]  # one\n", 2)]
+    [TestCase("base: Base\n", "base: Base\nlayers:\n  - Light\n", 3, Description = "a file with no layers yet")]
+    [TestCase("base: Base", "base: Base\nlayers:\n  - Light\n", 3)]
+    [TestCase("base: Base\r\n", "base: Base\r\nlayers:\r\n  - Light\r\n", 3)]
+    [TestCase("base: Base\rlayers: [Bless]\r", "base: Base\rlayers: [Bless, Light]\r", 2, Description = "the line endings of an old Mac, which YAML reads too")]
+    [TestCase("base: Base\rlayers:\r  - Bless\r", "base: Base\rlayers:\r  - Bless\r  - Light\r", 4)]
+    [TestCase("base: Base\r", "base: Base\rlayers:\r  - Light\r", 3)]
+    [TestCase("base: Base\r\nlayers:\n  - Bless\nabout:\r\n  Name: Ada\r\n", "base: Base\r\nlayers:\n  - Bless\n  - Light\r\nabout:\r\n  Name: Ada\r\n", 4,
+        Description = "line endings of two kinds")]
+    public void LayerIsWrittenAtTheEndOfTheLayersOfACharacterFile(string text, string with, int line)
+    {
+        var rules = Rulebook.Parse("name: Base\n---\nname: Bless\n---\nname: Light");
+
+        CharacterFile.WithLayer(text, "Light").Should().Be((with, (long)line));
+
+        // And the text is the character with one more layer, after those it had.
+        Stack(CharacterFile.Read(with, rules)).Should().Equal(Stack(CharacterFile.Read(text, rules)).Append("Light"));
+        with.ReplaceLineEndings("\n").Split('\n')[line - 1].Should().Contain("Light");
+    }
+
+    [TestCase("Cloak of Night", "Cloak of Night")]
+    [TestCase("Smith's Tools", "Smith's Tools")]
+    [TestCase("Strength +1", "Strength +1")]
+    [TestCase("Cloak: of Night", "\"Cloak: of Night\"", Description = "YAML would read a name and its value")]
+    [TestCase("Night, and Day", "\"Night, and Day\"", Description = "a comma ends a name in a list between brackets")]
+    [TestCase("- Dash", "\"- Dash\"")]
+    [TestCase("Night #2", "\"Night #2\"", Description = "YAML would read a comment")]
+    [TestCase("The \"Old\" One", "\"The \\\"Old\\\" One\"")]
+    [TestCase("Back\\slash", "\"Back\\\\slash\"")]
+    [TestCase("Two\nLines", "\"Two\\nLines\"")]
+    [TestCase("Caf\u00e9: au lait", "\"Caf\u00e9: au lait\"", Description = "a letter of another alphabet stays as it is")]
+    [TestCase("12", "\"12\"", Description = "YAML would read a number")]
+    [TestCase("True", "\"True\"")]
+    [TestCase("2 Daggers", "2 Daggers")]
+    public void LayerWhoseNameYamlWouldReadAnotherWayIsWrittenBetweenQuotes(string name, string written)
+    {
+        var rules = Rulebook.Parse($"name: Base\n---\nname: Bless\n---\nname: {System.Text.Json.JsonSerializer.Serialize(name)}");
+
+        foreach (var (text, with) in new[]
+        {
+            ("base: Base\nlayers:\n  - Bless\n", $"base: Base\nlayers:\n  - Bless\n  - {written}\n"),
+            ("base: Base\nlayers: [Bless]\n", $"base: Base\nlayers: [Bless, {written}]\n"),
+        })
+        {
+            CharacterFile.WithLayer(text, name).Should().NotBeNull();
+            CharacterFile.WithLayer(text, name)!.Value.Text.Should().Be(with);
+            Stack(CharacterFile.Read(with, rules)).Should().EndWith(name);
+        }
+    }
+
+    // What is written another way is left alone: the program says so, and the person writes the line.
+    [TestCase("base: Base\nlayers: Bless\n", Description = "one name, and no list")]
+    [TestCase("{ base: Base, layers: [Bless] }", Description = "a file between braces")]
+    [TestCase("base: Base\nlayers:\n  - [Bless]\n", Description = "a list in the list")]
+    [TestCase("base: Base\nlayers:\n  -\n    Bless\n", Description = "a name on the line after its dash")]
+    [TestCase("base: Base\nlayers: [[Bless], Rope]\n", Description = "a list in the list, before a name")]
+    [TestCase("base: Base\nlayers:\n  - [Bless]\n  - Rope\n")]
+    [TestCase("base: Base\nlayers:\n  - { Bless: 1 }\n  - Rope\n", Description = "a name with a value in the list")]
+    [TestCase("base: Base\nlayers:\n  -", Description = "a dash with no name, where the text ends")]
+    [TestCase("base: Base\nlayers:\n  - Bless\n  -\n", Description = "a dash with no name")]
+    [TestCase("base: Base\nlayers: [Bless, \"\"]\n", Description = "a name with no letter")]
+    [TestCase("base: Base\n...\n", Description = "a mark that ends the text: what is after it is another text")]
+    [TestCase("base: Base\n---\nbase: Base\n", Description = "two texts")]
+    public void LayerIsNotWrittenInAFileWhoseLayersAreWrittenAnotherWay(string text) =>
+        CharacterFile.WithLayer(text, "Light").Should().BeNull();
+
+    [Test]
+    public void LayerIsNotWrittenInATextThatCannotBeRead()
+    {
+        var writing = () => CharacterFile.WithLayer("base: Base\nlayers: [Bless\nabout: {}", "Light");
+
+        writing.Should().Throw<RuleFileException>().WithMessage("character, line 3: *");
+    }
+
+    private static IEnumerable<string> Stack(Character character) => character.Stack().Select(layer => layer.Name);
+
     private static IEnumerable<string> Open(Character character) =>
         character.OpenChoices.Select(choice => $"{choice.Source}: {choice.Name}");
 }

@@ -127,6 +127,13 @@ internal class StudioWindow : Window
     // Worked out when the character or what is tried changes, and shown under the last of them.
     private List<Tried> _taken = [];
     private (string Title, string Lines) _would;
+
+    // The folder of the table, when the folder the window was given is one: the window writes there, and nowhere else.
+    // The layers tried that a click on Give would write in the file of the character picked: none for a character the window does not write.
+    // And what the last click wrote in which file, each with its line, or why it wrote nothing, with no line: said until the next thing is tried.
+    private string? _table;
+    private IReadOnlyList<AnyRpg.Core.Layer> _gives = [];
+    private (string File, IReadOnlyList<(string Says, long Line)> Lines) _given = ("", []);
     private bool _filling;
 
     public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
@@ -283,6 +290,7 @@ internal class StudioWindow : Window
         // A reading of the folders it had, still on its way, is not shown over these.
         _shown = ++_reading;
         _tried.Clear();
+        _given = ("", []);
         _value = null;
         _members = [];
         _party.ItemsSource = _members;
@@ -454,6 +462,90 @@ internal class StudioWindow : Window
             if (thing == _taken[^1])
                 _added.Children.Add(WhatIf());
         }
+
+        // What the last click on Give wrote, a link to its line when there is an editor, or why it wrote nothing.
+        if (_party.SelectedItem is Member picked && picked.File == _given.File)
+            _added.Children.AddRange(_given.Lines.Select(given =>
+            {
+                Control said = given.Line == 0 ? Text(given.Says, Wrong)
+                    : _open == null ? Text(given.Says)
+                    : Link(given.Says, picked.File, given.Line, default, AsTheWindow);
+                said.Margin = new Thickness(0, 6, 0, 0);
+
+                return said;
+            }));
+    }
+
+    /// <summary>
+    /// Writes the layers tried at the end of the layers of the character picked, in its file, and reads the files again.
+    /// It is the one thing the window writes, and only in the folder of a table: the book is not the table's to change,
+    /// nor is a character kept elsewhere, or reached through a link. A file saved since the window read it is not written,
+    /// nor is one that would not say with the lines what the box showed. A pick tried with the layers is not written, and stays tried.
+    /// </summary>
+    internal async Task Give()
+    {
+        // What there is to give is worked out again, with the file of the table as it is now. The button was drawn
+        // with the sheet, and a save is read a moment after it is made: the folder can be a table no more.
+        _table = Table()?.Folder;
+        WorkOutWhatIsTried();
+
+        if (_party.SelectedItem is not Member member || _gives.Count == 0)
+        {
+            ShowTried();
+            ShowChoices();
+            return;
+        }
+
+        var names = _gives.Select(layer => layer.Name).ToList();
+        IReadOnlyList<long> lines = [];
+        string? refused;
+
+        try
+        {
+            // Held from the reading to the writing, and shared with no program: the text that is checked is the text
+            // that is written over, and a save made meanwhile is refused to the program that makes it, not lost.
+            // ponytail: Windows holds the file for every program. Unix does for those that ask, and an editor may not:
+            // one that swaps the file for a new one in that moment keeps its save, and the layer is not in it.
+            using var file = new FileStream(member.File, FileMode.Open, FileAccess.ReadWrite, FileShare.None, bufferSize: 0);
+            var was = new byte[file.Length];
+            file.ReadExactly(was);
+
+            // The mark of UTF-8 a file can start with stays as it is, and all after it is UTF-8, or the file is not written:
+            // the window read a letter that is not as a sign for no letter, and would write that sign. So with a file in UTF-16.
+            var mark = was.AsSpan().StartsWith(System.Text.Encoding.UTF8.Preamble) ? System.Text.Encoding.UTF8.Preamble.Length : 0;
+            var text = Utf8.GetString(was, mark, was.Length - mark);
+
+            (var with, lines, refused) = text == member.Text
+                ? member.WithLayers(_gives)
+                : ("", [], $"{member.Name} was saved since the window read it. Give {(names.Count == 1 ? "it" : "them")} again.");
+
+            if (refused == null)
+                Write(file, was, [.. was[..mark], .. Utf8.GetBytes(with)]);
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            refused = $"{member.Name} is not written as UTF-8, and a letter of it would be lost. " +
+                $"Save the file as UTF-8, then give {(names.Count == 1 ? "it" : "them")} again.";
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        {
+            refused = problem.Message;
+        }
+
+        _given = (member.File, refused != null
+            ? [($"Nothing is written: {refused}", 0L)]
+            : [.. names.Zip(lines, (name, line) => ($"{name} is in {member.Name}, line {line}.", line))]);
+
+        if (refused == null)
+            _tried.RemoveAll(thing => thing.Of == null && names.Contains(thing.Name));
+
+        // Shown now, as the file may have a mistake of its own by the time it is read again, and then no sheet is shown anew.
+        WorkOutWhatIsTried();
+        ShowTried();
+        ShowChoices();
+        Dispatcher.UIThread.Post(_added.BringIntoView, DispatcherPriority.Loaded);
+
+        await Read();
     }
 
     // Tries a thing, or takes it away when it is tried: the layers tried and the choices are shown again, as the box is under the last thing tried.
@@ -463,6 +555,7 @@ internal class StudioWindow : Window
         if (!_tried.Remove(thing))
             _tried.Add(thing);
 
+        _given = ("", []);
         WorkOutWhatIsTried();
         ShowTried();
         ShowChoices(option);
@@ -478,6 +571,7 @@ internal class StudioWindow : Window
     private void WorkOutWhatIsTried()
     {
         _taken = [];
+        _gives = [];
 
         if (_party.SelectedItem is not Member { Character: not null, Book: { } rules } member)
             return;
@@ -512,6 +606,9 @@ internal class StudioWindow : Window
         // and what cannot be tried is not said by a colour, as on the tint red reads badly.
         _would = refused != null ? ($"{all} cannot be {(layers.Count == 0 ? "picked" : "tried")}", refused)
             : ($"What {all} would change", lines.Count == 0 ? "Nothing on this sheet." : string.Join("\n", lines));
+
+        if (refused == null && _table != null && !Outside(_table, member.File) && !ThroughALink(_table, member.File))
+            _gives = layers;
     }
 
     private static Tried KeyOf(AnyRpg.Core.Choice choice, AnyRpg.Core.Layer option) => new(option.Name, (choice.Source, choice.Name, choice.Copy));
@@ -602,9 +699,10 @@ internal class StudioWindow : Window
     }
 
     // The box of what is tried, as it was worked out: its title, its lines, and a last line that says no file has it.
+    // Under them, for a character of a table, the button that writes the layers tried in its file.
     private Border WhatIf()
     {
-        return new Border
+        var box = new Border
         {
             Name = "WhatIf",
             Background = TriedTint,
@@ -627,6 +725,18 @@ internal class StudioWindow : Window
                 },
             },
         };
+
+        if (_gives.Count == 0 || _party.SelectedItem is not Member member)
+            return box;
+
+        var names = _gives.Select(layer => layer.Name).ToList();
+        var all = names.Count == 1 ? names[0] : $"{string.Join(", ", names.SkipLast(1))} and {names[^1]}";
+        var give = new Button { Name = "Give", Content = $"Give {(names.Count == 1 ? "it" : "them")} to {member.Name}", Margin = new Thickness(0, 8, 0, 0) };
+        ToolTip.SetTip(give, $"Writes the line{(names.Count == 1 ? "" : "s")} of {all} under layers in {Path.GetFullPath(member.File)}");
+        give.Click += async (_, _) => await Give();
+        ((StackPanel)box.Child!).Children.Add(give);
+
+        return box;
     }
 
     // What the box of Ctrl K finds: the characters whose name, or what their file says about them, has what is typed,
@@ -854,7 +964,11 @@ internal class StudioWindow : Window
     private void Follow()
     {
         var unfollowed = new List<string>();
-        var followed = _paths.Concat(BookOfTheTable()).ToList();
+        // The book of a table is followed when it is outside the folder the window was given, as the file of the table names it,
+        // a rulebook or not: a book that is made later, or that cannot be read for now, is read when it can be.
+        var table = Table();
+        _table = table?.Folder;
+        var followed = _paths.Concat(table is var (given, book) && Outside(given, book) ? [book] : Array.Empty<string>()).ToList();
 
         // A book the table names no more is let go.
         foreach (var gone in _watchers.Keys.Except(followed).ToList())
@@ -906,24 +1020,78 @@ internal class StudioWindow : Window
         _unfollowed = unfollowed;
     }
 
-    // The book of a table is outside the folder the window was given. It is followed as the file of the table names it,
-    // a rulebook or not: a book that is made later, or that cannot be read for now, is read when it can be.
-    // A table whose file has a mistake names no book to follow. The file is in the folder given, so mending it is seen.
+    // The folder the window was given, when it is the folder of a table, and the book its file names.
+    // None for a table whose file has a mistake. The file is in the folder given, so mending it is seen.
     // ponytail: the file of the table is read here once more, on the thread of the window. It is one line.
-    private IEnumerable<string> BookOfTheTable()
+    private (string Folder, string Book)? Table()
     {
         try
         {
+            if (_paths.Length == 0)
+                return null;
+
             var given = Path.GetFullPath(_paths[0]);
 
-            return Rules.Rulebook.BookOf(given) is { } book && Path.GetRelativePath(given, book) is var from
-                && (Path.IsPathRooted(from) || from.Split(Path.DirectorySeparatorChar)[0] == "..") ? [book] : [];
+            return Rules.Rulebook.BookOf(given) is { } book ? (given, book) : null;
         }
         catch (Exception problem) when (problem is Core.MistakeException or IOException or ArgumentException or UnauthorizedAccessException)
         {
-            return [];
+            return null;
         }
     }
+
+    // UTF-8 that refuses what is not: a letter of another encoding is not read as a sign for no letter.
+    private static readonly System.Text.UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
+    /// <summary>
+    /// Writes a text over the one a file has, in place: the file keeps who may read it, and every name the system has for it.
+    /// A write that fails, as on a disk that is full, leaves the text it had. That text takes no more room than the file has,
+    /// so it is put back, and the failure is thrown on.
+    /// ponytail: a power cut in the middle of the write can leave part of each text. To rule that out, write the new text
+    /// next to the file and swap the two. The swap cannot be made of a file that is held, so it gives up holding it.
+    /// </summary>
+    internal static void Write(Stream file, byte[] was, byte[] now)
+    {
+        try
+        {
+            file.Position = 0;
+            file.Write(now);
+            file.SetLength(now.Length);
+            file.Flush();
+        }
+        catch (IOException)
+        {
+            file.Position = 0;
+            file.Write(was);
+            file.SetLength(was.Length);
+            file.Flush();
+            throw;
+        }
+    }
+
+    // A link under the folder of a table can lead out of it, and what is written through it is written there.
+    // So a file that is a link, or that is in a folder that is one, is not the table's to write. One that cannot be asked is taken for one.
+    private static bool ThroughALink(string table, string file)
+    {
+        try
+        {
+            for (var place = Path.GetFullPath(file); place.Length > table.Length; place = Path.GetDirectoryName(place)!)
+            {
+                if ((Directory.Exists(place) ? (FileSystemInfo)new DirectoryInfo(place) : new FileInfo(place)).LinkTarget != null)
+                    return true;
+            }
+
+            return false;
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
+
+    private static bool Outside(string folder, string path) =>
+        Path.GetRelativePath(folder, Path.GetFullPath(path)) is var from
+        && (Path.IsPathRooted(from) || from.Split(Path.DirectorySeparatorChar)[0] == "..");
 
     // Called from a thread of the watcher: the pause is counted on the thread of the window.
     private void Saved() => Dispatcher.UIThread.Post(async () =>
