@@ -803,6 +803,7 @@ public class RuleFileTests
     [TestCase("name: Buckler\nwith:\n  Shield:\n    about:\n      Rank: Squire\n---\nname: Shield", "Buckler with Shield", Description = "a part")]
     [TestCase("name: >-\n  Shield\nabout:\n  Rank: Squire", "Shield", Description = "a name written under its word")]
     [TestCase("name: Shield\n  of Oak\nabout:\n  Rank: Squire", "Shield of Oak", Description = "a name on two lines")]
+    [TestCase("name: &it Shield\nadds_to: *it", "Shield", Description = "a name another line says again: the copy would say its own name there")]
     public void NoLayerLikeAnotherIsGivenForOneTheTextDoesNotWriteWhole(string text, string layer)
     {
         Rulebook.LayerLike(text, layer, "Tall").Should().BeNull();
@@ -927,6 +928,9 @@ public class RuleFileTests
     [TestCase("name: Helm\nbrings:\n  -\n", "Helm", TestName = "{m}(a dash with no name)")]
     [TestCase("name: Helm\nbrings: { Cloak: 1 }\n", "Helm", TestName = "{m}(names with values)")]
     [TestCase("name: >\n  Helm\nabout:\n  Kind: house\n", "Helm\n", TestName = "{m}(a name on the line after its word)")]
+    // Said once and named twice: one more name there would be one more in the other place too.
+    [TestCase("name: Helm\nbrings: &them [Cloak]\nrequires: *them\n", "Helm", TestName = "{m}(a list another line says again)")]
+    [TestCase("name: Helm\nbrings: &it Cloak\nabout:\n  Kind: *it\n", "Helm", TestName = "{m}(a name another line says again)")]
     public void NoLayerIsBroughtWhereTheTextIsWrittenInAWayOneNameIsNotAddedTo(string text, string layer)
     {
         Rulebook.LayerBringing(text, layer, "Ours").Should().BeNull();

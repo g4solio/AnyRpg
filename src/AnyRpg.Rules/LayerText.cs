@@ -68,7 +68,9 @@ internal sealed class LayerText() : YamlFile(Rulebook.NoFile)
                 && again.Where((_, at) => at != index).SequenceEqual(documents.Where((_, at) => at != index))
                 && again[index] is YamlMappingNode now
                 && now.Children.Count == from.Children.Count + (before == null ? 1 : 0)
-                && from.Children.All(said => said.Value == before || (now.Children.TryGetValue(said.Key, out var same) && same.Equals(said.Value)))
+                // By its word, and not by what it says: a line that says the list again says the very same thing, and is to stay as it was.
+                && from.Children.All(said => said.Key is YamlScalarNode { Value: Keywords.Brings }
+                    || (now.Children.TryGetValue(said.Key, out var same) && same.Equals(said.Value)))
                 && now.Children.TryGetValue(Keywords.Brings, out var brings)
                 && Names(brings).SequenceEqual(Names(before).Append(brought))
                 ? (with, Items(brings).Last().Start.Line)
@@ -136,7 +138,8 @@ internal sealed class LayerText() : YamlFile(Rulebook.NoFile)
             return Documents(copy).ToList() is [YamlMappingNode again]
                 && NameOf(again) is { } now && now.Value == name
                 && again.Children.Count == from.Children.Count
-                && from.Children.All(said => again.Children.TryGetValue(said.Key, out var same) && (said.Value == named || same.Equals(said.Value)))
+                && from.Children.All(said => again.Children.TryGetValue(said.Key, out var same)
+                    && (said.Key is YamlScalarNode { Value: Keywords.Name } || same.Equals(said.Value)))
                 ? (copy, now.Start.Line)
                 : null;
         }
