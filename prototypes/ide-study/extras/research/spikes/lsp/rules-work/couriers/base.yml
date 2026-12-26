@@ -1,0 +1,17 @@
+# The values every courier has.
+name: Base
+sheet:
+  # Typed in by the player.
+  Grit: 0
+  Wits: 0
+  Charm: 0
+
+  Stamina: 10 + Grit * 2
+  Load: 2 + Grit
+  Pace: 3
+checks:
+  Scores are at most 5: Grit <= 5 and Wits <= 5 and Charm <= 5
+choose:
+  Homeland:
+    pick: 1
+    from: Homeland

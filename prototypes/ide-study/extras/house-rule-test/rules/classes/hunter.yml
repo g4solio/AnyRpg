@@ -1,0 +1,97 @@
+# The Hunter of the System Reference Document 5.1, a ranger archetype of the Ranger.
+# Feature texts are short summaries, not the original wording.
+# The Ranger picks its archetype at level 3; each part below joins once the character has that Ranger level.
+# Every part asks for one of the options that follow it.
+name: Hunter
+groups: Ranger Archetype
+with:
+  Ranger 3:
+    choose:
+      Hunter's Prey:
+        pick: 1
+        from: Hunter's Prey
+    features:
+      Hunter's Prey: You choose how you hunt.
+
+  Ranger 7:
+    choose:
+      Defensive Tactics:
+        pick: 1
+        from: Defensive Tactics
+    features:
+      Defensive Tactics: You choose how you defend yourself.
+
+  Ranger 11:
+    choose:
+      Multiattack:
+        pick: 1
+        from: Multiattack
+    features:
+      Multiattack: You choose how you attack many creatures at once.
+
+  Ranger 15:
+    choose:
+      Superior Hunter's Defense:
+        pick: 1
+        from: Superior Hunter's Defense
+    features:
+      Superior Hunter's Defense: You choose one more way to defend yourself.
+---
+# Hunter's Prey, at Ranger 3.
+name: Colossus Slayer
+groups: Hunter's Prey
+features:
+  Colossus Slayer: Once on each of your turns, a weapon attack that hits a creature below its hit point maximum deals 1d8 more damage.
+---
+name: Giant Killer
+groups: Hunter's Prey
+features:
+  Giant Killer: When a Large or larger creature within 5 feet of you hits or misses you with an attack, you can use your reaction to attack it right after, if you can see it.
+---
+name: Horde Breaker
+groups: Hunter's Prey
+features:
+  Horde Breaker: Once on each of your turns, when you make a weapon attack you can make another with the same weapon against a different creature, within 5 feet of the first target and in range.
+---
+# Defensive Tactics, at Ranger 7.
+name: Escape the Horde
+groups: Defensive Tactics
+features:
+  Escape the Horde: Opportunity attacks against you are made with disadvantage.
+---
+name: Multiattack Defense
+groups: Defensive Tactics
+features:
+  Multiattack Defense: When a creature hits you with an attack, you gain +4 to AC against its other attacks for the rest of the turn.
+---
+name: Steel Will
+groups: Defensive Tactics
+features:
+  Steel Will: You have advantage on saving throws against being frightened.
+---
+# Multiattack, at Ranger 11.
+name: Volley
+groups: Multiattack
+features:
+  Volley: As an action, you make a ranged attack against each creature within 10 feet of a point you can see in the range of your weapon. Each attack takes its own piece of ammunition and its own attack roll.
+---
+name: Whirlwind Attack
+groups: Multiattack
+features:
+  Whirlwind Attack: As an action, you make a melee attack against each creature within 5 feet of you, with an attack roll for each.
+---
+# Superior Hunter's Defense, at Ranger 15.
+name: Evasion
+groups: Superior Hunter's Defense
+features:
+  Evasion: When an effect lets you make a Dexterity saving throw to take half damage, you take none on a success and half on a failure.
+---
+name: Stand Against the Tide
+groups: Superior Hunter's Defense
+features:
+  Stand Against the Tide: When a hostile creature misses you with a melee attack, you can use your reaction to make it repeat the attack against another creature of your choice, other than itself.
+---
+name: Uncanny Dodge
+groups: Superior Hunter's Defense
+features:
+  Uncanny Dodge: When an attacker you can see hits you with an attack, you can use your reaction to halve its damage.

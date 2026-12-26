@@ -1,0 +1,32 @@
+partydiff 06  fighting-styles.yml, line 11 retyped
+The change: fighting-styles.yml line 11 changed. 1 layer changed: Defense Fighting Style.
+
+LOOK HERE FIRST
+! Borin Flintbeard no longer loads: borin.yml, line 27: Fighter 1 does not offer 'Defense Fighting Style' for Fighting
+    Style.
+! Defense Fighting Style is no longer offered by Champion with Fighter 10 > Additional Fighting Style and Fighter 1 >
+    Fighting Style.
+    Still offered by Paladin 2 > Fighting Style and Ranger 2 > Fighting Style, which name it.
+! Defense Fighting Style joins the group 'Fighting Styl' (fighting-styles.yml:11), which no choice offers and no layer
+    was in before.
+
+ON THE PARTY: 4 characters, 1 changed
+  Borin Flintbeard  no longer loads: borin.yml, line 27: Fighter 1 does not offer 'Defense Fighting Style' for
+                      Fighting Style.
+  Ilwen, Sister Maren and Pip Underbough
+                    no change: Defense Fighting Style is not on the character
+
+-- Borin Flintbeard, borin.yml ---------------------------------------------------------------------------------------
+  ! no longer loads: borin.yml, line 27: Fighter 1 does not offer 'Defense Fighting Style' for Fighting Style.
+
+THE RULEBOOK: rules/dnd5e
+  fighting-styles.yml, changed
+     11 -groups: Fighting Style
+     11 +groups: Fighting Styl
+
+  Defense Fighting Style: changed, fighting-styles.yml:11. On the party: Borin Flintbeard.
+    groups: Fighting Style -> Fighting Styl
+    No longer offered by: Champion with Fighter 10 > Additional Fighting Style and Fighter 1 > Fighting Style
+    Still offered by: Paladin 2 > Fighting Style and Ranger 2 > Fighting Style
+
+Read both rulebooks, replayed 8 sheets, compared them and found the reach in 112 ms once warm (the first run took 125 ms).

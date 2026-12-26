@@ -1,0 +1,263 @@
+# The Bard of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording. The spells themselves are not here.
+
+# What the Bard gives only as the class a character starts with. The base rules ask for it.
+name: Bard as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Bard 1
+# The weapon proficiencies. A class taken later gives none.
+brings:
+  - Simple Weapon Proficiency
+  - Hand Crossbow Proficiency
+  - Longsword Proficiency
+  - Rapier Proficiency
+  - Shortsword Proficiency
+sheet:
+  FirstClasses: 1
+  # The whole d8 at first level, in place of the 5 of any other level.
+  HP: 3
+  DexteritySaveProficiency: { at_least: 1 }
+  CharismaSaveProficiency: { at_least: 1 }
+choose:
+  # Any three of the eighteen.
+  Skills:
+    pick: 3
+    from: Skill Proficiency
+features:
+  Proficiencies: Light armor. Simple weapons, hand crossbows, longswords, rapiers and shortswords. Three musical instruments of your choice.
+---
+name: Bard
+# Its levels count for the spell slots too: every class that casts reads them from one table.
+counts: [Level, BardLevel, CasterLevel]
+levels:
+  1:
+    brings: Spell Slots
+    sheet:
+      Classes: 1
+      # The classes that cast with the slots of the table. A class that counts half its levels reads it.
+      CasterClasses: 1
+      # Hit die d8: 5 (the fixed value) for each level.
+      HP: 5 * BardLevel
+      BardSpellSaveDC: 8 + Proficiency + CharismaMod
+      BardSpellAttack: Proficiency + CharismaMod
+      BardCantrips: { at_least: 2 }
+      BardSpellsKnown: { at_least: 4 }
+      # The sides of the die: 6 is a d6. It grows at levels 5, 10 and 15.
+      BardicInspirationDie: { at_least: 6 }
+      BardicInspirationUses: max(1, CharismaMod)
+    checks:
+      Bard with another class needs Charisma 13: Classes <= 1 or Charisma >= 13
+    # The bard spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the bard level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
+    adds_to:
+      Bard Spell List: 1st-Level Bard Spell
+    choose:
+      Cantrips:
+        pick: BardCantrips
+        from: Bard Cantrip
+      Spells:
+        pick: BardSpellsKnown
+        from: Bard Spell List
+    features:
+      Spellcasting: You cast bard spells with Charisma. Your spell save DC is {BardSpellSaveDC} and your spell attack bonus is {BardSpellAttack}. You know {BardCantrips} cantrips and {BardSpellsKnown} bard spells. When you gain a bard level you can replace one spell you know with another.
+      Bardic Inspiration: As a bonus action, you give a d{BardicInspirationDie} to a creature within 60 feet that can hear you. Within 10 minutes it can add the die once to an ability check, an attack roll or a saving throw. The number of uses between {if(BardLevel >= 5, 'short or long', 'long')} rests is {BardicInspirationUses}.
+
+  2:
+    requires: Bard 1
+    # Remarkable Athlete brings it too, and the better half counts.
+    brings: Half Proficiency
+    sheet:
+      BardSpellsKnown: { at_least: 5 }
+      # Half the proficiency bonus, rounded down, on every ability check without proficiency.
+      # Half Proficiency adds it to the Strength, Dexterity and Constitution checks, the lines below to the others.
+      JackOfAllTrades: floor(Proficiency / 2)
+      HalfProficiency: { at_least: JackOfAllTrades }
+      AnimalHandling: { add: JackOfAllTrades, if: AnimalHandlingProficiency == 0 }
+      Arcana: { add: JackOfAllTrades, if: ArcanaProficiency == 0 }
+      Deception: { add: JackOfAllTrades, if: DeceptionProficiency == 0 }
+      History: { add: JackOfAllTrades, if: HistoryProficiency == 0 }
+      Insight: { add: JackOfAllTrades, if: InsightProficiency == 0 }
+      Intimidation: { add: JackOfAllTrades, if: IntimidationProficiency == 0 }
+      Investigation: { add: JackOfAllTrades, if: InvestigationProficiency == 0 }
+      Medicine: { add: JackOfAllTrades, if: MedicineProficiency == 0 }
+      Nature: { add: JackOfAllTrades, if: NatureProficiency == 0 }
+      Perception: { add: JackOfAllTrades, if: PerceptionProficiency == 0 }
+      Performance: { add: JackOfAllTrades, if: PerformanceProficiency == 0 }
+      Persuasion: { add: JackOfAllTrades, if: PersuasionProficiency == 0 }
+      Religion: { add: JackOfAllTrades, if: ReligionProficiency == 0 }
+      Survival: { add: JackOfAllTrades, if: SurvivalProficiency == 0 }
+      # The sides of the die: 6 is a d6. It grows at levels 9, 13 and 17.
+      SongOfRestDie: { at_least: 6 }
+    features:
+      Jack of All Trades: You add half your proficiency bonus, rounded down, to every ability check you are not proficient in.
+      Song of Rest: Friends who hear your performance during a short rest regain 1d{SongOfRestDie} more hit points, if they spend hit dice at the end of it.
+
+  3:
+    requires: Bard 2
+    sheet:
+      BardSpellsKnown: { at_least: 6 }
+    adds_to:
+      Bard Spell List: 2nd-Level Bard Spell
+    choose:
+      Bard College:
+        pick: 1
+        from: Bard College
+      Expertise:
+        pick: 2
+        from: Skill Expertise
+    features:
+      Bard College: You choose a college of bards. It grants features at levels 3, 6 and 14.
+      Expertise: Your proficiency bonus is doubled on checks with two skills you are proficient in.
+
+  4:
+    requires: Bard 3
+    sheet:
+      BardCantrips: { at_least: 3 }
+      BardSpellsKnown: { at_least: 7 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Bard 4
+    sheet:
+      BardSpellsKnown: { at_least: 8 }
+      BardicInspirationDie: { at_least: 8 }
+    adds_to:
+      Bard Spell List: 3rd-Level Bard Spell
+    features:
+      Font of Inspiration: You regain all uses of Bardic Inspiration after a short rest too.
+
+  6:
+    requires: Bard 5
+    sheet:
+      BardSpellsKnown: { at_least: 9 }
+    features:
+      Countercharm: As an action, you start a performance that lasts until the end of your next turn. Meanwhile you and the friends within 30 feet who hear you have advantage on saving throws against being frightened or charmed.
+
+  7:
+    requires: Bard 6
+    sheet:
+      BardSpellsKnown: { at_least: 10 }
+    adds_to:
+      Bard Spell List: 4th-Level Bard Spell
+
+  8:
+    requires: Bard 7
+    sheet:
+      BardSpellsKnown: { at_least: 11 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Bard 8
+    sheet:
+      BardSpellsKnown: { at_least: 12 }
+      SongOfRestDie: { at_least: 8 }
+    adds_to:
+      Bard Spell List: 5th-Level Bard Spell
+
+  10:
+    requires: Bard 9
+    sheet:
+      BardCantrips: { at_least: 4 }
+      BardSpellsKnown: { at_least: 14 }
+      BardicInspirationDie: { at_least: 10 }
+    choose:
+      Expertise:
+        pick: 2
+        from: Skill Expertise
+    features:
+      Expertise: Your proficiency bonus is doubled on checks with two more skills you are proficient in.
+      Magical Secrets: You learn two spells from any class, cantrips or of a level you can cast. They count as bard spells, and are among the spells you know. You learn two more at levels 14 and 18.
+
+  11:
+    requires: Bard 10
+    sheet:
+      BardSpellsKnown: { at_least: 15 }
+    adds_to:
+      Bard Spell List: 6th-Level Bard Spell
+
+  12:
+    requires: Bard 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Bard 12
+    sheet:
+      BardSpellsKnown: { at_least: 16 }
+      SongOfRestDie: { at_least: 10 }
+    adds_to:
+      Bard Spell List: 7th-Level Bard Spell
+
+  14:
+    requires: Bard 13
+    sheet:
+      BardSpellsKnown: { at_least: 18 }
+
+  15:
+    requires: Bard 14
+    sheet:
+      BardSpellsKnown: { at_least: 19 }
+      BardicInspirationDie: { at_least: 12 }
+    adds_to:
+      Bard Spell List: 8th-Level Bard Spell
+
+  16:
+    requires: Bard 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Bard 16
+    sheet:
+      BardSpellsKnown: { at_least: 20 }
+      SongOfRestDie: { at_least: 12 }
+    adds_to:
+      Bard Spell List: 9th-Level Bard Spell
+
+  18:
+    requires: Bard 17
+    sheet:
+      BardSpellsKnown: { at_least: 22 }
+
+  19:
+    requires: Bard 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Bard 19
+    features:
+      Superior Inspiration: When you roll initiative with no uses of Bardic Inspiration left, you regain one.

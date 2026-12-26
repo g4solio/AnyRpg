@@ -1,0 +1,29 @@
+# Sister Maren: a Hill Dwarf Life cleric of level 2, in chain mail with a shield and a mace.
+base: Base
+about:
+  Name: Sister Maren
+values:
+  Strength: 14
+  Dexterity: 10
+  Constitution: 14
+  Intelligence: 10
+  Wisdom: 16
+  Charisma: 12
+layers:
+  - Cleric 1
+  - Cleric 2
+  - Dwarf
+  - Chain Mail
+  - Shield
+  - Mace
+picks:
+  Base:
+    First Class: Cleric as first class
+  Cleric as first class:
+    Skills: [Insight Proficiency, Medicine Proficiency]
+  Cleric 1:
+    Cantrips: [Guidance, Sacred Flame, Spare the Dying]
+    Divine Domain: Life Domain
+    Spells: [Healing Word, Shield of Faith, Guiding Bolt, Sanctuary, Command]
+  Dwarf:
+    Subrace: Hill Dwarf

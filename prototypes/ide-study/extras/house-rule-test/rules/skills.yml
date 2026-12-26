@@ -1,0 +1,213 @@
+# Proficiency in each skill, as layers a choice can offer.
+# A choice offers some of them by name, or all of them with "from: Skill Proficiency".
+name: Acrobatics Proficiency
+groups: Skill Proficiency
+sheet:
+  AcrobaticsProficiency: { at_least: 1 }
+---
+name: Animal Handling Proficiency
+groups: Skill Proficiency
+sheet:
+  AnimalHandlingProficiency: { at_least: 1 }
+---
+name: Arcana Proficiency
+groups: Skill Proficiency
+sheet:
+  ArcanaProficiency: { at_least: 1 }
+---
+name: Athletics Proficiency
+groups: Skill Proficiency
+sheet:
+  AthleticsProficiency: { at_least: 1 }
+---
+name: Deception Proficiency
+groups: Skill Proficiency
+sheet:
+  DeceptionProficiency: { at_least: 1 }
+---
+name: History Proficiency
+groups: Skill Proficiency
+sheet:
+  HistoryProficiency: { at_least: 1 }
+---
+name: Insight Proficiency
+groups: Skill Proficiency
+sheet:
+  InsightProficiency: { at_least: 1 }
+---
+name: Intimidation Proficiency
+groups: Skill Proficiency
+sheet:
+  IntimidationProficiency: { at_least: 1 }
+---
+name: Investigation Proficiency
+groups: Skill Proficiency
+sheet:
+  InvestigationProficiency: { at_least: 1 }
+---
+name: Medicine Proficiency
+groups: Skill Proficiency
+sheet:
+  MedicineProficiency: { at_least: 1 }
+---
+name: Nature Proficiency
+groups: Skill Proficiency
+sheet:
+  NatureProficiency: { at_least: 1 }
+---
+name: Perception Proficiency
+groups: Skill Proficiency
+sheet:
+  PerceptionProficiency: { at_least: 1 }
+---
+name: Performance Proficiency
+groups: Skill Proficiency
+sheet:
+  PerformanceProficiency: { at_least: 1 }
+---
+name: Persuasion Proficiency
+groups: Skill Proficiency
+sheet:
+  PersuasionProficiency: { at_least: 1 }
+---
+name: Religion Proficiency
+groups: Skill Proficiency
+sheet:
+  ReligionProficiency: { at_least: 1 }
+---
+name: Sleight of Hand Proficiency
+groups: Skill Proficiency
+sheet:
+  SleightOfHandProficiency: { at_least: 1 }
+---
+name: Stealth Proficiency
+groups: Skill Proficiency
+sheet:
+  StealthProficiency: { at_least: 1 }
+---
+name: Survival Proficiency
+groups: Skill Proficiency
+sheet:
+  SurvivalProficiency: { at_least: 1 }
+---
+# Expertise in each skill: twice the proficiency bonus, for a skill the character is proficient in.
+# Each requires its proficiency, so the sheet lists an expertise without it among the failed checks.
+name: Acrobatics Expertise
+groups: Skill Expertise
+requires: Acrobatics Proficiency
+sheet:
+  AcrobaticsProficiency: { at_least: 2 }
+---
+name: Animal Handling Expertise
+groups: Skill Expertise
+requires: Animal Handling Proficiency
+sheet:
+  AnimalHandlingProficiency: { at_least: 2 }
+---
+name: Arcana Expertise
+groups: Skill Expertise
+requires: Arcana Proficiency
+sheet:
+  ArcanaProficiency: { at_least: 2 }
+---
+name: Athletics Expertise
+groups: Skill Expertise
+requires: Athletics Proficiency
+sheet:
+  AthleticsProficiency: { at_least: 2 }
+---
+name: Deception Expertise
+groups: Skill Expertise
+requires: Deception Proficiency
+sheet:
+  DeceptionProficiency: { at_least: 2 }
+---
+name: History Expertise
+groups: Skill Expertise
+requires: History Proficiency
+sheet:
+  HistoryProficiency: { at_least: 2 }
+---
+name: Insight Expertise
+groups: Skill Expertise
+requires: Insight Proficiency
+sheet:
+  InsightProficiency: { at_least: 2 }
+---
+name: Intimidation Expertise
+groups: Skill Expertise
+requires: Intimidation Proficiency
+sheet:
+  IntimidationProficiency: { at_least: 2 }
+---
+name: Investigation Expertise
+groups: Skill Expertise
+requires: Investigation Proficiency
+sheet:
+  InvestigationProficiency: { at_least: 2 }
+---
+name: Medicine Expertise
+groups: Skill Expertise
+requires: Medicine Proficiency
+sheet:
+  MedicineProficiency: { at_least: 2 }
+---
+name: Nature Expertise
+groups: Skill Expertise
+requires: Nature Proficiency
+sheet:
+  NatureProficiency: { at_least: 2 }
+---
+name: Perception Expertise
+groups: Skill Expertise
+requires: Perception Proficiency
+sheet:
+  PerceptionProficiency: { at_least: 2 }
+---
+name: Performance Expertise
+groups: Skill Expertise
+requires: Performance Proficiency
+sheet:
+  PerformanceProficiency: { at_least: 2 }
+---
+name: Persuasion Expertise
+groups: Skill Expertise
+requires: Persuasion Proficiency
+sheet:
+  PersuasionProficiency: { at_least: 2 }
+---
+name: Religion Expertise
+groups: Skill Expertise
+requires: Religion Proficiency
+sheet:
+  ReligionProficiency: { at_least: 2 }
+---
+name: Sleight of Hand Expertise
+groups: Skill Expertise
+requires: Sleight of Hand Proficiency
+sheet:
+  SleightOfHandProficiency: { at_least: 2 }
+---
+name: Stealth Expertise
+groups: Skill Expertise
+requires: Stealth Proficiency
+sheet:
+  StealthProficiency: { at_least: 2 }
+---
+name: Survival Expertise
+groups: Skill Expertise
+requires: Survival Proficiency
+sheet:
+  SurvivalProficiency: { at_least: 2 }
+---
+# Half the proficiency bonus on Strength, Dexterity and Constitution checks without proficiency.
+# Jack of All Trades rounds it down, Remarkable Athlete rounds it up, and the rules give the better one only.
+# Each brings this layer and raises HalfProficiency, so a character with both has the layer once, with the better half.
+# Initiative is a Dexterity check.
+name: Half Proficiency
+sheet:
+  Initiative: { add: HalfProficiency }
+  Athletics: { add: HalfProficiency, if: AthleticsProficiency == 0 }
+  Acrobatics: { add: HalfProficiency, if: AcrobaticsProficiency == 0 }
+  SleightOfHand: { add: HalfProficiency, if: SleightOfHandProficiency == 0 }
+  Stealth: { add: HalfProficiency, if: StealthProficiency == 0 }

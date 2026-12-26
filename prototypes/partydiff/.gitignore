@@ -1,0 +1,5 @@
+# make-cases.sh writes these copies again on every run; case.md, edit.diff and rules.txt stay, to be read.
+cases/*/before/
+cases/*/after/
+cases/*/party/
+cases/*/party-after/

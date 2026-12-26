@@ -1,0 +1,18 @@
+base: Base
+values: { Strength: 14, Dexterity: 10, Constitution: 14, Intelligence: 10, Wisdom: 16, Charisma: 12 }
+layers:
+  - Cleric 1
+  - Cleric 2
+  - Cleric 3
+  - Cleric 4
+  - Cleric 5
+  - Cleric 6
+  - Cleric 7
+  - Cleric 8
+  - Cleric 9
+  - Cleric 10
+  - Dwarf
+picks:
+  Base: { First Class: Cleric as first class }
+  Cleric 1: { Divine Domain: Life Domain }
+  Dwarf: { Subrace: Hill Dwarf }

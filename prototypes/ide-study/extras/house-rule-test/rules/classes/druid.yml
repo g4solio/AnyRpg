@@ -1,0 +1,210 @@
+# The Druid of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording. The spells themselves are not here.
+
+# What the Druid gives only as the class a character starts with. The base rules ask for it.
+name: Druid as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Druid 1
+# The weapon proficiencies. A class taken later gives none.
+brings:
+  - Club Proficiency
+  - Dagger Proficiency
+  - Dart Proficiency
+  - Javelin Proficiency
+  - Mace Proficiency
+  - Quarterstaff Proficiency
+  - Scimitar Proficiency
+  - Sickle Proficiency
+  - Sling Proficiency
+  - Spear Proficiency
+sheet:
+  FirstClasses: 1
+  # The whole d8 at first level, in place of the 5 of any other level.
+  HP: 3
+  IntelligenceSaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 2
+    from:
+      - Arcana Proficiency
+      - Animal Handling Proficiency
+      - Insight Proficiency
+      - Medicine Proficiency
+      - Nature Proficiency
+      - Perception Proficiency
+      - Religion Proficiency
+      - Survival Proficiency
+features:
+  Proficiencies: Light and medium armor, and shields, none of them made of metal. Clubs, daggers, darts, javelins, maces, quarterstaffs, scimitars, sickles, slings and spears. Herbalism kit.
+---
+name: Druid
+# Its levels count for the spell slots too: every class that casts reads them from one table.
+counts: [Level, DruidLevel, CasterLevel]
+levels:
+  1:
+    brings: Spell Slots
+    sheet:
+      Classes: 1
+      # The classes that cast with the slots of the table. A class that counts half its levels reads it.
+      CasterClasses: 1
+      # Hit die d8: 5 (the fixed value) for each level.
+      HP: 5 * DruidLevel
+      DruidSpellSaveDC: 8 + Proficiency + WisdomMod
+      DruidSpellAttack: Proficiency + WisdomMod
+      DruidSpellsPrepared: max(1, WisdomMod + DruidLevel)
+      # 2, and one more at levels 4 and 10. A circle can add one of its own, so every step adds.
+      DruidCantrips: 2
+    checks:
+      Druid with another class needs Wisdom 13: Classes <= 1 or Wisdom >= 13
+    # The druid spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the druid level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
+    adds_to:
+      Druid Spell List: 1st-Level Druid Spell
+    choose:
+      Cantrips:
+        pick: DruidCantrips
+        from: Druid Cantrip
+      Spells:
+        pick: DruidSpellsPrepared
+        from: Druid Spell List
+    features:
+      Druidic: You know the secret language of the druids, and can leave hidden messages in it. Others notice such a message with a DC 15 Wisdom (Perception) check, and need magic to read it.
+      Spellcasting: You cast druid spells with Wisdom. Your spell save DC is {DruidSpellSaveDC} and your spell attack bonus is {DruidSpellAttack}. You know {DruidCantrips} cantrips and prepare {DruidSpellsPrepared} spells from the druid list after a long rest.
+
+  2:
+    requires: Druid 1
+    choose:
+      Druid Circle:
+        pick: 1
+        from: Druid Circle
+    features:
+      Wild Shape: As an action you take the shape of a beast you have seen, for as many hours as half your druid level, rounded down ({floor(DruidLevel / 2)}). You can do it {if(DruidLevel >= 20, 'any number of times', 'twice')} between short or long rests. You take the hit points and the game statistics of the beast, and keep your alignment, your personality and your Intelligence, Wisdom and Charisma. You go back as a bonus action, or when you fall unconscious, drop to 0 hit points or die. Until level 18 you cannot cast spells in that shape.
+      Beast Shapes:
+        text: Your Wild Shape takes a beast of challenge rating 1/4 or lower that has no flying or swimming speed.
+        if: DruidLevel < 4
+      Druid Circle: You choose a circle of druids. It grants features at levels 2, 6, 10 and 14.
+
+  3:
+    requires: Druid 2
+    adds_to:
+      Druid Spell List: 2nd-Level Druid Spell
+
+  4:
+    requires: Druid 3
+    sheet:
+      DruidCantrips: { add: 1 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Beast Shapes:
+        text: Your Wild Shape takes a beast of challenge rating 1/2 or lower that has no flying speed.
+        if: DruidLevel < 8
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Druid 4
+    adds_to:
+      Druid Spell List: 3rd-Level Druid Spell
+
+  6:
+    requires: Druid 5
+
+  7:
+    requires: Druid 6
+    adds_to:
+      Druid Spell List: 4th-Level Druid Spell
+
+  8:
+    requires: Druid 7
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Beast Shapes: Your Wild Shape takes a beast of challenge rating 1 or lower.
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Druid 8
+    adds_to:
+      Druid Spell List: 5th-Level Druid Spell
+
+  10:
+    requires: Druid 9
+    sheet:
+      DruidCantrips: { add: 1 }
+
+  11:
+    requires: Druid 10
+    adds_to:
+      Druid Spell List: 6th-Level Druid Spell
+
+  12:
+    requires: Druid 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Druid 12
+    adds_to:
+      Druid Spell List: 7th-Level Druid Spell
+
+  14:
+    requires: Druid 13
+
+  15:
+    requires: Druid 14
+    adds_to:
+      Druid Spell List: 8th-Level Druid Spell
+
+  16:
+    requires: Druid 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Druid 16
+    adds_to:
+      Druid Spell List: 9th-Level Druid Spell
+
+  18:
+    requires: Druid 17
+    features:
+      Timeless Body: For every 10 years that pass, your body ages only 1.
+      Beast Spells: You can cast your druid spells in a shape you took with Wild Shape. You perform their verbal and somatic components as a beast, but cannot provide material ones.
+
+  19:
+    requires: Druid 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Druid 19
+    features:
+      Archdruid: You can use Wild Shape any number of times. You ignore the verbal and somatic components of your druid spells, and the material ones that have no cost and are not consumed, in your own shape and in a beast's.

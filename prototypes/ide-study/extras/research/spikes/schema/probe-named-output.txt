@@ -1,0 +1,15 @@
+-- character-complete-layer.yml
+  line 4:5 no layer of the rulebook has this name.
+  completion at line 4: 544 items, e.g. Acid Splash | Acolyte | Acrobatics Expertise | Acrobatics Proficiency | Alarm | Animal Friendship | Animal Handling Expertise | Animal Handling Proficiency
+  among them: Cleric 1 | Cleric 10 | Cleric 11 | Cleric 12 | Cleric 13 | Cleric 14
+-- character-fighter.yml
+  (nothing reported)
+-- character-typos.yml
+  line 10:3 no layer of the rulebook gives this value.
+  line 35:14 no layer of the rulebook has this name.
+-- rule-complete-requires.yml
+  (nothing reported)
+  completion at line 2: 544 items, e.g. Acid Splash | Acolyte | Acrobatics Expertise | Acrobatics Proficiency | Alarm | Animal Friendship | Animal Handling Expertise | Animal Handling Proficiency
+  among them: Cleric 1 | Cleric 10 | Cleric 11 | Cleric 12 | Cleric 13 | Cleric 14
+-- rule-unknown-names.yml
+  (nothing reported)

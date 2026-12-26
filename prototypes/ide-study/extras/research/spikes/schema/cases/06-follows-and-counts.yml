@@ -1,0 +1,5 @@
+name: Pay
+follows: Rank
+counts: Rank
+levels:
+  1:

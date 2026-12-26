@@ -1,0 +1,11 @@
+diff -ruN before/homelands.yml after/homelands.yml
+--- before/homelands.yml	2026-12-16 15:11:46.499087400 +0100
++++ after/homelands.yml	2026-12-16 15:11:46.660141300 +0100
+@@ -9,6 +9,6 @@
+ name: River Folk
+ groups: Homeland
+ sheet:
+-  Charm: { add: 1 }
++  Charm: { add: 2 }
+ features:
+   Boatwise: You can steer any small boat.

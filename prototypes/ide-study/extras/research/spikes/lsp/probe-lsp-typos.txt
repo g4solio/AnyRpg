@@ -1,0 +1,3 @@
+
+== After typing two typos (159 ms):
+  dnd5e/classes/cleric.yml line 8: Cleric as first class requires 'Clerik 1', which is no layer.

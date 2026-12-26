@@ -1,0 +1,31 @@
+# The Dwarf of the System Reference Document 5.1, with its one subrace there, the Hill Dwarf.
+# Feature texts are short summaries, not the original wording.
+name: Dwarf
+# Dwarven Combat Training.
+brings: [Battleaxe Proficiency, Handaxe Proficiency, Light Hammer Proficiency, Warhammer Proficiency]
+sheet:
+  Races: 1
+  Constitution: { add: 2 }
+  Speed: { add: 25 }
+  Darkvision: { at_least: 60 }
+  SlowedByHeavyArmor: { at_most: 0 }
+choose:
+  Subrace:
+    pick: 1
+    from: Dwarf Subrace
+features:
+  Darkvision: Within 60 feet you see in dim light as if it were bright light, and in darkness as if it were dim light, in shades of gray.
+  Dwarven Resilience: You have advantage on saving throws against poison, and resistance to poison damage.
+  Dwarven Combat Training: You are proficient with the battleaxe, handaxe, light hammer and warhammer.
+  Tool Proficiency: You are proficient with one of smith's tools, brewer's supplies or mason's tools.
+  Stonecunning: On Intelligence (History) checks about the origin of stonework you count as proficient and add double your proficiency bonus.
+  Speed: Your base walking speed is 25 feet. It is not reduced by wearing heavy armor.
+  Languages: Common and Dwarvish.
+---
+name: Hill Dwarf
+groups: Dwarf Subrace
+sheet:
+  Wisdom: { add: 1 }
+  HP: { add: Level }
+features:
+  Dwarven Toughness: Your hit point maximum increases by 1, and by 1 more every time you gain a level.

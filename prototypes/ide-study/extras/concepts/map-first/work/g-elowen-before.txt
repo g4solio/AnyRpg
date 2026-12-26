@@ -1,0 +1,206 @@
+About
+  Name  Elowen
+
+Values
+  Level                        1
+  Classes                      1
+  FirstClasses                 1
+  Races                        1
+  Backgrounds                  0
+  Strength                     8
+  Dexterity                    16
+  Constitution                 13
+  Intelligence                 16
+  Wisdom                       12
+  Charisma                     10
+  StrengthMaximum              20
+  ConstitutionMaximum          20
+  WearingArmor                 0
+  WieldingShield               0
+  WearingHeavyArmor            0
+  SlowedByHeavyArmor           1
+  StrengthMod                  -1
+  DexterityMod                 3
+  ConstitutionMod              1
+  IntelligenceMod              3
+  WisdomMod                    1
+  CharismaMod                  0
+  Proficiency                  2
+  Initiative                   3
+  Attacks                      1
+  CriticalOn                   20
+  HP                           7
+  Speed                        30
+  Darkvision                   60
+  ArmorBase                    13
+  AC                           13
+  StrengthSaveProficiency      0
+  DexteritySaveProficiency     0
+  ConstitutionSaveProficiency  0
+  IntelligenceSaveProficiency  1
+  WisdomSaveProficiency        1
+  CharismaSaveProficiency      0
+  StrengthSave                 -1
+  DexteritySave                3
+  ConstitutionSave             1
+  IntelligenceSave             5
+  WisdomSave                   3
+  CharismaSave                 0
+  AcrobaticsProficiency        0
+  AnimalHandlingProficiency    0
+  ArcanaProficiency            1
+  AthleticsProficiency         0
+  DeceptionProficiency         0
+  HistoryProficiency           1
+  InsightProficiency           0
+  IntimidationProficiency      0
+  InvestigationProficiency     0
+  MedicineProficiency          0
+  NatureProficiency            0
+  PerceptionProficiency        1
+  PerformanceProficiency       0
+  PersuasionProficiency        0
+  ReligionProficiency          0
+  SleightOfHandProficiency     0
+  StealthProficiency           0
+  SurvivalProficiency          0
+  Acrobatics                   3
+  AnimalHandling               1
+  Arcana                       5
+  Athletics                    -1
+  Deception                    0
+  History                      5
+  Insight                      1
+  Intimidation                 0
+  Investigation                3
+  Medicine                     1
+  Nature                       3
+  Perception                   3
+  Performance                  0
+  Persuasion                   0
+  Religion                     3
+  SleightOfHand                3
+  Stealth                      3
+  Survival                     1
+  PassivePerception            13
+  Weapons                      1
+  SimpleWeaponProficiency      0
+  MartialWeaponProficiency     0
+  MartialMeleeProficiency      0
+  MeleeAttack                  -1
+  MeleeDamage                  -1
+  FinesseAttack                3
+  FinesseDamage                3
+  RangedAttack                 3
+  RangedDamage                 3
+  MonkWeaponAttack             -1
+  MonkWeaponDamage             -1
+  MonkWeaponDie                0
+  OneHandedDamage              0
+  DaggerProficiency            1
+  DartProficiency              1
+  SlingProficiency             1
+  QuarterstaffProficiency      1
+  LightCrossbowProficiency     1
+  WizardLevel                  1
+  CasterLevel                  1
+  CasterClasses                1
+  WizardSpellSaveDC            13
+  WizardSpellAttack            5
+  WizardSpellsPrepared         4
+  WizardCantrips               3
+  SpellSlots1                  2
+  CantripDice                  1
+  LongswordProficiency         1
+  ShortswordProficiency        1
+  ShortbowProficiency          1
+  LongbowProficiency           1
+
+Features
+  Unarmed Strike (Weapon Attacks)
+    +1 to hit, 0 bludgeoning damage.
+  Proficiencies (Wizard as first class)
+    Daggers, darts, slings, quarterstaffs and light crossbows.
+  Spellcasting (Wizard 1)
+    You cast wizard spells with Intelligence. Your spell save DC is 13 and your spell attack bonus is 5. You know 3 cantrips and prepare 4 spells from your spellbook after a long rest. The spellbook holds 6 wizard spells, and more if you copy others into it.
+  Arcane Recovery (Wizard 1)
+    Once a day after a short rest, recover spell slots with a combined level of up to 1, none of them of 6th level or higher.
+  Fire Bolt (Fire Bolt)
+    School        Evocation
+    Casting Time  1 action
+    Range         120 feet
+    Components    V, S
+    Duration      Instantaneous
+    A ranged spell attack against a creature or an object. On a hit it takes 1d10 fire damage, and a flammable object that nobody wears or carries catches fire.
+  Light (Light)
+    School        Evocation
+    Casting Time  1 action
+    Range         Touch
+    Components    V, M (a firefly or glowing moss)
+    Duration      1 hour
+    An object you touch, no larger than 10 feet in any dimension, sheds bright light in a 20-foot radius and dim light for 20 feet more, of the color you like. Covering it whole with something opaque blocks the light. An object that a hostile creature holds or wears lights up only if that creature fails a Dexterity saving throw. The spell ends if you cast it again or dismiss it as an action.
+  Mage Hand (Mage Hand)
+    School        Conjuration
+    Casting Time  1 action
+    Range         30 feet
+    Components    V, S
+    Duration      1 minute
+    A floating spectral hand appears at a point in range. As an action you move it up to 30 feet, and use it to handle an object, open an unlocked door or container, put an item in an open container or take one out, or pour out a vial. It cannot attack, activate magic items or carry more than 10 pounds. It vanishes if it is more than 30 feet from you, if you cast the spell again, or if you dismiss it as an action.
+  Darkvision (Elf)
+    Within 60 feet you see in dim light as if it were bright light, and in darkness as if it were dim light, in shades of gray.
+  Keen Senses (Elf)
+    You are proficient in the Perception skill.
+  Fey Ancestry (Elf)
+    You have advantage on saving throws against being charmed, and magic cannot put you to sleep.
+  Trance (Elf)
+    You do not sleep. You meditate 4 hours a day instead, and it rests you as 8 hours of sleep rest a human.
+  Speed (Elf)
+    Your base walking speed is 30 feet.
+  Languages (Elf)
+    Common and Elvish.
+  Elf Weapon Training (High Elf)
+    You are proficient with the longsword, shortsword, shortbow and longbow.
+  Cantrip (High Elf)
+    You know one cantrip of your choice from the wizard spell list. Intelligence is your spellcasting ability for it.
+  Extra Language (High Elf)
+    You speak, read and write one more language of your choice.
+  Ray of Frost (Ray of Frost)
+    School        Evocation
+    Casting Time  1 action
+    Range         60 feet
+    Components    V, S
+    Duration      Instantaneous
+    A ranged spell attack against a creature. On a hit it takes 1d8 cold damage, and its speed drops by 10 feet until the start of your next turn.
+  Dagger (Dagger)
+    Properties  Finesse, light, thrown (range 20/60)
+    +5 to hit, 1d4+3 piercing damage.
+
+Still to choose
+  Spells, for Wizard 1: pick 4 of
+    Alarm
+    Burning Hands
+    Charm Person
+    Color Spray
+    Comprehend Languages
+    Detect Magic
+    Disguise Self
+    Expeditious Retreat
+    False Life
+    Feather Fall
+    Find Familiar
+    Floating Disk
+    Fog Cloud
+    Grease
+    Hideous Laughter
+    Identify
+    Illusory Script
+    Jump
+    Longstrider
+    Mage Armor
+    Magic Missile
+    Protection from Evil and Good
+    Shield Spell
+    Silent Image
+    Sleep
+    Thunderwave
+    Unseen Servant

@@ -1,0 +1,221 @@
+# The Barbarian of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording.
+
+# What the Barbarian gives only as the class a character starts with. The base rules ask for it.
+name: Barbarian as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Barbarian 1
+sheet:
+  FirstClasses: 1
+  # The whole d12 at first level, in place of the 7 of any other level.
+  HP: 5
+  StrengthSaveProficiency: { at_least: 1 }
+  ConstitutionSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 2
+    from:
+      - Animal Handling Proficiency
+      - Athletics Proficiency
+      - Intimidation Proficiency
+      - Nature Proficiency
+      - Perception Proficiency
+      - Survival Proficiency
+features:
+  Proficiencies: Light and medium armor, and shields. Simple and martial weapons.
+---
+name: Barbarian
+counts: [Level, BarbarianLevel]
+levels:
+  1:
+    # The weapon proficiencies, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency]
+    sheet:
+      Classes: 1
+      # Hit die d12: 7 (the fixed value) for each level.
+      HP: 7 * BarbarianLevel
+      # Rages between long rests. They are unlimited at level 20, which the text of Rage says.
+      RageUses: 2
+      RageDamage: 2
+      # Unarmored Defense. Unlike the Monk's it holds with a shield, which adds to AC as always.
+      ArmorBase:
+        at_least: 10 + DexterityMod + ConstitutionMod
+        if: WearingArmor == 0
+    checks:
+      Barbarian with another class needs Strength 13: Classes <= 1 or Strength >= 13
+    features:
+      Rage: As a bonus action you rage for 1 minute. Unless you wear heavy armor, you then have advantage on Strength checks and saving throws, add {RageDamage} to the damage of melee weapon attacks with Strength, and resist bludgeoning, piercing and slashing damage. You cannot cast spells or concentrate on them. The rage ends early if you are knocked unconscious, or if your turn ends and you have neither attacked a hostile creature nor taken damage since your last turn. Between long rests you can rage {if(BarbarianLevel >= 20, 'any number of', RageUses)} times.
+      Unarmored Defense:
+        text: Without armor, your AC is 10 + your Dexterity modifier + your Constitution modifier. A shield adds to it.
+        if: WearingArmor == 0
+
+  2:
+    requires: Barbarian 1
+    features:
+      Reckless Attack: When you make your first attack on your turn you can attack recklessly. Your melee weapon attacks with Strength have advantage this turn, and attacks against you have advantage until your next turn.
+      Danger Sense: You have advantage on Dexterity saving throws against effects you can see, like traps and spells, unless you are blinded, deafened or incapacitated.
+
+  3:
+    requires: Barbarian 2
+    sheet:
+      RageUses: { add: 1 }
+    choose:
+      Primal Path:
+        pick: 1
+        from: Primal Path
+    features:
+      Primal Path: You choose a path. It grants features at levels 3, 6, 10 and 14.
+
+  4:
+    requires: Barbarian 3
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Barbarian 4
+    sheet:
+      Attacks: { at_least: 2 }
+      # Fast Movement.
+      Speed: { add: 10, if: WearingHeavyArmor == 0 }
+    features:
+      Extra Attack: You can attack twice when you take the Attack action.
+      Fast Movement:
+        text: Your speed increases by 10 feet while you are not wearing heavy armor.
+        if: WearingHeavyArmor == 0
+
+  6:
+    requires: Barbarian 5
+    sheet:
+      RageUses: { add: 1 }
+
+  7:
+    requires: Barbarian 6
+    features:
+      Feral Instinct: You have advantage on initiative rolls. If you are surprised at the start of a combat and not incapacitated, you can act normally on your first turn if you rage before doing anything else.
+
+  8:
+    requires: Barbarian 7
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Barbarian 8
+    sheet:
+      RageDamage: { add: 1 }
+      BrutalCriticalDice: 1
+    features:
+      Brutal Critical: When you score a critical hit with a melee weapon attack, roll {BrutalCriticalDice} more of the weapon's damage dice and add them to the extra damage.
+
+  10:
+    requires: Barbarian 9
+
+  11:
+    requires: Barbarian 10
+    features:
+      Relentless Rage: If you drop to 0 hit points while raging and do not die outright, you can make a DC 10 Constitution saving throw to drop to 1 hit point instead. The DC rises by 5 with each use, and goes back to 10 after a short or long rest.
+
+  12:
+    requires: Barbarian 11
+    sheet:
+      RageUses: { add: 1 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Barbarian 12
+    sheet:
+      BrutalCriticalDice: { add: 1 }
+
+  14:
+    requires: Barbarian 13
+
+  15:
+    requires: Barbarian 14
+    features:
+      Persistent Rage: Your rage ends early only if you fall unconscious or choose to end it.
+
+  16:
+    requires: Barbarian 15
+    sheet:
+      RageDamage: { add: 1 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Barbarian 16
+    sheet:
+      RageUses: { add: 1 }
+      BrutalCriticalDice: { add: 1 }
+
+  18:
+    requires: Barbarian 17
+    features:
+      Indomitable Might: If the total of a Strength check is lower than your Strength score, {Strength}, you can use the score in its place.
+
+  19:
+    requires: Barbarian 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Barbarian 19
+    sheet:
+      Strength: { add: 4 }
+      Constitution: { add: 4 }
+      StrengthMaximum: { at_least: 24 }
+      ConstitutionMaximum: { at_least: 24 }
+    features:
+      Primal Champion: Your Strength and Constitution increase by 4, and the maximum of each is now 24.
+---
+# A barbarian in a rage: the player adds it when the rage starts, and takes it off when it ends.
+# Heavy armor takes its benefits away, not the ban on spells.
+name: Raging
+requires: Barbarian 1
+sheet:
+  # Who rages without being a barbarian adds nothing, and the sheet lists the level missing.
+  RageDamage: 0
+  # The damage of a melee weapon attack with Strength. A finesse weapon, a monk weapon and the unarmed strike
+  # take it where their attack uses Strength: see Weapon Attacks.
+  MeleeDamage: { add: RageDamage, if: WearingHeavyArmor == 0 }
+features:
+  Strength Advantage:
+    text: You have advantage on Strength checks and Strength saving throws.
+    if: WearingHeavyArmor == 0
+  Rage Damage:
+    text: Your melee weapon attacks that use Strength deal {RageDamage} more damage. The lines of your weapons add it.
+    if: WearingHeavyArmor == 0
+  Damage Resistance:
+    text: You have resistance to bludgeoning, piercing and slashing damage.
+    if: WearingHeavyArmor == 0
+  No Spellcasting: You cannot cast spells, or concentrate on them.

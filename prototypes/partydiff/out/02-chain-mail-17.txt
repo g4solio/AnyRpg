@@ -1,0 +1,31 @@
+partydiff 02  Chain Mail gives 17, not 16
+The change: equipment/armor.yml line 84 changed. 1 layer changed: Chain Mail.
+
+LOOK HERE FIRST
+i ArmorBase (Chain Mail, equipment/armor.yml:84) moves 4 values on 2 characters.
+i Words of Chain Mail that did not change, though its numbers did:
+    Stealth Disadvantage: "You have disadvantage on Dexterity (Stealth) checks while you wear it."
+
+ON THE PARTY: 4 characters, 2 changed
+  Borin Flintbeard          ArmorBase 16 -> 17, and AC 17 -> 18, which reads it
+  Sister Maren              ArmorBase 16 -> 17, and AC 18 -> 19, which reads it
+  Ilwen and Pip Underbough  no change: Chain Mail is not on the character
+
+-- Borin Flintbeard, borin.yml ---------------------------------------------------------------------------------------
+  ArmorBase 16 -> 17       step changed: Chain Mail, at least 16 -> 17   equipment/armor.yml:84
+    and 1 value that reads it: AC 17 -> 18
+
+-- Sister Maren, maren.yml -------------------------------------------------------------------------------------------
+  ArmorBase 16 -> 17       step changed: Chain Mail, at least 16 -> 17   equipment/armor.yml:84
+    and 1 value that reads it: AC 18 -> 19
+
+THE RULEBOOK: rules/dnd5e
+  equipment/armor.yml, changed
+     84 -  ArmorBase: { at_least: 16 }
+     84 +  ArmorBase: { at_least: 17 }
+
+  Chain Mail: changed, equipment/armor.yml:84. On the party: Borin Flintbeard and Sister Maren.
+    sheet ArmorBase: at_least 16 -> at_least 17
+    Reach, the same: No choice offers it and nothing brings it: only a character file adds it.
+
+Read both rulebooks, replayed 8 sheets, compared them and found the reach in 122 ms once warm (the first run took 145 ms).

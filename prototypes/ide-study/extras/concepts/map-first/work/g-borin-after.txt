@@ -1,0 +1,156 @@
+About
+  Name  Borin Flintbeard
+
+Values
+  Level                        4
+  Classes                      1
+  FirstClasses                 1
+  Races                        1
+  Backgrounds                  0
+  Strength                     18
+  Dexterity                    12
+  Constitution                 16
+  Intelligence                 10
+  Wisdom                       13
+  Charisma                     8
+  StrengthMaximum              20
+  ConstitutionMaximum          20
+  WearingArmor                 1
+  WieldingShield               0
+  WearingHeavyArmor            1
+  SlowedByHeavyArmor           0
+  StrengthMod                  4
+  DexterityMod                 1
+  ConstitutionMod              3
+  IntelligenceMod              0
+  WisdomMod                    1
+  CharismaMod                  -1
+  Proficiency                  2
+  Initiative                   1
+  Attacks                      1
+  CriticalOn                   19
+  HP                           44
+  Speed                        25
+  Darkvision                   60
+  AC                           17
+  StrengthSaveProficiency      1
+  DexteritySaveProficiency     0
+  ConstitutionSaveProficiency  1
+  IntelligenceSaveProficiency  0
+  WisdomSaveProficiency        0
+  CharismaSaveProficiency      0
+  StrengthSave                 6
+  DexteritySave                1
+  ConstitutionSave             5
+  IntelligenceSave             0
+  WisdomSave                   1
+  CharismaSave                 -1
+  AcrobaticsProficiency        0
+  AnimalHandlingProficiency    0
+  ArcanaProficiency            0
+  AthleticsProficiency         0
+  DeceptionProficiency         0
+  HistoryProficiency           0
+  InsightProficiency           0
+  IntimidationProficiency      0
+  InvestigationProficiency     0
+  MedicineProficiency          0
+  NatureProficiency            0
+  PerceptionProficiency        0
+  PerformanceProficiency       0
+  PersuasionProficiency        0
+  ReligionProficiency          0
+  SleightOfHandProficiency     0
+  StealthProficiency           0
+  SurvivalProficiency          0
+  Acrobatics                   1
+  AnimalHandling               1
+  Arcana                       0
+  Athletics                    4
+  Deception                    -1
+  History                      0
+  Insight                      1
+  Intimidation                 -1
+  Investigation                0
+  Medicine                     1
+  Nature                       0
+  Perception                   1
+  Performance                  -1
+  Persuasion                   -1
+  Religion                     0
+  SleightOfHand                1
+  Stealth                      1
+  Survival                     1
+  PassivePerception            11
+  Weapons                      0
+  SimpleWeaponProficiency      1
+  MartialWeaponProficiency     1
+  MartialMeleeProficiency      1
+  MeleeAttack                  5
+  MeleeDamage                  4
+  FinesseAttack                5
+  FinesseDamage                4
+  RangedAttack                 1
+  RangedDamage                 1
+  MonkWeaponAttack             5
+  MonkWeaponDamage             4
+  MonkWeaponDie                0
+  OneHandedDamage              0
+  FighterLevel                 4
+  ActionSurgeUses              1
+  BattleaxeProficiency         1
+  HandaxeProficiency           1
+  LightHammerProficiency       1
+  WarhammerProficiency         1
+  ArmorBase                    16
+
+Features
+  Unarmed Strike (Weapon Attacks)
+    +7 to hit, 5 bludgeoning damage.
+  Proficiencies (Fighter as first class)
+    All armor and shields. Simple and martial weapons.
+  Gauntlets of the Brawler (Gauntlets of the Brawler)
+    +1 to hit with melee weapons.
+  Fighting Style (Fighter 1)
+    You adopt one style of fighting as your specialty.
+  Second Wind (Fighter 1)
+    As a bonus action, regain 1d10 + 4 hit points. Once per short or long rest.
+  Defense (Defense Fighting Style)
+    You gain +1 to AC while you are wearing armor.
+  Action Surge (Fighter 2)
+    On your turn you can take one more action. Once per short or long rest, and twice from level 17, though only once in the same turn.
+  Martial Archetype (Fighter 3)
+    You choose an archetype. It grants features at levels 3, 7, 10, 15 and 18.
+  Improved Critical (Champion with Fighter 3)
+    Your weapon attacks score a critical hit on a roll of 19 or 20.
+  Ability Score Improvement (Fighter 4)
+    Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+  Darkvision (Dwarf)
+    Within 60 feet you see in dim light as if it were bright light, and in darkness as if it were dim light, in shades of gray.
+  Dwarven Resilience (Dwarf)
+    You have advantage on saving throws against poison, and resistance to poison damage.
+  Dwarven Combat Training (Dwarf)
+    You are proficient with the battleaxe, handaxe, light hammer and warhammer.
+  Tool Proficiency (Dwarf)
+    You are proficient with one of smith's tools, brewer's supplies or mason's tools.
+  Stonecunning (Dwarf)
+    On Intelligence (History) checks about the origin of stonework you count as proficient and add double your proficiency bonus.
+  Speed (Dwarf)
+    Your base walking speed is 25 feet. It is not reduced by wearing heavy armor.
+  Languages (Dwarf)
+    Common and Dwarvish.
+  Dwarven Toughness (Hill Dwarf)
+    Your hit point maximum increases by 1, and by 1 more every time you gain a level.
+  Stealth Disadvantage (Chain Mail)
+    You have disadvantage on Dexterity (Stealth) checks while you wear it.
+
+Still to choose
+  Skills, for Fighter as first class: pick 2 of
+    Acrobatics Proficiency
+    Animal Handling Proficiency
+    Athletics Proficiency
+    History Proficiency
+    Insight Proficiency
+    Intimidation Proficiency
+    Perception Proficiency
+    Survival Proficiency

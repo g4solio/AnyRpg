@@ -1,0 +1,457 @@
+# The weapons of the System Reference Document 5.1. Each is a layer the character has while it wields it.
+# Properties are short summaries, not the original wording.
+#
+# Weapon Attacks works out once what each kind of weapon adds to its attack and its damage. A weapon reads the
+# values of its kind, and adds the proficiency bonus to its attack when the character is proficient with it.
+# Its own proficiency starts at that of its kind, simple or martial; a class or a race that names the weapon
+# brings it: see weapon-proficiencies.yml.
+# A weapon held in one hand stacks, so a character can hold one in each hand. Each weapon adds 1 to Weapons:
+# Dueling, and a second hand on a versatile weapon, ask for it to be the only one.
+
+# What every character attacks with. The base rules bring it.
+name: Weapon Attacks
+sheet:
+  # How many weapons the character wields.
+  Weapons: 0
+  # Proficiency with a kind of weapon: 0 none, 1 proficient.
+  SimpleWeaponProficiency: 0
+  MartialWeaponProficiency: 0
+  # The martial weapons that are melee weapons. The Pact of the Blade raises it alone.
+  MartialMeleeProficiency: MartialWeaponProficiency
+
+  # What a weapon adds to its attack and its damage, by kind, before the proficiency bonus.
+  # A melee weapon: Strength. A thrown melee weapon adds what it adds in melee. A rage raises the damage.
+  MeleeAttack: StrengthMod
+  MeleeDamage: StrengthMod
+  # A finesse weapon: as a melee weapon where Strength is the better ability, else Dexterity.
+  # The attack and the damage use the same one, so a rage adds to the damage only with Strength.
+  FinesseAttack: if(StrengthMod >= DexterityMod, MeleeAttack, DexterityMod)
+  FinesseDamage: if(StrengthMod >= DexterityMod, MeleeDamage, DexterityMod)
+  # A ranged weapon: Dexterity. Archery raises the attack.
+  RangedAttack: DexterityMod
+  RangedDamage: DexterityMod
+  # A monk weapon, and an unarmed strike: as a melee weapon, but as a finesse weapon with Martial Arts: see Monk 1.
+  MonkWeaponAttack: if(MonkWeaponDie > 0, FinesseAttack, MeleeAttack)
+  MonkWeaponDamage: if(MonkWeaponDie > 0, FinesseDamage, MeleeDamage)
+  # The sides of the die a monk weapon rolls where it is bigger than its own: 0 without Martial Arts.
+  MonkWeaponDie: 0
+  # What a melee weapon held in one hand adds to its damage while it is the only weapon. Dueling raises it.
+  OneHandedDamage: 0
+features:
+  # A monk with Martial Arts strikes with its die instead: see Monk 1. Damage is never below 0.
+  Unarmed Strike:
+    text: "{signed(MeleeAttack + Proficiency)} to hit, {max(0, 1 + MeleeDamage)} bludgeoning damage."
+    if: MonkWeaponDie == 0
+---
+# Simple melee weapons. All but the greatclub are monk weapons.
+name: Club
+groups: Simple Weapon
+stacks: true
+about:
+  Properties: Light
+sheet:
+  Weapons: 1
+  ClubProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Club: "{signed(MonkWeaponAttack + ClubProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} bludgeoning damage."
+---
+name: Dagger
+groups: Simple Weapon
+stacks: true
+about:
+  Properties: Finesse, light, thrown (range 20/60)
+sheet:
+  Weapons: 1
+  DaggerProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Dagger: "{signed(FinesseAttack + DaggerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(FinesseDamage + OneHandedDamage)} piercing damage."
+---
+name: Greatclub
+groups: Simple Weapon
+about:
+  Properties: Two-handed
+sheet:
+  Weapons: 1
+  GreatclubProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Greatclub: "{signed(MeleeAttack + GreatclubProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage)} bludgeoning damage."
+---
+name: Handaxe
+groups: Simple Weapon
+stacks: true
+about:
+  Properties: Light, thrown (range 20/60)
+sheet:
+  Weapons: 1
+  HandaxeProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Handaxe: "{signed(MonkWeaponAttack + HandaxeProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} slashing damage."
+---
+name: Javelin
+groups: Simple Weapon
+stacks: true
+about:
+  Properties: Thrown (range 30/120)
+sheet:
+  Weapons: 1
+  JavelinProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Javelin: "{signed(MonkWeaponAttack + JavelinProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} piercing damage."
+---
+name: Light Hammer
+groups: Simple Weapon
+stacks: true
+about:
+  Properties: Light, thrown (range 20/60)
+sheet:
+  Weapons: 1
+  LightHammerProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Light Hammer: "{signed(MonkWeaponAttack + LightHammerProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} bludgeoning damage."
+---
+name: Mace
+groups: Simple Weapon
+stacks: true
+sheet:
+  Weapons: 1
+  MaceProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Mace: "{signed(MonkWeaponAttack + MaceProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} bludgeoning damage."
+---
+name: Quarterstaff
+groups: Simple Weapon
+stacks: true
+about:
+  Properties: Versatile (1d8)
+sheet:
+  Weapons: 1
+  QuarterstaffProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Quarterstaff: "{signed(MonkWeaponAttack + QuarterstaffProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} bludgeoning damage."
+  Quarterstaff in two hands:
+    text: "{signed(MonkWeaponAttack + QuarterstaffProficiency * Proficiency)} to hit, 1d{max(8, MonkWeaponDie)}{signed(MonkWeaponDamage)} bludgeoning damage."
+    if: Weapons == 1 and WieldingShield == 0
+---
+name: Sickle
+groups: Simple Weapon
+stacks: true
+about:
+  Properties: Light
+sheet:
+  Weapons: 1
+  SickleProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Sickle: "{signed(MonkWeaponAttack + SickleProficiency * Proficiency)} to hit, 1d{max(4, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} slashing damage."
+---
+name: Spear
+groups: Simple Weapon
+stacks: true
+about:
+  Properties: Thrown (range 20/60), versatile (1d8)
+sheet:
+  Weapons: 1
+  SpearProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Spear: "{signed(MonkWeaponAttack + SpearProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(MonkWeaponDamage + OneHandedDamage)} piercing damage."
+  Spear in two hands:
+    text: "{signed(MonkWeaponAttack + SpearProficiency * Proficiency)} to hit, 1d{max(8, MonkWeaponDie)}{signed(MonkWeaponDamage)} piercing damage."
+    if: Weapons == 1 and WieldingShield == 0
+---
+# Simple ranged weapons.
+name: Light Crossbow
+groups: Simple Weapon
+about:
+  Properties: Ammunition (range 80/320), loading, two-handed
+sheet:
+  Weapons: 1
+  LightCrossbowProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Light Crossbow: "{signed(RangedAttack + LightCrossbowProficiency * Proficiency)} to hit, 1d8{signed(RangedDamage)} piercing damage."
+---
+name: Dart
+groups: Simple Weapon
+stacks: true
+about:
+  Properties: Finesse, thrown (range 20/60)
+sheet:
+  Weapons: 1
+  DartProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  # A ranged weapon with finesse: Dexterity, or Strength where it is better, and Archery counts.
+  Dart: "{signed(RangedAttack + max(0, StrengthMod - DexterityMod) + DartProficiency * Proficiency)} to hit, 1d4{signed(RangedDamage + max(0, StrengthMod - DexterityMod))} piercing damage."
+---
+name: Shortbow
+groups: Simple Weapon
+about:
+  Properties: Ammunition (range 80/320), two-handed
+sheet:
+  Weapons: 1
+  ShortbowProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Shortbow: "{signed(RangedAttack + ShortbowProficiency * Proficiency)} to hit, 1d6{signed(RangedDamage)} piercing damage."
+---
+name: Sling
+groups: Simple Weapon
+stacks: true
+about:
+  Properties: Ammunition (range 30/120)
+sheet:
+  Weapons: 1
+  SlingProficiency: { at_least: SimpleWeaponProficiency }
+features:
+  Sling: "{signed(RangedAttack + SlingProficiency * Proficiency)} to hit, 1d4{signed(RangedDamage)} bludgeoning damage."
+---
+# Martial melee weapons. The shortsword is a monk weapon.
+name: Battleaxe
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Versatile (1d10)
+sheet:
+  Weapons: 1
+  BattleaxeProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Battleaxe: "{signed(MeleeAttack + BattleaxeProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} slashing damage."
+  Battleaxe in two hands:
+    text: "{signed(MeleeAttack + BattleaxeProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} slashing damage."
+    if: Weapons == 1 and WieldingShield == 0
+---
+name: Flail
+groups: Martial Weapon
+stacks: true
+sheet:
+  Weapons: 1
+  FlailProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Flail: "{signed(MeleeAttack + FlailProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} bludgeoning damage."
+---
+name: Glaive
+groups: Martial Weapon
+about:
+  Properties: Heavy, reach, two-handed
+sheet:
+  Weapons: 1
+  GlaiveProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Glaive: "{signed(MeleeAttack + GlaiveProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} slashing damage."
+---
+name: Greataxe
+groups: Martial Weapon
+about:
+  Properties: Heavy, two-handed
+sheet:
+  Weapons: 1
+  GreataxeProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Greataxe: "{signed(MeleeAttack + GreataxeProficiency * Proficiency)} to hit, 1d12{signed(MeleeDamage)} slashing damage."
+---
+name: Greatsword
+groups: Martial Weapon
+about:
+  Properties: Heavy, two-handed
+sheet:
+  Weapons: 1
+  GreatswordProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Greatsword: "{signed(MeleeAttack + GreatswordProficiency * Proficiency)} to hit, 2d6{signed(MeleeDamage)} slashing damage."
+---
+name: Halberd
+groups: Martial Weapon
+about:
+  Properties: Heavy, reach, two-handed
+sheet:
+  Weapons: 1
+  HalberdProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Halberd: "{signed(MeleeAttack + HalberdProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} slashing damage."
+---
+name: Lance
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Reach, special. Disadvantage against a target within 5 feet; two hands unless you are mounted.
+sheet:
+  Weapons: 1
+  LanceProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Lance: "{signed(MeleeAttack + LanceProficiency * Proficiency)} to hit, 1d12{signed(MeleeDamage + OneHandedDamage)} piercing damage."
+---
+name: Longsword
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Versatile (1d10)
+sheet:
+  Weapons: 1
+  LongswordProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Longsword: "{signed(MeleeAttack + LongswordProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} slashing damage."
+  Longsword in two hands:
+    text: "{signed(MeleeAttack + LongswordProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} slashing damage."
+    if: Weapons == 1 and WieldingShield == 0
+---
+name: Maul
+groups: Martial Weapon
+about:
+  Properties: Heavy, two-handed
+sheet:
+  Weapons: 1
+  MaulProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Maul: "{signed(MeleeAttack + MaulProficiency * Proficiency)} to hit, 2d6{signed(MeleeDamage)} bludgeoning damage."
+---
+name: Morningstar
+groups: Martial Weapon
+stacks: true
+sheet:
+  Weapons: 1
+  MorningstarProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Morningstar: "{signed(MeleeAttack + MorningstarProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} piercing damage."
+---
+name: Pike
+groups: Martial Weapon
+about:
+  Properties: Heavy, reach, two-handed
+sheet:
+  Weapons: 1
+  PikeProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Pike: "{signed(MeleeAttack + PikeProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} piercing damage."
+---
+name: Rapier
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Finesse
+sheet:
+  Weapons: 1
+  RapierProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Rapier: "{signed(FinesseAttack + RapierProficiency * Proficiency)} to hit, 1d8{signed(FinesseDamage + OneHandedDamage)} piercing damage."
+---
+name: Scimitar
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Finesse, light
+sheet:
+  Weapons: 1
+  ScimitarProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Scimitar: "{signed(FinesseAttack + ScimitarProficiency * Proficiency)} to hit, 1d6{signed(FinesseDamage + OneHandedDamage)} slashing damage."
+---
+name: Shortsword
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Finesse, light
+sheet:
+  Weapons: 1
+  ShortswordProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Shortsword: "{signed(FinesseAttack + ShortswordProficiency * Proficiency)} to hit, 1d{max(6, MonkWeaponDie)}{signed(FinesseDamage + OneHandedDamage)} piercing damage."
+---
+name: Trident
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Thrown (range 20/60), versatile (1d8)
+sheet:
+  Weapons: 1
+  TridentProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Trident: "{signed(MeleeAttack + TridentProficiency * Proficiency)} to hit, 1d6{signed(MeleeDamage + OneHandedDamage)} piercing damage."
+  Trident in two hands:
+    text: "{signed(MeleeAttack + TridentProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage)} piercing damage."
+    if: Weapons == 1 and WieldingShield == 0
+---
+name: War Pick
+groups: Martial Weapon
+stacks: true
+sheet:
+  Weapons: 1
+  WarPickProficiency: { at_least: MartialMeleeProficiency }
+features:
+  War Pick: "{signed(MeleeAttack + WarPickProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} piercing damage."
+---
+name: Warhammer
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Versatile (1d10)
+sheet:
+  Weapons: 1
+  WarhammerProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Warhammer: "{signed(MeleeAttack + WarhammerProficiency * Proficiency)} to hit, 1d8{signed(MeleeDamage + OneHandedDamage)} bludgeoning damage."
+  Warhammer in two hands:
+    text: "{signed(MeleeAttack + WarhammerProficiency * Proficiency)} to hit, 1d10{signed(MeleeDamage)} bludgeoning damage."
+    if: Weapons == 1 and WieldingShield == 0
+---
+name: Whip
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Finesse, reach
+sheet:
+  Weapons: 1
+  WhipProficiency: { at_least: MartialMeleeProficiency }
+features:
+  Whip: "{signed(FinesseAttack + WhipProficiency * Proficiency)} to hit, 1d4{signed(FinesseDamage + OneHandedDamage)} slashing damage."
+---
+# Martial ranged weapons.
+name: Blowgun
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Ammunition (range 25/100), loading
+sheet:
+  Weapons: 1
+  BlowgunProficiency: { at_least: MartialWeaponProficiency }
+features:
+  # 1 damage, and no die. Damage is never below 0.
+  Blowgun: "{signed(RangedAttack + BlowgunProficiency * Proficiency)} to hit, {max(0, 1 + RangedDamage)} piercing damage."
+---
+name: Hand Crossbow
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Ammunition (range 30/120), light, loading
+sheet:
+  Weapons: 1
+  HandCrossbowProficiency: { at_least: MartialWeaponProficiency }
+features:
+  Hand Crossbow: "{signed(RangedAttack + HandCrossbowProficiency * Proficiency)} to hit, 1d6{signed(RangedDamage)} piercing damage."
+---
+name: Heavy Crossbow
+groups: Martial Weapon
+about:
+  Properties: Ammunition (range 100/400), heavy, loading, two-handed
+sheet:
+  Weapons: 1
+  HeavyCrossbowProficiency: { at_least: MartialWeaponProficiency }
+features:
+  Heavy Crossbow: "{signed(RangedAttack + HeavyCrossbowProficiency * Proficiency)} to hit, 1d10{signed(RangedDamage)} piercing damage."
+---
+name: Longbow
+groups: Martial Weapon
+about:
+  Properties: Ammunition (range 150/600), heavy, two-handed
+sheet:
+  Weapons: 1
+  LongbowProficiency: { at_least: MartialWeaponProficiency }
+features:
+  Longbow: "{signed(RangedAttack + LongbowProficiency * Proficiency)} to hit, 1d8{signed(RangedDamage)} piercing damage."
+---
+name: Net
+groups: Martial Weapon
+stacks: true
+about:
+  Properties: Special, thrown (range 5/15). A creature of Large size or smaller that it hits is restrained until it is freed; an attack with it is the only one you make that action.
+sheet:
+  Weapons: 1
+  NetProficiency: { at_least: MartialWeaponProficiency }
+features:
+  # No damage.
+  Net: "{signed(RangedAttack + NetProficiency * Proficiency)} to hit."

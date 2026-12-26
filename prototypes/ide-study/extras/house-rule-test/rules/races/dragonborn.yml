@@ -1,0 +1,72 @@
+# The Dragonborn of the System Reference Document 5.1. It has no subrace there: it picks a draconic ancestry instead.
+# Feature texts are short summaries, not the original wording.
+name: Dragonborn
+sheet:
+  Races: 1
+  Strength: { add: 2 }
+  Charisma: { add: 1 }
+  Speed: { add: 30 }
+  BreathWeaponDC: 8 + ConstitutionMod + Proficiency
+  # The number of d6: 2, and one more at character levels 6, 11 and 16.
+  BreathWeaponDice: floor(2 + (Level - 1) / 5)
+choose:
+  Draconic Ancestry:
+    pick: 1
+    from: Draconic Ancestry
+features:
+  Draconic Ancestry: You descend from one kind of dragon. It gives the damage type and the shape of your breath weapon, and the damage you resist.
+  Breath Weapon: As an action, exhale energy in the shape your ancestry gives. Each creature in it makes a saving throw against DC {BreathWeaponDC}, taking {BreathWeaponDice}d6 damage on a failure and half on a success. Once per short or long rest.
+  Damage Resistance: You have resistance to the damage type of your ancestry.
+  Speed: Your base walking speed is 30 feet.
+  Languages: Common and Draconic.
+---
+# The ten draconic ancestries, as layers the Dragonborn's choice offers.
+name: Black Dragon Ancestry
+groups: Draconic Ancestry
+features:
+  Black Dragon: Your breath weapon deals acid damage in a line 5 feet wide and 30 feet long, against a Dexterity saving throw. You have resistance to acid damage.
+---
+name: Blue Dragon Ancestry
+groups: Draconic Ancestry
+features:
+  Blue Dragon: Your breath weapon deals lightning damage in a line 5 feet wide and 30 feet long, against a Dexterity saving throw. You have resistance to lightning damage.
+---
+name: Brass Dragon Ancestry
+groups: Draconic Ancestry
+features:
+  Brass Dragon: Your breath weapon deals fire damage in a line 5 feet wide and 30 feet long, against a Dexterity saving throw. You have resistance to fire damage.
+---
+name: Bronze Dragon Ancestry
+groups: Draconic Ancestry
+features:
+  Bronze Dragon: Your breath weapon deals lightning damage in a line 5 feet wide and 30 feet long, against a Dexterity saving throw. You have resistance to lightning damage.
+---
+name: Copper Dragon Ancestry
+groups: Draconic Ancestry
+features:
+  Copper Dragon: Your breath weapon deals acid damage in a line 5 feet wide and 30 feet long, against a Dexterity saving throw. You have resistance to acid damage.
+---
+name: Gold Dragon Ancestry
+groups: Draconic Ancestry
+features:
+  Gold Dragon: Your breath weapon deals fire damage in a 15-foot cone, against a Dexterity saving throw. You have resistance to fire damage.
+---
+name: Green Dragon Ancestry
+groups: Draconic Ancestry
+features:
+  Green Dragon: Your breath weapon deals poison damage in a 15-foot cone, against a Constitution saving throw. You have resistance to poison damage.
+---
+name: Red Dragon Ancestry
+groups: Draconic Ancestry
+features:
+  Red Dragon: Your breath weapon deals fire damage in a 15-foot cone, against a Dexterity saving throw. You have resistance to fire damage.
+---
+name: Silver Dragon Ancestry
+groups: Draconic Ancestry
+features:
+  Silver Dragon: Your breath weapon deals cold damage in a 15-foot cone, against a Constitution saving throw. You have resistance to cold damage.
+---
+name: White Dragon Ancestry
+groups: Draconic Ancestry
+features:
+  White Dragon: Your breath weapon deals cold damage in a 15-foot cone, against a Constitution saving throw. You have resistance to cold damage.

@@ -1,0 +1,7 @@
+name: Squire
+counts: Level
+sheet:
+  HP: 5
+levels:
+  1:
+  2:

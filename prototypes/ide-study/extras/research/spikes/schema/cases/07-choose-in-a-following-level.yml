@@ -1,0 +1,6 @@
+name: Pay
+follows: Rank
+levels:
+  1:
+    choose:
+      Perk: { pick: 1, from: Perk }

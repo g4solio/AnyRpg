@@ -1,0 +1,47 @@
+partydiff 03  Proficiency starts at 3, not 2
+The change: base.yml line 40 changed. 1 layer changed: Base.
+
+LOOK HERE FIRST
+i Proficiency (Base, base.yml:40) moves 26 values and 11 texts on 4 characters.
+
+ON THE PARTY: 4 characters, 4 changed
+  Borin Flintbeard  Proficiency 2 -> 3, and 2 values, 1 text that read it
+  Ilwen             Proficiency 2 -> 3, and 8 values, 4 texts that read it
+  Sister Maren      Proficiency 2 -> 3, and 6 values, 4 texts that read it
+  Pip Underbough    Proficiency 2 -> 3, and 6 values, 2 texts that read it
+
+-- Borin Flintbeard, borin.yml ---------------------------------------------------------------------------------------
+  Proficiency 2 -> 3       step changed: Base, add 2 -> 3   base.yml:40
+    and 2 values that read it: StrengthSave 6 -> 7, ConstitutionSave 5 -> 6
+    and 1 text: Unarmed Strike +6 -> +7 to hit, ...
+
+-- Ilwen, ilwen.yml --------------------------------------------------------------------------------------------------
+  Proficiency 2 -> 3       step changed: Base, add 2 -> 3   base.yml:40
+    and 8 values that read it: IntelligenceSave 5 -> 6, WisdomSave 3 -> 4, Arcana 5 -> 6, History 5 -> 6, Perception 3
+      -> 4, PassivePerception 13 -> 14, WizardSpellSaveDC 13 -> 14, WizardSpellAttack 5 -> 6
+    and 4 texts: Unarmed Strike +1 -> +2 to hit, ...; Spellcasting ... DC is 13 -> 14 and your ... bonus is 5 -> 6.
+      You know ...; Quarterstaff +1 -> +2 to hit, ...; Quarterstaff in two hands +1 -> +2 to hit, ...
+
+-- Sister Maren, maren.yml -------------------------------------------------------------------------------------------
+  Proficiency 2 -> 3       step changed: Base, add 2 -> 3   base.yml:40
+    and 6 values that read it: WisdomSave 5 -> 6, CharismaSave 3 -> 4, Medicine 5 -> 6, Religion 2 -> 3,
+      ClericSpellSaveDC 13 -> 14, ClericSpellAttack 5 -> 6
+    and 4 texts: Unarmed Strike +4 -> +5 to hit, ...; Spellcasting ... DC is 13 -> 14 and your ... bonus is 5 -> 6.
+      You know ...; Turn Undead ... against DC 13 -> 14. On a ...; Mace +4 -> +5 to hit, ...
+
+-- Pip Underbough, pip.yml -------------------------------------------------------------------------------------------
+  Proficiency 2 -> 3       step changed: Base, add 2 -> 3   base.yml:40
+    and 6 values that read it: DexteritySave 5 -> 6, IntelligenceSave 3 -> 4, Acrobatics 5 -> 6, Deception 4 -> 5,
+      SleightOfHand 7 -> 9, Stealth 7 -> 9
+    and 2 texts: Unarmed Strike +1 -> +2 to hit, ...; Rapier +5 -> +6 to hit, ...
+
+THE RULEBOOK: rules/dnd5e
+  base.yml, changed
+     40 -  Proficiency: floor(2 + (Level - 1) / 4)
+     40 +  Proficiency: floor(3 + (Level - 1) / 4)
+
+  Base: changed, base.yml:40. On the party: Borin Flintbeard, Ilwen, Sister Maren and Pip Underbough.
+    sheet Proficiency: add floor(2 + (Level - 1) / 4) -> add floor(3 + (Level - 1) / 4)
+    Reach, the same: No choice offers it and nothing brings it: only a character file adds it.
+
+Read both rulebooks, replayed 8 sheets, compared them and found the reach in 129 ms once warm (the first run took 135 ms).

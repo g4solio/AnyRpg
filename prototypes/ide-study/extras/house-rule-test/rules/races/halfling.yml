@@ -1,0 +1,25 @@
+# The Halfling of the System Reference Document 5.1, with its one subrace there, the Lightfoot.
+# Feature texts are short summaries, not the original wording.
+name: Halfling
+sheet:
+  Races: 1
+  Dexterity: { add: 2 }
+  Speed: { add: 25 }
+choose:
+  Subrace:
+    pick: 1
+    from: Halfling Subrace
+features:
+  Lucky: When you roll a 1 on the d20 of an attack roll, ability check or saving throw, you can reroll the die and must use the new roll.
+  Brave: You have advantage on saving throws against being frightened.
+  Halfling Nimbleness: You can move through the space of any creature of a size larger than yours.
+  Size: Your size is Small.
+  Speed: Your base walking speed is 25 feet.
+  Languages: Common and Halfling.
+---
+name: Lightfoot
+groups: Halfling Subrace
+sheet:
+  Charisma: { add: 1 }
+features:
+  Naturally Stealthy: You can try to hide even when only a creature at least one size larger than you hides you from view.

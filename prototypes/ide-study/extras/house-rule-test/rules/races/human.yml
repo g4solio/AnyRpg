@@ -1,0 +1,15 @@
+# The Human of the System Reference Document 5.1. It has no subrace there.
+# Feature texts are short summaries, not the original wording.
+name: Human
+sheet:
+  Races: 1
+  Strength: { add: 1 }
+  Dexterity: { add: 1 }
+  Constitution: { add: 1 }
+  Intelligence: { add: 1 }
+  Wisdom: { add: 1 }
+  Charisma: { add: 1 }
+  Speed: { add: 30 }
+features:
+  Speed: Your base walking speed is 30 feet.
+  Languages: Common and one more language of your choice.

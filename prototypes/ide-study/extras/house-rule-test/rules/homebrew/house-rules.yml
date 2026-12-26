@@ -1,0 +1,6 @@
+# At our table, chain mail gives 17.
+name: Friday House Rules
+with:
+  Chain Mail:
+    sheet:
+      ArmorBase: { at_least: 17 }

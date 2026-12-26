@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rulebook studio direction</title>
+<meta name="claude:search" content="A research report on a studio for building and debugging game rulebooks written as YAML files, for the MyRpg character-sheet engine. It opens with the recommended direction, then compares three concepts with mockups and judges' scores, sets out the decisions with pros and cons, and shows a working prototype that compares a party's character sheets before and after a rules change. Reads like a design review or an architecture decision record.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#0b0b0b,#efefea);--soft:light-dark(#4a4a46,#b8b8b1);
+--plane:light-dark(#d8d8d4,#2f2f2c);--plane2:light-dark(#efefec,#242423);--line:light-dark(#c2c2bd,#474743);
+--code:light-dark(#f3f3f0,#222221);--acc:#ffe600;--on:#0b0b0b;
+--sans:system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+h1,h2,h3,h4{font-weight:500;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,54px);max-width:22ch;line-height:1.04}
+h2{font-size:clamp(28px,3.7vw,40px);max-width:30ch}
+h3{font-size:clamp(21px,2.3vw,26px);margin-top:1.8em;max-width:40ch}
+h4{font-size:18px;font-weight:600;margin:0 0 .4em}
+p,li{max-width:72ch}
+p{margin:0 0 1em}
+ul,ol{padding-left:1.3em;margin:0 0 1em}
+li{margin:.25em 0}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{background:var(--acc);color:var(--on)}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:2px;background:var(--acc);color:var(--on)}
+strong{font-weight:600}
+code{font-family:var(--mono);font-size:.86em;background:var(--code);padding:.08em .32em;border-radius:3px;overflow-wrap:anywhere}
+pre{font:13.5px/1.5 var(--mono);background:var(--code);padding:14px 16px;overflow-x:auto;border-radius:4px;margin:0 0 1.2em;tab-size:2}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.plane pre,.plane code{background:var(--bg)}
+.soft{color:var(--soft)}
+.small{font-size:14.5px}
+section{padding:56px 0 40px;border-top:1px solid var(--line)}
+section.plane{background:var(--plane);border-top:0}
+.intro{font-size:19px;max-width:66ch}
+/* header */
+.top{padding:36px 0 28px}
+.eyebrow{font-size:15px;color:var(--soft);margin-bottom:14px}
+.hero-grid{display:grid;gap:10px 56px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:1000px){.hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,430px)}.hero{margin-top:8px}}
+.answer{font-size:20px;line-height:1.5;margin:22px 0 24px}
+.decide{background:var(--acc);color:var(--on);padding:20px 22px;border-radius:4px}
+.decide h2{font-size:26px;margin-bottom:.4em}
+.decide p{margin:0 0 .7em}
+.decide p:last-child{margin:0}
+.decide code{background:rgba(0,0,0,.08)}
+.decide a:hover{background:var(--on);color:var(--acc)}
+.decide .held{background:rgba(0,0,0,.09);color:var(--on);padding:12px 16px;border-radius:4px;margin-top:4px}
+.words{font-size:15.5px;max-width:72ch;margin:18px 0 0}
+/* hero figure */
+figure{margin:1.4em 0 1.8em}
+figcaption{font-size:14.5px;color:var(--soft);margin-top:10px;max-width:85ch}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
+figure a:hover{background:none}
+svg{display:block;width:100%;height:auto;color:var(--ink)}
+svg text{font-family:var(--sans)}
+.hero svg{max-width:440px;margin:0 auto}
+.dia{max-width:520px;margin-left:auto;margin-right:auto}
+/* nav */
+nav.toc{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.toc .scroll{display:flex;gap:4px 20px;white-space:nowrap;padding:11px 20px;max-width:1180px;margin:0 auto;font-size:15px}
+nav.toc a{text-decoration:none;padding:2px 0}
+nav.toc a:hover{text-decoration:underline}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+/* grids, cards */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0 0 1.4em}
+.grid2{display:grid;gap:18px 28px;grid-template-columns:minmax(0,1fr);margin:0 0 1.4em}
+@media(min-width:760px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--plane2);padding:16px 18px;border-radius:4px}
+.plane .card{background:var(--bg)}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.card pre{background:var(--bg)}
+.plane .card pre{background:var(--code)}
+.shots{display:grid;gap:22px 24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.shots{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.shots figure{margin:0}
+.callout{border:2px solid var(--ink);padding:16px 20px;border-radius:4px;margin:1.4em 0;max-width:80ch}
+.callout p:last-child{margin:0}
+/* tags */
+.tag{display:inline-block;font-size:13px;font-weight:600;line-height:1.5;padding:1px 9px;border-radius:99px;background:var(--plane);color:var(--ink);white-space:nowrap;vertical-align:2px}
+.plane .tag{background:var(--bg)}
+.tag.y,.plane .tag.y{background:var(--acc);color:var(--on)}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td:last-child,th:last-child{padding-right:0}
+.tw{margin:0 0 1.4em}
+@media(max-width:600px){table{font-size:14.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.2em;margin-inline-start:-7.6em;white-space:normal;color:var(--soft);font-size:13.5px}.stack td:empty{display:none}}
+/* bars */
+.bars{margin:0 0 1.4em;max-width:860px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.2em;gap:6px 14px;align-items:center;padding:4px 0}
+.bar .t{height:16px;background:var(--plane);border-radius:2px}
+.plane .bar .t{background:var(--bg)}
+.bar .f{display:block;height:100%;background:var(--ink);border-radius:2px}
+.bar .f.y{background:var(--acc);outline:1px solid var(--on);outline-offset:-1px}
+.bar .n{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 3em}.bar .l{grid-column:1/-1;margin-bottom:-4px}}
+.judge{margin:0 0 26px}
+.judge h4{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.judge .bar{grid-template-columns:minmax(0,7.2em) minmax(0,1fr) 2.6em;gap:6px 10px}
+@media(max-width:600px){.judge .bar{grid-template-columns:minmax(0,1fr) 3em}}
+/* roadmap */
+.road{margin:0 0 1.6em}
+.road .r{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:4px 16px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.road .t{position:relative;height:18px;background:var(--plane2);background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(11.111% - 1px),var(--line) calc(11.111% - 1px),var(--line) 11.111%)}
+.road .f{position:absolute;top:2px;bottom:2px;background:var(--ink);border-radius:2px}
+.road .f.y{background:var(--acc);outline:1px solid var(--on);outline-offset:-1px}
+.road .axis{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:16px;color:var(--soft)}
+.road .axis span span{font-size:13px;white-space:nowrap}
+.road .ticks{display:flex;justify-content:space-between}
+@media(max-width:600px){.road .r,.road .axis{grid-template-columns:minmax(0,1fr)}.road .axis>span:first-child{display:none}}
+/* decisions */
+.dec{margin:0 0 44px}
+.dec>h3{margin-top:0}
+.opts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:0 0 1em}
+.opt{border:1px solid var(--line);padding:14px 16px;border-radius:4px;background:var(--bg)}
+.opt.pick{border:2px solid var(--ink)}
+.opt h4{font-size:17px}
+.opt p{font-size:15.5px;margin:.3em 0 0}
+.opt .k{font-weight:600}
+.lean{font-size:17px;max-width:80ch}
+.lean strong:first-child{background:var(--acc);color:var(--on);padding:0 5px}
+.lean strong code{background:rgba(0,0,0,.08);color:inherit}
+/* before after */
+.ba{display:grid;gap:12px 18px;grid-template-columns:minmax(0,1fr);margin:0 0 1.4em}
+@media(min-width:760px){.ba{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ba>div{padding:14px 16px;border-radius:4px;background:var(--plane2)}
+.ba>div.after{background:var(--bg);border:2px solid var(--ink)}
+.ba h4{margin-bottom:.5em}
+.ba ol,.ba ul{margin:0;font-size:15.5px}
+.pass{display:grid;grid-template-columns:3.8em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.pass .tag{justify-self:start;margin-top:2px}
+.pass p{margin:0}
+.steps>li{margin:.6em 0}
+/* narrow and wide versions of a picture, and code that wraps on a phone */
+.narrow,.narrow-note{display:none}
+.callout pre{white-space:pre-wrap}.callout pre code,pre.softwrap code{overflow-wrap:anywhere}
+@media(max-width:600px){.wide{display:none}.narrow{display:block}.narrow-note{display:inline}pre{font-size:12px;padding:12px}pre.softwrap{white-space:pre-wrap;overflow-wrap:anywhere}}
+/* small views of the book: grid, ladder, references, folded stack */
+.view{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:14px 16px 10px;margin:0 0 1.6em}
+.view .vh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 8px}
+.view .vh h4{margin:0;font-size:16px;letter-spacing:.02em}
+.view .vh .soft{font-size:14px}
+.view .btn{margin-left:auto;font-size:13.5px;font-weight:600;border:1px solid var(--ink);border-radius:3px;padding:1px 8px;white-space:nowrap}
+.view table{font-size:14.5px}
+.view td,.view th{padding:5px 12px 5px 0}
+.view .loc{font-family:var(--mono);font-size:12.5px;color:var(--soft);white-space:nowrap}
+.view tr.new td{background:rgba(255,230,0,.3)}
+.view tr.new .loc,.view tr.new .soft,.view tr.new td::before{color:inherit}
+.view tr.sub td{color:var(--soft);font-style:italic}
+.view .none{font-weight:600}
+.fold{list-style:none;padding:0;margin:0;font-size:15px}
+.fold li{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;gap:2px 8px;margin:0;padding:3px 0;border-bottom:1px solid var(--line);max-width:none}
+.fold li.in1{padding-left:1.4em}.fold li.in2{padding-left:2.8em}
+.fold .m{color:var(--soft);text-align:center}
+.fold .g{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.fold .c{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:0 7px;margin-left:6px;background:var(--plane2)}
+.fold li.on{background:rgba(255,230,0,.3)}
+.legend{font-size:13.5px;color:var(--soft);margin:8px 0 0}
+@media(max-width:600px){.view .stack td{padding:2px 0;padding-inline-start:112px}.view .stack td::before{width:104px;margin-inline-start:-112px;font-family:var(--sans);font-style:normal;font-weight:400}.view .stack tr{padding-block:8px}.view .btn{margin-left:0}}
+footer{padding:30px 0 50px;border-top:1px solid var(--line);font-size:14.5px;color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+
+<header class="top">
+<div class="wrap">
+<div class="hero-grid">
+<div>
+<p class="eyebrow">MyRpg, research for the next step: an environment to see, change, build and debug a rulebook. Written overnight, 16 December 2026, and revised after a review the same night.</p>
+<h1>Build the rulebook studio around the party, and keep the YAML in VS Code</h1>
+<p class="answer"><strong>The direction.</strong> Make the party the home of a small studio: open a few characters, click any number to see why it is what it is, try a change on copies, and see every sheet before and after, with its <em>reach</em>: the choices that could offer what you made. Let the rule author keep typing in VS Code, with a language server that marks the engine's mistakes at their line and adds go to definition, references and rename. Run both, and the console, on one game-neutral core in <code>MyRpg.Rules</code>, so they can never print different sheets.</p>
+<aside class="decide" aria-label="Decide first">
+<h2>Decide first</h2>
+<p><strong>Yes or no to the shape:</strong> the studio opens on the party (<a href="#d1">D1</a>), and the author's editor is VS Code, not one we build (<a href="#d2">D2</a>). Steps 4 and after follow from that answer.</p>
+<p>Steps 1 and 2 need no decision. Step 3 needs a small one: which sample characters the book keeps (<a href="#d5">D5</a>). Two decisions add to what the console reads, later: a one-line <code>table.yml</code> (<a href="#d4">D4</a>, step 6), and a keyword for what today's keywords cannot say about house rules (<a href="#d3">D3</a>, step 9). Raising a number the book wrote already works.</p>
+<p class="held"><strong>Held tonight, on the cases it was tuned on:</strong> a prototype showed the surprise of 8 real rules changes in the first 12 lines, with no sheet layout made for D&amp;D, and matched the console on all 58 sheets. I wrote the pass or fail and judged it, and tuned the ranking on those same 8 cases, so the next test is one nobody tuned for (see <a href="#fake">What is still fake</a>).</p>
+</aside>
+</div>
+<figure class="hero">
+<svg viewBox="0 0 420 650" role="img" aria-label="One core, three doors. Three folders of YAML are read by one core in MyRpg.Rules. The core answers three doors: VS Code with a language server for the rule author, the console for a pull request, and the new studio for the DM and the player.">
+<defs><marker id="hB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="10" y="6" width="400" height="48" rx="4"/><rect x="10" y="62" width="400" height="48" rx="4"/><rect x="10" y="118" width="400" height="48" rx="4"/>
+<rect x="10" y="204" width="400" height="102" rx="4" fill="currentColor" fill-opacity="0.07"/>
+<rect x="150" y="330" width="260" height="90" rx="4"/><rect x="150" y="440" width="260" height="90" rx="4"/><rect x="150" y="550" width="260" height="90" rx="4" fill="#ffe600"/>
+<line x1="210" y1="166" x2="210" y2="200" marker-end="url(#hB)"/>
+<line x1="30" y1="306" x2="30" y2="595"/>
+<line x1="30" y1="375" x2="146" y2="375" marker-end="url(#hB)"/><line x1="30" y1="485" x2="146" y2="485" marker-end="url(#hB)"/><line x1="30" y1="595" x2="146" y2="595" marker-end="url(#hB)"/>
+</g>
+<g fill="currentColor">
+<g font-size="16" font-weight="600"><text x="24" y="27">rules/dnd5e</text><text x="24" y="83">characters/dnd5e</text><text x="24" y="139">tables/friday</text></g>
+<g font-size="14"><text x="24" y="46">the author's book, read only from a table</text><text x="24" y="102">the book's own party</text><text x="24" y="158">a DM's homebrew and party</text></g>
+<text x="222" y="189" font-size="14">read</text>
+<text x="210" y="230" font-size="16" font-weight="600" text-anchor="middle">The core, in MyRpg.Rules</text>
+<g font-size="14" text-anchor="middle"><text x="210" y="252">no D&amp;D in it · reads folders and unsaved text</text><text x="210" y="271">mistakes with their place · an index of names</text><text x="210" y="290">reach · replays a party and compares sheets</text></g>
+<g font-size="13.5"><text x="38" y="352">mistakes,</text><text x="38" y="368">names</text><text x="38" y="462">sheets,</text><text x="38" y="478">diffs</text><text x="38" y="572">the party,</text><text x="38" y="588">why, reach</text></g>
+<g font-size="16" font-weight="600"><text x="164" y="354">VS Code + language server</text><text x="164" y="464">The console</text><text x="164" y="574" fill="#0b0b0b">The studio (new)</text></g>
+<g font-size="14"><text x="164" y="375">mistakes at their line</text><text x="164" y="393">F12, Shift F12, F2 rename</text><text x="164" y="485">myrpg · myrpg check</text><text x="164" y="503">myrpg diff for a pull request</text>
+<text x="164" y="595" fill="#0b0b0b">the party and its sheets</text><text x="164" y="613" fill="#0b0b0b">why a number is · try a change</text></g>
+<g font-size="13.5" fill-opacity="0.75"><text x="164" y="411">for the rule author</text><text x="164" y="521">for the reviewer, the developer</text><text x="164" y="631" fill="#0b0b0b" fill-opacity="0.8">for the DM and the player</text></g>
+</g>
+</svg>
+<figcaption>One core, three doors. The rule files stay plain YAML in git. The core reads them and works out every answer once; each door shows those answers to the person who comes through it. Only the studio, in yellow, is new. The author lives in VS Code and glances at the studio; the DM lives in the studio and never needs VS Code.</figcaption>
+</figure>
+</div>
+<p class="words"><strong>Two words used all through.</strong> A <strong>table</strong> is a DM's group: the people who play together, their homebrew and their party, kept in a folder such as <code>tables/friday</code>. A grid of rows and columns is always called a <em>grid</em> here, never a table. <strong>Reach</strong> is the list of choices that could offer a layer: Frost Spark joins <code>Wizard Cantrip</code>, so Wizard 1, the High Elf and the Pact of the Tome could all offer it.</p>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll">
+<a href="#studied">What was studied</a><a href="#people">The people</a><a href="#ideas">Your ideas</a><a href="#views">What replaces the map</a><a href="#concepts">Three concepts</a><a href="#scores">Scores and direction</a><a href="#decisions">Decisions</a><a href="#dm">The DM</a><a href="#prototype">Prototype</a><a href="#roadmap">Roadmap</a><a href="#questions">Open questions</a><a href="#files">Files</a>
+</div></nav>
+
+<main>
+<section id="studied">
+<div class="wrap">
+<h2>What was studied: four kinds of research, three concepts, three judges, one prototype</h2>
+<p class="intro">You asked for a place to see, change, build and debug a rulebook. I studied the people who would use it, 17 tools others built, the engine and the technology. Then I drew three concepts, had three judges score them, and built a prototype of the riskiest idea. Every step worked on the real rulebook and the real console program, on copies; every name, number and line of YAML in this report is real: from <code>rules/dnd5e</code> at commit <code>0a4f0ac</code>, where the work was done, and checked again after review on <code>main</code> at <code>ab108e3</code>, where it still holds. No file of the engine changed, and nothing was pushed.</p>
+<p>While this report was revised, <code>main</code> moved on with the night's D&amp;D work (to <code>9210084</code>: magic items, monsters, every class to level 20), from 53 rule files and 545 written layers to 86 and 958. Counts and line numbers here stay at <code>ab108e3</code>. The direction does not rest on them, and the growth makes the case against a picture of the whole book stronger.</p>
+<p><em>Three counts of layers appear in this report, and each counts something else.</em> <strong>545</strong> is what the files hold at <code>ab108e3</code>, one per <code>name:</code>. <strong>790</strong> is what the engine knows from them, because each level of a class is a layer of its own (<code>Fighter 3</code>); it has 63 parts on top, like <code>Champion with Fighter 3</code>. <strong>595</strong> is layers and parts together at <code>6bcab97</code>, the commit before the 246 new spells, when the map-first concept counted its boxes.</p>
+
+<div class="grid">
+<div class="card"><h4>The people</h4><p>Four people who would use it: the rule author, the DM, the player and the engine developer, plus the reviewer of a change and, added after review, the agents that write rule files. 20 stories in the project's own names, each with what the console prints today.</p></div>
+<div class="card"><h4>The prior art</h4><p>17 tools others built: VS Code with the YAML language server, language servers in general, Foundry VTT, Fantasy Grounds, D&amp;D Beyond homebrew, Roll20, articy:draft, Twine, Inky, Unreal Blueprints, Godot's inspector, Machinations, CastleDB, Obsidian, Excel, the Dhall, CUE and Nickel playgrounds, and Storybook.</p></div>
+<div class="card"><h4>The engine</h4><p>What it already gives a tool, what it keeps private, and how fast it is, measured on <code>rules/dnd5e</code>.</p></div>
+<div class="card"><h4>The technology</h4><p>Seven spikes on the real engine: a JSON Schema in the YAML language server, a language server in C# (240 lines), a local web app, the engine in the browser with Blazor WebAssembly, YAML written back by two libraries, a CodeMirror bundle, and timings.</p></div>
+<div class="card"><h4>Three concepts</h4><p>Sheet first, editor first and map first, each pushed as far as it honestly goes, each with mockups at 1440 by 900 built from the console's real output.</p></div>
+<div class="card"><h4>Three judges, one prototype</h4><p>Three lenses: the people who use it, the engineering, and how it carries to other games, a bigger book and shared homebrew. Then a one-night prototype of the riskiest idea, with pass or fail written before building.</p></div>
+</div>
+
+<h3>What the prior art says, in five lines</h3>
+<ol>
+<li><strong>The text stays the source, and pictures are views of it.</strong> The tools that made the picture the only home (Blueprints, articy, D&amp;D Beyond's forms) paid for it in diffs, merges or a ceiling on what can be said.</li>
+<li><strong>A live result beside the source, from the real engine.</strong> Inky, the playgrounds and Excel do it. The one that cheats, Roll20's preview, is the one its users warn about.</li>
+<li><strong>Navigate by references, and draw only the neighbourhood.</strong> Go to definition, backlinks, Excel's trace precedents. Global maps (Obsidian's graph, Twine's map at scale) are pretty and little used.</li>
+<li><strong>People author by copying something close.</strong> D&amp;D Beyond's templates, Foundry's advice to copy an effect. "New layer like this one" is the first button a DM needs.</li>
+<li><strong>Ordering knobs are a smell.</strong> Hero Lab's phases and Foundry's priorities fill forum threads. MyRpg has none, and a tool must not add them back.</li>
+</ol>
+
+<h3>What the engine gives a tool, and what it lacks</h3>
+<div class="ba">
+<div class="after"><h4>It gives</h4>
+<ul>
+<li><strong>Speed to start over.</strong> It reads the whole D&amp;D rulebook again in 30 to 40 ms once fully compiled, which a tool can ask for (the prototype does), and in 60 to 80 ms with .NET's default settings; it works out a sheet in under 4 ms. Either way a tool can read everything after each pause in typing, with no cleverness about what changed.</li>
+<li><strong>Every number's story.</strong> <code>myrpg rules/dnd5e fighter.yml AC</code> prints the steps behind 17.</li>
+<li><strong>Mistakes in plain words</strong>, with file and line: <code>base.yml, line 3: unknown key 'ad'; expected one of: add, at_least, at_most, if.</code></li>
+<li><strong>No ordering knobs.</strong> Rules are applied again and again until the sheet stops changing.</li>
+</ul></div>
+<div><h4>It lacks</h4>
+<ul>
+<li><strong>More than one mistake.</strong> It stops at the first, and the mistake is text: no file or line a tool can read. Three typos in three files took three runs.</li>
+<li><strong>Public lists.</strong> There is no way to list the layers, groups or values of a rulebook, and a character's stack is private.</li>
+<li><strong>Calm on half-typed text.</strong> An unclosed <code>[</code> followed by more lines crashes the loader with a stack trace (a YamlDotNet error that is not a mistake). It is still so on the current branch.</li>
+<li><strong>"Why not".</strong> A rule whose <code>if</code> did not hold leaves no step, so "why is Borin not slowed by his chain mail?" has no answer.</li>
+<li><strong>Safe writing.</strong> Read and written back through YamlDotNet, <code>base.yml</code> keeps 0 of its 22 comment lines. A tool must change text in place, never rewrite a file.</li>
+</ul></div>
+</div>
+
+<div class="shots">
+<figure><a href="spike-local-web-app.png"><img src="spike-local-web-app.png" alt="A browser page with races/dwarf.yml in a text box on the left and Borin's sheet on the right, each value with its steps" loading="lazy" width="1200" height="560"></a>
+<figcaption>Spike: a local web app on the real engine, one HTML file and no build step. Edit <code>races/dwarf.yml</code>, and 300 ms later Borin's Constitution and HP follow, each with its steps.</figcaption></figure>
+<figure><a href="spike-engine-in-browser.png"><img src="spike-engine-in-browser.png" alt="The engine running in a browser page through Blazor WebAssembly, showing a sheet" loading="lazy"></a>
+<figcaption>Spike: the engine runs unchanged in a browser with Blazor WebAssembly. 3.1 MB compressed, about four times slower than native, still fine after a pause in typing. A later step, for a link a player can open.</figcaption></figure>
+</div>
+<h4>To run the web app spike yourself</h4>
+<p>It needs the .NET 10 SDK. It builds on a copy of the engine kept beside it, and edits only its own copy of the rules.</p>
+<pre class="softwrap"><code>cd extras/research/spikes/webapp
+dotnet run -- rules-work/dnd5e ../engine-copy/characters/dnd5e/fighter.yml
+# then open http://127.0.0.1:5124, change "Constitution: { add: 2 }" to 4 in the box, and Borin's sheet follows
+# stop it with Ctrl C</code></pre>
+<p class="small soft">I ran these steps again after review, from the copy in <code>extras</code>: the page answers, and <code>/api/sheet</code> returns Borin's sheet.</p>
+</div>
+</section>
+
+
+<section id="people" class="plane">
+<div class="wrap">
+<h2>The people: each starts somewhere else</h2>
+<p class="intro">The research wrote 20 stories in the project's real names. Four people come to a rulebook, and a fifth reviews changes to it. A review of this report added a sixth that the research missed: the Claude agents that wrote most of the recent rule files (the commits that added the spells carry their name). They ask different first questions, so they need different first screens over the same answers.</p>
+
+<div class="tw"><table class="stack">
+<thead><tr><th>Who</th><th>Writes</th><th>First question</th><th>Fears</th><th>Comes</th><th>Starts at</th></tr></thead>
+<tbody>
+<tr><td data-l="Who"><strong>Rule author</strong></td><td data-l="Writes">A whole game: <code>rules/dnd5e</code>, 53 files</td><td data-l="First question">Is it right?</td><td data-l="Fears">A rule that loads fine and is wrong. A rename that breaks something far away</td><td data-l="Comes">Every day while writing a game</td><td data-l="Starts at">A file, or a number that looks wrong</td></tr>
+<tr><td data-l="Who"><strong>DM</strong></td><td data-l="Writes">One homebrew file, a handful of layers</td><td data-l="First question">What does this change at my table?</td><td data-l="Fears">Breaking the party's sheets. Not knowing how far a change reaches</td><td data-l="Comes">Before a session, an hour a week</td><td data-l="Starts at">The party</td></tr>
+<tr><td data-l="Who"><strong>Player</strong></td><td data-l="Writes">Nothing of the rules; their character file, maybe</td><td data-l="First question">Why is my sheet like this?</td><td data-l="Fears">"The app is wrong", and no way to tell</td><td data-l="Comes">At level-up, and at the table</td><td data-l="Starts at">The sheet</td></tr>
+<tr><td data-l="Who"><strong>Engine developer</strong></td><td data-l="Writes">C# in <code>src/</code>, tests in <code>tests/</code></td><td data-l="First question">What did I break?</td><td data-l="Fears">A sheet that changed where nobody looked. Docs that drift</td><td data-l="Comes">With each feature or bug</td><td data-l="Starts at">A test, or a bug report</td></tr>
+<tr><td data-l="Who"><strong>Reviewer</strong></td><td data-l="Writes">Nothing; reads a git diff of YAML</td><td data-l="First question">What did this pull request do?</td><td data-l="Fears">Approving a typo that loads fine</td><td data-l="Comes">With each pull request</td><td data-l="Starts at">A diff</td></tr>
+<tr><td data-l="Who"><strong>Agents writing rules</strong> <span class="tag">added after review</span></td><td data-l="Writes">Whole rule files at a time, such as the 246 spells of <code>0a4f0ac</code></td><td data-l="First question">Does it load, and does it say what the book says?</td><td data-l="Fears">A mistake found one run at a time: three typos in three files took three runs</td><td data-l="Comes">Overnight, many files in one go</td><td data-l="Starts at">The console; they never open a screen</td></tr>
+</tbody></table></div>
+
+<div class="callout"><p><strong>What the agents need is in the console, not on a screen:</strong> every mistake at once, the schema, and <code>myrpg diff</code> on the book's party. That, and tonight's first task (finish D&amp;D), says the coming weeks are mostly writing rules. So <a href="#d6">D6</a> now leans to the language server and one mistake per file before the studio's home, and the roadmap follows.</p></div>
+
+<h3>What the 20 stories need</h3>
+<div class="bars" role="img" aria-label="Stories that need each thing, of 20: show what changed 8, references by meaning 7, explain a number 5, every mistake at once 5, sample characters 5, grids and timelines of levels 3, new layer like this one 3, why a choice is open 2, watch the passes of a settle 1.">
+<div class="bar"><span class="l">Show what changed on real characters</span><span class="t"><span class="f y" style="width:40%"></span></span><span class="n">8</span></div>
+<div class="bar"><span class="l">References by meaning</span><span class="t"><span class="f" style="width:35%"></span></span><span class="n">7</span></div>
+<div class="bar"><span class="l">Explain a number, and why not</span><span class="t"><span class="f" style="width:25%"></span></span><span class="n">5</span></div>
+<div class="bar"><span class="l">Every mistake at once, while typing</span><span class="t"><span class="f" style="width:25%"></span></span><span class="n">5</span></div>
+<div class="bar"><span class="l">Sample characters kept with the book</span><span class="t"><span class="f" style="width:25%"></span></span><span class="n">5</span></div>
+<div class="bar"><span class="l">Grids and timelines of levels</span><span class="t"><span class="f" style="width:15%"></span></span><span class="n">3</span></div>
+<div class="bar"><span class="l">New layer like this one</span><span class="t"><span class="f" style="width:15%"></span></span><span class="n">3</span></div>
+<div class="bar"><span class="l">Why a choice is still open</span><span class="t"><span class="f" style="width:10%"></span></span><span class="n">2</span></div>
+<div class="bar"><span class="l">Watch the passes of a settle</span><span class="t"><span class="f" style="width:5%"></span></span><span class="n">1</span></div>
+</div>
+<p>Stories that need each thing, out of 20. The top five carry almost every story, and <strong>none of the five is a picture of blocks</strong>. The most needed thing is not on your list at all: the before and after on real characters.</p>
+
+<h3>Three stories, as they go today</h3>
+<div class="grid">
+<div class="card"><h4>The player: "Why is my cleric's AC 18? And why doesn't my Dexterity count?"</h4>
+<pre><code>AC 18
+  Base    add 16  reads ArmorBase
+  Shield  add 2
+
+ArmorBase 16
+  Chain Mail  at least 16</code></pre>
+<p>The console says what applied. It cannot say why Base's own <code>10 + DexterityMod</code> lost: a rule whose <code>if</code> was false leaves no step.</p></div>
+<div class="card"><h4>The DM: "+1 to hit with melee weapons. What does it change for my party?"</h4>
+<p>Copy the rules folder, write the item, add it to three character files, run <code>myrpg</code> three times, compare by eye. And miss that Pip's rapier does not move, because <code>FinesseAttack</code> takes Dexterity when it is the better, and the +1 rides on <code>MeleeAttack</code>.</p></div>
+<div class="card"><h4>The author: "Rename the group Fighting Style to Combat Style."</h4>
+<p>A text search finds 30 lines in 5 files, naming 5 different things. Change the group lines and run <code>myrpg</code>: <code>classes\champion.yml, line 28: ... no layer</code>. Fix, run again: <code>classes\fighter.yml, line 46</code>. A sample character outside the folder breaks, and nobody sees it.</p></div>
+</div>
+</div>
+</section>
+
+
+<section id="ideas">
+<div class="wrap">
+<h2>Your ideas: references and the YAML hold; the blocks do not</h2>
+<p class="intro">You gave six ideas and one question. Here is each one with a verdict, the reason, and what it becomes in the direction.</p>
+
+<div class="tw"><table class="stack">
+<thead><tr><th>Your idea</th><th>Verdict</th><th>Why</th><th>What it becomes</th></tr></thead>
+<tbody>
+<tr><td data-l="Your idea">An IDE: an environment to see, change, build and debug a rulebook</td><td data-l="Verdict"><span class="tag y">Holds, reshaped</span></td><td data-l="Why">The parts of an IDE about text (typing, F12, rename) already exist in VS Code. The parts about rules (why, what changed, where it shows up) exist nowhere.</td><td data-l="What it becomes">A studio for rules, plus a borrowed IDE for text, on one core.</td></tr>
+<tr><td data-l="Your idea">"A more layered, blockish way to see the big picture"</td><td data-l="Verdict"><span class="tag">Challenged</span></td><td data-l="Why">"The big picture" is three different pictures (below). Blocks lie about this engine in four places (below). A block map of the whole book scored lowest with all three judges.</td><td data-l="What it becomes">The honest layered picture is a character's stack: 22 to 50 layers, folded to a screen, never draggable. The book is shown from one thing you picked: a grid of a group, a ladder of levels, references and reach (<a href="#views">sketched below</a>).</td></tr>
+<tr><td data-l="Your idea">"Go down to the single YAML if necessary"</td><td data-l="Verdict"><span class="tag y">Holds for the DM</span> <span class="tag">reversed for the author</span></td><td data-l="Why">For the author the YAML is home, not the bottom: formulas, prose and comments read best as text. For the DM it is one click from any number, never the start. The player never needs it.</td><td data-l="What it becomes">Every number is one click from its line.</td></tr>
+<tr><td data-l="Your idea">A linter</td><td data-l="Verdict"><span class="tag y">Holds, mostly built</span></td><td data-l="Why">The engine is already a strict linter with good messages. Missing: calm on half-typed YAML, the place as data, more than one mistake per run. And a second kind: notes for what loads fine and is probably wrong.</td><td data-l="What it becomes">The engine's mistakes in its own words, plus four notes drawn from the book's own patterns, never from D&amp;D.</td></tr>
+<tr><td data-l="Your idea">Search</td><td data-l="Verdict"><span class="tag y">Holds, by meaning</span></td><td data-l="Why">Text search is free in any editor. "Fighting Style" is 30 lines naming 5 different things; only search by meaning tells them apart.</td><td data-l="What it becomes"><code>Ctrl K</code> in the studio; <code>Ctrl P</code> and Shift F12 in VS Code.</td></tr>
+<tr><td data-l="Your idea">References</td><td data-l="Verdict"><span class="tag y">Holds, the strongest</span></td><td data-l="Why">7 of the 20 stories are reference questions: who gives <code>ArmorBase</code>, who offers Bless, what a rename touches.</td><td data-l="What it becomes">References in both doors. Reach is references two hops deep.</td></tr>
+<tr><td data-l="Your idea">"The place where the DM tweaks stuff and creates new rules and items?"</td><td data-l="Verdict"><span class="tag y">Yes for creating and raising a number</span> <span class="tag">lowering or rewording needs a decision</span></td><td data-l="Why">Creating is add-only: a layer joins a group, and every choice that offers the group offers it, with no file of the author touched. Raising a number the author wrote works too, with a part (<code>with:</code>): chain mail gives 17 in five lines. Lowering a number or rewording a feature is a fork today.</td><td data-l="What it becomes">The table folder, and decision <a href="#d3">D3</a>. See <a href="#dm">the DM</a>.</td></tr>
+</tbody></table></div>
+
+<div class="callout"><p><strong>The balance you asked about:</strong> blocks for reading, text for writing. Every picture is a view that clicks to a line. Nothing is edited on a block, except two small, safe moves: "New layer like this one" and "Give it to".</p></div>
+
+<h3>"The big picture" is three pictures</h3>
+<div class="grid">
+<div class="card"><h4>The map of the book</h4><p class="soft">How is it wired?</p><p>Layers, groups and choices across files, each wire written at one end only. At <code>6bcab97</code>, before the 246 new spells, there were already 1,043 wires between 595 layers and parts. In the studio: grids, ladders and lists from one thing you picked (<a href="#views">below</a>).</p></div>
+<div class="card"><h4>The stack of a character</h4><p class="soft">How is she built?</p><p>Borin Flintbeard has 22 layers: Base, Fighter 1 to 4, Champion, Dwarf, Hill Dwarf, Chain Mail and what they brought. Sister Maren has 50, and 18 of them are Spell Slots and its 17 levels, of which 2 give her anything at caster level 2. In the studio: the left column, marked by how each came, folded, never draggable.</p></div>
+<div class="card"><h4>The tree of a number</h4><p class="soft">Where does 17 come from?</p><p>Values and the steps that gave them, with the rules that did not apply and the branch a formula took. In the studio: the "why" panel.</p></div>
+</div>
+
+<h3>Four places where blocks lie about this engine</h3>
+<figure>
+<div class="grid2">
+<svg viewBox="0 0 440 210" role="img" aria-label="What a pile of blocks says: Chain Mail's 16 on top of Base's 11 either add up to 27 or the top one wins. Neither is how the engine works.">
+<defs><marker id="hC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text x="0" y="18" font-size="16" font-weight="600" fill="currentColor">A pile of blocks says</text>
+<g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="0" y="36" width="230" height="46" rx="3"/><rect x="0" y="88" width="230" height="46" rx="3"/>
+<line x1="236" y1="72" x2="300" y2="52" marker-end="url(#hC)"/><line x1="236" y1="98" x2="300" y2="118" marker-end="url(#hC)"/>
+<line x1="306" y1="47" x2="420" y2="47"/></g>
+<g fill="currentColor"><text x="14" y="64" font-size="15">Chain Mail · ArmorBase 16</text><text x="14" y="116" font-size="15">Base · ArmorBase 11</text>
+<text x="308" y="52" font-size="15">27: they add up</text><text x="308" y="123" font-size="15">16: the top wins</text>
+<text x="0" y="170" font-size="14.5">Swap the two blocks: the engine still says 16.</text>
+<text x="0" y="192" font-size="14.5">Both readings are wrong.</text></g>
+</svg>
+<svg viewBox="0 0 440 210" role="img" aria-label="What the engine does: each at_least that applies competes, and the best wins. Chain Mail's 16 applies and wins; Base's 10 plus DexterityMod did not apply because WearingArmor is 1. AC reads ArmorBase 16 and Defense adds 1: AC 17.">
+<defs><marker id="hD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text x="0" y="18" font-size="16" font-weight="600" fill="currentColor">What the engine does</text>
+<g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="0" y="36" width="230" height="40" rx="3"/><rect x="0" y="84" width="230" height="46" rx="3" stroke-dasharray="5 4"/>
+<rect x="318" y="36" width="122" height="40" rx="3" fill="#ffe600"/>
+<line x1="236" y1="56" x2="312" y2="56" marker-end="url(#hD)"/>
+<line x1="379" y1="78" x2="379" y2="150" marker-end="url(#hD)"/>
+<rect x="0" y="154" width="440" height="42" rx="3" fill="currentColor" fill-opacity="0.07"/></g>
+<g fill="currentColor"><text x="12" y="61" font-size="15">Chain Mail: at least 16</text>
+<text x="12" y="104" font-size="14">Base: at least 10 + DexterityMod</text><text x="12" y="123" font-size="14">if WearingArmor == 0</text>
+<text x="244" y="48" font-size="14">applies</text>
+<text x="240" y="104" font-size="14">1 == 0: did</text><text x="240" y="121" font-size="14">not apply</text>
+<text x="328" y="61" font-size="15" font-weight="600" fill="#0b0b0b">best wins: 16</text>
+<text x="386" y="116" font-size="14">read</text><text x="386" y="133" font-size="14">by AC</text>
+<text x="12" y="180" font-size="14.5">AC 16 + 1 (Defense, while in armor) = 17</text></g>
+</svg>
+</div>
+<figcaption>Borin's armor class, from <code>base.yml</code> line 53 and <code>equipment/armor.yml</code> line 84. A pile of blocks invites two wrong readings. The engine applies every <code>add</code>, then every <code>at_least</code>, then every <code>at_most</code>, and the best <code>at_least</code> that applies wins; order changes no number. So the studio shows winners and losers, never sums, and nothing can be dragged into an order.</figcaption>
+</figure>
+
+<div class="tw"><table class="stack">
+<thead><tr><th>Where</th><th>A block picture says</th><th>The engine does</th><th>So the studio</th></tr></thead>
+<tbody>
+<tr><td data-l="Where"><strong>Order</strong></td><td data-l="A block picture says">The top block wins</td><td data-l="The engine does">Every <code>add</code>, then every <code>at_least</code>, then every <code>at_most</code>, again until nothing changes</td><td data-l="So the studio">Has nothing to drag into an order</td></tr>
+<tr><td data-l="Where"><strong>Flow</strong></td><td data-l="A block picture says">Arrows Base, race, class, sheet: one pass, left to right</td><td data-l="The engine does">Passes until nothing changes. The Monk's AC follows Wisdom even when an item raises it later</td><td data-l="So the studio">Draws no flow of values</td></tr>
+<tr><td data-l="Where"><strong>at_least</strong></td><td data-l="A block picture says">Bars that add up to <code>ArmorBase</code></td><td data-l="The engine does">The best one that applies wins; the others lose</td><td data-l="So the studio">Shows winners and losers, not sums</td></tr>
+<tr><td data-l="Where"><strong>Words</strong></td><td data-l="A block picture says">A "Longsword line" block you could drop "2d6 fire" on</td><td data-l="The engine does">The line is one text the weapon owns. Another layer can raise the 5 values it reads, and nothing else</td><td data-l="So the studio">Shows a feature's hooks: the values its formulas read</td></tr>
+</tbody></table></div>
+
+<h3>Where text wins, and where structure wins</h3>
+<div class="ba">
+<div class="after"><h4>Text wins</h4><ul>
+<li>A formula with branches: <code>CasterLevel: if(CasterClasses &lt;= 1, ceiling(PaladinLevel / 2), floor(PaladinLevel / 2))</code></li>
+<li>A text that holds formulas: every weapon line in <code>equipment/weapons.yml</code></li>
+<li>Prose: the 49 spells of <code>spells/1st-level.yml</code></li>
+<li>Intent in comments: <code># Every way to work out the armor class raises ArmorBase, and the best one that applies wins.</code></li>
+<li>A new layer made by copying a close one, and review in a pull request</li>
+</ul></div>
+<div class="after"><h4>Structure wins</h4><ul>
+<li>Wiring across files: <code>Paladin 3</code> asks for a Sacred Oath; <code>oath-of-devotion.yml</code> joins it and waits for Paladin 3, 5, 7, 9, 13, 15, 17 and 20</li>
+<li>Two hops through groups: Frost Spark in <code>Wizard Cantrip</code> reaches Wizard 1, the High Elf and the Pact of the Tome</li>
+<li>A grid written as steps: <code>spell-slots.yml</code>, 17 written levels of <code>at_least</code></li>
+<li>Competing ways to one value: 16 layers give <code>ArmorBase</code></li>
+<li>Repetition: the Ability Score Improvement asked 63 times, <code>requires</code> on 228 levels</li>
+</ul></div>
+</div>
+<p>So the YAML stays the source, edited as text. Structure is shown as read-only grids, ladders and lists around one thing, each clicking back to its line.</p>
+</div>
+</section>
+
+
+<section id="views">
+<div class="wrap">
+<h2>What replaces the map: grids, ladders and lists around one thing</h2>
+<p class="intro">The map's questions are real; a picture of the whole book is the wrong answer to them. Each question gets a small view that starts from one thing you picked, and every row clicks to its line. Four of them, on the book's real names. <em>Added after review, which found them named and never drawn.</em></p>
+
+<h3>A grid of a group: what joins <code>Wizard Cantrip</code></h3>
+<p>One row per layer, one column per line they share. It is also the DM's catalog: find something close, then <strong>New layer like this one</strong>. Frost Spark's odd cell shows with no note at all.</p>
+<div class="view">
+<div class="vh"><h4>WIZARD CANTRIP</h4><span class="soft">15 layers join it · offered by Wizard 1, High Elf, Pact of the Tome</span><span class="btn">New layer like this one</span></div>
+<div class="tw"><table class="stack">
+<thead><tr><th>Layer</th><th>School</th><th>Range</th><th>Brings</th><th>Also in</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td data-l="Layer">Acid Splash</td><td data-l="School">Conjuration</td><td data-l="Range">60 feet</td><td data-l="Brings">Cantrip Dice</td><td data-l="Also in">Sorcerer</td><td data-l="Where" class="loc">spells/cantrips.yml:12</td></tr>
+<tr><td data-l="Layer">Chill Touch</td><td data-l="School">Necromancy</td><td data-l="Range">120 feet</td><td data-l="Brings">Cantrip Dice</td><td data-l="Also in">Sorcerer, Warlock</td><td data-l="Where" class="loc">spells/cantrips.yml:24</td></tr>
+<tr><td data-l="Layer">Dancing Lights</td><td data-l="School">Evocation</td><td data-l="Range">120 feet</td><td data-l="Brings"></td><td data-l="Also in">Bard, Sorcerer</td><td data-l="Where" class="loc">spells/cantrips.yml:36</td></tr>
+<tr><td data-l="Layer">Fire Bolt</td><td data-l="School">Evocation</td><td data-l="Range">120 feet</td><td data-l="Brings">Cantrip Dice</td><td data-l="Also in">Sorcerer</td><td data-l="Where" class="loc">spells/cantrips.yml:70</td></tr>
+<tr class="sub"><td data-l="Layer">... 9 more</td><td data-l="School"></td><td data-l="Range"></td><td data-l="Brings"></td><td data-l="Also in"></td><td data-l="Where"></td></tr>
+<tr><td data-l="Layer">Ray of Frost</td><td data-l="School">Evocation</td><td data-l="Range">60 feet</td><td data-l="Brings">Cantrip Dice</td><td data-l="Also in">Sorcerer</td><td data-l="Where" class="loc">spells/cantrips.yml:183</td></tr>
+<tr class="new"><td data-l="Layer"><strong>Frost Spark</strong> <span class="tag y">new</span></td><td data-l="School">Evocation</td><td data-l="Range">60 feet</td><td data-l="Brings">Cantrip Dice</td><td data-l="Also in" class="none">none</td><td data-l="Where" class="loc">tables/friday/rules/spells.yml:2</td></tr>
+</tbody></table></div>
+</div>
+
+<h3>A ladder of levels: the Paladin, and the oath that waits for its levels</h3>
+<p>What each level writes, and what the Oath of Devotion adds at it. <code>Paladin 7</code> writes nothing of its own: the oath's Aura of Devotion is all a paladin gets there, which a map's rung would draw empty.</p>
+<div class="view">
+<div class="vh"><h4>PALADIN, LEVEL BY LEVEL</h4><span class="soft">classes/paladin.yml, with what oath-of-devotion.yml adds</span></div>
+<div class="tw"><table class="stack">
+<thead><tr><th>Level</th><th>The Paladin writes</th><th>The Oath of Devotion adds</th></tr></thead>
+<tbody>
+<tr><td data-l="Level">1</td><td data-l="The Paladin writes">HP; Divine Sense, Lay on Hands; 2 weapon proficiencies</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr><td data-l="Level">2</td><td data-l="The Paladin writes">Fighting Style and Spells to pick; Spell Slots; the 1st-level list</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr><td data-l="Level">3</td><td data-l="The Paladin writes">Sacred Oath to pick; Divine Health, Channel Divinity</td><td data-l="The Oath of Devotion adds">Sacred Weapon, Turn the Unholy; 2 spells</td></tr>
+<tr><td data-l="Level">4</td><td data-l="The Paladin writes">Ability Score Improvement</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr><td data-l="Level">5</td><td data-l="The Paladin writes">Extra Attack; the 2nd-level list</td><td data-l="The Oath of Devotion adds">2 spells</td></tr>
+<tr><td data-l="Level">6</td><td data-l="The Paladin writes">Aura of Protection: 6 saves</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr class="new"><td data-l="Level">7</td><td data-l="The Paladin writes"><em class="soft">nothing of its own</em></td><td data-l="The Oath of Devotion adds">Aura of Devotion</td></tr>
+<tr><td data-l="Level">8</td><td data-l="The Paladin writes">Ability Score Improvement</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr><td data-l="Level">9</td><td data-l="The Paladin writes">the 3rd-level list</td><td data-l="The Oath of Devotion adds">2 spells</td></tr>
+<tr><td data-l="Level">10</td><td data-l="The Paladin writes">Aura of Courage</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr><td data-l="Level">11</td><td data-l="The Paladin writes">Improved Divine Smite</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr><td data-l="Level">12</td><td data-l="The Paladin writes">Ability Score Improvement</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr><td data-l="Level">13</td><td data-l="The Paladin writes">the 4th-level list</td><td data-l="The Oath of Devotion adds">2 spells</td></tr>
+<tr><td data-l="Level">14</td><td data-l="The Paladin writes">Cleansing Touch</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr class="new"><td data-l="Level">15</td><td data-l="The Paladin writes"><em class="soft">nothing of its own</em></td><td data-l="The Oath of Devotion adds">Purity of Spirit</td></tr>
+<tr><td data-l="Level">16</td><td data-l="The Paladin writes">Ability Score Improvement</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr><td data-l="Level">17</td><td data-l="The Paladin writes">the 5th-level list</td><td data-l="The Oath of Devotion adds">2 spells</td></tr>
+<tr><td data-l="Level">18</td><td data-l="The Paladin writes">Aura Improvements</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr><td data-l="Level">19</td><td data-l="The Paladin writes">Ability Score Improvement</td><td data-l="The Oath of Devotion adds"></td></tr>
+<tr class="new"><td data-l="Level">20</td><td data-l="The Paladin writes"><em class="soft">nothing of its own</em></td><td data-l="The Oath of Devotion adds">Holy Nimbus</td></tr>
+</tbody></table></div>
+</div>
+
+<h3>References: who gives <code>ArmorBase</code></h3>
+<p>Every layer that writes the value, split by the character you have open. The same list answers "who offers Bless" for a group, and reach answers it for a new layer (see the sketch of trying a change).</p>
+<div class="view">
+<div class="vh"><h4>ARMORBASE</h4><span class="soft">16 layers give it; the best at_least that applies wins · read by AC, base.yml:54</span></div>
+<div class="tw"><table class="stack">
+<thead><tr><th>On Sister Maren</th><th>Layer</th><th>Gives</th><th>Where</th></tr></thead>
+<tbody>
+<tr class="new"><td data-l="On Sister Maren"><strong>wins</strong></td><td data-l="Layer">Chain Mail</td><td data-l="Gives">at least 16</td><td data-l="Where" class="loc">equipment/armor.yml:84</td></tr>
+<tr><td data-l="On Sister Maren">did not apply</td><td data-l="Layer">Base</td><td data-l="Gives">at least 10 + DexterityMod, if WearingArmor == 0</td><td data-l="Where" class="loc">base.yml:53</td></tr>
+<tr class="sub"><td data-l="On Sister Maren">not on her</td><td data-l="Layer">Monk 1</td><td data-l="Gives">10 + Dex + Wis, no armor</td><td data-l="Where" class="loc">classes/monk.yml:39</td></tr>
+<tr class="sub"><td data-l="On Sister Maren">not on her</td><td data-l="Layer">Barbarian 1</td><td data-l="Gives">10 + Dex + Con, no armor</td><td data-l="Where" class="loc">classes/barbarian.yml:42</td></tr>
+<tr class="sub"><td data-l="On Sister Maren">not on her</td><td data-l="Layer">Draconic Bloodline with Sorcerer 1</td><td data-l="Gives">13 + Dex, no armor</td><td data-l="Where" class="loc">classes/draconic-bloodline.yml:11</td></tr>
+<tr class="sub"><td data-l="On Sister Maren">not on her</td><td data-l="Layer">11 more armors</td><td data-l="Gives">Padded Armor to Plate Armor</td><td data-l="Where" class="loc">equipment/armor.yml:12 to 104</td></tr>
+</tbody></table></div>
+</div>
+
+<h3>A folded stack: Sister Maren's 50 layers in 17 rows</h3>
+<p>18 of her layers are Spell Slots and its 17 levels, and at caster level 2 only 2 of those levels give her anything. The stack folds by rules that know no game: the levels of a layer fold under it, with how many give a step; what one layer brought, or one choice picked, folds into one row; a part sits under its layer. A click unfolds a row.</p>
+<div class="view" style="max-width:640px">
+<div class="vh"><h4>LAYERS ON SISTER MAREN</h4><span class="soft">50, in 17 rows · what each gives to AC 18</span></div>
+<ul class="fold">
+<li class="on"><span class="m">●</span><span>Base</span><span class="g">AC add 16</span></li>
+<li class="in1"><span class="m">↳</span><span>Weapon Attacks</span><span></span></li>
+<li class="in1"><span class="m">◆</span><span>Cleric as first class <span class="c">+3</span></span><span></span></li>
+<li><span class="m">✎</span><span>Player</span><span class="g">6 typed in</span></li>
+<li><span class="m">●</span><span>Cleric 1</span><span></span></li>
+<li class="in1"><span class="m">↳</span><span>Spell Slots, 2 of its 17 levels give <span class="c">+17</span></span><span></span></li>
+<li class="in1"><span class="m">◆</span><span>3 cantrips, 5 spells, and Cantrip Dice <span class="c">+9</span></span><span></span></li>
+<li class="in1"><span class="m">◆</span><span>Life Domain</span><span></span></li>
+<li class="in2"><span class="m">⋯</span><span>Life Domain with Cleric 1 <span class="c">+2</span></span><span></span></li>
+<li><span class="m">●</span><span>Cleric 2</span><span></span></li>
+<li class="in2"><span class="m">⋯</span><span>Life Domain with Cleric 2</span><span></span></li>
+<li><span class="m">●</span><span>Dwarf</span><span></span></li>
+<li class="in1"><span class="m">↳</span><span>4 weapon proficiencies <span class="c">+4</span></span><span></span></li>
+<li class="in1"><span class="m">◆</span><span>Hill Dwarf</span><span></span></li>
+<li class="on"><span class="m">●</span><span>Chain Mail</span><span class="g">ArmorBase at least 16</span></li>
+<li class="on"><span class="m">●</span><span>Shield</span><span class="g">AC add 2</span></li>
+<li><span class="m">●</span><span>Mace</span><span></span></li>
+</ul>
+<p class="legend">● added &nbsp; ◆ picked &nbsp; ↳ brought &nbsp; ⋯ part &nbsp; ✎ typed in &nbsp; +3 folded inside the row</p>
+</div>
+
+<p>The grid, the references and the folded stack are in the direction's mockups (<a href="#drawn">the direction, drawn</a>); the ladder comes later (<a href="#d13">D13</a>). None of them is a map, and nothing in them can be dragged.</p>
+</div>
+</section>
+
+
+<section id="concepts" class="plane">
+<div class="wrap">
+<h2>Three concepts, each pushed as far as it honestly goes</h2>
+<p class="intro">Each concept took one starting point and followed it all the way: same engine, same files, same people. Their mockups are static pages, but every name, line and number in them is the console's, run on the real rules or on a copy.</p>
+
+<h3 id="sheet-first">Sheet first: the character is the home <span class="tag y">22 of 30</span></h3>
+<p>You open a character. Click any number, and a panel says why: the steps, the rules that did not apply and why not, and the line of YAML behind each step. From there you change a rule or write a new layer. Nothing is saved yet, and the sheet shows what changed, on this character and on the rest of the party. It is a debugger whose program is the rulebook and whose test case is a character.</p>
+<pre class="wide"><code>   the sheet  ---- click a number ---->  why: the steps, and the rules that did not apply
+       ^                                   |
+       |                                   +-- click a step --> its line of YAML  --+
+       |                                   |                                        |
+       |                                   +-- "in the rules" --> who else gives    |
+       |                                          this value                        |
+       |                                                                            v
+       +------------ before and after, on every character of the party &lt;---- change it</code></pre>
+<pre class="narrow"><code>the sheet
+   |  click a number
+   v
+why: the steps, and the rules that
+did not apply
+   |-- click a step --&gt; its line of YAML
+   |-- "in the rules" --&gt; who else gives
+   |                      this value
+   v
+change it
+   |
+   v
+before and after, on every character
+of the party, and back to the sheet</code></pre>
+<div class="shots">
+<figure><a href="concept-sheet-first-home.png"><img src="concept-sheet-first-home.png" alt="Sheet first mockup: the party on the left, Borin's stack of 22 layers, his sheet in the middle, and on the right why AC is 17, with the rule that did not apply and the YAML of Chain Mail" loading="lazy" width="1440" height="900"></a>
+<figcaption>The home: Borin Flintbeard with <code>AC 17</code> clicked. Left, the party and his 22 layers; middle, the sheet as the console prints it; right, why: Chain Mail's 16 wins, Base's 11 did not apply because <code>WearingArmor == 0</code> is false.</figcaption></figure>
+<figure><a href="concept-sheet-first-try.png"><img src="concept-sheet-first-try.png" alt="Sheet first mockup: trying a change, with a new homebrew file on the left, Borin's before and after in the middle, and the party on the right where Pip's rapier stays the same" loading="lazy" width="1440" height="900"></a>
+<figcaption>Trying a change: Gauntlets of the Brawler in a new table file. Borin's Unarmed Strike goes +6 to +7; on the right, Pip's rapier stays +5, with the branch <code>FinesseAttack</code> took worked out part by part.</figcaption></figure>
+</div>
+<div class="ba">
+<div class="after"><h4>Good at</h4><ul>
+<li>Explaining a number, including why not</li>
+<li>Trying a change safely, on copies of the party</li>
+<li>Catching surprises before the table does: the rapier the gauntlets miss, the first hit die counted twice</li>
+<li>Cheapest to first value: today's public API plus a public <code>Character.Stack</code></li>
+<li>Checking a class against the book, as a grid of values, level by level</li>
+</ul></div>
+<div><h4>Weak at</h4><ul>
+<li>A character shows only its own layers: Borin has 22 of the 790 layers the engine knows</li>
+<li>"Where will my new cantrip show up?" is a question about the book, not a character</li>
+<li>A change to the Druid is invisible on a party with no druid</li>
+<li>Words-only content: a diff can say "text changed", not whether it is right</li>
+</ul></div>
+</div>
+<p><strong>In the direction:</strong> all of it, as the home of the studio.</p>
+
+<h3 id="editor-first">Editor first: the YAML is the home <span class="tag">21.5 of 30</span></h3>
+<p>The place where you work is a real code editor, open on the rule files. It reads the whole book again after each pause in typing and replays a chosen character, so each line can say in grey what it just did (<code>HP: 5 * ClericLevel</code> ... <code>+10 -> HP 21</code>). A mistake is underlined where it is, in the engine's own words. Every name is a link. Panels beside the text give the outline, a small graph around the cursor, the live sheet, and the party.</p>
+<pre class="wide"><code>+------------------------------------------------------------------------------------------------+
+|  MyRpg Studio   [ Go to a layer, group, value, choice or file   Ctrl P ]   (SM) Sister Maren v |
++----+--------------+-------------------------------------------------+--------------------------+
+|    | RULEBOOK     | tabs: rule files, and character files           | AROUND                   |
+|  a |  the files   |-------------------------------------------------|  the layer or the value  |
+|  c |              |  THE YAML, as written, with                     |  under the cursor        |
+|  t | PARTY        |   ~~~  the engine's mistakes, underlined        |--------------------------|
+|  i |  the sample  |   grey what the line did on the chosen          | SHEET                    |
+|  v |  characters  |        character, at the end of the line        |  of the chosen character,|
+|  i | OUTLINE      |-------------------------------------------------|  as the console prints   |
+|  t |  the layers  | PROBLEMS | REFERENCES | PARTY | TRACE           |  it, live                |
++----+--------------+-------------------------------------------------+--------------------------+</code></pre>
+<pre class="narrow"><code>+------------------------------------------+
+| MyRpg Studio   [ Go to ...   Ctrl P ]    |
+|                      (SM) Sister Maren v |
++------------------------------------------+
+| LEFT                                     |
+|  activity bar                            |
+|  RULEBOOK  the files                     |
+|  PARTY     the sample characters         |
+|  OUTLINE   the layers                    |
++------------------------------------------+
+| MIDDLE                                   |
+|  tabs: rule files, and character files   |
+|  THE YAML, as written, with              |
+|   ~~~  the engine's mistakes, underlined |
+|   grey what the line did on the chosen   |
+|        character, at the end of the line |
+|  PROBLEMS | REFERENCES | PARTY | TRACE   |
++------------------------------------------+
+| RIGHT                                    |
+|  AROUND  the layer or the value under    |
+|          the cursor                      |
+|  SHEET   of the chosen character, as     |
+|          the console prints it, live     |
++------------------------------------------+</code></pre>
+<div class="shots">
+<figure><a href="concept-editor-first-write.png"><img src="concept-editor-first-write.png" alt="Editor first mockup: cleric.yml open in a dark code editor, with grey values at the end of lines, a hover card on HP, a graph around Cleric 1 and Sister Maren's sheet" loading="lazy" width="1440" height="900"></a>
+<figcaption>Writing the Cleric. Grey text at the end of a line says what it did to Sister Maren; the hover on <code>HP</code> lists the four lines that give her 21; a mistake from <code>cleric.yml</code> line 76 sits in Problems.</figcaption></figure>
+<figure><a href="concept-editor-first-rename.png"><img src="concept-editor-first-rename.png" alt="Editor first mockup: renaming the group Fighting Style, with search by meaning finding 5 kinds of name and a rename preview of 8 lines in 3 files" loading="lazy" width="1440" height="900"></a>
+<figcaption>Rename by meaning: of 30 lines that say "Fighting Style", 8 name the group. The party is replayed before anything is written: Borin loads, unchanged.</figcaption></figure>
+<figure><a href="concept-editor-first-table.png"><img src="concept-editor-first-table.png" alt="Editor first mockup: the DM's table with a homebrew items file and the party's before and after in a bottom panel" loading="lazy" width="1440" height="900"></a>
+<figcaption>The DM's table: a homebrew file on top of the read-only book, and the party below it.</figcaption></figure>
+<figure><a href="concept-editor-first-why.png"><img src="concept-editor-first-why.png" alt="Editor first mockup: the trace of a number at the bottom, with the winning line opened inline" loading="lazy" width="1440" height="900"></a>
+<figcaption>Why is Sister Maren's AC 18: the trace as a tree, with the line that did not apply, and the winning line opened in place.</figcaption></figure>
+</div>
+<div class="ba">
+<div class="after"><h4>Good at</h4><ul>
+<li>The author's home: the engine's knowledge at the line, with nothing new to learn</li>
+<li>The text stays the source, so every change ends as a git diff a person can read</li>
+<li>References answer most big-picture questions, in any editor that speaks the protocol</li>
+<li>Cheapest start: a schema in a day, a language server in a week on the core</li>
+</ul></div>
+<div><h4>Weak at</h4><ul>
+<li>The DM's first screen is a file</li>
+<li>The player has no reason to open it</li>
+<li>No overview of the whole book beyond <code>Ctrl P</code></li>
+<li>An editor shell in the browser is 5 to 9 weeks, and ends as a worse VS Code</li>
+</ul></div>
+</div>
+<p><strong>In the direction:</strong> its spine, a language server in VS Code, is the author's door. Its split of the engine's <em>mistakes</em> from the studio's <em>notes</em> is grafted into the studio.</p>
+
+<h3 id="map-first">Map first: the rulebook as a map you zoom into <span class="tag">12.5 of 30</span></h3>
+<p>Every wire of a rulebook is written at one end only: <code>Cleric 1</code> says <code>from: Cleric Spell List</code>, and Bless says <code>groups: [1st-Level Cleric Spell, ...]</code>. A map is the one place where both ends are on screen at once. So the map is the home: blocks folded into ladders, trays and sockets, laid out from the author's own folders, with lenses for a character, a value, the problems and the changes. The YAML is one click away.</p>
+<pre class="wide"><code>  zoom stop        what a block is            what you see                                  on screen
+  ---------        ----------------           ---------------------------------------       ----------
+  1  Game          a file                     folders as regions, files as tiles,          53 tiles
+                                              the wires between files, added up
+  2  File          a layer                    one file and everything it touches:          30 to 60
+                   (a class is one ladder)    levels as a ladder, groups as trays,          blocks
+                                              choices as sockets, parts snapped to rungs
+  3  Layer         a line                     one layer opened: its lines and its wires    one card
+  beside, always   the YAML                   the lines of the block you picked            one editor</code></pre>
+<pre class="narrow"><code>zoom stop 1, Game
+  a block is a file
+  you see folders as regions, files as
+  tiles, the wires between files, added up
+  on screen: 53 tiles
+zoom stop 2, File
+  a block is a layer (a class is a ladder)
+  you see one file and all it touches:
+  levels as a ladder, groups as trays,
+  choices as sockets, parts on the rungs
+  on screen: 30 to 60 blocks
+zoom stop 3, Layer
+  a block is a line
+  you see one layer opened: its lines and
+  its wires
+  on screen: one card
+beside, always: the YAML
+  the lines of the block you picked</code></pre>
+<div class="shots">
+<figure><a href="concept-map-first-file.png"><img src="concept-map-first-file.png" alt="Map first mockup: cleric.yml as a ladder of 20 levels, with trays for groups and the YAML beside it" loading="lazy" width="1440" height="900"></a>
+<figcaption>The File stop on <code>classes/cleric.yml</code>: the Cleric as a ladder of 20 rungs, Life Domain's parts snapped to the rungs they wait for, the spell list as a tray, Sister Maren's picks lit.</figcaption></figure>
+<figure><a href="concept-map-first-game.png"><img src="concept-map-first-game.png" alt="Map first mockup: the whole game as regions and tiles, with the reach of a new cantrip drawn as wires" loading="lazy" width="1440" height="900"></a>
+<figcaption>The Game stop while a DM makes Frost Spark: three choices offer it, through one group. The High Elf is the surprise; the Sorcerer, which offered Fire Bolt, does not offer the copy.</figcaption></figure>
+</div>
+<div class="ba">
+<div class="after"><h4>Good at</h4><ul>
+<li>Both ends of every wire on one screen</li>
+<li>"Where does this show up", drawn as wires</li>
+<li>What breaks a pattern stands out: a red rung, a tray with no wire in</li>
+<li>A structural diff for pull requests: wires added and cut</li>
+</ul></div>
+<div><h4>Weak at</h4><ul>
+<li>It does not explain numbers: "why is AC 18" goes to a drawer</li>
+<li>It scales worst, and the growth already happened: the layers written in the files went from 299 to 545 in one night, almost all spells, and 309 of the 320 layers in <code>spells/</code> change no number (the three counts of layers are told apart under <a href="#studied">What was studied</a>)</li>
+<li>A rung shows what its level writes, not what it changes: <code>Cleric 3</code> looks empty, and moves nine numbers on Maren</li>
+<li>The most to learn and to build: 6 to 8 weeks of custom drawing, plus a list for keyboard and screen-reader users</li>
+</ul></div>
+</div>
+<p><strong>In the direction:</strong> its best pieces turn out to be queries, not pictures. <em>Reach</em> ("who could offer this layer?") becomes a list in the studio and a section of <code>myrpg diff</code>; the tray with no wire in becomes a note.</p>
+</div>
+</section>
+
+
+<section id="scores">
+<div class="wrap">
+<h2>The judges: sheet first and editor first are close, because they are not rivals</h2>
+<p class="intro">Three judges scored each concept out of 10 through one lens each: the people who use it, the engineering, and how it carries to other games, a book ten times bigger, and shared homebrew.</p>
+
+<div class="grid" style="gap:22px 44px">
+<div class="judge"><h4>Sheet first <span class="tag y">22 of 30</span></h4>
+<div class="bar"><span class="l">People</span><span class="t"><span class="f y" style="width:80%"></span></span><span class="n">8</span></div>
+<div class="bar"><span class="l">Engineering</span><span class="t"><span class="f y" style="width:80%"></span></span><span class="n">8</span></div>
+<div class="bar"><span class="l">Other games</span><span class="t"><span class="f" style="width:60%"></span></span><span class="n">6</span></div>
+</div>
+<div class="judge"><h4>Editor first <span class="tag">21.5 of 30</span></h4>
+<div class="bar"><span class="l">People</span><span class="t"><span class="f" style="width:70%"></span></span><span class="n">7</span></div>
+<div class="bar"><span class="l">Engineering</span><span class="t"><span class="f" style="width:65%"></span></span><span class="n">6.5</span></div>
+<div class="bar"><span class="l">Other games</span><span class="t"><span class="f y" style="width:80%"></span></span><span class="n">8</span></div>
+</div>
+<div class="judge"><h4>Map first <span class="tag">12.5 of 30</span></h4>
+<div class="bar"><span class="l">People</span><span class="t"><span class="f" style="width:50%"></span></span><span class="n">5</span></div>
+<div class="bar"><span class="l">Engineering</span><span class="t"><span class="f" style="width:35%"></span></span><span class="n">3.5</span></div>
+<div class="bar"><span class="l">Other games</span><span class="t"><span class="f" style="width:40%"></span></span><span class="n">4</span></div>
+</div>
+</div>
+<p class="small soft">Yellow marks the best score through each lens.</p>
+
+<ul>
+<li><strong>Sheet first won the people and the engineering.</strong> It is fast at four of the DM's five common jobs (why is this number, what does this change do to my party, tweak a number, explain a number to a player), every DM can already read a sheet, and its first slice runs on today's public API.</li>
+<li><strong>Editor first won the long run</strong>, for one reason: the text of the rule files is what carries to other games, to a bigger book and to sharing. The direction keeps that spine whole.</li>
+<li><strong>They are close because they are not rivals.</strong> Editor first is at its best in VS Code, where the author types; sheet first is at its best in the studio, where everyone else comes. The direction takes each where it is strongest.</li>
+<li><strong>Map first came last with all three</strong>: the most to learn and to build, and it scales worst. Its best pieces became lists.</li>
+</ul>
+
+<h3>The direction: sheet first, with two grafts</h3>
+<div class="tw"><table class="stack">
+<thead><tr><th>Graft</th><th>From</th><th>Fixes</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td data-l="Graft"><strong>Reach</strong>, shown in "Try a change"</td><td data-l="From">Map first</td><td data-l="Fixes">Sheet first's weakest DM job: "where will my new thing show up?"</td><td data-l="Example">Frost Spark is offered by Wizard 1, the High Elf and the Pact of the Tome; unlike Fire Bolt, not by Sorcerer 1</td></tr>
+<tr><td data-l="Graft"><strong>Reach lost</strong>, in <code>myrpg diff</code>: the choices that offered a layer before a change and do not after</td><td data-l="From">Map first</td><td data-l="Fixes">The silent typo a sheet diff misses when nobody in the party holds the layer</td><td data-l="Example"><code>groups: Fighting Styl</code> loads today, and Defense Fighting Style quietly leaves Fighter 1's choice</td></tr>
+<tr><td data-l="Graft"><strong>Mistakes kept apart from notes</strong></td><td data-l="From">Editor first</td><td data-l="Fixes">Copy mistakes a party diff misses: it loads, and it is probably wrong</td><td data-l="Example">A homebrew weapon without <code>Weapons: 1</code>, when all 37 weapons of the book have it</td></tr>
+</tbody></table></div>
+<p>Reach costs the engine little. It already works it out, privately, to refuse a saved pick that no choice could offer (<code>Rulebook.CanOffer</code>). Making it public adds no new meaning to the engine.</p>
+
+<h3 id="drawn">The direction, drawn</h3>
+<p>The two screens the direction is built around, drawn after review the way the three concepts were: static pages at 1440 by 900, with every name, line and number the console's, on <code>main</code> at <code>ab108e3</code>. The pages are in <code>extras/mockups</code>.</p>
+<figure><a href="direction-home.png"><img src="direction-home.png" alt="The direction's home: the party on the left with Sister Maren's 50 layers folded into 17 rows, her sheet in the middle with AC 18 picked, and on the right why AC is 18: Chain Mail wins, Shield adds 2, Base did not apply, the 16 layers that give ArmorBase, and the line of armor.yml, read only" loading="lazy" width="1440" height="900"></a>
+<figcaption>The home. Sister Maren with <code>AC 18</code> clicked. Left, the party and her 50 layers folded into 17 rows (Spell Slots and its 17 levels are one row). Middle, the sheet as the console prints it. Right, why: Chain Mail's 16 wins, Shield adds 2, and Base's <code>10 + DexterityMod</code> did not apply, a line that needs step 8 of the roadmap; under it, the 16 layers that give <code>ArmorBase</code>, and the line of the book, read only.</figcaption></figure>
+<figure><a href="direction-try.png"><img src="direction-try.png" alt="The direction's trying a change: the DM's new spells.yml on the left with the five lines that differ from Fire Bolt lit; in the middle where Frost Spark shows up, the grid of Wizard Cantrip, the notes and the mistakes; on the right the party, where no number moves" loading="lazy" width="1440" height="900"></a>
+<figcaption>Trying a change, the screen the two grafts are for. Left, the DM's new file, copied from Fire Bolt, with the five lines that differ lit. Middle, reach (map first's graft): three choices offer Frost Spark, Sorcerer 1 offers Fire Bolt and not the copy, and the grid of <code>Wizard Cantrip</code> shows the one odd cell; then the notes (editor first's graft) and the engine's mistakes. Right, the party: no number moves, and Ilwen's two open choices offer 15 cantrips, not 14.</figcaption></figure>
+
+<h3>Sketch: trying a change, with both grafts</h3>
+<p>The same screen as text. The DM copies Fire Bolt into a cantrip of their own. Nothing is saved yet. The middle column is reach, the graft from map first; the notes under it are the graft from editor first. Every number is the console's, run on a copy of the rules with this file in it. <span class="narrow-note">On a narrow screen the three columns stand one under another.</span></p>
+<pre class="wide"><code>+------------------------------------------------------------------------------------------------------+
+| Trying a change. Nothing is saved yet: tables/friday/rules/spells.yml (new)       [Discard]  [Save]  |
++----------------------------------+-------------------------------------+-----------------------------+
+| spells.yml   new, like Fire Bolt | WHERE IT SHOWS UP                   | ON THE PARTY   4 tried      |
+|  1 # Our table's spells. Copied  | Frost Spark joins Wizard Cantrip.   | Ilwen                       |
+|    from Fire Bolt ...            | Offered by                          |  Cantrips, Wizard 1         |
+|  2 name: Frost Spark             |  Wizard 1   Cantrips   wizard.yml:60|    pick 3 of 15 (was 14)    |
+|  3 groups: Wizard Cantrip        |  High Elf   Cantrip       elf.yml:32|  Cantrip, High Elf          |
+|  4 brings: Cantrip Dice          |  Pact of the Tome  Cantrips         |    pick 1 of 15 (was 14)    |
+|  5 about:                        |                     warlock.yml:271 | Borin         no change     |
+|  6   School: Evocation           | Not like Fire Bolt any more:        | Sister Maren  no change     |
+|  ...                             |  Sorcerer 1  Cantrips  not offered  | Pip           no change     |
+|  8   Range: 60 feet              |  [ Put it in Sorcerer Cantrip too ] |                             |
+| 11 features:                     |-------------------------------------| Words only: no number moves.|
+| 12   Frost Spark: A creature in  | NOTES (it loads; worth a look)      | Whether 1d6 cold is fair is |
+|      range makes a Constitution  |  i words only: no rule reads it     | yours to judge.             |
+|      saving throw ...            | MISTAKES (the engine's words)  0    |                             |
++----------------------------------+-------------------------------------+-----------------------------+</code></pre>
+<pre class="narrow"><code>+------------------------------------------+
+| Trying a change. Nothing is saved yet:   |
+| tables/friday/rules/spells.yml (new)     |
+|                        [Discard]  [Save] |
++------------------------------------------+
+| spells.yml   new, like Fire Bolt         |
+|  1 # Our table's spells. Copied from     |
+|      Fire Bolt ...                       |
+|  2 name: Frost Spark                     |
+|  3 groups: Wizard Cantrip                |
+|  4 brings: Cantrip Dice                  |
+|  5 about:                                |
+|  6   School: Evocation                   |
+|  ...                                     |
+|  8   Range: 60 feet                      |
+| 11 features:                             |
+| 12   Frost Spark: A creature in range    |
+|      makes a Constitution saving ...     |
++------------------------------------------+
+| WHERE IT SHOWS UP                        |
+| Frost Spark joins Wizard Cantrip.        |
+| Offered by                               |
+|  Wizard 1, Cantrips        wizard.yml:60 |
+|  High Elf, Cantrip            elf.yml:32 |
+|  Pact of the Tome, Cantrips              |
+|                          warlock.yml:271 |
+| Not like Fire Bolt any more:             |
+|  Sorcerer 1, Cantrips        not offered |
+|  [ Put it in Sorcerer Cantrip too ]      |
++------------------------------------------+
+| NOTES (it loads; worth a look)           |
+|  i words only: no rule reads it          |
+| MISTAKES (the engine's words)          0 |
++------------------------------------------+
+| ON THE PARTY                     4 tried |
+| Ilwen                                    |
+|  Cantrips, Wizard 1                      |
+|    pick 3 of 15 (was 14)                 |
+|  Cantrip, High Elf                       |
+|    pick 1 of 15 (was 14)                 |
+| Borin                          no change |
+| Sister Maren                   no change |
+| Pip                            no change |
+| Words only: no number moves. Whether 1d6 |
+| cold is fair is yours to judge.          |
++------------------------------------------+</code></pre>
+<p>The High Elf is the surprise: a race offers the wizard list. It is right by the book, and a DM rarely thinks of it. The sheet-first concept, whose party was Borin, Maren and Pip with no wizard, answered this case with "nobody in the party is offered it", which reads like a no. Here Ilwen, a High Elf wizard, is in the party and is offered it twice; but only reach names the Pact of the Tome, and only the comparison with Fire Bolt shows that Sorcerer 1 does not offer the copy.</p>
+
+<div class="ba">
+<div><h4>Before: Fire Bolt, in <code>spells/cantrips.yml</code></h4>
+<pre class="softwrap"><code>name: Fire Bolt
+groups: [Sorcerer Cantrip, Wizard Cantrip]
+brings: Cantrip Dice
+about:
+  School: Evocation
+  Casting Time: 1 action
+  Range: 120 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Fire Bolt: A ranged spell attack against a creature
+    or an object. On a hit it takes {CantripDice}d10
+    fire damage, ...</code></pre></div>
+<div class="after"><h4>After: Frost Spark, the DM's copy</h4>
+<pre class="softwrap"><code># Our table's spells. Copied from Fire Bolt in
+# spells/cantrips.yml, then changed.
+name: Frost Spark
+groups: Wizard Cantrip
+brings: Cantrip Dice
+about:
+  School: Evocation
+  Casting Time: 1 action
+  Range: 60 feet
+  Components: V, S
+  Duration: Instantaneous
+features:
+  Frost Spark: A creature in range makes a Constitution
+    saving throw. On a failure it takes {CantripDice}d6
+    cold damage, and its speed drops by 10 feet ...</code></pre></div>
+</div>
+<p class="small soft">The feature lines are wrapped here to fit; in the files each is one line.</p>
+
+<h3>Before and after, for two everyday jobs</h3>
+<h4>The DM: "Gauntlets, +1 to hit with melee weapons. What would they do on each of the party? Then give them to Borin."</h4>
+<div class="ba">
+<div><h4>Today</h4><ol>
+<li>Copy the rules folder, write <code>items.yml</code></li>
+<li>Add the layer to the three character files, to try it on each</li>
+<li>Run <code>myrpg</code> three times and compare by eye</li>
+<li>Miss that Pip's rapier does not move, then take the layer out of Maren's and Pip's files</li>
+</ol></div>
+<div class="after"><h4>With the direction</h4><ol>
+<li>Try a change, then New layer like Shield</li>
+<li>Type one line: <code>MeleeAttack: { add: 1 }</code></li>
+<li>See the party before and after, on copies: Borin's Unarmed Strike +6 to +7; Maren's Mace +4 to +5; Pip's Rapier +5, the same, because <code>FinesseAttack</code> took <code>DexterityMod</code> (<code>-1 >= 3</code> is false)</li>
+<li>Save, and give it to Borin: one line in <code>borin.yml</code>; no other file was touched</li>
+</ol></div>
+</div>
+<h4>The author: rename the group <code>Fighting Style</code> to <code>Combat Style</code>.</h4>
+<div class="ba">
+<div><h4>Today</h4><ol>
+<li>Find "Fighting Style": 30 lines naming 5 kinds of thing</li>
+<li>Change the group lines, run <code>myrpg</code>: <code>classes\champion.yml, line 28: ... no layer</code></li>
+<li>Fix, run again: <code>classes\fighter.yml, line 46</code></li>
+<li>A sample character breaks outside the folder, and nobody sees it</li>
+</ol></div>
+<div class="after"><h4>With the direction</h4><ol>
+<li>F2 on the group in VS Code: 8 lines in 3 files</li>
+<li>22 lines that spell the same words and mean something else stay as they are</li>
+<li>The party is replayed before anything is written: Borin loads, unchanged, because his file answers the choice, not the group</li>
+<li>The pull request gets <code>myrpg diff</code>: no sheet moved</li>
+</ol></div>
+</div>
+</div>
+</section>
+
+
+<section id="decisions" class="plane">
+<div class="wrap">
+<h2>The decisions: five shape the first steps, the rest have a lean</h2>
+<p class="intro">For each, the options side by side with what speaks for and against them. The one I recommend is marked <span class="tag y">recommended</span> and has a heavier border. Steps 1 and 2 of the roadmap wait on none of these; step 3 needs D5.</p>
+
+<div class="dec" id="d1">
+<h3>D1. What does the studio open on?</h3>
+<div class="opts">
+<div class="opt pick"><h4>The party and its sheets <span class="tag y">recommended</span></h4><p><span class="k">For:</span> the DM and the player start there; every DM can read a sheet; "what changed" is the centre.</p><p><span class="k">Against:</span> a character shows only its own layers, so questions about the whole book go through reach and references.</p></div>
+<div class="opt"><h4>The YAML of a file</h4><p><span class="k">For:</span> the author's natural place.</p><p><span class="k">Against:</span> the DM starts at a file tree; the screen is crowded; VS Code already does it better.</p></div>
+<div class="opt"><h4>A map of the book</h4><p><span class="k">For:</span> both ends of every wire on one screen.</p><p><span class="k">Against:</span> the most to learn and to build; scales worst; numbers go to a drawer.</p></div>
+</div>
+<p class="lean"><strong>Lean: the party.</strong> The YAML home already exists: it is VS Code with the language server.</p>
+</div>
+
+<div class="dec" id="d2">
+<h3>D2. Build our own editor, or borrow one?</h3>
+<div class="opts">
+<div class="opt"><h4>Our own editor in the studio</h4><p><span class="k">For:</span> one product.</p><p><span class="k">Against:</span> 5 to 9 weeks to rebuild tabs, panels, peek and rename, and it ends as a worse VS Code.</p></div>
+<div class="opt"><h4>VS Code only</h4><p><span class="k">For:</span> least to build: a schema and a language server.</p><p><span class="k">Against:</span> no place for the party, the why-tree, the before and after; a DM must install a code editor.</p></div>
+<div class="opt pick"><h4>Both, on one core <span class="tag y">recommended</span></h4><p><span class="k">For:</span> each person in the right place, with one set of answers.</p><p><span class="k">Against:</span> two front doors to keep; the studio must resist growing editor features.</p></div>
+</div>
+<p class="lean"><strong>Lean: both.</strong> The studio keeps one plain editor for a table file, and an "Open in VS Code" button. Rename, find and replace stay in VS Code.</p>
+</div>
+
+<div class="dec" id="d3">
+<h3>D3. How does a table change what the book wrote?</h3>
+<p>"At our table, chain mail gives 17." The 16 is the author's, at <code>equipment/armor.yml</code> line 84: <code>ArmorBase: { at_least: 16 }</code>.</p>
+<p><strong>Raising a number already works, with today's keywords.</strong> A layer in the table's folder gives Chain Mail a part with <code>with:</code>, and the best <code>at_least</code> wins:</p>
+<div class="grid2">
+<pre class="softwrap"><code># tables/friday/rules/house-rules.yml
+name: Friday House Rules
+with:
+  Chain Mail:
+    sheet:
+      # The book says 16. The best at_least
+      # wins, so 17 wins.
+      ArmorBase: { at_least: 17 }</code></pre>
+<div>
+<p>Tried on a copy of the book (<code>extras/house-rule-test</code>): Borin's AC goes from 17 to 18 and Sister Maren's from 18 to 19; Pip, in leather, does not change. The console already says why, with both numbers:</p>
+<pre class="softwrap"><code>ArmorBase 17
+  Chain Mail                          at least 16
+  Friday House Rules with Chain Mail  at least 17</code></pre>
+</div>
+</div>
+<p>Every character of the table can get it without a line in each <code>layers:</code> list, also today: a layer of the table brings the book's base and the house rules, and each character file names it in its <code>base:</code> line. Tried on the same copy: Borin, Maren and Pip print the same sheets, line for line, as with the house rules listed in each file.</p>
+<div class="grid2">
+<pre class="softwrap"><code># tables/friday/rules/friday.yml
+# Every character of the Friday table starts
+# here: the book's base, and the table's
+# house rules.
+name: Friday Table
+brings: [Base, Friday House Rules]</code></pre>
+<pre class="softwrap"><code># tables/friday/party/borin.yml: the one line
+# that differs from the book's own party
+base: Friday Table</code></pre>
+</div>
+<p><strong>What today's keywords cannot do:</strong></p>
+<ul>
+<li><strong>Lower a number cleanly.</strong> A table cannot take back an <code>at_least</code> of the book. An <code>at_most</code> caps the whole value, whatever gives it, and <code>add: -1</code> works only where the book wrote an <code>add</code>, and reads like a trick.</li>
+<li><strong>Reword or remove a feature.</strong> Circle of the Land's Bonus Cantrip says "one more". A table can add a feature beside it, not change its words.</li>
+<li><strong>Leave the character files alone.</strong> The <code>base:</code> line works, but each character file names its table, so a character who moves to another table is edited.</li>
+</ul>
+<div class="opts">
+<div class="opt"><h4>A. Edit the book's file</h4><p><span class="k">For:</span> nothing new.</p><p><span class="k">Against:</span> a fork. Every new version of the book is merged by hand, and nobody can tell the table's rules from the book's.</p></div>
+<div class="opt"><h4>B. A patch the studio keeps</h4><p><span class="k">For:</span> no engine change; listed in one place.</p><p><span class="k">Against:</span> a format outside the rule files. The console cannot read it, so <code>myrpg</code> and the studio print different sheets; it stops applying when the author changes the same line.</p></div>
+<div class="opt pick"><h4>C. Today's keywords: a part with <code>with:</code>, and a table layer in <code>base:</code> <span class="tag y">recommended now</span></h4><p><span class="k">For:</span> works tonight, with no engine work; the console, git and a pull request see it; the trace shows both numbers, the book's 16 losing to the table's 17.</p><p><span class="k">Against:</span> raises only: it cannot lower a number or reword a feature; each character file names its table.</p></div>
+<div class="opt"><h4>D. C, plus a list in <code>table.yml</code> (D4) of the layers every character of the table gets <span class="tag">when table.yml comes</span></h4><p><span class="k">For:</span> character files stay as the book's party writes them (<code>base: Base</code>); one file says what the table plays by; small, since D4 brings <code>table.yml</code> anyway.</p><p><span class="k">Against:</span> one more line for the console to read; still raises only.</p></div>
+<div class="opt"><h4>E. A new keyword that writes in place of the book <span class="tag">later, for lowering and rewording</span></h4><p><span class="k">For:</span> lowers, rewords and removes; the trace could say "17, in place of 16".</p><p><span class="k">Against:</span> engine work and a new idea in the docs. And the shape this report first sketched, <code>changes:</code> from a layer to what it becomes, looks just like <code>with:</code> and means the opposite: <code>with:</code> adds to what the book wrote, <code>changes:</code> would write instead of it. The same YAML read two ways is the opposite of readable.</p></div>
+</div>
+<div class="grid2">
+<pre class="softwrap"><code># Today: with: adds a part, beside what the
+# book wrote.
+name: Friday House Rules
+with:
+  Chain Mail:
+    sheet:
+      ArmorBase: { at_least: 17 }</code></pre>
+<pre class="softwrap"><code># Sketched first, and dropped: changes: would
+# replace what the book wrote, and it reads
+# exactly like the with: beside it.
+name: Friday House Rules
+changes:
+  Chain Mail:
+    sheet:
+      ArmorBase: { at_least: 17 }</code></pre>
+</div>
+<p class="lean"><strong>Lean: C now, D when <code>table.yml</code> comes (step 6), and E only for lowering a number and rewording a feature</strong>, designed in its own pass the way <code>adds_to</code> was: two or three shapes tried on real files, the YAML that reads easiest winning. Its first question: how does a line show, by itself, that it replaces the book's line instead of adding to it? Other questions: can it reach a level (<code>Cleric 1</code>) and a part (<code>Circle of the Land with Druid 2</code>)?</p>
+<p class="small soft"><em>Changed after review.</em> This report first leaned to a new keyword for every house rule, and said changing a number the author wrote was a fork today. A review wrote the chain mail rule with today's keywords; I ran it again, and tried the table layer in <code>base:</code> too. Both hold, so the keyword shrinks to what they cannot say, and the rule about new keywords (park them, design them in their own pass) costs the DM nothing in the meantime.</p>
+</div>
+
+<div class="dec" id="d4">
+<h3>D4. Where does a table live, and how does it name its book?</h3>
+<div class="opts">
+<div class="opt"><h4>Inside the book: <code>rules/dnd5e/homebrew/</code></h4><p><span class="k">For:</span> works today; the engine reads subfolders.</p><p><span class="k">Against:</span> book and table mixed; an update of the book has to step around it; one book cannot serve two tables.</p></div>
+<div class="opt"><h4>The command line lists the folders</h4><p><span class="k">For:</span> no new file.</p><p><span class="k">Against:</span> every command repeats it, and it is easy to print a sheet without the table's homebrew.</p></div>
+<div class="opt pick"><h4>A table folder with a one-line <code>table.yml</code> <span class="tag y">recommended</span></h4><p><span class="k">For:</span> <code>myrpg tables/friday party/borin.yml</code> and <code>myrpg studio tables/friday</code> just work; one book, many tables.</p><p><span class="k">Against:</span> a new kind of file beside rule files and character files, which the console must read (step 6), and which the docs must explain.</p></div>
+</div>
+<pre><code># tables/friday/table.yml
+book: ../../rules/dnd5e</code></pre>
+<p class="lean"><strong>Lean: the table folder.</strong> A path to the book is enough for now. Later, the same file may list the layers every character of the table gets (D3, option D). Naming the book's version matters once tables are shared outside this repository; decide it then.</p>
+</div>
+
+<div class="dec" id="d5">
+<h3>D5. Who keeps the sample characters, and how many?</h3>
+<div class="opts">
+<div class="opt"><h4>Only the DM's party</h4><p><span class="k">For:</span> real characters.</p><p><span class="k">Against:</span> a change to the Druid is invisible on a party of a fighter, a cleric and a rogue.</p></div>
+<div class="opt"><h4>Stand-ins built around a changed layer</h4><p><span class="k">For:</span> covers anything, on demand.</p><p><span class="k">Against:</span> heuristic code, proven on two cases; borrows typed-in values; one more idea to explain.</p></div>
+<div class="opt pick"><h4>A small party kept with the book, plus each table's own <span class="tag y">recommended</span></h4><p><span class="k">For:</span> covers the book once, for the author, the tests, <code>myrpg diff</code> and the studio alike.</p><p><span class="k">Against:</span> someone writes 8 to 12 character files, and renames must fix them (the language server does).</p></div>
+</div>
+<p class="lean"><strong>Lean: grow <code>characters/dnd5e</code></strong> from its one character (<code>fighter.yml</code>) to about 10, so every class appears at a level where its subclass has joined, with a finesse fighter and a multiclass among them. Stand-ins later, only if gaps remain.</p>
+</div>
+
+<h3>D6 to D14: smaller decisions, each with what speaks for and against</h3>
+<p>These have a lean, so nothing waits on them. D6, D7, D8 and D13 touch your own words (which door, what it is built with, what the blocks may do, a picture of the book), so they come first.</p>
+
+<div class="dec" id="d6">
+<h3>D6. After step 3, which door first?</h3>
+<div class="opts">
+<div class="opt"><h4>The studio's home first</h4><p><span class="k">For:</span> what you asked for: a place to see and debug; the DM and the player get a screen; the prototype says its riskiest part reads well.</p><p><span class="k">Against:</span> the people writing rules now are agents, who never open a screen; three typos in three files still take three runs until the language server's step.</p></div>
+<div class="opt pick"><h4>The language server first, with one mistake per file in <code>myrpg check</code> <span class="tag y">recommended now</span></h4><p><span class="k">For:</span> every rule written next month gets its mistakes where they are: in VS Code for you, in <code>myrpg check</code> for the agents; rename by meaning before the book grows more; the index it needs also gives the studio <code>Ctrl K</code> and its references.</p><p><span class="k">Against:</span> nothing new to look at for about a week and a half; a DM gets nothing yet.</p></div>
+</div>
+<p class="lean"><strong>Lean, changed after review: the language server first.</strong> The evidence at hand points to a month of writing rules: tonight's first task is finishing D&amp;D, and the recent rule files were written by agents, whose needs are all in the console. The first version of this report leaned the other way while saying "swap them if next month is mostly writing rules"; the evidence says it is. If next month is mostly playing, build the index first (1 to 2 days of step 4), then the home, then the language server.</p>
+</div>
+
+<div class="dec" id="d7">
+<h3>D7. What is the studio built with?</h3>
+<div class="opts">
+<div class="opt pick"><h4>A local web app, <code>myrpg studio</code> <span class="tag y">recommended</span></h4><p>ASP.NET Core minimal API on the engine, plain JavaScript, CodeMirror bundled once (139 KB compressed).</p><p><span class="k">For:</span> the real engine in the same process, at native speed; any browser; a DM double-clicks one file (50 MB with nothing installed, about 1 MB with .NET 10); works offline; the page can later run on the engine in the browser without a rewrite; the spike ran tonight.</p><p><span class="k">Against:</span> a port on this machine and a program to start; Windows SmartScreen warns about an unsigned file; the front end is the real work, 2 to 4 weeks in slices.</p></div>
+<div class="opt"><h4>A desktop app (Avalonia)</h4><p><span class="k">For:</span> feels native; the engine in the same process.</p><p><span class="k">Against:</span> every view drawn by hand; no ready YAML editor with marks and hovers; 3 to 6 weeks for what the web app gives in 2 to 4; an installer and signing per system; the UI is Avalonia's for good. MAUI has no Linux desktop; Electron adds about 100 MB and Node.</p></div>
+<div class="opt"><h4>VS Code webviews</h4><p><span class="k">For:</span> next to the author's text.</p><p><span class="k">Against:</span> a DM must install VS Code; Microsoft deprecated its webview toolkit in January 2025; the front end runs only inside VS Code. The web app's page opens in VS Code's Simple Browser anyway.</p></div>
+<div class="opt"><h4>The engine in the browser (Blazor WebAssembly)</h4><p><span class="k">For:</span> a link, nothing to install; the engine runs unchanged (spike: 3.1 MB compressed).</p><p><span class="k">Against:</span> about 4 times slower; a page can open a folder only in Chrome and Edge, with an experimental API, so it shows a rulebook well and edits one badly.</p></div>
+</div>
+<p class="lean"><strong>Lean: the local web app.</strong> The engine in the browser later, behind the same calls, for a link players can open.</p>
+</div>
+
+<div class="dec" id="d8">
+<h3>D8. What may the studio write? The DM's half of the blocks idea</h3>
+<div class="opts">
+<div class="opt"><h4>Views only</h4><p><span class="k">For:</span> nothing can damage a file; the least to build.</p><p><span class="k">Against:</span> the DM leaves for a text editor to make anything; no "New layer like this one".</p></div>
+<div class="opt pick"><h4>Text edits at one known place <span class="tag y">recommended</span></h4><p>A new layer at the end of a table file, one line under <code>layers:</code>, a part with <code>with:</code>.</p><p><span class="k">For:</span> every write is a few lines a person would have typed, comments kept, and reads as such in git; the party is replayed before Save.</p><p><span class="k">Against:</span> the DM still reads YAML: nine lines for the gauntlets; needs the index's places (step 4).</p></div>
+<div class="opt"><h4>Block gestures</h4><p>Drag a layer onto a character or into a group.</p><p><span class="k">For:</span> the blockish feel you described; nothing to type.</p><p><span class="k">Against:</span> order changes no number, so a drag promises something the engine does not do; each gesture must still become a text edit at one place underneath; the costliest piece to keep in step with the YAML.</p></div>
+<div class="opt"><h4>Forms for the commonest things</h4><p>A new item, a new feat, a number raised.</p><p><span class="k">For:</span> no YAML for those jobs; D&amp;D Beyond's homebrew works this way.</p><p><span class="k">Against:</span> a form per kind is a ceiling on what can be said (D&amp;D Beyond's users hit it); written back through a YAML library, files are damaged (<code>base.yml</code> kept 0 of its 22 comment lines; the JavaScript <code>yaml</code> library rewrote 28 lines of <code>races/dwarf.yml</code> for one number), so a form must also write text at one place.</p></div>
+</div>
+<p class="lean"><strong>Lean: text edits at one place</strong>, with two gestures that are text edits underneath: "New layer like this one" and "Give it to". Forms later for the three commonest things, only if a real DM stumbles on the nine lines (open question 4), and always with "Open as YAML".</p>
+</div>
+
+<div class="dec" id="d13">
+<h3>D13. A picture of the book? Your blockish big picture</h3>
+<div class="opts">
+<div class="opt"><h4>A whole map (map first)</h4><p><span class="k">For:</span> both ends of every wire on one screen; the big picture you described.</p><p><span class="k">Against:</span> 790 layers and 63 parts drawn whole is a hairball (595 boxes and 1,043 lines already at <code>6bcab97</code>); 6 to 8 weeks of custom drawing; a rung shows what a level writes, not what it changes; the lowest score with all three judges.</p></div>
+<div class="opt pick"><h4>Small pictures around one thing <span class="tag y">recommended</span></h4><p>Grids, ladders and lists, <a href="#views">sketched above</a>.</p><p><span class="k">For:</span> they answer what people ask (where does this show up, what does Paladin 7 give, who gives <code>ArmorBase</code>); they grow with the book; the grid doubles as the DM's catalog for "New layer like this one".</p><p><span class="k">Against:</span> no single overview: to browse the whole book, you browse by folder and by group.</p></div>
+<div class="opt"><h4>None</h4><p><span class="k">For:</span> nothing to build.</p><p><span class="k">Against:</span> wiring is checked by reading files, editor first's weakest spot.</p></div>
+</div>
+<p class="lean"><strong>Lean: small pictures around one thing.</strong> Grids and lists first; the ladder of a class later, if checking wiring by eye stays slow.</p>
+</div>
+
+<div class="dec" id="d9">
+<h3>D9. How is the sheet laid out?</h3>
+<div class="opts">
+<div class="opt pick"><h4>As the console prints it, with filters <span class="tag y">recommended</span></h4><p>Filters: changed, in this trace, pinned.</p><p><span class="k">For:</span> game-neutral, nothing to design per game, and the prototype read well with it.</p><p><span class="k">Against:</span> 101 to 110 values in a flat list.</p></div>
+<div class="opt"><h4>A layout per game</h4><p><span class="k">For:</span> reads like a paper sheet.</p><p><span class="k">Against:</span> it is the question you set aside, and a second description of the game to keep in step.</p></div>
+</div>
+</div>
+
+<div class="dec" id="d10">
+<h3>D10. Which notes, and where are they silenced?</h3>
+<div class="opts">
+<div class="opt"><h4>Many opinions, like a style checker</h4><p><span class="k">For:</span> catches more.</p><p><span class="k">Against:</span> rules about D&amp;D creep into a tool, and false alarms teach people to skip notes.</p></div>
+<div class="opt pick"><h4>A few patterns from the book itself <span class="tag y">recommended</span></h4><p><span class="k">For:</span> game-neutral, few false alarms.</p><p><span class="k">Against:</span> they miss what no pattern shows.</p></div>
+<div class="opt pick"><h4>Silenced in the studio's settings <span class="tag y">recommended</span></h4><p><span class="k">For:</span> no tool marks in rule files.</p><p><span class="k">Against:</span> a second person does not see the silence.</p></div>
+<div class="opt"><h4>Silenced in the YAML</h4><p><span class="k">For:</span> travels with the file.</p><p><span class="k">Against:</span> a tool's mark in a file people read.</p></div>
+</div>
+<p class="lean"><strong>Lean: four patterns,</strong> silenced in the studio's settings: a layer unlike all its siblings; a group one layer joins and nothing offers; a level that does not require the one before when all others do; "words only".</p>
+</div>
+
+<div class="dec" id="d11">
+<h3>D11. Every mistake at once?</h3>
+<div class="opts">
+<div class="opt"><h4>One per run (today)</h4><p><span class="k">For:</span> nothing to build.</p><p><span class="k">Against:</span> three typos in three files take three runs.</p></div>
+<div class="opt pick"><h4>One per file <span class="tag y">recommended</span></h4><p><span class="k">For:</span> cheap when a file cannot be read as YAML, since it then stops only itself.</p><p><span class="k">Against:</span> names are checked across files after every file is read, so a dropped file makes knock-on "no layer" mistakes in every file that names its layers, and holding those back is the real work.</p></div>
+<div class="opt"><h4>All</h4><p><span class="k">For:</span> one run says everything.</p><p><span class="k">Against:</span> 2 to 4 days, and it changes how the loader fails.</p></div>
+</div>
+<p class="lean"><strong>Lean: one per file in step 4,</strong> with the knock-on mistakes held back: 1 to 2 days, not free. All at once later.</p>
+</div>
+
+<div class="dec" id="d12">
+<h3>D12. Should the engine keep the rules that did not apply?</h3>
+<div class="opts">
+<div class="opt"><h4>No</h4><p><span class="k">For:</span> nothing to build, short traces.</p><p><span class="k">Against:</span> "why is Borin not slowed by his chain mail?" and "why doesn't my Dexterity count?" have no answer.</p></div>
+<div class="opt pick"><h4>Yes <span class="tag y">recommended</span></h4><p><span class="k">For:</span> game-neutral, answers the player's commonest "why not", and the prototype's best finding was a branch not taken.</p><p><span class="k">Against:</span> about a week of engine work, and longer traces (folded by default).</p></div>
+</div>
+<p class="lean"><strong>Lean: yes, in step 8.</strong></p>
+</div>
+
+<div class="dec" id="d14">
+<h3>D14. How does a second DM get it?</h3>
+<div class="opts">
+<div class="opt pick"><h4><code>dotnet tool install</code> <span class="tag y">for you, now</span></h4><p><span class="k">For:</span> about 1 MB, one command to update.</p><p><span class="k">Against:</span> it needs .NET 10, and a DM is rarely a developer.</p></div>
+<div class="opt"><h4>One self-contained file <span class="tag">when a second DM appears</span></h4><p><span class="k">For:</span> double-click; starts and answers in under 0.3 s.</p><p><span class="k">Against:</span> 50 MB, and SmartScreen warns unless it is signed, which costs money every year.</p></div>
+<div class="opt"><h4>A hosted page</h4><p><span class="k">For:</span> a link, nothing to install.</p><p><span class="k">Against:</span> it edits a folder only in Chrome and Edge, and someone hosts it.</p></div>
+</div>
+<p class="lean"><strong>Lean: the dotnet tool for you;</strong> a single file when a second DM appears.</p>
+</div>
+</div>
+</section>
+
+
+<section id="dm">
+<div class="wrap">
+<h2>The DM and homebrew: creating and raising a number work today; lowering or rewording needs a decision</h2>
+<p class="intro">You asked whether this is where the DM tweaks rules and creates items. Yes, with two corrections. The DM's home is the party, not the rule files: they come to see what a change does to Borin and Sister Maren. And creating is easy today, and so is raising a number the author wrote, while lowering one or rewording a feature is not.</p>
+
+<h3>The table folder</h3>
+<pre class="wide"><code>tables/friday/
+  table.yml                  says which book this table plays                (D4)
+  rules/                     the table's own rule files, read after the book's
+    items.yml                  Gauntlets of the Brawler
+    spells.yml                 Frost Spark
+    house-rules.yml            what this table plays differently               (D3)
+    friday.yml                 Friday Table: the book's base and the house rules
+  party/
+    borin.yml  maren.yml  pip.yml  ilwen.yml</code></pre>
+<pre class="narrow"><code>tables/friday/
+  table.yml         which book it plays (D4)
+  rules/            read after the book's
+    items.yml       Gauntlets of the Brawler
+    spells.yml      Frost Spark
+    house-rules.yml played differently (D3)
+    friday.yml      Friday Table: the book's
+                    base and the house rules
+  party/
+    borin.yml  maren.yml
+    pip.yml    ilwen.yml</code></pre>
+<p>The table's rule files are rule files like any other: git diffs them, a pull request shows them, the console reads them. A table can be zipped and shared, and it stays plain YAML. The DM never edits the author's files.</p>
+
+<h3>Creating: a new layer, with today's keywords</h3>
+<p>Most homebrew is a new layer: an item, a spell, a feat, a fighting style. Groups wire it in: a spell that joins <code>Wizard Cantrip</code> is offered by every choice that offers that group. So the DM's first button is <strong>New layer like this one</strong>: a copy of a close layer, renamed, added at the end of a table file.</p>
+<div class="grid2">
+<div>
+<pre class="softwrap"><code># tables/friday/rules/items.yml
+# Copied from Shield in equipment/armor.yml,
+# then changed.
+name: Gauntlets of the Brawler
+about:
+  Rarity: Uncommon
+  Attunement: No
+sheet:
+  MeleeAttack: { add: 1 }
+features:
+  Gauntlets of the Brawler: +1 to hit with melee weapons.</code></pre>
+<p>Nine lines. Before Save, the studio shows the party on copies, where the layer could show up, and the notes. After Save, <strong>Give it to</strong> adds one line under <code>layers:</code> in the chosen character's file. Nothing else changes.</p>
+<div class="callout"><p><strong>What the tool cannot judge:</strong> words. The words say "melee weapons"; the numbers say "melee weapons used with Strength", so Pip's rapier gains nothing. The studio shows the difference and the DM decides. The engine judges numbers, the DM judges words, and the studio never shows a green "no conflict".</p></div>
+</div>
+<figure class="dia">
+<svg viewBox="0 0 440 548" role="img" aria-label="Trying a change. The DM types in a table file; the book and the table are read again; each character is replayed on a copy; the DM sees the party before and after, where the layer shows up, and the notes; Save writes the table file; Give it to adds one line to a character file. A loop goes back to typing.">
+<defs><marker id="hE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="40" y="10" width="400" height="56" rx="4"/>
+<rect x="40" y="108" width="400" height="56" rx="4"/>
+<rect x="40" y="206" width="400" height="156" rx="4" stroke-dasharray="5 4"/>
+<rect x="52" y="234" width="376" height="66" rx="3" fill="currentColor" fill-opacity="0.07"/>
+<rect x="52" y="308" width="184" height="44" rx="3"/><rect x="244" y="308" width="184" height="44" rx="3"/>
+<rect x="40" y="404" width="400" height="46" rx="4" fill="#ffe600"/>
+<rect x="40" y="492" width="400" height="46" rx="4"/>
+<line x1="240" y1="66" x2="240" y2="104" marker-end="url(#hE)"/><line x1="240" y1="164" x2="240" y2="202" marker-end="url(#hE)"/>
+<line x1="240" y1="362" x2="240" y2="400" marker-end="url(#hE)"/><line x1="240" y1="450" x2="240" y2="488" marker-end="url(#hE)"/>
+<polyline points="40,284 16,284 16,38 36,38" marker-end="url(#hE)"/>
+</g>
+<g fill="currentColor">
+<text x="56" y="33" font-size="15" font-weight="600">You type in a table file</text><text x="56" y="54" font-size="14">tables/friday/rules/items.yml, not saved yet</text>
+<text x="250" y="90" font-size="14">read again, 30 to 80 ms</text>
+<text x="56" y="131" font-size="15" font-weight="600">The book, then the table's files</text><text x="56" y="152" font-size="14">rules/dnd5e is only read, never written</text>
+<text x="250" y="188" font-size="14">replay each character on a copy</text>
+<text x="52" y="225" font-size="14" font-weight="600">What you see before anything is saved</text>
+<g font-size="14"><text x="64" y="255">Borin</text><text x="160" y="255">Unarmed Strike +6 → +7</text>
+<text x="64" y="273">Maren</text><text x="160" y="273">Mace +4 → +5</text>
+<text x="64" y="291">Pip</text><text x="160" y="291">Rapier +5, the same, and why</text></g>
+<text x="64" y="327" font-size="14" font-weight="600">Where it shows up</text><text x="64" y="344" font-size="14">who could offer it</text>
+<text x="256" y="327" font-size="14" font-weight="600">Notes, mistakes</text><text x="256" y="344" font-size="14">loads, worth a look</text>
+<text x="250" y="386" font-size="14">Save</text>
+<text x="56" y="425" font-size="15" font-weight="600" fill="#0b0b0b">The table file is written</text><text x="56" y="442" font-size="14" fill="#0b0b0b">a rule file like any other</text>
+<text x="250" y="474" font-size="14">Give it to Borin</text>
+<text x="56" y="513" font-size="15" font-weight="600">One line under layers: in borin.yml</text><text x="56" y="530" font-size="14">nothing else in his file changes</text>
+<text transform="translate(11 200) rotate(-90)" font-size="14" text-anchor="middle">change it again</text>
+</g>
+</svg>
+<figcaption>Trying a change. Everything above Save happens on copies, after each pause in typing; the author's book is only read. Only two things are ever written: the table file, and one line in a character's file.</figcaption>
+</figure>
+</div>
+
+<h3>Tweaking: changing a number the book wrote</h3>
+<p>"At our table, chain mail gives 17." The 16 belongs to the author. Today a table has three ways:</p>
+<ul>
+<li><strong>Edit the author's file.</strong> A fork, merged by hand at every new version of the book.</li>
+<li><strong>Add a part with <code>with:</code>, where the book wrote an <code>at_least</code>.</strong> Clean: the best wins, and the trace shows the book's 16 losing to the table's 17. Five lines, tried tonight (<a href="#d3">D3</a>).</li>
+<li><strong>Add a part where the book wrote an <code>add</code>.</strong> Easy to get wrong, because adds stack. The prototype caught one going wrong:</li>
+</ul>
+<div class="grid2">
+<pre class="softwrap"><code># House rules of the Friday table.
+# Every level gives the whole hit die:
+# a layer with parts, added to every character.
+name: Max Hit Points
+with:
+  Cleric 1:
+    sheet:
+      HP: 3 * ClericLevel
+  Fighter 1:
+    sheet:
+      HP: 4 * FighterLevel</code></pre>
+<div>
+<p>Written the way a DM would, it gives Borin <strong>60 HP, not 56</strong>. His first level already gets the whole die from <code>Base: Fighter as first class</code>, so level 1 counts it twice. And Pip, a rogue, and Ilwen, a wizard, get nothing: the rule names only the Cleric and the Fighter.</p>
+<p>The prototype knows no rules. It printed the whole sum of steps, and the two steps sat side by side:</p>
+<pre class="softwrap"><code>Borin Flintbeard: HP 44 -> 60, now the sum of
+  Base 12 + Base: Fighter as first class 4
+  + Fighter 1 24 + Max Hit Points with Fighter 1 16
+  + Dwarf: Hill Dwarf 4</code></pre>
+</div>
+</div>
+<p>So the studio offers <strong>Raise it at this table</strong> only on a line the book wrote as an <code>at_least</code>, where a part cannot count twice, and shows the party before Save every time. Lowering a number or rewording a feature waits for the keyword of <a href="#d3">D3</a>, option E; until then the studio says plainly that such a tweak needs the book's file.</p>
+
+<h3>What keeps it safe</h3>
+<ol class="steps">
+<li><strong>The studio never writes into the book.</strong> It writes only a table's files and character files. The author edits the book in VS Code, and the studio shows the before and after of each save.</li>
+<li><strong>Nothing is saved until Save.</strong> "Trying a change" is a banner the whole time.</li>
+<li><strong>Before Save, the party.</strong> Every character is replayed on a copy. A character that does not change says why, so a change that reaches nobody is the loudest line on the screen, and reach says who could get it.</li>
+<li><strong>The tool writes text at one known place, and nowhere else.</strong> No file is read into a YAML library and written back. Through YamlDotNet <code>base.yml</code> keeps 0 of its 22 comment lines; the JavaScript <code>yaml</code> library keeps comments, and still rewrote 28 lines of <code>races/dwarf.yml</code> to change one number.</li>
+<li><strong>No tool marks in rule files.</strong> A sentence a person would write is fine ("Copied from Fire Bolt, then changed"). A note the DM silences is silenced in the studio's settings, never with a comment in the YAML.</li>
+<li><strong>No studio-only format.</strong> Whatever changes a sheet is in a rule file or a character file, so <code>myrpg</code> prints what the studio shows.</li>
+<li><strong>Mistakes are the engine's words.</strong> The studio adds a way out ("Did you mean DexterityMod?"), never a second set of rules.</li>
+<li><strong>Nothing can be dragged into an order</strong>, because the order changes no number.</li>
+<li><strong>Undo.</strong> The editor's undo while trying; a History tab with the before and after of every save in the session; git for the long run.</li>
+</ol>
+</div>
+</section>
+
+
+<section id="prototype" class="plane">
+<div class="wrap">
+<h2>The prototype: a party's before and after reads well, with no sheet layout made for the game</h2>
+<p class="intro">The riskiest idea was tested in one night on eight real changes, with pass or fail written before building. All six criteria passed, on the 8 cases the ranking was tuned on, judged by the one who built it. That is a good sign, not a proof: see <a href="#fake">What is still fake</a> for the case that would make it one.</p>
+<div class="callout"><p><strong>The riskiest idea:</strong> a game-neutral before and after of whole sheets on a party, explained by its cause and helped by reach, is enough for a DM to judge any change, without anyone designing a sheet layout for the game.</p></div>
+<p>It was the riskiest because the whole home of the studio stands on it, and every worry of the judges meets there:</p>
+<ul>
+<li><strong>Big changes may drown.</strong> Change <code>Proficiency</code>, and some thirty values move on every character.</li>
+<li><strong>Words-only changes move nothing.</strong> 309 of the 320 layers in <code>spells/</code> change no number of their own.</li>
+<li><strong>A change nobody in the party has shows nothing</strong>, and "no change" reads like "no effect".</li>
+<li><strong>A flat list of 101 values may not be readable</strong>, which would bring back the per-game layout question you set aside.</li>
+</ul>
+<p>The rest of the roadmap is known engineering: the spikes already ran a language server, a local web app and the engine in a browser. This one was a question about whether the output reads well, and only real cases could answer it.</p>
+
+<div class="grid2">
+<div>
+<h3 style="margin-top:.6em">What partydiff is</h3>
+<p>A throwaway .NET 10 console program, about 2,400 lines of C#, in <code>prototypes/partydiff</code> on its own branch. It uses the engine's DLLs, changes nothing in the engine and adds no package. It reads the two private things it needs, the list of layers and a character's stack, by reflection; the product would get them from steps 1 and 3 of the roadmap.</p>
+<p>For a rulebook before and after one edit, and a party, it writes a text file and a static page:</p>
+<ul>
+<li><strong>Look here first:</strong> alerts before notes, in plain words, each with its rule and <code>file:line</code>.</li>
+<li><strong>On the party:</strong> one line per character. Characters that did not change share one line per reason.</li>
+<li><strong>Each character:</strong> changes grouped by cause. First the step that changed, then the values that moved only because they read it, folded with a count. Texts with the words around each change, features added or gone, open choices whose options changed, and a file that no longer loads, in the engine's words.</li>
+<li><strong>The rulebook:</strong> the YAML lines that changed; each changed layer with who has it and its reach before and after; look-alikes; the words of a layer whose numbers moved but whose text did not.</li>
+</ul>
+</div>
+<figure class="dia" style="margin-top:1em">
+<svg viewBox="0 0 440 460" role="img" aria-label="How partydiff works: the rules before, the rules after and the party go into the unchanged engine, which replays every sheet twice. Each step and what it read is grouped by cause, and reach is computed before and after. Both feed Look here first, then a text file and a page, checked against myrpg.">
+<defs><marker id="hF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="0" y="10" width="136" height="52" rx="4"/><rect x="152" y="10" width="136" height="52" rx="4"/><rect x="304" y="10" width="136" height="52" rx="4"/>
+<rect x="0" y="104" width="440" height="52" rx="4" fill="currentColor" fill-opacity="0.07"/>
+<rect x="0" y="198" width="212" height="64" rx="4"/><rect x="228" y="198" width="212" height="64" rx="4"/>
+<rect x="0" y="304" width="440" height="52" rx="4" fill="#ffe600"/>
+<rect x="0" y="398" width="440" height="52" rx="4"/>
+<line x1="68" y1="62" x2="68" y2="100" marker-end="url(#hF)"/><line x1="220" y1="62" x2="220" y2="100" marker-end="url(#hF)"/><line x1="372" y1="62" x2="372" y2="100" marker-end="url(#hF)"/>
+<line x1="106" y1="156" x2="106" y2="194" marker-end="url(#hF)"/><line x1="334" y1="156" x2="334" y2="194" marker-end="url(#hF)"/>
+<line x1="106" y1="262" x2="106" y2="300" marker-end="url(#hF)"/><line x1="334" y1="262" x2="334" y2="300" marker-end="url(#hF)"/>
+<line x1="220" y1="356" x2="220" y2="394" marker-end="url(#hF)"/>
+</g>
+<g fill="currentColor">
+<g font-size="14.5" font-weight="600"><text x="12" y="32">Rules before</text><text x="164" y="32">Rules after</text><text x="316" y="32">The party</text></g>
+<g font-size="14"><text x="12" y="51">the book, copied</text><text x="164" y="51">with one edit</text><text x="316" y="51">4 characters</text></g>
+<text x="12" y="126" font-size="14.5" font-weight="600">The engine replays every sheet, twice</text>
+<text x="12" y="145" font-size="14">unchanged; two private lists read by reflection</text>
+<text x="114" y="182" font-size="13.5">every step, what it read</text><text x="342" y="182" font-size="13.5">every layer</text>
+<text x="12" y="220" font-size="14.5" font-weight="600">Group by cause</text><text x="12" y="239" font-size="13.5">a changed step is a cause;</text><text x="12" y="256" font-size="13.5">what read it follows</text>
+<text x="240" y="220" font-size="14.5" font-weight="600">Reach, before and after</text><text x="240" y="239" font-size="13.5">who has each changed layer,</text><text x="240" y="256" font-size="13.5">which choices offer it</text>
+<text x="114" y="287" font-size="13.5">rank</text><text x="342" y="287" font-size="13.5">rank</text>
+<text x="12" y="326" font-size="14.5" font-weight="600" fill="#0b0b0b">Look here first</text><text x="12" y="345" font-size="14" fill="#0b0b0b">alerts, then notes, each with its file:line</text>
+<text x="228" y="380" font-size="13.5">write, then check</text>
+<text x="12" y="420" font-size="14.5" font-weight="600">A text file and a page per case</text><text x="12" y="439" font-size="14">every number checked against myrpg</text>
+</g>
+</svg>
+<figcaption>How partydiff works. No rule about any game is written anywhere in it: the grouping follows what each step of the engine read.</figcaption>
+</figure>
+</div>
+
+<h3>The eight cases</h3>
+<div class="tw"><table class="stack">
+<thead><tr><th>#</th><th>Change</th><th>What had to be seen at a glance</th><th>Where it was</th></tr></thead>
+<tbody>
+<tr><td data-l="#">1</td><td data-l="Change">Gauntlets of the Brawler, a new item given to all four</td><td data-l="What had to be seen at a glance">Pip's rapier: the same, and the branch <code>FinesseAttack</code> took</td><td data-l="Where it was">Lines 5 to 7, the first alert</td></tr>
+<tr><td data-l="#">2</td><td data-l="Change">Chain Mail gives 17, not 16 (<code>armor.yml</code> line 84)</td><td data-l="What had to be seen at a glance">AC +1 on Borin and Maren; Pip and Ilwen do not change, and why</td><td data-l="Where it was">Lines 10 to 12</td></tr>
+<tr><td data-l="#">3</td><td data-l="Change">Proficiency starts at 3, not 2 (<code>base.yml</code> line 40)</td><td data-l="What had to be seen at a glance">One cause, then the values that read it, folded</td><td data-l="Where it was">Line 5, then one line per character</td></tr>
+<tr><td data-l="#">4</td><td data-l="Change">Frost Spark, copied from Fire Bolt</td><td data-l="What had to be seen at a glance">No number moves; offered by Wizard 1, High Elf and Pact of the Tome; Sorcerer left out; Ilwen's two open choices offer 15, not 14</td><td data-l="Where it was">Lines 5 to 11</td></tr>
+<tr><td data-l="#">5</td><td data-l="Change">Circle of the Land with Druid 2 adds 2 cantrips, not 1</td><td data-l="What had to be seen at a glance">Nobody has it, said loudly; where it is offered; "Bonus Cantrip" still says "one more"</td><td data-l="Where it was">Lines 5 to 9</td></tr>
+<tr><td data-l="#">6</td><td data-l="Change"><code>groups: Fighting Styl</code> (<code>fighting-styles.yml</code> line 11), which loads today with no mistake</td><td data-l="What had to be seen at a glance">Borin no longer loads, in the engine's words; Fighter 1 and Champion with Fighter 10 lose Defense; Paladin 2 and Ranger 2 keep it</td><td data-l="Where it was">Lines 5 to 9</td></tr>
+<tr><td data-l="#">7</td><td data-l="Change">Max Hit Points, an add-only house rule with parts</td><td data-l="What had to be seen at a glance">Borin HP 44 to 60, with both steps that give his first level's die; Pip and Ilwen have it and do not change</td><td data-l="Where it was">Lines 5 to 11</td></tr>
+<tr><td data-l="#">8</td><td data-l="Change">On <code>rules/couriers</code>: River Folk get 2 Charm, not 1</td><td data-l="What had to be seen at a glance">Runs unchanged on a second game; Wren (Hill Folk) does not change; offered by Base, through Homeland</td><td data-l="Where it was">Lines 5, 6 and 12</td></tr>
+</tbody></table></div>
+
+<h3>Pass or fail, written before building</h3>
+<div class="pass"><span class="tag y">pass</span><p><strong>The surprise of each case is in the first 12 text lines and on the first screen of its page.</strong> Every one sits between lines 5 and 12, above the fold.</p></div>
+<div class="pass"><span class="tag y">pass</span><p><strong>Proficiency, the biggest change, fits in 15 lines or fewer per character.</strong> 26 values and 11 texts move on the party; folded, Borin takes 4 lines, Ilwen 6, Maren 6 and Pip 5. So the per-game sheet question does not need to come back to you.</p></div>
+<div class="pass"><span class="tag y">pass</span><p><strong>Frost Spark, Circle of the Land and Fighting Styl never print a bare "no change".</strong> Every "no change" says why, and each of these cases starts with an alert.</p></div>
+<div class="pass"><span class="tag y">pass</span><p><strong>Every number matches <code>myrpg</code>.</strong> 58 sheets, before and after, replayed by both: every value, feature, open choice, failed check and load error the same.</p></div>
+<div class="pass"><span class="tag y">pass</span><p><strong>Under 300 ms once warm.</strong> 112 to 138 ms for D&amp;D, 2 ms for the couriers. It needed full compilation on first call in the prototype's project file; with the default JIT a warm run took 263 to 282 ms.</p></div>
+<div class="pass"><span class="tag y">pass</span><p><strong>No D&amp;D word in the code, and the couriers case runs unchanged.</strong> <code>check-words.sh</code> finds none of its 53 words in 2,451 lines.</p></div>
+
+<h3>The screenshots</h3>
+<p>All at 1440 by 900, on the real <code>rules/dnd5e</code> with Borin, Sister Maren, Pip and Ilwen; the last one is <code>rules/couriers</code> with Wren. Click one for full size.</p>
+<div class="shots">
+<figure><a href="proto-01-gauntlets.png"><img src="proto-01-gauntlets.png" alt="partydiff case 1: the gauntlets, with Pip's rapier as the first alert" loading="lazy" width="1440" height="900"></a><figcaption><strong>1. Gauntlets of the Brawler</strong>, given to all four. First alert: Pip's <code>FinesseAttack</code> stays 3, because its <code>if</code> took the Dexterity branch, so the rapier gains nothing.</figcaption></figure>
+<figure><a href="proto-02-gauntlets-cards.png"><img src="proto-02-gauntlets-cards.png" alt="partydiff case 1: the four character cards" loading="lazy" width="1440" height="900"></a><figcaption><strong>1, the cards.</strong> One cause each (<code>MeleeAttack</code>), then the values and texts that follow it, and the feature added.</figcaption></figure>
+<figure><a href="proto-03-chain-mail-17.png"><img src="proto-03-chain-mail-17.png" alt="partydiff case 2: chain mail gives 17" loading="lazy" width="1440" height="900"></a><figcaption><strong>2. Chain Mail gives 17.</strong> Borin and Maren AC +1; Ilwen and Pip share one line, with the reason they do not change.</figcaption></figure>
+<figure><a href="proto-04-proficiency-3.png"><img src="proto-04-proficiency-3.png" alt="partydiff case 3: proficiency starts at 3" loading="lazy" width="1440" height="900"></a><figcaption><strong>3. Proficiency starts at 3.</strong> One cause, "moves 26 values and 11 texts on 4 characters", one line per character.</figcaption></figure>
+<figure><a href="proto-05-proficiency-3-cards.png"><img src="proto-05-proficiency-3-cards.png" alt="partydiff case 3: the character cards, folded under the cause" loading="lazy" width="1440" height="900"></a><figcaption><strong>3, the cards.</strong> Each character folded under the cause. Pip's Sleight of Hand and Stealth move by 2, from expertise, with no D&amp;D grouping in the tool.</figcaption></figure>
+<figure><a href="proto-06-frost-spark.png"><img src="proto-06-frost-spark.png" alt="partydiff case 4: Frost Spark, a cantrip that moves no number" loading="lazy" width="1440" height="900"></a><figcaption><strong>4. Frost Spark.</strong> No number moves: nobody has it, where it is offered, the Sorcerer left out next to its look-alike, Ilwen's two open choices now 15 options.</figcaption></figure>
+<figure><a href="proto-07-circle-of-the-land.png"><img src="proto-07-circle-of-the-land.png" alt="partydiff case 5: a change nobody in the party has" loading="lazy" width="1440" height="900"></a><figcaption><strong>5. Circle of the Land.</strong> A change nobody in the party has, said as an alert, with where it could come from, and the words "one more" that did not change.</figcaption></figure>
+<figure><a href="proto-08-fighting-styl.png"><img src="proto-08-fighting-styl.png" alt="partydiff case 6: a typo in groups that makes Borin's file fail to load" loading="lazy" width="1440" height="900"></a><figcaption><strong>6. Fighting Styl.</strong> A typo that loads fine. Borin no longer loads, in the engine's words; Fighter 1 and Champion with Fighter 10 lose Defense; Paladin 2 and Ranger 2 keep it.</figcaption></figure>
+<figure><a href="proto-09-max-hit-points.png"><img src="proto-09-max-hit-points.png" alt="partydiff case 7: the max hit points house rule" loading="lazy" width="1440" height="900"></a><figcaption><strong>7. Max Hit Points.</strong> Borin 44 to 60 with the whole sum of steps; Ilwen and Pip have the rule and do not change, and why.</figcaption></figure>
+<figure><a href="proto-10-couriers-river-folk.png"><img src="proto-10-couriers-river-folk.png" alt="partydiff case 8: the couriers game" loading="lazy" width="1440" height="900"></a><figcaption><strong>8. River Folk, on the couriers.</strong> The same program on the second game, unchanged.</figcaption></figure>
+</div>
+
+<h3>What it prints</h3>
+<p>The first lines of case 1, as printed:</p>
+<pre class="softwrap"><code>partydiff 01  Gauntlets of the Brawler: a new item, given to everyone
+The change: homebrew/items.yml is new. 1 layer new: Gauntlets of the Brawler. 4 character files add Gauntlets of the Brawler.
+
+LOOK HERE FIRST
+! Pip Underbough: FinesseAttack 3, the same, though its rule names MeleeAttack, which moved -1 -> 0.
+    Its rule, in Base: Weapon Attacks: if(StrengthMod >= DexterityMod, MeleeAttack, DexterityMod)
+    It read StrengthMod -1 and DexterityMod 3, not MeleeAttack. It shows in Rapier: +5 to hit, 1d8+3 piercing damage.
+i MeleeAttack (Gauntlets of the Brawler, homebrew/items.yml:7) moves 10 values and 7 texts on 4 characters.</code></pre>
+<p>And one character of case 3, the biggest change, still in a few lines:</p>
+<pre class="softwrap"><code>-- Ilwen, ilwen.yml ------------------------------------------------------------------------------------------
+  Proficiency 2 -> 3       step changed: Base, add 2 -> 3   base.yml:40
+    and 8 values that read it: IntelligenceSave 5 -> 6, WisdomSave 3 -> 4, Arcana 5 -> 6, History 5 -> 6,
+      Perception 3 -> 4, PassivePerception 13 -> 14, WizardSpellSaveDC 13 -> 14, WizardSpellAttack 5 -> 6
+    and 4 texts: Unarmed Strike +1 -> +2 to hit, ...; Spellcasting ... DC is 13 -> 14 and your ... bonus
+      is 5 -> 6. You know ...; Quarterstaff +1 -> +2 to hit, ...; Quarterstaff in two hands +1 -> +2 to hit, ...</code></pre>
+
+<h3>What it taught</h3>
+<ul>
+<li><strong>The best finding was a value that did not move.</strong> The engine keeps what each step read, and <code>if()</code> is lazy, so the steps show the branch taken. "Its rule names MeleeAttack, which moved, but it read StrengthMod and DexterityMod" explains Pip's rapier in one line. Nobody wrote a rule about finesse weapons.</li>
+<li><strong>Cause first, then what followed, is the whole trick for big changes.</strong> Without it, Proficiency is 26 lines of numbers. With it, one line per character in the summary, and 4 to 6 in the card.</li>
+<li><strong>"No change" needs a reason, and reach gives it.</strong> "Not on the character", next to "it joins a character that has Druid 2 and Circle of the Land, offered by Druid 2 &gt; Druid Circle", turns an empty report into a useful one.</li>
+<li><strong>It found a real mistake in a house rule without knowing any rules</strong>: the first hit die counted twice (see <a href="#dm">the DM</a>).</li>
+<li><strong>The engine names a source two ways.</strong> A step says <code>Base: Weapon Attacks</code>; a feature says <code>Weapon Attacks</code>. Easy to trip on; the engine could give one name.</li>
+<li><strong>Speed is the rulebook load</strong>: 35 to 40 ms per rulebook once fully compiled, 60 to 80 ms with .NET's default settings. A studio that stays open reads the book once, then only the edited file, and is faster still.</li>
+</ul>
+
+<h3>Decisions taken during the night, and why</h3>
+<div class="tw"><table class="stack">
+<thead><tr><th>Decision</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td data-l="Decision">Full compilation on first call, in the prototype's project file only</td><td data-l="Why">With the default JIT the warm run was too close to 300 ms. No engine change was needed.</td></tr>
+<tr><td data-l="Decision">A value that held is an alert only when a text of the sheet shows it</td><td data-l="Why">The rapier's to-hit, which a player reads, matters more than an inner value.</td></tr>
+<tr><td data-l="Decision">Characters that did not change share one line per reason</td><td data-l="Why">"Ilwen and Pip Underbough: no change: Chain Mail is not on the character" keeps case 2's surprise inside 12 lines.</td></tr>
+<tr><td data-l="Decision">Texts compared word by word, a number with its sign as one word</td><td data-l="Why">"+6 -> +7 to hit" reads better than a diff that splits "+6".</td></tr>
+<tr><td data-l="Decision">The character cards are a CSS <code>:target</code>, not a script</td><td data-l="Why">Headless Edge left a blank band when it shot a page scrolled to an anchor.</td></tr>
+<tr><td data-l="Decision">Rendering in PowerShell</td><td data-l="Why">From Git Bash, Edge returned at once and wrote the PNG later. <code>Start-Process -Wait</code> waits for every Edge process, so none is left running.</td></tr>
+<tr><td data-l="Decision">The look-alike is the existing layer with the most lines in common</td><td data-l="Why">It found that Frost Spark misses Sorcerer 1, where Ray of Frost is offered. It picked Ray of Frost over Fire Bolt, the real source; both give the same answer.</td></tr>
+</tbody></table></div>
+
+<h3 id="fake">What is still fake</h3>
+<ul>
+<li>The cases are whole copies of the rulebook, made by a script. A studio would compare the working files with the last saved version.</li>
+<li>The party is four files picked by hand. There is no party file.</li>
+<li>Reach reads two private members of the engine by reflection (<code>Rulebook._layers</code>, <code>Character.Stack</code>).</li>
+<li>What counts as an alert, and the order of "Look here first", was tuned on these 8 cases only. One rule was added during the night to keep case 2's surprise inside 12 lines (see the decisions above).</li>
+<li>I wrote the pass or fail, built the tool, and judged it. Nobody else has.</li>
+<li>The look-alike is a count of lines in common: it cannot know what was really copied.</li>
+<li>The pages are static: no editing, no search, no links into the YAML. <strong>No DM has read them yet.</strong></li>
+<li>Timing is from one machine, in one process, best of 3 warm runs.</li>
+</ul>
+<div class="callout"><p><strong>The held-out case to run next.</strong> One change nobody tuned for: pull request #54 of tonight's D&amp;D work (<code>ce9744e</code>, the Cleric and the Druid to level 20), which touches <code>cleric.yml</code> and <code>life-domain.yml</code> under Sister Maren and <code>circle-of-the-land.yml</code> of case 5. Run partydiff unchanged on its rules before and after, with the four characters, and read its first 12 lines before you read the diff. If what the diff shows is there, the riskiest idea holds on a case it was not shaped around; if the diff shows something partydiff buried, that is the next thing to fix.</p></div>
+
+<h3>How to run it</h3>
+<p>Branch <code>feature/rulebook-ide-prototype</code>, commit <code>b64c46c</code>, on top of <code>0a4f0ac</code>. Committed, not pushed. The worktree is <code>C:\Code\MyRpg\.claude\worktrees\wf_093b99ed-a47-12</code>. It needs the .NET 10 SDK, PowerShell 7 and Microsoft Edge, which this machine has.</p>
+<pre class="softwrap"><code># from Git Bash, in the worktree
+cd prototypes/partydiff
+./run.sh
+
+# one case alone
+dotnet partydiff/bin/Release/net10.0/partydiff.dll cases/03-proficiency-3 out
+
+# where the time goes
+dotnet partydiff/bin/Release/net10.0/partydiff.dll --profile cases/03-proficiency-3</code></pre>
+<p><code>run.sh</code> builds <code>MyRpg.slnx</code>, makes the 8 cases, builds partydiff and runs it on every case (<code>out/*.txt</code>, <code>out/*.html</code>), checks every sheet against <code>myrpg</code> (<code>out/verify.txt</code>), runs <code>check-words.sh</code>, and renders the PNGs with headless Edge. On that branch <code>dotnet build MyRpg.slnx</code> gives 0 warnings and <code>dotnet test MyRpg.slnx</code> passes 1,713 tests. <code>RESULT.md</code> beside it has the evidence for each criterion.</p>
+</div>
+</section>
+
+
+<section id="roadmap">
+<div class="wrap">
+<h2>The roadmap: cheapest value first, each step useful alone</h2>
+<p class="intro">Steps 1 to 3 take under a week together and help today's way of working at once: whoever writes rules, you or an agent, gets a schema, a <code>myrpg check</code> that does not crash, and a <code>myrpg diff</code> that shows what a pull request did to real characters. Steps 1 to 8 are about 6 to 9 weeks of full-time work.</p>
+<p class="small soft"><em>Changed after review:</em> the language server now comes before the studio's home (<a href="#d6">D6</a>), and the home now waits for a step to know its rule and line, which "every number one click from its line" needs. Each step lists what it needs.</p>
+
+<div class="road" role="img" aria-label="Roadmap on a timeline of about 9 weeks: steps 1 to 3 in the first week and a half, the index and the language server in weeks 2 and 3, the studio's home in weeks 4 to 5, the engine reading texts and tables, try a change in weeks 5 to 6, why not in weeks 7 to 8, house rules beyond raising a number after.">
+<div class="r"><span><strong>1.</strong> Three engine fixes, and <code>myrpg check</code> <span class="soft small">½ to 1 day</span></span><span class="t"><span class="f y" style="left:0%;width:1.67%"></span></span></div>
+<div class="r"><span><strong>2.</strong> A JSON Schema <span class="soft small">½ to 1 day</span></span><span class="t"><span class="f y" style="left:1.67%;width:1.67%"></span></span></div>
+<div class="r"><span><strong>3.</strong> <code>myrpg diff</code>, and a party for the book <span class="soft small">2 days</span></span><span class="t"><span class="f y" style="left:3.33%;width:4.44%"></span></span></div>
+<div class="r"><span><strong>4.</strong> The index and the language server <span class="soft small">1 to 2 weeks</span></span><span class="t"><span class="f" style="left:7.78%;width:15.56%"></span></span></div>
+<div class="r"><span><strong>5.</strong> Studio: the home, read only <span class="soft small">1 to 2 weeks, and a day</span></span><span class="t"><span class="f" style="left:23.33%;width:18.89%"></span></span></div>
+<div class="r"><span><strong>6.</strong> The engine reads texts and tables <span class="soft small">1 to 2 days</span></span><span class="t"><span class="f" style="left:42.22%;width:3.33%"></span></span></div>
+<div class="r"><span><strong>7.</strong> Studio: try a change <span class="soft small">1 to 2 weeks</span></span><span class="t"><span class="f" style="left:45.56%;width:16.67%"></span></span></div>
+<div class="r"><span><strong>8.</strong> Why not <span class="soft small">about 2 weeks</span></span><span class="t"><span class="f" style="left:62.22%;width:22.22%"></span></span></div>
+<div class="r"><span><strong>9.</strong> House rules beyond raising a number <span class="soft small">a design pass, then 2 to 4 days</span></span><span class="t"><span class="f" style="left:84.44%;width:11.11%"></span></span></div>
+<div class="axis"><span></span><span style="position:relative;height:1.4em"><span style="position:absolute;left:22.22%;transform:translateX(-50%)">week 2</span><span style="position:absolute;left:44.44%;transform:translateX(-50%)">week 4</span><span style="position:absolute;left:66.67%;transform:translateX(-50%)">week 6</span><span style="position:absolute;left:88.89%;transform:translateX(-50%)">week 8</span></span></div>
+</div>
+<p class="small soft">Bars use the middle of each estimate, in working days, one after the other. Yellow: the three steps that are useful alone within days. If next month is mostly playing, not writing rules, build the index of step 4, then step 5, then the rest of step 4 (<a href="#d6">D6</a>).</p>
+
+<div class="tw"><table class="stack">
+<thead><tr><th>Step</th><th>What you get</th><th>What it needs</th><th>Size</th></tr></thead>
+<tbody>
+<tr><td data-l="Step"><strong>1. Three engine fixes, and <code>myrpg check</code></strong></td><td data-l="What you get">No stack trace on a half-typed file; mistakes carry their file, line and column; a character's stack is public. <code>myrpg check rules/dnd5e characters/dnd5e</code> reads the book and its characters and prints the first mistake in the engine's words, or that there is none, with an exit code a script can read</td><td data-l="What it needs">The crash fix; <code>File</code>, <code>Line</code>, <code>Column</code> on the mistake; <code>Character.Stack</code> public. No decision</td><td data-l="Size">½ to 1 day</td></tr>
+<tr><td data-l="Step"><strong>2. A JSON Schema</strong> for rule files and character files</td><td data-l="What you get">In VS Code or Zed, today: a wrong key marked as you type, help on hover for every keyword in the words of <code>docs/rule-files.md</code>, keys completed. The spike passed all 48 rule files the book had then (it has 53 now) and caught 8 of 9 typos. A test keeps it in step with the keywords</td><td data-l="What it needs">Nothing in the engine. No decision</td><td data-l="Size">½ to 1 day</td></tr>
+<tr><td data-l="Step"><strong>3. <code>myrpg diff</code>, and a party for the book</strong></td><td data-l="What you get">The before and after of every sample character between two versions of the rules, explained by cause; changed layers nobody has; reach gained and lost. For pull requests, engine changes, and the DM in a console. It is partydiff made real</td><td data-l="What it needs">The list of layers made public. One decision: which characters the book keeps (<a href="#d5">D5</a>)</td><td data-l="Size">1 to 2 days, plus ½ day of characters</td></tr>
+<tr><td data-l="Step"><strong>4. The index, the language server, and one mistake per file</strong></td><td data-l="What you get">In VS Code: the engine's mistakes at their line, F12, Shift F12 and rename by meaning (character files too), hover with a sample character's steps. <code>myrpg check</code> lists one mistake per file, for agents and pull requests. In <code>myrpg diff</code>: wires added and cut</td><td data-l="What it needs">The index of names with their places; one mistake per file, with the knock-on "no layer" mistakes of a dropped file held back (<a href="#d11">D11</a>). Unsaved text is copied to a scratch folder and read from there, as the spike did, until step 6 reads texts</td><td data-l="Size">Index 1 to 2 days; one mistake per file 1 to 2 days; server and extension 3 to 5 days</td></tr>
+<tr><td data-l="Step"><strong>5. Studio, slice 1: the home, read only</strong></td><td data-l="What you get"><code>myrpg studio rules/dnd5e characters/dnd5e</code>: the party, the stack folded, the sheet, the why panel with the branch a formula took, every number one click from its line, <code>Ctrl K</code>, "what if" (add a level, compare the options of an open choice), and the before and after of every save made in any editor. "Did not apply" comes with step 8</td><td data-l="What it needs">Step 1; the index of step 4; a step keeps its rule and the line it was written on. Decisions <a href="#d1">D1</a>, <a href="#d7">D7</a></td><td data-l="Size">1 to 2 weeks, plus about a day of engine</td></tr>
+<tr><td data-l="Step"><strong>6. The engine reads texts and tables</strong></td><td data-l="What you get">Unsaved texts and a table folder on top of a book; lists of layers, groups and values; reach in public</td><td data-l="What it needs"><code>Rulebook.Load</code> from texts; the lists; reach; the console reads <code>table.yml</code>. Decision <a href="#d4">D4</a></td><td data-l="Size">1 to 2 days</td></tr>
+<tr><td data-l="Step"><strong>7. Studio, slice 2: try a change</strong></td><td data-l="What you get">The table folder; an editor on a table file; "New layer like this one" from a grid of a group; "Give it to"; "Raise it at this table"; the party live as you type; where it shows up; the engine's mistake at its line with the last good sheet greyed; the four notes</td><td data-l="What it needs">Step 6. Decisions <a href="#d8">D8</a>, <a href="#d10">D10</a></td><td data-l="Size">1 to 2 weeks</td></tr>
+<tr><td data-l="Step"><strong>8. Why not</strong></td><td data-l="What you get">"Did not apply, because..." in the trace; a check worked out part by part; why a choice is still open ("you have Bless already: Life Domain with Cleric 1 brings it")</td><td data-l="What it needs">The rules that gave nothing; the formula of a check; a reason per pick that does not fit. Decision <a href="#d12">D12</a></td><td data-l="Size">About 1 week of engine, 1 week of studio</td></tr>
+<tr><td data-l="Step"><strong>9. House rules beyond raising a number</strong></td><td data-l="What you get">The DM lowers a number or rewords a feature the book wrote, from the table, in YAML the console reads</td><td data-l="What it needs">The keyword of <a href="#d3">D3</a>, option E, after its design pass</td><td data-l="Size">A design pass, then 2 to 4 days</td></tr>
+<tr><td data-l="Step"><strong>Later</strong></td><td data-l="What you get">Every mistake at once; a sheet that survives a mistake; stand-ins; ladders pinned as tests; a pass inspector; the ladder of a class; the engine in a page for players; a single-file download</td><td data-l="What it needs"></td><td data-l="Size">Once the rest is used</td></tr>
+</tbody></table></div>
+<p>Every engine item is about files, places, mistakes and steps. None brings D&amp;D into C#, and all are additive.</p>
+</div>
+</section>
+
+<section id="questions" class="plane">
+<div class="wrap">
+<h2>Open questions</h2>
+<p class="intro">For you, roughly in the order they are needed.</p>
+<ol class="steps">
+<li><strong>The shape.</strong> Does the studio open on the party, with the author staying in VS Code (<a href="#d1">D1</a>, <a href="#d2">D2</a>)? This is the one to answer first.</li>
+<li><strong>Next month: mostly writing rules, or mostly playing?</strong> The evidence says writing, so the language server now comes before the studio's home (<a href="#d6">D6</a>). Say so if it is playing: the index comes first, then the home, then the language server.</li>
+<li><strong>The book's party.</strong> Which ten or so characters should live in <code>characters/dnd5e</code> (<a href="#d5">D5</a>)? My lean: every class at a level where its subclass has joined, a finesse fighter, a multiclass. Step 3 needs this.</li>
+<li><strong>A real DM.</strong> Can a DM who has never seen YAML write the nine lines of the gauntlets? No night can answer it; it needs a real DM in front of step 7. Who could that be?</li>
+<li><strong>House rules (<a href="#d3">D3</a>).</strong> Raising a number works today, with <code>with:</code> and a table layer named in <code>base:</code>. Does that read well enough to you? Should <code>table.yml</code> list what every character of the table gets (option D)? For lowering a number or rewording a feature a new keyword is needed, and its shape must not read like <code>with:</code>.</li>
+<li><strong>The held-out case.</strong> Will you read partydiff's first 12 lines on pull request #54 (<code>ce9744e</code>) before its diff, as the test nobody tuned for?</li>
+<li><strong>One name for a source.</strong> A step says <code>Base: Weapon Attacks</code>, a feature says <code>Weapon Attacks</code>. Should the engine give one name? It is small and game-neutral, and could ride with step 1.</li>
+<li><strong>Players.</strong> Is a read-only link for players (the engine in the browser, 3.1 MB) worth building, and when?</li>
+<li><strong>The book's version.</strong> When tables are shared outside this repository, how does a table name the version of the book it plays (<a href="#d4">D4</a>)?</li>
+</ol>
+</div>
+</section>
+
+<section id="files">
+<div class="wrap">
+<h2>Where everything is</h2>
+<p>Everything this report points to is in this one folder, <code>report/</code>, so it can be kept, committed or shared as one piece. <code>extras/README.md</code> lists it again.</p>
+<ul>
+<li><strong>This report</strong>: <code>report.md</code>, and the same as a page, <code>index.html</code>, with its pictures beside it. The page loads nothing from the internet.</li>
+<li><strong>The prototype</strong>, durable: branch <code>feature/rulebook-ide-prototype</code>, commit <code>b64c46c</code>, folder <code>prototypes/partydiff</code> with <code>README.md</code>, <code>RESULT.md</code> and <code>out/</code>. Worktree: <code>C:\Code\MyRpg\.claude\worktrees\wf_093b99ed-a47-12</code>.</li>
+<li><strong><code>extras/direction.md</code></strong>: the long version of the direction, written before the prototype.</li>
+<li><strong><code>extras/research/</code></strong>: <code>people.md</code> (the 20 stories), <code>prior-art.md</code> (with sources), <code>engine.md</code>, <code>tech.md</code>, and the spikes in <code>extras/research/spikes</code>: the JSON Schema (<code>schema</code>, which step 2 builds on), the language server (<code>lsp</code>), the local web app (<code>webapp</code>, with the run steps above), the engine in the browser (<code>wasm</code>), the YAML write-back test (<code>roundtrip</code>), the CodeMirror entry and its bundle (<code>cm-entry</code>), and the copy of the engine they build on (<code>engine-copy</code>). Build output and downloaded npm packages are left out; <code>dotnet build</code> and <code>npm install</code> bring them back.</li>
+<li><strong><code>extras/concepts/</code></strong>: <code>sheet-first</code>, <code>editor-first</code>, <code>map-first</code>, each with <code>concept.md</code> and its mockup pages.</li>
+<li><strong><code>extras/mockups/</code></strong>: the two pages of the direction, drawn after review.</li>
+<li><strong><code>extras/house-rule-test/</code></strong>: the two house rule files of D3 and the party that tried them, with how to run them.</li>
+<li><strong><code>extras/prototype-notes.md</code></strong>, and the last full run of partydiff in <code>extras/run-log.txt</code>.</li>
+</ul>
+<div class="callout"><p><strong>This folder is not safe yet.</strong> It sits in the session's scratch folder, <code>C:/Users/daddi/AppData/Local/Temp/claude/s/352875575728/scratchpad/ide/report/</code>, which a reboot or a clean-up can clear. I did not commit it: tonight's rule was to change no file in the repository after the prototype's own commit. To keep it beside the prototype, from Git Bash:</p>
+<pre class="softwrap"><code>cd /c/Code/MyRpg/.claude/worktrees/wf_093b99ed-a47-12
+cp -r /c/Users/daddi/AppData/Local/Temp/claude/s/352875575728/scratchpad/ide/report prototypes/ide-report
+git add prototypes/ide-report
+git commit -m "Add the rulebook studio research report"</code></pre>
+<p>It is about 19 MB, most of it the concepts' work folders; the report and its pictures alone are about 5 MB.</p></div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<p>Written overnight for MyRpg, 16 December 2026, and revised after a review the same night. Every number comes from <code>rules/dnd5e</code> at <code>0a4f0ac</code>, checked again on <code>main</code> at <code>ab108e3</code>, from the console program <code>myrpg</code>, or from the last run of partydiff. No file of the engine changed; the prototype is committed on its own branch and was not pushed.</p>
+</div></footer>
+</body>
+</html>

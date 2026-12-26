@@ -1,0 +1,57 @@
+diff -ruN before/homebrew/items.yml after/homebrew/items.yml
+--- before/homebrew/items.yml	1970-01-01 01:00:00.000000000 +0100
++++ after/homebrew/items.yml	2026-12-16 15:11:43.804488900 +0100
+@@ -0,0 +1,9 @@
++# Homebrew of the Friday table. Copied from Shield in equipment/armor.yml, then changed.
++name: Gauntlets of the Brawler
++about:
++  Rarity: Uncommon
++  Attunement: No
++sheet:
++  MeleeAttack: { add: 1 }
++features:
++  Gauntlets of the Brawler: +1 to hit with melee weapons.
+diff -ruN party/borin.yml party-after/borin.yml
+--- party/borin.yml	2026-12-16 15:11:43.731052100 +0100
++++ party-after/borin.yml	2026-12-16 15:11:43.906120100 +0100
+@@ -20,6 +20,7 @@
+   - Fighter 4
+   - Dwarf
+   - Chain Mail
++  - Gauntlets of the Brawler
+ picks:
+   Base:
+     First Class: Fighter as first class
+diff -ruN party/ilwen.yml party-after/ilwen.yml
+--- party/ilwen.yml	2026-12-16 15:11:43.735565800 +0100
++++ party-after/ilwen.yml	2026-12-16 15:11:43.970019700 +0100
+@@ -13,6 +13,7 @@
+   - Wizard 1
+   - Elf
+   - Quarterstaff
++  - Gauntlets of the Brawler
+ picks:
+   Base:
+     First Class: Wizard as first class
+diff -ruN party/maren.yml party-after/maren.yml
+--- party/maren.yml	2026-12-16 15:11:43.732057300 +0100
++++ party-after/maren.yml	2026-12-16 15:11:44.034823700 +0100
+@@ -16,6 +16,7 @@
+   - Chain Mail
+   - Shield
+   - Mace
++  - Gauntlets of the Brawler
+ picks:
+   Base:
+     First Class: Cleric as first class
+diff -ruN party/pip.yml party-after/pip.yml
+--- party/pip.yml	2026-12-16 15:11:43.734566800 +0100
++++ party-after/pip.yml	2026-12-16 15:11:44.096100000 +0100
+@@ -16,6 +16,7 @@
+   - Halfling
+   - Leather Armor
+   - Rapier
++  - Gauntlets of the Brawler
+ picks:
+   Base:
+     First Class: Rogue as first class

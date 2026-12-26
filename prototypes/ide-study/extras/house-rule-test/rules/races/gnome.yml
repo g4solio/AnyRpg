@@ -1,0 +1,26 @@
+# The Gnome of the System Reference Document 5.1, with its one subrace there, the Rock Gnome.
+# Feature texts are short summaries, not the original wording.
+name: Gnome
+sheet:
+  Races: 1
+  Intelligence: { add: 2 }
+  Speed: { add: 25 }
+  Darkvision: { at_least: 60 }
+choose:
+  Subrace:
+    pick: 1
+    from: Gnome Subrace
+features:
+  Darkvision: Within 60 feet you see in dim light as if it were bright light, and in darkness as if it were dim light, in shades of gray.
+  Gnome Cunning: You have advantage on Intelligence, Wisdom and Charisma saving throws against magic.
+  Size: Your size is Small.
+  Speed: Your base walking speed is 25 feet.
+  Languages: Common and Gnomish.
+---
+name: Rock Gnome
+groups: Gnome Subrace
+sheet:
+  Constitution: { add: 1 }
+features:
+  Artificer's Lore: On Intelligence (History) checks about magic items, alchemical objects or technological devices you add double your proficiency bonus, in place of any proficiency bonus you would add.
+  Tinker: You are proficient with tinker's tools. With them you can spend 1 hour and 10 gp of materials to build a Tiny clockwork device with AC 5 and 1 hit point, either a toy, a fire starter or a music box. It stops working after 24 hours unless you spend 1 hour repairing it, and you can have up to three at a time.

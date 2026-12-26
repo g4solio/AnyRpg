@@ -1,0 +1,10 @@
+name: Monk Training
+requires: Monk 1
+sheet:
+  ArmorBase:
+    at_least: 10 + DexterityMod + WisdomMod
+    if: WearingArmor == 0
+  KiPoints: { }
+  Speed:
+    
+

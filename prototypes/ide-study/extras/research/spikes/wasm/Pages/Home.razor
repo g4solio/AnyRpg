@@ -1,0 +1,93 @@
+﻿@page "/"
+@using System.Diagnostics
+@using MyRpg.Core
+@using MyRpg.Rules
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<PageTitle>MyRpg engine in the browser</PageTitle>
+
+<h1>The MyRpg engine, unchanged, running in the browser</h1>
+<p class="note">Blazor WebAssembly spike. The 45 files of rules/dnd5e are fetched, written to the browser's in-memory file system,
+and read by <code>Rulebook.Load</code>, as the console program reads them. Nothing here is D&amp;D code.</p>
+
+@if (_mistake != null)
+{
+    <div class="mistake"><b>Mistake</b><br />@_mistake</div>
+}
+else if (_character == null)
+{
+    <p>Reading the rules...</p>
+}
+else
+{
+    <p class="timing">Rules read in @_loadMs.ToString("F0") ms (first time), again in @_reloadMs.ToString("F0") ms; sheet worked out in @_sheetMs.ToString("F0") ms.</p>
+    <div class="cols">
+        <div>
+            <h2>@_character.About.GetValueOrDefault("Name")</h2>
+            <table>
+                @foreach (var value in new[] { "Level", "Strength", "Constitution", "Proficiency", "HP", "Speed", "AC", "Athletics" })
+                {
+                    <tr><td>@value</td><td class="num">@_character.Sheet[value]</td></tr>
+                }
+            </table>
+        </div>
+        <div>
+            <h2>Where AC comes from</h2>
+            <table>
+                @foreach (var step in _character.Sheet.Explain("AC"))
+                {
+                    <tr><td>@step.Source</td><td>@step.Operation @step.Amount</td><td class="reads">reads @string.Join(", ", step.Reads)</td></tr>
+                }
+            </table>
+            <h2>Still to choose</h2>
+            <ul>
+                @foreach (var choice in _character.OpenChoices)
+                {
+                    <li>@choice.Name, for @choice.Source</li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+@code {
+    private Character? _character;
+    private string? _mistake;
+    private double _loadMs, _reloadMs, _sheetMs;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var files = (await Http.GetStringAsync("files.txt")).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            foreach (var file in files)
+            {
+                var text = await Http.GetStringAsync(file);
+                // ?break=1 puts a typo in the Dwarf, to see a mistake reported in the browser.
+                if (Navigation.Uri.Contains("break=1") && file.EndsWith("dwarf.yml"))
+                    text = text.Replace("Constitution: { add: 2 }", "Constitution: { ad: 2 }");
+                var path = "/" + file;
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, text);
+            }
+            File.WriteAllText("/fighter.yml", await Http.GetStringAsync("characters/fighter.yml"));
+
+            var watch = Stopwatch.StartNew();
+            var rules = Rulebook.Load("/rules/dnd5e");
+            _loadMs = watch.Elapsed.TotalMilliseconds;
+            watch.Restart();
+            rules = Rulebook.Load("/rules/dnd5e");
+            _reloadMs = watch.Elapsed.TotalMilliseconds;
+            watch.Restart();
+            var character = CharacterFile.Load("/fighter.yml", rules);
+            _ = character.Sheet["AC"];
+            _sheetMs = watch.Elapsed.TotalMilliseconds;
+            _character = character;
+        }
+        catch (MistakeException mistake)
+        {
+            _mistake = mistake.Message;
+        }
+    }
+}

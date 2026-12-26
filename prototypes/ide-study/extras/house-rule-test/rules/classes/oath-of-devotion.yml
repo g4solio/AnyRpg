@@ -1,0 +1,37 @@
+# The Oath of Devotion of the System Reference Document 5.1, a sacred oath of the Paladin.
+# Feature texts are short summaries, not the original wording.
+# The Paladin picks its oath at level 3; each part below joins once the character has that Paladin level.
+name: Oath of Devotion
+groups: Sacred Oath
+with:
+  Paladin 3:
+    # Oath Spells: always prepared, and not counted among the spells the paladin prepares.
+    brings: [Protection from Evil and Good, Sanctuary]
+    features:
+      Sacred Weapon: As an action with Channel Divinity, for 1 minute you add {max(1, CharismaMod)} to attack rolls with one weapon you hold. It sheds bright light for 20 feet and dim light for 20 more, and counts as magical. It ends early if you let go of the weapon or fall unconscious.
+      Turn the Unholy: As an action with Channel Divinity, each fiend and undead within 30 feet that sees or hears you makes a Wisdom saving throw against DC {PaladinSpellSaveDC}. On a failure it is turned for 1 minute, or until it takes damage. A turned creature moves away from you and can only Dash, or Dodge if it cannot move.
+
+  # The oath spells of 2nd to 5th level: two of each, at paladin levels 5, 9, 13 and 17.
+  Paladin 5:
+    brings: [Lesser Restoration, Zone of Truth]
+
+  Paladin 7:
+    features:
+      Aura of Devotion: While you are conscious, you and the friendly creatures within {AuraRange} feet of you cannot be charmed.
+
+  Paladin 9:
+    brings: [Beacon of Hope, Dispel Magic]
+
+  Paladin 13:
+    brings: [Freedom of Movement, Guardian of Faith]
+
+  Paladin 15:
+    features:
+      Purity of Spirit: You are always under the effects of the spell protection from evil and good.
+
+  Paladin 17:
+    brings: [Commune, Flame Strike]
+
+  Paladin 20:
+    features:
+      Holy Nimbus: As an action, for 1 minute you shed bright light for 30 feet and dim light for 30 more. An enemy that starts its turn in the bright light takes 10 radiant damage, and you have advantage on saving throws against the spells of fiends and undead. Once per long rest.

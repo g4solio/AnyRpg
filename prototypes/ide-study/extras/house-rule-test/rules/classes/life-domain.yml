@@ -1,0 +1,48 @@
+# The Life Domain of the System Reference Document 5.1, a divine domain of the Cleric.
+# Feature texts are short summaries, not the original wording.
+# The Cleric picks its domain at level 1; each part below joins once the character has that Cleric level.
+name: Life Domain
+groups: Divine Domain
+with:
+  Cleric 1:
+    # Domain Spells: always prepared, and not counted among the spells the cleric prepares.
+    brings: [Bless, Cure Wounds]
+    features:
+      Bonus Proficiency: Heavy armor.
+      Disciple of Life: A spell of 1st level or higher that you cast to restore hit points restores 2 + the spell's level more.
+
+  Cleric 2:
+    features:
+      Preserve Life: As an action with Channel Divinity, you restore {5 * ClericLevel} hit points, divided as you choose among creatures within 30 feet. None of them goes above half its hit points, and undead and constructs are not healed.
+
+  # The domain spells of 2nd to 5th level: two of each, at cleric levels 3, 5, 7 and 9.
+  Cleric 3:
+    brings: [Lesser Restoration, Spiritual Weapon]
+
+  Cleric 5:
+    brings: [Beacon of Hope, Revivify]
+
+  Cleric 6:
+    features:
+      Blessed Healer: When a spell of 1st level or higher that you cast restores hit points to another creature, you regain 2 + the spell's level hit points.
+
+  Cleric 7:
+    brings: [Death Ward, Guardian of Faith]
+
+  Cleric 8:
+    sheet:
+      # The number of d8: 1, and 2 from level 14.
+      DivineStrikeDice: { at_least: 1 }
+    features:
+      Divine Strike: Once on each of your turns, a weapon attack that hits deals {DivineStrikeDice}d8 more radiant damage.
+
+  Cleric 9:
+    brings: [Mass Cure Wounds, Raise Dead]
+
+  Cleric 14:
+    sheet:
+      DivineStrikeDice: { at_least: 2 }
+
+  Cleric 17:
+    features:
+      Supreme Healing: When you would roll dice to restore hit points with a spell, each die counts as its highest number.

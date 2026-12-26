@@ -1,0 +1,41 @@
+# The Fiend of the System Reference Document 5.1, an otherworldly patron of the Warlock.
+# Feature texts are short summaries, not the original wording.
+# The Warlock picks its patron at level 1; each part below joins once the character has that Warlock level.
+name: The Fiend
+groups: Otherworldly Patron
+with:
+  Warlock 1:
+    # Expanded Spell List: the warlock can learn these spells too. Those of each higher spell level
+    # join the list with the warlock level that raises its pact slots to that level, as the warlock's own do.
+    adds_to:
+      Warlock Spell List: [Burning Hands, Command]
+    features:
+      Dark One's Blessing: When you reduce a hostile creature to 0 hit points, you gain {max(1, CharismaMod + WarlockLevel)} temporary hit points.
+
+  Warlock 3:
+    adds_to:
+      Warlock Spell List: [Blindness/Deafness, Scorching Ray]
+
+  Warlock 5:
+    adds_to:
+      Warlock Spell List: [Fireball, Stinking Cloud]
+
+  Warlock 6:
+    features:
+      Dark One's Own Luck: When you make an ability check or a saving throw, you can add a d10 to the roll, after you see it and before its outcome. Once per short or long rest.
+
+  Warlock 7:
+    adds_to:
+      Warlock Spell List: [Fire Shield, Wall of Fire]
+
+  Warlock 9:
+    adds_to:
+      Warlock Spell List: [Flame Strike, Hallow]
+
+  Warlock 10:
+    features:
+      Fiendish Resilience: After a short or long rest you choose one type of damage. You resist it until you choose another. Magical and silvered weapons ignore this resistance.
+
+  Warlock 14:
+    features:
+      Hurl Through Hell: When you hit a creature with an attack, you can send it through the lower planes. It is gone until the end of your next turn, and comes back where it was or to the nearest free space. If it is not a fiend, it takes 10d10 psychic damage. Once per long rest.

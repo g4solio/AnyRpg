@@ -1,0 +1,44 @@
+== opened classes/cleric.yml: 0 files with mistakes
+
+== Hover on the value WisdomMod (204 ms)
+**WisdomMod**, a value. 1 lines of the rules change it:
+
+- Base: add floor((Wisdom - 10) / 2)
+
+**For the sample character: 1**
+
+- Base: Add 1
+
+== Hover on the value HP (173 ms)
+**HP**, a value. 27 lines of the rules change it:
+
+- Base: add ConstitutionMod * Level
+- Barbarian as first class: add 5
+- Barbarian 1: add 7 * BarbarianLevel
+- Bard as first class: add 3
+- Bard 1: add 5 * BardLevel
+- Cleric as first class: add 3
+- Cleric 1: add 5 * ClericLevel
+- Draconic Bloodline with Sorcerer 1: add SorcererLevel
+- and 19 more
+
+**For the sample character: 44**
+
+- Base: Add 12
+- Base: Fighter as first class: Add 4
+- Fighter 1: Add 24
+- Dwarf: Hill Dwarf: Add 4
+
+== Hover on the layer 'Spell Slots' after brings (35 ms)
+**Spell Slots**, a layer: spell-slots.yml, line 4
+
+
+
+== Definition of 'Spell Slots': dnd5e/spell-slots.yml, line 4
+
+== Definition of 'Cleric 1' in requires: dnd5e/classes/cleric.yml, line 33
+
+== Definition of the value ClericLevel: none
+
+== After typing two typos (138 ms):
+  dnd5e/classes/cleric.yml line 41: '8 + Proficiency + WisdomMood' reads 'WisdomMood', which no layer defines.

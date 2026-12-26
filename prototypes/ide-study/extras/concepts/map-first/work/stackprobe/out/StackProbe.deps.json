@@ -1,0 +1,151 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "StackProbe/1.0.0": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.0.0",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.0.0",
+          "MyRpg.Core": "1.0.0.0",
+          "MyRpg.Rules": "1.0.0.0",
+          "NCalc.Core": "7.6.0.0",
+          "NCalc.Domain": "7.6.0.0",
+          "NCalc.Parser": "7.6.0.0",
+          "NCalc.Sync": "7.6.0.0",
+          "YamlDotNet": "18.0.0.0"
+        },
+        "runtime": {
+          "StackProbe.dll": {}
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.0.0": {
+        "runtime": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1526.53008"
+          }
+        }
+      },
+      "Microsoft.Extensions.Logging.Abstractions/10.0.0.0": {
+        "runtime": {
+          "Microsoft.Extensions.Logging.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1526.53008"
+          }
+        }
+      },
+      "MyRpg.Core/1.0.0.0": {
+        "runtime": {
+          "MyRpg.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "MyRpg.Rules/1.0.0.0": {
+        "runtime": {
+          "MyRpg.Rules.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "NCalc.Core/7.6.0.0": {
+        "runtime": {
+          "NCalc.Core.dll": {
+            "assemblyVersion": "7.6.0.0",
+            "fileVersion": "7.6.0.15"
+          }
+        }
+      },
+      "NCalc.Domain/7.6.0.0": {
+        "runtime": {
+          "NCalc.Domain.dll": {
+            "assemblyVersion": "7.6.0.0",
+            "fileVersion": "7.6.0.15"
+          }
+        }
+      },
+      "NCalc.Parser/7.6.0.0": {
+        "runtime": {
+          "NCalc.Parser.dll": {
+            "assemblyVersion": "7.6.0.0",
+            "fileVersion": "7.6.0.15"
+          }
+        }
+      },
+      "NCalc.Sync/7.6.0.0": {
+        "runtime": {
+          "NCalc.Sync.dll": {
+            "assemblyVersion": "7.6.0.0",
+            "fileVersion": "7.6.0.15"
+          }
+        }
+      },
+      "YamlDotNet/18.0.0.0": {
+        "runtime": {
+          "YamlDotNet.dll": {
+            "assemblyVersion": "18.0.0.0",
+            "fileVersion": "18.1.1.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "StackProbe/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Microsoft.Extensions.Logging.Abstractions/10.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "MyRpg.Core/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "MyRpg.Rules/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "NCalc.Core/7.6.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "NCalc.Domain/7.6.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "NCalc.Parser/7.6.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "NCalc.Sync/7.6.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "YamlDotNet/18.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

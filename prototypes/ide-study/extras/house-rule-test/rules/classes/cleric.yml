@@ -1,0 +1,209 @@
+# The Cleric of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording. The spells themselves are not here.
+
+# What the Cleric gives only as the class a character starts with. The base rules ask for it.
+name: Cleric as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Cleric 1
+# The weapon proficiencies. A class taken later gives none.
+brings: Simple Weapon Proficiency
+sheet:
+  FirstClasses: 1
+  # The whole d8 at first level, in place of the 5 of any other level.
+  HP: 3
+  WisdomSaveProficiency: { at_least: 1 }
+  CharismaSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 2
+    from:
+      - History Proficiency
+      - Insight Proficiency
+      - Medicine Proficiency
+      - Persuasion Proficiency
+      - Religion Proficiency
+features:
+  Proficiencies: Light and medium armor, and shields. Simple weapons.
+---
+name: Cleric
+# Its levels count for the spell slots too: every class that casts reads them from one table.
+counts: [Level, ClericLevel, CasterLevel]
+levels:
+  1:
+    brings: Spell Slots
+    sheet:
+      Classes: 1
+      # The classes that cast with the slots of the table. A class that counts half its levels reads it.
+      CasterClasses: 1
+      # Hit die d8: 5 (the fixed value) for each level.
+      HP: 5 * ClericLevel
+      ClericSpellSaveDC: 8 + Proficiency + WisdomMod
+      ClericSpellAttack: Proficiency + WisdomMod
+      ClericSpellsPrepared: max(1, WisdomMod + ClericLevel)
+      ClericCantrips: { at_least: 3 }
+    checks:
+      Cleric with another class needs Wisdom 13: Classes <= 1 or Wisdom >= 13
+    # The cleric spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the cleric level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
+    adds_to:
+      Cleric Spell List: 1st-Level Cleric Spell
+    choose:
+      Cantrips:
+        pick: ClericCantrips
+        from: Cleric Cantrip
+      Divine Domain:
+        pick: 1
+        from: Divine Domain
+      Spells:
+        pick: ClericSpellsPrepared
+        from: Cleric Spell List
+    features:
+      Spellcasting: You cast cleric spells with Wisdom. Your spell save DC is {ClericSpellSaveDC} and your spell attack bonus is {ClericSpellAttack}. You know {ClericCantrips} cantrips and prepare {ClericSpellsPrepared} spells from the cleric list after a long rest.
+      Divine Domain: You choose a domain of your deity. It grants features at levels 1, 2, 6, 8 and 17.
+
+  2:
+    requires: Cleric 1
+    sheet:
+      # Uses between short or long rests. A paladin has the feature too, and the uses of two classes do not add up.
+      ChannelDivinityUses: { at_least: 1 }
+    features:
+      Channel Divinity: You channel divine energy into an effect that your class or your domain gives. The number of uses between short or long rests is {ChannelDivinityUses}.
+      Turn Undead: As an action with Channel Divinity, each undead within 30 feet that sees or hears you makes a Wisdom saving throw against DC {ClericSpellSaveDC}. On a failure it is turned for 1 minute, or until it takes damage. A turned undead moves away from you and can only Dash, or Dodge if it cannot move.
+
+  3:
+    requires: Cleric 2
+    adds_to:
+      Cleric Spell List: 2nd-Level Cleric Spell
+
+  4:
+    requires: Cleric 3
+    sheet:
+      ClericCantrips: { at_least: 4 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Cleric 4
+    sheet:
+      # The challenge rating up to which a turned undead is destroyed. 0.5 is the 1/2 of the rules.
+      DestroyUndeadCR: { at_least: 0.5 }
+    adds_to:
+      Cleric Spell List: 3rd-Level Cleric Spell
+    features:
+      Destroy Undead: An undead that fails its saving throw against your Turn Undead is destroyed, if its challenge rating is {if(DestroyUndeadCR < 1, '1/2', DestroyUndeadCR)} or lower.
+
+  6:
+    requires: Cleric 5
+    sheet:
+      ChannelDivinityUses: { at_least: 2 }
+
+  7:
+    requires: Cleric 6
+    adds_to:
+      Cleric Spell List: 4th-Level Cleric Spell
+
+  8:
+    requires: Cleric 7
+    sheet:
+      DestroyUndeadCR: { at_least: 1 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Cleric 8
+    adds_to:
+      Cleric Spell List: 5th-Level Cleric Spell
+
+  10:
+    requires: Cleric 9
+    sheet:
+      ClericCantrips: { at_least: 5 }
+    features:
+      Divine Intervention:
+        text: As an action, you ask your deity for help and roll percentile dice. It intervenes if you roll {ClericLevel} or lower. After that you cannot ask again for 7 days, or until a long rest if it did not intervene.
+        if: ClericLevel < 20
+
+  11:
+    requires: Cleric 10
+    sheet:
+      DestroyUndeadCR: { at_least: 2 }
+    adds_to:
+      Cleric Spell List: 6th-Level Cleric Spell
+
+  12:
+    requires: Cleric 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Cleric 12
+    adds_to:
+      Cleric Spell List: 7th-Level Cleric Spell
+
+  14:
+    requires: Cleric 13
+    sheet:
+      DestroyUndeadCR: { at_least: 3 }
+
+  15:
+    requires: Cleric 14
+    adds_to:
+      Cleric Spell List: 8th-Level Cleric Spell
+
+  16:
+    requires: Cleric 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Cleric 16
+    sheet:
+      DestroyUndeadCR: { at_least: 4 }
+    adds_to:
+      Cleric Spell List: 9th-Level Cleric Spell
+
+  18:
+    requires: Cleric 17
+    sheet:
+      ChannelDivinityUses: { at_least: 3 }
+
+  19:
+    requires: Cleric 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Cleric 19
+    features:
+      Divine Intervention: As an action, you ask your deity for help, and it intervenes without a roll. After that you cannot ask again for 7 days.

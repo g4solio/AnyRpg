@@ -1,0 +1,29 @@
+# Pip Underbough: a Lightfoot Halfling rogue of level 3, a Thief, in leather armor with a rapier. From the concept work.
+base: Friday Table
+about:
+  Name: Pip Underbough
+values:
+  Strength: 8
+  Dexterity: 15
+  Constitution: 12
+  Intelligence: 13
+  Wisdom: 12
+  Charisma: 14
+layers:
+  - Rogue 1
+  - Rogue 2
+  - Rogue 3
+  - Halfling
+  - Leather Armor
+  - Rapier
+picks:
+  Base:
+    First Class: Rogue as first class
+  Rogue as first class:
+    Skills: [Acrobatics Proficiency, Deception Proficiency, Sleight of Hand Proficiency, Stealth Proficiency]
+  Rogue 1:
+    Expertise: [Stealth Expertise, Sleight of Hand Expertise]
+  Rogue 3:
+    Roguish Archetype: Thief
+  Halfling:
+    Subrace: Lightfoot

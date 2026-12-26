@@ -1,0 +1,18 @@
+# The Half-Orc of the System Reference Document 5.1. It has no subrace there.
+# Feature texts are short summaries, not the original wording.
+name: Half-Orc
+# Menacing. A class that offers Intimidation cannot have it picked again.
+brings: Intimidation Proficiency
+sheet:
+  Races: 1
+  Strength: { add: 2 }
+  Constitution: { add: 1 }
+  Speed: { add: 30 }
+  Darkvision: { at_least: 60 }
+features:
+  Darkvision: Within 60 feet you see in dim light as if it were bright light, and in darkness as if it were dim light, in shades of gray.
+  Menacing: You are proficient in the Intimidation skill.
+  Relentless Endurance: When you drop to 0 hit points and are not killed outright, you can drop to 1 hit point instead. Once per long rest.
+  Savage Attacks: When you score a critical hit with a melee weapon attack, roll one of the weapon's damage dice once more and add it to the extra damage.
+  Speed: Your base walking speed is 30 feet.
+  Languages: Common and Orc.

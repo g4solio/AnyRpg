@@ -1,0 +1,4 @@
+name: Knight
+requires: |
+sheet:
+  AC: { add: 1 }

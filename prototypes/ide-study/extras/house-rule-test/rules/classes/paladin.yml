@@ -1,0 +1,220 @@
+# The Paladin of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording. The spells themselves are not here.
+
+# What the Paladin gives only as the class a character starts with. The base rules ask for it.
+name: Paladin as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Paladin 1
+sheet:
+  FirstClasses: 1
+  # The whole d10 at first level, in place of the 6 of any other level.
+  HP: 4
+  WisdomSaveProficiency: { at_least: 1 }
+  CharismaSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 2
+    from:
+      - Athletics Proficiency
+      - Insight Proficiency
+      - Intimidation Proficiency
+      - Medicine Proficiency
+      - Persuasion Proficiency
+      - Religion Proficiency
+features:
+  Proficiencies: All armor and shields. Simple and martial weapons.
+---
+name: Paladin
+# A paladin casts from level 2, and only half its levels count for the spell slots: level 2 says how.
+counts: [Level, PaladinLevel]
+levels:
+  1:
+    # The weapon proficiencies, which the class gives also when it is taken later.
+    brings: [Simple Weapon Proficiency, Martial Weapon Proficiency]
+    sheet:
+      Classes: 1
+      # Hit die d10: 6 (the fixed value) for each level.
+      HP: 6 * PaladinLevel
+      DivineSenseUses: 1 + CharismaMod
+      LayOnHandsPool: 5 * PaladinLevel
+    checks:
+      Paladin with another class needs Strength 13 and Charisma 13:
+        Classes <= 1 or (Strength >= 13 and Charisma >= 13)
+    features:
+      Divine Sense: As an action, until the end of your next turn you know where each celestial, fiend and undead within 60 feet is, unless it is behind total cover, and what kind it is. You also sense a place or an object that was consecrated or desecrated. The number of uses between long rests is {DivineSenseUses}.
+      Lay on Hands: You have a pool of {LayOnHandsPool} hit points of healing, which fills up after a long rest. As an action you touch a creature and restore hit points from the pool, or spend 5 of them to cure it of one disease or one poison. It does nothing for undead and constructs.
+
+  2:
+    requires: Paladin 1
+    brings: Spell Slots
+    sheet:
+      # The classes that cast with the slots of the table.
+      CasterClasses: 1
+      # Half the paladin levels count for the spell slots. A paladin alone rounds the half up,
+      # which gives the table of the Paladin; next to another class that casts, the rules round it down.
+      CasterLevel: if(CasterClasses <= 1, ceiling(PaladinLevel / 2), floor(PaladinLevel / 2))
+      PaladinSpellSaveDC: 8 + Proficiency + CharismaMod
+      PaladinSpellAttack: Proficiency + CharismaMod
+      PaladinSpellsPrepared: max(1, CharismaMod + floor(PaladinLevel / 2))
+    # The paladin spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the paladin level that gives the first slot of that spell level, from 2nd at level 5 to 5th at level 17.
+    adds_to:
+      Paladin Spell List: 1st-Level Paladin Spell
+    choose:
+      Fighting Style:
+        pick: 1
+        from:
+          - Defense Fighting Style
+          - Dueling Fighting Style
+          - Great Weapon Fighting Style
+          - Protection Fighting Style
+      Spells:
+        pick: PaladinSpellsPrepared
+        from: Paladin Spell List
+    features:
+      Fighting Style: You adopt one style of fighting as your specialty.
+      Spellcasting: You cast paladin spells with Charisma. Your spell save DC is {PaladinSpellSaveDC} and your spell attack bonus is {PaladinSpellAttack}. You prepare {PaladinSpellsPrepared} spells from the paladin list after a long rest.
+      Divine Smite: When you hit with a melee weapon attack, you can spend a spell slot to deal 2d8 more radiant damage, and 1d8 more for each level of the slot above the 1st, up to 5d8. An undead or a fiend takes 1d8 more.
+
+  3:
+    requires: Paladin 2
+    sheet:
+      # Uses between short or long rests. A cleric has the feature too, and the uses of two classes do not add up.
+      ChannelDivinityUses: { at_least: 1 }
+    choose:
+      Sacred Oath:
+        pick: 1
+        from: Sacred Oath
+    features:
+      Divine Health: You are immune to disease.
+      Sacred Oath: You swear the oath that binds you as a paladin. It grants features at levels 3, 7, 15 and 20.
+      Channel Divinity: You channel divine energy into an effect that your oath gives. The number of uses between short or long rests is {ChannelDivinityUses}.
+
+  4:
+    requires: Paladin 3
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Paladin 4
+    sheet:
+      Attacks: { at_least: 2 }
+    adds_to:
+      Paladin Spell List: 2nd-Level Paladin Spell
+    features:
+      Extra Attack: You can attack twice when you take the Attack action.
+
+  6:
+    requires: Paladin 5
+    sheet:
+      # How far the auras of a paladin reach, in feet. Level 18 raises it.
+      AuraRange: { at_least: 10 }
+      # The paladin has it on its own saving throws too.
+      AuraOfProtection: max(1, CharismaMod)
+      StrengthSave: { add: AuraOfProtection }
+      DexteritySave: { add: AuraOfProtection }
+      ConstitutionSave: { add: AuraOfProtection }
+      IntelligenceSave: { add: AuraOfProtection }
+      WisdomSave: { add: AuraOfProtection }
+      CharismaSave: { add: AuraOfProtection }
+    features:
+      Aura of Protection: While you are conscious, you and the friendly creatures within {AuraRange} feet of you add {AuraOfProtection} to saving throws.
+
+  7:
+    requires: Paladin 6
+
+  8:
+    requires: Paladin 7
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Paladin 8
+    adds_to:
+      Paladin Spell List: 3rd-Level Paladin Spell
+
+  10:
+    requires: Paladin 9
+    features:
+      Aura of Courage: While you are conscious, you and the friendly creatures within {AuraRange} feet of you cannot be frightened.
+
+  11:
+    requires: Paladin 10
+    features:
+      Improved Divine Smite: Every hit of your melee weapon attacks deals 1d8 more radiant damage.
+
+  12:
+    requires: Paladin 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Paladin 12
+    adds_to:
+      Paladin Spell List: 4th-Level Paladin Spell
+
+  14:
+    requires: Paladin 13
+    sheet:
+      CleansingTouchUses: max(1, CharismaMod)
+    features:
+      Cleansing Touch: As an action, you end one spell on yourself or on a willing creature you touch. The number of uses between long rests is {CleansingTouchUses}.
+
+  15:
+    requires: Paladin 14
+
+  16:
+    requires: Paladin 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Paladin 16
+    adds_to:
+      Paladin Spell List: 5th-Level Paladin Spell
+
+  18:
+    requires: Paladin 17
+    sheet:
+      AuraRange: { at_least: 30 }
+    features:
+      Aura Improvements: Your auras reach 30 feet.
+
+  19:
+    requires: Paladin 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Paladin 19

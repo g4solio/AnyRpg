@@ -1,0 +1,194 @@
+# The Wizard of the System Reference Document 5.1.
+# Feature texts are short summaries, not the original wording. The spells themselves are not here.
+
+# What the Wizard gives only as the class a character starts with. The base rules ask for it.
+name: Wizard as first class
+groups: First Class
+# The class a character starts with is one it has the first level of.
+requires: Wizard 1
+# The weapon proficiencies. A class taken later gives none.
+brings:
+  - Dagger Proficiency
+  - Dart Proficiency
+  - Sling Proficiency
+  - Quarterstaff Proficiency
+  - Light Crossbow Proficiency
+sheet:
+  FirstClasses: 1
+  # The whole d6 at first level, in place of the 4 of any other level.
+  HP: 2
+  IntelligenceSaveProficiency: { at_least: 1 }
+  WisdomSaveProficiency: { at_least: 1 }
+choose:
+  Skills:
+    pick: 2
+    from:
+      - Arcana Proficiency
+      - History Proficiency
+      - Insight Proficiency
+      - Investigation Proficiency
+      - Medicine Proficiency
+      - Religion Proficiency
+features:
+  Proficiencies: Daggers, darts, slings, quarterstaffs and light crossbows.
+---
+name: Wizard
+# Its levels count for the spell slots too: every class that casts reads them from one table.
+counts: [Level, WizardLevel, CasterLevel]
+levels:
+  1:
+    brings: Spell Slots
+    sheet:
+      Classes: 1
+      # The classes that cast with the slots of the table. A class that counts half its levels reads it.
+      CasterClasses: 1
+      # Hit die d6: 4 (the fixed value) for each level.
+      HP: 4 * WizardLevel
+      WizardSpellSaveDC: 8 + Proficiency + IntelligenceMod
+      WizardSpellAttack: Proficiency + IntelligenceMod
+      WizardSpellsPrepared: max(1, IntelligenceMod + WizardLevel)
+      WizardCantrips: { at_least: 3 }
+    checks:
+      Wizard with another class needs Intelligence 13: Classes <= 1 or Intelligence >= 13
+    # The wizard spell list, which Spells offers: the spells of 1st level here, and those of each higher level
+    # at the wizard level that gives the first slot of that spell level, from 2nd at level 3 to 9th at level 17.
+    adds_to:
+      Wizard Spell List: 1st-Level Wizard Spell
+    choose:
+      Cantrips:
+        pick: WizardCantrips
+        from: Wizard Cantrip
+      # The spells prepared for the day, not those of the spellbook.
+      Spells:
+        pick: WizardSpellsPrepared
+        from: Wizard Spell List
+    features:
+      Spellcasting: You cast wizard spells with Intelligence. Your spell save DC is {WizardSpellSaveDC} and your spell attack bonus is {WizardSpellAttack}. You know {WizardCantrips} cantrips and prepare {WizardSpellsPrepared} spells from your spellbook after a long rest. The spellbook holds {4 + 2 * WizardLevel} wizard spells, and more if you copy others into it.
+      Arcane Recovery: Once a day after a short rest, recover spell slots with a combined level of up to {ceiling(WizardLevel / 2)}, none of them of 6th level or higher.
+
+  2:
+    requires: Wizard 1
+    choose:
+      Arcane Tradition:
+        pick: 1
+        from: Arcane Tradition
+    features:
+      Arcane Tradition: You choose a school of magic. It grants features at levels 2, 6, 10 and 14.
+
+  3:
+    requires: Wizard 2
+    adds_to:
+      Wizard Spell List: 2nd-Level Wizard Spell
+
+  4:
+    requires: Wizard 3
+    sheet:
+      WizardCantrips: { at_least: 4 }
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  5:
+    requires: Wizard 4
+    adds_to:
+      Wizard Spell List: 3rd-Level Wizard Spell
+
+  6:
+    requires: Wizard 5
+
+  7:
+    requires: Wizard 6
+    adds_to:
+      Wizard Spell List: 4th-Level Wizard Spell
+
+  8:
+    requires: Wizard 7
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  9:
+    requires: Wizard 8
+    adds_to:
+      Wizard Spell List: 5th-Level Wizard Spell
+
+  10:
+    requires: Wizard 9
+    sheet:
+      WizardCantrips: { at_least: 5 }
+
+  11:
+    requires: Wizard 10
+    adds_to:
+      Wizard Spell List: 6th-Level Wizard Spell
+
+  12:
+    requires: Wizard 11
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  13:
+    requires: Wizard 12
+    adds_to:
+      Wizard Spell List: 7th-Level Wizard Spell
+
+  14:
+    requires: Wizard 13
+
+  15:
+    requires: Wizard 14
+    adds_to:
+      Wizard Spell List: 8th-Level Wizard Spell
+
+  16:
+    requires: Wizard 15
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  17:
+    requires: Wizard 16
+    adds_to:
+      Wizard Spell List: 9th-Level Wizard Spell
+
+  18:
+    requires: Wizard 17
+    features:
+      Spell Mastery: Choose a 1st-level and a 2nd-level wizard spell from your spellbook. While they are prepared you cast them at their lowest level without spending a slot. You can change them with 8 hours of study.
+
+  19:
+    requires: Wizard 18
+    choose:
+      Ability Score Improvement:
+        - pick: 2
+          from: Ability Increase
+        - pick: 1
+          from: Feat
+    features:
+      Ability Score Improvement: Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+
+  20:
+    requires: Wizard 19
+    features:
+      Signature Spells: Choose two 3rd-level wizard spells from your spellbook. They are always prepared and do not count against your prepared spells, and you cast each once at 3rd level without spending a slot. They come back after a short or long rest.

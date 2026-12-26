@@ -1,0 +1,140 @@
+About
+  Name  Pip Underbough
+
+Values
+  Level                        1
+  Classes                      1
+  FirstClasses                 1
+  Races                        1
+  Backgrounds                  0
+  Strength                     8
+  Dexterity                    17
+  Constitution                 13
+  Intelligence                 12
+  Wisdom                       10
+  Charisma                     15
+  StrengthMaximum              20
+  ConstitutionMaximum          20
+  WearingArmor                 1
+  WieldingShield               0
+  WearingHeavyArmor            0
+  SlowedByHeavyArmor           1
+  StrengthMod                  -1
+  DexterityMod                 3
+  ConstitutionMod              1
+  IntelligenceMod              1
+  WisdomMod                    0
+  CharismaMod                  2
+  Proficiency                  2
+  Initiative                   3
+  Attacks                      1
+  CriticalOn                   20
+  HP                           9
+  Speed                        25
+  Darkvision                   0
+  AC                           14
+  StrengthSaveProficiency      0
+  DexteritySaveProficiency     1
+  ConstitutionSaveProficiency  0
+  IntelligenceSaveProficiency  1
+  WisdomSaveProficiency        0
+  CharismaSaveProficiency      0
+  StrengthSave                 -1
+  DexteritySave                5
+  ConstitutionSave             1
+  IntelligenceSave             3
+  WisdomSave                   0
+  CharismaSave                 2
+  AcrobaticsProficiency        1
+  AnimalHandlingProficiency    0
+  ArcanaProficiency            0
+  AthleticsProficiency         0
+  DeceptionProficiency         0
+  HistoryProficiency           0
+  InsightProficiency           0
+  IntimidationProficiency      0
+  InvestigationProficiency     0
+  MedicineProficiency          0
+  NatureProficiency            0
+  PerceptionProficiency        1
+  PerformanceProficiency       0
+  PersuasionProficiency        0
+  ReligionProficiency          0
+  SleightOfHandProficiency     1
+  StealthProficiency           2
+  SurvivalProficiency          0
+  Acrobatics                   5
+  AnimalHandling               0
+  Arcana                       1
+  Athletics                    -1
+  Deception                    2
+  History                      1
+  Insight                      0
+  Intimidation                 2
+  Investigation                1
+  Medicine                     0
+  Nature                       1
+  Perception                   2
+  Performance                  2
+  Persuasion                   2
+  Religion                     1
+  SleightOfHand                5
+  Stealth                      7
+  Survival                     0
+  PassivePerception            12
+  Weapons                      2
+  SimpleWeaponProficiency      1
+  MartialWeaponProficiency     0
+  MartialMeleeProficiency      0
+  MeleeAttack                  -1
+  MeleeDamage                  -1
+  FinesseAttack                3
+  FinesseDamage                3
+  RangedAttack                 3
+  RangedDamage                 3
+  MonkWeaponAttack             -1
+  MonkWeaponDamage             -1
+  MonkWeaponDie                0
+  OneHandedDamage              0
+  HandCrossbowProficiency      1
+  LongswordProficiency         1
+  RapierProficiency            1
+  ShortswordProficiency        1
+  RogueLevel                   1
+  SneakAttackDice              1
+  ArmorBase                    14
+  DaggerProficiency            1
+
+Features
+  Unarmed Strike (Weapon Attacks)
+    +1 to hit, 0 bludgeoning damage.
+  Proficiencies (Rogue as first class)
+    Light armor. Simple weapons, hand crossbows, longswords, rapiers and shortswords. Thieves' tools.
+  Expertise (Rogue 1)
+    Your proficiency bonus is doubled on checks with two skills you are proficient in, or with one of them and thieves' tools.
+  Sneak Attack (Rogue 1)
+    Once per turn, deal 1d6 more damage to a creature you hit with a finesse or ranged weapon, if you have advantage on the attack roll. You need no advantage if another enemy of the target is within 5 feet of it and not incapacitated, and you do not have disadvantage.
+  Thieves' Cant (Rogue 1)
+    You know a secret mix of dialect, jargon and code that hides a message in normal talk, and the signs and symbols that convey short messages.
+  Thieves' Tools (Thieves' Tools Expertise)
+    Your proficiency bonus is doubled on checks with thieves' tools.
+  Lucky (Halfling)
+    When you roll a 1 on the d20 of an attack roll, ability check or saving throw, you can reroll the die and must use the new roll.
+  Brave (Halfling)
+    You have advantage on saving throws against being frightened.
+  Halfling Nimbleness (Halfling)
+    You can move through the space of any creature of a size larger than yours.
+  Size (Halfling)
+    Your size is Small.
+  Speed (Halfling)
+    Your base walking speed is 25 feet.
+  Languages (Halfling)
+    Common and Halfling.
+  Naturally Stealthy (Lightfoot)
+    You can try to hide even when only a creature at least one size larger than you hides you from view.
+  Rapier (Rapier)
+    Properties  Finesse
+    +5 to hit, 1d8+3 piercing damage.
+  Dagger (Dagger)
+    Properties  Finesse, light, thrown (range 20/60)
+    +5 to hit, 1d4+3 piercing damage.

@@ -1,0 +1,24 @@
+base: Base
+about:
+  Name: Sister Maren
+values:
+  Strength: 14
+  Dexterity: 10
+  Constitution: 14
+  Intelligence: 10
+  Wisdom: 16
+  Charisma: 12
+layers:
+  - Gauntlets of the Brawler
+  - Cleric 1
+  - Dwarf
+  - Chain Mail
+  - Shield
+  - Mace
+picks:
+  Base:
+    First Class: Cleric as first class
+  Cleric 1:
+    Divine Domain: Life Domain
+  Dwarf:
+    Subrace: Hill Dwarf

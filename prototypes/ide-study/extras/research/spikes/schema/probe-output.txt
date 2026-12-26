@@ -1,0 +1,63 @@
+== Real rule files ==
+  48 of 48 files with no diagnostic
+
+== Broken cases ==
+-- 01-typo-in-second-document.yml
+  line 7:9 [error] Property ad is not allowed.
+  line 7:7 [error] Incorrect type. Expected one of string, number.
+-- 02-value-name-with-spaces.yml
+  line 3:3 [error] a value is one word: letters, digits and _, without spaces or dots. Write SleightOfHand, not Sleight of Hand.
+-- 03-sheet-next-to-levels.yml
+  line 3:1 [error] next to 'levels' go only 'name', 'counts' and 'follows'; everything else goes inside a level.
+-- 04-two-operations.yml
+  line 3:13 [error] Matches multiple schemas when only one must validate.
+-- 05-pick-zero.yml
+  line 4:11 [error] Value is below the minimum of 1.
+-- 06-follows-and-counts.yml
+  line 3:9 [error] Matches a schema that is not allowed.
+-- 07-choose-in-a-following-level.yml
+  line 5:5 [error] a level that follows a value holds only sheet and features.
+-- 08-typo-in-formula-and-name.yml
+  (nothing reported)
+-- 09-level-not-a-number.yml
+  line 3:3 [error] a level must be a number, starting from 1.
+
+== Hover on 'at_least' ==
+{
+ "kind": "markdown",
+ "value": "**at_least**: raises the value to the amount, if it is lower. Applied after every `add`.\n\nSource: [rule-file.schema.json](file:///c:/Users/daddi/AppData/Local/Temp/claude/s/352875575728/scratchpad/ide/research/spikes/schema/rule-file.schema.json)"
+}
+
+== Hover on a value name inside a formula ('DexterityMod') ==
+{
+ "kind": "markdown",
+ "value": "**at_least**: raises the value to the amount, if it is lower. Applied after every `add`.\n\nSource: [rule-file.schema.json](file:///c:/Users/daddi/AppData/Local/Temp/claude/s/352875575728/scratchpad/ide/research/spikes/schema/rule-file.schema.json)"
+}
+
+== Completion inside '{ }' of a sheet line ==
+
+
+== Completion on the indented line under 'Speed:' ==
+add, at_least, at_most, if
+
+== Hover on 'requires' ==
+{
+ "kind": "markdown",
+ "value": "**requires**: the layers the character needs to have this one. One name, or a list. Nothing is refused: the sheet lists the missing layer with the failed checks.\n\nSource: [rule-file.schema.json](file:///c:/Users/daddi/AppData/Local/Temp/claude/s/352875575728/scratchpad/ide/research/spikes/schema/rule-file.schema.json)"
+}
+
+== Completion on an empty line at the top level ==
+add, at_least, at_most, if
+
+== Definition of 'Monk 1' in requires ==
+undefined
+
+== Document symbols (outline) ==
+  name
+  requires
+  sheet
+  ArmorBase
+  KiPoints
+  Speed
+  at_least
+  if

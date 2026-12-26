@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>MyRpg Studio — Borin Flintbeard</title>
+<style>
+:root{
+  --bg:#f2f1ed; --panel:#ffffff; --panel2:#faf9f6; --line:#e4e1d9; --line2:#efede7;
+  --ink:#1d1c19; --ink2:#45423b; --muted:#77736a; --faint:#a39f95;
+  --accent:#2c58cf; --accent-ink:#1f45ad; --accent-soft:#eaf0fd; --accent-line:#c6d4f5;
+  --amber:#9a5a00; --amber-soft:#fdf4e3; --amber-line:#efd6a6;
+  --green:#1f7547; --green-soft:#e5f3eb; --green-line:#bfe0cc;
+  --red:#b23a2e; --red-soft:#fbedeb; --red-line:#f0cbc6;
+  --violet:#6a45c0; --teal:#0d7468; --slate:#5d6676;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,monospace;
+  --ui:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:var(--bg);
+  font:13px/1.45 var(--ui);color:var(--ink);-webkit-font-smoothing:antialiased}
+code,.mono{font-family:var(--mono);font-size:11.5px}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.app{display:grid;grid-template-rows:48px 1fr 26px;height:900px}
+
+/* top bar */
+.top{background:#1a1917;color:#e9e7e1;display:flex;align-items:center;gap:14px;padding:0 14px 0 12px;
+  border-bottom:1px solid #000}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;letter-spacing:.1px;color:#fff;
+  padding-right:14px;border-right:1px solid #33312d;height:28px}
+.brand small{font-weight:500;color:#8d8a82;font-size:11px;margin-left:2px}
+.crumbs{display:flex;align-items:center;gap:7px;color:#a8a59c;font-size:13px}
+.crumbs b{color:#fff;font-weight:600}
+.crumbs .sep{color:#5c5a54}
+.crumbs .pill{background:#3b2f12;color:#f3c66b;border:1px solid #6b5320;border-radius:20px;padding:1px 9px;font-size:11.5px;font-weight:600}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;width:330px;height:30px;border-radius:7px;
+  background:#262522;border:1px solid #3a3834;color:#8f8c84;padding:0 10px;font-size:12.5px}
+.search kbd{margin-left:auto;font:11px var(--ui);color:#a9a69d;border:1px solid #47453f;border-radius:4px;padding:0 5px;background:#2e2d2a}
+.rstat{display:flex;align-items:center;gap:7px;font-size:12px;color:#b9b6ad;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#3ccf7d;box-shadow:0 0 0 3px rgba(60,207,125,.15)}
+.btn{height:30px;border-radius:7px;padding:0 13px;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;
+  border:1px solid var(--line);background:#fff;color:var(--ink);cursor:default;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.dark{background:#2a2926;border-color:#45433e;color:#eceae4}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink2)}
+.btn.sm{height:26px;padding:0 10px;font-size:12px;border-radius:6px}
+
+/* main layout */
+.main{display:grid;min-height:0}
+.col{min-height:0;overflow:hidden;background:var(--panel)}
+.col.left{background:var(--panel2);border-right:1px solid var(--line)}
+.col.right{border-left:1px solid var(--line);background:var(--panel)}
+.col.center{background:var(--bg)}
+.sect{padding:12px 14px 6px}
+.sect h4{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);font-weight:650;
+  display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.sect h4 .cnt{font-weight:600;color:var(--faint);letter-spacing:.3px}
+.sect h4 .act{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent);font-size:11.5px}
+
+/* party */
+.who{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:8px;margin:0 -4px 3px;border:1px solid transparent}
+.who.on{background:#fff;border-color:var(--line);box-shadow:0 1px 2px rgba(30,25,15,.05)}
+.av{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;flex:none}
+.who .nm{font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+.who .ly{font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:1px}
+.tag{font-size:10.5px;font-weight:650;border-radius:10px;padding:0 7px;line-height:17px;white-space:nowrap}
+.tag.amber{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line)}
+.tag.green{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+.tag.red{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}
+.tag.blue{background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent-line)}
+.tag.grey{background:#f0eee9;color:var(--muted);border:1px solid var(--line)}
+
+/* stack */
+.stack{font-size:12.5px}
+.st{display:flex;align-items:center;gap:7px;height:22px;padding:0 6px;border-radius:5px;margin:0 -6px;color:var(--ink2);white-space:nowrap}
+.st .g{width:13px;text-align:center;font-size:11px;flex:none}
+.st.l1{padding-left:22px}.st.l2{padding-left:38px}
+.st .sn{overflow:hidden;text-overflow:ellipsis}
+.st .sk{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.st.lv0{color:var(--ink);font-weight:600}
+.st.lit{background:var(--accent-soft);color:var(--accent-ink)}
+.st.lit .sk{color:var(--accent);font-weight:600}
+.g.add{color:var(--ink)} .g.pick{color:var(--violet)} .g.bring{color:var(--teal)} .g.part{color:var(--slate)} .g.typed{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);padding:8px 14px 12px;border-top:1px solid var(--line2);margin-top:6px}
+.legend span b{font-weight:700;margin-right:3px}
+
+/* center */
+.head{padding:16px 22px 0;background:var(--panel);border-bottom:1px solid var(--line)}
+.head .row1{display:flex;align-items:flex-start;gap:12px}
+.head h1{font-size:21px;font-weight:650;letter-spacing:-.2px}
+.head .meta{color:var(--muted);font-size:12px;margin-top:2px}
+.head .meta code{color:var(--ink2);font-size:11.5px}
+.chips{display:flex;gap:6px;margin-top:9px}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 8px;border:1px solid var(--line);color:var(--ink2);background:#fff}
+.chip.amber{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line)}
+.chip.green{color:var(--green);background:var(--green-soft);border-color:var(--green-line)}
+.head .acts{margin-left:auto;display:flex;gap:8px}
+.tabs{display:flex;gap:2px;margin-top:12px}
+.tab{padding:8px 12px 9px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;display:flex;gap:6px;align-items:center}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tab .c{font-weight:600;color:var(--faint);font-size:11.5px}
+.body{padding:14px 22px}
+.banner{display:flex;align-items:center;gap:10px;background:var(--amber-soft);border:1px solid var(--amber-line);color:#6b4100;
+  border-radius:8px;padding:8px 12px;font-size:12.5px}
+.banner b{font-weight:650}
+.banner .btn{margin-left:auto;border-color:var(--amber-line);color:var(--amber)}
+.bar{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+.bar h3{font-size:13px;font-weight:650}
+.bar h3 .c{color:var(--faint);font-weight:600;margin-left:4px}
+.filter{height:28px;width:210px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--faint);font-size:12px;display:flex;align-items:center;padding:0 9px;gap:7px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;margin-left:auto}
+.seg span{font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 10px;border-right:1px solid var(--line)}
+.seg span:last-child{border-right:0}
+.seg span.on{background:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative}
+.cell{display:flex;align-items:center;height:21px;padding:0 10px;border-bottom:1px solid var(--line2);border-right:1px solid var(--line2);font-size:12.5px}
+.cell:nth-child(3n){border-right:0}
+.cell .vn{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell .vv{margin-left:auto;font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.cell.rel{background:#f3f6fe}
+.cell.rel .vn{color:var(--accent-ink)}
+.cell.sel{background:var(--accent);}
+.cell.sel .vn,.cell.sel .vv{color:#fff}
+.cell.zero .vv{color:var(--faint);font-weight:500}
+.fade{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(rgba(255,255,255,0),#fff 85%);pointer-events:none}
+.scrollbar{position:absolute;right:2px;top:6px;width:5px;height:110px;border-radius:3px;background:#d8d5cd}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.feat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px;color:var(--ink2);line-height:1.4}
+.feat .fn{font-weight:650;color:var(--ink);font-size:12.5px;display:flex;gap:6px;align-items:center}
+.feat .fl{color:var(--faint);font-weight:500;font-size:11.5px}
+.feat.lit{border-color:var(--accent-line);box-shadow:inset 3px 0 0 var(--accent)}
+
+/* inspector */
+.ihead{display:flex;align-items:center;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);height:40px;background:var(--panel2)}
+.ihead .tab{padding:11px 10px 10px}
+.ihead .x{margin-left:auto;color:var(--faint);font-size:15px;padding:0 6px}
+.ititle{padding:12px 18px 10px;display:flex;align-items:flex-end;gap:12px}
+.ititle .big{font-size:24px;font-weight:650;letter-spacing:-.3px;line-height:1}
+.ititle .big b{color:var(--accent)}
+.ititle .sub{color:var(--muted);font-size:12px;margin-left:auto;display:flex;gap:6px}
+.isub{padding:0 18px 10px;color:var(--muted);font-size:12px}
+.trace{margin:0 14px;border:1px solid var(--line);border-radius:9px;padding:8px 4px 6px;background:#fff}
+.tr{display:grid;grid-template-columns:16px 84px 1fr auto;align-items:center;column-gap:6px;padding:3px 10px 3px 6px;font-size:12.5px;border-radius:6px}
+.tr .ic{font-size:12px;text-align:center;font-weight:700}
+.op{font-family:var(--mono);font-size:11px;font-weight:600;padding:1px 0;color:var(--ink2);white-space:nowrap}
+.op b{font-size:12.5px;color:var(--ink);margin-left:3px}
+.tr .src{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .src i{font-style:normal;color:var(--muted);font-weight:500}
+.tr .loc{font-family:var(--mono);font-size:10.5px;color:var(--accent);white-space:nowrap}
+.tr .f{grid-column:3 / 5;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr.off{color:var(--muted)}
+.tr.off .src,.tr.off .op b{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(178,58,46,.45)}
+.tr.off .ic{color:var(--red)}
+.tr.win .ic{color:var(--green)}
+.tr.sel{background:var(--accent-soft)}
+.kid{margin-left:26px;border-left:2px solid var(--line2);padding-left:6px;margin-top:2px;margin-bottom:4px}
+.vhead{display:flex;align-items:center;gap:8px;padding:4px 10px 3px 8px;font-size:12px;color:var(--ink2)}
+.vhead b{font-family:var(--mono);font-size:12px}
+.vhead .rule{font-size:11px;color:var(--muted);margin-left:auto;font-style:italic}
+.why{grid-column:3 / 5;font-size:11.5px;color:var(--red);margin-top:2px;line-height:1.4}
+.why code{font-size:11px;background:var(--red-soft);color:var(--red);padding:0 4px;border-radius:3px}
+.why.ok{color:var(--green)}
+.why.ok code{background:var(--green-soft);color:var(--green)}
+.badge{font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.badge.win{background:var(--green-soft);color:var(--green)}
+.badge.off{background:var(--red-soft);color:var(--red)}
+.badge.new{background:var(--green);color:#fff}
+.sum{display:flex;align-items:center;gap:8px;border-top:1px dashed var(--line);margin:6px 8px 0;padding:7px 4px 1px;font-size:12px;color:var(--muted)}
+.sum b{color:var(--ink);font-family:var(--mono);font-size:12.5px}
+.note{margin:8px 18px 0;font-size:11.5px;color:var(--muted);display:flex;gap:7px;line-height:1.4}
+.isect{margin:10px 14px 0;border-top:1px solid var(--line2);padding-top:9px}
+.isect h4{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);font-weight:650;display:flex;align-items:center;gap:8px;margin:0 4px 7px}
+.isect h4 .act{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--accent);font-size:11.5px;font-weight:600}
+.givers{font-size:12px;color:var(--ink2);margin:0 4px;line-height:1.55}
+.givers .chip{font-size:11px;padding:0 6px;margin:0 3px 3px 0;font-weight:600}
+.chip.on{border-color:var(--green-line);color:var(--green);background:var(--green-soft)}
+.chip.no{border-color:var(--red-line);color:var(--red);background:var(--red-soft)}
+.chip.dim{color:var(--muted);background:var(--panel2)}
+
+/* code */
+.peek{margin:0 0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.peek .ph{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--panel2);border-bottom:1px solid var(--line);font-size:12px}
+.peek .ph code{color:var(--ink2)}
+.peek .ph .tag{margin-left:auto}
+.code{font-family:var(--mono);font-size:11.5px;line-height:19px;padding:6px 0;white-space:pre;overflow:hidden;position:relative}
+.ln{display:flex}
+.ln .no{width:34px;text-align:right;padding-right:10px;color:#b7b3a8;flex:none;user-select:none}
+.ln .tx{flex:1;overflow:hidden;padding-right:8px}
+.ln.hl{background:#fff8e6}
+.ln.hl .no{color:var(--amber)}
+.ln.hlg{background:#eef8f2}
+.ln.hlg .no{color:var(--green)}
+.ln.cur{background:#f2f5fd}
+.lens{display:flex;font-family:var(--ui);font-size:11px;line-height:17px;color:var(--muted)}
+.lens .no{width:34px;flex:none}
+.lens .tx{padding-left:0}
+.lens .tx b{color:var(--ink2);font-weight:600}
+.lens.green .tx{color:var(--green)} .lens.red .tx{color:var(--red)}
+.k{color:#7a3e9d}.s{color:#1d5fa8}.n{color:#a2560f}.c{color:#8f8b80;font-style:italic}.p{color:#8f8b80}.v{color:#0f6d62}.fx{color:#2c58cf}
+.pf{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid var(--line);background:var(--panel2);font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.pf .btn{height:25px;font-size:11.5px;padding:0 9px}
+
+/* status bar */
+.sbar{display:flex;align-items:center;gap:16px;padding:0 12px;background:#1a1917;color:#9a978e;font-size:11.5px;border-top:1px solid #000}
+.sbar b{color:#d9d6ce;font-weight:600}
+.sbar .ok{color:#5fd497}
+.sbar .r{margin-left:auto;display:flex;gap:16px}
+
+.main{grid-template-columns:248px 1fr 500px}
+</style></head>
+<body><div class="app"><header class="top">
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+<path d="M11 2 20 6.5 11 11 2 6.5Z" fill="#7aa2ff"/>
+<path d="M2 10.5 11 15 20 10.5" fill="none" stroke="#a9c1ff" stroke-width="1.7" stroke-linejoin="round"/>
+<path d="M2 14.5 11 19 20 14.5" fill="none" stroke="#d3e0ff" stroke-width="1.7" stroke-linejoin="round"/></svg>MyRpg Studio<small>preview</small></div>
+  <nav class="crumbs"><span>friday-table</span><span class="sep">›</span><b>Borin Flintbeard</b></nav>
+  <div class="search"><svg width="13" height="13" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="#8f8c84" stroke-width="1.8"/><path d="M11 11l4 4" stroke="#8f8c84" stroke-width="1.8"/></svg>Go to a value, a layer, a group, a file<kbd>Ctrl K</kbd></div>
+  <span class="rstat"><span class="dot"></span>Rules read · 0 mistakes</span><span class="btn primary">Try a change</span>
+</header><div class="main"><aside class="col left">
+  <div class="sect"><h4>Party <span class="cnt">friday-table/party</span><span class="act">+ New</span></h4>
+  <div class="who on"><div class="av" style="background:#8a5a2b">B</div>
+  <div><div class="nm">Borin Flintbeard <span class="tag amber">1 open</span></div><div class="ly">Fighter 1–4 · Dwarf · Chain Mail</div></div></div>
+<div class="who"><div class="av" style="background:#3f6f8f">M</div>
+  <div><div class="nm">Sister Maren </div><div class="ly">Cleric 1–2 · Dwarf · Chain Mail · Shield · Mace</div></div></div>
+<div class="who"><div class="av" style="background:#4d7a3a">P</div>
+  <div><div class="nm">Pip Underbough </div><div class="ly">Rogue 1–3 · Halfling · Leather Armor · Rapier</div></div></div>
+  </div>
+  <div class="sect" style="padding-top:8px"><h4>Layers on Borin <span class="cnt">22</span><span class="act">What each gives</span></h4>
+  <div class="stack"><div class="st l0 lv0 lit"><span class="g add">●</span><span class="sn">Base</span><span class="sk">AC add 16</span></div><div class="st l1"><span class="g bring">↳</span><span class="sn">Weapon Attacks</span><span class="sk"></span></div><div class="st l1"><span class="g pick">◆</span><span class="sn">Fighter as first class</span><span class="sk"></span></div><div class="st l0 lv0"><span class="g typed">✎</span><span class="sn">Player</span><span class="sk">6 typed in</span></div><div class="st l0 lv0"><span class="g add">●</span><span class="sn">Fighter 1</span><span class="sk"></span></div><div class="st l1"><span class="g bring">↳</span><span class="sn">Simple Weapon Proficiency</span><span class="sk"></span></div><div class="st l1"><span class="g bring">↳</span><span class="sn">Martial Weapon Proficiency</span><span class="sk"></span></div><div class="st l1 lit"><span class="g pick">◆</span><span class="sn">Defense Fighting Style</span><span class="sk">AC add 1</span></div><div class="st l0 lv0"><span class="g add">●</span><span class="sn">Fighter 2</span><span class="sk"></span></div><div class="st l0 lv0"><span class="g add">●</span><span class="sn">Fighter 3</span><span class="sk"></span></div><div class="st l1"><span class="g pick">◆</span><span class="sn">Champion</span><span class="sk"></span></div><div class="st l2"><span class="g part">⋯</span><span class="sn">Champion with Fighter 3</span><span class="sk"></span></div><div class="st l0 lv0"><span class="g add">●</span><span class="sn">Fighter 4</span><span class="sk"></span></div><div class="st l1"><span class="g pick">◆</span><span class="sn">Strength +1</span><span class="sk">×2</span></div><div class="st l0 lv0"><span class="g add">●</span><span class="sn">Dwarf</span><span class="sk"></span></div><div class="st l1"><span class="g bring">↳</span><span class="sn">4 weapon proficiencies</span><span class="sk">fold</span></div><div class="st l1"><span class="g pick">◆</span><span class="sn">Hill Dwarf</span><span class="sk"></span></div><div class="st l0 lv0 lit"><span class="g add">●</span><span class="sn">Chain Mail</span><span class="sk">ArmorBase ≥16</span></div></div></div>
+  <div class="legend"><span><b class="g add">●</b>added</span><span><b class="g pick" style="color:var(--violet)">◆</b>picked</span><span><b style="color:var(--teal)">↳</b>brought</span><span><b style="color:var(--slate)">⋯</b>part</span><span><b style="color:var(--amber)">✎</b>typed in</span></div>
+</aside><main class="col center">
+  <div class="head">
+    <div class="row1">
+      <div><h1>Borin Flintbeard</h1>
+        <div class="meta"><code>friday-table/party/borin.yml</code> · 6 layers added by the player, 22 in all</div>
+        <div class="chips"><span class="chip amber">◐ 1 choice open</span><span class="chip green">✓ No check fails</span><span class="chip">↻ Settled in 5 passes</span><span class="chip">101 values · 135 steps</span></div>
+      </div>
+      <div class="acts"><span class="btn sm">What if…<span style="color:var(--faint)">▾</span></span></div>
+    </div>
+    <div class="tabs"><span class="tab on">Sheet</span><span class="tab">Layers <span class="c">22</span></span><span class="tab">Choices <span class="c">6</span></span><span class="tab">Checks <span class="c">0 fail</span></span><span class="tab">History</span></div>
+  </div>
+  <div class="body">
+    <div class="banner"><span style="font-size:15px">◐</span><span><b>Still to choose</b> · Skills, for Fighter as first class: pick 2 of 8</span><span class="btn sm">Compare the 8 options</span></div>
+    <div class="bar"><h3>Values<span class="c">101</span></h3><div class="filter"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="#a39f95" stroke-width="1.8"/><path d="M11 11l4 4" stroke="#a39f95" stroke-width="1.8"/></svg>Filter values</div>
+      <div class="seg"><span>All</span><span class="on">In the trace of AC · 4</span><span>Changed</span></div></div>
+    <div class="grid" style="height:337px"><div class="cell"><span class="vn">Level</span><span class="vv">4</span></div><div class="cell"><span class="vn">Classes</span><span class="vv">1</span></div><div class="cell"><span class="vn">FirstClasses</span><span class="vv">1</span></div><div class="cell"><span class="vn">Races</span><span class="vv">1</span></div><div class="cell zero"><span class="vn">Backgrounds</span><span class="vv">0</span></div><div class="cell"><span class="vn">Strength</span><span class="vv">18</span></div><div class="cell"><span class="vn">Dexterity</span><span class="vv">12</span></div><div class="cell"><span class="vn">Constitution</span><span class="vv">16</span></div><div class="cell"><span class="vn">Intelligence</span><span class="vv">10</span></div><div class="cell"><span class="vn">Wisdom</span><span class="vv">13</span></div><div class="cell"><span class="vn">Charisma</span><span class="vv">8</span></div><div class="cell"><span class="vn">StrengthMaximum</span><span class="vv">20</span></div><div class="cell"><span class="vn">ConstitutionMaximum</span><span class="vv">20</span></div><div class="cell rel"><span class="vn">WearingArmor</span><span class="vv">1</span></div><div class="cell zero"><span class="vn">WieldingShield</span><span class="vv">0</span></div><div class="cell"><span class="vn">WearingHeavyArmor</span><span class="vv">1</span></div><div class="cell zero"><span class="vn">SlowedByHeavyArmor</span><span class="vv">0</span></div><div class="cell"><span class="vn">StrengthMod</span><span class="vv">4</span></div><div class="cell rel"><span class="vn">DexterityMod</span><span class="vv">1</span></div><div class="cell"><span class="vn">ConstitutionMod</span><span class="vv">3</span></div><div class="cell zero"><span class="vn">IntelligenceMod</span><span class="vv">0</span></div><div class="cell"><span class="vn">WisdomMod</span><span class="vv">1</span></div><div class="cell"><span class="vn">CharismaMod</span><span class="vv">−1</span></div><div class="cell"><span class="vn">Proficiency</span><span class="vv">2</span></div><div class="cell"><span class="vn">Initiative</span><span class="vv">1</span></div><div class="cell"><span class="vn">Attacks</span><span class="vv">1</span></div><div class="cell"><span class="vn">CriticalOn</span><span class="vv">19</span></div><div class="cell"><span class="vn">HP</span><span class="vv">44</span></div><div class="cell"><span class="vn">Speed</span><span class="vv">25</span></div><div class="cell"><span class="vn">Darkvision</span><span class="vv">60</span></div><div class="cell sel"><span class="vn">AC</span><span class="vv">17</span></div><div class="cell"><span class="vn">StrengthSaveProficiency</span><span class="vv">1</span></div><div class="cell zero"><span class="vn">DexteritySaveProficiency</span><span class="vv">0</span></div><div class="cell"><span class="vn">ConstitutionSaveProficiency</span><span class="vv">1</span></div><div class="cell zero"><span class="vn">IntelligenceSaveProficiency</span><span class="vv">0</span></div><div class="cell zero"><span class="vn">WisdomSaveProficiency</span><span class="vv">0</span></div><div class="cell zero"><span class="vn">CharismaSaveProficiency</span><span class="vv">0</span></div><div class="cell"><span class="vn">StrengthSave</span><span class="vv">6</span></div><div class="cell"><span class="vn">DexteritySave</span><span class="vv">1</span></div><div class="cell"><span class="vn">ConstitutionSave</span><span class="vv">5</span></div><div class="cell zero"><span class="vn">IntelligenceSave</span><span class="vv">0</span></div><div class="cell"><span class="vn">WisdomSave</span><span class="vv">1</span></div><div class="cell"><span class="vn">CharismaSave</span><span class="vv">−1</span></div><div class="cell zero"><span class="vn">AcrobaticsProficiency</span><span class="vv">0</span></div><div class="cell zero"><span class="vn">AnimalHandlingProficiency</span><span class="vv">0</span></div><div class="cell zero"><span class="vn">ArcanaProficiency</span><span class="vv">0</span></div><div class="cell zero"><span class="vn">AthleticsProficiency</span><span class="vv">0</span></div><div class="cell zero"><span class="vn">DeceptionProficiency</span><span class="vv">0</span></div><div class="cell zero"><span class="vn">HistoryProficiency</span><span class="vv">0</span></div><div class="cell zero"><span class="vn">InsightProficiency</span><span class="vv">0</span></div><div class="cell zero"><span class="vn">IntimidationProficiency</span><span class="vv">0</span></div><div class="fade"></div><div class="scrollbar"></div></div>
+    <div class="bar" style="margin-top:14px"><h3>Features<span class="c">18</span></h3><span style="margin-left:auto;font-size:12px;color:var(--muted)">as the console lists them, with the layer that gave each</span></div>
+    <div class="feats"><div class="feat"><div class="fn">Unarmed Strike <span class="fl">Weapon Attacks</span></div>+6 to hit, 5 bludgeoning damage.</div><div class="feat"><div class="fn">Proficiencies <span class="fl">Fighter as first class</span></div>All armor and shields. Simple and martial weapons.</div><div class="feat"><div class="fn">Fighting Style <span class="fl">Fighter 1</span></div>You adopt one style of fighting as your specialty.</div><div class="feat"><div class="fn">Second Wind <span class="fl">Fighter 1</span></div>As a bonus action, regain 1d10 + 4 hit points. Once per short or long rest.</div><div class="feat lit"><div class="fn">Defense <span class="fl">Defense Fighting Style</span> <span class="tag blue">AC</span></div>You gain +1 to AC while you are wearing armor.</div><div class="feat"><div class="fn">Action Surge <span class="fl">Fighter 2</span></div>On your turn you can take one more action. Once per short or long rest, and twice from level 17, though only once in the same turn.</div><div class="feat"><div class="fn">Martial Archetype <span class="fl">Fighter 3</span></div>You choose an archetype. It grants features at levels 3, 7, 10, 15 and 18.</div><div class="feat"><div class="fn">Improved Critical <span class="fl">Champion with Fighter 3</span></div>Your weapon attacks score a critical hit on a roll of 19 or 20.</div></div>
+  </div>
+</main><aside class="col right">
+  <div class="ihead"><span class="tab on">Why</span><span class="tab">Read by</span><span class="tab">Watch</span><span class="x">⇱</span></div>
+  <div class="ititle"><div class="big">AC <b>17</b></div><span style="color:var(--muted);font-size:12px;padding-bottom:2px">2 steps · 1 rule did not apply</span><div class="sub"><span class="btn sm">Copy as test</span><span class="btn sm">Pin</span></div></div>
+  <div class="trace">
+    <div class="tr"><span class="ic" style="color:var(--ink)">+</span><span class="op">add<b>16</b></span><span class="src">Base</span><span class="loc">base.yml:54</span><span class="f">AC: ArmorBase</span></div>
+    <div class="kid">
+      <div class="vhead">ArmorBase <b>16</b><span class="rule">at least: the best that applies wins</span></div>
+      <div class="tr win sel"><span class="ic">✓</span><span class="op">at least<b>16</b></span><span class="src">Chain Mail <span class="badge win">wins</span></span><span class="loc">equipment/armor.yml:84</span><span class="f">ArmorBase: { at_least: 16 }</span></div>
+      <div class="tr off"><span class="ic">✕</span><span class="op">at least<b>11</b></span><span class="src">Base <span class="badge off">did not apply</span></span><span class="loc">base.yml:53</span><span class="f">10 + DexterityMod, if: WearingArmor == 0</span>
+        <span class="why">The if is false: <code>WearingArmor == 0</code> → WearingArmor is 1, from Chain Mail.</span></div>
+    </div>
+    <div class="tr"><span class="ic" style="color:var(--ink)">+</span><span class="op">add<b>1</b></span><span class="src"><i>Fighter 1:</i> Defense Fighting Style</span><span class="loc">fighting-styles.yml:13</span><span class="f">AC: { add: 1, if: WearingArmor == 1 }</span>
+      <span class="why ok">The if holds: <code>WearingArmor == 1</code> → 1 == 1.</span></div>
+    <div class="sum">16 + 1 <span style="margin-left:auto">AC</span> <b>17</b></div>
+  </div>
+  <div class="isect"><h4>In the rules<span class="act">Open ArmorBase on the map →</span></h4>
+    <div class="givers"><div style="margin-bottom:5px"><b>16 layers give ArmorBase.</b> On Borin: <span class="chip on">✓ Chain Mail</span><span class="chip no">✕ Base</span></div>
+      <span style="color:var(--muted);margin-right:4px">Not on Borin:</span><span class="chip dim">Monk 1</span><span class="chip dim">Barbarian 1</span><span class="chip dim">Draconic Bloodline with Sorcerer 1</span><span class="chip dim">11 more armors</span>
+      <div style="margin-top:3px;color:var(--muted)"><b style="color:var(--ink2)">AC</b> is given by Base, Defense Fighting Style, and Shield, which Borin does not hold.</div>
+    </div>
+  </div>
+  <div class="isect" style="padding-top:10px">
+    <div class="peek">
+      <div class="ph"><code>rules/dnd5e/equipment/armor.yml</code> <span style="color:var(--muted)">· Chain Mail</span><span class="tag grey">the author's file</span></div>
+      <div class="code"><div class="ln "><span class="no">79</span><span class="tx"><span class="k">name</span><span class="p">:</span> <span class="s">Chain Mail</span></span></div><div class="ln "><span class="no">80</span><span class="tx"><span class="k">groups</span><span class="p">:</span> <span class="s">Armor</span></span></div><div class="ln "><span class="no">81</span><span class="tx"><span class="k">sheet</span><span class="p">:</span></span></div><div class="ln "><span class="no">82</span><span class="tx">  <span class="v">WearingArmor</span><span class="p">: {</span> <span class="k">at_least</span><span class="p">:</span> <span class="n">1</span> <span class="p">}</span></span></div><div class="ln "><span class="no">83</span><span class="tx">  <span class="v">WearingHeavyArmor</span><span class="p">: {</span> <span class="k">at_least</span><span class="p">:</span> <span class="n">1</span> <span class="p">}</span></span></div><div class="lens green"><span class="no"></span><span class="tx"><b>wins</b> on Borin: 16, over Base's 11, which did not apply</span></div><div class="ln hlg"><span class="no">84</span><span class="tx">  <span class="v">ArmorBase</span><span class="p">: {</span> <span class="k">at_least</span><span class="p">:</span> <span class="n">16</span> <span class="p">}</span></span></div><div class="lens red"><span class="no"></span><span class="tx">did not apply on Borin: Strength 18 &lt; 13 <b>no</b> · SlowedByHeavyArmor 0 == 1 <b>no</b> (Dwarf)</span></div><div class="ln "><span class="no">85</span><span class="tx">  <span class="v">Speed</span><span class="p">: {</span> <span class="k">add</span><span class="p">:</span> <span class="n">-10</span><span class="p">,</span> <span class="k">if</span><span class="p">:</span> <span class="fx">Strength &lt; 13 and SlowedByHeavyArmor == 1</span> <span class="p">}</span></span></div><div class="ln "><span class="no">86</span><span class="tx"><span class="k">features</span><span class="p">:</span></span></div></div>
+      <div class="pf"><span class="btn sm">New layer like Chain Mail</span><span class="btn sm">Edit, as a patch of the table</span><span class="btn sm ghost">Open in VS Code ↗</span></div>
+    </div>
+  </div>
+</aside></div><footer class="sbar"><span><span class="ok">●</span> <b>rules/dnd5e</b> 45 files · <b>friday-table/homebrew</b> 0 files</span><span>544 layers · 56 groups · 223 values</span><span class="ok">0 mistakes</span>
+<span class="r"><span>read in 31 ms · sheet in 1.4 ms</span><span>engine 6bcab97</span></span></footer></div></body></html>

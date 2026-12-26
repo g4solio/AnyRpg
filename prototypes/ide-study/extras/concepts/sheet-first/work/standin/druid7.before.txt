@@ -1,0 +1,191 @@
+About
+  Name  Stand-in for Druid 7
+
+Values
+  Level                        7
+  Classes                      1
+  FirstClasses                 1
+  Races                        0
+  Backgrounds                  0
+  Strength                     14
+  Dexterity                    10
+  Constitution                 14
+  Intelligence                 10
+  Wisdom                       16
+  Charisma                     12
+  StrengthMaximum              20
+  ConstitutionMaximum          20
+  WearingArmor                 0
+  WieldingShield               0
+  WearingHeavyArmor            0
+  SlowedByHeavyArmor           1
+  StrengthMod                  2
+  DexterityMod                 0
+  ConstitutionMod              2
+  IntelligenceMod              0
+  WisdomMod                    3
+  CharismaMod                  1
+  Proficiency                  3
+  Initiative                   0
+  Attacks                      1
+  CriticalOn                   20
+  HP                           52
+  Speed                        0
+  Darkvision                   0
+  ArmorBase                    10
+  AC                           10
+  StrengthSaveProficiency      0
+  DexteritySaveProficiency     0
+  ConstitutionSaveProficiency  0
+  IntelligenceSaveProficiency  1
+  WisdomSaveProficiency        1
+  CharismaSaveProficiency      0
+  StrengthSave                 2
+  DexteritySave                0
+  ConstitutionSave             2
+  IntelligenceSave             3
+  WisdomSave                   6
+  CharismaSave                 1
+  AcrobaticsProficiency        0
+  AnimalHandlingProficiency    0
+  ArcanaProficiency            0
+  AthleticsProficiency         0
+  DeceptionProficiency         0
+  HistoryProficiency           0
+  InsightProficiency           0
+  IntimidationProficiency      0
+  InvestigationProficiency     0
+  MedicineProficiency          0
+  NatureProficiency            0
+  PerceptionProficiency        0
+  PerformanceProficiency       0
+  PersuasionProficiency        0
+  ReligionProficiency          0
+  SleightOfHandProficiency     0
+  StealthProficiency           0
+  SurvivalProficiency          0
+  Acrobatics                   0
+  AnimalHandling               3
+  Arcana                       0
+  Athletics                    2
+  Deception                    1
+  History                      0
+  Insight                      3
+  Intimidation                 1
+  Investigation                0
+  Medicine                     3
+  Nature                       0
+  Perception                   3
+  Performance                  1
+  Persuasion                   1
+  Religion                     0
+  SleightOfHand                0
+  Stealth                      0
+  Survival                     3
+  PassivePerception            13
+  Weapons                      0
+  SimpleWeaponProficiency      0
+  MartialWeaponProficiency     0
+  MartialMeleeProficiency      0
+  MeleeAttack                  2
+  MeleeDamage                  2
+  FinesseAttack                2
+  FinesseDamage                2
+  RangedAttack                 0
+  RangedDamage                 0
+  MonkWeaponAttack             2
+  MonkWeaponDamage             2
+  MonkWeaponDie                0
+  OneHandedDamage              0
+  ClubProficiency              1
+  DaggerProficiency            1
+  DartProficiency              1
+  JavelinProficiency           1
+  MaceProficiency              1
+  QuarterstaffProficiency      1
+  ScimitarProficiency          1
+  SickleProficiency            1
+  SlingProficiency             1
+  SpearProficiency             1
+  DruidLevel                   7
+  CasterLevel                  7
+  CasterClasses                1
+  DruidSpellSaveDC             14
+  DruidSpellAttack             6
+  DruidSpellsPrepared          10
+  DruidCantrips                4
+  SpellSlots1                  4
+  SpellSlots2                  3
+  SpellSlots3                  3
+  SpellSlots4                  1
+
+Features
+  Unarmed Strike (Weapon Attacks)
+    +5 to hit, 3 bludgeoning damage.
+  Proficiencies (Druid as first class)
+    Light and medium armor, and shields, none of them made of metal. Clubs, daggers, darts, javelins, maces, quarterstaffs, scimitars, sickles, slings and spears. Herbalism kit.
+  Druidic (Druid 1)
+    You know the secret language of the druids, and can leave hidden messages in it. Others notice such a message with a DC 15 Wisdom (Perception) check, and need magic to read it.
+  Spellcasting (Druid 1)
+    You cast druid spells with Wisdom. Your spell save DC is 14 and your spell attack bonus is 6. You know 4 cantrips and prepare 10 spells from the druid list after a long rest.
+  Wild Shape (Druid 2)
+    As an action you take the shape of a beast you have seen, for as many hours as half your druid level, rounded down (3). You can do it twice between short or long rests. You take the hit points and the game statistics of the beast, and keep your alignment, your personality and your Intelligence, Wisdom and Charisma. You go back as a bonus action, or when you fall unconscious, drop to 0 hit points or die. Until level 18 you cannot cast spells in that shape.
+  Druid Circle (Druid 2)
+    You choose a circle of druids. It grants features at levels 2, 6, 10 and 14.
+  Bonus Cantrip (Circle of the Land with Druid 2)
+    You know one more druid cantrip. It is counted with your cantrips.
+  Natural Recovery (Circle of the Land with Druid 2)
+    Once a day during a short rest, recover spell slots with a combined level of up to 4, none of them of 6th level or higher.
+  Circle Spells (Circle of the Land with Druid 3)
+    You choose the kind of land where you became a druid. At druid levels 3, 5, 7 and 9 it gives you two spells that are always prepared, and do not count against the spells you prepare.
+  Beast Shapes (Druid 4)
+    Your Wild Shape takes a beast of challenge rating 1/2 or lower that has no flying speed.
+  Ability Score Improvement (Druid 4)
+    Increase one ability score by 2, or two ability scores by 1, up to 20, or take a feat instead.
+  Land's Stride (Circle of the Land with Druid 6)
+    Nonmagical difficult terrain costs you no extra movement, and nonmagical plants neither slow nor hurt you. You have advantage on saving throws against plants that magic made or moves to hinder you.
+
+Still to choose
+  Skills, for Druid as first class: pick 2 of
+    Animal Handling Proficiency
+    Arcana Proficiency
+    Insight Proficiency
+    Medicine Proficiency
+    Nature Proficiency
+    Perception Proficiency
+    Religion Proficiency
+    Survival Proficiency
+  Cantrips, for Druid 1: pick 4 of
+    Druidcraft
+    Guidance
+    Mending
+    Poison Spray
+    Produce Flame
+    Resistance
+    Shillelagh
+  Spells, for Druid 1: pick 10 of
+    Animal Friendship
+    Charm Person
+    Create or Destroy Water
+    Cure Wounds
+    Detect Magic
+    Detect Poison and Disease
+    Entangle
+    Faerie Fire
+    Fog Cloud
+    Goodberry
+    Healing Word
+    Jump
+    Longstrider
+    Purify Food and Drink
+    Speak with Animals
+    Thunderwave
+  Ability Score Improvement, for Druid 4: pick 2 of
+    Strength +1
+    Dexterity +1
+    Constitution +1
+    Intelligence +1
+    Wisdom +1
+    Charisma +1
+  or pick 1 of
+    Grappler
