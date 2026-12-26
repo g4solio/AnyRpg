@@ -93,8 +93,10 @@ public static class CharacterFile
     /// A file with no layers yet gets the word and the line at its end.
     /// <para>
     /// None when the layers are written in a way one line cannot be added to: one name and no list, a list that has
-    /// something else than names, like a list in the list or a dash with no name, or a file between braces.
-    /// The text given is read back first: it has the layers it had and this one after them, or none is given.
+    /// something else than names, like a list in the list or a dash with no name, a list that another line of the file
+    /// says again, or a file between braces.
+    /// The text given is read back first: it has the layers it had and this one after them, and every other line
+    /// says what it said, or none is given.
     /// It is read with no rules: whether the character can have the layer is for <see cref="Read"/> to say, of the text this gives.
     /// </para>
     /// </summary>
@@ -130,14 +132,18 @@ public static class CharacterFile
 
             var with = yaml.Insert(at, added);
 
-            // YAML has more ways to write a list than these lines know: a comment after the last name, a mark that ends the text.
-            // So the text is read back, and given only if it has the layers it had and this one after them.
+            // YAML has more ways to write a list than these lines know: a comment after the last name, a mark that ends the text,
+            // a list said once and named twice. So the text is read back, and given only if it has the layers it had
+            // and this one after them, and every other line of it says what it said.
             // The line is the one YAML counts the new name at, whatever the line breaks of the text.
             try
             {
                 return Documents(with).ToList() is [YamlMappingNode again]
                     && again.Children.TryGetValue(Layers, out var now) && now is YamlSequenceNode { Children: [.., var written] }
                     && Names(now).SequenceEqual(Names(layers).Append(layer))
+                    && again.Children.Count == file.Children.Count + (layers == null ? 1 : 0)
+                    && file.Children.All(said => said.Key is YamlScalarNode { Value: Layers }
+                        || (again.Children.TryGetValue(said.Key, out var same) && same.Equals(said.Value)))
                     ? (with, written.Start.Line)
                     : null;
             }

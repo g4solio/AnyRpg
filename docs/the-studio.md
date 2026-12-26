@@ -632,19 +632,28 @@ Borin's `ArmorBase` now has both numbers as steps, the 16 of the book and the 17
   In the other file only the name is added: its comments and its spacing stay.
 - **The table reads with it, or nothing is written.** The table is read with the two texts before either is on the disk,
   and so is each character of the party. One that would not read with it stops the raise.
+  So does one that does not read as it is, for it has no sheet to say a change of: mend it first.
 - **What is said is what is written.** A save the window reads has the raise worked out again, and said as it is now.
-  And `Write it` writes only what was said. When a file saved since has the raise change something else, it writes nothing and says
+  `Write it` reads the files again first, the characters with them, and writes only what was said.
+  When a file saved since has the raise change something else, like a sheet that was not named, it writes nothing and says
   `Nothing is written yet: a file was saved since, and this is what the raise would change now.` The next click writes that.
+- **Both are written, or neither.** The new file is made first. When the name cannot then be written in the other file,
+  as on a disk that is full, the new file is taken away again.
 - **To change the number**, change it in the file. **To take it back**, take the name out of `brings`, then delete the file.
 
 **Fine print**
 - The box takes a number, like `17` or `17.5`, that is more than the book says. A formula is typed in the file afterwards:
   `ArmorBase: { at_least: 12 + DexterityMod }`.
-- One file for each layer of the book. A second raise of chain mail says
-  `Nothing is written: chain-mail.yml is there already in the rules of the table. Change the number in it.`
-- A name the rules have is not written: `Nothing is written: the rules have a layer named Chain Mail at this table.`
+- One raise for each layer of the book. A second raise of chain mail says
+  `Nothing is written: Chain Mail at this table raises it already. Change the number in its file.`
+- A layer of that name that the character does not have is in the way, as when a raise was cut short after its file was made:
+  `Nothing is written: the rules have a layer named Chain Mail at this table, and borin.yml does not have it.`
+  `Write that name after what Friday Table brings, in its file.`
+- So is a file of that name with something else in it: `Nothing is written: chain-mail.yml is there already in the rules of the table.`
 - The file of the layer that brings is held while it is checked and written, as the file of a character is when a layer is given.
-  What was saved in it since the first click stays.
+  What was saved in it since the first click stays. Where a program can still put another file under its name in that moment,
+  as an editor on Linux or macOS that saves by swapping the file, the window reads the file again once it is written,
+  and says that the layer is not brought when the name is not in it.
 - There is no button on a rulebook that is no table, when the `rules` of the table are a link, or at a table whose book is the `rules` folder of its own.
 - There is none when no layer of the table that the character lists can take one more name: a level, which is written inside its class,
   a layer whose file is not UTF-8, or one whose `brings` has something else than names.

@@ -1647,6 +1647,13 @@ public class StudioTests
             Directory.GetFiles(In("rules")).Should().HaveCount(3);
             File.ReadAllText(In("rules/mail.yml")).Should().Be("name: Mail\nsheet:\n  Guard: { at_least: 16 }\n");
             File.ReadAllText(In("friday/party/cy.yml")).Should().Be("base: Base\nabout:\n  Name: Cy\nlayers: [Mail, Friday Table]");
+
+            // A second raise of the same layer is for the file to say: the number is there to change.
+            Get<TextBox>(window, "RaiseTo").Text = "18";
+            Click(Raises(window).Single());
+
+            Lines(window, "Why").Should().Contain("Nothing is written: Mail at this table raises it already. Change the number in its file.");
+            window.GetLogicalDescendants().OfType<Button>().Should().NotContain(button => button.Name == "WriteRaise");
         });
     }
 
@@ -1807,8 +1814,9 @@ public class StudioTests
     }
 
     // What is refused is said, and nothing is written: a file of that name that is there, and a layer of that name in the rules.
-    [TestCase("friday/rules/mail.yml", "name: Chain Shirt\n", "mail.yml is there already in the rules of the table. Change the number in it.")]
-    [TestCase("friday/rules/other.yml", "name: Mail at this table\n", "the rules have a layer named Mail at this table.")]
+    [TestCase("friday/rules/mail.yml", "name: Chain Shirt\n", "mail.yml is there already in the rules of the table.")]
+    [TestCase("friday/rules/other.yml", "name: Mail at this table\n",
+        "the rules have a layer named Mail at this table, and cy.yml does not have it. Write that name after what Friday Table brings, in its file.")]
     public void NoRaiseIsWrittenThatIsRefused(string file, string text, string refused)
     {
         WriteMail();
@@ -1860,10 +1868,10 @@ public class StudioTests
         });
     }
 
-    // A rule file saved between the two clicks can have a layer of the name the window writes: the table would not read
-    // with the two, so the second click writes nothing, and the layer of the table brings nothing more.
+    // The rule files are read again at the second click. One saved between the two clicks with a layer of the name the window
+    // writes is in the way, as it would have been at the first: nothing is written, and the layer of the table brings nothing more.
     [Test]
-    public void NoRaiseIsWrittenThatTheTableDoesNotReadWith()
+    public void NoRaiseIsWrittenOverALayerOfItsNameSavedSinceItWasSaid()
     {
         WriteMail();
 
@@ -1880,8 +1888,32 @@ public class StudioTests
 
             Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().BeEquivalentTo("house-rules.yml", "other.yml");
             File.ReadAllText(In("friday/rules/house-rules.yml")).Should().NotContain("brings");
-            Lines(window, "Why").Should().Contain(line =>
-                line!.StartsWith("Nothing is written: the table does not read with it. ") && line.Contains("two layers are named 'Mail at this table'"));
+            Lines(window, "Why").Should().Contain(
+                "Nothing is written: the rules have a layer named Mail at this table, and cy.yml does not have it. Write that name after what Friday Table brings, in its file.");
+        });
+    }
+
+    // And one saved with a mistake leaves the window with the sheets as they were before, which are not those of the files:
+    // what the raise would change is not known, and nothing is written.
+    [Test]
+    public void NoRaiseIsWrittenWhileTheFilesDoNotRead()
+    {
+        WriteMail();
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            Click(Raises(window).Single());
+            Write("friday/rules/other.yml", "name: Friday Table\n");
+
+            await window.WriteRaise();
+
+            Directory.GetFiles(In("friday/rules")).Select(Path.GetFileName).Should().BeEquivalentTo("house-rules.yml", "other.yml");
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().NotContain("brings");
+            Lines(window, "Why").Should().Contain("Nothing is written: the files do not read as they are, and what the raise would change is not known.");
         });
     }
 
@@ -1911,19 +1943,23 @@ public class StudioTests
             Pick(window, "Guard");
             Get<TextBox>(window, "RaiseTo").Text = "17";
             Click(Raises(window).Single());
-            // Saved since the click, and not read by the window yet. It changes no sheet, so the raise is what was said.
-            Write("friday/rules/house-rules.yml", "# The house rules of Friday.\n# Since the spring.\nname: Friday Table\nabout:\n  Kind: house\n");
+            // Saved since the click, and not read by the window yet. It changes the sheets, and nothing of what the raise does to them:
+            // the window reads it at the click, and the raise is what was said.
+            Write("friday/rules/house-rules.yml",
+                "# The house rules of Friday.\n# Since the spring.\nname: Friday Table\nabout:\n  Kind: house\nsheet:\n  Grit: { add: 1 }\n");
 
             await window.WriteRaise();
 
             File.ReadAllText(In("friday/rules/house-rules.yml")).Should().Be(
-                "# The house rules of Friday.\n# Since the spring.\nname: Friday Table\nbrings: [Mail at this table]\nabout:\n  Kind: house\n");
+                "# The house rules of Friday.\n# Since the spring.\nname: Friday Table\nbrings: [Mail at this table]\nabout:\n  Kind: house\nsheet:\n  Grit: { add: 1 }\n");
             File.Exists(In("friday/rules/mail.yml")).Should().BeTrue();
+            Rows(window).Should().Contain("Guard  17, was 16");
         });
     }
 
-    // Only what was said is written. A rule file saved since the first click, which the window has not read yet,
-    // has the raise change something else: nothing is written, the raise is said as it is now, and the next click writes it.
+    // Only what was said is written. The files are read again at the second click, the characters with them:
+    // one saved since the first click, which the window has not read yet, has the raise change a sheet that was not said.
+    // Nothing is written, the raise is said as it is now, and the next click writes it.
     [Test]
     public void NoRaiseIsWrittenThatIsNotWhatWasSaid()
     {
@@ -1936,25 +1972,130 @@ public class StudioTests
             Pick(window, "Guard");
             Get<TextBox>(window, "RaiseTo").Text = "17";
             Click(Raises(window).Single());
-            var said = Get<TextBlock>(window, "WouldRaise").Text;
 
-            var saved = "# The house rules of Friday.\nname: Friday Table\nabout:\n  Kind: house\nsheet:\n  Grit: { add: 1 }\n";
-            Write("friday/rules/house-rules.yml", saved);
+            Get<TextBlock>(window, "WouldRaise").Text.Should().NotContain("dee.yml");
+
+            // Dee puts the mail on, and the window has not read it yet.
+            Write("friday/party/dee.yml", "base: Base\nlayers: [Mail, Friday Table]\n");
 
             await window.WriteRaise();
 
-            File.Exists(In("friday/rules/mail.yml")).Should().BeFalse();
-            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().Be(saved);
+            Directory.GetFiles(In("friday/rules")).Should().ContainSingle();
             Lines(window, "Why").Should().Contain("Nothing is written yet: a file was saved since, and this is what the raise would change now.");
-            // The window has read the save by now: the raise is said from the sheets as they are, and it can be written.
-            Rows(window).Should().Contain("Grit   1, was 0");
-            Get<TextBlock>(window, "WouldRaise").Text.Should().Be(said);
+            Get<TextBlock>(window, "WouldRaise").Text.Should().Be(
+                "Mail at this table would be in rules/mail.yml, and Friday Table would bring it.\ncy.yml\n  Values\n    Guard  17, was 16\ndee.yml\n  Values\n    Guard  17, was 16");
 
             await window.WriteRaise();
 
             File.Exists(In("friday/rules/mail.yml")).Should().BeTrue();
-            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().Be(saved.Replace("name: Friday Table\n", "name: Friday Table\nbrings: [Mail at this table]\n"));
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().Contain("brings: [Mail at this table]");
         });
+    }
+
+    // A character that does not read as it is has no sheet to say a change of: the raise waits for it to be mended.
+    [Test]
+    public void NoRaiseIsWrittenWhileACharacterOfThePartyDoesNotRead()
+    {
+        WriteMail();
+        Write("friday/party/dee.yml", "base: Missing\n");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            Click(Raises(window).Single());
+
+            Lines(window, "Why").Should().Contain(
+                "Nothing is written: dee.yml does not read as it is, so what it would say with the raise is not known. Mend it first.");
+            window.GetLogicalDescendants().OfType<Button>().Should().NotContain(button => button.Name == "WriteRaise");
+
+            await window.WriteRaise();
+
+            Directory.GetFiles(In("friday/rules")).Should().ContainSingle();
+        });
+    }
+
+    // What a raise would change is said under one step at a time: a number typed under another step takes it away,
+    // with the button that would have written it.
+    [Test]
+    public void RaiseSaidUnderOneStepIsGoneWhenANumberIsTypedUnderAnother()
+    {
+        WriteMail();
+        Write("rules/squire.yml", "name: Squire\nlevels:\n  1:\n    sheet:\n      Guard: { at_least: 11 }\n");
+        Write("friday/party/cy.yml", "base: Base\nlayers: [Mail, Squire 1, Friday Table]");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+
+            List<TextBox> Numbers() => [.. window.GetLogicalDescendants().OfType<TextBox>().Where(box => box.Name == "RaiseTo")];
+            Numbers().Should().HaveCount(2);
+            Numbers()[0].Text = "17";
+            Click(Raises(window)[0]);
+
+            Get<TextBlock>(window, "WouldRaise").Text.Should().StartWith("Mail at this table would be in rules/mail.yml");
+
+            Numbers()[1].Text = "12";
+
+            window.GetLogicalDescendants().OfType<TextBlock>().Should().NotContain(text => text.Name == "WouldRaise");
+            window.GetLogicalDescendants().OfType<Button>().Should().NotContain(button => button.Name == "WriteRaise");
+        });
+    }
+
+    // A file can write two levels on one line, between braces: their steps are written at one place, and are told by their layers.
+    // The raise is of the level the number is typed under.
+    [Test]
+    public void RaiseIsOfTheLevelItIsTypedUnderWhenTwoLevelsAreWrittenOnOneLine()
+    {
+        WriteMail();
+        Write("rules/scout.yml", "name: Scout\nlevels: {1: {sheet: {Guard: {at_least: 11}}}, 2: {sheet: {Guard: {at_least: 12}}}}\n");
+        Write("friday/party/cy.yml", "base: Base\nlayers: [Scout 1, Scout 2, Friday Table]");
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+
+            List<TextBox> Numbers() => [.. window.GetLogicalDescendants().OfType<TextBox>().Where(box => box.Name == "RaiseTo")];
+            Numbers().Should().HaveCount(2);
+            Numbers()[1].Text = "13";
+            Click(Raises(window)[1]);
+
+            Get<TextBlock>(window, "WouldRaise").Text.Should().StartWith("Scout 2 at this table would be in rules/scout-2.yml, and Friday Table would bring it.");
+            Numbers().Select(number => number.Text).Should().Equal("", "13");
+        });
+    }
+
+    // The file of the new layer and the name in the file that brings it are written both, or neither. When the second
+    // write fails, as on a disk that is full, the file made a moment before is taken away: nothing brings its layer,
+    // and it would stand in the way of the next try.
+    [Test]
+    public void LayerOfARaiseIsTakenAwayWhenTheNameThatBringsItIsNotWritten()
+    {
+        var was = "name: Friday Table\nabout:\n  Kind: house\n"u8.ToArray();
+        var now = "name: Friday Table\nbrings: [Mail at this table]\nabout:\n  Kind: house\n"u8.ToArray();
+        Write("friday/rules/house-rules.yml", "name: Friday Table\nabout:\n  Kind: house\n");
+        var disk = new FullDisk(was);
+
+        StudioWindow.WriteBoth(In("friday/rules/mail.yml"), "name: Mail at this table\n", disk, was, now)
+            .Should().Be("Nothing is written: There is not enough space on the disk.");
+
+        Directory.GetFiles(In("friday/rules")).Should().ContainSingle();
+        disk.ToArray().Should().Equal(was);
+
+        // And with room for both, both are written.
+        var whole = new MemoryStream();
+        whole.Write(was);
+
+        StudioWindow.WriteBoth(In("friday/rules/mail.yml"), "name: Mail at this table\n", whole, was, now).Should().BeNull();
+
+        File.ReadAllText(In("friday/rules/mail.yml")).Should().Be("name: Mail at this table\n");
+        whole.ToArray().Should().Equal(now);
     }
 
     // What a raise would change is said from the files as they are: a save the window reads has it worked out again.
@@ -2013,7 +2154,15 @@ public class StudioTests
     {
         WriteMail();
         Directory.Move(In("friday/rules"), In("elsewhere"));
-        LinkFolder("friday/rules", "elsewhere");
+
+        try
+        {
+            LinkFolder("friday/rules", "elsewhere");
+        }
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        {
+            Assert.Ignore($"This system lets the tests make no link: {refused.Message}");
+        }
 
         try
         {
@@ -2102,6 +2251,16 @@ public class StudioTests
             }
 
             Rows(window).Should().Contain(row => row.StartsWith("ArmorBase ") && row.EndsWith(" 17, was 16"));
+
+            // And a second raise of the chain mail is for the file to say.
+            raise = Raises(window).Single(button => $"{ToolTip.GetTip(button)}".Contains(" what Chain Mail says"));
+            ((StackPanel)raise.Parent!).Children.OfType<TextBox>().Single().Text = "18";
+            Click(raise);
+
+            var already = "Nothing is written: Chain Mail at this table raises it already. Change the number in its file.";
+            Lines(window, "Why").Should().Contain(already);
+            page.Should().Contain($"`{already}`");
+
             Pick(window, "AC");
             Rows(window).Should().Contain(row => row.StartsWith("AC ") && row.EndsWith(" 18, was 17"));
         });

@@ -426,6 +426,8 @@ public class CharacterFileTests
     [TestCase("base: Base\nlayers: [Bless, \"\"]\n", Description = "a name with no letter")]
     [TestCase("base: Base\n...\n", Description = "a mark that ends the text: what is after it is another text")]
     [TestCase("base: Base\n---\nbase: Base\n", Description = "two texts")]
+    [TestCase("base: Base\nspare: &them [Bless]\nlayers: *them\n", Description = "layers said by another line: the name would be added there")]
+    [TestCase("base: Base\nlayers: &them [Bless]\nspare: *them\n", Description = "layers another line says again: the name would be there too")]
     public void LayerIsNotWrittenInAFileWhoseLayersAreWrittenAnotherWay(string text) =>
         CharacterFile.WithLayer(text, "Light").Should().BeNull();
 
