@@ -709,9 +709,11 @@ and the step of the gauntlets says `was add 2`.
 - **Your editor is still one click away.** The place next to `Edit here` opens [your editor](#opening-a-place-in-your-editor), as before.
   From the editor of the window, `Open in your editor` sends the file there, at the line of the cursor.
 - **Nothing is written until you save.** `Discard` lets go of what you typed, and shows the file as it is saved.
-- **The text is yours.** It is saved as you typed it, mistake or not. A mistake is said at the top of the window,
+- **The text is yours.** It is saved as you typed it, mistake or not. A mistake in the rules is said at the top of the window,
   as when any editor saves one, and the sheets stay as they were. The editor says
   `Saved. The files do not read as they are: the mistake is at the top of the window.`
+  A mistake in the file of a character is where the sheet of that character would be, and the others are read:
+  `Saved. borin.yml has a mistake: it is where its sheet would be.`
 - **What you typed is not let go of.** With text that is not saved, the editor opens no other file and does not close,
   the window does not close, and `Open` asks for no other folder:
   `rules/gauntlets.yml is not saved. Save it, or discard what you typed.`
@@ -724,11 +726,15 @@ and the step of the gauntlets says `was add 2`.
   [`anyrpg lsp`](rule-files.md#the-mistakes-the-engine-finds) does the first in your editor, and the schemas the second.
 
 **Fine print**
-- The file keeps its line endings, and the mark of UTF-8 it starts with. A line you add ends as the others do.
+- The file keeps its line endings, and the mark of UTF-8 it starts with. A line you add ends as the others do:
+  as Windows ends them, as Unix does, or as an old Mac did.
 - A file that is not UTF-8 is not opened, as a letter of it would be lost:
   `rules/gauntlets.yml is not written as UTF-8, and a letter of it would be lost. Save the file as UTF-8 to edit it here.`
 - The file is held while it is checked and written, as the file of a character is when a layer is given.
   A file another program has open then is not written, and what you typed stays: save again.
+  Where a program can still put another file under its name in that moment, as an editor on Linux or macOS that saves by swapping the file,
+  the window reads the file again once it is written. When it is not what you typed, the text stays typed and not saved,
+  and the editor says that another program saved the file.
 - `Give it to` and `Write it` leave a file alone while the editor has text of it that is not saved:
   `Nothing is written: party/borin.yml has text in the editor that is not saved. Save it, or discard what you typed.`
 - The file of the table itself, `table.yml`, is not in the list, and neither is a file reached through a link in the folder of the table.

@@ -1684,8 +1684,14 @@ internal class StudioWindow : Window
             ? $"{Named(path)} has text in the editor that is not saved. Save it, or discard what you typed."
             : null;
 
-    // The line the cursor of the editor is on, counted from 1 as a mistake counts it.
-    private long Line() => 1 + (_editor.Text ?? "").AsSpan(0, Math.Clamp(_editor.CaretIndex, 0, (_editor.Text ?? "").Length)).Count('\n');
+    // The line the cursor of the editor is on, counted from 1 as a mistake counts it. A line ends as Windows, Unix or an old Mac
+    // ends it, which YAML reads too, and the two signs of Windows are one end.
+    private long Line()
+    {
+        var before = (_editor.Text ?? "").AsSpan(0, Math.Clamp(_editor.CaretIndex, 0, (_editor.Text ?? "").Length));
+
+        return 1 + before.Count('\n') + before.Count('\r') - before.Count("\r\n");
+    }
 
     // A file the window edits: one in the folder of a table, that is not of its book, and that no link leads to.
     // The book is not the table's to change, and what is written through a link is written where the link leads.
@@ -1785,13 +1791,16 @@ internal class StudioWindow : Window
     }
 
     // Puts a file in the editor. What was typed in the file before is not this one's to undo, or Ctrl Z would put
-    // the text of the other file in this one: the box forgets it when its text is set, and a test holds it to that.
-    // A line that is typed ends as the lines of the file do.
+    // the text of the other file in this one. The box forgets it on its own only when the text set is another,
+    // and two files can say the same: turned off, undo is emptied.
+    // A line that is typed ends as the lines of the file do: as Windows, Unix or an old Mac ends them.
     private void Take(Edited taken)
     {
         _editing = taken;
+        _editor.IsUndoEnabled = false;
         _editor.Text = taken.Text;
-        _editor.NewLine = taken.Text.Contains("\r\n") ? "\r\n" : "\n";
+        _editor.IsUndoEnabled = true;
+        _editor.NewLine = taken.Text.Contains("\r\n") ? "\r\n" : taken.Text.Contains('\n') || !taken.Text.Contains('\r') ? "\n" : "\r";
         _editor.SelectionStart = _editor.SelectionEnd = _editor.CaretIndex = 0;
     }
 
@@ -1832,11 +1841,11 @@ internal class StudioWindow : Window
             return;
 
         // The start of the line: after as many ends of line as there are lines before it. A line the file no longer has is its last.
-        var text = _editor.Text ?? "";
+        var text = (_editor.Text ?? "").AsSpan();
         var at = 0;
 
-        for (var before = 1; before < line && text.IndexOf('\n', at) is >= 0 and var end; before++)
-            at = end + 1;
+        for (var before = 1; before < line && text[at..].IndexOfAny('\n', '\r') is >= 0 and var end; before++)
+            at += end + (text[(at + end)..].StartsWith("\r\n") ? 2 : 1);
 
         _editor.SelectionStart = _editor.SelectionEnd = _editor.CaretIndex = at;
         // Once the text is laid out: it was only just put in the box.
@@ -1873,21 +1882,35 @@ internal class StudioWindow : Window
             }
             else
             {
-                using var file = new FileStream(open.Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None, bufferSize: 0);
-                var was = new byte[file.Length];
-                file.ReadExactly(was);
+                byte[]? now = null;
 
-                // ponytail: no button writes over what the other program saved. The text is copied, discarded and pasted.
-                // Add one that does if a table is ever edited from two programs at once.
-                if (!was.AsSpan().SequenceEqual(open.Bytes))
+                using (var file = new FileStream(open.Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None, bufferSize: 0))
                 {
-                    refused = SavedElsewhere(open);
+                    var was = new byte[file.Length];
+                    file.ReadExactly(was);
+
+                    // ponytail: no button writes over what the other program saved. The text is copied, discarded and pasted.
+                    // Add one that does if a table is ever edited from two programs at once.
+                    if (!was.AsSpan().SequenceEqual(open.Bytes))
+                    {
+                        refused = SavedElsewhere(open);
+                    }
+                    else
+                    {
+                        now = [.. was[..open.Mark], .. Utf8.GetBytes(text)];
+                        Write(file, was, now);
+                    }
                 }
-                else
+
+                // Let go of, the file is read under its name, as after a raise. Where a program can put another file under the name
+                // of one that is held, as an editor on Unix that saves by swapping, the text is in the file that was held and not
+                // in the one under the name: it is not saved then, and it stays typed, or the next reading would take it away.
+                if (now != null)
                 {
-                    byte[] now = [.. was[..open.Mark], .. Utf8.GetBytes(text)];
-                    Write(file, was, now);
-                    _editing = open with { Bytes = now, Text = text };
+                    if (File.ReadAllBytes(open.Path).AsSpan().SequenceEqual(now))
+                        _editing = open with { Bytes = now, Text = text };
+                    else
+                        refused = SavedElsewhere(open);
                 }
             }
         }
@@ -1907,8 +1930,14 @@ internal class StudioWindow : Window
 
         // The text is the person's, and it is in the file: what the rules make of it is said where every mistake is.
         // Unless something else was said meanwhile, or a letter typed.
-        if (_unread && _editorSays.Text == "Saved.")
+        if (_editorSays.Text != "Saved.")
+            return;
+
+        if (_unread)
             Say("Saved. The files do not read as they are: the mistake is at the top of the window.");
+        // A mistake of one character is not at the top: the others are read, and it is where the sheet of that one would be.
+        else if (_members.FirstOrDefault(member => Rules.Rulebook.SameFile(member.File, open.Path)) is { Mistake: not null } member)
+            Say($"Saved. {member.Name} has a mistake: it is where its sheet would be.");
     }
 
     private string SavedElsewhere(Edited open) =>

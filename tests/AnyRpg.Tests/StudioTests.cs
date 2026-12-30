@@ -2575,8 +2575,10 @@ public class StudioTests
         {
             await window.Read();
             var editor = Get<TextBox>(window, "Editor");
-            window.Edit(In("friday/rules/gauntlets.yml"));
+            window.Edit(In("friday/rules/gauntlets.yml"), 3);
             editor.Text.Should().Be(text, "the mark is no letter of the text");
+            editor.CaretIndex.Should().Be("name: Gauntlets\r\nsheet:\r\n".Length, "the two signs that end a line of Windows are one end");
+            Get<TextBlock>(window, "EditorLine").Text.Should().Be("line 3");
 
             editor.CaretIndex = text.Length;
             window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
@@ -2587,12 +2589,50 @@ public class StudioTests
 
             editor.IsFocused.Should().BeTrue("Tab does not leave the box");
             editor.Text.Should().Be(text + "\r\n  # caf\u00e9");
+            Get<TextBlock>(window, "EditorLine").Text.Should().Be("line 4", "the two signs that end a line of Windows are one end");
 
             window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.Control);
             window.KeyReleaseQwerty(PhysicalKey.S, RawInputModifiers.Control);
 
             EditorSays(window).Should().Be("Saved.");
             File.ReadAllBytes(In("friday/rules/gauntlets.yml")).Should().Equal([.. mark, .. System.Text.Encoding.UTF8.GetBytes(text + "\r\n  # caf\u00e9")]);
+        });
+    }
+
+    // A file can end its lines as an old Mac did, with the one sign that is not that of Unix. YAML reads it, and a place counts its lines:
+    // the editor goes to the line the place says, and a line typed ends as the others do.
+    [Test]
+    public void FileThatEndsItsLinesAsAnOldMacDidIsOpenedAtItsLineAndKeepsItsLineEndings()
+    {
+        WriteTable();
+        var text = Gauntlets.Replace("\n", "\r");
+        File.WriteAllText(In("friday/rules/gauntlets.yml"), text);
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            Pick(window, "Armor");
+            var editor = Get<TextBox>(window, "Editor");
+            Lines(window, "Why").Should().Contain("rules/gauntlets.yml, line 3");
+
+            Click(EditHeres(window, "Why").Single());
+
+            editor.Text.Should().Be(text);
+            editor.CaretIndex.Should().Be("name: Gauntlets\rsheet:\r".Length);
+            Get<TextBlock>(window, "EditorLine").Text.Should().Be("line 3");
+
+            editor.CaretIndex = text.Length;
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyTextInput("# typed");
+
+            editor.Text.Should().Be(text + "\r# typed");
+            Get<TextBlock>(window, "EditorLine").Text.Should().Be("line 4");
+
+            await window.SaveEdit();
+
+            EditorSays(window).Should().Be("Saved.");
+            File.ReadAllText(In("friday/rules/gauntlets.yml")).Should().Be(text + "\r# typed");
         });
     }
 
@@ -2645,6 +2685,22 @@ public class StudioTests
             editor.Text.Should().NotBe(cy);
             editor.Undo();
             editor.Text.Should().Be(cy);
+
+            // Nor is it undone in a file that says the same as the one before it:
+            // the box forgets what was typed on its own only when the text it is given is another.
+            editor.CaretIndex = cy!.Length;
+            window.KeyTextInput(" # typed");
+            await window.SaveEdit();
+            var twin = editor.Text!;
+            twin.Should().Be($"{cy} # typed");
+            File.WriteAllText(In("friday/party/twin.yml"), twin);
+
+            window.Edit(In("friday/party/twin.yml"));
+
+            Get<TextBlock>(window, "EditorFile").Text.Should().Be("party/twin.yml");
+            editor.CanUndo.Should().BeFalse();
+            editor.Undo();
+            editor.Text.Should().Be(twin);
         });
     }
 
@@ -2673,6 +2729,20 @@ public class StudioTests
 
             EditorSays(window).Should().Be("Saved.");
             Rows(window).Should().Contain("Armor  14, was 13");
+
+            // A mistake in the file of a character is not at the top: the rules read, and it is where the sheet of that one would be.
+            window.Edit(In("friday/party/cy.yml"));
+            var cy = Get<TextBox>(window, "Editor").Text;
+            Get<TextBox>(window, "Editor").Text = "base: Base\nlayers: [No Such Layer]";
+            await window.SaveEdit();
+
+            File.ReadAllText(In("friday/party/cy.yml")).Should().EndWith("[No Such Layer]");
+            EditorSays(window).Should().Be("Saved. cy.yml has a mistake: it is where its sheet would be.");
+
+            Get<TextBox>(window, "Editor").Text = cy;
+            await window.SaveEdit();
+
+            EditorSays(window).Should().Be("Saved.");
         });
     }
 
@@ -2934,6 +3004,17 @@ public class StudioTests
             Quoted();
             editor.Text = gauntlets;
             await window.SaveEdit();
+
+            // One in the file of a character is said too, and it is where the sheet of that one would be.
+            window.Edit(In("docs/party/borin.yml"));
+            var borins = editor.Text;
+            editor.Text = "base: No Such Base\n";
+            await window.SaveEdit();
+            EditorSays(window).Should().StartWith("Saved. borin.yml has a mistake");
+            Quoted();
+            editor.Text = borins;
+            await window.SaveEdit();
+            EditorSays(window).Should().Be("Saved.");
 
             // A layer is not given to a file with text that is not saved.
             window.Edit(In("docs/party/borin.yml"));
