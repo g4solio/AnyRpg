@@ -2297,6 +2297,693 @@ public class StudioTests
         Write("friday/party/cy.yml", "base: Base\nabout:\n  Name: Cy\nlayers: [Helmet, Gauntlets]");
     }
 
+    private const string Gauntlets = "name: Gauntlets\nsheet:\n  Armor: { add: 2 }";
+
+    // The window on the table of Friday and its party.
+    private void AtFriday(Func<StudioWindow, Task> look, Action<string, long>? open = null) =>
+        Look(() => new StudioWindow([In("friday"), In("friday/party")], open), look);
+
+    // The links that open a file of the table in the editor of the window, in a pane.
+    private static List<HyperlinkButton> EditHeres(StudioWindow window, string pane) =>
+        Get<StackPanel>(window, pane).GetLogicalDescendants().OfType<HyperlinkButton>().Where(link => link.Name == "EditHere").ToList();
+
+    private static string? EditorSays(StudioWindow window) => Get<TextBlock>(window, "EditorSays").Text;
+
+    // The editor of the window: a file of the table is opened from the list above the characters, changed, and saved.
+    [Test]
+    public void FileOfTheTableIsOpenedInTheEditorOfTheWindowAndSavedFromIt()
+    {
+        WriteTable();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            var files = Get<ComboBox>(window, "EditFile");
+            var editor = Get<TextBox>(window, "Editor");
+
+            // The rule files of the table, then its characters: no file of the book, and not the file of the table.
+            files.IsEffectivelyVisible.Should().BeTrue();
+            files.Items.Select(file => $"{file}").Should().Equal("rules/gauntlets.yml", "party/cy.yml");
+            editor.IsEffectivelyVisible.Should().BeFalse("no file is opened yet");
+
+            files.SelectedItem = "rules/gauntlets.yml";
+
+            editor.IsEffectivelyVisible.Should().BeTrue();
+            editor.Text.Should().Be(Gauntlets);
+            Get<TextBlock>(window, "EditorFile").Text.Should().Be("rules/gauntlets.yml");
+            Get<Button>(window, "EditorSave").IsEnabled.Should().BeFalse("nothing is typed");
+            Get<Button>(window, "EditorOut").IsEffectivelyVisible.Should().BeFalse("the window was given no editor of the machine");
+
+            editor.Text = "name: Gauntlets\nsheet:\n  Armor: { add: 3 }";
+
+            Get<TextBlock>(window, "EditorFile").Text.Should().Be("rules/gauntlets.yml, not saved");
+            Get<Button>(window, "EditorSave").IsEnabled.Should().BeTrue();
+            File.ReadAllText(In("friday/rules/gauntlets.yml")).Should().Be(Gauntlets, "nothing is written until it is saved");
+
+            Click(Get<Button>(window, "EditorSave"));
+            await Until(() => Rows(window).Contains("Armor  14, was 13"));
+
+            File.ReadAllText(In("friday/rules/gauntlets.yml")).Should().Be("name: Gauntlets\nsheet:\n  Armor: { add: 3 }");
+            Get<TextBlock>(window, "EditorFile").Text.Should().Be("rules/gauntlets.yml");
+            EditorSays(window).Should().Be("Saved.");
+            Get<Button>(window, "EditorSave").IsEnabled.Should().BeFalse();
+
+            // The file of a character of the table is opened the same way, in place of the other.
+            files.SelectedItem = "party/cy.yml";
+            editor.Text.Should().StartWith("base: Base\n");
+            EditorSays(window).Should().BeEmpty();
+
+            Click(Get<Button>(window, "EditorClose"));
+            editor.IsEffectivelyVisible.Should().BeFalse();
+            files.SelectedItem.Should().BeNull();
+        });
+    }
+
+    // Next to the place of what a file of the table writes, a link opens that file in the editor of the window, at the line.
+    // The place itself still opens the editor of the machine, and what the book writes has no such link.
+    [Test]
+    public void EditHereNextToAPlaceOpensTheFileOfTheTableAtItsLineInTheEditorOfTheWindow()
+    {
+        var opened = new List<(string File, long Line)>();
+        WriteTable();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            Pick(window, "Armor");
+
+            // Three steps, of the base and of the helmet of the book, and of the gauntlets of the table: one link.
+            Places(window).Select(Said).Should().Equal("../rules/base.yml, line 4", "../rules/helmet.yml, line 3", "rules/gauntlets.yml, line 3");
+            var here = EditHeres(window, "Why").Single();
+            AutomationProperties.GetName(here).Should().Be("Edit rules/gauntlets.yml, line 3 here");
+
+            Click(here);
+
+            var editor = Get<TextBox>(window, "Editor");
+            editor.Text.Should().Be(Gauntlets);
+            editor.CaretIndex.Should().Be("name: Gauntlets\nsheet:\n".Length);
+            editor.IsFocused.Should().BeTrue();
+            Get<TextBlock>(window, "EditorLine").Text.Should().Be("line 3");
+            Get<ComboBox>(window, "EditFile").SelectedItem.Should().Be("rules/gauntlets.yml");
+            opened.Should().BeEmpty("the link opens the editor of the window");
+
+            // The layer has its link too, to the line of its name: the file is open already, and only the cursor moves.
+            Click(EditHeres(window, "Layers").Single());
+            Get<TextBlock>(window, "EditorLine").Text.Should().Be("line 1");
+
+            // The place opens the editor of the machine, as before. So does the button of the editor of the window, at the line of the cursor.
+            Click(Places(window)[2]);
+            editor.CaretIndex = Gauntlets.IndexOf("sheet", StringComparison.Ordinal);
+            Click(Get<Button>(window, "EditorOut"));
+
+            var file = Path.GetFullPath(In("friday/rules/gauntlets.yml"));
+            opened.Should().Equal((file, 3L), (file, 2L));
+        }, (file, line) => opened.Add((file, line)));
+    }
+
+    // A place that a file no longer has, as when lines were taken out of it since it was read, is its last line.
+    [Test]
+    public void LineTheFileNoLongerHasIsItsLastOneInTheEditor()
+    {
+        WriteTable();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+
+            window.Edit(In("friday/rules/gauntlets.yml"), 40);
+
+            Get<TextBox>(window, "Editor").CaretIndex.Should().Be("name: Gauntlets\nsheet:\n".Length);
+            Get<TextBlock>(window, "EditorLine").Text.Should().Be("line 3");
+        });
+    }
+
+    // The book is not the table's to change, and a rulebook that is no table has no file the window writes in.
+    [Test]
+    public void NoFileOfTheBookNorOfARulebookThatIsNoTableIsEdited()
+    {
+        WriteTable();
+
+        OnScreen(async window =>
+        {
+            await window.Read();
+            Pick(window, "Armor");
+
+            Get<ComboBox>(window, "EditFile").IsEffectivelyVisible.Should().BeFalse();
+            window.GetLogicalDescendants().OfType<HyperlinkButton>().Should().NotContain(link => link.Name == "EditHere");
+
+            window.Edit(In("rules/helmet.yml"));
+
+            Get<TextBox>(window, "Editor").IsEffectivelyVisible.Should().BeFalse();
+            EditorSays(window).Should().Be("helmet.yml is not a file of a table that the window writes in.");
+
+            // What it said goes with the editor.
+            Click(Get<Button>(window, "EditorClose"));
+            Get<TextBlock>(window, "EditorSays").IsEffectivelyVisible.Should().BeFalse();
+        });
+
+        Look(() => new StudioWindow([In("friday"), In("friday/party"), In("party")]), async window =>
+        {
+            await window.Read();
+
+            // The characters kept outside the folder of the table are not listed.
+            Get<ComboBox>(window, "EditFile").Items.Select(file => $"{file}").Should().Equal("rules/gauntlets.yml", "party/cy.yml");
+
+            window.Edit(In("rules/helmet.yml"));
+            EditorSays(window).Should().Be("../rules/helmet.yml is not a file of a table that the window writes in.");
+
+            window.Edit(In("party/ada.yml"));
+            EditorSays(window).Should().Be("../party/ada.yml is not a file of a table that the window writes in.");
+            Get<TextBox>(window, "Editor").IsEffectivelyVisible.Should().BeFalse();
+        });
+    }
+
+    // What is typed and not saved is not let go of: not for another file, not when the editor or the window is closed,
+    // and not for other folders. It is saved or discarded first.
+    [Test]
+    public void TextThatIsNotSavedIsNotLetGoOf()
+    {
+        WriteTable();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            var files = Get<ComboBox>(window, "EditFile");
+            var editor = Get<TextBox>(window, "Editor");
+            files.SelectedItem = "rules/gauntlets.yml";
+            editor.Text = "name: Gauntlets\n# typed";
+            const string notSaved = "rules/gauntlets.yml is not saved. Save it, or discard what you typed.";
+
+            files.SelectedItem = "party/cy.yml";
+
+            EditorSays(window).Should().Be(notSaved);
+            editor.Text.Should().Be("name: Gauntlets\n# typed");
+            files.SelectedItem.Should().Be("rules/gauntlets.yml", "it is still the file that is open");
+
+            // A letter typed takes away what the last click said.
+            editor.Text = "name: Gauntlets\n# typed more";
+            EditorSays(window).Should().BeEmpty();
+
+            Click(Get<Button>(window, "EditorClose"));
+            EditorSays(window).Should().Be(notSaved);
+            editor.IsEffectivelyVisible.Should().BeTrue();
+
+            var asked = 0;
+            window.PickFolder = _ =>
+            {
+                asked++;
+                return Task.FromResult<string?>(In("rules"));
+            };
+            await window.OpenFolders();
+            asked.Should().Be(0, "no other folder is asked for");
+
+            window.Close();
+            window.IsVisible.Should().BeTrue("the window stays open");
+            EditorSays(window).Should().Be($"{notSaved} Then close the window.");
+
+            // Discarded, the text is that of the file again, and the editor lets go of it.
+            Click(Get<Button>(window, "EditorDiscard"));
+            editor.Text.Should().Be(Gauntlets);
+            Get<TextBlock>(window, "EditorFile").Text.Should().Be("rules/gauntlets.yml");
+            File.ReadAllText(In("friday/rules/gauntlets.yml")).Should().Be(Gauntlets);
+
+            files.SelectedItem = "party/cy.yml";
+            editor.Text.Should().StartWith("base: Base");
+        });
+    }
+
+    // The editor follows a save by another program, as the sheets do. But what is typed is not let go of for it,
+    // and is not written over it either.
+    [Test]
+    public void FileSavedByAnotherProgramIsReadAgainInTheEditorAndWhatIsTypedIsNotWrittenOverIt()
+    {
+        WriteTable();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            var editor = Get<TextBox>(window, "Editor");
+            window.Edit(In("friday/rules/gauntlets.yml"), 3);
+
+            Write("friday/rules/gauntlets.yml", "name: Gauntlets\nsheet:\n  Armor: { add: 4 }");
+            await window.Read();
+
+            editor.Text.Should().Be("name: Gauntlets\nsheet:\n  Armor: { add: 4 }");
+            Get<TextBlock>(window, "EditorFile").Text.Should().Be("rules/gauntlets.yml");
+            Get<TextBlock>(window, "EditorLine").Text.Should().Be("line 3", "the cursor stays where it was");
+
+            editor.Text = "name: Gauntlets\nsheet:\n  Armor: { add: 5 }";
+            Write("friday/rules/gauntlets.yml", "name: Gauntlets\nsheet:\n  Armor: { add: 6 }");
+            await window.Read();
+
+            const string elsewhere =
+                "rules/gauntlets.yml was saved by another program since it was opened here. Discard what you typed to see what it says now.";
+            editor.Text.Should().EndWith("{ add: 5 }");
+            EditorSays(window).Should().Be(elsewhere);
+
+            await window.SaveEdit();
+
+            EditorSays(window).Should().Be($"Nothing is written: {elsewhere}");
+            File.ReadAllText(In("friday/rules/gauntlets.yml")).Should().EndWith("{ add: 6 }");
+            editor.Text.Should().EndWith("{ add: 5 }", "what is typed is still there to copy");
+
+            window.DiscardEdit();
+
+            editor.Text.Should().EndWith("{ add: 6 }");
+            EditorSays(window).Should().BeEmpty();
+
+            // And a file that is deleted is let go of.
+            File.Delete(In("friday/rules/gauntlets.yml"));
+            await window.Read();
+
+            editor.IsEffectivelyVisible.Should().BeFalse();
+            EditorSays(window).Should().Be("rules/gauntlets.yml is gone.");
+            Get<ComboBox>(window, "EditFile").Items.Select(file => $"{file}").Should().Equal("party/cy.yml");
+        });
+    }
+
+    // A file keeps the ends of its lines and the mark it starts with. Tab is two spaces, and Ctrl S saves.
+    [Test]
+    public void SaveFromTheEditorKeepsTheLineEndingsAndTheMarkOfTheFile()
+    {
+        WriteTable();
+        var text = Gauntlets.Replace("\n", "\r\n");
+        var mark = System.Text.Encoding.UTF8.Preamble.ToArray();
+        File.WriteAllBytes(In("friday/rules/gauntlets.yml"), [.. mark, .. System.Text.Encoding.UTF8.GetBytes(text)]);
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            var editor = Get<TextBox>(window, "Editor");
+            window.Edit(In("friday/rules/gauntlets.yml"));
+            editor.Text.Should().Be(text, "the mark is no letter of the text");
+
+            editor.CaretIndex = text.Length;
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            window.KeyTextInput("# caf\u00e9");
+
+            editor.IsFocused.Should().BeTrue("Tab does not leave the box");
+            editor.Text.Should().Be(text + "\r\n  # caf\u00e9");
+
+            window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.Control);
+            window.KeyReleaseQwerty(PhysicalKey.S, RawInputModifiers.Control);
+
+            EditorSays(window).Should().Be("Saved.");
+            File.ReadAllBytes(In("friday/rules/gauntlets.yml")).Should().Equal([.. mark, .. System.Text.Encoding.UTF8.GetBytes(text + "\r\n  # caf\u00e9")]);
+        });
+    }
+
+    // The window read a letter that is not UTF-8 as a sign for no letter, and would write that sign over it.
+    [Test]
+    public void FileThatIsNotUtf8IsNotOpenedInTheEditor()
+    {
+        WriteTable();
+        byte[] latin = [.. "name: Gauntlets\n# caf"u8, 0xE9, (byte)'\n'];
+        File.WriteAllBytes(In("friday/rules/gauntlets.yml"), latin);
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+
+            window.Edit(In("friday/rules/gauntlets.yml"));
+
+            Get<TextBox>(window, "Editor").IsEffectivelyVisible.Should().BeFalse();
+            EditorSays(window).Should().Be(
+                "rules/gauntlets.yml is not written as UTF-8, and a letter of it would be lost. Save the file as UTF-8 to edit it here.");
+            File.ReadAllBytes(In("friday/rules/gauntlets.yml")).Should().Equal(latin);
+        });
+    }
+
+    // Ctrl Z in the second file would put the text of the first in it, for Save to write.
+    [Test]
+    public void WhatWasTypedInOneFileIsNotUndoneInTheNext()
+    {
+        WriteTable();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            var editor = Get<TextBox>(window, "Editor");
+            window.Edit(In("friday/rules/gauntlets.yml"));
+            editor.CaretIndex = Gauntlets.Length;
+            window.KeyTextInput(" # typed");
+            editor.Text.Should().Be($"{Gauntlets} # typed");
+            await window.SaveEdit();
+
+            window.Edit(In("friday/party/cy.yml"));
+            var cy = editor.Text;
+            editor.CanUndo.Should().BeFalse();
+            editor.Undo();
+
+            editor.Text.Should().Be(cy);
+
+            // What is typed in a file is undone in it.
+            window.KeyTextInput("# typed");
+            editor.Text.Should().NotBe(cy);
+            editor.Undo();
+            editor.Text.Should().Be(cy);
+        });
+    }
+
+    // The text is the person's: it is saved with a mistake in it, and the mistake is said, as when another editor saves one.
+    [Test]
+    public void TextWithAMistakeIsSavedFromTheEditorAndTheMistakeIsSaid()
+    {
+        WriteTable();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            window.Edit(In("friday/rules/gauntlets.yml"));
+            Get<TextBox>(window, "Editor").Text = "name: Gauntlets\nsheet:\n  Armor: { ad: 3 }";
+
+            await window.SaveEdit();
+
+            File.ReadAllText(In("friday/rules/gauntlets.yml")).Should().EndWith("{ ad: 3 }");
+            EditorSays(window).Should().Be("Saved. The files do not read as they are: the mistake is at the top of the window.");
+            Get<SelectableTextBlock>(window, "Mistakes").Text.Should().Contain("gauntlets.yml").And.EndWith("The sheets are as they were before.");
+            Rows(window).Should().Contain("Armor  13");
+
+            // Mended from the same box, the sheets follow.
+            Get<TextBox>(window, "Editor").Text = "name: Gauntlets\nsheet:\n  Armor: { add: 3 }";
+            await window.SaveEdit();
+
+            EditorSays(window).Should().Be("Saved.");
+            Rows(window).Should().Contain("Armor  14, was 13");
+        });
+    }
+
+    // As for a layer that is given: the folder can be a table no more by the time of the click.
+    [Test]
+    public void NothingIsSavedFromTheEditorOnceTheFolderIsNoTable()
+    {
+        WriteTable();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            window.Edit(In("friday/rules/gauntlets.yml"));
+            Get<TextBox>(window, "Editor").Text = "name: Gauntlets\n# typed";
+            File.Delete(In("friday/table.yml"));
+
+            await window.SaveEdit();
+
+            EditorSays(window).Should().Be("Nothing is written: rules/gauntlets.yml is no more a file of a table that the window writes in.");
+            File.ReadAllText(In("friday/rules/gauntlets.yml")).Should().Be(Gauntlets);
+            Get<TextBox>(window, "Editor").Text.Should().Be("name: Gauntlets\n# typed", "what is typed is still there to copy");
+
+            // Discarded, the editor is on no file: this one is not the table's to open.
+            window.DiscardEdit();
+            Get<TextBox>(window, "Editor").IsEffectivelyVisible.Should().BeFalse();
+        });
+    }
+
+    // A file another program holds is not written, and what is typed stays.
+    [Test]
+    public void NothingIsSavedFromTheEditorInAFileAnotherProgramHasOpen()
+    {
+        WriteTable();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            window.Edit(In("friday/rules/gauntlets.yml"));
+            Get<TextBox>(window, "Editor").Text = "name: Gauntlets\n# typed";
+
+            using (new FileStream(In("friday/rules/gauntlets.yml"), FileMode.Open, FileAccess.Read, FileShare.None))
+                await window.SaveEdit();
+
+            EditorSays(window).Should().StartWith("Nothing is written: ");
+            File.ReadAllText(In("friday/rules/gauntlets.yml")).Should().Be(Gauntlets);
+            Get<TextBlock>(window, "EditorFile").Text.Should().Be("rules/gauntlets.yml, not saved");
+
+            // Let go of by the other program, it is saved.
+            await window.SaveEdit();
+            File.ReadAllText(In("friday/rules/gauntlets.yml")).Should().Be("name: Gauntlets\n# typed");
+        });
+    }
+
+    // A click that writes in a file leaves it alone while the editor has text of it that is not saved:
+    // what is typed is not in the file yet, and a line written under it would stand in the way of saving it.
+    [Test]
+    public void LayerIsNotGivenToAFileWithTextInTheEditorThatIsNotSaved()
+    {
+        WriteTable();
+        Write("friday/party/dee.yml", "base: Base\nlayers: [Helmet]\n");
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 1;
+            window.Edit(In("friday/party/dee.yml"));
+            Get<TextBox>(window, "Editor").Text = "base: Base\nlayers: [Helmet]\n# typed\n";
+            Try(window, "Gauntlets");
+
+            await window.Give();
+
+            Lines(window, "Tried").Should().Contain(
+                "Nothing is written: party/dee.yml has text in the editor that is not saved. Save it, or discard what you typed.");
+            File.ReadAllText(In("friday/party/dee.yml")).Should().Be("base: Base\nlayers: [Helmet]\n");
+
+            // Saved, the layer is given under what was typed, and the editor follows the file.
+            await window.SaveEdit();
+            await window.Give();
+
+            File.ReadAllText(In("friday/party/dee.yml")).Should().Be("base: Base\nlayers: [Helmet, Gauntlets]\n# typed\n");
+            Get<TextBox>(window, "Editor").Text.Should().Be("base: Base\nlayers: [Helmet, Gauntlets]\n# typed\n");
+        });
+    }
+
+    [Test]
+    public void NoRaiseIsWrittenWhileTheFileOfTheLayerThatBringsHasTextThatIsNotSaved()
+    {
+        WriteMail();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Guard");
+            Get<TextBox>(window, "RaiseTo").Text = "17";
+            Click(Raises(window).Single());
+            window.Edit(In("friday/rules/house-rules.yml"));
+            Get<TextBox>(window, "Editor").Text += "# typed\n";
+
+            await window.WriteRaise();
+
+            Lines(window, "Why").Should().Contain(
+                "Nothing is written: rules/house-rules.yml has text in the editor that is not saved. Save it, or discard what you typed.");
+            File.Exists(In("friday/rules/mail.yml")).Should().BeFalse();
+            File.ReadAllText(In("friday/rules/house-rules.yml")).Should().NotContain("brings");
+
+            window.DiscardEdit();
+        });
+    }
+
+    // What is written through a link is written where the link leads, which can be the book.
+    [Test]
+    public void NoFileReachedThroughALinkIsEdited()
+    {
+        WriteTable();
+        Directory.Move(In("friday/rules"), In("elsewhere"));
+
+        try
+        {
+            LinkFolder("friday/rules", "elsewhere");
+        }
+        catch (Exception refused) when (refused is IOException or UnauthorizedAccessException)
+        {
+            Assert.Ignore($"This system lets the tests make no link: {refused.Message}");
+        }
+
+        try
+        {
+            AtFriday(async window =>
+            {
+                await window.Read();
+                Pick(window, "Armor");
+
+                Lines(window, "Why").Should().Contain(line => line!.Contains("Gauntlets"));
+                Get<ComboBox>(window, "EditFile").Items.Select(file => $"{file}").Should().Equal("party/cy.yml");
+                window.GetLogicalDescendants().OfType<HyperlinkButton>().Should().NotContain(link => link.Name == "EditHere");
+
+                window.Edit(In("friday/rules/gauntlets.yml"));
+                EditorSays(window).Should().Be("rules/gauntlets.yml is not a file of a table that the window writes in.");
+            });
+        }
+        finally
+        {
+            Directory.Delete(In("friday/rules"));
+        }
+    }
+
+    // A table can name the rules of its own as its book, and the book is not written: its characters are still the table's.
+    [Test]
+    public void NoRuleFileIsEditedAtATableWhoseBookIsTheRulesOfItsOwn()
+    {
+        Write("solo/table.yml", "book: rules");
+        Write("solo/rules/base.yml", "name: Base\nsheet:\n  Grit: 0\n  Armor: 10 + Grit\n  Pace: 3");
+        Write("solo/party/dee.yml", "base: Base\n");
+
+        Look(() => new StudioWindow([In("solo"), In("solo/party")]), async window =>
+        {
+            await window.Read();
+            Pick(window, "Armor");
+
+            Get<ComboBox>(window, "EditFile").Items.Select(file => $"{file}").Should().Equal("party/dee.yml");
+            window.GetLogicalDescendants().OfType<HyperlinkButton>().Should().NotContain(link => link.Name == "EditHere");
+
+            window.Edit(In("solo/rules/base.yml"));
+            EditorSays(window).Should().Be("rules/base.yml is not a file of a table that the window writes in.");
+        });
+    }
+
+    // Other folders are another table: the editor lets go of the file of the first, when nothing typed would go with it.
+    [Test]
+    public void EditorLetsGoOfItsFileWhenOtherFoldersAreOpened()
+    {
+        WriteTable();
+
+        AtFriday(async window =>
+        {
+            await window.Read();
+            window.Edit(In("friday/rules/gauntlets.yml"));
+            window.PickFolder = title => Task.FromResult<string?>(In(title.Contains("rule") ? "rules" : "party"));
+
+            await window.OpenFolders();
+
+            Get<TextBox>(window, "Editor").IsEffectivelyVisible.Should().BeFalse();
+            Get<ComboBox>(window, "EditFile").IsEffectivelyVisible.Should().BeFalse("the folder opened is no table");
+        });
+    }
+
+    // The file edited on the page of the studio, at the Friday table of the repository, with the clicks the page tells of:
+    // what the page shows and quotes is what the window says and writes.
+    [Test]
+    public void FileEditedOnThePageOfTheStudioIsSavedAsThePageSays()
+    {
+        var page = File.ReadAllText(Path.Combine(DocsTests.Repository, "docs", "the-studio.md")).ReplaceLineEndings("\n");
+        var friday = Path.Combine(DocsTests.Repository, "tables", "friday");
+
+        // The steps of the page, each with its line and its place, are those of the table of the repository, which is only read.
+        var borin = Party.Load(friday, [Path.Combine(friday, "party")]).Members.Single();
+        var (title, lines) = borin.Steps("Initiative");
+        var steps = lines.Zip(borin.Formulas("Initiative"), borin.Character!.Sheet.Explain("Initiative"))
+            .Select(step => $"  {step.First}\n    {step.Second.Line}\n    {step.Third.At}");
+        page.Should().Contain($"{title}\n{string.Join("\n", steps)}   Edit here\n");
+
+        // And the lines of the file the page shows in the editor, down to the one it changes.
+        var shown = File.ReadAllLines(Path.Combine(friday, "rules", "gauntlets.yml")).Take(7).ToList();
+        shown[^1].Should().Be("  Initiative: { add: 2 }");
+        page.Should().Contain(string.Join("\n", shown.Select(line => $"| {line}".PadRight(99) + "|")));
+
+        // A copy of the table, which plays the book of the repository, for the window to write in.
+        foreach (var file in Directory.GetFiles(friday, "*.yml", SearchOption.AllDirectories))
+            Write($"docs/{Path.GetRelativePath(friday, file).Replace('\\', '/')}", File.ReadAllText(file));
+        Write("docs/table.yml", $"book: '{Path.Combine(DocsTests.Repository, "rules", "dnd5e").Replace("'", "''")}'");
+        var gauntlets = File.ReadAllText(In("docs/rules/gauntlets.yml"));
+
+        Look(() => new StudioWindow([In("docs"), In("docs/party")]), async window =>
+        {
+            await window.Read();
+            Get<ListBox>(window, "Party").SelectedIndex = 0;
+            Pick(window, "Initiative");
+            var editor = Get<TextBox>(window, "Editor");
+            void Quoted() => page.Should().Contain($"`{EditorSays(window)}`");
+
+            Click(EditHeres(window, "Why").Single());
+
+            page.Should().Contain($"| {Get<TextBlock>(window, "EditorFile").Text}   {Get<TextBlock>(window, "EditorLine").Text} ")
+                .And.Contain("with the cursor on line 7");
+            Get<ComboBox>(window, "EditFile").PlaceholderText.Should().Be("Edit a file of the table");
+            page.Should().Contain("`Edit a file of the table`");
+            new[] { "EditorSave", "EditorDiscard", "EditorOut", "EditorClose" }.Select(name => $"[ {Get<Button>(window, name).Content} ]")
+                .Should().OnlyContain(button => page.Contains(button));
+
+            editor.Text = editor.Text!.Replace("Initiative: { add: 2 }", "Initiative: { add: 3 }");
+            page.Should().Contain($"`{Get<TextBlock>(window, "EditorFile").Text}`");
+
+            await window.SaveEdit();
+
+            EditorSays(window).Should().Be("Saved.");
+            Quoted();
+            Rows(window).Should().Contain(row => row.StartsWith("Initiative ") && row.EndsWith(" 4, was 3"));
+            Lines(window, "Why").Should().Contain("was add 2");
+            page.Should().Contain("Borin's `Initiative` is 4, his sheet says it was 3").And.Contain("`was add 2`");
+
+            // What is typed is not let go of for another file.
+            editor.Text += "# typed\n";
+            window.Edit(In("docs/party/borin.yml"));
+            EditorSays(window).Should().EndWith("discard what you typed.");
+            Quoted();
+
+            // Nor written over what another program saved.
+            File.AppendAllText(In("docs/rules/gauntlets.yml"), "# saved elsewhere\n");
+            await window.SaveEdit();
+            EditorSays(window).Should().StartWith("Nothing is written: rules/gauntlets.yml was saved by another program");
+            Quoted();
+            window.DiscardEdit();
+
+            // A mistake is saved, and said.
+            editor.Text = editor.Text!.Replace("{ add: 3 }", "{ ad: 3 }");
+            await window.SaveEdit();
+            EditorSays(window).Should().StartWith("Saved. The files do not read");
+            Quoted();
+            editor.Text = gauntlets;
+            await window.SaveEdit();
+
+            // A layer is not given to a file with text that is not saved.
+            window.Edit(In("docs/party/borin.yml"));
+            editor.Text += "# typed\n";
+            Try(window, "Shield");
+            await window.Give();
+            var typed = Lines(window, "Tried").Single(line => line!.StartsWith("Nothing is written: "));
+            typed.Should().Contain("has text in the editor");
+            page.Should().Contain($"`{typed}`");
+            window.DiscardEdit();
+
+            // A file deleted while it is open, with text that is not saved and with none.
+            window.Edit(In("docs/rules/gauntlets.yml"));
+            editor.Text += "# typed\n";
+            File.Delete(In("docs/rules/gauntlets.yml"));
+            await window.Read();
+            EditorSays(window).Should().Contain("is gone, and what you typed");
+            Quoted();
+            editor.Text.Should().EndWith("# typed\n");
+            window.DiscardEdit();
+            editor.IsEffectivelyVisible.Should().BeFalse();
+
+            Write("docs/rules/gauntlets.yml", gauntlets);
+            await window.Read();
+            window.Edit(In("docs/rules/gauntlets.yml"));
+            File.Delete(In("docs/rules/gauntlets.yml"));
+            await window.Read();
+            EditorSays(window).Should().EndWith("is gone.");
+            Quoted();
+
+            // A file that is not UTF-8.
+            File.WriteAllBytes(In("docs/rules/gauntlets.yml"), [.. "name: Gauntlets of the Brawler\n# caf"u8, 0xE9, (byte)'\n']);
+            await window.Read();
+            window.Edit(In("docs/rules/gauntlets.yml"));
+            EditorSays(window).Should().Contain("is not written as UTF-8");
+            Quoted();
+
+            // And a folder that is a table no more.
+            Write("docs/rules/gauntlets.yml", gauntlets);
+            await window.Read();
+            window.Edit(In("docs/rules/gauntlets.yml"));
+            editor.Text += "# typed\n";
+            File.Delete(In("docs/table.yml"));
+            await window.SaveEdit();
+            EditorSays(window).Should().Contain("is no more a file of a table");
+            Quoted();
+            window.DiscardEdit();
+        });
+    }
+
     [Test]
     public void FolderMadeAfterTheWindowOpenedIsFollowed() => OnScreen(async window =>
     {
@@ -3229,6 +3916,9 @@ public class StudioTests
         }
         finally
         {
+            // A test that stops half way can leave text in the editor that is not saved, and the window does not close over it.
+            // Left open, it would follow the files after the screen of the tests is gone.
+            window.DiscardEdit();
             window.Close();
         }
 
@@ -3250,7 +3940,13 @@ public class StudioTests
     // The texts of a pane, from the top. The rows of the values are a list of their own: see Rows.
     // The line under a step that says its rule is left out, and has a list of its own too: see Formulas.
     private static List<string?> Lines(StudioWindow window, string pane) =>
-        Get<StackPanel>(window, pane).Children.OfType<TextBlock>().Where(text => text.Name != "Formula").Select(text => text.Text).ToList();
+        RowsOf(window, pane).OfType<TextBlock>().Where(text => text.Name != "Formula").Select(text => text.Text).ToList();
+
+    // The rows of a pane, from the top. The place of what a file of the table writes is in a row with the link
+    // that opens the file in the editor of the window: the row is its place, and the link is found by its name.
+    private static IEnumerable<Control> RowsOf(StudioWindow window, string pane) =>
+        Get<StackPanel>(window, pane).Children
+            .Select(row => row is DockPanel { Name: "Place" } place ? place.Children.First(part => part.Name != "EditHere") : row);
 
     // Under the steps of the value picked, the lines of the rule files that gave them, each with what it did not read.
     private static List<string?> Formulas(StudioWindow window) =>
@@ -3258,7 +3954,7 @@ public class StudioTests
 
     // What the list of the layers says, from the top: a layer that folds is a button, and the others and the places are texts.
     private static List<string?> Layers(StudioWindow window) =>
-        Get<StackPanel>(window, "Layers").Children
+        RowsOf(window, "Layers")
             .Select(row => row is Button { Content: string says } ? says : (row as TextBlock)?.Text)
             .ToList();
 
@@ -3289,7 +3985,7 @@ public class StudioTests
 
     // The places under the steps that a click opens.
     private static List<HyperlinkButton> Places(StudioWindow window) =>
-        Get<StackPanel>(window, "Why").Children.OfType<HyperlinkButton>().ToList();
+        RowsOf(window, "Why").OfType<HyperlinkButton>().ToList();
 
     // The mistakes at the top of the window that a click opens.
     private static List<HyperlinkButton> Mistakes(StudioWindow window) =>

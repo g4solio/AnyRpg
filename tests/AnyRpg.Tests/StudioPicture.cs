@@ -159,6 +159,28 @@ public class StudioPicture
             TestContext.Out.WriteLine(File.ReadAllText(Path.Combine(friday, "rules", "chain-mail.yml")));
             TestContext.Out.WriteLine(File.ReadAllText(Path.Combine(friday, "rules", "house-rules.yml")));
 
+            // A file of the table in the editor of the window: opened from the place of the step the gauntlets give,
+            // with a number changed and not saved yet, and then saved.
+            values.SelectedItem = values.Items.First(row => $"{row}".StartsWith("Initiative "));
+            values.ScrollIntoView(values.SelectedItem!);
+            window.GetLogicalDescendants().OfType<StackPanel>().First(pane => pane.Name == "Why")
+                .GetLogicalDescendants().OfType<HyperlinkButton>().First(link => link.Name == "EditHere")
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var editor = window.GetLogicalDescendants().OfType<TextBox>().First(box => box.Name == "Editor");
+            editor.Text = editor.Text!.Replace("Initiative: { add: 2 }", "Initiative: { add: 3 }");
+            window.UpdateLayout();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Draw(window, ThemeVariant.Light, "studio-editor-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-editor-dark.png");
+
+            await window.SaveEdit();
+            window.UpdateLayout();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            Draw(window, ThemeVariant.Light, "studio-edited-light.png");
+            Draw(window, ThemeVariant.Dark, "studio-edited-dark.png");
+
             window.Close();
 
             window = new StudioWindow([Path.Combine(copy, "rules", "dnd5e"), Path.Combine(copy, "characters", "dnd5e")], (_, _) => { });

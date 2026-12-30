@@ -4,9 +4,9 @@ The studio is a window on a rulebook and its characters. You write the rule file
 the characters, the layers and the sheet of the one you pick, and the steps behind a value, each with the file and the line it is written at.
 It reads the files again each time you save one,
 and marks what the save changed. It shows what an option of a choice would change, before you pick it,
-and what one more level or any other layer would. It changes no file, but for three things, all in the folder of a table:
+and what one more level or any other layer would. It changes no file, but for four things, all in the folder of a table:
 it writes a layer you tried in the file of a character, it makes a new layer like one you tried, in a file of its own,
-and it raises a number of the book with a rule of the table.
+it raises a number of the book with a rule of the table, and it has an editor of its own for the files of the table.
 
 This page writes `anyrpg` for `dotnet run --project src/AnyRpg.Cli --`, and `anyrpg-studio` for `dotnet run --project src/AnyRpg.Studio --`,
 both run from the repository folder.
@@ -205,6 +205,9 @@ break the Shield as `AC: { ad: 2 }`, and a click on the mistake, which starts `e
 - For another editor, set the variable `ANYRPG_EDITOR` to its command before you start the studio,
   with `{file}` and `{line}` where the place goes. For VS Code it is `code -g {file}:{line}`.
 - With no `zed` on the `PATH` and no variable, the place is text, to read or to copy.
+
+Next to the place of what a file of a table writes, `Edit here` opens that file in the window itself:
+see [It edits a file of the table](#it-edits-a-file-of-the-table). The place opens your editor all the same.
 
 The fine print:
 
@@ -426,7 +429,7 @@ About
 
 ## It gives a layer to a character of a table
 
-The window writes three things, all in the folder of a [table](rule-files.md#the-folder-of-a-table). The first is a layer that is tried,
+The window writes four things, all in the folder of a [table](rule-files.md#the-folder-of-a-table). The first is a layer that is tried,
 in the file of a character of the table. Start it on the Friday table, which has a Borin of its own:
 
 ```
@@ -659,6 +662,83 @@ Borin's `ArmorBase` now has both numbers as steps, the 16 of the book and the 17
   a layer whose file is not UTF-8, or one whose `brings` has something else than names.
 - A layer that came with another, like the layer of a raise made before, is not offered to bring the next one.
 
+## It edits a file of the table
+
+The gauntlets of the Friday table add 2 to Borin's initiative. To make that 3, the number is changed in their file,
+and their file is the table's. So the fourth thing the window writes is a file of the table, from an editor of its own.
+Pick `Initiative` on Borin's sheet. Next to the place of the step the gauntlets give there is a link:
+
+```
+Initiative 3
+  Base: Creature            add 1  reads DexterityMod
+    Initiative: add DexterityMod
+    ../../rules/dnd5e/creature.yml, line 34
+  Gauntlets of the Brawler  add 2
+    Initiative: add 2
+    rules/gauntlets.yml, line 7   Edit here
+```
+
+A click on `Edit here` opens the file under the three panes, as wide as the window, with the cursor on line 7:
+
+```
++----------------------+-------------------------------+-------------------------------------------+
+| ...                  | ...                           | Initiative 3                              |
++----------------------+-------------------------------+-------------------------------------------+
+| rules/gauntlets.yml   line 7          [ Save ] [ Discard ] [ Open in your editor ] [ Close ]     |
+|                                                                                                  |
+| # A magic item of the Friday table. No other table that plays the D&D 5e rules has it.           |
+| name: Gauntlets of the Brawler                                                                   |
+| about:                                                                                           |
+|   Type: Wondrous item                                                                            |
+|   Rarity: Uncommon                                                                               |
+| sheet:                                                                                           |
+|   Initiative: { add: 2 }                                                                         |
+| ...                                                                                              |
++--------------------------------------------------------------------------------------------------+
+```
+
+Type a 3 where the line says 2. No file is changed yet, and the name of the file says so: `rules/gauntlets.yml, not saved`.
+`Save`, or `Ctrl S`, writes the text over the file, and the editor says `Saved.`
+Then the files are read again, as after any save: Borin's `Initiative` is 4, his sheet says it was 3,
+and the step of the gauntlets says `was add 2`.
+
+- **A file of the table, and no other.** `Edit here` is next to the place of whatever a file of the table writes:
+  a layer, a step, a feature, a choice, a check. The list above the characters, `Edit a file of the table`,
+  has every file there is to open: the rule files of the table, then its characters.
+  What the book writes has no such link, and no file of the book is ever opened here: the book stays as it ships.
+- **Your editor is still one click away.** The place next to `Edit here` opens [your editor](#opening-a-place-in-your-editor), as before.
+  From the editor of the window, `Open in your editor` sends the file there, at the line of the cursor.
+- **Nothing is written until you save.** `Discard` lets go of what you typed, and shows the file as it is saved.
+- **The text is yours.** It is saved as you typed it, mistake or not. A mistake is said at the top of the window,
+  as when any editor saves one, and the sheets stay as they were. The editor says
+  `Saved. The files do not read as they are: the mistake is at the top of the window.`
+- **What you typed is not let go of.** With text that is not saved, the editor opens no other file and does not close,
+  the window does not close, and `Open` asks for no other folder:
+  `rules/gauntlets.yml is not saved. Save it, or discard what you typed.`
+- **It follows the file.** A save by another program shows in the editor, as it shows on the sheets.
+  Unless you typed something that is not saved. That stays, and `Save` does not write it over the other save:
+  `Nothing is written: rules/gauntlets.yml was saved by another program since it was opened here. Discard what you typed to see what it says now.`
+  Copy your text first if you want it: `Discard` lets go of it.
+- **A plain box.** `Tab` is two spaces, as YAML takes no tab at the start of a line, and it has undo, copy and paste.
+  It marks no mistake as you type, completes no word and colours nothing:
+  [`anyrpg lsp`](rule-files.md#the-mistakes-the-engine-finds) does the first in your editor, and the schemas the second.
+
+**Fine print**
+- The file keeps its line endings, and the mark of UTF-8 it starts with. A line you add ends as the others do.
+- A file that is not UTF-8 is not opened, as a letter of it would be lost:
+  `rules/gauntlets.yml is not written as UTF-8, and a letter of it would be lost. Save the file as UTF-8 to edit it here.`
+- The file is held while it is checked and written, as the file of a character is when a layer is given.
+  A file another program has open then is not written, and what you typed stays: save again.
+- `Give it to` and `Write it` leave a file alone while the editor has text of it that is not saved:
+  `Nothing is written: party/borin.yml has text in the editor that is not saved. Save it, or discard what you typed.`
+- The file of the table itself, `table.yml`, is not in the list, and neither is a file reached through a link in the folder of the table.
+- A folder that is a table no more, as when its `table.yml` is deleted, is written in no more:
+  `Nothing is written: rules/gauntlets.yml is no more a file of a table that the window writes in.`
+- A file deleted while it is open is let go of: `rules/gauntlets.yml is gone.` With text that is not saved, the text stays:
+  `rules/gauntlets.yml is gone, and what you typed is not saved. Copy it, then discard it.`
+- What was typed in one file is not undone in the next one: undo starts again with each file opened.
+- A line a place names that the file no longer has, as when lines were taken out of it since it was read, is its last line.
+
 ## What it does not do yet
 
 - It lowers no number of the book, and rewords no feature of it. A table adds to what the book says: to say something else in its place,
@@ -668,6 +748,8 @@ Borin's `ArmorBase` now has both numbers as steps, the 16 of the book and the 17
   with `Fighter 5` and `Fighter 6` under his `layers`, the options of that `Ability Score Improvement` are on Borin's sheet, to click.
 - It takes no layer off. What the sheet would say without the chain mail is for the file to say: take the line away and save.
 - It writes no pick. What an option would change is for you to see, and the character file is yours to change.
+- Its editor shows nothing of the party before you save. The sheets follow the save, and what the save changed is marked on them.
+- Its editor makes no new file. [`New layer like`](#it-makes-a-new-layer-like-one-you-tried) makes one, to change from there.
 
 ## For whoever changes it
 
@@ -679,6 +761,7 @@ so the two say them the same way.
 To look at the window after a change, [StudioPicture](../tests/AnyRpg.Tests/StudioPicture.cs) draws it, light and dark,
 as it opens, with a layer unfolded, with an option tried, with a level tried, with a layer to give at a table and once it is given,
 with a new layer to name and once it is made, with a number to raise and once it is raised,
+with a file of the table in its editor and once it is saved,
 after a save and after a save with a mistake, into pictures next to the built tests:
 
 ```

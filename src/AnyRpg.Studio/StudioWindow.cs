@@ -18,6 +18,7 @@ namespace AnyRpg.Studio;
 /// Right, the steps behind the value picked on the sheet, and the values those steps read: each leads to its own steps.
 /// Under a step is the place it is written at, which a click opens in the editor when the window was given one.
 /// An option of a choice still to make can be tried: under it is what the sheet would say with it picked, and no file is changed.
+/// Under the three, once a file of a table is opened in it, the editor of the window: the text of that file, to change and to save.
 /// The files are read again whenever one of them is saved: the window keeps what was picked, and marks what the save changed.
 /// </summary>
 internal class StudioWindow : Window
@@ -145,6 +146,35 @@ internal class StudioWindow : Window
     private bool _unread;
     private bool _filling;
 
+    // The editor of the window, under the three panes and as wide as the window: a line of a rule file is long.
+    // It has the text of one file of the table, as it is typed, and what the file had when it was opened or last saved.
+    // It takes no room until a file is opened: the rows of the window are the panes, the edge to drag, and the editor.
+    // With a file it has the height the person dragged it to, and with only something to say it is as high as that.
+    private Edited? _editing;
+    private readonly Grid _whole = new() { RowDefinitions = new RowDefinitions("*,Auto,Auto") };
+    private GridLength _height = new(0.6, GridUnitType.Star);
+    private readonly GridSplitter _over = new() { Height = 5, Background = Edge, ResizeDirection = GridResizeDirection.Rows, IsVisible = false };
+    private readonly DockPanel _drawer = new() { Name = "EditorPane", IsVisible = false };
+    private readonly TextBox _editor = new() { Name = "Editor", AcceptsReturn = true, FontFamily = Console, TextWrapping = TextWrapping.NoWrap, IsVisible = false };
+    private readonly TextBlock _editorFile = new() { Name = "EditorFile", FontWeight = FontWeight.SemiBold, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+    private readonly TextBlock _editorLine = new() { Name = "EditorLine", Opacity = 0.7, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+    private readonly SelectableTextBlock _editorSays = new() { Name = "EditorSays", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 0, 12, 6), IsVisible = false };
+    private readonly Button _save = new() { Name = "EditorSave", Content = "Save" };
+    private readonly Button _discard = new() { Name = "EditorDiscard", Content = "Discard", Margin = new Thickness(6, 0, 0, 0) };
+    private readonly Button _out = new() { Name = "EditorOut", Content = "Open in your editor", Margin = new Thickness(6, 0, 0, 0) };
+    private readonly Button _shut = new() { Name = "EditorClose", Content = "Close", Margin = new Thickness(6, 0, 0, 0) };
+
+    // The files of the table the editor opens, above the characters: a file that no place on show names is opened from here.
+    private readonly ComboBox _files = new()
+    {
+        Name = "EditFile",
+        PlaceholderText = "Edit a file of the table",
+        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+        Margin = new Thickness(8, 8, 8, 0),
+        IsVisible = false,
+    };
+    private bool _listing;
+
     public StudioWindow(string[] paths, Action<string, long>? open = null, string? noEditor = null)
     {
         _paths = paths.Length < 2 || paths.Any(string.IsNullOrWhiteSpace) ? [] : paths;
@@ -240,9 +270,10 @@ internal class StudioWindow : Window
         var folders = new DockPanel { Margin = new Thickness(8, 8, 8, 0), Children = { other, _folders } };
         DockPanel.SetDock(other, Dock.Right);
         DockPanel.SetDock(folders, Dock.Top);
+        DockPanel.SetDock(_files, Dock.Top);
         DockPanel.SetDock(_search, Dock.Top);
         DockPanel.SetDock(_found, Dock.Top);
-        left.Children.Add(new DockPanel { Children = { folders, _search, _found, _party } });
+        left.Children.Add(new DockPanel { Children = { folders, _files, _search, _found, _party } });
         Below(left, 1, new GridSplitter { Height = 5, Background = Edge, ResizeDirection = GridResizeDirection.Rows });
         Below(left, 2, new ScrollViewer { Content = _layers });
 
@@ -253,9 +284,22 @@ internal class StudioWindow : Window
         Place(panes, 3, new GridSplitter { Width = 5, Background = Edge });
         Place(panes, 4, new ScrollViewer { Content = _why });
 
-        DockPanel.SetDock(_mistakes, Dock.Top);
-        Content = new DockPanel { Children = { _mistakes, panes } };
+        Below(_whole, 0, panes);
+        Below(_whole, 1, _over);
+        Below(_whole, 2, MakeEditor());
 
+        DockPanel.SetDock(_mistakes, Dock.Top);
+        Content = new DockPanel { Children = { _mistakes, _whole } };
+
+        // What is typed and not saved is not let go of with the window: it is saved or discarded first.
+        Closing += (_, closing) =>
+        {
+            if (!Unsaved)
+                return;
+
+            closing.Cancel = true;
+            Say($"{NotSaved()} Then close the window.", wrong: true);
+        };
         Closed += (_, _) =>
         {
             _closed = true;
@@ -286,8 +330,25 @@ internal class StudioWindow : Window
     /// </summary>
     internal async Task OpenFolders()
     {
+        // What is typed in the editor is of the folders the window is on: it is saved or discarded before others are opened.
+        if (Unsaved)
+        {
+            Say(NotSaved(), wrong: true);
+            return;
+        }
+
         if (await PickFolder("The folder of the rule files") is not { } rules || await PickFolder("The folder of the characters") is not { } characters)
             return;
+
+        // Typed while the folders were asked for, it is not let go of either.
+        if (Unsaved)
+        {
+            Say(NotSaved(), wrong: true);
+            return;
+        }
+
+        _editing = null;
+        Say("");
 
         foreach (var watcher in _watchers.Values)
             watcher.Dispose();
@@ -340,6 +401,7 @@ internal class StudioWindow : Window
 
         _shown = reading;
         Show(party);
+        ReadEdited();
     }
 
     // While the rules have a mistake no sheet can be worked out, so the sheets stay as they were read before it.
@@ -502,7 +564,7 @@ internal class StudioWindow : Window
 
     /// <summary>
     /// Writes the layers tried at the end of the layers of the character picked, in its file, and reads the files again.
-    /// It is one of the three things the window writes, and only in the folder of a table: the book is not the table's to change,
+    /// It is one of the four things the window writes, and only in the folder of a table: the book is not the table's to change,
     /// nor is a character kept elsewhere, or reached through a link. A file saved since the window read it is not written,
     /// nor is one that would not say with the lines what the box showed. A pick tried with the layers is not written, and stays tried.
     /// </summary>
@@ -538,8 +600,8 @@ internal class StudioWindow : Window
             // the window read a letter that is not as a sign for no letter, and would write that sign. So with a file in UTF-16.
             var (mark, text) = Letters(was);
 
-            (var with, lines, refused) = text == member.Text
-                ? member.WithLayers(_gives)
+            (var with, lines, refused) = Typed(member.File) is { } typed ? ("", [], typed)
+                : text == member.Text ? member.WithLayers(_gives)
                 : ("", [], $"{member.Name} was saved since the window read it. Give {(names.Count == 1 ? "it" : "them")} again.");
 
             if (refused == null)
@@ -1381,7 +1443,7 @@ internal class StudioWindow : Window
     /// <summary>
     /// Writes the raise that was said: a layer in a file of its own in the rules of the table, with one part that waits for
     /// the layer of the book and says the value is at least the number, and the name of that layer after what a layer of the table
-    /// brings, in the file of that one. Then the files are read again. It is one of the three things the window writes,
+    /// brings, in the file of that one. Then the files are read again. It is one of the four things the window writes,
     /// and only in the rules of a table: the book is not written, and neither is a character.
     /// The files are read again first, the characters with them, and all is worked out again from them, with the file of the layer
     /// that brings held from the reading to the writing, as a character file is held when a layer is given: what was saved in it
@@ -1418,6 +1480,10 @@ internal class StudioWindow : Window
         else if (Asked() is not { } asked)
         {
             said = [("Nothing is written: a file was saved since, and this is no more what was asked. Ask again.", "", 0L)];
+        }
+        else if (Typed(Source(asked.By)) is { } typed)
+        {
+            said = [($"Nothing is written: {typed}", "", 0L)];
         }
         else
         {
@@ -1531,6 +1597,407 @@ internal class StudioWindow : Window
         }
     }
 
+    // The editor of the window, as it is laid out: the file and the line the cursor is on, the buttons, what the last click said, and the text.
+    private DockPanel MakeEditor()
+    {
+        AutomationProperties.SetName(_files, "Edit a file of the table");
+        AutomationProperties.SetName(_editor, "The text of the file");
+        ToolTip.SetTip(_files, "Opens a file of the table in the editor of the window");
+        ToolTip.SetTip(_save, "Writes the text over the file (Ctrl S)");
+        ToolTip.SetTip(_discard, "Lets go of what you typed, and shows the file as it is saved");
+        ToolTip.SetTip(_out, "Opens the file in the editor of the machine, at this line");
+        // A line of a rule file is not wrapped: how far in it starts says what it belongs to.
+        ScrollViewer.SetHorizontalScrollBarVisibility(_editor, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
+        ScrollViewer.SetVerticalScrollBarVisibility(_editor, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
+
+        _files.SelectionChanged += (_, _) =>
+        {
+            if (!_listing && _files.SelectedItem is string file)
+                Edit(Path.Combine(_paths[0], file));
+        };
+        // The property and not the TextChanged of the box, which comes a moment after the text.
+        _editor.PropertyChanged += (_, change) =>
+        {
+            // What the last click said was of the text before this letter.
+            if (change.Property == TextBox.TextProperty)
+                Say("");
+            else if (change.Property == TextBox.CaretIndexProperty)
+                ShowEdited();
+        };
+        // Before the box sees the keys. Tab is two spaces: YAML takes no tab to start a line further in. And Ctrl S saves.
+        // ponytail: Ctrl on every system, as Ctrl K is. Ask the system for its own key if the studio is ever used on a Mac.
+        _editor.AddHandler(KeyDownEvent, async (_, pressed) =>
+        {
+            if (pressed.Key == Key.Tab && pressed.KeyModifiers == KeyModifiers.None)
+            {
+                pressed.Handled = true;
+                _editor.SelectedText = "  ";
+            }
+            else if (pressed.Key == Key.S && pressed.KeyModifiers == KeyModifiers.Control)
+            {
+                pressed.Handled = true;
+                await SaveEdit();
+            }
+        }, RoutingStrategies.Tunnel);
+        _save.Click += async (_, _) => await SaveEdit();
+        _discard.Click += (_, _) => DiscardEdit();
+        _shut.Click += (_, _) => CloseEdit();
+        _out.Click += (_, _) =>
+        {
+            if (_editing is not { } open)
+                return;
+
+            try
+            {
+                _open!(open.Path, Line());
+            }
+            catch (Exception fault)
+            {
+                Say($"The editor did not start. {fault.Message}", wrong: true);
+            }
+        };
+
+        var buttons = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { _save, _discard, _out, _shut } };
+        var bar = new DockPanel { Margin = new Thickness(12, 6), Children = { buttons, _editorFile, _editorLine } };
+        DockPanel.SetDock(buttons, Dock.Right);
+        DockPanel.SetDock(_editorFile, Dock.Left);
+        DockPanel.SetDock(bar, Dock.Top);
+        DockPanel.SetDock(_editorSays, Dock.Top);
+        _drawer.Children.AddRange([bar, _editorSays, _editor]);
+
+        return _drawer;
+    }
+
+    // Whether the text of the editor is not what its file had when it was opened or last saved.
+    private bool Unsaved => _editing is { } open && (_editor.Text ?? "") != open.Text;
+
+    // A file as the window names it: its path from the first folder it was given, which is the folder of the table.
+    private string Named(string path) =>
+        Path.GetRelativePath(Path.GetFullPath(_paths[0]), Path.GetFullPath(path)).Replace(Path.DirectorySeparatorChar, '/');
+
+    private string NotSaved() => $"{Named(_editing!.Path)} is not saved. Save it, or discard what you typed.";
+
+    // Why a click writes nothing in a file while the editor has text of that file that is not saved: none when it has not.
+    // What is typed is not in the file yet, and a line written under it would stand in the way of saving it.
+    private string? Typed(string path) =>
+        Unsaved && Rules.Rulebook.SameFile(_editing!.Path, path)
+            ? $"{Named(path)} has text in the editor that is not saved. Save it, or discard what you typed."
+            : null;
+
+    // The line the cursor of the editor is on, counted from 1 as a mistake counts it.
+    private long Line() => 1 + (_editor.Text ?? "").AsSpan(0, Math.Clamp(_editor.CaretIndex, 0, (_editor.Text ?? "").Length)).Count('\n');
+
+    // A file the window edits: one in the folder of a table, that is not of its book, and that no link leads to.
+    // The book is not the table's to change, and what is written through a link is written where the link leads.
+    private bool Editable(string path) =>
+        _table is var (table, book) && !Outside(table, path) && Outside(book, path) && !ThroughALink(table, path);
+
+    // The files of the table the editor opens, as the window names them: the rule files of its own, then its characters.
+    // ponytail: the folder of its rules is listed at each reading, on the thread of the window. They are the rules of one table.
+    private List<string> Files()
+    {
+        if (_table is not var (table, _))
+            return [];
+
+        try
+        {
+            var own = Path.Combine(table, Rules.Rulebook.RulesOfATable);
+            string[] endings = [".yml", ".yaml"];
+            var rules = Directory.Exists(own)
+                ? Directory.EnumerateFiles(own, "*", SearchOption.AllDirectories)
+                    .Where(file => endings.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase))
+                    .Order(StringComparer.Ordinal)
+                : Enumerable.Empty<string>();
+
+            return [.. rules.Concat(_members.Select(member => Path.GetFullPath(member.File))).Where(Editable).Select(Named).Distinct()];
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    // Says something of the last click on the editor under its buttons, in the colour of a mistake when it is why not, or says it no more.
+    private void Say(string says, bool wrong = false)
+    {
+        _editorSays.Text = says;
+        _editorSays.IsVisible = says != "";
+
+        if (wrong)
+            _editorSays.Foreground = Wrong;
+        else
+            _editorSays.ClearValue(TextBlock.ForegroundProperty);
+
+        ShowEdited();
+    }
+
+    // The editor as it is now: on show when a file is open or there is something to say, with the name of the file,
+    // whether what is typed is saved, the line of the cursor, and the buttons that have something to do.
+    private void ShowEdited()
+    {
+        var file = _editing != null;
+
+        // The room a file has is kept from one file to the next, as the person dragged it.
+        if (file != _editor.IsVisible)
+        {
+            var room = _whole.RowDefinitions[2];
+
+            if (!file)
+                _height = room.Height;
+
+            room.Height = file ? _height : GridLength.Auto;
+        }
+
+        _drawer.IsVisible = file || _editorSays.IsVisible;
+        _over.IsVisible = _editor.IsVisible = file;
+        _editorFile.Text = _editing is { } open ? $"{Named(open.Path)}{(Unsaved ? ", not saved" : "")}" : "";
+        _editorLine.Text = _editing == null ? "" : $"line {Line()}";
+        _save.IsVisible = _discard.IsVisible = _editing != null;
+        _save.IsEnabled = _discard.IsEnabled = Unsaved;
+        _out.IsVisible = _open != null && _editing != null;
+
+        _listing = true;
+        _files.SelectedItem = _editing == null ? null : _files.Items.OfType<string>().FirstOrDefault(file => file == Named(_editing.Path));
+        _listing = false;
+    }
+
+    // A file as the editor takes it, with its bytes, or why it does not take it.
+    private (Edited? File, string? Refused) Taken(string path)
+    {
+        try
+        {
+            if (!Editable(path))
+                return (null, $"{Named(path)} is not a file of a table that the window writes in.");
+
+            var bytes = File.ReadAllBytes(path);
+            var (mark, text) = Letters(bytes);
+
+            return (new(path, bytes, mark, text), null);
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            return (null, $"{Named(path)} is not written as UTF-8, and a letter of it would be lost. Save the file as UTF-8 to edit it here.");
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        {
+            return (null, problem.Message);
+        }
+    }
+
+    // Puts a file in the editor. What was typed in the file before is not this one's to undo, or Ctrl Z would put
+    // the text of the other file in this one: the box forgets it when its text is set, and a test holds it to that.
+    // A line that is typed ends as the lines of the file do.
+    private void Take(Edited taken)
+    {
+        _editing = taken;
+        _editor.Text = taken.Text;
+        _editor.NewLine = taken.Text.Contains("\r\n") ? "\r\n" : "\n";
+        _editor.SelectionStart = _editor.SelectionEnd = _editor.CaretIndex = 0;
+    }
+
+    /// <summary>
+    /// Opens a file of the table in the editor of the window, with the cursor on a line when one is given.
+    /// Only a file in the folder of a table: not one of its book, and not one a link leads to. And only as UTF-8.
+    /// A file that is open with text that is not saved stays open: it is saved or discarded first.
+    /// </summary>
+    internal void Edit(string path, long line = 0)
+    {
+        path = Path.GetFullPath(path);
+        // As for a layer that is given: the link was drawn with the sheet, and the folder can be a table no more.
+        _table = Table();
+
+        if (_editing is not { } open || !Rules.Rulebook.SameFile(open.Path, path))
+        {
+            if (Unsaved)
+            {
+                Say(NotSaved(), wrong: true);
+                return;
+            }
+
+            var (taken, refused) = Taken(path);
+
+            if (taken == null)
+            {
+                Say(refused!, wrong: true);
+                return;
+            }
+
+            Take(taken);
+        }
+
+        Say("");
+        _editor.Focus();
+
+        if (line < 1)
+            return;
+
+        // The start of the line: after as many ends of line as there are lines before it. A line the file no longer has is its last.
+        var text = _editor.Text ?? "";
+        var at = 0;
+
+        for (var before = 1; before < line && text.IndexOf('\n', at) is >= 0 and var end; before++)
+            at = end + 1;
+
+        _editor.SelectionStart = _editor.SelectionEnd = _editor.CaretIndex = at;
+        // Once the text is laid out: it was only just put in the box.
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (Line() - 1 is var row && row < _editor.GetLineCount())
+                _editor.ScrollToLine((int)row);
+        }, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>
+    /// Writes the text of the editor over the file it was opened from, and reads the files again.
+    /// It is one of the four things the window writes, and only in the folder of a table: not in its book, and not through a link.
+    /// The text is written as it is typed, mistake or not: it is the person's, and a mistake is said at the top of the window,
+    /// as when another editor saves one. The mark of UTF-8 the file starts with stays as it is. The file is held from the reading
+    /// to the writing, as a character file is when a layer is given, and one that another program saved since it was opened here
+    /// is not written over: what is typed stays in the box.
+    /// </summary>
+    internal async Task SaveEdit()
+    {
+        if (_editing is not { } open)
+            return;
+
+        // The folder can be a table no more, as for a layer that is given.
+        _table = Table();
+        var text = _editor.Text ?? "";
+        string? refused = null;
+
+        try
+        {
+            if (!Editable(open.Path))
+            {
+                refused = $"{Named(open.Path)} is no more a file of a table that the window writes in.";
+            }
+            else
+            {
+                using var file = new FileStream(open.Path, FileMode.Open, FileAccess.ReadWrite, FileShare.None, bufferSize: 0);
+                var was = new byte[file.Length];
+                file.ReadExactly(was);
+
+                // ponytail: no button writes over what the other program saved. The text is copied, discarded and pasted.
+                // Add one that does if a table is ever edited from two programs at once.
+                if (!was.AsSpan().SequenceEqual(open.Bytes))
+                {
+                    refused = SavedElsewhere(open);
+                }
+                else
+                {
+                    byte[] now = [.. was[..open.Mark], .. Utf8.GetBytes(text)];
+                    Write(file, was, now);
+                    _editing = open with { Bytes = now, Text = text };
+                }
+            }
+        }
+        // Half of a letter that takes two, as a paste can leave: UTF-8 has no bytes for it.
+        catch (System.Text.EncoderFallbackException)
+        {
+            refused = "the text has half a letter in it, which no file can keep. Take it out.";
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        {
+            refused = problem.Message;
+        }
+
+        Say(refused == null ? "Saved." : $"Nothing is written: {refused}", refused != null);
+
+        await Read();
+
+        // The text is the person's, and it is in the file: what the rules make of it is said where every mistake is.
+        // Unless something else was said meanwhile, or a letter typed.
+        if (_unread && _editorSays.Text == "Saved.")
+            Say("Saved. The files do not read as they are: the mistake is at the top of the window.");
+    }
+
+    private string SavedElsewhere(Edited open) =>
+        $"{Named(open.Path)} was saved by another program since it was opened here. Discard what you typed to see what it says now.";
+
+    /// <summary>
+    /// Lets go of what was typed in the editor, and shows the file as it is saved now.
+    /// A file that cannot be read any more is let go of too: the editor is on no file.
+    /// </summary>
+    internal void DiscardEdit()
+    {
+        if (_editing is not { } open)
+            return;
+
+        var (taken, refused) = Taken(open.Path);
+
+        if (taken != null)
+            Take(taken);
+        else
+            _editing = null;
+
+        Say(refused ?? "", wrong: true);
+    }
+
+    /// <summary>Takes the editor off the window. With text that is not saved it stays: the text is saved or discarded first.</summary>
+    internal void CloseEdit()
+    {
+        if (Unsaved)
+        {
+            Say(NotSaved(), wrong: true);
+            return;
+        }
+
+        _editing = null;
+        Say("");
+    }
+
+    // After each reading: the files of the table to edit, as they are now, and the file in the editor, read again.
+    // One that another program saved takes the place of the text, as the sheets follow a save. Unless something is typed
+    // that is not saved: that stays, it is not written over what was saved, and the editor says so.
+    // A file that is gone is let go of, when nothing typed would go with it.
+    private void ReadEdited()
+    {
+        _listing = true;
+        _files.ItemsSource = Files();
+        _files.IsVisible = _files.ItemCount > 0;
+        _listing = false;
+        // The file that is open is the one picked in the list, which was just filled again.
+        ShowEdited();
+
+        if (_editing is { } open)
+        {
+            try
+            {
+                if (File.ReadAllBytes(open.Path).AsSpan().SequenceEqual(open.Bytes))
+                    return;
+
+                if (Unsaved)
+                {
+                    // Said once: when the last click on Save said it, with that nothing is written, that stays.
+                    if (!(_editorSays.Text ?? "").Contains(SavedElsewhere(open), StringComparison.Ordinal))
+                        Say(SavedElsewhere(open), wrong: true);
+
+                    return;
+                }
+
+                // The cursor stays where it was, as far as the text goes.
+                var cursor = _editor.CaretIndex;
+                DiscardEdit();
+                _editor.CaretIndex = Math.Min(cursor, (_editor.Text ?? "").Length);
+            }
+            catch (Exception problem) when (problem is FileNotFoundException or DirectoryNotFoundException)
+            {
+                if (Unsaved)
+                {
+                    Say($"{Named(open.Path)} is gone, and what you typed is not saved. Copy it, then discard it.", wrong: true);
+                    return;
+                }
+
+                _editing = null;
+                Say($"{Named(open.Path)} is gone.");
+            }
+            // Held by another program for a moment: the next reading has it.
+            catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+    }
+
     // A step, tinted as the rows of the values are when the last save changed it.
     private static SelectableTextBlock Step(string line, string? mark)
     {
@@ -1548,14 +2015,37 @@ internal class StudioWindow : Window
     // and text to read or copy when there is none.
     // The rulebook names a file from its folder.
     // The place of what is further in is further in with it: two letters of the console are about 16 wide.
+    // Next to the place of what a file of the table writes, a link opens that file in the editor of the window, at the line:
+    // the place itself opens the editor of the machine, as the place of a file of the book does.
     private Control Written(AnyRpg.Core.Place at, int depth = 0)
     {
         var margin = new Thickness(16 + 16 * depth, 0, 0, 6);
-
-        return _open == null
+        // A file of the book of a table is named from the folder of the table, with the way out of it first: an editor is given the file itself.
+        var file = Path.GetFullPath(Path.Combine(_paths[0], at.File));
+        Control place = _open == null
             ? new SelectableTextBlock { Text = $"{at}", FontFamily = Console, FontSize = 12, Opacity = 0.7, Margin = margin, TextWrapping = TextWrapping.Wrap }
-            // A file of the book of a table is named from the folder of the table, with the way out of it first: the editor is given the file itself.
-            : Link($"{at}", Path.GetFullPath(Path.Combine(_paths[0], at.File)), at.Line, margin, said => said.FontSize = 12);
+            : Link($"{at}", file, at.Line, margin, said => said.FontSize = 12);
+
+        if (!Editable(file))
+            return place;
+
+        var edit = new HyperlinkButton
+        {
+            Name = "EditHere",
+            Content = new TextBlock { Text = "Edit here", FontSize = 12, TextDecorations = TextDecorations.Underline },
+            Padding = new Thickness(0),
+            Margin = new Thickness(12, 0, 0, 0),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+        };
+        AutomationProperties.SetName(edit, $"Edit {at} here");
+        ToolTip.SetTip(edit, "Open in the editor of the window");
+        edit.Click += (_, _) => Edit(file, at.Line);
+
+        // The link first, at the right: the place has the room that is left, and wraps in it when it is long.
+        place.Margin = default;
+        DockPanel.SetDock(edit, Dock.Right);
+
+        return new DockPanel { Name = "Place", Margin = margin, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Children = { edit, place } };
     }
 
     // The colour of the text of the window, light or dark as the window is, and still so when the look changes.
@@ -1820,6 +2310,10 @@ internal class StudioWindow : Window
     // And the rules the table would have with the two.
     private sealed record Raised(
         string Name, string File, string Path, string Text, long Line, string ByPath, int Mark, string ByText, long ByLine, Rules.Rulebook With);
+
+    // A file in the editor of the window: its path, and what it had when it was opened or last saved from here.
+    // Its bytes, to tell a save by another program, how many of them are the mark of UTF-8 a file can start with, and its text.
+    private sealed record Edited(string Path, byte[] Bytes, int Mark, string Text);
 
     /// <summary>A row the box of Ctrl K found: what kind of thing it is, its name, and what picking the row does.</summary>
     private record Hit(string Kind, string Name, Action Go)
